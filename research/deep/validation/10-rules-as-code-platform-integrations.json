@@ -1,0 +1,3866 @@
+{
+ "summary": {
+  "slug": "10-rules-as-code-platform-integrations",
+  "claims": 385,
+  "unparseable_lines": 0,
+  "unique_urls": 158,
+  "counts": {
+   "exact": 321,
+   "not_found": 13,
+   "fetch_failed": 48,
+   "near": 3
+  }
+ },
+ "results": [
+  {
+   "id": "10-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"
+  },
+  {
+   "id": "10-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"
+  },
+  {
+   "id": "10-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"
+  },
+  {
+   "id": "10-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"
+  },
+  {
+   "id": "10-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act-faq"
+  },
+  {
+   "id": "10-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/objective-and-scope-new-act-faq"
+  },
+  {
+   "id": "10-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/%20tds%20compliance-faq"
+  },
+  {
+   "id": "10-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/%20tds%20compliance-faq"
+  },
+  {
+   "id": "10-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/%20tds%20compliance-faq"
+  },
+  {
+   "id": "10-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/ais-faq"
+  },
+  {
+   "id": "10-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/ais-faq"
+  },
+  {
+   "id": "10-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/"
+  },
+  {
+   "id": "10-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/"
+  },
+  {
+   "id": "10-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://openfisca.org/doc/coding-the-legislation/legislation_parameters.html"
+  },
+  {
+   "id": "10-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://openfisca.org/doc/coding-the-legislation/legislation_parameters.html"
+  },
+  {
+   "id": "10-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://openfisca.org/doc/coding-the-legislation/legislation_parameters.html"
+  },
+  {
+   "id": "10-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.camunda.io/docs/components/modeler/dmn/decision-table-hit-policy/"
+  },
+  {
+   "id": "10-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.camunda.io/docs/components/modeler/dmn/decision-table-hit-policy/"
+  },
+  {
+   "id": "10-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.camunda.io/docs/components/modeler/feel/what-is-feel/"
+  },
+  {
+   "id": "10-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.drools.org/latest/drools-docs/drools/rule-engine/index.html"
+  },
+  {
+   "id": "10-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.openpolicyagent.org/docs/management-bundles"
+  },
+  {
+   "id": "10-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.openpolicyagent.org/docs/management-bundles"
+  },
+  {
+   "id": "10-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cel.dev/"
+  },
+  {
+   "id": "10-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://jsonlogic.com/"
+  },
+  {
+   "id": "10-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://github.com/gorules/zen"
+  },
+  {
+   "id": "10-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "high",
+   "url": "https://martinfowler.com/articles/bitemporal-history.html"
+  },
+  {
+   "id": "10-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "high",
+   "url": "https://martinfowler.com/articles/bitemporal-history.html"
+  },
+  {
+   "id": "10-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.stripe.com/tax/calculating"
+  },
+  {
+   "id": "10-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/framework/user/en/basics/doctypes"
+  },
+  {
+   "id": "10-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/framework/user/en/python-api/hooks"
+  },
+  {
+   "id": "10-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/framework/user/en/desk/scripting/server-script"
+  },
+  {
+   "id": "10-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/19.0/applications/studio.html"
+  },
+  {
+   "id": "10-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/fiscal_localizations.html"
+  },
+  {
+   "id": "10-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/fiscal_localizations.html"
+  },
+  {
+   "id": "10-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/saas-tenancy-app-design-patterns"
+  },
+  {
+   "id": "10-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/azure/azure-sql/database/saas-tenancy-app-design-patterns"
+  },
+  {
+   "id": "10-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+  },
+  {
+   "id": "10-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+  },
+  {
+   "id": "10-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+  },
+  {
+   "id": "10-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html"
+  },
+  {
+   "id": "10-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.citusdata.com/en/stable/use_cases/multi_tenant.html"
+  },
+  {
+   "id": "10-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.citusdata.com/en/stable/use_cases/multi_tenant.html"
+  },
+  {
+   "id": "10-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "10-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "10-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "10-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "10-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/oauth/"
+  },
+  {
+   "id": "10-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/x/payouts/"
+  },
+  {
+   "id": "10-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/x/payouts/"
+  },
+  {
+   "id": "10-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/x/payouts/"
+  },
+  {
+   "id": "10-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.cashfree.com/docs/api-reference/payouts/v2/transfers-v2/standard-transfer-v2"
+  },
+  {
+   "id": "10-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.cashfree.com/docs/api-reference/payouts/v2/transfers-v2/standard-transfer-v2"
+  },
+  {
+   "id": "10-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "10-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "10-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "10-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "10-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "10-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "10-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/wp-content/uploads/2023/05/GST-notification-10-central-tax-english-2023.pdf?x16745="
+  },
+  {
+   "id": "10-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "10-086",
+   "status": "not_found",
+   "score": 0.77,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_overview.pdf"
+  },
+  {
+   "id": "10-087",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_overview.pdf"
+  },
+  {
+   "id": "10-088",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "10-089",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "10-090",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "10-091",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "10-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "10-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/access-to-sandbox/"
+  },
+  {
+   "id": "10-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/access-to-sandbox/"
+  },
+  {
+   "id": "10-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-10/ERI%20API%20Specification.pdf"
+  },
+  {
+   "id": "10-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-10/ERI%20API%20Specification.pdf"
+  },
+  {
+   "id": "10-097",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-10/ERI%20API%20Specification.pdf"
+  },
+  {
+   "id": "10-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-10/ERI%20API%20Specification.pdf"
+  },
+  {
+   "id": "10-099",
+   "status": "not_found",
+   "score": 0.67,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-10/ERI%20API%20Specification.pdf"
+  },
+  {
+   "id": "10-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/api-specifications"
+  },
+  {
+   "id": "10-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/api-specifications"
+  },
+  {
+   "id": "10-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/api-specifications"
+  },
+  {
+   "id": "10-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/invoiceuploadofflineutility.pdf"
+  },
+  {
+   "id": "10-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/invoiceuploadofflineutility.pdf"
+  },
+  {
+   "id": "10-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/import-data-from-xml-or-json/"
+  },
+  {
+   "id": "10-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/integration-initiated-from-tally/"
+  },
+  {
+   "id": "10-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/integration-initiated-from-tally/"
+  },
+  {
+   "id": "10-108",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/bin/ebook/dms/getdocument?doc=MTcyODIyOTI0&docCategory=Notifications&type=open"
+  },
+  {
+   "id": "10-109",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/bin/ebook/dms/getdocument?doc=MTcyODIyOTI0&docCategory=Notifications&type=open"
+  },
+  {
+   "id": "10-110",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/bin/ebook/dms/getdocument?doc=MTcyODIyOTI0&docCategory=Notifications&type=open"
+  },
+  {
+   "id": "10-111",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meity.gov.in/sites/upload_files/dit/files/GSR313E_10511%281%29.pdf"
+  },
+  {
+   "id": "10-112",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meity.gov.in/sites/upload_files/dit/files/GSR313E_10511%281%29.pdf"
+  },
+  {
+   "id": "10-113",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-114",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12486"
+  },
+  {
+   "id": "10-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12486"
+  },
+  {
+   "id": "10-122",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-127",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/UPI_OC_No185_B_FY_2025_26_Addendum_to_OC_185_A_Implementation_of_higher_per_transaction_limit_for_specific_categories_in_UPI_ba517a0902.pdf"
+  },
+  {
+   "id": "10-128",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/UPI_OC_No185_B_FY_2025_26_Addendum_to_OC_185_A_Implementation_of_higher_per_transaction_limit_for_specific_categories_in_UPI_ba517a0902.pdf"
+  },
+  {
+   "id": "10-129",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/UPI_OC_No185_B_FY_2025_26_Addendum_to_OC_185_A_Implementation_of_higher_per_transaction_limit_for_specific_categories_in_UPI_ba517a0902.pdf"
+  },
+  {
+   "id": "10-130",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/UPI_OC_No185_B_FY_2025_26_Addendum_to_OC_185_A_Implementation_of_higher_per_transaction_limit_for_specific_categories_in_UPI_ba517a0902.pdf"
+  },
+  {
+   "id": "10-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12412&Mode=0"
+  },
+  {
+   "id": "10-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11244"
+  },
+  {
+   "id": "10-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11244"
+  },
+  {
+   "id": "10-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payments/payment-methods/upi/"
+  },
+  {
+   "id": "10-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payments/payment-methods/upi/"
+  },
+  {
+   "id": "10-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payments/payment-methods/upi/"
+  },
+  {
+   "id": "10-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payments/payment-methods/upi/"
+  },
+  {
+   "id": "10-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payments/smart-collect/"
+  },
+  {
+   "id": "10-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.decentro.tech/docs/virtual-accounts"
+  },
+  {
+   "id": "10-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.setu.co/"
+  },
+  {
+   "id": "10-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://m2pfintech.com/"
+  },
+  {
+   "id": "10-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html"
+  },
+  {
+   "id": "10-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html"
+  },
+  {
+   "id": "10-145",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-list"
+  },
+  {
+   "id": "10-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/azure/reliability/regions-list"
+  },
+  {
+   "id": "10-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data"
+  },
+  {
+   "id": "10-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.citusdata.com/en/stable/get_started/concepts.html"
+  },
+  {
+   "id": "10-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.citusdata.com/en/stable/get_started/concepts.html"
+  },
+  {
+   "id": "10-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://shopify.engineering/a-pods-architecture-to-allow-shopify-to-scale"
+  },
+  {
+   "id": "10-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://stripe.com/blog/online-migrations"
+  },
+  {
+   "id": "10-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://github.com/CatalaLang/catala"
+  },
+  {
+   "id": "10-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://github.com/Lexpedite/blawx"
+  },
+  {
+   "id": "10-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.beta.gouv.fr/startups/openfisca.html"
+  },
+  {
+   "id": "10-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.vertexinc.com/sites/default/files/2022-07/mm-vertex-o-series-data-sheet.pdf"
+  },
+  {
+   "id": "10-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://sovos.com/global-tax-determination/"
+  },
+  {
+   "id": "10-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.fonoa.com/solutions/topics/tax-content-as-a-service"
+  },
+  {
+   "id": "10-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://cleartax.in/enterprise"
+  },
+  {
+   "id": "10-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/finance/localizations/global/rcs-overview"
+  },
+  {
+   "id": "10-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/finance/localizations/rcs-lcs-repo-dep-faq"
+  },
+  {
+   "id": "10-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/finance/localizations/rcs-lcs-repo-dep-faq"
+  },
+  {
+   "id": "10-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_4283864113.html"
+  },
+  {
+   "id": "10-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/faitx/tax-rate-setup.html"
+  },
+  {
+   "id": "10-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/india-compliance-app"
+  },
+  {
+   "id": "10-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163560&lang=2&reg=3"
+  },
+  {
+   "id": "10-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163560&lang=2&reg=3"
+  },
+  {
+   "id": "10-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=159075&id=159075&lang=1&reg=3"
+  },
+  {
+   "id": "10-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=159075&id=159075&lang=1&reg=3"
+  },
+  {
+   "id": "10-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163560&lang=2&reg=3"
+  },
+  {
+   "id": "10-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/gst-master-setup/india-gst-rate-setup-tally/"
+  },
+  {
+   "id": "10-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/taxes/update-new-gst-rates.html"
+  },
+  {
+   "id": "10-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/taxes/update-new-gst-rates.html"
+  },
+  {
+   "id": "10-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/taxes/update-tax-rate-steps.html"
+  },
+  {
+   "id": "10-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/taxes/update-tax-rate-steps.html"
+  },
+  {
+   "id": "10-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/taxes/update-tax-rate-steps.html"
+  },
+  {
+   "id": "10-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/taxes/update-tax-rate-steps.html"
+  },
+  {
+   "id": "10-177",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.oecd.org/en/publications/cracking-the-code_3afe6ba5-en.html"
+  },
+  {
+   "id": "10-178",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.digital.govt.nz/blog/labplus-better-rules-for-government-discovery-report"
+  },
+  {
+   "id": "10-179",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help-center.anrok.com/hc/en-us/articles/46227418672915-Manually-calculate-tax-using-the-Tax-calculator"
+  },
+  {
+   "id": "10-180",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/AAR/tarwani_soap_industries.pdf"
+  },
+  {
+   "id": "10-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/gstr-setting/185726/1/how-to-update-gst-tax-rate-of-all-items-in-marg-erp-software"
+  },
+  {
+   "id": "10-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/gstr-setting/185726/1/how-to-update-gst-tax-rate-of-all-items-in-marg-erp-software"
+  },
+  {
+   "id": "10-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/gstr-setting/185726/1/how-to-update-gst-tax-rate-of-all-items-in-marg-erp-software"
+  },
+  {
+   "id": "10-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/gstr-setting/185726/1/how-to-update-gst-tax-rate-of-all-items-in-marg-erp-software"
+  },
+  {
+   "id": "10-185",
+   "status": "not_found",
+   "score": 0.77,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_overview.pdf"
+  },
+  {
+   "id": "10-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "10-189",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-190",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-191",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-193",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-194",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-195",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf"
+  },
+  {
+   "id": "10-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.icici.bank.in/personal-banking/blogs/accounts/current-account/api-banking-icici"
+  },
+  {
+   "id": "10-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.hdfc.bank.in/corporate-aggregator-payment-v1"
+  },
+  {
+   "id": "10-202",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.axis.bank.in/corporate/neo-by-axis-bank/neo-connect"
+  },
+  {
+   "id": "10-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.idfcfirst.bank.in/wholesale-banking/cms/channels/api-host"
+  },
+  {
+   "id": "10-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.kotak.bank.in/en/corporate/cash-management-services/digital-payments/h2h-payments.html"
+  },
+  {
+   "id": "10-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://yonobusiness.sbi.bank.in/assets/Whatsnew/Whats-new.html"
+  },
+  {
+   "id": "10-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://yonobusiness.sbi.bank.in/assets/Whatsnew/Whats-new.html"
+  },
+  {
+   "id": "10-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.enterprise-connected-banking.open.money/reference/fund-transfer-initiate-single-bulk"
+  },
+  {
+   "id": "10-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/commonman/english/scripts/FAQs.aspx?Id=3138"
+  },
+  {
+   "id": "10-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13526"
+  },
+  {
+   "id": "10-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13526"
+  },
+  {
+   "id": "10-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12848&Mode=0"
+  },
+  {
+   "id": "10-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12848&Mode=0"
+  },
+  {
+   "id": "10-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2025/1750158789381.pdf"
+  },
+  {
+   "id": "10-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tinpan.proteantech.in/faqs/online-pan-verification/faq-pan-verify-general.html"
+  },
+  {
+   "id": "10-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://portal.esic.gov.in/InsuranceGlobalWebV4/ESICInsurancePortal/Documents/consolidated_mc_%26_edit_mc_helpfile.pdf"
+  },
+  {
+   "id": "10-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/get-gstin-details/"
+  },
+  {
+   "id": "10-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/get-gstin-details/"
+  },
+  {
+   "id": "10-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/e-invoice-apis-for-solution-providers/"
+  },
+  {
+   "id": "10-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/e-invoice-apis-for-solution-providers/"
+  },
+  {
+   "id": "10-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://aws.amazon.com/blogs/architecture/simplify-multi-tenant-encryption-with-a-cost-conscious-aws-kms-key-strategy/"
+  },
+  {
+   "id": "10-226",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-metadata.html"
+  },
+  {
+   "id": "10-227",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.servicenow.com/docs/r/zurich/application-development/system-update-sets/update-set-create-test-move-custom.html?contentId=ylUzT1on6uQXkQU~~J5eOw"
+  },
+  {
+   "id": "10-228",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.servicenow.com/docs/r/zurich/application-development/system-update-sets/update-set-create-test-move-custom.html?contentId=ylUzT1on6uQXkQU~~J5eOw"
+  },
+  {
+   "id": "10-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/pre-requisites-for-integrations/"
+  },
+  {
+   "id": "10-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/developer-reference/tally-prime-developer-tools/tally-connector/"
+  },
+  {
+   "id": "10-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/gst/gst-rate-change-how-to-update-gst-rates-in-tallyprime/%3Fsrsltid%3DAfmBOooDIaCEkiW1oJE9-XYSgvnFVTIJhwJuSpWj_Is7djDSJLQjWi80"
+  },
+  {
+   "id": "10-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/gst/gst-rate-change-how-to-update-gst-rates-in-tallyprime/%3Fsrsltid%3DAfmBOooDIaCEkiW1oJE9-XYSgvnFVTIJhwJuSpWj_Is7djDSJLQjWi80"
+  },
+  {
+   "id": "10-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/how-do-i-importexport-data-from-excel-or-other-programs-into-busy-answerid-52182/"
+  },
+  {
+   "id": "10-234",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/download/"
+  },
+  {
+   "id": "10-235",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_22_29_00008_201318_1517807327856&filename=OCR27.03.2014.pdf&type=rule"
+  },
+  {
+   "id": "10-236",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_22_29_00008_201318_1517807327856&filename=OCR27.03.2014.pdf&type=rule"
+  },
+  {
+   "id": "10-237",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_22_29_00008_201318_1517807327856&filename=OCR27.03.2014.pdf&type=rule"
+  },
+  {
+   "id": "10-238",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CG_61_1375_00003_00003_1594717497353&filename=the_companies_act%2C_2013_no._18_of_2013_date_29.08.2013.pdf&type=actfile"
+  },
+  {
+   "id": "10-239",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CG_61_1375_00003_00003_1594717497353&filename=the_companies_act%2C_2013_no._18_of_2013_date_29.08.2013.pdf&type=actfile"
+  },
+  {
+   "id": "10-240",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.cloud.google.com/workload-manager/docs/deploy/locations"
+  },
+  {
+   "id": "10-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://colocation.yotta.com/data-center/"
+  },
+  {
+   "id": "10-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://stripe.com/resources/more/saas-compliance-requirements-and-how-companies-meet-them"
+  },
+  {
+   "id": "10-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/register-digital-signature-certificate?mobile-app=1"
+  },
+  {
+   "id": "10-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/Product_Booklet_5_f2e22ecd58.pdf"
+  },
+  {
+   "id": "10-245",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/PDF/npci/press-releases/2023/NBBL-Press-Release-NPCI-Bharat-BillPay-Forays-into-B2B-Category-Offers-Payments-and-Collections-for-Businesses.pdf"
+  },
+  {
+   "id": "10-246",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/PDF/npci/press-releases/2023/NBBL-Press-Release-NPCI-Bharat-BillPay-Forays-into-B2B-Category-Offers-Payments-and-Collections-for-Businesses.pdf"
+  },
+  {
+   "id": "10-247",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/PDF/npci/press-releases/2023/NBBL-Press-Release-NPCI-Bharat-BillPay-Forays-into-B2B-Category-Offers-Payments-and-Collections-for-Businesses.pdf"
+  },
+  {
+   "id": "10-248",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/UPI_OC_NO_209_FY_24_25_Guidelines_on_UPI_features_for_UPI_123_Pay_028aef71ad.pdf"
+  },
+  {
+   "id": "10-249",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/UPI_OC_NO_209_FY_24_25_Guidelines_on_UPI_features_for_UPI_123_Pay_028aef71ad.pdf"
+  },
+  {
+   "id": "10-250",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/PDF/npci/digital-press-kit/UPI-AutoPay-Brand-Guidelines.pdf"
+  },
+  {
+   "id": "10-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx/www.mastercirculars.rbi.org.in/Scripts/NotificationUser.aspx?Id=13808&Mode=0"
+  },
+  {
+   "id": "10-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx/www.mastercirculars.rbi.org.in/Scripts/NotificationUser.aspx?Id=13808&Mode=0"
+  },
+  {
+   "id": "10-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx/www.mastercirculars.rbi.org.in/Scripts/NotificationUser.aspx?Id=13808&Mode=0"
+  },
+  {
+   "id": "10-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://sahamati.org.in/fip-aa-mapping/"
+  },
+  {
+   "id": "10-255",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "high",
+   "url": "https://sahamati.org.in/fip-aa-mapping/"
+  },
+  {
+   "id": "10-256",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/us/books/help/banking/add-transactions.html"
+  },
+  {
+   "id": "10-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/billing/15819/1/how-to-export-single-sale-bill-in-excel-pdf-format-in-marg-erp-software"
+  },
+  {
+   "id": "10-258",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://epfindia.gov.in/site_docs/PDFs/OnlineECR_PDFs/ECR_ForEmployers_FileStructure--OLD.pdf"
+  },
+  {
+   "id": "10-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/overview-of-core-apis/"
+  },
+  {
+   "id": "10-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://gstzen.in/gst-validator-api-pricing-details"
+  },
+  {
+   "id": "10-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://gstzen.in/gst-validator-api-pricing-details"
+  },
+  {
+   "id": "10-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-263",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-264",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-265",
+   "status": "not_found",
+   "score": 0.67,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-266",
+   "status": "near",
+   "score": 0.8,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-267",
+   "status": "not_found",
+   "score": 0.36,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-268",
+   "status": "not_found",
+   "score": 0.4,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-270",
+   "status": "near",
+   "score": 0.8,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstn.org.in/assets/mainDashboard/Pdf/GST%20e-invoice%20System%20-%20FAQs%20-%20Version%201.4%20Dt.%2030-3-2021.pdf"
+  },
+  {
+   "id": "10-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/kb/api-credentials/"
+  },
+  {
+   "id": "10-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-verify-bulk-pan-tan"
+  },
+  {
+   "id": "10-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-verify-bulk-pan-tan"
+  },
+  {
+   "id": "10-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-verify-bulk-pan-tan"
+  },
+  {
+   "id": "10-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/how-to-verify-bulk-pan-tan"
+  },
+  {
+   "id": "10-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-278",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "10-280",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-develop-any-org.html"
+  },
+  {
+   "id": "10-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1513063459.html"
+  },
+  {
+   "id": "10-282",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://aws.amazon.com/rds/aurora/customers/"
+  },
+  {
+   "id": "10-283",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/analytics/embedded-analytics-architecture.html"
+  },
+  {
+   "id": "10-284",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2025/1750158789381.pdf"
+  },
+  {
+   "id": "10-285",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.sebi.gov.in/sebi_data/attachdocs/jun-2025/1750158789381.pdf"
+  },
+  {
+   "id": "10-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-287",
+   "status": "near",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
+  },
+  {
+   "id": "10-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
+  },
+  {
+   "id": "10-289",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
+  },
+  {
+   "id": "10-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
+  },
+  {
+   "id": "10-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
+  },
+  {
+   "id": "10-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/pre-requisites.html"
+  },
+  {
+   "id": "10-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/pre-requisites.html"
+  },
+  {
+   "id": "10-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/pre-requisites.html"
+  },
+  {
+   "id": "10-296",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icegate.gov.in/"
+  },
+  {
+   "id": "10-297",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icegate.gov.in/icegate-services/registration"
+  },
+  {
+   "id": "10-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163560&lang=2&reg=3"
+  },
+  {
+   "id": "10-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/user/manual/en/workflows"
+  },
+  {
+   "id": "10-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.avalara.com/products/avatax/api/models/CreateMultiDocumentModel/"
+  },
+  {
+   "id": "10-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://static.developer.intuit.com/output_html/qbo/docs/learn/limits-and-throttles.html"
+  },
+  {
+   "id": "10-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_164095787873.html"
+  },
+  {
+   "id": "10-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/data-exchange-tally-prime/export-data-in-tally/"
+  },
+  {
+   "id": "10-305",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/developer-reference/tally-prime-developer-tools/tally-connector/"
+  },
+  {
+   "id": "10-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/integration-initiated-from-tally/"
+  },
+  {
+   "id": "10-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/release-notes-tallyprime-7-2/"
+  },
+  {
+   "id": "10-308",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/release-notes-tallyprime-7-2/"
+  },
+  {
+   "id": "10-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/release-notes-tallyprime-7-2/"
+  },
+  {
+   "id": "10-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/release-notes-tallyprime-7-2/"
+  },
+  {
+   "id": "10-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/release-notes-tallyprime-7-2/"
+  },
+  {
+   "id": "10-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-316",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-317",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-318",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-319",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meity.gov.in/sites/upload_files/dit/files/GSR313E_10511%281%29.pdf"
+  },
+  {
+   "id": "10-320",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"
+  },
+  {
+   "id": "10-321",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CG_61_1375_00003_00003_1594717497353&filename=the_companies_act%2C_2013_no._18_of_2013_date_29.08.2013.pdf&type=actfile"
+  },
+  {
+   "id": "10-322",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meity.gov.in/sites/upload_files/dit/files/GSR313E_10511%281%29.pdf"
+  },
+  {
+   "id": "10-323",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meity.gov.in/sites/upload_files/dit/files/GSR313E_10511%281%29.pdf"
+  },
+  {
+   "id": "10-324",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf"
+  },
+  {
+   "id": "10-325",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-326",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-327",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-328",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-329",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=11244"
+  },
+  {
+   "id": "10-330",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-331",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "10-332",
+   "status": "not_found",
+   "score": 0.14,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "10-333",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.mca.gov.in/content/mca/global/en/home.html"
+  },
+  {
+   "id": "10-334",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://udyamregistration.gov.in/"
+  },
+  {
+   "id": "10-335",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://tinpan.proteantech.in/services/pan/pan-index.html"
+  },
+  {
+   "id": "10-336",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.rxil.in/"
+  },
+  {
+   "id": "10-337",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.invoicemart.com/about-us/overview"
+  },
+  {
+   "id": "10-338",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://developer.xero.com/faq"
+  },
+  {
+   "id": "10-339",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-340",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-341",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-342",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-343",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-344",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/bin/ebook/dms/getdocument?doc=MTcyODIyOTI0&docCategory=Notifications&type=open"
+  },
+  {
+   "id": "10-345",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/bin/ebook/dms/getdocument?doc=MTcyODIyOTI0&docCategory=Notifications&type=open"
+  },
+  {
+   "id": "10-346",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/wp-content/uploads/2023/05/GST-notification-10-central-tax-english-2023.pdf?x16745="
+  },
+  {
+   "id": "10-347",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/AAR/tarwani_soap_industries.pdf"
+  },
+  {
+   "id": "10-348",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-10/ERI%20API%20Specification.pdf"
+  },
+  {
+   "id": "10-349",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2021-10/ERI%20API%20Specification.pdf"
+  },
+  {
+   "id": "10-350",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/announcements.html"
+  },
+  {
+   "id": "10-351",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-352",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-353",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-354",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-355",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/gst-gsp-api/gst-gsp-api-reference"
+  },
+  {
+   "id": "10-356",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/gst-gsp-api/gst-gsp-api-reference"
+  },
+  {
+   "id": "10-357",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/gst-gsp-api/gst-gsp-api-reference"
+  },
+  {
+   "id": "10-358",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/e-invoicing-gsp-api/getting-started-with-einv-gsp-api/how-to-register-einv-gsp-on-irp"
+  },
+  {
+   "id": "10-359",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/e-invoicing-gsp-api/getting-started-with-einv-gsp-api/how-to-register-einv-gsp-on-irp"
+  },
+  {
+   "id": "10-360",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/about-us/"
+  },
+  {
+   "id": "10-361",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.cleartax.in/cleartax-docs/clear-finance-cloud/cfc-api-reference/generate-access-token-api"
+  },
+  {
+   "id": "10-362",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.cleartax.in/cleartax-docs/clear-finance-cloud/cfc-api-reference/generate-access-token-api"
+  },
+  {
+   "id": "10-363",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cca.gov.in/eSign.html"
+  },
+  {
+   "id": "10-364",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.setu.co/data/gst/quickstart"
+  },
+  {
+   "id": "10-365",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.setu.co/data/gst/quickstart"
+  },
+  {
+   "id": "10-366",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-367",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.npci.org.in/uploads/UPI_OC_No185_B_FY_2025_26_Addendum_to_OC_185_A_Implementation_of_higher_per_transaction_limit_for_specific_categories_in_UPI_ba517a0902.pdf"
+  },
+  {
+   "id": "10-368",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasterDirections.aspx?Id=12896"
+  },
+  {
+   "id": "10-369",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163560&lang=2&reg=3"
+  },
+  {
+   "id": "10-370",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-371",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.cleartax.in/cleartax-docs/gst-api-1/gst-api-reference/file-upload-api-reference"
+  },
+  {
+   "id": "10-372",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.cleartax.in/cleartax-docs/gst-gsp-api/gst-gsp-api-reference"
+  },
+  {
+   "id": "10-373",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.cleartax.in/cleartax-docs/gst-gsp-api/gst-gsp-api-reference"
+  },
+  {
+   "id": "10-374",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-375",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-376",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-377",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936"
+  },
+  {
+   "id": "10-378",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_22_29_00008_201318_1517807327856&filename=OCR27.03.2014.pdf&type=rule"
+  },
+  {
+   "id": "10-379",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf"
+  },
+  {
+   "id": "10-380",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"
+  },
+  {
+   "id": "10-381",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/bin/ebook/dms/getdocument?doc=MTcyODIyOTI0&docCategory=Notifications&type=open"
+  },
+  {
+   "id": "10-382",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v14.1.pdf"
+  },
+  {
+   "id": "10-383",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/e-invoicing-gsp-api/getting-started-with-einv-gsp-api/how-to-register-einv-gsp-on-irp"
+  },
+  {
+   "id": "10-384",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  },
+  {
+   "id": "10-385",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"
+  }
+ ]
+}

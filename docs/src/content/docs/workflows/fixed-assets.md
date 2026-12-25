@@ -1,0 +1,81 @@
+---
+title: "Fixed assets"
+description: "Asset register, capitalisation, depreciation under company law and tax law, transfers and disposal."
+sidebar:
+  order: 5
+---
+
+## Lifecycle
+
+~~~mermaid
+flowchart LR
+  B[Purchase bill or project cost] --> W[Capital work in progress]
+  W --> C[Capitalise: put to use]
+  B --> C
+  C --> D[Depreciate each period]
+  D --> T[Transfer between branches or entities]
+  D --> R[Revalue or impair]
+  D --> X[Dispose: sell, scrap, write off]
+~~~
+
+## Asset record
+
+| Group | Fields |
+|---|---|
+| Identity | Asset number, description, category, tag or serial, photos, location, custodian, branch, dimensions |
+| Acquisition | Supplier bill links, cost components (price, freight, installation, non-creditable tax, borrowing cost where capitalised), date acquired, date put to use |
+| Books (per layer) | Method, useful life or rate, residual value, depreciation start, accumulated depreciation, carrying amount |
+| Tax | Input credit taken and its conditions; tax-law block or class |
+| Other | Insurance, warranty, maintenance contract, pledge to a lender, grant received |
+
+## Depreciation in layers
+
+Company law and income-tax law compute depreciation differently. Each asset has one set of parameters per [layer](/core/dimensions-and-books/#layers-one-ledger-several-views).
+
+| Layer | Basis | Unit | Typical method |
+|---|---|---|---|
+| Statutory | Useful life prescribed or justified under company law and accounting standards | Individual asset or component | Straight line or diminishing balance (`12-006`), pro rata from availability for use (`04-063`, `04-092`) |
+| Tax | Rates prescribed by tax law | Block of assets | Written-down value on the block, with half-rate rules for part-year use |
+| Management | Owner's own view, if wanted | Asset | Any |
+
+The difference between statutory and tax depreciation feeds the deferred-tax computation. Rates and lives come from the country pack as effective-dated tables.
+
+## Events and journals
+
+| Event | Journal |
+|---|---|
+| Purchase for an asset under construction | Dr capital work in progress, Dr input tax where creditable, Cr supplier |
+| Capitalisation | Dr asset, Cr capital work in progress (or directly from the bill) |
+| Depreciation run | Dr depreciation by dimension, Cr accumulated depreciation; one run per layer |
+| Addition to an existing asset | Increases cost; life reassessed |
+| Transfer between branches | Dimension change; inter-branch lines under branch balancing; a taxable document if across registrations |
+| Transfer between entities | Sale in one, purchase in the other |
+| Revaluation or impairment | Per the applicable standard |
+| Sale | Remove cost and accumulated depreciation; Dr bank or buyer; Cr output tax where applicable; gain or loss |
+| Scrap or write-off | As sale with nil proceeds; credit reversal where law requires |
+| Grant related to an asset | Deferred income or reduction of cost per policy |
+
+## Controls and reports
+
+- Capitalisation threshold and category rules decide asset versus expense at bill coding.
+- Physical verification: lists by location and custodian, with scan-to-confirm and exception recording.
+- Asset register (`02-197`). The platform shows opening, additions, disposals and closing for cost and depreciation.
+- Ageing of capital work in progress.
+- Forecast of depreciation for budgets.
+
+## Leases
+
+Where the applicable standard requires lessee accounting on the balance sheet, a lease schedule creates the right-of-use asset, lease liability, interest and depreciation entries. Entities not required to do so book rent as an expense. The choice is a setting on the entity with the standard as its default.
+
+## Requirements
+
+| ID | Requirement | Priority |
+|---|---|---|
+| FA-01 | Asset register with cost components, location, custodian and dimensions | P1 |
+| FA-02 | Capital work in progress and capitalisation | P1 |
+| FA-03 | Depreciation runs per layer with pro-rata rules from pack tables | P1 |
+| FA-04 | Tax-law block computation alongside asset-wise statutory depreciation | P1 |
+| FA-05 | Transfer, revaluation, impairment, sale and scrap events | P1 |
+| FA-06 | Statutory register and capital-work-in-progress ageing | P1 |
+| FA-07 | Physical verification workflow | P2 |
+| FA-08 | Lease schedules | P2 |

@@ -1,0 +1,1945 @@
+{
+ "summary": {
+  "slug": "07-pain-points",
+  "claims": 193,
+  "unparseable_lines": 0,
+  "unique_urls": 110,
+  "counts": {
+   "exact": 105,
+   "fetch_failed": 85,
+   "not_found": 3
+  }
+ },
+ "results": [
+  {
+   "id": "07-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/discrepancy-between-ims-dashboard-and-gstr-2b-accepted-invoices-not-reflecting-in-2b-2955669.asp"
+  },
+  {
+   "id": "07-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/ims-not-computing-gstr2b-611280.asp"
+  },
+  {
+   "id": "07-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/gst-reconciliation-with-2a-572258.asp"
+  },
+  {
+   "id": "07-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.caclubindia.com/forum/2b-itc-reconciliation-611504.asp"
+  },
+  {
+   "id": "07-005",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/ja/community/topic/gst-2b-3b-mis-match"
+  },
+  {
+   "id": "07-006",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/gstr-2b-reconciliation"
+  },
+  {
+   "id": "07-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/fy-2024-25-lut-export-service-invoice-zero-rated-amended-in-fy-2025-26-sept-gstr-1-2955604.asp"
+  },
+  {
+   "id": "07-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.caclubindia.com/experts/credit-note-rejection-in-ims-and-gstr-3b-locking-2950384.asp"
+  },
+  {
+   "id": "07-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/gst-on-sales-returns-after-22nd-september-2025-614129.asp"
+  },
+  {
+   "id": "07-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.caclubindia.com/forum/tax-only-credit-note-614259.asp"
+  },
+  {
+   "id": "07-011",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/gst-e-invoice-limit-2912244.asp"
+  },
+  {
+   "id": "07-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/e-invoice-time-lapse-2949209.asp"
+  },
+  {
+   "id": "07-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/gst-e-invoice-time-limit--612772.asp"
+  },
+  {
+   "id": "07-014",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/e-way-bill-and-e-invoice-query"
+  },
+  {
+   "id": "07-015",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/e-way-bill-and-e-invoice-query"
+  },
+  {
+   "id": "07-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.techjockey.com/reviews/mybillbook-accounting-software"
+  },
+  {
+   "id": "07-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/tds-short-payment-for-challan-mismatch-590410.asp"
+  },
+  {
+   "id": "07-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/tds-return-error-code-t-fv-3141-urgent-2077514.asp"
+  },
+  {
+   "id": "07-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/need-help-on-revised-tds-return-27q--614079.asp"
+  },
+  {
+   "id": "07-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/tds-return-error-code-t-fv-3141-urgent-2077514.asp"
+  },
+  {
+   "id": "07-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/clarification-required-on-section-393-amp-reporting-code-sections-615450.asp"
+  },
+  {
+   "id": "07-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.caclubindia.com/forum/audit-trail-report-of-books-in-tally-prime-edit-log-610055.asp"
+  },
+  {
+   "id": "07-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/branch-accounting-in-tally-80889.asp"
+  },
+  {
+   "id": "07-024",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en-gb/community/topic/zoho-books-inter-company-integration"
+  },
+  {
+   "id": "07-025",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://help.zoho.com/portal/en-gb/community/topic/zoho-books-inter-company-integration"
+  },
+  {
+   "id": "07-026",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/hi/community/topic/company-multiple-branch-location-accounting"
+  },
+  {
+   "id": "07-027",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://help.zoho.com/portal/en/community/topic/zoho-books-branches-can-i-cross-charge-between-branches"
+  },
+  {
+   "id": "07-028",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en-gb/community/topic/missing-debit-and-credit-opening-balance-for-customers-and-vendors"
+  },
+  {
+   "id": "07-029",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/value-in-the-field-does-not-match-with-the-data-type-supported-by-us-15-7-2021"
+  },
+  {
+   "id": "07-030",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/zoho-books-and-tally-importation"
+  },
+  {
+   "id": "07-031",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/Accounting/comments/1ylaoif/our_cfo_wants_me_to_enter_transactions_from/"
+  },
+  {
+   "id": "07-032",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/zoho-books-api-limit-reduced-without-intimation"
+  },
+  {
+   "id": "07-033",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en-gb/community/topic/api-limit-throttled"
+  },
+  {
+   "id": "07-034",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 429,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/Zoho/comments/1sx1a8i"
+  },
+  {
+   "id": "07-035",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://help.zoho.com/portal/en/community/topic/bank-reconciliation-in-new-zoho-books"
+  },
+  {
+   "id": "07-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/zoho-books/reviews"
+  },
+  {
+   "id": "07-037",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1id1zge"
+  },
+  {
+   "id": "07-038",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1w53ocs"
+  },
+  {
+   "id": "07-039",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/1qojexq"
+  },
+  {
+   "id": "07-040",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1wmn131"
+  },
+  {
+   "id": "07-041",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1ybp5hj/how_are_you_all_handling_payment_followups_and/"
+  },
+  {
+   "id": "07-042",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1ym3ha2/agency_owners_how_do_you_keep_track_of_recurring/"
+  },
+  {
+   "id": "07-043",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/Indianbusinesses/comments/1rti402/my_honest_experience_with_vyapar_app_for_my/"
+  },
+  {
+   "id": "07-044",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/"
+  },
+  {
+   "id": "07-045",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1ybp5hj/how_are_you_all_handling_payment_followups_and/"
+  },
+  {
+   "id": "07-046",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1ybp5hj/how_are_you_all_handling_payment_followups_and/"
+  },
+  {
+   "id": "07-047",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 429,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/indianstartups/comments/1k1ybc3"
+  },
+  {
+   "id": "07-048",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/Indianbusinesses/comments/1rti402/my_honest_experience_with_vyapar_app_for_my/"
+  },
+  {
+   "id": "07-049",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/17630wb"
+  },
+  {
+   "id": "07-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/vyapar"
+  },
+  {
+   "id": "07-051",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/Indianbusinesses/comments/1rti402/my_honest_experience_with_vyapar_app_for_my/"
+  },
+  {
+   "id": "07-052",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/IndianEntrepreneur/comments/1uma4ok/tally_vs_cloud_accounting_genuinely_confused_need/"
+  },
+  {
+   "id": "07-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/vyapar"
+  },
+  {
+   "id": "07-054",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.in/software/71449/busy-accounting-software"
+  },
+  {
+   "id": "07-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/mybillbook-accounting-software"
+  },
+  {
+   "id": "07-056",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/busy-accounting-software"
+  },
+  {
+   "id": "07-057",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1kfxrl0"
+  },
+  {
+   "id": "07-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/how-to-open-tbk-file-in-tally--1944529.asp"
+  },
+  {
+   "id": "07-059",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1kfxrl0"
+  },
+  {
+   "id": "07-060",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/"
+  },
+  {
+   "id": "07-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/tally-erp-9"
+  },
+  {
+   "id": "07-062",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/?page=2"
+  },
+  {
+   "id": "07-063",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/"
+  },
+  {
+   "id": "07-064",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/deleting-multiple-entries-is-slow-595269.asp"
+  },
+  {
+   "id": "07-065",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/?page=2"
+  },
+  {
+   "id": "07-066",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1kfxrl0"
+  },
+  {
+   "id": "07-067",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/IndianEntrepreneur/comments/1uma4ok/tally_vs_cloud_accounting_genuinely_confused_need/"
+  },
+  {
+   "id": "07-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://apps.apple.com/in/app/vyapar-billing-invoice-app/id6478382307?see-all=reviews"
+  },
+  {
+   "id": "07-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/tally-erp-9"
+  },
+  {
+   "id": "07-070",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/?page=5"
+  },
+  {
+   "id": "07-071",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 429,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/smallbusinessindia/comments/1u3yp0u/bought_a_laptop_for_billing_but_vyapar_costs_5000/"
+  },
+  {
+   "id": "07-072",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.capterra.in/software/71449/busy-accounting-software"
+  },
+  {
+   "id": "07-073",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.trustpilot.com/review/busy.in"
+  },
+  {
+   "id": "07-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/mybillbook-accounting-software"
+  },
+  {
+   "id": "07-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://play.google.com/store/apps/details?id=in.busy.app&hl=en_US&gl=IN&showAllReviews=true"
+  },
+  {
+   "id": "07-076",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.in/software/151832/erp-software-9"
+  },
+  {
+   "id": "07-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://play.google.com/store/apps/details?id=com.margbooks&hl=en_US&gl=IN&showAllReviews=true"
+  },
+  {
+   "id": "07-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://apps.apple.com/in/app/eretail/id1217414784?see-all=reviews"
+  },
+  {
+   "id": "07-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.softwaresuggest.com/marg-accounting/reviews"
+  },
+  {
+   "id": "07-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/margerp-9"
+  },
+  {
+   "id": "07-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/margerp-9"
+  },
+  {
+   "id": "07-082",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.in/software/127762/tally-erp-9"
+  },
+  {
+   "id": "07-083",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/?page=2"
+  },
+  {
+   "id": "07-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/busy-accounting-software"
+  },
+  {
+   "id": "07-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/marg-accounting/reviews"
+  },
+  {
+   "id": "07-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/mybillbook-accounting-software"
+  },
+  {
+   "id": "07-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/tally-erp-9"
+  },
+  {
+   "id": "07-088",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/busy-accounting/reviews"
+  },
+  {
+   "id": "07-089",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/?page=2"
+  },
+  {
+   "id": "07-090",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.capterra.in/software/180579/vyapar"
+  },
+  {
+   "id": "07-091",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.capterra.in/software/151832/erp-software-9"
+  },
+  {
+   "id": "07-092",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/17630wb"
+  },
+  {
+   "id": "07-093",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.in/software/151832/erp-software-9"
+  },
+  {
+   "id": "07-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.techjockey.com/reviews/vyapar"
+  },
+  {
+   "id": "07-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/tally-prime-is-showing-license-expired-even-after-renewal-8211-what-can-be-done--613124.asp"
+  },
+  {
+   "id": "07-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.caclubindia.com/forum/problem-in-tally-while-editing-the-entries-321884.asp"
+  },
+  {
+   "id": "07-097",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaFinance/comments/1ufaonz"
+  },
+  {
+   "id": "07-098",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.com/p/127762/Tally-ERP-9/reviews/"
+  },
+  {
+   "id": "07-099",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/17630wb"
+  },
+  {
+   "id": "07-100",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/SoftwareProductsIndia/comments/1u99bf9"
+  },
+  {
+   "id": "07-101",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.in/software/180579/vyapar"
+  },
+  {
+   "id": "07-102",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 429,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/StartUpIndia/comments/1h7xv72"
+  },
+  {
+   "id": "07-103",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/1jh3znb"
+  },
+  {
+   "id": "07-104",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/busy-accounting/reviews"
+  },
+  {
+   "id": "07-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.softwaresuggest.com/marg-department-retail/reviews"
+  },
+  {
+   "id": "07-106",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/1qojexq"
+  },
+  {
+   "id": "07-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/mybillbook-accounting-software"
+  },
+  {
+   "id": "07-108",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/1v15khh/am_i_the_only_one_who_thinks_using_claude_to_file/"
+  },
+  {
+   "id": "07-109",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.capterra.in/software/180579/vyapar"
+  },
+  {
+   "id": "07-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352290&lang=1&reg=48"
+  },
+  {
+   "id": "07-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352290&lang=1&reg=48"
+  },
+  {
+   "id": "07-112",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352291&lang=2&reg=48"
+  },
+  {
+   "id": "07-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2279318&lang=1&reg=3"
+  },
+  {
+   "id": "07-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mse.ac.in/wp-content/uploads/2022/10/Working-Paper-229.pdf#page=23"
+  },
+  {
+   "id": "07-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.mse.ac.in/wp-content/uploads/2022/10/Working-Paper-229.pdf#page=23"
+  },
+  {
+   "id": "07-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mse.ac.in/wp-content/uploads/2022/10/Working-Paper-229.pdf#page=23"
+  },
+  {
+   "id": "07-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mse.ac.in/wp-content/uploads/2022/10/Working-Paper-229.pdf#page=23"
+  },
+  {
+   "id": "07-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mse.ac.in/wp-content/uploads/2022/10/Working-Paper-229.pdf#page=23"
+  },
+  {
+   "id": "07-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.jetir.org/papers/JETIRBP06065.pdf#page=5"
+  },
+  {
+   "id": "07-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.jetir.org/papers/JETIRBP06065.pdf#page=5"
+  },
+  {
+   "id": "07-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.jetir.org/papers/JETIRBP06065.pdf#page=5"
+  },
+  {
+   "id": "07-122",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.jetir.org/papers/JETIRBP06065.pdf#page=5"
+  },
+  {
+   "id": "07-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.aiacaonline.org/wp-content/uploads/2018/06/UNESCO-ICT-Report-Final_2016.pdf#page=12"
+  },
+  {
+   "id": "07-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.aiacaonline.org/wp-content/uploads/2018/06/UNESCO-ICT-Report-Final_2016.pdf#page=12"
+  },
+  {
+   "id": "07-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.accaglobal.com/content/dam/gb/policy-and-insights/reports/2026/gtt-india-2026.pdf#page=15"
+  },
+  {
+   "id": "07-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.accaglobal.com/content/dam/gb/policy-and-insights/reports/2026/gtt-india-2026.pdf#page=15"
+  },
+  {
+   "id": "07-127",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.accaglobal.com/content/dam/gb/policy-and-insights/reports/2026/gtt-india-2026.pdf#page=15"
+  },
+  {
+   "id": "07-128",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.accaglobal.com/content/dam/gb/policy-and-insights/reports/2025/gtt-2025-india-full.pdf#page=7"
+  },
+  {
+   "id": "07-129",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.accaglobal.com/content/dam/gb/policy-and-insights/reports/2025/gtt-2025-india-full.pdf#page=7"
+  },
+  {
+   "id": "07-130",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/wp-content/uploads/2023/05/GST-notification-10-central-tax-english-2023.pdf#page=1"
+  },
+  {
+   "id": "07-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/revised-time-limit-for-e-invoice-reporting-for-businesses-with-aato-of-%E2%82%B910-crores-above/"
+  },
+  {
+   "id": "07-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/revised-time-limit-for-e-invoice-reporting-for-businesses-with-aato-of-%E2%82%B910-crores-above/"
+  },
+  {
+   "id": "07-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "07-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163560&lang=2&reg=3"
+  },
+  {
+   "id": "07-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://einvoice6.gst.gov.in/content/einvoice-mandate/"
+  },
+  {
+   "id": "07-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq"
+  },
+  {
+   "id": "07-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq"
+  },
+  {
+   "id": "07-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/90049asb-faq-nlc.pdf"
+  },
+  {
+   "id": "07-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://cajournal.icai.org/article-details/audit-trail-requirements-responsibilities"
+  },
+  {
+   "id": "07-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://cajournal.icai.org/article-details/audit-trail-requirements-responsibilities"
+  },
+  {
+   "id": "07-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "07-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/credit-note-rejection-in-ims-and-gstr-3b-locking-2950384.asp"
+  },
+  {
+   "id": "07-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/gst-e-invoice-time-limit--612772.asp"
+  },
+  {
+   "id": "07-144",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 429,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/indianstartups/comments/1k1ybc3"
+  },
+  {
+   "id": "07-145",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 429,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/indianstartups/comments/1k1ybc3"
+  },
+  {
+   "id": "07-146",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1id1zge"
+  },
+  {
+   "id": "07-147",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1xkiulb/article_clerks_junior_cas_how_much_of_your_life/"
+  },
+  {
+   "id": "07-148",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/bank-feeds-and-duplicate-transactions"
+  },
+  {
+   "id": "07-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/clarification-required-on-section-393-amp-reporting-code-sections-615450.asp"
+  },
+  {
+   "id": "07-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/2b-itc-reconciliation-611504.asp"
+  },
+  {
+   "id": "07-151",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/zoho-books-api-limit-reduced-without-intimation"
+  },
+  {
+   "id": "07-152",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en-gb/community/topic/api-limit-throttled"
+  },
+  {
+   "id": "07-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://apps.apple.com/in/app/khatabook-vyapar-app/id1488204139?see-all=reviews"
+  },
+  {
+   "id": "07-154",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.trustpilot.com/review/www.khatabook.com"
+  },
+  {
+   "id": "07-155",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaFinance/comments/1ufaonz"
+  },
+  {
+   "id": "07-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf?v=20261109090553#page=6"
+  },
+  {
+   "id": "07-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf?v=20261109090553#page=6"
+  },
+  {
+   "id": "07-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tgct.gov.in/tgportal/staffcollege/bind_central_notifications.aspx?type=Tax"
+  },
+  {
+   "id": "07-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cgstcustvmzone.gov.in/introduction-of-e-invoicing-facility-for-recipient-generated-self-invoices-under-reverse-charge-mechanism-for-domestic-supplies-from-unregistered-persons-rcmdom-and-import-of-services-rcmimp/"
+  },
+  {
+   "id": "07-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cgstcustvmzone.gov.in/subject-advisory-on-implementation-of-e-invoicing-for-rcm-domestic-supplies-rcmdom-and-import-of-services-rcmimp-with-effect-from-1st-january-2027-2/"
+  },
+  {
+   "id": "07-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cgstcustvmzone.gov.in/subject-advisory-on-implementation-of-e-invoicing-for-rcm-domestic-supplies-rcmdom-and-import-of-services-rcmimp-with-effect-from-1st-january-2027-2/"
+  },
+  {
+   "id": "07-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719#page=98"
+  },
+  {
+   "id": "07-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719#page=98"
+  },
+  {
+   "id": "07-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719#page=98"
+  },
+  {
+   "id": "07-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/ewb_no_14digits_advisory.pdf#page=1"
+  },
+  {
+   "id": "07-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/ewb_no_14digits_advisory.pdf#page=1"
+  },
+  {
+   "id": "07-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2320934&lang=1&reg=3"
+  },
+  {
+   "id": "07-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719#page=98"
+  },
+  {
+   "id": "07-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/challan-date-incorrect-in-filed-tds-return-503200.asp"
+  },
+  {
+   "id": "07-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/tds-return-error-code-t-fv-3141-urgent-2077514.asp"
+  },
+  {
+   "id": "07-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/e-invoice-generation-time-limit-611455.asp"
+  },
+  {
+   "id": "07-172",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/17630wb"
+  },
+  {
+   "id": "07-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/tax-only-credit-note-614259.asp"
+  },
+  {
+   "id": "07-174",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/e-way-bill-and-e-invoice-query"
+  },
+  {
+   "id": "07-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.techjockey.com/reviews/vyapar"
+  },
+  {
+   "id": "07-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf#page=2"
+  },
+  {
+   "id": "07-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf#page=2"
+  },
+  {
+   "id": "07-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719#page=98"
+  },
+  {
+   "id": "07-179",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaBusiness/comments/1kfxrl0"
+  },
+  {
+   "id": "07-180",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1wmj37v"
+  },
+  {
+   "id": "07-181",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/zoho-books-and-tally-importation"
+  },
+  {
+   "id": "07-182",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/IndiaTax/comments/1v15khh/am_i_the_only_one_who_thinks_using_claude_to_file/"
+  },
+  {
+   "id": "07-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://apps.apple.com/in/app/busy-gst-billing-accounting/id1662346018?see-all=reviews"
+  },
+  {
+   "id": "07-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/ims-action-610889.asp"
+  },
+  {
+   "id": "07-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/e-invoice-applicability-if-turnover-cross-5-crore-during-current-fy-603439.asp"
+  },
+  {
+   "id": "07-186",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://help.zoho.com/portal/en/community/topic/zoho-books-api-limit-reduced-without-intimation"
+  },
+  {
+   "id": "07-187",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1id1zge"
+  },
+  {
+   "id": "07-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/experts/fy-2024-25-lut-export-service-invoice-zero-rated-amended-in-fy-2025-26-sept-gstr-1-2955604.asp"
+  },
+  {
+   "id": "07-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.caclubindia.com/forum/need-help-on-revised-tds-return-27q--614079.asp"
+  },
+  {
+   "id": "07-190",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1qpdxg0"
+  },
+  {
+   "id": "07-191",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "medium",
+   "url": "https://www.reddit.com/r/CFO/comments/1ytbjhn/best_way_to_handle_intercompany_reconciliation/"
+  },
+  {
+   "id": "07-192",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/Accounting/comments/1i2xnfo"
+  },
+  {
+   "id": "07-193",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "community",
+   "confidence": "low",
+   "url": "https://www.reddit.com/r/CharteredAccountants/comments/1qpdxg0"
+  }
+ ]
+}

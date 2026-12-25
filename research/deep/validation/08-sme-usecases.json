@@ -1,0 +1,3165 @@
+{
+ "summary": {
+  "slug": "08-sme-usecases",
+  "claims": 315,
+  "unparseable_lines": 0,
+  "unique_urls": 96,
+  "counts": {
+   "exact": 293,
+   "fetch_failed": 19,
+   "not_found": 3
+  }
+ },
+ "results": [
+  {
+   "id": "08-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38"
+  },
+  {
+   "id": "08-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352290&lang=1&reg=48"
+  },
+  {
+   "id": "08-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352290&lang=1&reg=48"
+  },
+  {
+   "id": "08-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352290&lang=1&reg=48"
+  },
+  {
+   "id": "08-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1555596&lang=2&reg=48"
+  },
+  {
+   "id": "08-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/59e26b1acf37ac7f1a4deeb6df86e18e.pdf#page=37"
+  },
+  {
+   "id": "08-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/59e26b1acf37ac7f1a4deeb6df86e18e.pdf#page=37"
+  },
+  {
+   "id": "08-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/59e26b1acf37ac7f1a4deeb6df86e18e.pdf#page=37"
+  },
+  {
+   "id": "08-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/59e26b1acf37ac7f1a4deeb6df86e18e.pdf#page=37"
+  },
+  {
+   "id": "08-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/59e26b1acf37ac7f1a4deeb6df86e18e.pdf#page=37"
+  },
+  {
+   "id": "08-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/59e26b1acf37ac7f1a4deeb6df86e18e.pdf#page=37"
+  },
+  {
+   "id": "08-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1523906&lang=2&reg=48"
+  },
+  {
+   "id": "08-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244457&lang=1&reg=3"
+  },
+  {
+   "id": "08-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244457&lang=1&reg=3"
+  },
+  {
+   "id": "08-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244457&lang=1&reg=3"
+  },
+  {
+   "id": "08-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244457&lang=1&reg=3"
+  },
+  {
+   "id": "08-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2279318&lang=1&reg=3"
+  },
+  {
+   "id": "08-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352952&lang=1&reg=3"
+  },
+  {
+   "id": "08-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352952&lang=1&reg=3"
+  },
+  {
+   "id": "08-031",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/What-Is-Financial-Management"
+  },
+  {
+   "id": "08-032",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/What-Is-Financial-Management"
+  },
+  {
+   "id": "08-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/record-to-report-overview"
+  },
+  {
+   "id": "08-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/guidance/business-processes/record-to-report-overview"
+  },
+  {
+   "id": "08-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FS_Notification.aspx?Id=13526&Mode=0&fn=9"
+  },
+  {
+   "id": "08-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FS_Notification.aspx?Id=13526&Mode=0&fn=9"
+  },
+  {
+   "id": "08-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FS_Notification.aspx?Id=13526&Mode=0&fn=9"
+  },
+  {
+   "id": "08-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FS_Notification.aspx?Id=13526&Mode=0&fn=9"
+  },
+  {
+   "id": "08-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FS_Notification.aspx?Id=13526&Mode=0&fn=9"
+  },
+  {
+   "id": "08-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/commonman/english/scripts/FAQs.aspx?Id=3138"
+  },
+  {
+   "id": "08-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cgtmse.in/Default/ViewFile/?id=1742382157365_Circular+No.+2502024-25+5cr+to+10+cr.pdf&path=Circular#page=1"
+  },
+  {
+   "id": "08-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cgtmse.in/Default/ViewFile/?id=1742382157365_Circular+No.+2502024-25+5cr+to+10+cr.pdf&path=Circular#page=1"
+  },
+  {
+   "id": "08-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1990977&lang=2&reg=48"
+  },
+  {
+   "id": "08-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=158599&lang=1&reg=5"
+  },
+  {
+   "id": "08-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FAQDisplay.aspx?Id=95"
+  },
+  {
+   "id": "08-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FAQDisplay.aspx?Id=95"
+  },
+  {
+   "id": "08-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FAQDisplay.aspx?Id=95"
+  },
+  {
+   "id": "08-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.ycombinator.com/safe"
+  },
+  {
+   "id": "08-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://stripe.com/resources/more/how-to-calculate-startup-runway"
+  },
+  {
+   "id": "08-050",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.mca.gov.in/content/mca/global/en/home.html"
+  },
+  {
+   "id": "08-051",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.mca.gov.in/content/mca/global/en/home.html"
+  },
+  {
+   "id": "08-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://udyamregistration.gov.in/docs/Buletin-II-Analysis-of-Udyam-Registration-Data.pdf"
+  },
+  {
+   "id": "08-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dashboard.msme.gov.in/"
+  },
+  {
+   "id": "08-062",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "low",
+   "url": "https://dashboard.msme.gov.in/Udyam_Statewise.aspx"
+  },
+  {
+   "id": "08-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FAQDisplay.aspx?Id=95"
+  },
+  {
+   "id": "08-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/FAQDisplay.aspx?Id=95"
+  },
+  {
+   "id": "08-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.kotak.bank.in/content/dam/Kotak/Customer-Service/Download-Forms/SME-Banking/Working-Capital-Finance/bba-wc-master-facility-agreement.pdf#page=48"
+  },
+  {
+   "id": "08-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.kotak.bank.in/content/dam/Kotak/Customer-Service/Download-Forms/SME-Banking/Working-Capital-Finance/bba-wc-master-facility-agreement.pdf#page=48"
+  },
+  {
+   "id": "08-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.kotak.bank.in/content/dam/Kotak/Customer-Service/Download-Forms/SME-Banking/Working-Capital-Finance/bba-wc-master-facility-agreement.pdf#page=48"
+  },
+  {
+   "id": "08-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.kotak.bank.in/content/dam/Kotak/Customer-Service/Download-Forms/SME-Banking/Working-Capital-Finance/bba-wc-master-facility-agreement.pdf#page=48"
+  },
+  {
+   "id": "08-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/commonman/english/scripts/FAQs.aspx?Id=3138"
+  },
+  {
+   "id": "08-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/commonman/english/scripts/FAQs.aspx?Id=3138"
+  },
+  {
+   "id": "08-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/commonman/english/scripts/FAQs.aspx?Id=3138"
+  },
+  {
+   "id": "08-079",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://community.gofrugal.com/portal/en/kb/gofrugalretaileasyoncloud/sales-management/sales-bill/articles/sales-related-reports"
+  },
+  {
+   "id": "08-080",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://community.gofrugal.com/portal/en/kb/gofrugalretaileasyoncloud/sales-management/sales-bill/articles/sales-related-reports"
+  },
+  {
+   "id": "08-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.gofrugal.com/restaurant/accounting-software/"
+  },
+  {
+   "id": "08-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.gofrugal.com/restaurant/accounting-software/"
+  },
+  {
+   "id": "08-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://bizom.com/distributor-management-system/"
+  },
+  {
+   "id": "08-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://bizom.com/distributor-management-system/"
+  },
+  {
+   "id": "08-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://bizom.com/distributor-management-system/"
+  },
+  {
+   "id": "08-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://blog.petpooja.com/operations-workflows/petpooja-add-ons-to-improve-your-customer-service/"
+  },
+  {
+   "id": "08-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.practo.com/practo-ray/reports/reports-on-payment/"
+  },
+  {
+   "id": "08-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.practo.com/practo-ray/reports/reports-on-payment/"
+  },
+  {
+   "id": "08-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://support.fedena.com/support/solutions/articles/211498-how-can-i-view-student-wise-fees-report-"
+  },
+  {
+   "id": "08-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://support.fedena.com/support/solutions/articles/211498-how-can-i-view-student-wise-fees-report-"
+  },
+  {
+   "id": "08-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://sell.amazon.in/fees-and-pricing"
+  },
+  {
+   "id": "08-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders"
+  },
+  {
+   "id": "08-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders"
+  },
+  {
+   "id": "08-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-096",
+   "status": "exact",
+   "score": 0.99,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-097",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/projects/functions.html"
+  },
+  {
+   "id": "08-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/projects/functions.html"
+  },
+  {
+   "id": "08-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/subcontracting"
+  },
+  {
+   "id": "08-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://answers.zenoti.com/help/v2/zenoti-mobile-app/view-salon-summary-report.html"
+  },
+  {
+   "id": "08-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://answers.zenoti.com/help/v2/zenoti-mobile-app/view-salon-summary-report.html"
+  },
+  {
+   "id": "08-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://bahmni.atlassian.net/wiki/spaces/BAH/pages/13107215/Features"
+  },
+  {
+   "id": "08-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://bahmni.atlassian.net/wiki/spaces/BAH/pages/13107215/Features"
+  },
+  {
+   "id": "08-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://bahmni.atlassian.net/wiki/spaces/BAH/pages/13107215/Features"
+  },
+  {
+   "id": "08-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/jewellery/158234/1/How-to-receive-old-gold"
+  },
+  {
+   "id": "08-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://fssai.gov.in/docs/food-law/regulations/Comp_Licensing_Registration_Version_III_04_12_2026.pdf#page=3"
+  },
+  {
+   "id": "08-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.equitylist.co/blog-post/product-recap-q2-2025"
+  },
+  {
+   "id": "08-108",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.equitylist.co/blog-post/product-recap-q2-2025"
+  },
+  {
+   "id": "08-109",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_FemaNotifications.aspx?Id=11723"
+  },
+  {
+   "id": "08-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_FemaNotifications.aspx?Id=11723"
+  },
+  {
+   "id": "08-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_FemaNotifications.aspx?Id=11723"
+  },
+  {
+   "id": "08-112",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_FemaNotifications.aspx?Id=11723"
+  },
+  {
+   "id": "08-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961"
+  },
+  {
+   "id": "08-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961"
+  },
+  {
+   "id": "08-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961"
+  },
+  {
+   "id": "08-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961"
+  },
+  {
+   "id": "08-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961"
+  },
+  {
+   "id": "08-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961"
+  },
+  {
+   "id": "08-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961"
+  },
+  {
+   "id": "08-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=11200"
+  },
+  {
+   "id": "08-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.bis.gov.in/hallmarking-jewellers/?lang=en"
+  },
+  {
+   "id": "08-122",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cgtmse.in/Default/ViewFile/?id=1743176302611_CGTMSE+-+Scheme+Document+CGS+I_updated+as+on+Apr+1+2025.pdf&path=Page#page=4"
+  },
+  {
+   "id": "08-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cgtmse.in/Default/ViewFile/?id=1743176302611_CGTMSE+-+Scheme+Document+CGS+I_updated+as+on+Apr+1+2025.pdf&path=Page#page=4"
+  },
+  {
+   "id": "08-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-127",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-128",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-129",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-130",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-145",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3"
+  },
+  {
+   "id": "08-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://blog.hotelogix.com/important-reports-enterprise-hotel-businesses-hlxe/"
+  },
+  {
+   "id": "08-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://blog.hotelogix.com/important-reports-enterprise-hotel-businesses-hlxe/"
+  },
+  {
+   "id": "08-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.fuelops.org/"
+  },
+  {
+   "id": "08-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.traacs.in/integrations/"
+  },
+  {
+   "id": "08-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.traacs.in/integrations/"
+  },
+  {
+   "id": "08-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.fmsapp.in/"
+  },
+  {
+   "id": "08-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.fmsapp.in/"
+  },
+  {
+   "id": "08-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://fandbos.com/restaurant-franchise-management-software"
+  },
+  {
+   "id": "08-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.chargebee.com/docs/revrec/revrec-premium/revrec-premium-understanding-journal-entries"
+  },
+  {
+   "id": "08-170",
+   "status": "exact",
+   "score": 0.99,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.chargebee.com/docs/revrec/revrec-premium/revrec-premium-understanding-journal-entries"
+  },
+  {
+   "id": "08-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.urbanpiper.com/case-study/the-pizza-bakery-reconciliation-tool"
+  },
+  {
+   "id": "08-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.urbanpiper.com/case-study/the-pizza-bakery-reconciliation-tool"
+  },
+  {
+   "id": "08-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.axis.bank.in/docs/default-source/default-document-library/consolidated-faqs-list-for-msme-corner.pdf#page=8"
+  },
+  {
+   "id": "08-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.axis.bank.in/docs/default-source/default-document-library/consolidated-faqs-list-for-msme-corner.pdf#page=8"
+  },
+  {
+   "id": "08-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13400"
+  },
+  {
+   "id": "08-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13400"
+  },
+  {
+   "id": "08-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=13400"
+  },
+  {
+   "id": "08-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/statutory-forms/popular-form/form10bd-10be-faq"
+  },
+  {
+   "id": "08-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-87"
+  },
+  {
+   "id": "08-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-87"
+  },
+  {
+   "id": "08-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-87"
+  },
+  {
+   "id": "08-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-87"
+  },
+  {
+   "id": "08-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-87"
+  },
+  {
+   "id": "08-184",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mohua.gov.in/static/uploads/2025/12/542144159b61c980253a694f478d3a5d.pdf"
+  },
+  {
+   "id": "08-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://compliance.fcraonline.in/2026/08/fcra-compliance-filings.html"
+  },
+  {
+   "id": "08-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/94042indas2025-26-115.pdf"
+  },
+  {
+   "id": "08-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/94042indas2025-26-115.pdf"
+  },
+  {
+   "id": "08-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://cdn.taxmann.com/BookshopFiles/bookfiles/1758538152447_Indian_Accounting_Standard--IND_AS-9789371264624.pdf"
+  },
+  {
+   "id": "08-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/stock-entry.html"
+  },
+  {
+   "id": "08-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/sales-partner"
+  },
+  {
+   "id": "08-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/sales-partner"
+  },
+  {
+   "id": "08-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/CGST-Act-Updated-30092020.pdf#page=53"
+  },
+  {
+   "id": "08-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://udyamregistration.gov.in/docs/Udyam%20Registration%20Booklet.pdf#page=5"
+  },
+  {
+   "id": "08-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://cdn.gofrugal.com/retail-chain-features.html"
+  },
+  {
+   "id": "08-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules%201945_2024%2009.09.2024.pdf#page=44"
+  },
+  {
+   "id": "08-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules%201945_2024%2009.09.2024.pdf#page=44"
+  },
+  {
+   "id": "08-200",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://epfindia.gov.in/site_docs/PDFs/OnlineECR_PDFs/FAQs.pdf#page=1"
+  },
+  {
+   "id": "08-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.esic.gov.in/attachments/files/faq.pdf#page=7"
+  },
+  {
+   "id": "08-202",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://creliohealth.com/us/lims/laboratory-data/lab-data-management"
+  },
+  {
+   "id": "08-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/project-costing"
+  },
+  {
+   "id": "08-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.fssai.gov.in/docs/whatsnew/advisories-orders/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf#page=1"
+  },
+  {
+   "id": "08-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.fssai.gov.in/docs/whatsnew/advisories-orders/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf#page=1"
+  },
+  {
+   "id": "08-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.fssai.gov.in/docs/whatsnew/advisories-orders/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf#page=1"
+  },
+  {
+   "id": "08-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.fssai.gov.in/docs/whatsnew/advisories-orders/69b4054bb6cd6Order%20dated%2013thMarch2026_Revised%20Turnover%20threshold.pdf#page=1"
+  },
+  {
+   "id": "08-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2248005&reg=48&lang=2"
+  },
+  {
+   "id": "08-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-91"
+  },
+  {
+   "id": "08-210",
+   "status": "not_found",
+   "score": 0.25,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-91"
+  },
+  {
+   "id": "08-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://wm.incometaxindia.gov.in/w/section-140-91"
+  },
+  {
+   "id": "08-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/60293asb49121.pdf"
+  },
+  {
+   "id": "08-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.sirc-icai.org/past_programmes_uploads/1.%20Ind%20AS%20102%20(1).pdf"
+  },
+  {
+   "id": "08-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.sirc-icai.org/past_programmes_uploads/1.%20Ind%20AS%20102%20(1).pdf"
+  },
+  {
+   "id": "08-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://axis.bank.in/business-banking/small-business-banking/working-capital-loans/gst-based-overdraft"
+  },
+  {
+   "id": "08-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://hdfc.bank.in/msme-banking/business-overdraft-loan/gst-overdraft-loan"
+  },
+  {
+   "id": "08-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tutorial.margcompusoft.com/tutorial/101988"
+  },
+  {
+   "id": "08-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://gofrugal.com/distribution/wholesale-pharma-software.html"
+  },
+  {
+   "id": "08-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-226",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-227",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://udyamregistration.gov.in/docs/Buletin-III-Analysis-of-Udyam-Registration-Data.pdf"
+  },
+  {
+   "id": "08-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://udyamregistration.gov.in/docs/Buletin-III-Analysis-of-Udyam-Registration-Data.pdf"
+  },
+  {
+   "id": "08-234",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-235",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-236",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-237",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-238",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-239",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-240",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-241",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-242",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-243",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-244",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.apqc.org/what-we-do/benchmarking/open-standards-benchmarking/measures/total-finance-function-cost-finance-0"
+  },
+  {
+   "id": "08-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1906358&lang=2&reg=3"
+  },
+  {
+   "id": "08-246",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1906358&lang=2&reg=3"
+  },
+  {
+   "id": "08-247",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1906358&lang=2&reg=3"
+  },
+  {
+   "id": "08-248",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/Creation_of_Outward_Supplies_Return_in_GSTR-1.htm"
+  },
+  {
+   "id": "08-249",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQ_gstr2b.htm"
+  },
+  {
+   "id": "08-250",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQ_gstr2b.htm"
+  },
+  {
+   "id": "08-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/banking/reconciliation.html"
+  },
+  {
+   "id": "08-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/expense/help/approvals/overview/"
+  },
+  {
+   "id": "08-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/asset-reports"
+  },
+  {
+   "id": "08-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/erpnext/asset-reports"
+  },
+  {
+   "id": "08-255",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/how-to-process-payroll-in-frappehr"
+  },
+  {
+   "id": "08-256",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/hr/how-to-process-payroll-in-frappehr"
+  },
+  {
+   "id": "08-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.equitylist.co/blog-post/data-room"
+  },
+  {
+   "id": "08-258",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://stripe.com/resources/more/investment-fundraising-strategies"
+  },
+  {
+   "id": "08-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-263",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-264",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-265",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-266",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352404&lang=1&reg=3"
+  },
+  {
+   "id": "08-267",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://msme.gov.in/static/uploads/2026/09/96a576af2b06519ec2f248c310fcfdfb.pdf"
+  },
+  {
+   "id": "08-268",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13"
+  },
+  {
+   "id": "08-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://msme.gov.in/static/uploads/2026/09/96a576af2b06519ec2f248c310fcfdfb.pdf"
+  },
+  {
+   "id": "08-270",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://msme.gov.in/static/uploads/2026/09/96a576af2b06519ec2f248c310fcfdfb.pdf"
+  },
+  {
+   "id": "08-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13290&Mode=0"
+  },
+  {
+   "id": "08-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13290&Mode=0"
+  },
+  {
+   "id": "08-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13290&Mode=0"
+  },
+  {
+   "id": "08-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13290&Mode=0"
+  },
+  {
+   "id": "08-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352404&lang=1&reg=3"
+  },
+  {
+   "id": "08-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://stripe.com/resources/more/how-to-use-monthly-recurring-revenue-mrr-and-annual-recurring-revenue-arr-to-guide-growth"
+  },
+  {
+   "id": "08-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://stripe.com/resources/more/how-to-use-monthly-recurring-revenue-mrr-and-annual-recurring-revenue-arr-to-guide-growth"
+  },
+  {
+   "id": "08-278",
+   "status": "exact",
+   "score": 0.99,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://stripe.com/resources/more/how-to-use-monthly-recurring-revenue-mrr-and-annual-recurring-revenue-arr-to-guide-growth"
+  },
+  {
+   "id": "08-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders"
+  },
+  {
+   "id": "08-280",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders"
+  },
+  {
+   "id": "08-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/exporting-orders"
+  },
+  {
+   "id": "08-282",
+   "status": "exact",
+   "score": 0.99,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-283",
+   "status": "exact",
+   "score": 0.99,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-284",
+   "status": "exact",
+   "score": 0.99,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-285",
+   "status": "exact",
+   "score": 0.99,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/api/settlements/fetch-recon/"
+  },
+  {
+   "id": "08-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.chargebee.com/docs/revrec/revrec-premium/revrec-premium-understanding-journal-entries"
+  },
+  {
+   "id": "08-287",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-289",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-296",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-297",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-305",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-308",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  },
+  {
+   "id": "08-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf"
+  }
+ ]
+}

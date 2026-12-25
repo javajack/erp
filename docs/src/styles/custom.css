@@ -1,0 +1,15 @@
+:root {
+	--sl-content-width: 54rem;
+}
+.sl-markdown-content table { font-size: 0.9rem; display: table; width: 100%; }
+.sl-markdown-content th { white-space: nowrap; }
+.sl-markdown-content .mermaid { display: flex; justify-content: center; margin: 1.5rem 0; }
+figure.diagram { margin: 1.5rem 0; }
+figure.diagram svg { width: 100%; height: auto; }
+figure.diagram figcaption { font-size: 0.85rem; color: var(--sl-color-gray-3); text-align: center; margin-top: 0.5rem; }
+.claim { font-size: 0.75rem; color: var(--sl-color-gray-3); white-space: nowrap; }
+
+/* Wide time-axis diagrams stay legible and scroll sideways instead of shrinking */
+pre.mermaid { overflow-x: auto; }
+.sl-markdown-content .mermaid:has(svg[aria-roledescription="gantt"]) { justify-content: flex-start; }
+pre.mermaid svg[aria-roledescription="gantt"] { min-width: 1150px; max-width: none !important; height: auto; }

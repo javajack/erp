@@ -1,0 +1,3924 @@
+{
+ "summary": {
+  "slug": "06-competitors",
+  "claims": 391,
+  "unparseable_lines": 0,
+  "unique_urls": 164,
+  "counts": {
+   "exact": 389,
+   "fetch_failed": 2
+  }
+ },
+ "results": [
+  {
+   "id": "06-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://tallysolutions.com/tally-prime-server/"
+  },
+  {
+   "id": "06-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/tally-prime-server/"
+  },
+  {
+   "id": "06-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/tallyprime-cloud-access/"
+  },
+  {
+   "id": "06-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://tallysolutions.com/tallyprime-cloud-access/"
+  },
+  {
+   "id": "06-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/busy-online-pricing/"
+  },
+  {
+   "id": "06-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/busy-online-pricing/"
+  },
+  {
+   "id": "06-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/busy-online-pricing/"
+  },
+  {
+   "id": "06-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://realbooks.in/pricing/"
+  },
+  {
+   "id": "06-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://realbooks.in/pricing/"
+  },
+  {
+   "id": "06-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://realbooks.in/pricing/"
+  },
+  {
+   "id": "06-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://realbooks.in/pricing/"
+  },
+  {
+   "id": "06-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://realbooks.in/pricing/"
+  },
+  {
+   "id": "06-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://giddh.com/in/pricing"
+  },
+  {
+   "id": "06-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://profitbooks.net/pricing/"
+  },
+  {
+   "id": "06-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://profitbooks.net/pricing/"
+  },
+  {
+   "id": "06-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://profitbooks.net/pricing/"
+  },
+  {
+   "id": "06-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://profitbooks.net/pricing/"
+  },
+  {
+   "id": "06-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/refrens-premium"
+  },
+  {
+   "id": "06-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/refrens-premium"
+  },
+  {
+   "id": "06-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/refrens-premium"
+  },
+  {
+   "id": "06-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/refrens-premium"
+  },
+  {
+   "id": "06-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/invoice/pricing/"
+  },
+  {
+   "id": "06-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/invoice/pricing/"
+  },
+  {
+   "id": "06-056",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://quickbooks.intuit.com/in/"
+  },
+  {
+   "id": "06-057",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://quickbooks.intuit.com/in/"
+  },
+  {
+   "id": "06-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.xero.com/us/pricing-plans/"
+  },
+  {
+   "id": "06-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.xero.com/us/pricing-plans/"
+  },
+  {
+   "id": "06-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.xero.com/us/pricing-plans/"
+  },
+  {
+   "id": "06-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/pricing"
+  },
+  {
+   "id": "06-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/pricing"
+  },
+  {
+   "id": "06-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/pricing"
+  },
+  {
+   "id": "06-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.microsoft.com/en-in/dynamics-365/products/business-central/pricing"
+  },
+  {
+   "id": "06-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.microsoft.com/en-in/dynamics-365/products/business-central/pricing"
+  },
+  {
+   "id": "06-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.microsoft.com/en-in/dynamics-365/products/business-central/pricing"
+  },
+  {
+   "id": "06-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://taxone.vyapar.com/pricing"
+  },
+  {
+   "id": "06-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://tallysolutions.com/buy-tally/"
+  },
+  {
+   "id": "06-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://tallysolutions.com/buy-tally/"
+  },
+  {
+   "id": "06-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-5/"
+  },
+  {
+   "id": "06-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-5/"
+  },
+  {
+   "id": "06-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-5-1/"
+  },
+  {
+   "id": "06-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-6/"
+  },
+  {
+   "id": "06-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-6/"
+  },
+  {
+   "id": "06-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tallyprime-features-release-wise/"
+  },
+  {
+   "id": "06-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tallyprime-features-release-wise/"
+  },
+  {
+   "id": "06-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tallyprime-features-release-wise/"
+  },
+  {
+   "id": "06-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/taxation/"
+  },
+  {
+   "id": "06-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/taxation/"
+  },
+  {
+   "id": "06-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/taxation/"
+  },
+  {
+   "id": "06-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/invoicing-and-accounting/"
+  },
+  {
+   "id": "06-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/invoicing-and-accounting/"
+  },
+  {
+   "id": "06-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/invoicing-and-accounting/"
+  },
+  {
+   "id": "06-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/credit-and-cashflow-management/"
+  },
+  {
+   "id": "06-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/payroll-management/"
+  },
+  {
+   "id": "06-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/enhanced-security-management/"
+  },
+  {
+   "id": "06-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/banking/"
+  },
+  {
+   "id": "06-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/connected-banking/"
+  },
+  {
+   "id": "06-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/budgets/"
+  },
+  {
+   "id": "06-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/cost-centre-class/"
+  },
+  {
+   "id": "06-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-company/group-company-tally/"
+  },
+  {
+   "id": "06-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/integration-initiated-from-tally/"
+  },
+  {
+   "id": "06-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/release-notes-docs-by-ira-tallyprime/"
+  },
+  {
+   "id": "06-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/release-notes-docs-by-ira-tallyprime/"
+  },
+  {
+   "id": "06-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/pricing/"
+  },
+  {
+   "id": "06-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/pricing/"
+  },
+  {
+   "id": "06-097",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/branches/basic-functions.html"
+  },
+  {
+   "id": "06-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/kb/taxes/add-msme-details.html"
+  },
+  {
+   "id": "06-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/whats-new.html"
+  },
+  {
+   "id": "06-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/whats-new.html"
+  },
+  {
+   "id": "06-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/pricing"
+  },
+  {
+   "id": "06-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-features.html"
+  },
+  {
+   "id": "06-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://margcompusoft.com/marg-features.html"
+  },
+  {
+   "id": "06-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://margcompusoft.com/marg-features.html"
+  },
+  {
+   "id": "06-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/accounting-software.html"
+  },
+  {
+   "id": "06-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/accounting-software.html"
+  },
+  {
+   "id": "06-108",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://margcompusoft.com/accounting-software.html"
+  },
+  {
+   "id": "06-109",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://margbooks.com/api-integration.html"
+  },
+  {
+   "id": "06-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/faqs/third-party-services/integration/1/"
+  },
+  {
+   "id": "06-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/standard/"
+  },
+  {
+   "id": "06-112",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/enterprise/"
+  },
+  {
+   "id": "06-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/enterprise/"
+  },
+  {
+   "id": "06-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/basic/"
+  },
+  {
+   "id": "06-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/basic/"
+  },
+  {
+   "id": "06-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/"
+  },
+  {
+   "id": "06-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/platinum-plan"
+  },
+  {
+   "id": "06-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "low",
+   "url": "https://vyaparapp.in/platinum-plan"
+  },
+  {
+   "id": "06-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/"
+  },
+  {
+   "id": "06-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/"
+  },
+  {
+   "id": "06-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/"
+  },
+  {
+   "id": "06-122",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/"
+  },
+  {
+   "id": "06-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://vyaparapp.in/use-cases/payment-integrations"
+  },
+  {
+   "id": "06-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-127",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://mybillbook.in/pricing-plans"
+  },
+  {
+   "id": "06-128",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://mybillbook.in/pricing-plans"
+  },
+  {
+   "id": "06-129",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://mybillbook.in/pricing-plans"
+  },
+  {
+   "id": "06-130",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://mybillbook.in/pricing-plans"
+  },
+  {
+   "id": "06-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/how-to-generate-e-invoice-on-irp-using-tallyprime-tallyhelp/"
+  },
+  {
+   "id": "06-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/help/settings/income-tds.html"
+  },
+  {
+   "id": "06-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/gst/"
+  },
+  {
+   "id": "06-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "06-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "06-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "06-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/api/v3/introduction/"
+  },
+  {
+   "id": "06-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/integrations/data-sync.html"
+  },
+  {
+   "id": "06-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/expense/help/integrations/zoho-books/"
+  },
+  {
+   "id": "06-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/payroll/"
+  },
+  {
+   "id": "06-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/mcp/zoho-books-mcp.html"
+  },
+  {
+   "id": "06-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/ai-features/ai-features.html"
+  },
+  {
+   "id": "06-145",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/help/ai-features/ai-features.html"
+  },
+  {
+   "id": "06-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/books/whats-new/2026-wrapped.html"
+  },
+  {
+   "id": "06-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://care.margcompusoft.com/margerp/gstr-2a-2b-reconciliation/179260/1/what-is-the-process-of-gstr-2b-reconciliation-in-marg-software"
+  },
+  {
+   "id": "06-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/"
+  },
+  {
+   "id": "06-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/"
+  },
+  {
+   "id": "06-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/features/accounts/13/"
+  },
+  {
+   "id": "06-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://vyaparapp.in/guides/how-to-set-up-bank-details-and-payment-integration-in-vyapar"
+  },
+  {
+   "id": "06-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://mybillbook.in/"
+  },
+  {
+   "id": "06-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://mybillbook.in/s/features/gst-reports/"
+  },
+  {
+   "id": "06-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://mybillbook.in/s/features/scan-and-record-bills/"
+  },
+  {
+   "id": "06-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://khatabook.com/en/"
+  },
+  {
+   "id": "06-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://khatabook.com/en/"
+  },
+  {
+   "id": "06-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.realbooks.in/features/multi-branch-accounting-software/"
+  },
+  {
+   "id": "06-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.realbooks.in/features/gst-and-compliances/"
+  },
+  {
+   "id": "06-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.realbooks.in/features/banking/"
+  },
+  {
+   "id": "06-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.realbooks.in/api-docs/"
+  },
+  {
+   "id": "06-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://giddh.com/all-features"
+  },
+  {
+   "id": "06-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://giddh.com/all-features"
+  },
+  {
+   "id": "06-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://giddh.com/all-features"
+  },
+  {
+   "id": "06-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://giddh.com/pricing"
+  },
+  {
+   "id": "06-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://giddh.com/api/account"
+  },
+  {
+   "id": "06-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://profitbooks.net/profitbooks-features/"
+  },
+  {
+   "id": "06-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://profitbooks.net/profitbooks-features/"
+  },
+  {
+   "id": "06-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://profitbooks.net/pricing/"
+  },
+  {
+   "id": "06-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/"
+  },
+  {
+   "id": "06-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/"
+  },
+  {
+   "id": "06-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.refrens.com/api"
+  },
+  {
+   "id": "06-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.refrens.com/api/docs/"
+  },
+  {
+   "id": "06-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/refrens-premium"
+  },
+  {
+   "id": "06-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.refrens.com/refrens-premium"
+  },
+  {
+   "id": "06-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "low",
+   "url": "https://getswipe.in/pricing-comparison"
+  },
+  {
+   "id": "06-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/"
+  },
+  {
+   "id": "06-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/apis"
+  },
+  {
+   "id": "06-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/apis"
+  },
+  {
+   "id": "06-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/integrations"
+  },
+  {
+   "id": "06-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://getswipe.in/swipeai"
+  },
+  {
+   "id": "06-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/invoice/pricing/"
+  },
+  {
+   "id": "06-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/invoice/api/v3/introduction/"
+  },
+  {
+   "id": "06-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/invoice/api/v3/introduction/"
+  },
+  {
+   "id": "06-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://static.developer.intuit.com/output_html/qbo/docs/learn/limits-and-throttles.html"
+  },
+  {
+   "id": "06-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://static.developer.intuit.com/output_html/qbo/docs/learn/limits-and-throttles.html"
+  },
+  {
+   "id": "06-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://github.com/XeroAPI/xero-mcp-server"
+  },
+  {
+   "id": "06-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://developer.xero.com/faq"
+  },
+  {
+   "id": "06-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://blog.xero.com/product-updates/auto-bank-rec-updates/"
+  },
+  {
+   "id": "06-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/fiscal_localizations/india.html"
+  },
+  {
+   "id": "06-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/fiscal_localizations/india.html"
+  },
+  {
+   "id": "06-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/fiscal_localizations/india.html"
+  },
+  {
+   "id": "06-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/accounting.html"
+  },
+  {
+   "id": "06-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/accounting.html"
+  },
+  {
+   "id": "06-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/19.0/applications/finance/accounting/bank/bank_synchronization.html"
+  },
+  {
+   "id": "06-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/19.0/developer/reference/external_api.html"
+  },
+  {
+   "id": "06-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/19.0/developer/reference/external_api.html"
+  },
+  {
+   "id": "06-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/19.0/developer/reference/external_api.html"
+  },
+  {
+   "id": "06-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.frappe.io/erpnext/accounting-introduction"
+  },
+  {
+   "id": "06-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/"
+  },
+  {
+   "id": "06-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/"
+  },
+  {
+   "id": "06-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/purchase-reconciliation/reconciling_purchase#reconcile-automatically-on-fixed-days"
+  },
+  {
+   "id": "06-202",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/framework/user/en/api/rest"
+  },
+  {
+   "id": "06-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.frappe.io/framework/user/en/guides/integration/webhooks"
+  },
+  {
+   "id": "06-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.frappe.io/framework/guides-integration/mcp"
+  },
+  {
+   "id": "06-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.sap.com/india/products/erp/business-one.html"
+  },
+  {
+   "id": "06-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.sap.com/doc/c3f12af7d32e408da54125e07ab862e8/10.0/en-US/How_to_Work_with_GST_in_the_India_Localization_of_SAP_Business_One.pdf"
+  },
+  {
+   "id": "06-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.sap.com/doc/c3f12af7d32e408da54125e07ab862e8/10.0/en-US/How_to_Work_with_GST_in_the_India_Localization_of_SAP_Business_One.pdf"
+  },
+  {
+   "id": "06-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.sap.com/doc/c3f12af7d32e408da54125e07ab862e8/10.0/en-US/How_to_Work_with_GST_in_the_India_Localization_of_SAP_Business_One.pdf"
+  },
+  {
+   "id": "06-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.sap.com/doc/056f69366b5345a386bb8149f1700c19/10.0/en-US/Service%20Layer%20API%20Reference.html"
+  },
+  {
+   "id": "06-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.sap.com/doc/056f69366b5345a386bb8149f1700c19/10.0/en-US/Service%20Layer%20API%20Reference.html"
+  },
+  {
+   "id": "06-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/localfunctionality/india/india-local-functionality"
+  },
+  {
+   "id": "06-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/localfunctionality/india/india-audit-trail-edit-logs-accounting-software"
+  },
+  {
+   "id": "06-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/localfunctionality/india/gst-e-invoice"
+  },
+  {
+   "id": "06-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/localfunctionality/india/gst-reconciliation"
+  },
+  {
+   "id": "06-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/webservices/api-overview"
+  },
+  {
+   "id": "06-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/service-scalability"
+  },
+  {
+   "id": "06-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/ai/mcp-overview"
+  },
+  {
+   "id": "06-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.microsoft.com/en-in/dynamics-365/products/business-central/pricing"
+  },
+  {
+   "id": "06-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://cleartax.in/gst"
+  },
+  {
+   "id": "06-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://cleartax.in/gst"
+  },
+  {
+   "id": "06-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://cleartax.in/gst"
+  },
+  {
+   "id": "06-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/e-invoicing-gsp-api/e-invoicing-gsp-api-reference/sample-api"
+  },
+  {
+   "id": "06-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://taxone.vyapar.com/pricing"
+  },
+  {
+   "id": "06-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://taxone.vyapar.com/"
+  },
+  {
+   "id": "06-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/voucher-types-tally-2/"
+  },
+  {
+   "id": "06-226",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/fixed-assets/"
+  },
+  {
+   "id": "06-227",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/data-security-faq/"
+  },
+  {
+   "id": "06-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/prepare-financial-statements/"
+  },
+  {
+   "id": "06-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/tally-ira/"
+  },
+  {
+   "id": "06-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/tally-ira/"
+  },
+  {
+   "id": "06-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/tally-ira/"
+  },
+  {
+   "id": "06-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/"
+  },
+  {
+   "id": "06-234",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/pricing/"
+  },
+  {
+   "id": "06-235",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/pricing/"
+  },
+  {
+   "id": "06-236",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-237",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/online-payments/zoho-payments.html"
+  },
+  {
+   "id": "06-238",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kb/taxes/add-tcs.html"
+  },
+  {
+   "id": "06-239",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-240",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://care.margcompusoft.com/margerp/all-ledgers/186599/1/how-to-check-ledger-balance-with-ai-in-marg-erp-software"
+  },
+  {
+   "id": "06-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://care.margcompusoft.com/margerp/e-way-bill/164904/1/EWAY-BILL"
+  },
+  {
+   "id": "06-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/faqs/third-party-services/integration/1/"
+  },
+  {
+   "id": "06-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/smart/"
+  },
+  {
+   "id": "06-246",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/smart/"
+  },
+  {
+   "id": "06-247",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/final-results/balance-sheet/11/"
+  },
+  {
+   "id": "06-248",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/basic/"
+  },
+  {
+   "id": "06-249",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-250",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/accounting-software/ai-voucher-scan/"
+  },
+  {
+   "id": "06-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/accounting-software/ai-voucher-scan/"
+  },
+  {
+   "id": "06-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://vyaparapp.in/guides/how-to-add-and-manage-godowns-in-vyapar"
+  },
+  {
+   "id": "06-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://vyaparapp.in/videos/how-to-export-vyapar-data-to-tally"
+  },
+  {
+   "id": "06-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://vyaparapp.in/videos/how-to-use-audit-trail"
+  },
+  {
+   "id": "06-255",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://giddh.com/in/pricing"
+  },
+  {
+   "id": "06-256",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/apis"
+  },
+  {
+   "id": "06-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/ai/mcp-overview"
+  },
+  {
+   "id": "06-258",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/pricing"
+  },
+  {
+   "id": "06-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/taxation/"
+  },
+  {
+   "id": "06-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/export-upload-file-gtsr-9/"
+  },
+  {
+   "id": "06-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/connected-banking-faq/"
+  },
+  {
+   "id": "06-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/branches/basic-functions.html"
+  },
+  {
+   "id": "06-263",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/help/gst/gstr1-filing.html"
+  },
+  {
+   "id": "06-264",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margcompusoft.com/marg-price-list.html"
+  },
+  {
+   "id": "06-265",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/basic/"
+  },
+  {
+   "id": "06-266",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/smart/"
+  },
+  {
+   "id": "06-267",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://apps.apple.com/in/app/vyapar-billing-invoice-app/id6478382307"
+  },
+  {
+   "id": "06-268",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://apps.apple.com/in/app/vyapar-billing-invoice-app/id6478382307"
+  },
+  {
+   "id": "06-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://apps.apple.com/in/app/khatabook-vyapar-app/id1488204139"
+  },
+  {
+   "id": "06-270",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://apps.apple.com/in/app/swipe-billing-invoicing-app/id6451307318"
+  },
+  {
+   "id": "06-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/pricing-comparison"
+  },
+  {
+   "id": "06-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://getswipe.in/swipeai"
+  },
+  {
+   "id": "06-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://profitbooks.net/"
+  },
+  {
+   "id": "06-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://profitbooks.net/"
+  },
+  {
+   "id": "06-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml"
+  },
+  {
+   "id": "06-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.frappe.io/erpnext/open-source"
+  },
+  {
+   "id": "06-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "06-278",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "06-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "06-280",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "06-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/api-reference/v2.0/api/dynamics_subscriptions_update"
+  },
+  {
+   "id": "06-282",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://taxone.vyapar.com/pricing"
+  },
+  {
+   "id": "06-283",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-284",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://tallysolutions.com/features/taxation/"
+  },
+  {
+   "id": "06-285",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/release-notes-docs-by-ira-tallyprime/"
+  },
+  {
+   "id": "06-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-5/"
+  },
+  {
+   "id": "06-287",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/connected-banking-faq/"
+  },
+  {
+   "id": "06-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/pricing/"
+  },
+  {
+   "id": "06-289",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/pricing/"
+  },
+  {
+   "id": "06-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/smart/"
+  },
+  {
+   "id": "06-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://vyaparapp.in/videos/how-to-use-audit-trail"
+  },
+  {
+   "id": "06-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/invoice/pricing/"
+  },
+  {
+   "id": "06-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/pricing-comparison"
+  },
+  {
+   "id": "06-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://getswipe.in/swipeai"
+  },
+  {
+   "id": "06-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.xero.com/us/pricing-plans/"
+  },
+  {
+   "id": "06-296",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://docs.indiacompliance.app/docs/getting-started/india_compliance_account"
+  },
+  {
+   "id": "06-297",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.indiacompliance.app/"
+  },
+  {
+   "id": "06-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.cleartax.in/cleartax-docs/e-invoicing-gsp-api/e-invoicing-gsp-api-reference/sample-api"
+  },
+  {
+   "id": "06-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/pricing/pricing-comparison.html"
+  },
+  {
+   "id": "06-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-305",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/pricing-comparison"
+  },
+  {
+   "id": "06-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/pricing-comparison"
+  },
+  {
+   "id": "06-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://getswipe.in/pricing-comparison"
+  },
+  {
+   "id": "06-308",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/managing-tally-marketplace-solutions/"
+  },
+  {
+   "id": "06-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/books/developer/extensions/"
+  },
+  {
+   "id": "06-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://apps.odoo.com/apps"
+  },
+  {
+   "id": "06-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/ui-extensions-install-uninstall"
+  },
+  {
+   "id": "06-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-6-1/"
+  },
+  {
+   "id": "06-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-6-1/"
+  },
+  {
+   "id": "06-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-6-1/"
+  },
+  {
+   "id": "06-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-6-2/"
+  },
+  {
+   "id": "06-316",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-7-1/"
+  },
+  {
+   "id": "06-317",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/documentation/20.0/applications/finance/fiscal_localizations/india.html"
+  },
+  {
+   "id": "06-318",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/20.0/developer/reference/external_api.html"
+  },
+  {
+   "id": "06-319",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.odoo.com/documentation/20.0/developer/reference/external_api.html"
+  },
+  {
+   "id": "06-320",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-6-1/"
+  },
+  {
+   "id": "06-321",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tallyprime-features-release-wise/"
+  },
+  {
+   "id": "06-322",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tallyprime-features-release-wise/"
+  },
+  {
+   "id": "06-323",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-324",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-325",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://margcompusoft.com/marg-features.html"
+  },
+  {
+   "id": "06-326",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/"
+  },
+  {
+   "id": "06-327",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/pricing/"
+  },
+  {
+   "id": "06-328",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/smart/"
+  },
+  {
+   "id": "06-329",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/busy-online-pricing/"
+  },
+  {
+   "id": "06-330",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.xero.com/us/pricing-plans/"
+  },
+  {
+   "id": "06-331",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.sap.com/doc/056f69366b5345a386bb8149f1700c19/10.0/en-US/Service%20Layer%20API%20Reference.html"
+  },
+  {
+   "id": "06-332",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.sap.com/doc/056f69366b5345a386bb8149f1700c19/10.0/en-US/Service%20Layer%20API%20Reference.html"
+  },
+  {
+   "id": "06-333",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/finance"
+  },
+  {
+   "id": "06-334",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/finance"
+  },
+  {
+   "id": "06-335",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/bank-manage-bank-accounts"
+  },
+  {
+   "id": "06-336",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/fa-manage"
+  },
+  {
+   "id": "06-337",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/finance-consolidated-company-reporting"
+  },
+  {
+   "id": "06-338",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.frappe.io/erpnext/accounting-introduction"
+  },
+  {
+   "id": "06-339",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.frappe.io/erpnext/accounting-introduction"
+  },
+  {
+   "id": "06-340",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://docs.frappe.io/erpnext/accounting-introduction"
+  },
+  {
+   "id": "06-341",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-342",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/"
+  },
+  {
+   "id": "06-343",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-344",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/branches/track-transactions.html"
+  },
+  {
+   "id": "06-345",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://mybillbook.in/s/features/cash-bank/"
+  },
+  {
+   "id": "06-346",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://mybillbook.in/s/features/cash-bank/"
+  },
+  {
+   "id": "06-347",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://giddh.com/in/e-invoice"
+  },
+  {
+   "id": "06-348",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://giddh.com/in/invoice-software"
+  },
+  {
+   "id": "06-349",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://khatabook.com/en/"
+  },
+  {
+   "id": "06-350",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.odoo.com/pricing"
+  },
+  {
+   "id": "06-351",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-352",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-353",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-354",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-355",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "low",
+   "url": "https://vyaparapp.in/free/small-business-accounting-software"
+  },
+  {
+   "id": "06-356",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://margcompusoft.com/accounting-software.html"
+  },
+  {
+   "id": "06-357",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://margcompusoft.com/accounting-software.html"
+  },
+  {
+   "id": "06-358",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tallyprime-features-release-wise/"
+  },
+  {
+   "id": "06-359",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-360",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://mybillbook.in/pricing-plans"
+  },
+  {
+   "id": "06-361",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://mybillbook.in/pricing-plans"
+  },
+  {
+   "id": "06-362",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://margbooks.com/pricing.html"
+  },
+  {
+   "id": "06-363",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-5/"
+  },
+  {
+   "id": "06-364",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tallyprime-features-release-wise/"
+  },
+  {
+   "id": "06-365",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software/accounting-financial-reports/"
+  },
+  {
+   "id": "06-366",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software/document-management/"
+  },
+  {
+   "id": "06-367",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/kotak-mahindra-bank-integration/"
+  },
+  {
+   "id": "06-368",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/fixed-assets/"
+  },
+  {
+   "id": "06-369",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/ai-features/ai-features.html"
+  },
+  {
+   "id": "06-370",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/ai-features/ai-features.html"
+  },
+  {
+   "id": "06-371",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/ai-features/ai-features.html"
+  },
+  {
+   "id": "06-372",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/in/books/help/ai-features/ai-features.html"
+  },
+  {
+   "id": "06-373",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software-features/"
+  },
+  {
+   "id": "06-374",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally-prime/release-notes-tally-prime/release-notes-tallyprime-5/"
+  },
+  {
+   "id": "06-375",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/features/payroll-management/"
+  },
+  {
+   "id": "06-376",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://busy.in/smart/"
+  },
+  {
+   "id": "06-377",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://mybillbook.in/s/features/scan-and-record-bills/"
+  },
+  {
+   "id": "06-378",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.xero.com/us/pricing-plans/"
+  },
+  {
+   "id": "06-379",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/ai-features/ai-features.html"
+  },
+  {
+   "id": "06-380",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software/document-management/"
+  },
+  {
+   "id": "06-381",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/buy-tally/"
+  },
+  {
+   "id": "06-382",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/whats-new.html"
+  },
+  {
+   "id": "06-383",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/whats-new.html"
+  },
+  {
+   "id": "06-384",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/whats-new.html"
+  },
+  {
+   "id": "06-385",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/tally/trial-balance-tally/"
+  },
+  {
+   "id": "06-386",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/prepare-financial-statements/"
+  },
+  {
+   "id": "06-387",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/record-contra-entry/"
+  },
+  {
+   "id": "06-388",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/job-costing-tally/"
+  },
+  {
+   "id": "06-389",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/final-results/trial-balance/1/"
+  },
+  {
+   "id": "06-390",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://tallysolutions.com/tally-prime-server/"
+  },
+  {
+   "id": "06-391",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/accounting-software/accounting-financial-reports/"
+  }
+ ]
+}

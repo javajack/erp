@@ -1,0 +1,38 @@
+CONTEXT
+We are specifying an AI-first, API- and MCP-driven accounting and finance platform for Indian SMEs and startups. It is NOT a full ERP: inventory and operational modules are out of scope except for their accounting interfaces. It must serve single-owner shops up to multi-company, multi-branch, multi-GSTIN organisations (franchises, hotel groups, retail chains, pharmacy chains, factories, trading and services firms). Competitors to beat: TallyPrime, Zoho Books, Marg, Busy, Vyapar. Today is 26 December 2026. India first, but the design must generalise.
+
+YOUR JOB
+Deep web research on the topic below, written to files. Nothing may be guessed. The research will be machine-checked and independently audited.
+
+RULES
+1. Every factual claim must come from a page you actually opened in this session. Prefer primary or official sources (gazette notifications, cbic.gov.in, gst.gov.in, gstcouncil.gov.in, incometax.gov.in / incometaxindia.gov.in, mca.gov.in, epfindia.gov.in, esic.gov.in, labour.gov.in, rbi.org.in, npci.org.in, icai.org, official vendor documentation and pricing pages, official specs and standards). Use secondary sources only when the primary is unreachable, and label them.
+2. For every claim record: source URL, a short VERBATIM quote (30 words or fewer) copied exactly from the page text, the effective date, and your confidence.
+3. If you cannot verify something, write UNVERIFIED and say what you tried. Never fill gaps from memory. If sources conflict, record both and say which is more authoritative and why.
+4. Be exhaustive and specific: numbers, thresholds, rates, field names, form numbers, section numbers, dates, edge cases. Prefer tables to prose. Long is fine; shallow is not.
+5. State what is true as of December 2026, and separately list anything already announced to take effect in 2027.
+
+DELIVERABLES (create the directories if missing)
+A. research/deep/10-rules-as-code-platform-integrations.md with these sections in order: Summary (15 bullets or fewer) / Findings (detailed, organised by the key questions below) / the topic-specific tables requested below / Conflicts and unknowns / Product requirements derived (each line tagged MUST, SHOULD or COULD, and citing claim IDs) / Sources.
+B. research/deep/claims/10-rules-as-code-platform-integrations.jsonl, one JSON object per line, fields: id ("10-001" style), claim, value, effective_date (YYYY-MM-DD or null), source_url, source_type (primary | official-vendor | secondary | community), quote (verbatim, 30 words or fewer, an exact substring of the page text so a script can find it), confidence (high | medium | low), category. Include at least 80 of the most important claims; more is better.
+
+SELF-CHECK BEFORE FINISHING
+- Confirm the JSONL parses line by line (python3).
+- Re-open at least 12 randomly chosen claim URLs and confirm each quote is really on the page; fix or downgrade any that are not.
+- Put a one-line account of this in checks.notes.
+
+Do not modify anything outside research/deep/. Reply with ONLY the JSON verdict.
+
+TOPIC
+How to build an accounting platform that absorbs constant regulatory change, how to host and secure it in India, and the Indian integration landscape it must connect to.
+
+Key questions
+- Rules as code and configurable compliance engines: OpenFisca, Catala, Blawx, DMN decision tables and FEEL, Drools, Rego/OPA, CEL, JSON Logic, GoRules, the OECD rules-as-code work, New Zealand and French government experience; commercial tax engines (Avalara, Vertex, Sovos, Stripe Tax, Anrok, Fonoa, ClearTax) and how they publish and version tax content; effective-dated configuration and bitemporal data patterns; how SAP, Oracle, NetSuite (SuiteTax), Microsoft (Regulatory Configuration Service, Electronic Reporting, Globalization Studio), Odoo and ERPNext structure localisation packs and statutory updates; how TallyPrime, Zoho Books, Busy and Marg ship statutory updates in India (release cadence, how fast after a notification, what required user action). Concrete examples with dates: the September 2025 GST rate restructuring, the e-invoice threshold steps, the Income-tax Act 2025 transition.
+- A taxonomy of regulatory change and the mechanism best suited to each (data change, rule change, schema change, new workflow, new integration, new report), with evidence from the systems above.
+- Government API ecosystem in India: GSTN API access model (GSP, ASP, direct for large taxpayers), e-invoice IRP APIs and the list of authorised IRPs, e-way bill API, API versioning and deprecation practice with examples, sandbox availability, published rate limits, GSP providers and indicative commercials; income-tax e-filing and TRACES integration options (ERI types and APIs), TIN-NSDL/Protean; MCA V3 and XBRL; EPFO and ESIC interfaces; ICEGATE; Udyam verification API; PAN and GSTIN verification APIs.
+- Banking and payments integration: connected banking APIs from Indian banks (ICICI, HDFC, Axis, Yes, IDFC First, Kotak, SBI), aggregator platforms (RazorpayX, Cashfree Payouts, Open, Decentro, Setu, M2P), virtual accounts, UPI (collect, intent, AutoPay, UPI 123, credit on UPI, current limits), NACH, BBPS for B2B invoices, Account Aggregator framework (FIP coverage, data types, consent flow, FIU requirements, GSTN as FIP), bank statement formats, TReDS platforms, payment aggregator regulations that affect a software vendor.
+- Data exchange with incumbent software: Tally XML and JSON import and export, TDL, ODBC, Tally Connector patterns, Zoho Books API, Busy and Marg export formats, standard Excel templates used by CAs, GSTR JSON formats, Form 26AS and AIS formats.
+- Hosting, security and legal requirements for a finance SaaS in India: Companies (Accounts) Rules on electronic books and backups in India, DPDP Act 2023 and DPDP Rules 2025 (commencement dates, obligations, breach reporting, cross-border transfer rules, significant data fiduciary criteria), CERT-In directions (log retention, incident reporting, time sync), RBI rules that apply when touching payments or bank data (outsourcing, data localisation for payment data, digital lending guidelines), SEBI or IRDAI rules if serving regulated entities, IT Act section 43A and SPDI rules status, ICAI and MCA positions on cloud-hosted books, India cloud regions of AWS, Azure, GCP and local providers, common certifications buyers ask for (ISO 27001, SOC 2), electronic signature and DSC requirements for filings.
+- Multi-tenant architecture choices for a ledger SaaS from primary engineering sources: database per tenant, schema per tenant, shared schema with row-level security; PostgreSQL RLS, Citus, partitioning; tenant-level encryption keys and BYOK; noisy-neighbour controls; per-tenant backup and export; published experience from Xero, Zoho, Intuit, NetSuite, Stripe, Shopify and similar.
+- Configurability without chaos: metadata-driven platforms (Salesforce, ServiceNow, Frappe DocTypes, Odoo Studio, Tally TDL), custom fields and objects, workflow builders, scripting sandboxes, extension marketplaces, upgrade safety of customisations, configuration-as-code and promotion between environments.
+
+Topic-specific tables (mandatory): (1) rules-engine comparison; (2) regulatory change taxonomy with mechanism and real example; (3) Indian government API catalogue with access route, auth, sandbox, limits; (4) banking and payment integration catalogue; (5) hosting and legal requirement checklist with the legal reference for each; (6) multi-tenancy option comparison; (7) statutory-update speed table for Indian products where evidence exists.

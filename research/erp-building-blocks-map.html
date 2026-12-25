@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP building blocks map — common and India-specific</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --surface: #ffffff; --ink: #1d2330; --muted: #5d6676; --line: #d9d6cd;
+    --kernel-bg: #e9f0fb; --kernel-line: #2f5fb3; --kernel-ink: #1d3f7d;
+    --chip-bg: #fdecd8; --chip-ink: #8a4a06; --chip-line: #efc08a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181e; --surface: #1e232c; --ink: #e8ebf0; --muted: #9aa4b4; --line: #343b48;
+      --kernel-bg: #1b2a44; --kernel-line: #6f9be6; --kernel-ink: #b9d0f7;
+      --chip-bg: #3d2b14; --chip-ink: #f3c58c; --chip-line: #6b4a1f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 0 0 16px; max-width: 78ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 0 0 22px; font-size: 13px; color: var(--muted); }
+  .legend span.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--line); background: var(--surface); }
+  .legend span.swatch.k { background: var(--kernel-bg); border-color: var(--kernel-line); }
+  .layer { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: transparent; margin-bottom: 10px; }
+  .layer.kernel { background: var(--kernel-bg); border: 2px solid var(--kernel-line); }
+  .layer header h2 { font-size: 16px; margin: 6px 0 4px; }
+  .layer header p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .layer.kernel header h2, .layer.kernel header p { color: var(--kernel-ink); }
+  .tag { display: inline-block; font-weight: 700; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+  .layer.kernel .tag { border-color: var(--kernel-line); color: var(--kernel-ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+  .card h3 { font-size: 14px; margin: 0 0 4px; }
+  .card ul { margin: 0; padding-left: 16px; color: var(--muted); font-size: 12.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .chip { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--chip-bg); color: var(--chip-ink); border: 1px solid var(--chip-line); }
+  .arrow { text-align: center; color: var(--muted); font-size: 12px; margin: -2px 0 8px; }
+  .path { margin-top: 26px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--surface); }
+  .path h2 { font-size: 16px; margin: 0 0 12px; }
+  .steps { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+  .step { flex: 1 1 170px; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 13px; }
+  .step b { display: block; margin-bottom: 2px; }
+  .step.k { background: var(--kernel-bg); border-color: var(--kernel-line); color: var(--kernel-ink); }
+  .step small { color: var(--muted); }
+  .step.k small { color: var(--kernel-ink); }
+  .sep { align-self: center; color: var(--muted); }
+  .verdict { margin-top: 18px; padding: 14px 16px; border-left: 4px solid var(--kernel-line); background: var(--surface); border-radius: 0 9px 9px 0; }
+  .verdict p { margin: 0 0 6px; }
+  .verdict p:last-child { margin: 0; }
+  footer { margin-top: 22px; font-size: 12.5px; color: var(--muted); }
+  a { color: inherit; }
+  @media (max-width: 760px) { .layer { grid-template-columns: 1fr; } .sep { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>ERP building blocks map</h1>
+  <p class="lede">Five layers of common blocks. Dependencies point downward only: a block may use anything below it and nothing above it. Orange chips mark where an India-specific requirement plugs into a common block.</p>
+  <div class="legend">
+    <span><span class="swatch"></span>Common block</span>
+    <span><span class="swatch k"></span>Kernel (the core)</span>
+    <span><span class="chip">India-specific</span></span>
+  </div>
+  <section class="layer"><header><span class="tag">E</span><h2>Insight and experience</h2><p>Changes constantly</p></header><div class="grid"><article class="card"><h3>Reports and statements</h3><ul><li>Registers, ageing, margins</li><li>Drill-down to source document</li></ul><div class="chips"><span class="chip">Schedule III format</span><span class="chip">GST and TDS registers</span></div></article><article class="card"><h3>Dashboards and planning</h3><ul><li>KPIs, budget vs actual</li><li>Demand and cash forecast</li></ul></article><article class="card"><h3>Portals and mobile</h3><ul><li>Customer, vendor, employee portals</li><li>Mobile apps, alerts</li></ul><div class="chips"><span class="chip">WhatsApp delivery</span><span class="chip">Regional languages</span><span class="chip">CA access</span></div></article></div></section>
+  <div class="arrow">depends on ↓</div>
+  <section class="layer"><header><span class="tag">D</span><h2>Process modules</h2><p>Chosen per business</p></header><div class="grid"><article class="card"><h3>Order to cash</h3><ul><li>Quote, order, delivery, invoice, receipt</li><li>Credit control, returns</li></ul><div class="chips"><span class="chip">E-invoice (IRN)</span><span class="chip">E-way bill</span><span class="chip">UPI QR</span><span class="chip">TCS</span></div></article><article class="card"><h3>Procure to pay</h3><ul><li>Requisition, PO, receipt, bill, payment</li><li>Three-way match, landed cost</li></ul><div class="chips"><span class="chip">GSTR-2B and IMS matching</span><span class="chip">TDS</span><span class="chip">MSME 45-day rule</span><span class="chip">Reverse charge</span></div></article><article class="card"><h3>Inventory and warehouse</h3><ul><li>Transfers, batch, serial, bins</li><li>Reorder, counting, quality</li></ul><div class="chips"><span class="chip">Inter-state branch transfer is taxable</span><span class="chip">Delivery challans</span><span class="chip">Dual units</span></div></article><article class="card"><h3>Plan to produce</h3><ul><li>BOM, MRP, work orders</li><li>Subcontracting, costing</li></ul><div class="chips"><span class="chip">Job work and ITC-04</span><span class="chip">Cost records</span></div></article><article class="card"><h3>Record to report</h3><ul><li>Journals, bank reconciliation</li><li>Close, consolidation, budgets</li></ul><div class="chips"><span class="chip">GST returns</span><span class="chip">Tax audit data</span><span class="chip">April to March year</span></div></article><article class="card"><h3>Acquire to retire</h3><ul><li>Asset register, depreciation</li><li>Disposal, maintenance</li></ul><div class="chips"><span class="chip">Dual depreciation books</span></div></article><article class="card"><h3>Hire to retire</h3><ul><li>Attendance, leave, payroll</li><li>Claims, loans, settlement</li></ul><div class="chips"><span class="chip">PF, ESI, professional tax</span><span class="chip">Salary TDS</span><span class="chip">Labour codes wage base</span><span class="chip">Gratuity, bonus</span></div></article><article class="card"><h3>Projects, service, treasury</h3><ul><li>Timesheets, billing, tickets</li><li>Cash position, loans</li></ul><div class="chips"><span class="chip">Bank files, NACH</span><span class="chip">TReDS</span></div></article></div></section>
+  <div class="arrow">depends on ↓</div>
+  <section class="layer kernel"><header><span class="tag">C</span><h2>Kernel</h2><p>The core. Changes rarely and carefully</p></header><div class="grid"><article class="card"><h3>General ledger</h3><ul><li>Append-only double entry</li><li>Dimensions on every line</li></ul><div class="chips"><span class="chip">Tax accounts per GSTIN</span></div></article><article class="card"><h3>Stock ledger</h3><ul><li>Every quantity movement</li><li>FIFO, moving average, batch value</li></ul></article><article class="card"><h3>Posting engine</h3><ul><li>Sole writer to both ledgers</li><li>Account determination rules</li></ul><div class="chips"><span class="chip">TDS at credit or payment</span></div></article><article class="card"><h3>Tax engine</h3><ul><li>Decides tax per document line</li><li>Stored, never recomputed</li></ul><div class="chips"><span class="chip">Place of supply</span><span class="chip">CGST, SGST, IGST</span><span class="chip">Date-effective slabs</span><span class="chip">Non-GST goods</span></div></article><article class="card"><h3>Sub-ledgers and matching</h3><ul><li>Receivables, payables, bank, assets</li><li>Payment to invoice matching</li></ul><div class="chips"><span class="chip">Bill-by-bill outstanding</span></div></article><article class="card"><h3>Pricing and currency</h3><ul><li>Price lists, schemes, discounts</li><li>Exchange rates, revaluation</li></ul><div class="chips"><span class="chip">MRP tax-inclusive pricing</span><span class="chip">Customs exchange rate</span></div></article></div></section>
+  <div class="arrow">depends on ↓</div>
+  <section class="layer"><header><span class="tag">B</span><h2>Master data</h2><p>Changes slowly</p></header><div class="grid"><article class="card"><h3>Organisation</h3><ul><li>Company, branch, warehouse</li><li>Cost centre, project</li></ul><div class="chips"><span class="chip">GSTIN level under company</span><span class="chip">TAN</span></div></article><article class="card"><h3>Party</h3><ul><li>Customer, supplier, employee</li><li>Addresses, credit terms</li></ul><div class="chips"><span class="chip">GSTIN and type</span><span class="chip">PAN</span><span class="chip">Udyam (MSME) flag</span><span class="chip">State code</span></div></article><article class="card"><h3>Item</h3><ul><li>Goods, services, units</li><li>Variants, batches, serials</li></ul><div class="chips"><span class="chip">HSN and SAC</span><span class="chip">Licence numbers on print</span></div></article><article class="card"><h3>Chart of accounts</h3><ul><li>Account tree, control accounts</li><li>Fiscal years, periods</li></ul><div class="chips"><span class="chip">Schedule III grouping</span></div></article><article class="card"><h3>Tax and price masters</h3><ul><li>Rates with effective dates</li><li>Price lists, payment terms</li></ul><div class="chips"><span class="chip">GST rates</span><span class="chip">Withholding categories</span></div></article><article class="card"><h3>Production and HR masters</h3><ul><li>BOM, routing, work centre</li><li>Grades, salary structures</li></ul><div class="chips"><span class="chip">State-wise statutory tables</span></div></article></div></section>
+  <div class="arrow">depends on ↓</div>
+  <section class="layer"><header><span class="tag">A</span><h2>Platform</h2><p>Changes rarely</p></header><div class="grid"><article class="card"><h3>Identity and permissions</h3><ul><li>Roles, company and branch scope</li><li>Maker-checker approvals</li></ul></article><article class="card"><h3>Document engine</h3><ul><li>Draft, submit, cancel, amend</li><li>Numbering, links, attachments</li></ul><div class="chips"><span class="chip">IRN states on invoices</span><span class="chip">16-character invoice numbers</span></div></article><article class="card"><h3>Audit trail and period locks</h3><ul><li>Every change logged</li><li>Closed periods stay closed</li></ul><div class="chips"><span class="chip">Edit log that cannot be disabled</span></div></article><article class="card"><h3>Integration layer</h3><ul><li>API, webhooks, import and export</li><li>Background jobs with retry</li></ul><div class="chips"><span class="chip">Invoice portal, e-way bill</span><span class="chip">Banks and UPI</span><span class="chip">Tally exchange</span></div></article><article class="card"><h3>Reporting and print engine</h3><ul><li>Query and report builder</li><li>PDF and print formats</li></ul><div class="chips"><span class="chip">Lakh and crore format</span><span class="chip">Signed QR on invoice</span></div></article><article class="card"><h3>Localisation and data</h3><ul><li>Country packs</li><li>Migration, backup, archive</li></ul><div class="chips"><span class="chip">Data and backups in India</span><span class="chip">DPDP consent and erasure</span></div></article></div></section>
+
+  <section class="path">
+    <h2>The posting path: how every business event reaches the books</h2>
+    <div class="steps">
+      <div class="step"><b>Business document</b><small>Order, delivery, invoice, payslip, work order. Users work here.</small></div>
+      <div class="sep">→</div>
+      <div class="step k"><b>Posting engine</b><small>Account rules, tax engine, valuation. Runs on submit.</small></div>
+      <div class="sep">→</div>
+      <div class="step k"><b>Stock ledger + general ledger</b><small>Written together, append-only, corrected only by reversal.</small></div>
+      <div class="sep">→</div>
+      <div class="step"><b>Sub-ledgers, reports, returns</b><small>Views over the ledgers. Nothing is recomputed.</small></div>
+    </div>
+  </section>
+
+  <div class="verdict">
+    <p><b>Does accounting sit at the core?</b> Yes as a kernel, no as a module.</p>
+    <p>The core is layer C: two ledgers and the one engine that writes them. The accounting screens in "Record to report" are a module in layer D like any other. In India the chips cluster in layers A to C, which means compliance is part of the transaction path and cannot be added later as reports.</p>
+  </div>
+
+  <footer>
+    Prepared 2026-12-26. Detail: <a href="01-common-building-blocks.md">01 common blocks</a> · <a href="02-india-specific-building-blocks.md">02 India blocks</a> · <a href="03-is-accounting-the-core.md">03 is accounting the core</a> · <a href="04-build-sequence.md">04 build sequence</a>. Regulatory items need checking against official notifications; see the list at the end of file 02.
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,3225 @@
+{
+ "summary": {
+  "slug": "03-payroll-labour",
+  "claims": 321,
+  "unparseable_lines": 0,
+  "unique_urls": 123,
+  "counts": {
+   "exact": 274,
+   "fetch_failed": 43,
+   "not_found": 4
+  }
+ },
+ "results": [
+  {
+   "id": "03-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://sansad.in/getFile/annex/271/AU2186_MwNy0j.pdf?source=pqars"
+  },
+  {
+   "id": "03-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.maharashtra.gov.in/sites/default/files/2026-02/implementation-of-labour-codes_0.pdf"
+  },
+  {
+   "id": "03-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.maharashtra.gov.in/sites/default/files/2026-02/implementation-of-labour-codes_0.pdf"
+  },
+  {
+   "id": "03-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.maharashtra.gov.in/sites/default/files/2026-02/implementation-of-labour-codes_0.pdf"
+  },
+  {
+   "id": "03-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.maharashtra.gov.in/sites/default/files/2026-02/implementation-of-labour-codes_0.pdf"
+  },
+  {
+   "id": "03-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://sansad.in/getFile/annex/271/AU2186_MwNy0j.pdf?source=pqars"
+  },
+  {
+   "id": "03-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://sansad.in/getFile/annex/271/AU2186_MwNy0j.pdf?source=pqars"
+  },
+  {
+   "id": "03-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Code%20on%20Wages%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Social%20Security%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/IR%20Codes%20Central%20Rules%202026.pdf"
+  },
+  {
+   "id": "03-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/OSH%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.maharashtra.gov.in/sites/default/files/2026-11/maharashtra-wage-rules-2026-final.pdf"
+  },
+  {
+   "id": "03-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.maharashtra.gov.in/sites/default/files/2026-12/part-i-l-ext-no-102.pdf"
+  },
+  {
+   "id": "03-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.maharashtra.gov.in/sites/default/files/2026-12/mahaaraasatara-saamaajaika-saurakasaa-naiyama-2026.pdf"
+  },
+  {
+   "id": "03-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf"
+  },
+  {
+   "id": "03-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/03/a4ccf4c6d97c4f1f36a6d83f8c64213d.pdf?v=20260919094049"
+  },
+  {
+   "id": "03-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/03/a4ccf4c6d97c4f1f36a6d83f8c64213d.pdf?v=20260919094049"
+  },
+  {
+   "id": "03-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/03/a4ccf4c6d97c4f1f36a6d83f8c64213d.pdf?v=20260919094049"
+  },
+  {
+   "id": "03-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf"
+  },
+  {
+   "id": "03-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf"
+  },
+  {
+   "id": "03-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Code%20on%20Wages%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20OCCUPATIONAL%20SAFETY,%20HEALTH%20AND%20WORKING%20CONDITIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf"
+  },
+  {
+   "id": "03-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf"
+  },
+  {
+   "id": "03-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20OCCUPATIONAL%20SAFETY,%20HEALTH%20AND%20WORKING%20CONDITIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20OCCUPATIONAL%20SAFETY,%20HEALTH%20AND%20WORKING%20CONDITIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20OCCUPATIONAL%20SAFETY,%20HEALTH%20AND%20WORKING%20CONDITIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20INDUSTRIAL%20RELATIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20INDUSTRIAL%20RELATIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf?v=20261019174322"
+  },
+  {
+   "id": "03-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf"
+  },
+  {
+   "id": "03-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/EPFO_Wage_Ceiling_FAQs.pdf"
+  },
+  {
+   "id": "03-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/rk/employer-information-booklet-english.pdf"
+  },
+  {
+   "id": "03-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=155874"
+  },
+  {
+   "id": "03-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=155874"
+  },
+  {
+   "id": "03-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=186346"
+  },
+  {
+   "id": "03-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1625152&lang=2&reg=48"
+  },
+  {
+   "id": "03-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2085518&lang=2&reg=48"
+  },
+  {
+   "id": "03-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2085518&lang=2&reg=48"
+  },
+  {
+   "id": "03-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2085518&lang=2&reg=48"
+  },
+  {
+   "id": "03-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2085518&lang=2&reg=48"
+  },
+  {
+   "id": "03-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2178587&lang=1&reg=3"
+  },
+  {
+   "id": "03-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2178587&lang=1&reg=3"
+  },
+  {
+   "id": "03-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2209767&lang=2&reg=48"
+  },
+  {
+   "id": "03-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/study-reports/cbt-adhoc-committee-coverage-litigation.pdf"
+  },
+  {
+   "id": "03-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/study-reports/cbt-adhoc-committee-coverage-litigation.pdf"
+  },
+  {
+   "id": "03-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/rk/employer-information-booklet-english.pdf"
+  },
+  {
+   "id": "03-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2026/06/730db9e9a2b244dba77b741b37fd842d.pdf"
+  },
+  {
+   "id": "03-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2311536&lang=2&reg=48"
+  },
+  {
+   "id": "03-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/EPFO_Wage_Ceiling_FAQs.pdf"
+  },
+  {
+   "id": "03-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/EPFO_Wage_Ceiling_FAQs.pdf"
+  },
+  {
+   "id": "03-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/EPFO_Wage_Ceiling_FAQs.pdf"
+  },
+  {
+   "id": "03-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/EPFO_Wage_Ceiling_FAQs.pdf"
+  },
+  {
+   "id": "03-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/EPFO_Wage_Ceiling_FAQs.pdf"
+  },
+  {
+   "id": "03-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pmvbry-cdn.epfindia.gov.in/wp-content/uploads/2026/09/EPFO_Wage_Ceiling_FAQs.pdf"
+  },
+  {
+   "id": "03-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=190452"
+  },
+  {
+   "id": "03-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=190452"
+  },
+  {
+   "id": "03-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Social%20Security%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Social%20Security%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf"
+  },
+  {
+   "id": "03-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf"
+  },
+  {
+   "id": "03-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://esic.gov.in/press/ESIC_FAQ_booklet.pdf"
+  },
+  {
+   "id": "03-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf"
+  },
+  {
+   "id": "03-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf"
+  },
+  {
+   "id": "03-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf"
+  },
+  {
+   "id": "03-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf"
+  },
+  {
+   "id": "03-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=134313"
+  },
+  {
+   "id": "03-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/printrelease.aspx?lang=2&reg=48&relid=123038"
+  },
+  {
+   "id": "03-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=186346"
+  },
+  {
+   "id": "03-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/ef67cd1e69e23cff9bf792a6f526f41a.pdf"
+  },
+  {
+   "id": "03-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20WAGES,%202019.pdf"
+  },
+  {
+   "id": "03-097",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://bombayhighcourt.gov.in/bhc/libweb/legislation/acts/2017.61.pdf"
+  },
+  {
+   "id": "03-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://ascent-hr.com/wp-content/uploads/2026/08/MOLE-Bonus-as-of-7k.pdf"
+  },
+  {
+   "id": "03-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/11/da640b1558a315e81e22ce5ac12f463f.pdf"
+  },
+  {
+   "id": "03-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160661&lang=10&reg=23"
+  },
+  {
+   "id": "03-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1714456&lang=2&reg=48"
+  },
+  {
+   "id": "03-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/%20tds%20compliance-faq"
+  },
+  {
+   "id": "03-103",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-104",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
+  },
+  {
+   "id": "03-105",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
+  },
+  {
+   "id": "03-106",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
+  },
+  {
+   "id": "03-107",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-108",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-109",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-110",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-111",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-112",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-113",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-114",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-115",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-116",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-117",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-118",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-119",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-120",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-121",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-122",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-123",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-124",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-125",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-126",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in//documents/d/guest/form-130-faqs"
+  },
+  {
+   "id": "03-127",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/form-124-faqs"
+  },
+  {
+   "id": "03-128",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/fn-123"
+  },
+  {
+   "id": "03-129",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-130",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/form-138-faqs"
+  },
+  {
+   "id": "03-131",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/form-138-faqs"
+  },
+  {
+   "id": "03-132",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/create-challan-tan-login-UM"
+  },
+  {
+   "id": "03-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.zoho.com/en-in/erp/help/analytic-reports/payroll-reports/payroll-journal/payroll-journal-summary.html"
+  },
+  {
+   "id": "03-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://www.greythr.com/payroll-software/"
+  },
+  {
+   "id": "03-136",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.keka.com/hc/en-us/articles/39946688739345-How-to-generate-monthly-PF-ECR-report"
+  },
+  {
+   "id": "03-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/docs/payroll/statutory-compliance"
+  },
+  {
+   "id": "03-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://razorpay.com/docs/payroll/statutory-compliance"
+  },
+  {
+   "id": "03-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://help.tallysolutions.com/tally-prime/provident-fund-reports/payroll-e-challan-returns-tally/"
+  },
+  {
+   "id": "03-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.simpliance.in/uploads/labour_code_docs/1767162829_COSS-as-on-19122025.pdf"
+  },
+  {
+   "id": "03-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://ascent-hr.com/wp-content/uploads/2026/08/MoLE-Bonus-21k-monthly.pdf"
+  },
+  {
+   "id": "03-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20OCCUPATIONAL%20SAFETY,%20HEALTH%20AND%20WORKING%20CONDITIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20INDUSTRIAL%20RELATIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20INDUSTRIAL%20RELATIONS%20CODE,%202020.pdf"
+  },
+  {
+   "id": "03-145",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
+  },
+  {
+   "id": "03-146",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
+  },
+  {
+   "id": "03-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://live.icai.org/bos/vcc-2nd-batch-recorded-lectures/pdf/Ind%20AS%2019%20-%20Material%20for%20VC%2015-16%20January%202021.pdf"
+  },
+  {
+   "id": "03-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://live.icai.org/bos/vcc-2nd-batch-recorded-lectures/pdf/Ind%20AS%2019%20-%20Material%20for%20VC%2015-16%20January%202021.pdf"
+  },
+  {
+   "id": "03-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://live.icai.org/bos/vcc-2nd-batch-recorded-lectures/pdf/Ind%20AS%2019%20-%20Material%20for%20VC%2015-16%20January%202021.pdf"
+  },
+  {
+   "id": "03-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://live.icai.org/bos/vcc-2nd-batch-recorded-lectures/pdf/Ind%20AS%2019%20-%20Material%20for%20VC%2015-16%20January%202021.pdf"
+  },
+  {
+   "id": "03-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/09/24ba6e6ce7cdd1f57634887c1f68bc2a.pdf"
+  },
+  {
+   "id": "03-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://zotax.nic.in/files/OM%20-%20Reduction%20in%20the%20number%20of%20Installments%20in%20PT.pdf"
+  },
+  {
+   "id": "03-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2023/05/2023050195.pdf"
+  },
+  {
+   "id": "03-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/professional-tax-by-state/"
+  },
+  {
+   "id": "03-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://indtaxes.in/articles/professional-tax-slabs"
+  },
+  {
+   "id": "03-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://indtaxes.in/articles/professional-tax-slabs"
+  },
+  {
+   "id": "03-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://finance.odisha.gov.in/sites/default/files/2026-11/PT%20Repeal%20Act%202026.pdf"
+  },
+  {
+   "id": "03-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://finance.odisha.gov.in/sites/default/files/2026-04/1496-LAW%20DEPTT..pdf"
+  },
+  {
+   "id": "03-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/mvatservices/1760346808Maharashtra%20Profession%20Tax%20Act%201975.pdf"
+  },
+  {
+   "id": "03-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/mvatservices/1772710759_PT%20Notification%2028.2.2026.pdf"
+  },
+  {
+   "id": "03-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://svasamm.com/pages/professional-tax-due-dates-by-state-2026-27.html"
+  },
+  {
+   "id": "03-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-maharashtra"
+  },
+  {
+   "id": "03-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://ptax.karnataka.gov.in/documents/pt%20amendment%20bill.pdf"
+  },
+  {
+   "id": "03-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://erajyapatra.karnataka.gov.in/WriteReadData/2025/8459.pdf"
+  },
+  {
+   "id": "03-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ptax.karnataka.gov.in/"
+  },
+  {
+   "id": "03-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://sankhlaco.com/assets/research-documents/notifications/west-bengal-professional-tax-rates-d5ad5a0f.pdf"
+  },
+  {
+   "id": "03-167",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 429,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://sgcservicesblog.com/wp-content/uploads/2026/09/Amendment-New-Schedule-under-West-Bengal-State-Tax-on-Professions-Trades-Callings-and-Employments-Act-1979.pdf"
+  },
+  {
+   "id": "03-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://sankhlaco.com/assets/research-documents/notifications/west-bengal-professional-tax-rates-d5ad5a0f.pdf"
+  },
+  {
+   "id": "03-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-west-bengal"
+  },
+  {
+   "id": "03-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://megpns.gov.in/gazette/2022/09/27-09-22-X.pdf"
+  },
+  {
+   "id": "03-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meghalaya.gov.in/meghalaya/sites/default/files/circulars/ERTS_T_70_2024_10.pdf"
+  },
+  {
+   "id": "03-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://myprofessiontax.apct.gov.in/"
+  },
+  {
+   "id": "03-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.tgct.gov.in/tgportal/AllActs/APPT/APPTRules.aspx"
+  },
+  {
+   "id": "03-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ctax.jharkhand.gov.in/documents/10231/16291/Other+Acts+and+Rules/4191b34f-315c-43c9-9ceb-628d3c2cb46a?version=1.2"
+  },
+  {
+   "id": "03-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxation.punjab.gov.in/attachments/attachment0015236141020201602663756_punjab_state_development_tax_2018.pdf"
+  },
+  {
+   "id": "03-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxation.punjab.gov.in/attachments/attachment0015538141020201602663938_Punjab%20State%20Development%20Rules.pdf"
+  },
+  {
+   "id": "03-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxation.punjab.gov.in/attachments/attachment0120541140220221644820541_Final_Gazette_Report%20(1)%20(1)%20(2).pdf"
+  },
+  {
+   "id": "03-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxes.tripura.gov.in/sites/default/files/2024-04/PTAX_NOTF_3_up.pdf"
+  },
+  {
+   "id": "03-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://chennaicorporation.gov.in/gcc/pdf/PT_Press_Release.pdf"
+  },
+  {
+   "id": "03-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://hrylabour.gov.in/content/cms/MTU"
+  },
+  {
+   "id": "03-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://hrylabour.gov.in/content/cms/MTU"
+  },
+  {
+   "id": "03-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://hrylabour.gov.in/content/cms/MTU"
+  },
+  {
+   "id": "03-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.goa.gov.in/?p=2773"
+  },
+  {
+   "id": "03-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/eps-scheme-2026.pdf"
+  },
+  {
+   "id": "03-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/eps-scheme-2026.pdf"
+  },
+  {
+   "id": "03-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/eps-scheme-2026.pdf"
+  },
+  {
+   "id": "03-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/eps-scheme-2026.pdf"
+  },
+  {
+   "id": "03-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/edli-scheme-2026.pdf"
+  },
+  {
+   "id": "03-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/edli-scheme-2026.pdf"
+  },
+  {
+   "id": "03-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/edli-scheme-2026.pdf"
+  },
+  {
+   "id": "03-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/code-on-social-security-2020.pdf"
+  },
+  {
+   "id": "03-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/code-on-social-security-2020.pdf"
+  },
+  {
+   "id": "03-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/code-on-social-security-2020.pdf"
+  },
+  {
+   "id": "03-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/code-on-social-security-2020.pdf"
+  },
+  {
+   "id": "03-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2209767&lang=2&reg=48"
+  },
+  {
+   "id": "03-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2349449&lang=2&reg=48"
+  },
+  {
+   "id": "03-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2026/11/KPMG-Flash-News-ESI-Regulations.pdf"
+  },
+  {
+   "id": "03-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2026/12/aau-accounting-and-auditing-update-december-2026.pdf.coredownload.inline.pdf"
+  },
+  {
+   "id": "03-202",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf"
+  },
+  {
+   "id": "03-203",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf"
+  },
+  {
+   "id": "03-204",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf"
+  },
+  {
+   "id": "03-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2026/12/aau-accounting-and-auditing-update-december-2026.pdf.coredownload.inline.pdf"
+  },
+  {
+   "id": "03-206",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.scribd.com/document/1101350527/Employees-State-Insurance-General-Insurance-Regulations-2026-pdf"
+  },
+  {
+   "id": "03-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://dcdelhi.esic.gov.in/attachments/publicationfile/6f673bcd3d6110170f790d2909767b4f.pdf"
+  },
+  {
+   "id": "03-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf?v=20261019174322"
+  },
+  {
+   "id": "03-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf?v=20261019174322"
+  },
+  {
+   "id": "03-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf?v=20261019174322"
+  },
+  {
+   "id": "03-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf?v=20261019174322"
+  },
+  {
+   "id": "03-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/oshwc-code-2020.pdf"
+  },
+  {
+   "id": "03-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/OSH%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/OSH%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Code%20on%20Wages%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Code%20on%20Wages%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-217",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-218",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/finance-act-2026-pdf-1"
+  },
+  {
+   "id": "03-219",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-220",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-221",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-222",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://delhi.gov.in/sites/default/files/centralized-cos/circular_code_wagesrules2026.pdf"
+  },
+  {
+   "id": "03-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.aaptaxlaw.com/code-on-social-security-2020/labour-code-rules-state-wise-tracker.html"
+  },
+  {
+   "id": "03-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.aaptaxlaw.com/code-on-social-security-2020/labour-code-rules-state-wise-tracker.html"
+  },
+  {
+   "id": "03-226",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf"
+  },
+  {
+   "id": "03-227",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "03-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/create-challan-tan-login-UM"
+  },
+  {
+   "id": "03-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf?v=20261019174322"
+  },
+  {
+   "id": "03-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf"
+  },
+  {
+   "id": "03-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/03/a4ccf4c6d97c4f1f36a6d83f8c64213d.pdf?v=20260919094049"
+  },
+  {
+   "id": "03-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/03/a4ccf4c6d97c4f1f36a6d83f8c64213d.pdf?v=20260919094049"
+  },
+  {
+   "id": "03-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf"
+  },
+  {
+   "id": "03-234",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/schemes-2026/epf-scheme-2026.pdf"
+  },
+  {
+   "id": "03-235",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/THE%20CODE%20ON%20SOCIAL%20SECURITY,%202020.pdf"
+  },
+  {
+   "id": "03-236",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://myprofessiontax.apct.gov.in/"
+  },
+  {
+   "id": "03-237",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-karnataka"
+  },
+  {
+   "id": "03-238",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf"
+  },
+  {
+   "id": "03-239",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://myprofessiontax.apct.gov.in/assets/pdfs/PT_Schedule.pdf"
+  },
+  {
+   "id": "03-240",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://myprofessiontax.apct.gov.in/"
+  },
+  {
+   "id": "03-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://svasamm.com/pages/professional-tax-due-dates-by-state-2026-27.html"
+  },
+  {
+   "id": "03-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-assam"
+  },
+  {
+   "id": "03-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tax.assam.gov.in/AssamTimsInfo/content/assam_professional_tax.html"
+  },
+  {
+   "id": "03-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.emplotec.com/tools/professional-tax-due-dates"
+  },
+  {
+   "id": "03-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-bihar"
+  },
+  {
+   "id": "03-246",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-bihar"
+  },
+  {
+   "id": "03-247",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-gujarat"
+  },
+  {
+   "id": "03-248",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-gujarat"
+  },
+  {
+   "id": "03-249",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://indtaxes.in/articles/professional-tax-slabs"
+  },
+  {
+   "id": "03-250",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ctax.jharkhand.gov.in/documents/10231/16291/Other+Acts+and+Rules/4191b34f-315c-43c9-9ceb-628d3c2cb46a?version=1.2"
+  },
+  {
+   "id": "03-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ctax.jharkhand.gov.in/documents/10231/16291/Other+Acts+and+Rules/4191b34f-315c-43c9-9ceb-628d3c2cb46a?version=1.2"
+  },
+  {
+   "id": "03-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-karnataka"
+  },
+  {
+   "id": "03-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ptax.karnataka.gov.in/"
+  },
+  {
+   "id": "03-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://svasamm.com/pages/professional-tax-due-dates-by-state-2026-27.html"
+  },
+  {
+   "id": "03-255",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://go.lsgkerala.gov.in/files/go20240627_37169.pdf"
+  },
+  {
+   "id": "03-256",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-kerala"
+  },
+  {
+   "id": "03-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-madhya-pradesh"
+  },
+  {
+   "id": "03-258",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-madhya-pradesh"
+  },
+  {
+   "id": "03-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/mvatservices/1760521417PT%20Amendment%20Act,%202023_English.pdf"
+  },
+  {
+   "id": "03-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-maharashtra"
+  },
+  {
+   "id": "03-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/professional-tax-by-state/"
+  },
+  {
+   "id": "03-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/professional-tax-by-state/"
+  },
+  {
+   "id": "03-263",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/professional-tax-by-state/"
+  },
+  {
+   "id": "03-264",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://megpns.gov.in/gazette/2022/09/27-09-22-X.pdf"
+  },
+  {
+   "id": "03-265",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meghalaya.gov.in/meghalaya/sites/default/files/circulars/ERTS_T_70_2024_10.pdf"
+  },
+  {
+   "id": "03-266",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://zotax.nic.in/files/tax_schedules/Final%20Profession%20Tax%20Slab%202024.pdf"
+  },
+  {
+   "id": "03-267",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://zotax.nic.in/files/rules/The%20Mizoram%20Professions,%20Trades,%20Callings%20and%20Employments%20Taxation%20Rules,%201996.pdf"
+  },
+  {
+   "id": "03-268",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-nagaland"
+  },
+  {
+   "id": "03-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-nagaland"
+  },
+  {
+   "id": "03-270",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxation.punjab.gov.in/attachments/attachment0015236141020201602663756_punjab_state_development_tax_2018.pdf"
+  },
+  {
+   "id": "03-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxation.punjab.gov.in/attachments/attachment0015538141020201602663938_Punjab%20State%20Development%20Rules.pdf"
+  },
+  {
+   "id": "03-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxation.punjab.gov.in/attachments/attachment0120541140220221644820541_Final_Gazette_Report%20(1)%20(1)%20(2).pdf"
+  },
+  {
+   "id": "03-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/professional-tax-by-state/"
+  },
+  {
+   "id": "03-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://chennaicorporation.gov.in/gcc/pdf/PT_Press_Release.pdf"
+  },
+  {
+   "id": "03-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://svasamm.com/pages/professional-tax-due-dates-by-state-2026-27.html"
+  },
+  {
+   "id": "03-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://chennaicorporation.gov.in/gcc/pdf/PT_Press_Release.pdf"
+  },
+  {
+   "id": "03-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.tgct.gov.in/tgportal/AllActs/APPT/APPTSchedule.aspx"
+  },
+  {
+   "id": "03-278",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.tgct.gov.in/tgportal/AllActs/APPT/APPTRules.aspx"
+  },
+  {
+   "id": "03-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://svasamm.com/pages/professional-tax-due-dates-by-state-2026-27.html"
+  },
+  {
+   "id": "03-280",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://taxes.tripura.gov.in/sites/default/files/2024-04/PTAX_NOTF_2_up.pdf"
+  },
+  {
+   "id": "03-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-tripura"
+  },
+  {
+   "id": "03-282",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://sankhlaco.com/assets/research-documents/notifications/west-bengal-professional-tax-rates-d5ad5a0f.pdf"
+  },
+  {
+   "id": "03-283",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.fundraksha.com/hr-software/professional-tax-in-west-bengal"
+  },
+  {
+   "id": "03-284",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://svasamm.com/pages/professional-tax-due-dates-by-state-2026-27.html"
+  },
+  {
+   "id": "03-285",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://styandptg.py.gov.in/2017/May/EXTRAORDINARYPART-II/1/25-PART-II%20No%2025%20dated%2011-5-2017.pdf"
+  },
+  {
+   "id": "03-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://finance.py.gov.in/sites/default/files/proftaxgo04jul17.pdf"
+  },
+  {
+   "id": "03-287",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hr.fundraksha.com/guides/labour-welfare-fund-basics"
+  },
+  {
+   "id": "03-289",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hr.fundraksha.com/guides/labour-welfare-fund-basics"
+  },
+  {
+   "id": "03-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://dlwb.delhi.gov.in/dlwb/constitution-labour-welfare-fund-national-capital-territory-delhi-notification-ii"
+  },
+  {
+   "id": "03-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.goa.gov.in/wp-content/uploads/2020/07/FORM-A-for-payment-of-Labour-Welfare-Fund-converted.pdf"
+  },
+  {
+   "id": "03-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hrtailor.com/lwf-december-2026-due-dates-state-wise/"
+  },
+  {
+   "id": "03-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://hrylabour.gov.in/content/cms/MTU"
+  },
+  {
+   "id": "03-296",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hrtailor.com/lwf-december-2026-due-dates-state-wise/"
+  },
+  {
+   "id": "03-297",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hr.fundraksha.com/guides/labour-welfare-fund-basics"
+  },
+  {
+   "id": "03-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hrtailor.com/lwf-december-2026-due-dates-state-wise/"
+  },
+  {
+   "id": "03-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hrtailor.com/lwf-december-2026-due-dates-state-wise/"
+  },
+  {
+   "id": "03-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hr.fundraksha.com/guides/labour-welfare-fund-basics"
+  },
+  {
+   "id": "03-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hrtailor.com/lwf-december-2026-due-dates-state-wise/"
+  },
+  {
+   "id": "03-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/b2c9a549-99d2-465f-a56a-7f133a2ae5d6/content"
+  },
+  {
+   "id": "03-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://labour.tn.gov.in/pdf/policy_note_lwsd_e_pn_2025_26.pdf"
+  },
+  {
+   "id": "03-305",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://myrecords.cloud/resources/payroll-compliance/labour-welfare-fund-by-state/"
+  },
+  {
+   "id": "03-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://hrtailor.com/lwf-december-2026-due-dates-state-wise/"
+  },
+  {
+   "id": "03-308",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/01/de4758d5bfeffc456d7de97a801891b0.pdf?v=20260928154555"
+  },
+  {
+   "id": "03-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/01/de4758d5bfeffc456d7de97a801891b0.pdf?v=20260928154555"
+  },
+  {
+   "id": "03-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.labour.gov.in/static/uploads/2026/01/de4758d5bfeffc456d7de97a801891b0.pdf?v=20260928154555"
+  },
+  {
+   "id": "03-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://esic.gov.in/press/ESIC_FAQ_booklet.pdf"
+  },
+  {
+   "id": "03-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://pdunass.epfo.gov.in/wp-content/uploads/pdunass-documents/research/e-resources/labour-codes/code-on-social-security-2020.pdf"
+  },
+  {
+   "id": "03-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.simpliance.in/uploads/labour_code_docs/1767162829_COSS-as-on-19122025.pdf"
+  },
+  {
+   "id": "03-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.simpliance.in/uploads/labour_code_docs/1767162829_COSS-as-on-19122025.pdf"
+  },
+  {
+   "id": "03-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.simpliance.in/uploads/labour_code_docs/1767162829_COSS-as-on-19122025.pdf"
+  },
+  {
+   "id": "03-316",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.simpliance.in/uploads/labour_code_docs/1767162829_COSS-as-on-19122025.pdf"
+  },
+  {
+   "id": "03-317",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://meglc.gov.in/labour_codes/Social%20Security%20(Central)%20Rules,%202026.pdf"
+  },
+  {
+   "id": "03-318",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.labour.gov.in/static/uploads/2025/06/c328da14bbb15fc4ad571dc33e7a4ab3.pdf?v=20261019174322"
+  },
+  {
+   "id": "03-319",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tax.assam.gov.in/circular/circular/apt/form/f1a.pdf"
+  },
+  {
+   "id": "03-320",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.aaptaxlaw.com/code-on-social-security-2020/labour-code-rules-state-wise-tracker.html"
+  },
+  {
+   "id": "03-321",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.aaptaxlaw.com/code-on-social-security-2020/labour-code-rules-state-wise-tracker.html"
+  }
+ ]
+}

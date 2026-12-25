@@ -1,0 +1,4286 @@
+{
+ "summary": {
+  "slug": "01-gst",
+  "claims": 427,
+  "unparseable_lines": 0,
+  "unique_urls": 174,
+  "counts": {
+   "exact": 396,
+   "near": 5,
+   "not_found": 23,
+   "fetch_failed": 3
+  }
+ },
+ "results": [
+  {
+   "id": "01-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-04/notfctn-9-central-tax-english.pdf"
+  },
+  {
+   "id": "01-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-10-central-tax-english-2019.pdf"
+  },
+  {
+   "id": "01-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-10-central-tax-english-2019.pdf"
+  },
+  {
+   "id": "01-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-14-central-tax-english-2019.pdf"
+  },
+  {
+   "id": "01-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/download_2024-05-17t161230.215.pdf"
+  },
+  {
+   "id": "01-014",
+   "status": "near",
+   "score": 0.83,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-84-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQs_change_profile.htm"
+  },
+  {
+   "id": "01-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-021",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/266211.pdf"
+  },
+  {
+   "id": "01-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/266211.pdf"
+  },
+  {
+   "id": "01-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/266211.pdf"
+  },
+  {
+   "id": "01-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf"
+  },
+  {
+   "id": "01-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf"
+  },
+  {
+   "id": "01-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-01/ctr05-2025.pdf"
+  },
+  {
+   "id": "01-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-01/ctr05-2025.pdf"
+  },
+  {
+   "id": "01-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-78-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "01-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "01-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "01-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "01-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/latestupdates/GSTFAQ28325.pdf"
+  },
+  {
+   "id": "01-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://tgct.gov.in/tgportal/Docs/Notifications/TGST/GST%20Act%28s%29%20and%20Rule%28s%29-Bare%20Law%20%28November%2C%202025%29%20with%20cover%20page%20complete.pdf"
+  },
+  {
+   "id": "01-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-66-central-tax-english.pdf"
+  },
+  {
+   "id": "01-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-06/circular-cgst-199.pdf"
+  },
+  {
+   "id": "01-052",
+   "status": "not_found",
+   "score": 0.5,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-06/circular-cgst-199.pdf"
+  },
+  {
+   "id": "01-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://tgct.gov.in/tgportal/Docs/Notifications/TGST/GST%20Act%28s%29%20and%20Rule%28s%29-Bare%20Law%20%28November%2C%202025%29%20with%20cover%20page%20complete.pdf"
+  },
+  {
+   "id": "01-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-055",
+   "status": "near",
+   "score": 0.8,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-02/13-reverse_charge-cgst-01.04.2019-revised.pdf"
+  },
+  {
+   "id": "01-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ct-20-2024.pdf"
+  },
+  {
+   "id": "01-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://tgct.gov.in/tgportal/Docs/Notifications/TGST/GST%20Act%28s%29%20and%20Rule%28s%29-Bare%20Law%20%28November%2C%202025%29%20with%20cover%20page%20complete.pdf"
+  },
+  {
+   "id": "01-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ctr-09-2024.pdf"
+  },
+  {
+   "id": "01-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-13-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-61-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-70-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-73-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-88-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-05-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-23-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/nn_01_2022_english.pdf"
+  },
+  {
+   "id": "01-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/17-2022-ct-eng_1_1.pdf"
+  },
+  {
+   "id": "01-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/10ct_eng.pdf"
+  },
+  {
+   "id": "01-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "low",
+   "url": "https://tutorial.gst.gov.in/downloads/news/pamphlet_e_invoice_overview_updated_on_17_08_2023_approved_final.pdf"
+  },
+  {
+   "id": "01-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-14-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-71-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-89-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-06-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-06/circular_refund_146.pdf"
+  },
+  {
+   "id": "01-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-60-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-092",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-60-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-093",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-60-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-094",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-60-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "01-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e_invoice_services_offered_by_the_new_irps_updated_irps_final_1Aug2023.pdf"
+  },
+  {
+   "id": "01-097",
+   "status": "not_found",
+   "score": 0.5,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "01-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/kb/authentication/"
+  },
+  {
+   "id": "01-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/kb/generate-irn/"
+  },
+  {
+   "id": "01-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/pamphlet_e_invoice_overview_updated_on_17_08_2023_approved_final.pdf"
+  },
+  {
+   "id": "01-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/kb/get-by-irn/"
+  },
+  {
+   "id": "01-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "low",
+   "url": "https://einvoice6.gst.gov.in/content/kb/cancel-irn/"
+  },
+  {
+   "id": "01-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "01-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "01-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/RSP.pdf"
+  },
+  {
+   "id": "01-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "01-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "01-108",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "01-109",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notification-15-2018-central_tax-english.pdf"
+  },
+  {
+   "id": "01-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-112",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "01-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-94-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "01-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "01-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-122",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf"
+  },
+  {
+   "id": "01-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf"
+  },
+  {
+   "id": "01-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf"
+  },
+  {
+   "id": "01-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf"
+  },
+  {
+   "id": "01-127",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf"
+  },
+  {
+   "id": "01-128",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Advisory_on_Updates_to_EWB-updated.pdf"
+  },
+  {
+   "id": "01-129",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-130",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/eWaybill_hold_Advisory.pdf"
+  },
+  {
+   "id": "01-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/ewb_metrorail_advisory.pdf"
+  },
+  {
+   "id": "01-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/release-notes.html"
+  },
+  {
+   "id": "01-137",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://comtax.wb.gov.in/GST/GST_Notifications/Notification%20No.%2013_2018_C.T._.06.2018_E-way%20bill%20_Intra-State_limit%201%20lac.pdf"
+  },
+  {
+   "id": "01-138",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://comtax.wb.gov.in/GST/GST_Notifications/Notification%20No.14%20_2018_C.T._12.07.2018_E-way%20bill%20_Intra-State_Job%20work.pdf"
+  },
+  {
+   "id": "01-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/API_features.pdf"
+  },
+  {
+   "id": "01-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "01-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-82-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-85-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "01-145",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/returns/QRMP_Advisory.pdf"
+  },
+  {
+   "id": "01-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/offlineutilities/returns/QRMP_Advisory.pdf"
+  },
+  {
+   "id": "01-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-82-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/FAQ_gstr2b.htm"
+  },
+  {
+   "id": "01-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR_1.htm"
+  },
+  {
+   "id": "01-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "01-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/14_2022_ct_eng_1.pdf"
+  },
+  {
+   "id": "01-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/14_2022_ct_eng_1.pdf"
+  },
+  {
+   "id": "01-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "low",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "01-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760597577_326%20Attention%20%E2%80%93%20Hard%20-%20Locking%20of%20auto-populated%20liability%20in%20GSTR-3B.pdf"
+  },
+  {
+   "id": "01-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760596521_352%20Advisory%20regarding%20non-editable%20of%20auto-populated%20liability%20in%20GSTR-3B.pdf"
+  },
+  {
+   "id": "01-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/final_faqs_on_ims_22_09_2024.pdf"
+  },
+  {
+   "id": "01-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/revised_advisory_on_ims.pdf"
+  },
+  {
+   "id": "01-160",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/final_faqs_on_ims_22_09_2024.pdf"
+  },
+  {
+   "id": "01-161",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2025-11/october_issue_0.pdf"
+  },
+  {
+   "id": "01-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/ct26-2022.pdf"
+  },
+  {
+   "id": "01-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/gst-ct-38-2023.pdf"
+  },
+  {
+   "id": "01-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/gst-ct-38-2023.pdf"
+  },
+  {
+   "id": "01-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760596541_353%20Barring%20of%20GST%20Return%20on%20expiry%20of%20three%20years.pdf"
+  },
+  {
+   "id": "01-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "low",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760596541_353%20Barring%20of%20GST%20Return%20on%20expiry%20of%20three%20years.pdf"
+  },
+  {
+   "id": "01-167",
+   "status": "not_found",
+   "score": 0.75,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2025-11/october_issue_0.pdf"
+  },
+  {
+   "id": "01-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-30-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN1519092025.pdf"
+  },
+  {
+   "id": "01-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/16-2024-ct-eng.pdf"
+  },
+  {
+   "id": "01-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-04/09-2025-ct-eng.pdf"
+  },
+  {
+   "id": "01-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-50-central-tax-english.pdf"
+  },
+  {
+   "id": "01-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ct-25-2024.pdf"
+  },
+  {
+   "id": "01-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN0731126.pdf"
+  },
+  {
+   "id": "01-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN0631126.pdf"
+  },
+  {
+   "id": "01-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://tgct.gov.in/tgportal/Docs/Notifications/TGST/GST%20Act%28s%29%20and%20Rule%28s%29-Bare%20Law%20%28November%2C%202025%29%20with%20cover%20page%20complete.pdf"
+  },
+  {
+   "id": "01-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-52-central-tax-english-new.pdf"
+  },
+  {
+   "id": "01-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-15-2024-11072024.pdf"
+  },
+  {
+   "id": "01-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-82-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-35-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/View_of_Inward_Supplies_Returns_1.htm"
+  },
+  {
+   "id": "01-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm"
+  },
+  {
+   "id": "01-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/14_2022_ct_eng_1.pdf"
+  },
+  {
+   "id": "01-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ct-20-2024.pdf"
+  },
+  {
+   "id": "01-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/gst-ct-34-2023.pdf"
+  },
+  {
+   "id": "01-202",
+   "status": "not_found",
+   "score": 0.5,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-06/circular-167-2021-gst.pdf"
+  },
+  {
+   "id": "01-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/subway_systems_india_private_limited_03_1.pdf"
+  },
+  {
+   "id": "01-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.tgct.gov.in/tgportal/GST/GstHandbook/Handbook_on_Registration_under_GST_November%283rd%29_2025_Edition.pdf"
+  },
+  {
+   "id": "01-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.tgct.gov.in/tgportal/GST/GstHandbook/Handbook_on_Registration_under_GST_November%283rd%29_2025_Edition.pdf"
+  },
+  {
+   "id": "01-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.cgsthyderabadzone.gov.in/pages/news/1248einvoicefaq.pdf"
+  },
+  {
+   "id": "01-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-04/09-2025-ct-eng.pdf"
+  },
+  {
+   "id": "01-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-214",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notfctn-49-central-tax-english-2019.pdf"
+  },
+  {
+   "id": "01-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-75-central-tax-english-2019.pdf"
+  },
+  {
+   "id": "01-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-30-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-94-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-27-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-40-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/19-2022-ct-eng_1.pdf"
+  },
+  {
+   "id": "01-226",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/ct26-2022.pdf"
+  },
+  {
+   "id": "01-227",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/ct26-2022.pdf"
+  },
+  {
+   "id": "01-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-230",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-06/cir-172-04-2022-cgst.pdf"
+  },
+  {
+   "id": "01-234",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-235",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-236",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-94-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-237",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-94-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-238",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf"
+  },
+  {
+   "id": "01-239",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf"
+  },
+  {
+   "id": "01-240",
+   "status": "near",
+   "score": 0.8,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf"
+  },
+  {
+   "id": "01-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-19-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-20-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-21-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-246",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-22-central-tax-english-2021.pdf"
+  },
+  {
+   "id": "01-247",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ct-23-2024.pdf"
+  },
+  {
+   "id": "01-248",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/07_eng.pdf"
+  },
+  {
+   "id": "01-249",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-01/ct-08-2025.pdf"
+  },
+  {
+   "id": "01-250",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-04/notfctn-13-central-tax-english.pdf"
+  },
+  {
+   "id": "01-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://tgct.gov.in/tgportal/GST/GstHandbook/GST_Late_Fee_and_Penalties_%28Dec%2025%29.pdf"
+  },
+  {
+   "id": "01-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/14_2022_ct_eng_1.pdf"
+  },
+  {
+   "id": "01-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2026-02/newsletter_january_issue.pdf"
+  },
+  {
+   "id": "01-255",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2026-02/newsletter_january_issue.pdf"
+  },
+  {
+   "id": "01-256",
+   "status": "not_found",
+   "score": 0.67,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2026-04/newsletter-march-2026.pdf"
+  },
+  {
+   "id": "01-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN01170626.pdf"
+  },
+  {
+   "id": "01-258",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/updated_advisory_hsn_table12_25042025.pdf"
+  },
+  {
+   "id": "01-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760528794_371%20Advisory%20New%20Changes%20in%20Invoice%20Management%20System%20%28IMS%29.pdf"
+  },
+  {
+   "id": "01-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760528794_371%20Advisory%20New%20Changes%20in%20Invoice%20Management%20System%20%28IMS%29.pdf"
+  },
+  {
+   "id": "01-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760528794_371%20Advisory%20New%20Changes%20in%20Invoice%20Management%20System%20%28IMS%29.pdf"
+  },
+  {
+   "id": "01-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2025-12/newsletter_november_2025.pdf"
+  },
+  {
+   "id": "01-263",
+   "status": "not_found",
+   "score": 0.5,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2025-12/newsletter_november_2025.pdf"
+  },
+  {
+   "id": "01-264",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cgstcustvmzone.gov.in/returns-advisory-to-file-pending-returns-before-expiry-of-three-years-3/"
+  },
+  {
+   "id": "01-265",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-14-2024-11072024.pdf"
+  },
+  {
+   "id": "01-266",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-01/01-2025-ct-eng.pdf"
+  },
+  {
+   "id": "01-267",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-01/02-2025-ct-eng.pdf"
+  },
+  {
+   "id": "01-268",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://cbic-gst.gov.in/pdf/SOP-TDS-AS-ON-18-February-2019.pdf"
+  },
+  {
+   "id": "01-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-02/january_2025_newsletter.pdf"
+  },
+  {
+   "id": "01-270",
+   "status": "not_found",
+   "score": 0.25,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2022/236790.pdf"
+  },
+  {
+   "id": "01-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/General/CSR0218925.pdf"
+  },
+  {
+   "id": "01-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/268978.pdf"
+  },
+  {
+   "id": "01-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstkarnataka.gov.in/media/pdf/notifications/public-notices/2025-09-03_FAQ_2_on_56th_GST_Council_Meeting_Reforms_20250917_091649.pdf"
+  },
+  {
+   "id": "01-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-09/faq_0.pdf"
+  },
+  {
+   "id": "01-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html"
+  },
+  {
+   "id": "01-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html"
+  },
+  {
+   "id": "01-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-10/press_release_0.pdf"
+  },
+  {
+   "id": "01-278",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277456.pdf"
+  },
+  {
+   "id": "01-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277456.pdf"
+  },
+  {
+   "id": "01-280",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTR0631126.pdf"
+  },
+  {
+   "id": "01-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTR0931126.pdf"
+  },
+  {
+   "id": "01-282",
+   "status": "near",
+   "score": 0.83,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTR0431126.pdf"
+  },
+  {
+   "id": "01-283",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTR0231126.pdf"
+  },
+  {
+   "id": "01-284",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTR0331126.pdf"
+  },
+  {
+   "id": "01-285",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://comtax.wb.gov.in/GST/GST_Trade_Circulars/WBGST_TC_01_2026_20260525.pdf"
+  },
+  {
+   "id": "01-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://www.taxmann.com/post/blog/e-way-bill-limit"
+  },
+  {
+   "id": "01-287",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2026-04/newsletter-march-2026.pdf"
+  },
+  {
+   "id": "01-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN0331126.pdf"
+  },
+  {
+   "id": "01-289",
+   "status": "near",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN08261126.pdf"
+  },
+  {
+   "id": "01-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-296",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-297",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ct-20-2024.pdf"
+  },
+  {
+   "id": "01-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-305",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-308",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf"
+  },
+  {
+   "id": "01-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "low",
+   "url": "https://cgstcustvmzone.gov.in/introduction-of-e-invoicing-facility-for-recipient-generated-self-invoices-under-reverse-charge-mechanism-for-domestic-supplies-from-unregistered-persons-rcmdom-and-import-of-services-rcmimp/"
+  },
+  {
+   "id": "01-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf"
+  },
+  {
+   "id": "01-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf"
+  },
+  {
+   "id": "01-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/ewb_no_14digits_advisory.pdf"
+  },
+  {
+   "id": "01-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-316",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-317",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-10/press_release_0.pdf"
+  },
+  {
+   "id": "01-318",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Registration_under_GST_Law_new.pdf"
+  },
+  {
+   "id": "01-319",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Registration_under_GST_Law_new.pdf"
+  },
+  {
+   "id": "01-320",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Registration_under_GST_Law_new.pdf"
+  },
+  {
+   "id": "01-321",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-322",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN18031025.pdf"
+  },
+  {
+   "id": "01-323",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTN18031025.pdf"
+  },
+  {
+   "id": "01-324",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-325",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-72-central-tax-english-2020.pdf"
+  },
+  {
+   "id": "01-326",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/pamphlet_e_invoice_overview_updated_on_17_08_2023_approved_final.pdf"
+  },
+  {
+   "id": "01-327",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.cgsthyderabadzone.gov.in/pages/news/1248einvoicefaq.pdf"
+  },
+  {
+   "id": "01-328",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.cgsthyderabadzone.gov.in/pages/news/1248einvoicefaq.pdf"
+  },
+  {
+   "id": "01-329",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.cgsthyderabadzone.gov.in/pages/news/1248einvoicefaq.pdf"
+  },
+  {
+   "id": "01-330",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://commercialtax.gujarat.gov.in/vatwebsite/download/cir_noti/GST_Corner/GST_Menu/GST_Updates/2023/GST%20Updates%20Legal-35%2C%2012%20October%2C%202023.pdf"
+  },
+  {
+   "id": "01-331",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760531580_293%20Advisory%20Time%20Limit%20for%20Reporting%20e%20Invoice%20on%20the%20IRP%20Portal%20%20Lowering%20of%20Threshold%20to%20AATO%2010%20Crores%20and%20Above.pdf"
+  },
+  {
+   "id": "01-332",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/notified-e-invoice-schema/"
+  },
+  {
+   "id": "01-333",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/notified-e-invoice-schema/"
+  },
+  {
+   "id": "01-334",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/notified-e-invoice-schema/"
+  },
+  {
+   "id": "01-335",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/notified-e-invoice-schema/"
+  },
+  {
+   "id": "01-336",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-06/circular-no-13-2023.pdf"
+  },
+  {
+   "id": "01-337",
+   "status": "not_found",
+   "score": 0.67,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-02/13-reverse_charge-cgst-01.04.2019-revised.pdf"
+  },
+  {
+   "id": "01-338",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://goaprintingpress.gov.in/downloads/2425/2425-17-SII-EOG-2.pdf"
+  },
+  {
+   "id": "01-339",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://goaprintingpress.gov.in/downloads/2425/2425-17-SII-EOG-2.pdf"
+  },
+  {
+   "id": "01-340",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/CIRCULARS/CCIRRCULAR253031025.pdf"
+  },
+  {
+   "id": "01-341",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2025-10/september_newsletter.pdf"
+  },
+  {
+   "id": "01-342",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/19-2022-ct-eng_1.pdf"
+  },
+  {
+   "id": "01-343",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-344",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-345",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mahagst.gov.in/public/uploads/gstnadvisory/1760514457_373%20Invoice-wise%20Reporting%20Functionality%20in%20Form%20GSTR-7%20on%20portal-reg.pdf"
+  },
+  {
+   "id": "01-346",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-347",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-09/central-tax-12-2024-11072024.pdf"
+  },
+  {
+   "id": "01-348",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/final_faqs_on_ims_22_09_2024.pdf"
+  },
+  {
+   "id": "01-349",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/creative_faq_on_gstr9_for_24_25_dt_15_oct_25_v6_final.pdf"
+  },
+  {
+   "id": "01-350",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/ct26-2022.pdf"
+  },
+  {
+   "id": "01-351",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/gst-ct-38-2023.pdf"
+  },
+  {
+   "id": "01-352",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-76-central-tax-english-2018.pdf"
+  },
+  {
+   "id": "01-353",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-05/notfctn-76-central-tax-english-2018.pdf"
+  },
+  {
+   "id": "01-354",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/notification-4-2018-central_tax-english.pdf"
+  },
+  {
+   "id": "01-355",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/266220.pdf"
+  },
+  {
+   "id": "01-356",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/266220.pdf"
+  },
+  {
+   "id": "01-357",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/General/ITR1018925.pdf"
+  },
+  {
+   "id": "01-358",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-359",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-360",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-361",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-362",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gst.karnataka.gov.in/Documents/NOTIFICATIONS/CTNCORRI231126.pdf"
+  },
+  {
+   "id": "01-363",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2026-10/press_release_0.pdf"
+  },
+  {
+   "id": "01-364",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-365",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-366",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-367",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-368",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-369",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-370",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-371",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-372",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-373",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-374",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-375",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-376",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-377",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://busy.in/gst/state-wise-threshold-limits-for-e-way-bills/"
+  },
+  {
+   "id": "01-378",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://busy.in/gst/state-wise-threshold-limits-for-e-way-bills/"
+  },
+  {
+   "id": "01-379",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://busy.in/gst/state-wise-threshold-limits-for-e-way-bills/"
+  },
+  {
+   "id": "01-380",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "low",
+   "url": "https://busy.in/gst/state-wise-threshold-limits-for-e-way-bills/"
+  },
+  {
+   "id": "01-381",
+   "status": "not_found",
+   "score": 0.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ctr-06-2024.pdf"
+  },
+  {
+   "id": "01-382",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/05_2022-ctr-eng_1.pdf"
+  },
+  {
+   "id": "01-383",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/15_2022-ctr-eng.pdf"
+  },
+  {
+   "id": "01-384",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-05/05_2022-ctr-eng_1.pdf"
+  },
+  {
+   "id": "01-385",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/RSP.pdf"
+  },
+  {
+   "id": "01-386",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/RSP.pdf"
+  },
+  {
+   "id": "01-387",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://gstcouncil.gov.in/node/5511"
+  },
+  {
+   "id": "01-388",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "01-389",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/GSTR3B.htm"
+  },
+  {
+   "id": "01-390",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-391",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760350876IGST_Act.pdf"
+  },
+  {
+   "id": "01-392",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-393",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-10/ct-20-2024.pdf"
+  },
+  {
+   "id": "01-394",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-395",
+   "status": "not_found",
+   "score": 0.25,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/downloads/news/e-invoice_api_integration_guide_irps.pdf"
+  },
+  {
+   "id": "01-396",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://einvoice6.gst.gov.in/content/release-notes/"
+  },
+  {
+   "id": "01-397",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-398",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/html/faq_new.html"
+  },
+  {
+   "id": "01-399",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://mahagst.gov.in/public/uploads/mvatservices/1760513164CGST_Act.pdf"
+  },
+  {
+   "id": "01-400",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-401",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "01-402",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cbic-gst.gov.in/pdf/24092021-CGST-Rules-2017-Part-A-Rules.pdf"
+  },
+  {
+   "id": "01-403",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://tutorial.gst.gov.in/userguide/returns/Create_and_Submit_GSTR3B.htm"
+  },
+  {
+   "id": "01-404",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ifsca.gov.in/CommonDirect/ViewFile?fileName=central_tax_05_gst_27102026_20261104_1153.pdf&id=850da50e42b9c192894a42a7d2ca5719"
+  },
+  {
+   "id": "01-405",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-06/final_master_circular_lut_bond_04102017.pdf"
+  },
+  {
+   "id": "01-406",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-06/final_master_circular_lut_bond_04102017.pdf"
+  },
+  {
+   "id": "01-407",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-06/final_master_circular_lut_bond_04102017.pdf"
+  },
+  {
+   "id": "01-408",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Registration_under_GST_Law_new.pdf"
+  },
+  {
+   "id": "01-409",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Registration_under_GST_Law_new.pdf"
+  },
+  {
+   "id": "01-410",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/277451.pdf"
+  },
+  {
+   "id": "01-411",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/pre-requisites.html"
+  },
+  {
+   "id": "01-412",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/on-boarding-process.html"
+  },
+  {
+   "id": "01-413",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/authenticationV1.03.html"
+  },
+  {
+   "id": "01-414",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "01-415",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "01-416",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "01-417",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "01-418",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/generate-eway-bill.html"
+  },
+  {
+   "id": "01-419",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/master-codes-list.html"
+  },
+  {
+   "id": "01-420",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/vehicle-number-update.html"
+  },
+  {
+   "id": "01-421",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/get-eway-bill-details.html"
+  },
+  {
+   "id": "01-422",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/cancel-eway-bill.html"
+  },
+  {
+   "id": "01-423",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/version1.03/extend-validity.html"
+  },
+  {
+   "id": "01-424",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Enhancement_of_Interoperable_EWB_Services.pdf"
+  },
+  {
+   "id": "01-425",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://docs.ewaybillgst.gov.in/apidocs/"
+  },
+  {
+   "id": "01-426",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://ewaybillgst.gov.in/"
+  },
+  {
+   "id": "01-427",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "low",
+   "url": "https://docs.ewaybillgst.gov.in/Documents/Enhancement_of_Interoperable_EWB_Services.pdf"
+  }
+ ]
+}

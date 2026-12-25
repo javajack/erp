@@ -1,0 +1,55 @@
+# SME use cases | Evidence audit
+
+26 December 2026 · 47 records · 18 exceptions
+
+## Counts by input reason
+
+| Verdict | machine_fetch_failed | machine_not_found | sample_semantic_check | Total |
+| --- | --- | --- | --- | --- |
+| confirmed | 13 | 0 | 14 | 27 |
+| confirmed_alt_source | 0 | 2 | 0 | 2 |
+| quote_missing | 0 | 1 | 0 | 1 |
+| claim_overstated | 6 | 0 | 11 | 17 |
+| wrong | 0 | 0 | 0 | 0 |
+| outdated | 0 | 0 | 0 | 0 |
+| unreachable | 0 | 0 | 0 | 0 |
+| Total | 19 | 3 | 25 | 47 |
+
+The support test applies to the supplied words in their immediate context. A matching keyword, number or heading cannot establish additional conditions in surrounding text. **claim_overstated** means the claim exceeds the excerpt. A correction may retain a rule verified in the full source. **Current** evaluates substantive applicability separately from citation quality. A correct underlying rule can be current even if its snippet is inadequate. A dated observation is assessed for its stated period. Superseded and future rules are marked false for use today.
+
+For **confirmed_alt_source**, quote_found describes the original page and support refers to the alternative. [EquityList’s founder page](https://www.equitylist.co/solutions/founder) supports 08-108. The [consolidated Act](https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-2025_2026_2026-08-25_10-41-45_a1d3cd_en.pdf/b6240d88-c54c-d2b6-04ee-5703d0bcde4f#page=178) supports 08-210. Neither original supplied an uninterrupted match.
+
+## Claims requiring attention
+
+| ID and source | Claim | Verdict | Current | Finding | Correction |
+| --- | --- | --- | --- | --- | --- |
+| [08-032](https://www.apqc.org/What-Is-Financial-Management) | APQC scope includes budgeting, reporting, payables, treasury and tax. | claim_overstated | true | The quoted list supports reporting, payables, treasury and taxes. Budgeting appears in a different part of the page. | The quoted list covers general accounting and reporting, payables, treasury, cash management and taxes. APQC separately discusses budgeting under planning. |
+| [08-050](https://www.mca.gov.in/content/mca/global/en/home.html) | MCA homepage active companies. | claim_overstated | true | The figure alone lacks a label and date. MCA's indicators tie it to active companies on 30 November. | MCA reported 22,23,344 active companies as of 30 November 2026. |
+| [08-051](https://www.mca.gov.in/content/mca/global/en/home.html) | MCA homepage active LLPs. | claim_overstated | true | The figure alone lacks a label and date. The adjacent MCA indicator distinguishes active LLPs from new registrations. | MCA reported 5,49,464 active LLPs as of 30 November 2026. |
+| [08-062](https://dashboard.msme.gov.in/Udyam_Statewise.aspx) | Undated state page total at second retrieval. Volatile, direct page recheck unavailable. | quote_missing | unknown | The state page showed 10,53,06,191 and 10,53,06,192 across reads, with no as-of date. Neither reproduces 10,53,06,174. The earlier observation remains unverified. | — |
+| [08-079](https://community.gofrugal.com/portal/en/kb/gofrugalretaileasyoncloud/sales-management/sales-bill/articles/sales-related-reports) | GoFrugal describes branch sales analysis and monthly register reports. | claim_overstated | true | The excerpt describes monthly tills only. A separate section on the same page describes branch comparisons. | GoFrugal describes monthly sales by till. Separately, its daily sales report compares branches. |
+| [08-184](https://www.mohua.gov.in/static/uploads/2025/12/542144159b61c980253a694f478d3a5d.pdf) | Ministry FAQ on §4(2)(l)(D) describes project-specific separate account for construction and land. | claim_overstated | true | The percentage and payer are explicit. The account, project, permitted uses and section are outside this extract. | Under RERA §4(2)(l)(D), deposit 70% of amounts realised from allottees in a separate scheduled-bank account for that project's construction and land costs. |
+| [08-200](https://epfindia.gov.in/site_docs/PDFs/OnlineECR_PDFs/FAQs.pdf#page=1) | EPFO FAQ describes challan derived from ECR upload. | claim_overstated | true | An indexed copy of the EPFO PDF confirms the ECR fragment but it mentions only format. The revamped workflow includes validation and approval before challan generation. | The EPFO FAQ links challan data to the uploaded ECR. Under the revamped process upload, validate and approve, generate the challan, then pay. |
+| [08-001](https://www.msme.gov.in/static/uploads/2026/05/1bfda06b460e72543530b40817573495.pdf?v=1790320973#page=38) | Annual Report 2025–26 §3.2 counts MSMEs including UAP informal micro enterprises. | claim_overstated | true | The number and UAP inclusion appear together. The excerpt omits the reporting date needed to interpret this stock. | The 2025–26 MSME annual report records 7,61,12,097 MSMEs including UAP informal micro enterprises as of 31 January 2026. |
+| [08-023](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1523906&lang=2&reg=48) | Sixth Economic Census 2013–14 operating establishments, rounded. | claim_overstated | true | The rounded number appears without the census name or period. The release concerns a historical establishment count. | The Sixth Economic Census conducted in 2013–14 reported about 58.5 million operating establishments. |
+| [08-047](https://rbi.org.in/scripts/FAQDisplay.aspx?Id=95) | After audit the FAQ requires permission for revision via FLAIR. | claim_overstated | true | The permission channel is explicit but the quoted phrase omits the post-audit condition. | If audited figures require revision of the provisional FLA return, seek permission through FLAIR and file the revision after approval. |
+| [08-060](https://dashboard.msme.gov.in/) | Displayed service registrations. | claim_overstated | true | The bare number lacks a category or date. The activity panel showed this service count as of 26 December 2026. | The MSME dashboard displayed 4,12,83,046 service registrations on 26 December 2026. |
+| [08-119](https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961) | Q9 service advances including software use invoice month for EDF. | claim_overstated | true | The extract stops before specifying when the invoice is raised and lacks the advance-payment and software context. Q9 supplies those limits. | For service export advances including software, Q9 requires EDF submission within 30 days after the end of the month the service invoice was raised. |
+| [08-130](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3) | Chandigarh, cumulative Udyam and UAP registrations in ministry annexure. | claim_overstated | true | The number lacks the state and column header. The Chandigarh row separates 883 deregistrations. | Chandigarh had 1,17,240 cumulative Udyam and UAP registrations through 30 November 2026, before subtracting deregistrations. |
+| [08-141](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3) | Ladakh, cumulative Udyam and UAP registrations in ministry annexure. | claim_overstated | true | The number lacks the territory and reporting period. The Ladakh row separately shows 211 deregistrations. | Ladakh had 23,285 cumulative Udyam and UAP registrations through 30 November 2026, before subtracting deregistrations. |
+| [08-152](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3) | Rajasthan, cumulative Udyam and UAP registrations in ministry annexure. | claim_overstated | true | The number lacks the state and column label. Rajasthan's separate deregistration column shows 51,516. | Rajasthan had 59,57,710 cumulative Udyam and UAP registrations through 30 November 2026, before subtracting deregistrations. |
+| [08-186](https://resource.cdn.icai.org/94042indas2025-26-115.pdf) | Paragraph 35(a) over-time test considers simultaneous consumption of performance benefits. | claim_overstated | true | The excerpt omits the link to benefits provided by performance as the entity performs, a material timing condition. | Ind AS 115 paragraph 35(a) tests whether the customer simultaneously receives and consumes the benefits as the entity performs. |
+| [08-209](https://wm.incometaxindia.gov.in/w/section-140-91) | Amended §140(16)(b) specifies company or LLP for eligible business, subject to conditions. | claim_overstated | true | The legal forms are present. The fragment omits eligible business and the other statutory conditions. | Under §140(16)(b), an eligible start-up must be a company or LLP conducting eligible business and satisfying incorporation, turnover and certification conditions. |
+| [08-265](https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13) | §22 audited buyer year-end unpaid principal and interest disclosure requires separation. | claim_overstated | true | Separation is explicit. The fragment omits which buyers report, the unpaid condition and the year-end cutoff. | Under MSMED §22, buyers required to have annual accounts audited must separately disclose unpaid principal and associated interest due to covered suppliers at accounting year-end. |
+
+## Most consequential problems
+
+- **Record what each count measures and when it was retrieved.** 08-062 could not be reproduced. Store the [state table](https://dashboard.msme.gov.in/Udyam_Statewise.aspx) snapshot separately from the [activity dashboard](https://dashboard.msme.gov.in/). For 08-130, 08-141 and 08-152 the [ministry annexure](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2352406&lang=1&reg=3) reports registrations and deregistrations separately. Gross registrations do not measure active customers.
+
+- **Keep start-up deduction eligibility separate.** For 08-209 and 08-210 use the [amended §140(16)](https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-2025_2026_2026-08-25_10-41-45_a1d3cd_en.pdf/b6240d88-c54c-d2b6-04ee-5703d0bcde4f#page=178) ceiling of ₹300 crore for the relevant claim year. A legal form and turnover check alone omits incorporation dates, eligible business and certification.
+
+- **Model the ECR approval step.** For 08-200 separate upload, validation and approval, challan generation and payment. The [government update](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2209767&lang=1&reg=3) places the revised process from the September 2025 wage month.
+
+- **Apply the export deadline to advances.** 08-119 concerns advance payments for service exports including software. Use invoice month-end plus 30 days for [RBI Q9](https://www.rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3961). Keep other export cases separate.
+
+- **Separate project deposits and supplier balances.** For 08-184 track project-specific receipts, the 70% deposit and permitted construction and land uses under the [ministry FAQ](https://www.mohua.gov.in/static/uploads/2025/12/542144159b61c980253a694f478d3a5d.pdf). For 08-265 keep unpaid principal and interest separately for buyers in [MSMED §22](https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content#page=13) scope.

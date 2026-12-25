@@ -1,0 +1,114 @@
+---
+title: "Payroll statutory pack"
+description: "Labour-code wage definition, provident fund, state insurance, salary withholding, professional tax, welfare fund, gratuity, bonus and leave: what the finance platform must know even when payroll is computed elsewhere."
+sidebar:
+  order: 5
+---
+
+The platform **books** payroll from a register ([payroll accounting](/workflows/payroll-accounting/)) at P0 and can **compute** statutory payroll as an optional pack at P2. Either way the finance side needs a correct model of the liabilities, their bases and their due dates. For the dated figures see [payroll and labour rules](/evidence/payroll-and-labour-rules/).
+
+:::caution[Unsettled ground]
+The four labour codes commenced on 21 November 2025 and central rules were published in May 2026, but state rules are uneven and several state schedules could not be confirmed from primary sources. The pack's [certainty labels](/compliance/pack-architecture/#certainty-labels) matter most here: unverified state rules never drive an automatic deduction.
+:::
+
+## What selects the law
+
+~~~mermaid
+flowchart LR
+  E[Employing legal entity] --> G[Appropriate government<br/>central or state]
+  G --> S[Establishment and its registrations]
+  S --> W[Place of work of the employee]
+  W --> C[Coverage history<br/>head-count, wage level, past membership]
+  C --> R[Applicable rules for each component]
+~~~
+
+A branch dimension on a journal line cannot select labour law. The employing entity, the establishment and the work location do.
+
+## One employee, several "wages"
+
+The same pay produces different bases for different purposes. The pack classifies every pay component once and derives each base by rule.
+
+| Purpose | Base | Note |
+|---|---|---|
+| Labour-code wages | Basic, dearness and retaining allowance, plus any excess of specified exclusions over half of total remuneration | The add-back raises the base when allowances are more than half of pay |
+| Provident fund and pension | Covered wages up to the statutory ceiling unless a higher base is opted | Ceiling and membership screening changed in September 2026 per the research; the month of change is split |
+| State insurance | Wages by its definition, with its own coverage ceiling | Contribution periods and benefit periods carry coverage forward |
+| Gratuity | Last drawn wages and qualifying service | Different formula for the accounting provision (actuarial) and the exit payment |
+| Bonus | Eligibility ceiling is one number; the calculation ceiling is another | Never collapse the two |
+| Income-tax salary | Annual projection under the chosen regime, with declarations, perquisites and previous-employer income | Deducted on payment; resets each tax year |
+| Professional tax | State slab on salary or a half-yearly income test | State content |
+| Welfare fund | State-specific amounts and months | State content |
+| Overtime, leave encashment, notice pay | Each by its own rule | |
+
+## Components
+
+| Component | Employee | Employer | Period and due date | Return or file | Certainty |
+|---|---|---|---|---|---|
+| Provident fund | Yes | Yes, split between fund and pension | Monthly, by mid following month | Electronic challan-cum-return | Verified, with the 2026 ceiling change to re-confirm |
+| Pension scheme | No | Part of employer share, capped | With provident fund | Same file | Verified |
+| Deposit-linked insurance and administration charge | No | Yes | With provident fund | Same file | Verified |
+| State insurance | Yes | Yes | Monthly | Form 2 within 15 days of month-end for direct and contractor staff with contributions due. All returns within 45 days of contribution-period end or 15 days of permanent closure | Confirm November 2026 text (`03-199`, `03-200`, `03-202`) |
+| Salary withholding | Yes | No | Monthly by the 7th; March later | Quarterly statement; annual certificate | Verified under the new Act |
+| Professional tax | Yes (and employer's own in some states) | State-specific | State-specific | State-specific | Mixed |
+| Labour welfare fund | Yes | Yes | Half-yearly or yearly by state | State-specific | Mixed |
+| Gratuity | No | Provision; paid on exit | On exit within 30 days | Payment evidence | Verified |
+| Statutory bonus | No | Yes | Normally within eight months of year-end, subject to extension (`03-046`) | Register | Verified |
+| Leave encashment | No | Provision; paid on demand or exit | | Leave record | Verified in outline |
+
+## Finance controls
+
+| Control | Detail |
+|---|---|
+| Liability per registration, component and month | Each payable is an [obligation](/compliance/pack-architecture/#obligations-and-the-calendar) with a due date |
+| Challan match | Each deposit is allocated to the month's lines; principal, interest and damages are separate |
+| Register tie-out | Gross, deductions, employer cost and net per run equal the journal; the test fixture in the research balances to the rupee |
+| Payment failures | A failed salary transfer returns to the employee payable, not to suspense |
+| Default cost | Interest and damages on late deposit are computed by rule and shown before the due date passes |
+| Contractor labour | Designated payers withhold on covered resident work contracts when the single or aggregate threshold is crossed (`03-221`); the principal employer's exposure for the contractor's statutory dues is tracked by requiring proof of deposit with the bill |
+| Final settlement | Wage, leave, notice and gratuity are separate dated tasks, because their deadlines differ |
+| Provisions | Gratuity and leave by monthly rule or from an actuarial figure supplied; bonus by accrual |
+| Cost allocation | Split by branch, department and project with deterministic rounding; liability stays with the employing entity and its registration |
+| Multi-entity payroll | One balanced batch per employing entity; shared staff are recharged by an approved cross-charge, not by splitting the liability |
+
+## Salary withholding in outline
+
+| Step | Model |
+|---|---|
+| Regime | The employee's choice recorded per tax year |
+| Projection | Annual taxable salary from current structure, year-to-date actuals, declared investments and other income, previous-employer figures |
+| Monthly amount | Remaining tax spread over remaining months; recomputed on any change |
+| Proofs | Declarations versus verified proofs, with a cut-off; unverified items drop out of the projection |
+| Perquisites | Valued by rule, including employer-provided accommodation (`12-019`) |
+| Year-end | Statement, certificate, and the reconciliation of total deducted with total deposited |
+| Cut-over | The tax-year reset on 1 April 2026 and new form numbers handled by the legal reference map |
+
+## State content
+
+Professional tax and welfare fund vary by state in slabs, periods, forms and even existence. The pack holds one rule set per state with its source and certainty label. Where the research found only secondary sources or conflicting ones, the label is **unverified** and the platform asks a person to confirm before deducting. A state abolishing a levy closes the rule and leaves history intact.
+
+## Evidence
+
+- Commencement of the codes and state rule status: 03-001 to 03-014, 03-223 to 03-225.
+- Wage definition and half test in 03-015 to 03-022. The worked example in 03-308 uses ₹40,000 for the add-back but lists ₹56,000 in total allowances. Verify before use.
+- Provident fund, pension, insurance and administration: 03-047, 03-060 to 03-079, 03-186 to 03-194, 03-230.
+- State insurance: 03-080 to 03-091, 03-199 to 03-207.
+- Gratuity, bonus, leave, exit clocks: 03-027, 03-031 to 03-046, 03-098, 03-099, 03-141.
+- Salary withholding under the new Act: 03-102 to 03-133.
+- State professional tax and welfare fund register: 03-153 to 03-185, 03-239 to 03-307.
+- Accounting entries in 03-134 and 03-147 to 03-150. PF amounts in 03-075.
+
+## Requirements
+
+| ID | Requirement | Priority |
+|---|---|---|
+| PST-01 | Payable per registration, component and month with due dates and challan matching | P0 |
+| PST-02 | Register tie-out and payment-failure handling | P0 |
+| PST-03 | Interest and damages estimate on late statutory deposits | P1 |
+| PST-04 | Contractor-bill check for proof of statutory deposits | P2 |
+| PST-05 | Component classification with per-purpose wage bases, including the half test | P2 |
+| PST-06 | Provident fund, pension and insurance computation with dated ceilings and mid-month change handling | P2 |
+| PST-07 | State insurance computation with contribution and benefit periods | P2 |
+| PST-08 | Salary withholding projection with regimes, declarations and proofs | P2 |
+| PST-09 | State professional tax and welfare fund rule sets with certainty labels | P2 |
+| PST-10 | Gratuity, bonus and leave provisions and exit settlement tasks | P1 |
+| PST-11 | Statutory file generation in current formats | P2 |

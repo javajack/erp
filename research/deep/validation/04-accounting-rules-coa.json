@@ -1,0 +1,4034 @@
+{
+ "summary": {
+  "slug": "04-accounting-rules-coa",
+  "claims": 402,
+  "unparseable_lines": 0,
+  "unique_urls": 73,
+  "counts": {
+   "exact": 374,
+   "fetch_failed": 28
+  }
+ },
+ "results": [
+  {
+   "id": "04-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/76667c36-1a13-44b2-8fd3-c0166fb30105/content"
+  },
+  {
+   "id": "04-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/76667c36-1a13-44b2-8fd3-c0166fb30105/content"
+  },
+  {
+   "id": "04-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/76667c36-1a13-44b2-8fd3-c0166fb30105/content"
+  },
+  {
+   "id": "04-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/76667c36-1a13-44b2-8fd3-c0166fb30105/content"
+  },
+  {
+   "id": "04-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/76667c36-1a13-44b2-8fd3-c0166fb30105/content"
+  },
+  {
+   "id": "04-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/4c276fd9-58d3-4f10-9ba1-760d41f74b43/content"
+  },
+  {
+   "id": "04-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/4c276fd9-58d3-4f10-9ba1-760d41f74b43/content"
+  },
+  {
+   "id": "04-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/4c276fd9-58d3-4f10-9ba1-760d41f74b43/content"
+  },
+  {
+   "id": "04-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/4c276fd9-58d3-4f10-9ba1-760d41f74b43/content"
+  },
+  {
+   "id": "04-017",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/4c276fd9-58d3-4f10-9ba1-760d41f74b43/content"
+  },
+  {
+   "id": "04-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icai.org/post/23950"
+  },
+  {
+   "id": "04-019",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icai.org/post/23950"
+  },
+  {
+   "id": "04-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.cooperation.gov.in/sites/default/files/2022-11/Multi-State-Cooperatives-Societies-Act-2022.pdf"
+  },
+  {
+   "id": "04-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.cooperation.gov.in/sites/default/files/2022-11/Multi-State-Cooperatives-Societies-Act-2022.pdf"
+  },
+  {
+   "id": "04-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.cooperation.gov.in/sites/default/files/2022-11/Multi-State-Cooperatives-Societies-Act-2022.pdf"
+  },
+  {
+   "id": "04-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=10195"
+  },
+  {
+   "id": "04-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.rbi.org.in/scriptS/BS_ViewMasDirections.aspx?id=10404"
+  },
+  {
+   "id": "04-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-028",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=104"
+  },
+  {
+   "id": "04-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=105"
+  },
+  {
+   "id": "04-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=105"
+  },
+  {
+   "id": "04-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=105"
+  },
+  {
+   "id": "04-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=109"
+  },
+  {
+   "id": "04-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=109"
+  },
+  {
+   "id": "04-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=109"
+  },
+  {
+   "id": "04-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=110"
+  },
+  {
+   "id": "04-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=110"
+  },
+  {
+   "id": "04-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=110"
+  },
+  {
+   "id": "04-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=111"
+  },
+  {
+   "id": "04-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=111"
+  },
+  {
+   "id": "04-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=111"
+  },
+  {
+   "id": "04-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=111"
+  },
+  {
+   "id": "04-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=112"
+  },
+  {
+   "id": "04-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=112"
+  },
+  {
+   "id": "04-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=113"
+  },
+  {
+   "id": "04-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=113"
+  },
+  {
+   "id": "04-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=116"
+  },
+  {
+   "id": "04-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=117"
+  },
+  {
+   "id": "04-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=117"
+  },
+  {
+   "id": "04-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=120"
+  },
+  {
+   "id": "04-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=120"
+  },
+  {
+   "id": "04-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=120"
+  },
+  {
+   "id": "04-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=123"
+  },
+  {
+   "id": "04-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=123"
+  },
+  {
+   "id": "04-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=123"
+  },
+  {
+   "id": "04-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=127"
+  },
+  {
+   "id": "04-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=127"
+  },
+  {
+   "id": "04-080",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=130"
+  },
+  {
+   "id": "04-081",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=130"
+  },
+  {
+   "id": "04-082",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=130"
+  },
+  {
+   "id": "04-083",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=130"
+  },
+  {
+   "id": "04-084",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=130"
+  },
+  {
+   "id": "04-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=110"
+  },
+  {
+   "id": "04-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=18"
+  },
+  {
+   "id": "04-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=18"
+  },
+  {
+   "id": "04-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=18"
+  },
+  {
+   "id": "04-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=21"
+  },
+  {
+   "id": "04-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=22"
+  },
+  {
+   "id": "04-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=22"
+  },
+  {
+   "id": "04-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=23"
+  },
+  {
+   "id": "04-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=23"
+  },
+  {
+   "id": "04-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=25"
+  },
+  {
+   "id": "04-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=26"
+  },
+  {
+   "id": "04-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=26"
+  },
+  {
+   "id": "04-097",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=27"
+  },
+  {
+   "id": "04-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=27"
+  },
+  {
+   "id": "04-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=36"
+  },
+  {
+   "id": "04-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=36"
+  },
+  {
+   "id": "04-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=36"
+  },
+  {
+   "id": "04-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=37"
+  },
+  {
+   "id": "04-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=37"
+  },
+  {
+   "id": "04-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=2"
+  },
+  {
+   "id": "04-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=2"
+  },
+  {
+   "id": "04-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=9"
+  },
+  {
+   "id": "04-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=9"
+  },
+  {
+   "id": "04-108",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-109",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-112",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-117",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-122",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-123",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-124",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-125",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-126",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-127",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-128",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-129",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-130",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-131",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/tds-tcs-recent-reforms-provisions-pdf"
+  },
+  {
+   "id": "04-132",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/tds-tcs-recent-reforms-provisions-pdf"
+  },
+  {
+   "id": "04-133",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/tds-tcs-recent-reforms-provisions-pdf"
+  },
+  {
+   "id": "04-134",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/tds-tcs-recent-reforms-provisions-pdf"
+  },
+  {
+   "id": "04-135",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/tds-tcs-recent-reforms-provisions-pdf"
+  },
+  {
+   "id": "04-136",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/tds-tcs-recent-reforms-provisions-pdf"
+  },
+  {
+   "id": "04-137",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-145",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Input%20Tax%20Credit%20Mechanism-050819.pdf"
+  },
+  {
+   "id": "04-147",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Input%20Tax%20Credit%20Mechanism-050819.pdf"
+  },
+  {
+   "id": "04-148",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/e-version-gst-flyers/Input%20Tax%20Credit%20Mechanism-050819.pdf"
+  },
+  {
+   "id": "04-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-153",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-154",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-155",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://live.icai.org/bos/vcc/pdf/9_Financial_Statements_of_Not_For_Profit_Organisations.pdf"
+  },
+  {
+   "id": "04-156",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://live.icai.org/bos/vcc/pdf/9_Financial_Statements_of_Not_For_Profit_Organisations.pdf"
+  },
+  {
+   "id": "04-157",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://live.icai.org/bos/vcc/pdf/9_Financial_Statements_of_Not_For_Profit_Organisations.pdf"
+  },
+  {
+   "id": "04-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/voucher-types-tally-2/"
+  },
+  {
+   "id": "04-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/multi-currency-accounting-made-simple-with-tallyprime/"
+  },
+  {
+   "id": "04-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/cost-centre/"
+  },
+  {
+   "id": "04-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/interest-calculation-tally/"
+  },
+  {
+   "id": "04-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/budgets/"
+  },
+  {
+   "id": "04-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/scenarios/"
+  },
+  {
+   "id": "04-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/receivables-payables-tracking-methods/"
+  },
+  {
+   "id": "04-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/receivables-payables-tracking-methods/"
+  },
+  {
+   "id": "04-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/bank-recon-setup/"
+  },
+  {
+   "id": "04-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/split-company-data-in-tallyprime-faq/"
+  },
+  {
+   "id": "04-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/accountant/transaction-lock.html"
+  },
+  {
+   "id": "04-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/accountant/chart-of-accounts.html"
+  },
+  {
+   "id": "04-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/accountant/chart-of-accounts.html"
+  },
+  {
+   "id": "04-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/configurations/master-configuration/142"
+  },
+  {
+   "id": "04-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/account-groups/10982/1/null"
+  },
+  {
+   "id": "04-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/account-groups/10982/1/null"
+  },
+  {
+   "id": "04-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/account-groups/10982/1/null"
+  },
+  {
+   "id": "04-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/account-groups/10982/1/null"
+  },
+  {
+   "id": "04-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/account-groups/10982/1/null"
+  },
+  {
+   "id": "04-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://care.margcompusoft.com/margerp/copy/2780/1/if-all-account-groups-does-not-display-while-creating-ledger-then-how-to-resolve-it-in-marg-software"
+  },
+  {
+   "id": "04-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://vyaparapp.in/videos/how-to-do-journal-entry"
+  },
+  {
+   "id": "04-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/l10n_in/data/template/account.account-in.csv"
+  },
+  {
+   "id": "04-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/l10n_in/data/template/account.account-in.csv"
+  },
+  {
+   "id": "04-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/l10n_in/data/template/account.account-in.csv"
+  },
+  {
+   "id": "04-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/l10n_in/data/template/account.account-in_sch3.csv"
+  },
+  {
+   "id": "04-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/l10n_in/data/template/account.account-in_sch3.csv"
+  },
+  {
+   "id": "04-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/configurations/master-configuration/184/"
+  },
+  {
+   "id": "04-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://busy.in/faqs/configurations/master-configuration/190/"
+  },
+  {
+   "id": "04-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/cost-centre/"
+  },
+  {
+   "id": "04-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/interest-calculation-tally/"
+  },
+  {
+   "id": "04-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icai.org/post/asb-announ-190925"
+  },
+  {
+   "id": "04-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-202",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75517asb61093-b.pdf"
+  },
+  {
+   "id": "04-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75517asb61093-b.pdf"
+  },
+  {
+   "id": "04-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75517asb61093-b.pdf"
+  },
+  {
+   "id": "04-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-226",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-227",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=105"
+  },
+  {
+   "id": "04-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=105"
+  },
+  {
+   "id": "04-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=116"
+  },
+  {
+   "id": "04-234",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=24"
+  },
+  {
+   "id": "04-235",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=117"
+  },
+  {
+   "id": "04-236",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-237",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://hftp.org/downloads/documents/usali/usali12_presentation.pdf"
+  },
+  {
+   "id": "04-238",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://hftp.org/downloads/documents/usali/usali12_presentation.pdf"
+  },
+  {
+   "id": "04-239",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://hftp.org/downloads/documents/usali/usali12_presentation.pdf"
+  },
+  {
+   "id": "04-240",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-246",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-247",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-248",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-249",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-250",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=103"
+  },
+  {
+   "id": "04-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=114300"
+  },
+  {
+   "id": "04-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=114300"
+  },
+  {
+   "id": "04-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=114300"
+  },
+  {
+   "id": "04-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=114300"
+  },
+  {
+   "id": "04-255",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=114300"
+  },
+  {
+   "id": "04-256",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=114300"
+  },
+  {
+   "id": "04-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-258",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-263",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-264",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-265",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-266",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-267",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-268",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-270",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-278",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-280",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-282",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-283",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cooperation.gov.in/sites/default/files/2023-11/MSCS_Amendment_Act_2023.pdf"
+  },
+  {
+   "id": "04-284",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cooperation.gov.in/sites/default/files/2023-11/MSCS_Amendment_Act_2023.pdf"
+  },
+  {
+   "id": "04-285",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cooperation.gov.in/sites/default/files/2023-11/MSCS_Amendment_Act_2023.pdf"
+  },
+  {
+   "id": "04-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.cooperation.gov.in/sites/default/files/2023-11/MSCS_Amendment_Act_2023.pdf"
+  },
+  {
+   "id": "04-287",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/scriptS/BS_ViewMasDirections.aspx?id=10404"
+  },
+  {
+   "id": "04-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.rbi.org.in/scriptS/BS_ViewMasDirections.aspx?id=10404"
+  },
+  {
+   "id": "04-289",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=111"
+  },
+  {
+   "id": "04-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=120"
+  },
+  {
+   "id": "04-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "04-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-296",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/136f58e9-1215-4416-83e8-55ad6eb7e8f7/content"
+  },
+  {
+   "id": "04-297",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/2024-04/annexure-3_cgst-act_2017.pdf"
+  },
+  {
+   "id": "04-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://resource.cdn.icai.org/75516asb61093-a.pdf"
+  },
+  {
+   "id": "04-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=104"
+  },
+  {
+   "id": "04-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=110"
+  },
+  {
+   "id": "04-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=130"
+  },
+  {
+   "id": "04-305",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=105"
+  },
+  {
+   "id": "04-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=24"
+  },
+  {
+   "id": "04-308",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-316",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-317",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-318",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-319",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-320",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-321",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-322",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-323",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-324",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-325",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-326",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-327",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-328",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-329",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-330",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-331",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-332",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-333",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-334",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-335",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-336",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-337",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-338",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/ledgers-and-groups-in-tallyprime/"
+  },
+  {
+   "id": "04-339",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/l10n_in/data/template/account.account-in.csv"
+  },
+  {
+   "id": "04-340",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "medium",
+   "url": "https://raw.githubusercontent.com/odoo/odoo/20.0/addons/l10n_in/data/template/account.account-in_sch3.csv"
+  },
+  {
+   "id": "04-341",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/accountant/chart-of-accounts.html"
+  },
+  {
+   "id": "04-342",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/accountant/chart-of-accounts.html"
+  },
+  {
+   "id": "04-343",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://www.zoho.com/in/books/help/accountant/chart-of-accounts.html"
+  },
+  {
+   "id": "04-344",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-345",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-346",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-347",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-348",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-349",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-350",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-351",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-352",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-353",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://raw.githubusercontent.com/frappe/erpnext/develop/erpnext/accounts/doctype/account/chart_of_accounts/verified/in_standard_chart_of_accounts.json"
+  },
+  {
+   "id": "04-354",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/accounting-entry-tally/"
+  },
+  {
+   "id": "04-355",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/accounting-entry-tally/"
+  },
+  {
+   "id": "04-356",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/moving-to-the-next-financial-year-india-change-current-period/"
+  },
+  {
+   "id": "04-357",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/moving-to-the-next-financial-year-india-change-current-period/"
+  },
+  {
+   "id": "04-358",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/moving-to-the-next-financial-year-india-change-current-period/"
+  },
+  {
+   "id": "04-359",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/auto-bank-reconciliation/"
+  },
+  {
+   "id": "04-360",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "official-vendor",
+   "confidence": "high",
+   "url": "https://help.tallysolutions.com/auto-bank-reconciliation/"
+  },
+  {
+   "id": "04-361",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-362",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-363",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-364",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-365",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-366",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-367",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-368",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-369",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "04-370",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=111"
+  },
+  {
+   "id": "04-371",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=23"
+  },
+  {
+   "id": "04-372",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=109"
+  },
+  {
+   "id": "04-373",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=109"
+  },
+  {
+   "id": "04-374",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=109"
+  },
+  {
+   "id": "04-375",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=130"
+  },
+  {
+   "id": "04-376",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=112"
+  },
+  {
+   "id": "04-377",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=26"
+  },
+  {
+   "id": "04-378",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=105"
+  },
+  {
+   "id": "04-379",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=18"
+  },
+  {
+   "id": "04-380",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=2"
+  },
+  {
+   "id": "04-381",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=9"
+  },
+  {
+   "id": "04-382",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=15"
+  },
+  {
+   "id": "04-383",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-384",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=16"
+  },
+  {
+   "id": "04-385",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-386",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-387",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-388",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/ab59ae7d-dcb8-40e1-83c5-4e1ccc46821b/content"
+  },
+  {
+   "id": "04-389",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-390",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-391",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-392",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "04-393",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=127"
+  },
+  {
+   "id": "04-394",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=127"
+  },
+  {
+   "id": "04-395",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=127"
+  },
+  {
+   "id": "04-396",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=127"
+  },
+  {
+   "id": "04-397",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III-25-26/AS/asb.html?a=127"
+  },
+  {
+   "id": "04-398",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=37"
+  },
+  {
+   "id": "04-399",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=37"
+  },
+  {
+   "id": "04-400",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=37"
+  },
+  {
+   "id": "04-401",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=37"
+  },
+  {
+   "id": "04-402",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/2025-2026/AS/asb.html?a=37"
+  }
+ ]
+}

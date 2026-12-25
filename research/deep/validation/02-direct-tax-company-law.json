@@ -1,0 +1,3684 @@
+{
+ "summary": {
+  "slug": "02-direct-tax-company-law",
+  "claims": 367,
+  "unparseable_lines": 0,
+  "unique_urls": 64,
+  "counts": {
+   "exact": 338,
+   "fetch_failed": 29
+  }
+ },
+ "results": [
+  {
+   "id": "02-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Guide%20to%20IT%20Act%202025%20forms.pdf"
+  },
+  {
+   "id": "02-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/general-questions-0"
+  },
+  {
+   "id": "02-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq?mobile-app=1"
+  },
+  {
+   "id": "02-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-006",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-returns"
+  },
+  {
+   "id": "02-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq?mobile-app=1"
+  },
+  {
+   "id": "02-010",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://traces61contents.tdscpc.gov.in/en/section-codes-26A.html"
+  },
+  {
+   "id": "02-011",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://traces61contents.tdscpc.gov.in/en/section-codes-26A.html"
+  },
+  {
+   "id": "02-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://traces61contents.tdscpc.gov.in/en/section-codes-26A.html"
+  },
+  {
+   "id": "02-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.indiabudget.gov.in/budget2021-22/doc/memo.pdf"
+  },
+  {
+   "id": "02-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.indiabudget.gov.in/budget2023-24/doc/memo.pdf"
+  },
+  {
+   "id": "02-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.indiabudget.gov.in/budget2023-24/doc/memo.pdf"
+  },
+  {
+   "id": "02-017",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-018",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-019",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-021",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-022",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-023",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-024",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-025",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-028",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-030",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-033",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-035",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-036",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-037",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-038",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-039",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-040",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-041",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-042",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-043",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-044",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-045",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-046",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-047",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-048",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-049",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-050",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-051",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-052",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-053",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-054",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-055",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-056",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-057",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-058",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-059",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-060",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-061",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-062",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-063",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-064",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-065",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-066",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-067",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-068",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-069",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-070",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-071",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-072",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-073",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-074",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-075",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-076",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.rsm.global/india/sites/default/files/media/publications/2025/RSM%20India%20Publication%20-%20Decoding%20the%20Income%20Tax%20Act%2C%202025%20-%20Key%20Changes%20at%20a%20Glance_1_0.pdf"
+  },
+  {
+   "id": "02-077",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-078",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-079",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-080",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-081",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-082",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-083",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-084",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-085",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-086",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.rsm.global/india/sites/default/files/media/publications/2025/RSM%20India%20Publication%20-%20Decoding%20the%20Income%20Tax%20Act%2C%202025%20-%20Key%20Changes%20at%20a%20Glance_1_0.pdf"
+  },
+  {
+   "id": "02-087",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-088",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/create-challan-tan-login-UM"
+  },
+  {
+   "id": "02-089",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/newformpage/forms/form138-um"
+  },
+  {
+   "id": "02-090",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/newformpage/forms/form140-um?mobile-app=1"
+  },
+  {
+   "id": "02-091",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://sschandak.com/insights/income-tax-act-2025-decoded-part-5-rules-2026-form-mapping/"
+  },
+  {
+   "id": "02-092",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-093",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-094",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-095",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-096",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-097",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/taxcollectedatsource-tcs-revised-pdf"
+  },
+  {
+   "id": "02-098",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Guide%20to%20IT%20Act%202025%20forms.pdf"
+  },
+  {
+   "id": "02-099",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-100",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://sschandak.com/insights/income-tax-act-2025-decoded-part-5-rules-2026-form-mapping/"
+  },
+  {
+   "id": "02-101",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-102",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-103",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-104",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-105",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Guide%20to%20IT%20Act%202025%20forms.pdf"
+  },
+  {
+   "id": "02-106",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-107",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Guide%20to%20IT%20Act%202025%20forms.pdf"
+  },
+  {
+   "id": "02-108",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://sschandak.com/insights/income-tax-act-2025-decoded-part-5-rules-2026-form-mapping/"
+  },
+  {
+   "id": "02-109",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-110",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-111",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-112",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-113",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-114",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-115",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-116",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-117",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-118",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-119",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-120",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-121",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-122",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/taxcollectedatsource-tcs-revised-pdf"
+  },
+  {
+   "id": "02-123",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-124",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-125",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq?mobile-app=1"
+  },
+  {
+   "id": "02-126",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-127",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-128",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-129",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-130",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf"
+  },
+  {
+   "id": "02-131",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-132",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-133",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms"
+  },
+  {
+   "id": "02-134",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-135",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-136",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/latest-news/11961"
+  },
+  {
+   "id": "02-137",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-138",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-139",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-140",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-141",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-142",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-143",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-144",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-145",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-146",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-147",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/hi/w/section-206c-35"
+  },
+  {
+   "id": "02-148",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/hi/w/section-206c-35"
+  },
+  {
+   "id": "02-149",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/form-141-faqs"
+  },
+  {
+   "id": "02-150",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-09/Notification-no-121-2026.pdf"
+  },
+  {
+   "id": "02-151",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=17511"
+  },
+  {
+   "id": "02-152",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-153",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 500,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18052"
+  },
+  {
+   "id": "02-154",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 500,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18052"
+  },
+  {
+   "id": "02-155",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 500,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18052"
+  },
+  {
+   "id": "02-156",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 500,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18052"
+  },
+  {
+   "id": "02-157",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 500,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18052"
+  },
+  {
+   "id": "02-158",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-159",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-160",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-161",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/136f58e9-1215-4416-83e8-55ad6eb7e8f7/content"
+  },
+  {
+   "id": "02-162",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/136f58e9-1215-4416-83e8-55ad6eb7e8f7/content"
+  },
+  {
+   "id": "02-163",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-164",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-165",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-166",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-167",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-168",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-169",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=25023"
+  },
+  {
+   "id": "02-170",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=25023"
+  },
+  {
+   "id": "02-171",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=25023"
+  },
+  {
+   "id": "02-172",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=25023"
+  },
+  {
+   "id": "02-173",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=25023"
+  },
+  {
+   "id": "02-174",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-175",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-176",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/263619.pdf"
+  },
+  {
+   "id": "02-177",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/263619.pdf"
+  },
+  {
+   "id": "02-178",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2204766&lang=1&reg=1"
+  },
+  {
+   "id": "02-179",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-180",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2021/225718.pdf"
+  },
+  {
+   "id": "02-181",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18027"
+  },
+  {
+   "id": "02-182",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://taxguru.in/company-law/mca-extends-aoc-4-filing-31-december-2026-mgt-7-31-january-2027-without-additional-fees.html"
+  },
+  {
+   "id": "02-183",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18068"
+  },
+  {
+   "id": "02-184",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-185",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=18787"
+  },
+  {
+   "id": "02-186",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=28290"
+  },
+  {
+   "id": "02-187",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=28910"
+  },
+  {
+   "id": "02-188",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2023/249772.pdf"
+  },
+  {
+   "id": "02-189",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://egazette.gov.in/WriteReadData/2025/260939.pdf"
+  },
+  {
+   "id": "02-190",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/268970.pdf"
+  },
+  {
+   "id": "02-191",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/268970.pdf"
+  },
+  {
+   "id": "02-192",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2204766&lang=1&reg=1"
+  },
+  {
+   "id": "02-193",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-194",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-195",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-196",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.cag.gov.in/uploads/media/Guidance-note-on-CARO-2020-064e84867178ba9-47322653.pdf"
+  },
+  {
+   "id": "02-197",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.cag.gov.in/uploads/media/Guidance-note-on-CARO-2020-064e84867178ba9-47322653.pdf"
+  },
+  {
+   "id": "02-198",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.cag.gov.in/uploads/media/Guidance-note-on-CARO-2020-064e84867178ba9-47322653.pdf"
+  },
+  {
+   "id": "02-199",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.cag.gov.in/uploads/media/Guidance-note-on-CARO-2020-064e84867178ba9-47322653.pdf"
+  },
+  {
+   "id": "02-200",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.cag.gov.in/uploads/media/Guidance-note-on-CARO-2020-064e84867178ba9-47322653.pdf"
+  },
+  {
+   "id": "02-201",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/4c276fd9-58d3-4f10-9ba1-760d41f74b43/content"
+  },
+  {
+   "id": "02-202",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/2d22d59c-4f09-4529-9566-e261c9341d6a/content"
+  },
+  {
+   "id": "02-203",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/2d22d59c-4f09-4529-9566-e261c9341d6a/content"
+  },
+  {
+   "id": "02-204",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/2d22d59c-4f09-4529-9566-e261c9341d6a/content"
+  },
+  {
+   "id": "02-205",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icai.org/post/23950"
+  },
+  {
+   "id": "02-206",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icai.org/post/23950"
+  },
+  {
+   "id": "02-207",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/b9b7d7adb50c3c02da56f95bd0936098.pdf"
+  },
+  {
+   "id": "02-208",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/b9b7d7adb50c3c02da56f95bd0936098.pdf"
+  },
+  {
+   "id": "02-209",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/b9b7d7adb50c3c02da56f95bd0936098.pdf"
+  },
+  {
+   "id": "02-210",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/b9b7d7adb50c3c02da56f95bd0936098.pdf"
+  },
+  {
+   "id": "02-211",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.msme.gov.in/static/uploads/2025/06/b9b7d7adb50c3c02da56f95bd0936098.pdf"
+  },
+  {
+   "id": "02-212",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://udyamregistration.gov.in/Udyam_Verify.aspx?trk=public_profile_certification-title"
+  },
+  {
+   "id": "02-213",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content"
+  },
+  {
+   "id": "02-214",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content"
+  },
+  {
+   "id": "02-215",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content"
+  },
+  {
+   "id": "02-216",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content"
+  },
+  {
+   "id": "02-217",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content"
+  },
+  {
+   "id": "02-218",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2024-09/Webinar%20PPT%20for%203CA-3CD_3CB-3CD_13.09.2024.pdf"
+  },
+  {
+   "id": "02-219",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-220",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-221",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/255437.pdf"
+  },
+  {
+   "id": "02-222",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/255437.pdf"
+  },
+  {
+   "id": "02-223",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.icaiahmedabad.com/newsletter/Newsletter-July-2024.pdf"
+  },
+  {
+   "id": "02-224",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/258523.pdf"
+  },
+  {
+   "id": "02-225",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.dpiit.gov.in/static/uploads/2025/07/4e4ec2c4e7d356e035c99cf0457ef3b3.pdf"
+  },
+  {
+   "id": "02-226",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cdnbbsr.s3waas.gov.in/s3e2ad76f2326fbc6b56a45a56c59fafdb/uploads/2023/02/2023020715.pdf"
+  },
+  {
+   "id": "02-227",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.grantthornton.in/globalassets/1.-member-firms/india/assets/pdfs/mygaap/quarterly_gaap_bulletin_-january_25.pdf"
+  },
+  {
+   "id": "02-228",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.icai.org/post/asb-announ-190925"
+  },
+  {
+   "id": "02-229",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-230",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-231",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/create-challan-pan-login-UM"
+  },
+  {
+   "id": "02-232",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/form-141-faqs"
+  },
+  {
+   "id": "02-233",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271201.pdf"
+  },
+  {
+   "id": "02-234",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/hi/w/section-206c-35"
+  },
+  {
+   "id": "02-235",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/hi/w/section-206c-35"
+  },
+  {
+   "id": "02-236",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-237",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-238",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-239",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-240",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-241",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-242",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-243",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-244",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-245",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-246",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-247",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-248",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-249",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-250",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-251",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-252",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-253",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-254",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-255",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-256",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-257",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-258",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-259",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-260",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-261",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-262",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-263",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-264",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/262125.pdf"
+  },
+  {
+   "id": "02-265",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-266",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-267",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-268",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-269",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-270",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-271",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-272",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-273",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "02-274",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-275",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/278961.pdf"
+  },
+  {
+   "id": "02-276",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-277",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-278",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-279",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-280",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-281",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-282",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-283",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-284",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-285",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-286",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-287",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-288",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-289",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-290",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-291",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-292",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-293",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tds-compliance"
+  },
+  {
+   "id": "02-294",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/form-141-faqs"
+  },
+  {
+   "id": "02-295",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-09/Notification-no-121-2026.pdf"
+  },
+  {
+   "id": "02-296",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/documents/20117/42998/Tax-Collection-at-Source-TCS_2026-06-11_12-46-58_a67dda_en.pdf/559b833b-b571-7608-835e-62b913d4c3a6"
+  },
+  {
+   "id": "02-297",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/documents/20117/42998/Tax-Collection-at-Source-TCS_2026-06-11_12-46-58_a67dda_en.pdf/559b833b-b571-7608-835e-62b913d4c3a6"
+  },
+  {
+   "id": "02-298",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/0a6e666f-ea51-4b64-b92c-74fae64c80b7/content"
+  },
+  {
+   "id": "02-299",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2283195&lang=1&reg=48"
+  },
+  {
+   "id": "02-300",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/2d22d59c-4f09-4529-9566-e261c9341d6a/content"
+  },
+  {
+   "id": "02-301",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.taxmann.com/post/blog/65-faqs-on-icai-guidance-note-for-llp-financial-statements"
+  },
+  {
+   "id": "02-302",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.taxmann.com/post/blog/65-faqs-on-icai-guidance-note-for-llp-financial-statements"
+  },
+  {
+   "id": "02-303",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://taxguru.in/chartered-accountant/guidance-note-financial-statements-non-corporate-entities-wef-april-1-2024.html"
+  },
+  {
+   "id": "02-304",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://e-book.icsi.edu/Actpagedisplay.aspx?PAGENAME=25023"
+  },
+  {
+   "id": "02-305",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/taxcollectedatsource-tcs-revised-pdf"
+  },
+  {
+   "id": "02-306",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/form-141-faqs"
+  },
+  {
+   "id": "02-307",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://cdnbbsr.s3waas.gov.in/s3e2ad76f2326fbc6b56a45a56c59fafdb/uploads/2023/02/2023020715.pdf"
+  },
+  {
+   "id": "02-308",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/taxcollectedatsource-tcs-revised-pdf"
+  },
+  {
+   "id": "02-309",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-310",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-311",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-312",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-313",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-314",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-315",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-316",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-317",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-318",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-319",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-320",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-321",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-322",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-323",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-324",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-325",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-326",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-327",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-328",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-329",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-330",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-331",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/hi/w/section-206c-35"
+  },
+  {
+   "id": "02-332",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-333",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-334",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-335",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Guide%20to%20IT%20Act%202025%20forms.pdf"
+  },
+  {
+   "id": "02-336",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-337",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments-faq?mobile-app=1"
+  },
+  {
+   "id": "02-338",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-339",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-340",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-341",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-342",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-343",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-344",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-345",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-346",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-347",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-348",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-349",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf"
+  },
+  {
+   "id": "02-350",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-351",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-352",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-353",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-354",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2024/256436.pdf?v=20261124003310"
+  },
+  {
+   "id": "02-355",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://indiacode.gov.in/server/api/core/bitstreams/95902c38-5947-4457-a431-5062e234cab0/content"
+  },
+  {
+   "id": "02-356",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-357",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-358",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-359",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-360",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-361",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-362",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  },
+  {
+   "id": "02-363",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-364",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-365",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf"
+  },
+  {
+   "id": "02-366",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-forms"
+  },
+  {
+   "id": "02-367",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "medium",
+   "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf?v=20261126184718"
+  }
+ ]
+}

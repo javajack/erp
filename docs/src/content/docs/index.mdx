@@ -1,0 +1,52 @@
+---
+title: Finance Core Spec
+description: Specification for an AI-first, API- and MCP-driven accounting and finance platform for Indian businesses, from a single shop to a multi-company group.
+template: splash
+hero:
+  tagline: An AI-first accounting and finance core for Indian businesses. One ledger kernel, compliance as versioned rule packs, every operation open to people and to agents.
+  actions:
+    - text: Start with the overview
+      link: /start/overview/
+      icon: right-arrow
+    - text: See the priorities
+      link: /product/capability-map/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## What this is
+
+A build-ready specification, grounded in twelve research ledgers with about 3,550 sourced claims. It covers accounting and finance workflows, statutory compliance, and multi-branch and multi-company operation. Inventory and operational modules are deliberately outside; their values arrive through defined feeds.
+
+<CardGrid>
+  <Card title="Accounting is the kernel" icon="star">
+    An append-only double-entry ledger, a posting engine and an organisation model that separates legal entity, tax registration and branch. Everything else depends on it.
+  </Card>
+  <Card title="Compliance is data, not code" icon="document">
+    GST, withholding tax, company law and payroll rules ship as dated, tested rule packs. A change in law is a new pack version, not a release.
+  </Card>
+  <Card title="Agents are first-class users" icon="rocket">
+    One operation registry generates the REST API, the MCP server and the forms. Agents propose; policy decides what may post; irreversible actions stay with people.
+  </Card>
+  <Card title="Evidence before opinion" icon="magnifier">
+    Needs are ranked by reach across 30 business types, documented pain, competitor parity and legal mandate. Limits of the evidence are stated.
+  </Card>
+</CardGrid>
+
+## Where to go
+
+<CardGrid>
+  <LinkCard title="Overview" href="/start/overview/" description="The system on one page, with the answer to whether accounting sits at the core." />
+  <LinkCard title="Prioritised capability map" href="/product/capability-map/" description="Every capability scored and banded around the core." />
+  <LinkCard title="Core" href="/core/ledger-kernel/" description="Ledger, posting engine, organisation, configuration, chart of accounts, tax engine." />
+  <LinkCard title="Workflows" href="/workflows/sales-and-receivables/" description="Sell, buy, bank, close and report." />
+  <LinkCard title="A finance team's routine" href="/workflows/finance-routines/" description="What is done every day, week, month, quarter and year, with statutory dates." />
+  <LinkCard title="Invoice and payables scenarios" href="/workflows/sales-scenarios/" description="Forty sales and forty purchase cases with GST, withholding, entries and deadlines." />
+  <LinkCard title="Multi-entity" href="/multi-entity/patterns/" description="Branches, registrations, companies, franchises, consolidation." />
+  <LinkCard title="India compliance" href="/compliance/pack-architecture/" description="GST, withholding, company law, payroll, calendar." />
+  <LinkCard title="AI, API and MCP" href="/ai/principles/" description="Operation registry, agent model, autonomy and review." />
+  <LinkCard title="Adapting to new rules" href="/adaptability/regulatory-change-model/" description="What history says changes, and how packs absorb it." />
+  <LinkCard title="Evidence" href="/evidence/validation-report/" description="Research findings, sources and how they were checked." />
+  <LinkCard title="Roadmap" href="/roadmap/phases/" description="Build phases, risks and what to verify before building." />
+</CardGrid>

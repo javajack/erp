@@ -1,0 +1,108 @@
+---
+title: "Company law and entity types"
+description: "What each form of business must keep, prepare and file, and how the platform adapts books, statements and controls to the entity."
+sidebar:
+  order: 4
+---
+
+Entity type is the first configuration choice and it changes more than labels: the capital structure in the chart, the method of accounting allowed, the statement formats, the filings and the audit data.
+
+## Entity profiles
+
+| Entity | Capital model | Method | Statements | Notable rules |
+|---|---|---|---|---|
+| Sole proprietor | Owner's capital and drawings | Cash or accrual for tax, by regular practice | Non-corporate format from the professional body's guidance | Personal and business kept apart; proprietor's own PAN (`12-015`) |
+| Hindu undivided family | Family capital and member loans as configured | Confirm applicable tax method | Non-corporate guidance (`04-150`) | Verify signing authority by form (Karta example `12-029`) |
+| Partnership firm | Capital and current account per partner (fixed or fluctuating) | As above | Non-corporate format with partner schedules | Deed terms drive remuneration, interest on capital and profit share; defaults apply where the deed is silent |
+| Limited liability partnership | Contribution (agreed and received) and current account per partner | Cash or accrual, double entry | Statement of account and solvency; LLP format | Annual return and statement filings; audit above limits |
+| Private limited company | Share capital by class, securities premium, reserves, retained earnings | Accrual and double entry only | Schedule III, Division I (or II under Ind AS) | Audit trail; daily India backup; eight-year retention; registrar filings; small-company and start-up reliefs |
+| One person company | As company | Accrual | Schedule III; cash-flow statement may be omitted | Company rules with reliefs |
+| Public company | As company, with instrument types set by the user | Accrual | Schedule III | Additional filings |
+| Section 8 company | Company capital, optional restriction tracking | Accrual (`02-151`) | Confirm applicable fund disclosures | No dividends to members (`12-016`) |
+| Trust, society | Corpus, general, designated and restricted funds | As permitted by its statute | Receipts and payments, income and expenditure, balance sheet | Donor restrictions; utilisation |
+| Co-operative society | Member shares, deposits, statutory reserves | As per the governing Act | As prescribed | Reserve and fund appropriations by statute |
+| Branch or liaison office of a foreign company | Head-office account | Accrual | India books; annual activity certificate | Liaison offices cannot earn income |
+
+The entity profile selects: the equity section of the chart, the owner or partner sub-ledgers, the year-end appropriation rules, the statement templates and the obligation calendar.
+
+## Partners and owners
+
+| Requirement | Model |
+|---|---|
+| Deed as data | Versioned agreement: profit ratio, remuneration terms, interest on capital and on drawings, effective dates |
+| Appropriation | Year-end rule: remuneration and interest per deed, then residual by ratio, posted to current accounts |
+| Tax limits | The deductible limit for partners' remuneration and interest is computed separately from what the deed pays; the excess is a tax add-back, not a change to the books |
+| Withholding on partner credits | Handled by the [withholding pack](/compliance/withholding-tax/) |
+| Movement schedule | Opening, introduced, remuneration, interest, share of profit, withdrawals, closing; per partner; reconciles to the ledger |
+| Change in constitution | Admission, retirement, change of ratio as dated events with revaluation and goodwill entries by template |
+
+## Companies: books and controls
+
+| Obligation | Platform control |
+|---|---|
+| Accrual, double entry | Kernel |
+| Audit trail that records each change with date and cannot be disabled | Kernel; covers people, imports, API and agents |
+| Books accessible in India; daily backup on servers in India | [Platform control](/platform/security-and-privacy/) with per-company proof |
+| Retention for eight years | Retention policy with legal hold |
+| Schedule III presentation, including ageing schedules for receivables, payables and capital work in progress, dues to micro and small enterprises, ratios, and rounding by income size | [Report mapping](/workflows/reporting/) by account role tags; ageing from open items; rounding at presentation only |
+| Depreciation by useful life with components | [Fixed assets](/workflows/fixed-assets/) book area |
+| Related-party transactions | Relationship register; flag on parties; disclosure report |
+| Loans, deposits, charges | [Loans and capital](/workflows/loans-and-capital/) registers feeding the returns |
+| Auditor's report order | Data extracts by paragraph: fixed-asset records and physical verification, inventory discrepancies from the external feed, loans granted, statutory dues outstanding, defaults, and so on |
+| Corporate social responsibility | Applicability facts; unspent-amount tracking |
+
+## Accounting framework
+
+| Framework | Who | Effect on the platform |
+|---|---|---|
+| Accounting Standards with small-entity reliefs | Most small and medium companies and non-company entities | Default ledger layer; reliefs recorded as dated elections |
+| Ind AS | By entity class, listing venue, qualifying net worth and specified group links, with an SME exchange carve-out (`04-254`, `02-304`) | Additional treatments (leases on balance sheet, revenue by performance obligation, expected credit loss); Division II statements. Supported through the tax-or-statutory **layer** mechanism where a group member needs both |
+| Tax computation standards | Earlier guidance covers qualifying mercantile taxpayers. Confirm current scope before use (`12-017`) | Tax layer adjustments |
+
+The classification tests for "small company", "small and medium company" for accounting reliefs, the professional body's MSME versus Large classification for non-company entities (`02-227`), and "micro or small enterprise" for supplier payments are **four different tests** with different thresholds. The platform keeps four separate facts and never derives one from another.
+
+## Payments to micro and small suppliers
+
+| Step | Model |
+|---|---|
+| Supplier status | Registration number and category with evidence and date; status as at each transaction |
+| Clock | From acceptance of goods or services (or deemed acceptance), to the agreed date, capped by the statutory maximum |
+| Alerts | Due-soon and overdue lists per supplier; payment proposals prioritise them |
+| Interest | Computed at the statutory rate on overdue amounts; shown; accrued by rule |
+| Tax effect | Year-end report of amounts unpaid beyond the period, which lose deduction until paid |
+| Reporting | Half-yearly return for specified companies with payments pending over 45 days from acceptance or deemed acceptance (`02-221`); the Schedule III disclosure |
+| Disputes | A written objection within 15 days shifts acceptance to the date the supplier removes the objection (`02-213`); the evidence is kept |
+
+Late payment by buyers and the 45-day rule are among the best-evidenced pains on both sides of the ledger ([pain points](/evidence/pain-points/)).
+
+## Registrar and annual cycle
+
+The obligation generator produces the entity's cycle: board and general meetings, financial statements, annual return, auditor appointment, deposits return, director identity renewals, beneficial-ownership changes, small-supplier dues return, and event-based filings for charges (`12-021`), share allotments (`12-012`) and director changes (`12-013`). The platform prepares data and tracks status; signing and upload remain with the company's officers and its professionals.
+
+## Evidence
+
+- Entity types, books and methods: 04-001 to 04-024, 04-122 to 04-124, 04-149 to 04-157, 04-201 to 04-210.
+- Partner defaults, tax limits and presentation: 04-008 to 04-012, 04-125 to 04-137, 04-204 to 04-208.
+- Schedule III content, ageing and rounding: 04-025 to 04-043, 04-212 to 04-227; 02-160 to 02-168.
+- Audit trail, India backups and retention: 02-151 to 02-157, 02-300, 02-320, 02-321; 09-224 to 09-227.
+- Framework gates and reliefs: 04-240 to 04-256; 02-169 to 02-173, 02-192, 02-193, 02-209 to 02-211.
+- Small-supplier payment rules and reporting: 02-213 to 02-223.
+- Open points (LLP audit trigger where only one limit is exceeded, final formats for non-company statements, some registrar relief notices) are under [verify before build](/roadmap/verify-before-build/).
+
+## Requirements
+
+| ID | Requirement | Priority |
+|---|---|---|
+| ENT-01 | Entity profiles selecting equity structure, owner sub-ledgers, statements and calendar | P0 |
+| ENT-02 | Partner deed as versioned data with year-end appropriation and movement schedules | P0 |
+| ENT-03 | Tax limit on partner remuneration and interest computed separately from book entries | P1 |
+| ENT-04 | Schedule III Division I statements with ageing schedules, small-enterprise dues and ratios | P0 |
+| ENT-05 | Non-corporate and LLP statement formats | P0 |
+| ENT-06 | Four separate size-classification facts with history | P0 |
+| ENT-07 | Small-supplier clock, alerts, interest, year-end report and half-yearly return data | P0 |
+| ENT-08 | Related-party register and disclosure | P1 |
+| ENT-09 | Auditor's report data extracts | P1 |
+| ENT-10 | Registrar obligation calendar with event-based filings | P1 |
+| ENT-11 | Fund accounting for trusts, societies and section 8 companies | P1 |
+| ENT-12 | Ind AS layer and Division II statements | P2 |
+| ENT-13 | Change in partnership constitution templates | P2 |

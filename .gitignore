@@ -1,0 +1,13 @@
+# dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# local agent run logs and machine-specific state
+.codex-tasks/
+research/deep/_tasks.json
+
+# environment and OS files
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,364 @@
+{
+ "summary": {
+  "slug": "12-spec-gaps",
+  "claims": 35,
+  "unparseable_lines": 0,
+  "unique_urls": 35,
+  "counts": {
+   "exact": 22,
+   "fetch_failed": 13
+  }
+ },
+ "results": [
+  {
+   "id": "12-001",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://content.dgft.gov.in/Website/dgftprod/9c3a442d-45e3-467b-b8e0-217902e9fa7d/HBP%20Chapter%202.pdf"
+  },
+  {
+   "id": "12-002",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/einvoice/files/Notification_No._05_2026.pdf"
+  },
+  {
+   "id": "12-003",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://razorpay.com/docs/payments/settlements/faqs"
+  },
+  {
+   "id": "12-004",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://axisbank-docs.razorpay.com/payments/settlements/faqs"
+  },
+  {
+   "id": "12-005",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://sell.amazon.in/sell-online/product-categories/home-products"
+  },
+  {
+   "id": "12-006",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://kb.icai.org/pdfs/69238asb55316-as10.pdf#page=18"
+  },
+  {
+   "id": "12-007",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://actuariesindia.org/sites/default/files/inline-files/Overview%20of%20requirements%20under%20Ind%20AS%20109%20-%20Audit%20Perspective.pdf"
+  },
+  {
+   "id": "12-008",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://indasaccess.icai.org/Volume-III/AS/asb.html?a=105"
+  },
+  {
+   "id": "12-009",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://icai.org/post/faqs-on-preparation-of-consolidated-financial-statements-24-06-2016"
+  },
+  {
+   "id": "12-010",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://kb.icai.org/pdfs/69255asb55316-as27.pdf#page=9"
+  },
+  {
+   "id": "12-011",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/bin/ebook/dms/getdocument?doc=MTk1MTI1MjI0&docCategory=Accounting+Standards&type=open#page=7"
+  },
+  {
+   "id": "12-012",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/content/dam/mca/pdf/CompaniesAct2013.pdf#page=44"
+  },
+  {
+   "id": "12-013",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tdb.gov.in/sites/default/files/2024-05/companiesact2013.pdf#page=107"
+  },
+  {
+   "id": "12-014",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://incometaxindia.gov.in/documents/d/guest/form-131-faqs"
+  },
+  {
+   "id": "12-015",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://incometaxindia.gov.in/documents/d/guest/form-for-changes-in-pan-pdf"
+  },
+  {
+   "id": "12-016",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://resource.cdn.icai.org/66549bos53754-p1-cp8.pdf"
+  },
+  {
+   "id": "12-017",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/en/income-computation-and-disclosure-standards-icds-1"
+  },
+  {
+   "id": "12-018",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://gstcouncil.gov.in/sites/default/files/2024-06/circular-no-72_new.pdf"
+  },
+  {
+   "id": "12-019",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/d/guest/en-notified-it-rules-2026-20-03-2026-pdf#page=8"
+  },
+  {
+   "id": "12-020",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.meity.gov.in/static/uploads/2024/02/Digital-Personal-Data-Protection-Act-2023.pdf#page=7"
+  },
+  {
+   "id": "12-021",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/content/dam/mca/mca-forms-instruction-kit/Instruction%20Kit_CHG-1.pdf#page=3"
+  },
+  {
+   "id": "12-022",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": false,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://navimumbai.icai.org/resource/Image/29th_Nov_2025_Half_Day_Seminar_Presentation.pdf#page=43"
+  },
+  {
+   "id": "12-023",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/MCA21/dca/WebHelp/Help_MCA21_English.pdf#page=24"
+  },
+  {
+   "id": "12-024",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://lc.wb.gov.in/sites/default/files/contentpdf/1467775238procedure-of-renewal-of-registration-under-the-W-B-S-and-E-Act-and-comprehensive-list-of-documents.pdf#page=1"
+  },
+  {
+   "id": "12-025",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 404,
+   "tls_verified": false,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://kb.icai.org/pdfs/PDFFile62cd524c4bd2f9.07017052.pdf#page=29"
+  },
+  {
+   "id": "12-026",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://tutorial.gst.gov.in/downloads/news/einovice_to_gstr1.pdf"
+  },
+  {
+   "id": "12-027",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?Id=12896"
+  },
+  {
+   "id": "12-028",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.mca.gov.in/Ministry/pdf/Ind_AS28.pdf#page=3"
+  },
+  {
+   "id": "12-029",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2020-07/Instructions_ITR_3_AY_2019-20.pdf#page=57"
+  },
+  {
+   "id": "12-030",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": null,
+   "tls_verified": false,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://comtax.wb.gov.in/GST/GST_FAQ/FAQ_on_Gems_%26_Jewellery_under_GST.pdf#page=2"
+  },
+  {
+   "id": "12-031",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.gstcouncil.gov.in/sites/default/files/AAR/guj_aar_35_2020_tppl_03.07.2020.pdf#page=18"
+  },
+  {
+   "id": "12-032",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://razorpay.com/pricing/"
+  },
+  {
+   "id": "12-033",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "secondary",
+   "confidence": "medium",
+   "url": "https://www.moneycontrol.com/technology/after-january-meeting-meity-gives-platforms-till-feb-4-to-weigh-in-on-dpdp-rule-timelines-article-13793342.html"
+  },
+  {
+   "id": "12-034",
+   "status": "exact",
+   "score": 1.0,
+   "http": 200,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.fssai.gov.in/docs/food-law/regulations/Licensing_Regulations.pdf#page=4"
+  },
+  {
+   "id": "12-035",
+   "status": "fetch_failed",
+   "score": 0.0,
+   "http": 403,
+   "tls_verified": true,
+   "source_type": "primary",
+   "confidence": "high",
+   "url": "https://www.incometaxindia.gov.in/documents/20117/6507196/Circular_23_2017.pdf/948b1225-382b-42e7-2515-8182030adfc2#page=1"
+  }
+ ]
+}
