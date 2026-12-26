@@ -35,8 +35,8 @@ The page is in three parts:
 | Part | Content |
 |---|---|
 | This part | Scope, records, lifecycles, requirements for setup, parties, place of supply, tax determination, reverse charge, credit, imports and advances |
-| [Part 2](/research/gst-transactions-2/) | Requirements for portal access, e-invoice, e-way bill and failure handling |
-| [Part 3](/research/gst-transactions-3/) | Worked calculations, settings, architecture-neutral requirements, India notes, competitors, defects not to copy, open questions, traceability |
+| [Part 2](/domain-specs/gst-transactions-2/) | Requirements for portal access, e-invoice, e-way bill and failure handling |
+| [Part 3](/domain-specs/gst-transactions-3/) | Worked calculations, settings, architecture-neutral requirements, India notes, competitors, defects not to copy, open questions, traceability |
 
 Terms used below:
 

@@ -74,3 +74,21 @@ flowchart LR
 ## Geography and time
 
 India first: rules as in force on 26 December 2026, with announced 2027 changes marked. The kernel is country-neutral; everything Indian is in the India pack, so another country is another pack, not a fork.
+
+## Domains specified separately
+
+The table above keeps inventory, manufacturing, payroll and HR outside the **finance core**: the core receives their values through feeds. That boundary still holds.
+
+Since this page was written, those domains have been specified in their own right, from a rule-by-rule reading of mature open-source ERP code. They are separate modules that sit beside the finance core and post to it through the same posting interface as any other feed.
+
+| Domain | Where it is specified |
+|---|---|
+| Items, stock ledger, valuation, serial and batch tracking | [Domain specifications](/domain-specs/) |
+| Stock documents, planning, subcontracting | [Domain specifications](/domain-specs/) |
+| Selling and buying cycles | [Domain specifications](/domain-specs/) |
+| Manufacturing | [Domain specifications](/domain-specs/) |
+| Leave, attendance, claims, employee lifecycle | [Domain specifications](/domain-specs/) |
+| Payroll and income tax on salary | [Domain specifications](/domain-specs/) |
+| GST on transactions, e-invoice, e-way bill and returns, as implemented in code | [Domain specifications](/domain-specs/) |
+
+The behaviour behind those pages is recorded in the [source knowledge base](/kb/).
