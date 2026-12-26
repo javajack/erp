@@ -1,0 +1,39 @@
+{
+ "package": "E-CTL-MISC",
+ "source": "erpnext",
+ "rules": 167,
+ "by_kind": {
+  "data-model": 21,
+  "permission": 30,
+  "integration": 5,
+  "report": 56,
+  "validation": 15,
+  "automation": 9,
+  "state": 3,
+  "naming": 4,
+  "defaulting": 8,
+  "calculation": 16
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 164,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 100,
+ "defs_cited_by_rules": 100,
+ "defs_uncovered": 0,
+ "throw_sites": 22,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 229,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

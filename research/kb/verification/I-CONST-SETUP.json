@@ -31,11 +31,9 @@
  "disposition_share_pct": 0.0,
  "citations": 1533,
  "verifier_version": 2,
- "errors": 1,
+ "errors": 0,
  "warnings": [],
- "error_list": [
-  "I-CONST-SETUP: narrative file missing"
- ],
+ "error_list": [],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

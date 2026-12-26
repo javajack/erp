@@ -805,3 +805,17 @@ The entries below link each ID directly to its source. High confidence applies t
 | [14-185](https://www.odoo.com/documentation/20.0/applications/hr/payroll/payroll_localizations/india.html) | Odoo India 20.0 · India time-off application enables sandwich leave and optional holidays. |
 | [14-186](https://www.odoo.com/documentation/saas-20.1/applications/hr/payroll/payroll_localizations/india.html) | Odoo India saas-20.1 · Reports list includes salary register, EPF, ESI, TDS challan, Form 138 and welfare fund. |
 | [14-187](https://www.odoo.com/documentation/saas-19.3/applications/hr/payroll/payroll_localizations/india.html) | Odoo India saas-19.3 · ESI report allows year, month and report type selection. |
+
+
+## Audit corrections
+
+An independent audit re-opened the sources for 55 of the 245 claims (a spread sample; every quote had already been found on its page by script). 49 were confirmed, 1 of them from another source. The 6 below were not, and where this note and the correction differ, the correction stands. The claims ledger carries the same corrections.
+
+| Claim | Verdict | Correction or note |
+|---|---|---|
+| 14-025 | outdated | For existing employees, EPFO specifies separate September 2026 calculations using the ₹15,000 ceiling through 16 September and ₹25,000 from 17 September, reported in one ECR. |
+| 14-037 | claim overstated | Zoho Payroll records both PF shares. Only the employee share is a wage deduction. The employer share is an employer cost. |
+| 14-069 | claim overstated | Zoho Payroll reports a difference of 1 or −1 between monthly CTC and the sum of its components. |
+| 14-081 | outdated | Razorpay lists one-time January proof verification. For tax year 2026–27, the quarterly salary TDS statement is Form 138 and the annual certificate is Form 130. Forms 24Q and 16 apply to the earlier period. |
+| 14-201 | claim overstated | One Zoho People reviewer reported occasional location sync problems and delays retrieving attendance entries. |
+| 14-213 | quote missing | The listing opened without the cited 12 November review. Other locale views and phrase searches did not surface it. The supplied words express dissatisfaction with speed. |

@@ -1,0 +1,38 @@
+{
+ "package": "E-SELL-REST",
+ "source": "erpnext",
+ "rules": 243,
+ "by_kind": {
+  "data-model": 25,
+  "permission": 20,
+  "defaulting": 9,
+  "calculation": 74,
+  "report": 94,
+  "validation": 11,
+  "automation": 8,
+  "integration": 1,
+  "naming": 1
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 228,
+  "medium": 15
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 169,
+ "defs_cited_by_rules": 169,
+ "defs_uncovered": 0,
+ "throw_sites": 27,
+ "throws_uncovered": 0,
+ "doctypes": 8,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 358,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

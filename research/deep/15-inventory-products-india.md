@@ -782,3 +782,18 @@ Earlier dependencies are in [GST](claims/01-gst.jsonl), [direct tax and company 
 | ERPNext · Asset capitalisation cost | community | [github.com](<https://github.com/frappe/erpnext/issues/54734>) | 15-330 |
 | ERPNext · Negative delivery balance | community | [github.com](<https://github.com/frappe/erpnext/issues/41507>) | 15-331 |
 
+
+
+## Audit corrections
+
+An independent audit re-opened the sources for 60 of the 331 claims (a spread sample; every quote had already been found on its page by script). 53 were confirmed, 7 of them from another source. The 7 below were not, and where this note and the correction differ, the correction stands. The claims ledger carries the same corrections.
+
+| Claim | Verdict | Correction or note |
+|---|---|---|
+| 15-011 | claim overstated | ERPNext can automatically create valuation repost entries for backdated stock submissions or cancellations. In v16, the controller tests for later ledger entries, a queue requirement or a forced repost. Cancellation skips vouchers without stock ledger entries. |
+| 15-121 | claim overstated | In TallyPrime’s Manufacturing Journal, the Name of BOM field displays a list when the selected product has multiple bills of material. |
+| 15-131 | claim overstated | From 1 April 2026, when computing business or professional income under section 277(1)(ii), include in purchase, sale and inventory valuations any tax, duty, cess or fee actually paid or incurred to bring goods or services to their location and condition at valuation. |
+| 15-136 | outdated | Under the September 2025 GST concession, manufacturers, packers and importers could add revised price stickers through 31 March 2026 to unsold packages made before 22 September 2025 while keeping the original MRP visible. Corrected packages may still be sold within their lifetime. |
+| 15-141 | claim overstated | For expired drugs or medicines, a GST-registered retailer or wholesaler outside the composition scheme may invoice the return as a fresh supply under Circular 72/46/2018-GST. |
+| 15-146 | claim overstated | When a manufacturer destroys expired medicines returned by a retailer or wholesaler, the credit-note route requires reversal of manufacturing ITC. The fresh-supply route requires reversal of ITC availed on the return supply. |
+| 15-276 | claim overstated | For an outward local transfer between branches with the same GSTIN, TallyPrime’s guide specifies branch and sales ledgers followed by a Delivery Note. |

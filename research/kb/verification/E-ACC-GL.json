@@ -1,24 +1,24 @@
 {
  "package": "E-ACC-GL",
  "source": "erpnext",
- "rules": 381,
+ "rules": 486,
  "by_kind": {
-  "data-model": 8,
-  "permission": 23,
-  "naming": 6,
-  "integration": 13,
-  "defaulting": 68,
-  "validation": 75,
-  "calculation": 59,
-  "state": 59,
-  "posting": 21,
-  "automation": 20,
-  "report": 29
+  "data-model": 18,
+  "permission": 32,
+  "naming": 7,
+  "integration": 41,
+  "defaulting": 86,
+  "validation": 85,
+  "calculation": 66,
+  "state": 65,
+  "posting": 25,
+  "automation": 26,
+  "report": 35
  },
- "india_specific": 5,
+ "india_specific": 13,
  "confidence": {
-  "high": 373,
-  "medium": 8
+  "high": 481,
+  "medium": 5
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -30,7 +30,7 @@
  "doctypes": 2,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1258,
+ "citations": 2693,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

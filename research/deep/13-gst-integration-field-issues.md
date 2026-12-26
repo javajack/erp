@@ -799,3 +799,16 @@ The ledger contains 444 claims across 143 URLs. Each row links to the source use
 | 142 | official-vendor | [https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-9/overview](https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/gstr-9/overview) | 13-436, 13-437 |
 | 143 | official-vendor | [https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview](https://developer.sandbox.co.in/api-reference/gst/compliance/guides/taxpayer/invoice-management-system/overview) | 13-438, 13-439, 13-440, 13-441, 13-442, 13-443, 13-444 |
 
+
+
+## Audit corrections
+
+An independent audit re-opened the sources for 75 of the 444 claims (a spread sample; every quote had already been found on its page by script). 70 were confirmed. The 5 below were not, and where this note and the correction differ, the correction stands. The claims ledger carries the same corrections.
+
+| Claim | Verdict | Correction or note |
+|---|---|---|
+| 13-026 | claim overstated | TallyPrime reports a rejection when matching PINs yield zero distance. Enter the actual distance for same-PIN movements. Tally documents 1–100 km, and NIC’s direct e-way bill API allows up to 300 km for Line Sales. |
+| 13-041 | claim overstated | TallyPrime can reject multi-selection for Part B in the Voucher Register. Use the e-Way Bill Register to select eligible transactions and update Part B with F7. |
+| 13-176 | claim overstated | E-way bill error 283 says ₹5 crore and above. For B2B and export HSN reporting, the six-digit minimum applies above ₹5 crore of preceding-year aggregate turnover. Exactly ₹5 crore falls in the four-digit band under Notification 78/2020. |
+| 13-291 | claim overstated | For GSTR-1’s e-invoice Excel download, zero records trigger a message, 1–499 download immediately and more than 500 require preparation. The FAQ leaves exactly 500 unspecified. |
+| 13-331 | claim overstated | For a valid e-way bill eligible for vehicle updates, the current assigned transporter can change the vehicle number. The generator can do so when no transporter is assigned. Gold e-way bills exclude vehicle updates. |

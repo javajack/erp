@@ -28,28 +28,13 @@
  "throw_sites": 175,
  "throws_uncovered": 0,
  "doctypes": 26,
- "doctypes_unmentioned": [
-  "Asset Capitalization Asset Item",
-  "Asset Capitalization Service Item",
-  "Asset Capitalization Stock Item",
-  "Asset Category Account",
-  "Asset Finance Book",
-  "Asset Maintenance Task",
-  "Asset Movement Item",
-  "Asset Repair Consumed Item",
-  "Asset Repair Purchase Invoice",
-  "Depreciation Schedule",
-  "Linked Location",
-  "Maintenance Team Member"
- ],
+ "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
  "citations": 562,
  "verifier_version": 2,
- "errors": 1,
+ "errors": 0,
  "warnings": [],
- "error_list": [
-  "E-ASSETS: narrative file missing"
- ],
+ "error_list": [],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

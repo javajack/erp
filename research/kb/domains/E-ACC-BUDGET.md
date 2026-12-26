@@ -1,0 +1,307 @@
+# Budgets, subscriptions, dunning, statements and report templates (E-ACC-BUDGET)
+
+## Purpose and scope
+
+This package holds six loosely coupled features that sit beside the accounting core:
+
+- **Budgets** limit spending per account and cost center or project, and can warn about or block purchasing documents and ledger postings.
+- **Dunning** builds collection notices for overdue sales invoices, with interest and fees.
+- **Subscriptions** generate recurring sales or purchase invoices.
+- **Statements of accounts** produce and email customer statements.
+- **Financial report templates** let users define the lines of financial statements.
+- **Bisect Accounting Statements** is a diagnostic tool that narrows down the date at which two statements stop agreeing.
+
+The package posts almost nothing to the ledger itself. It gates, prepares or reads postings made elsewhere. The one posting path it describes is the receipt that collects dunning charges [E-ACC-BUDGET-190, E-ACC-BUDGET-191].
+
+## Entities
+
+| Entity | What it represents | Key data | Relations | Lifecycle flags | Rules |
+|---|---|---|---|---|---|
+| Budget | A spending limit for one account against one dimension over fiscal years | company, account, budget_against, amount, fiscal years, distribution frequency, control switches and actions | Budget Distribution rows | submittable, amendable, revisable | [E-ACC-BUDGET-007 to E-ACC-BUDGET-012, E-ACC-BUDGET-310] |
+| Budget Account | Legacy child row of account and amount | account, budget_amount | child table | none | [E-ACC-BUDGET-013, E-ACC-BUDGET-014] |
+| Budget Distribution | One dated share of a budget | start_date, end_date, amount, percent | child of Budget | none | [E-ACC-BUDGET-015, E-ACC-BUDGET-016] |
+| Monthly Distribution | Named percentages per month | distribution_id, fiscal_year | percentage rows; used by sales targets | none | [E-ACC-BUDGET-035, E-ACC-BUDGET-036] |
+| Monthly Distribution Percentage | One month and its share | month, percentage_allocation | child | none | [E-ACC-BUDGET-037, E-ACC-BUDGET-038] |
+| Dunning | A collection notice to a customer | posting_date, dunning_type, overdue rows, interest, fee, totals, status | Sales Invoices and payment schedules; Payment Entry deductions | submittable; status Draft, Unresolved, Resolved, Cancelled | [E-ACC-BUDGET-017 to E-ACC-BUDGET-023] |
+| Dunning Type | Collection policy per company | fee, rate, income account, cost center, default flag, letters | listed on Dunning | none | [E-ACC-BUDGET-026 to E-ACC-BUDGET-028, E-ACC-BUDGET-311] |
+| Dunning Letter Text | Body and closing text per language | language, default flag | child of Dunning Type | none | [E-ACC-BUDGET-024, E-ACC-BUDGET-025] |
+| Subscription | Recurring billing agreement with a customer or supplier | plans, period dates, trial, timing mode, status, discounts, taxes | Subscription Invoice and generated invoices | not submittable | [E-ACC-BUDGET-052 to E-ACC-BUDGET-057] |
+| Subscription Plan | Price and billing cycle of one item | item, currency, price determination, interval and count | used by detail rows | none | [E-ACC-BUDGET-060 to E-ACC-BUDGET-062] |
+| Subscription Plan Detail | Plan and quantity on a subscription | plan, qty | child | none | [E-ACC-BUDGET-063, E-ACC-BUDGET-064] |
+| Subscription Invoice | Child table holding an invoice link | document_type, invoice | child | none | [E-ACC-BUDGET-058, E-ACC-BUDGET-059] |
+| Subscription Settings | Global billing behaviour | grace_period, cancel_after_grace, prorate | singleton | none | [E-ACC-BUDGET-065, E-ACC-BUDGET-066] |
+| Process Statement Of Accounts | A saved statement configuration | report, company, customers, dates, filters, mail schedule | customer and CC rows | not submittable | [E-ACC-BUDGET-039 to E-ACC-BUDGET-047] |
+| Process Statement Of Accounts Customer | One recipient customer | customer, primary and billing email | child | none | [E-ACC-BUDGET-050, E-ACC-BUDGET-051] |
+| Process Statement Of Accounts CC | One copied user | cc | child | none | [E-ACC-BUDGET-048, E-ACC-BUDGET-049] |
+| Financial Report Template | A user-defined statement layout | template_name, report_type, rows, module, disabled | Financial Report Row | not submittable; exported as files when tied to a module | [E-ACC-BUDGET-033, E-ACC-BUDGET-034] |
+| Financial Report Row | One line of a template | reference_code, data_source, balance_type, formula, presentation flags | child; refers to Account Category by name | none | [E-ACC-BUDGET-029 to E-ACC-BUDGET-032] |
+| Bisect Accounting Statements | The single investigation record | company, date range, algorithm, current node, summaries | Bisect Nodes | singleton | [E-ACC-BUDGET-001 to E-ACC-BUDGET-003] |
+| Bisect Nodes | One interval of the search tree | parent, children, period, summaries, generated | self-referencing tree | auto numbered | [E-ACC-BUDGET-004 to E-ACC-BUDGET-006] |
+
+## Lifecycle and states
+
+### Budget
+
+Draft, submitted, cancelled. The action fields for actual, order and request control can be edited after submission [E-ACC-BUDGET-009, E-ACC-BUDGET-010]. A revision cancels a submitted budget and inserts a draft copy that names the old one in revision_of [E-ACC-BUDGET-102, E-ACC-BUDGET-105, E-ACC-BUDGET-315]. A hidden counter commitment_version survives edits from stale forms [E-ACC-BUDGET-101].
+
+### Dunning
+
+| From | Event | To |
+|---|---|---|
+| any draft | validate | Draft, successor cleared [E-ACC-BUDGET-154] |
+| Draft | submit (charges need an income account) | Unresolved [E-ACC-BUDGET-167] |
+| Unresolved | principal and charges settled, or covered by a later notice | Resolved [E-ACC-BUDGET-173 to E-ACC-BUDGET-175, E-ACC-BUDGET-179] |
+| Resolved | principal reopens or charges become uncovered | Unresolved [E-ACC-BUDGET-176, E-ACC-BUDGET-179] |
+| Unresolved | user action on the form | Resolved [E-ACC-BUDGET-193] |
+| submitted | cancel | Cancelled [E-ACC-BUDGET-184] |
+
+A manually resolved notice without a successor and without unpaid principal is left alone when manual choices are respected [E-ACC-BUDGET-179].
+
+### Subscription
+
+The statuses are Trialing, Active, Grace Period, Unpaid, Cancelled and Completed, evaluated in this priority [E-ACC-BUDGET-223]:
+
+1. Cancelled is never changed.
+2. Trialing while the trial runs; the trial end day still counts as trial [E-ACC-BUDGET-221].
+3. Completed when nothing is outstanding and the posting day is after end_date.
+4. Past the grace period: Cancelled (if cancel_after_grace) or Unpaid [E-ACC-BUDGET-222].
+5. Grace Period when the latest invoice is past due but within grace.
+6. Active when nothing is outstanding. Otherwise the old status stays.
+
+"Paid" means invoice status Paid; every other submitted invoice counts as outstanding [E-ACC-BUDGET-220]. Manual transitions are cancel [E-ACC-BUDGET-228, E-ACC-BUDGET-382] and restart [E-ACC-BUDGET-229, E-ACC-BUDGET-383].
+
+## Main flows
+
+### Budget control
+
+1. A Purchase Order, a Purchase-type Material Request, a batch of ledger entries or a saved ledger entry triggers a check [E-ACC-BUDGET-108 to E-ACC-BUDGET-111].
+2. The controller check loads all submitted company budgets covering the date, expands group dimensions to their descendants, and groups transaction rows by dimension, value and account [E-ACC-BUDGET-128, E-ACC-BUDGET-130 to E-ACC-BUDGET-133].
+3. Budgets that could block are claimed for concurrency control [E-ACC-BUDGET-134, E-ACC-BUDGET-120].
+4. Each key is evaluated twice: with pending orders and requests before existing actuals are read, and again after [E-ACC-BUDGET-135 to E-ACC-BUDGET-138].
+5. Individual and cumulative limits are compared, and the configured action is applied [E-ACC-BUDGET-139 to E-ACC-BUDGET-144].
+
+The legacy path, used when use_legacy_budget_controller is set and also by the per-entry checks, resolves fiscal year, account and cost center per entry, matches dimensions up the tree, and compares one budget at a time [E-ACC-BUDGET-112 to E-ACC-BUDGET-127].
+
+### Dunning
+
+1. Invoice schedules overdue before today are mapped into a notice, applying the company default type [E-ACC-BUDGET-185, E-ACC-BUDGET-186].
+2. Validation sets currency rate and fee, checks every referenced invoice and installment, computes interest, totals and level number [E-ACC-BUDGET-154 to E-ACC-BUDGET-166].
+3. Letter text is chosen by language [E-ACC-BUDGET-180, E-ACC-BUDGET-316].
+4. Submit opens the notice [E-ACC-BUDGET-167].
+5. A receipt is prepared from live balances, with charges as a negative deduction [E-ACC-BUDGET-170 to E-ACC-BUDGET-173, E-ACC-BUDGET-187].
+6. Receipt validation and posting collect the charges [E-ACC-BUDGET-188 to E-ACC-BUDGET-190].
+7. Outstanding changes and receipt submission or cancellation re-evaluate status; a migration sweep repairs superseded notices [E-ACC-BUDGET-175 to E-ACC-BUDGET-179].
+
+### Subscription
+
+1. Validation checks trial, cycles, end date, calendar mode, cost center and currency [E-ACC-BUDGET-207 to E-ACC-BUDGET-213]; the first period is set before insert [E-ACC-BUDGET-214 to E-ACC-BUDGET-216].
+2. After insert, past periods are billed up to today [E-ACC-BUDGET-217].
+3. A daily job creates a processing document that queues subscriptions in batches [E-ACC-BUDGET-240, E-ACC-BUDGET-241].
+4. Each run checks whether the period is unbilled and eligible, creates the invoice, rolls the period, handles cancellation at period end and updates status [E-ACC-BUDGET-224 to E-ACC-BUDGET-227].
+5. Invoices are built from plans, taxes, dimensions, discounts and due days, then saved and optionally submitted [E-ACC-BUDGET-231 to E-ACC-BUDGET-239].
+6. Receipts refresh the subscription status [E-ACC-BUDGET-242].
+
+### Statements
+
+1. Customers are fetched by group, territory, partner or sales person, or added by hand [E-ACC-BUDGET-252 to E-ACC-BUDGET-257, E-ACC-BUDGET-279, E-ACC-BUDGET-280, E-ACC-BUDGET-381, E-ACC-BUDGET-385].
+2. Validation fills mail text, checks filters and dates [E-ACC-BUDGET-245 to E-ACC-BUDGET-251].
+3. For each customer the ledger or receivables report runs, optionally with ageing [E-ACC-BUDGET-258 to E-ACC-BUDGET-261].
+4. A layout is rendered to HTML, then to PDF [E-ACC-BUDGET-262 to E-ACC-BUDGET-264, E-ACC-BUDGET-269].
+5. The user downloads [E-ACC-BUDGET-270, E-ACC-BUDGET-379] or mails them [E-ACC-BUDGET-273]; the daily job mails due configurations and advances their dates [E-ACC-BUDGET-274, E-ACC-BUDGET-275, E-ACC-BUDGET-380].
+
+### Template report
+
+1. Filters and template are validated [E-ACC-BUDGET-321 to E-ACC-BUDGET-323].
+2. Periods are built [E-ACC-BUDGET-324].
+3. Account balances are fetched once for all account lines [E-ACC-BUDGET-325, E-ACC-BUDGET-328 to E-ACC-BUDGET-348].
+4. Lines are computed in dependency order: custom methods, account lines, formulas, others [E-ACC-BUDGET-326, E-ACC-BUDGET-353 to E-ACC-BUDGET-360].
+5. Lines are hidden or shown, split into sections and columns, formatted, optionally turned into growth figures, then charted [E-ACC-BUDGET-361 to E-ACC-BUDGET-374].
+
+## Calculations
+
+### Budgets
+
+| Quantity | Definition | Rules |
+|---|---|---|
+| Period dates | From the first day of the month of the cursor, stepping 1, 3, 6 or 12 months, capped at budget end | [E-ACC-BUDGET-097] |
+| Equal shares | percent = 100 / periods, amount = budget x percent / 100, each rounded to 3 places; no balancing of the last row | [E-ACC-BUDGET-098] |
+| Manual rescale | Percentages and dates kept, amounts recomputed when only the amount changed | [E-ACC-BUDGET-095, E-ACC-BUDGET-096] |
+| Stored total | Sum of row amounts | [E-ACC-BUDGET-094] |
+| Tolerances | Manual distributions must match the amount and 100 percent within 0.10, checked only when no regeneration happens | [E-ACC-BUDGET-099, E-ACC-BUDGET-100] |
+| Actual use | Debits minus credits of submitted, uncancelled ledger rows in the budget dates; can be negative | [E-ACC-BUDGET-126, E-ACC-BUDGET-138] |
+| Accumulated allocation | Sum of rows starting on or before the posting day, not prorated | [E-ACC-BUDGET-127] |
+| Pending requests (legacy) | (stock_qty - ordered_qty) x rate / conversion_factor, in request rate currency | [E-ACC-BUDGET-124] |
+| Pending orders | Unbilled remainder converted at the order rate | [E-ACC-BUDGET-125, E-ACC-BUDGET-136] |
+| Excess | Rounded at Budget amount precision; only a positive difference acts | [E-ACC-BUDGET-122, E-ACC-BUDGET-129, E-ACC-BUDGET-139 to E-ACC-BUDGET-142] |
+
+In the legacy path the month-end cutoff set by a monthly check is not cleared, so later annual comparisons in the same run count actuals only up to that month end [E-ACC-BUDGET-119].
+
+### Monthly Distribution
+
+Percentages must sum to 100.0 after rounding the total to two places [E-ACC-BUDGET-079]. The amount for a period is the sum of the matching month rows [E-ACC-BUDGET-080]. New records get twelve rows of 100/12, unrounded, and repeating the call appends again [E-ACC-BUDGET-076, E-ACC-BUDGET-377]. Coercion and rounding helpers are described in [E-ACC-BUDGET-077, E-ACC-BUDGET-078, E-ACC-BUDGET-107].
+
+### Dunning
+
+- Conversion rate: 1 for company currency, otherwise the selling rate at posting date [E-ACC-BUDGET-155, E-ACC-BUDGET-181, E-ACC-BUDGET-182, E-ACC-BUDGET-195].
+- Fee: type fee divided by the conversion rate unless the user overrode it [E-ACC-BUDGET-156, E-ACC-BUDGET-196].
+- Interest per row: outstanding x rate / 100 / 365 x days, days counted from the last notice date on which charges were paid, or the due date, never below zero [E-ACC-BUDGET-163, E-ACC-BUDGET-164, E-ACC-BUDGET-197].
+- Totals: principal, interest, charges (interest + fee) and grand total; base charges are converted from rounded charges [E-ACC-BUDGET-165, E-ACC-BUDGET-198].
+- Level number: one plus the count of other submitted notice rows for the same invoice and schedule [E-ACC-BUDGET-166].
+- Invoice balance in invoice currency and per-schedule balances: unassigned receipts are applied to the oldest schedules first [E-ACC-BUDGET-168, E-ACC-BUDGET-169].
+- Live claim: row amount capped by current schedule or invoice balance [E-ACC-BUDGET-170, E-ACC-BUDGET-171].
+- Unpaid charges: base charges minus collected deductions, not clamped at zero [E-ACC-BUDGET-172, E-ACC-BUDGET-173].
+
+### Subscriptions
+
+- Period end: trial end, or anchor plus the cycle offset, or month end when there are no plans; then calendar alignment and the end_date cap [E-ACC-BUDGET-211, E-ACC-BUDGET-215, E-ACC-BUDGET-216].
+- Trigger date: period start, period end, or start minus number_of_days [E-ACC-BUDGET-218]. Upper bound of the billing window is period end plus one cycle [E-ACC-BUDGET-225].
+- Proration factor: elapsed days / period days, only for billing at period end [E-ACC-BUDGET-237].
+- Plan price: fixed cost times factor (quantity ignored), price list with pricing rules, or monthly rate by whole months less skipped fractions [E-ACC-BUDGET-200 to E-ACC-BUDGET-204].
+- Due date: posting date plus days_until_due, only when non-zero [E-ACC-BUDGET-234].
+- Discount: 100 percent during trial, otherwise the configured percentage and amount [E-ACC-BUDGET-235].
+
+### Template report
+
+- Balances: opening from the latest Period Closing Voucher snapshot plus the gap movement, or from the whole ledger; then movement and closing rolled per period, without rounding [E-ACC-BUDGET-333 to E-ACC-BUDGET-339].
+- accumulated_values: true adds opening to movement; false subtracts opening from closing; absent changes nothing [E-ACC-BUDGET-319, E-ACC-BUDGET-339].
+- Balance type selects opening, closing or movement; reverse_sign negates a copy [E-ACC-BUDGET-317, E-ACC-BUDGET-318, E-ACC-BUDGET-329].
+- Formula lines: evaluated per period with referenced codes, rounded to currency precision; errors and division by zero give 0.0 [E-ACC-BUDGET-359, E-ACC-BUDGET-360].
+- Total column: 0 unless accumulated_values is 0; percent lines are averaged [E-ACC-BUDGET-367].
+- Growth: (current - previous) / |previous| x 100, rounded to 2; from zero it is 100.0 or 0.0 [E-ACC-BUDGET-374].
+
+### Statement receivables
+
+Outstanding per voucher and ageing buckets 30, 60, 90, 120 and over are described in [E-ACC-BUDGET-265 to E-ACC-BUDGET-268].
+
+## Ledger postings
+
+| Event | Debit | Credit | Amount | Reversal | Rules |
+|---|---|---|---|---|---|
+| Customer receipt against a notice: principal | Receiving (bank or cash) account | Receivable account, per invoice allocation | Payment amounts; base rounded at base paid precision, rate differences stored | Cancel swaps sides, cancels exchange differences, refreshes notices | [E-ACC-BUDGET-190, E-ACC-BUDGET-191] |
+| Same receipt: notice charges | (deduction posted as negative debit, which the ledger shifts to credit) | Notice income account with notice cost center | Unpaid base charges | As above | [E-ACC-BUDGET-187 to E-ACC-BUDGET-191] |
+| Subscription invoice | posted by the invoice documents | | | | [E-ACC-BUDGET-236] |
+| Dunning submit or cancel | none of its own | | | cancel removes related exchange and party journals | [E-ACC-BUDGET-184] |
+
+## Validations by document
+
+| Document | Refused or checked | Rules |
+|---|---|---|
+| Budget | Missing dimension value; amount not positive; company not allowed on a fiscal year; start after end; overlapping budget; missing account, group account, wrong company or not a Profit and Loss account; request control without order and actual control, or order control without actual; spending already above the new amount; manual distribution out of tolerance | [E-ACC-BUDGET-083 to E-ACC-BUDGET-093, E-ACC-BUDGET-099, E-ACC-BUDGET-100] |
+| Budget checking | Stop action throws unless the user holds the exception role; concurrent commitment gives a conflict error | [E-ACC-BUDGET-120, E-ACC-BUDGET-122, E-ACC-BUDGET-144] |
+| Dunning Type | Duplicate letter languages; more than one default letter; invalid template syntax; income account or cost center of another company, disabled, group or wrong type | [E-ACC-BUDGET-146 to E-ACC-BUDGET-150] |
+| Dunning | Invoice not submitted, a return, or with another customer, company or currency; missing or foreign schedule; altered payment terms; due date mismatch or not before posting date; amount not positive or above the balance; charges without income account | [E-ACC-BUDGET-158 to E-ACC-BUDGET-162, E-ACC-BUDGET-167] |
+| Dunning receipt | Notice not submitted or of another direction, party or company; wrong account or sign; already superseded | [E-ACC-BUDGET-188, E-ACC-BUDGET-189] |
+| Subscription | Trial dates inconsistent; mixed cycles; end date not after one cycle; calendar months without end date or with non-month cycle; currency mismatch; cancel when cancelled; restart when not cancelled | [E-ACC-BUDGET-208 to E-ACC-BUDGET-213, E-ACC-BUDGET-382, E-ACC-BUDGET-383] |
+| Process Statement Of Accounts | Account, cost center or project of another company; no customers; missing billing email on manual lookup; unsuitable print format; sales person fetch with no result; unsaved form on send or download | [E-ACC-BUDGET-245 to E-ACC-BUDGET-248, E-ACC-BUDGET-251, E-ACC-BUDGET-276, E-ACC-BUDGET-381, E-ACC-BUDGET-385] |
+| Financial Report Template | Reference code format or duplicates; missing source fields; circular references; formula syntax and trial evaluation; account filter structure; custom method not registered, not whitelisted or not GET | [E-ACC-BUDGET-282, E-ACC-BUDGET-290 to E-ACC-BUDGET-303, E-ACC-BUDGET-378] |
+| Template report run | Missing filters; disabled template; conflicting finance books; invalid account preview row | [E-ACC-BUDGET-322, E-ACC-BUDGET-323, E-ACC-BUDGET-331, E-ACC-BUDGET-342] |
+| Bisect | Start date after end date (note: the rebuild runs before this check) | [E-ACC-BUDGET-067, E-ACC-BUDGET-313] |
+
+## Configuration switches
+
+| Setting | Effect | Rules |
+|---|---|---|
+| Accounts Settings use_legacy_budget_controller | Selects the legacy check path and hides the cumulative section | [E-ACC-BUDGET-103, E-ACC-BUDGET-108, E-ACC-BUDGET-109] |
+| Budget applicable_on_material_request, applicable_on_purchase_order, applicable_on_booking_actual_expenses | Which commitments are controlled; actual booking is forced on if none | [E-ACC-BUDGET-091, E-ACC-BUDGET-092, E-ACC-BUDGET-118] |
+| Budget action fields (Stop, Warn, Ignore), annual and monthly | Response to an excess | [E-ACC-BUDGET-009, E-ACC-BUDGET-010, E-ACC-BUDGET-139, E-ACC-BUDGET-140, E-ACC-BUDGET-144] |
+| Budget applicable_on_cumulative_expense and its two actions | Combined orders, requests and actuals | [E-ACC-BUDGET-141 to E-ACC-BUDGET-143] |
+| Budget distribute_equally, distribution_frequency | How shares are built and edited | [E-ACC-BUDGET-096 to E-ACC-BUDGET-098, E-ACC-BUDGET-104] |
+| Company budget exception role | Downgrades Stop (and any action) to a warning | [E-ACC-BUDGET-122, E-ACC-BUDGET-144] |
+| Currency and rounding settings | Precision of budget and notice figures | [E-ACC-BUDGET-078, E-ACC-BUDGET-129] |
+| Dunning Type is_default | Default policy for the company | [E-ACC-BUDGET-151, E-ACC-BUDGET-185] |
+| Currency exchange settings, stale rate and pegged currencies | Notice conversion rate | [E-ACC-BUDGET-181, E-ACC-BUDGET-182] |
+| Subscription Settings grace_period, cancel_after_grace, prorate | Delinquency and proration | [E-ACC-BUDGET-222, E-ACC-BUDGET-223, E-ACC-BUDGET-237] |
+| Subscription submit_invoice, generate_invoice_at, follow_calendar_months, generate_new_invoices_past_due_date, cancel_at_period_end | Invoice timing and state | [E-ACC-BUDGET-216 to E-ACC-BUDGET-218, E-ACC-BUDGET-225, E-ACC-BUDGET-227, E-ACC-BUDGET-236] |
+| Statement enable_auto_email, frequency, filter_duration, start_date | Mail schedule and window | [E-ACC-BUDGET-249, E-ACC-BUDGET-250, E-ACC-BUDGET-274, E-ACC-BUDGET-275] |
+| Statement include_ageing, orientation, include_break, print_format, letter_head | Output | [E-ACC-BUDGET-261 to E-ACC-BUDGET-263, E-ACC-BUDGET-269] |
+| Statement ignore_exchange_rate_revaluation_journals, ignore_cr_dr_notes, primary_mandatory | Data and recipients | [E-ACC-BUDGET-255, E-ACC-BUDGET-258, E-ACC-BUDGET-272] |
+| Accounts Settings ignore_account_closing_balance, ignore_is_opening_check_for_reporting | Source of opening balances and movement filter | [E-ACC-BUDGET-333, E-ACC-BUDGET-337] |
+| Template disabled, module; developer mode | Availability and file export | [E-ACC-BUDGET-283 to E-ACC-BUDGET-285, E-ACC-BUDGET-323] |
+
+## Scheduled and background work
+
+| Work | When | Rules |
+|---|---|---|
+| Subscription processing: creates and submits a processing document, batches of 500 on the long queue after commit, one commit per subscription | daily | [E-ACC-BUDGET-240, E-ACC-BUDGET-241] |
+| Automatic statements: General Ledger then Accounts Receivable configurations that are due | daily | [E-ACC-BUDGET-275, E-ACC-BUDGET-380] |
+| Statement emails | short queue | [E-ACC-BUDGET-273] |
+| Template and category synchronisation | company creation and account category migration | [E-ACC-BUDGET-287 to E-ACC-BUDGET-289] |
+| Repair of superseded notices | migration | [E-ACC-BUDGET-178] |
+
+Budget checks and notice status updates are not scheduled; they run from document events [E-ACC-BUDGET-108 to E-ACC-BUDGET-111, E-ACC-BUDGET-176, E-ACC-BUDGET-177].
+
+## Callable methods
+
+| Method or action | Purpose | Rules |
+|---|---|---|
+| Bisect rebuild, bisect_left, bisect_right, move_up | Build and navigate the search tree (POST, saving) | [E-ACC-BUDGET-068 to E-ACC-BUDGET-074, E-ACC-BUDGET-314] |
+| revise_budget | Cancel and copy a budget | [E-ACC-BUDGET-102, E-ACC-BUDGET-315] |
+| get_months | Seed distribution rows | [E-ACC-BUDGET-076, E-ACC-BUDGET-377] |
+| Invoice to Dunning mapper | Create a notice from overdue schedules | [E-ACC-BUDGET-185, E-ACC-BUDGET-186] |
+| get_dunning_letter_text | Fill letter texts on the open notice, no own permission check | [E-ACC-BUDGET-180, E-ACC-BUDGET-316] |
+| Payment preparation for a notice | Receipt from live balances | [E-ACC-BUDGET-187] |
+| get_plan_rate | Quote a plan after read permission check | [E-ACC-BUDGET-200 to E-ACC-BUDGET-204] |
+| Subscription cancel, restart, forced processing, ordinary processing | Lifecycle actions | [E-ACC-BUDGET-226 to E-ACC-BUDGET-230, E-ACC-BUDGET-382 to E-ACC-BUDGET-384] |
+| Plan dimension lookup | Proposed cost center and dimensions | [E-ACC-BUDGET-239, E-ACC-BUDGET-244] |
+| fetch_customers, get_customer_emails | Build the recipient list | [E-ACC-BUDGET-254 to E-ACC-BUDGET-257, E-ACC-BUDGET-381] |
+| Statement download, send, daily dispatcher | Output | [E-ACC-BUDGET-270, E-ACC-BUDGET-273, E-ACC-BUDGET-275, E-ACC-BUDGET-379, E-ACC-BUDGET-380] |
+| get_filtered_accounts and account tree children | Preview accounts of template lines | [E-ACC-BUDGET-332, E-ACC-BUDGET-351, E-ACC-BUDGET-352] |
+
+## Browser behaviour
+
+Rules that exist mainly in forms: budget pickers, mandatory dimensions, grid locking and live shares [E-ACC-BUDGET-103 to E-ACC-BUDGET-107]; dunning filters, actions, currency, fee and total previews [E-ACC-BUDGET-192 to E-ACC-BUDGET-198]; plan and subscription forms [E-ACC-BUDGET-206, E-ACC-BUDGET-243, E-ACC-BUDGET-244]; statement pickers, defaults and actions [E-ACC-BUDGET-276 to E-ACC-BUDGET-280]; template editor guidance, filter editor and coverage tree [E-ACC-BUDGET-304 to E-ACC-BUDGET-309]; bisect heatmap [E-ACC-BUDGET-075]; distribution form [E-ACC-BUDGET-081].
+
+## India-specific behaviour
+
+No rule in this package is India-specific. Cancelling a notice calls a regional electronic invoice hook that is empty in the base application [E-ACC-BUDGET-184].
+
+## Reports
+
+The package defines no report of its own. It feeds or drives these:
+
+### Template-driven Profit and Loss Statement, Balance Sheet, Cash Flow and Custom Financial Statement
+
+- **Answers:** the statement laid out as the chosen template defines it [E-ACC-BUDGET-321].
+- **Filters:** report_template, filter_based_on with fiscal years or dates, periodicity, company, project, cost_center, finance_book, include_default_book_entries, accounting dimensions, accumulated_values, show_account_details, selected_view. Presentation currency and grouping are not applied [E-ACC-BUDGET-322, E-ACC-BUDGET-323, E-ACC-BUDGET-341 to E-ACC-BUDGET-343].
+- **Columns:** account column and one column per period, plus total; repeated per segment in side-by-side layouts [E-ACC-BUDGET-362, E-ACC-BUDGET-368 to E-ACC-BUDGET-370].
+- **Figures:** account lines from ledger balances, formula lines from other lines, custom lines from registered methods (errors give 0.0), layout lines blank [E-ACC-BUDGET-356 to E-ACC-BUDGET-360].
+- **Presentation:** bold, italic, colour, negative warning, hide-when-empty (threshold 0.01), account breakdown, chart and spreadsheet styling [E-ACC-BUDGET-363 to E-ACC-BUDGET-366, E-ACC-BUDGET-371, E-ACC-BUDGET-372, E-ACC-BUDGET-375, E-ACC-BUDGET-376, E-ACC-BUDGET-312, E-ACC-BUDGET-320].
+
+### Statement of accounts
+
+General Ledger statement with running balance [E-ACC-BUDGET-259, E-ACC-BUDGET-264] or Accounts Receivable statement with ageing and future payments [E-ACC-BUDGET-260, E-ACC-BUDGET-265 to E-ACC-BUDGET-268].
+
+### Dashboards and explanatory links
+
+Budget overrun messages link to ledger, request and order reports [E-ACC-BUDGET-123]; plan and distribution dashboards list linked documents [E-ACC-BUDGET-205, E-ACC-BUDGET-082].
+
+## Template files and categories
+
+Templates tied to a module are exported as JSON on update and removed on trash in developer mode [E-ACC-BUDGET-283, E-ACC-BUDGET-284]. Account Category definitions used by account filters are exported alongside and merged by name [E-ACC-BUDGET-285, E-ACC-BUDGET-286], imported before templates, and only missing templates are installed [E-ACC-BUDGET-287 to E-ACC-BUDGET-289]. Renaming a category rewrites filter values in template rows [E-ACC-BUDGET-349, E-ACC-BUDGET-350].
+
+## Porting notes
+
+- **Commitment locking:** budget versions are read without and then with row locks in name order; a mismatch raises HTTP 508. Keep the isolation level and lock order through the later writes [E-ACC-BUDGET-120].
+- **Overlap check is not serialized**; concurrent inserts can create overlapping budgets [E-ACC-BUDGET-087].
+- **Legacy and controller paths differ:** month cutoff leaking into annual checks [E-ACC-BUDGET-119]; warnings can run twice and an early refusal ignores later negative actuals [E-ACC-BUDGET-135]; a batch spanning companies or years uses the first row's context [E-ACC-BUDGET-128]; pending requests have no company filter or zero-divisor guard [E-ACC-BUDGET-124, E-ACC-BUDGET-125].
+- **Revision** must run cancel and insert in one transaction [E-ACC-BUDGET-315].
+- **Subscriptions:** no lock or uniqueness between the duplicate check and invoice insert [E-ACC-BUDGET-224, E-ACC-BUDGET-226]; trial end can override a requested restart date [E-ACC-BUDGET-214]; proration has no clamp or zero guard [E-ACC-BUDGET-237]; a worker may log against an unset record [E-ACC-BUDGET-241].
+- **Dunning:** default flag changes are not serialized [E-ACC-BUDGET-151]; choice among several successors is unordered [E-ACC-BUDGET-174].
+- **Statements:** queuing is not delivery; a manual call with the scheduler flag also advances dates [E-ACC-BUDGET-274]; a late customer lookup can fill the wrong row [E-ACC-BUDGET-280].
+- **Templates:** category file rewrite has no lock [E-ACC-BUDGET-286]; the import flag can stay set after an exception [E-ACC-BUDGET-289]; balance queries scale with the whole ledger history without a closing snapshot [E-ACC-BUDGET-336].
+- **Bisect:** one shared tree for all users, built before date validation, no cache invalidation [E-ACC-BUDGET-068, E-ACC-BUDGET-071, E-ACC-BUDGET-313]. A reversed range may not terminate [E-ACC-BUDGET-069].
+- **Framework assumptions:** document status lifecycle and submit hooks, request-level caching, permission-bypass flags, after-commit queues, sandboxed template and formula evaluation [E-ACC-BUDGET-148, E-ACC-BUDGET-152, E-ACC-BUDGET-298].
+
+## Open questions
+
+- Which report extensions keep a numeric sixth result for the bisect summaries [E-ACC-BUDGET-070].
+- Which site-specific dimension restrictions the shared form helper installs [E-ACC-BUDGET-103].
+- Which address and contact win when several defaults exist [E-ACC-BUDGET-183].
+- Which regional overrides add electronic invoice requirements [E-ACC-BUDGET-184].
+- Which pricing rule wins when several compete [E-ACC-BUDGET-201].
+- Whether anything triggers the payments-app check on Subscription Plan [E-ACC-BUDGET-206].
+- Which taxes, defaults, validations and ledger rows the downstream invoice controllers add [E-ACC-BUDGET-233, E-ACC-BUDGET-236].
+- How account-selection overrides choose the customer account [E-ACC-BUDGET-258].
+- How the external reports allocate advances and payment terms [E-ACC-BUDGET-265].
+- Which permission check the framework applies to methods called on a document [E-ACC-BUDGET-316].
+- Whether the reversed-date rebuild really loops in a running system [E-ACC-BUDGET-069]; no test was found for the spreadsheet prefix handling of detail lines [E-ACC-BUDGET-376].
