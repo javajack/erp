@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `frappe/erpnext` at commit `3eb2a9435466` (5,830 lines of logic in 85 files). **243 rules**, each citing the code it describes.
+Digested from `frappe/erpnext` at commit `3eb2a9435466` (5,830 lines of logic in 85 files). **248 rules**, each citing the code it describes.
 
 Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
@@ -62,6 +62,8 @@ In the browser, the form reveals the Customer naming series controls, lists the 
 
 The restriction is applied by callers outside this package.
 
+Restrictions are maintained from the Items tab of the Customer and Supplier forms, which shows the frequently bought items and the restriction rules according to the user's rights and lets a permitted user add or remove the party's own rules ([E-SELL-REST-245](/kb/rules/e-sell-rest-3/#e-sell-rest-245)).
+
 ### Party item search and party panel
 
 1. Each request checks that the party type is Customer or Supplier and that the user may read that party ([E-SELL-REST-061](/kb/rules/e-sell-rest-1/#e-sell-rest-061)).
@@ -73,9 +75,9 @@ The search does not itself apply the party's restriction rules ([E-SELL-REST-063
 
 ### Sending bulk SMS
 
-1. Choose an audience and optional narrowing filter; with no audience the build button does nothing ([E-SELL-REST-079](/kb/rules/e-sell-rest-1/#e-sell-rest-079)).
+1. Choose an audience and optional narrowing filter; with a blank audience the build button does nothing. The list only fills the form and is not saved; lines keep database order and repeated numbers are not removed ([E-SELL-REST-079](/kb/rules/e-sell-rest-1/#e-sell-rest-079)).
 2. The receiver list is built: contacts ([E-SELL-REST-080](/kb/rules/e-sell-rest-1/#e-sell-rest-080)), open leads ([E-SELL-REST-081](/kb/rules/e-sell-rest-1/#e-sell-rest-081)), active employees ([E-SELL-REST-082](/kb/rules/e-sell-rest-1/#e-sell-rest-082)) or sales persons through their employee record ([E-SELL-REST-083](/kb/rules/e-sell-rest-1/#e-sell-rest-083)). Each line is a name, a spaced hyphen and a number.
-3. The user may edit the list. On sending, a message is required; numbers are taken after the last spaced hyphen of each line ([E-SELL-REST-084](/kb/rules/e-sell-rest-1/#e-sell-rest-084)) and passed to the framework SMS gateway ([E-SELL-REST-085](/kb/rules/e-sell-rest-1/#e-sell-rest-085)).
+3. The user may edit the list. On sending, a message is required; numbers are taken after the last spaced hyphen of each line ([E-SELL-REST-084](/kb/rules/e-sell-rest-1/#e-sell-rest-084)) and passed to the framework SMS gateway using the list and message as they are on the form ([E-SELL-REST-085](/kb/rules/e-sell-rest-1/#e-sell-rest-085)). The framework then checks the sender role, lets an installed `send_sms` hook take over, or cleans the numbers and sends through the configured gateway ([E-SELL-REST-244](/kb/rules/e-sell-rest-3/#e-sell-rest-244)).
 
 The form shows the character and part counts ([E-SELL-REST-033](/kb/rules/e-sell-rest-1/#e-sell-rest-033)). Changing the party type on Party Specific Item only resets the party lookup filter ([E-SELL-REST-034](/kb/rules/e-sell-rest-1/#e-sell-rest-034)).
 
@@ -123,6 +125,8 @@ The form shows the character and part counts ([E-SELL-REST-033](/kb/rules/e-sell
 | Party Specific Item | Duplicate of party type, party, basis and value | ([E-SELL-REST-055](/kb/rules/e-sell-rest-1/#e-sell-rest-055)) |
 | Selling Settings | Warning only, for price fallback with price auto-insert | ([E-SELL-REST-072](/kb/rules/e-sell-rest-1/#e-sell-rest-072)) |
 | SMS Center | Nothing is sent without message text; an empty receiver list gives a message | ([E-SELL-REST-084](/kb/rules/e-sell-rest-1/#e-sell-rest-084), [E-SELL-REST-085](/kb/rules/e-sell-rest-1/#e-sell-rest-085)) |
+| SMS sending (framework) | Sender has no permitted role; no usable number; notice only when no gateway address is set | ([E-SELL-REST-244](/kb/rules/e-sell-rest-3/#e-sell-rest-244)) |
+| Payment terms lookup | A missing group value or an unknown group name makes the lookup fail | ([E-SELL-REST-146](/kb/rules/e-sell-rest-2/#e-sell-rest-146), [E-SELL-REST-248](/kb/rules/e-sell-rest-3/#e-sell-rest-248)) |
 | Party item requests | Party type not Customer or Supplier, no party, or no read permission | ([E-SELL-REST-061](/kb/rules/e-sell-rest-1/#e-sell-rest-061), [E-SELL-REST-062](/kb/rules/e-sell-rest-1/#e-sell-rest-062)) |
 | Sales funnel | From date after to date; no company; no company read permission | ([E-SELL-REST-086](/kb/rules/e-sell-rest-1/#e-sell-rest-086), [E-SELL-REST-087](/kb/rules/e-sell-rest-1/#e-sell-rest-087)) |
 | Address And Contacts | Choosing a party before a party type (browser) | ([E-SELL-REST-037](/kb/rules/e-sell-rest-1/#e-sell-rest-037)) |
@@ -182,7 +186,7 @@ The package itself schedules and queues nothing. `sales_update_frequency` descri
 | `get_funnel_data` | Funnel counts | ([E-SELL-REST-087](/kb/rules/e-sell-rest-1/#e-sell-rest-087) to [E-SELL-REST-089](/kb/rules/e-sell-rest-1/#e-sell-rest-089)) |
 | `get_opp_by_utm_source`, `get_opp_by_utm_campaign`, `get_opp_by_utm_medium` | Weighted opportunities by dimension | ([E-SELL-REST-091](/kb/rules/e-sell-rest-1/#e-sell-rest-091), [E-SELL-REST-092](/kb/rules/e-sell-rest-1/#e-sell-rest-092)) |
 | `get_pipeline_data` | Pipeline by stage | ([E-SELL-REST-093](/kb/rules/e-sell-rest-1/#e-sell-rest-093)) |
-| `get_customers_or_items` | Lookup for payment terms filters | ([E-SELL-REST-147](/kb/rules/e-sell-rest-2/#e-sell-rest-147)) |
+| `get_customers_or_items` | Lookup for payment terms filters | ([E-SELL-REST-147](/kb/rules/e-sell-rest-2/#e-sell-rest-147), [E-SELL-REST-248](/kb/rules/e-sell-rest-3/#e-sell-rest-248)) |
 
 ## India-specific behaviour
 
@@ -252,6 +256,7 @@ Company restrictions on items, customers and suppliers, where a report applies t
 - Filters: company, time span, grouping ([E-SELL-REST-042](/kb/rules/e-sell-rest-1/#e-sell-rest-042), [E-SELL-REST-141](/kb/rules/e-sell-rest-2/#e-sell-rest-141)).
 - Columns: reason or competitor, count, count percent, lost value, value percent ([E-SELL-REST-141](/kb/rules/e-sell-rest-2/#e-sell-rest-141), [E-SELL-REST-143](/kb/rules/e-sell-rest-2/#e-sell-rest-143)).
 - Population ([E-SELL-REST-142](/kb/rules/e-sell-rest-2/#e-sell-rest-142)); summary cards ([E-SELL-REST-144](/kb/rules/e-sell-rest-2/#e-sell-rest-144)).
+- The time span is calendar based, not fiscal, and Last 6 months excludes the current quarter ([E-SELL-REST-249](/kb/rules/e-sell-rest-3/#e-sell-rest-249)).
 
 ### Payment Terms Status for Sales Order
 
@@ -279,7 +284,7 @@ Company restrictions on items, customers and suppliers, where a report applies t
 - Filters: tree type, source, measure, dates, company, range, curves, subsidiaries ([E-SELL-REST-047](/kb/rules/e-sell-rest-1/#e-sell-rest-047), [E-SELL-REST-048](/kb/rules/e-sell-rest-1/#e-sell-rest-048), [E-SELL-REST-171](/kb/rules/e-sell-rest-2/#e-sell-rest-171)).
 - Columns: entity, names, one column per period, total ([E-SELL-REST-173](/kb/rules/e-sell-rest-2/#e-sell-rest-173)).
 - All mode runs six sources and appends them ([E-SELL-REST-168](/kb/rules/e-sell-rest-2/#e-sell-rest-168), [E-SELL-REST-169](/kb/rules/e-sell-rest-2/#e-sell-rest-169)); run order and total row ([E-SELL-REST-172](/kb/rules/e-sell-rest-2/#e-sell-rest-172)).
-- Availability per tree and source ([E-SELL-REST-174](/kb/rules/e-sell-rest-2/#e-sell-rest-174)); documents and dates ([E-SELL-REST-170](/kb/rules/e-sell-rest-2/#e-sell-rest-170), [E-SELL-REST-175](/kb/rules/e-sell-rest-2/#e-sell-rest-175)); measure ([E-SELL-REST-176](/kb/rules/e-sell-rest-2/#e-sell-rest-176)); permissions ([E-SELL-REST-177](/kb/rules/e-sell-rest-2/#e-sell-rest-177)).
+- Availability per tree and source ([E-SELL-REST-174](/kb/rules/e-sell-rest-2/#e-sell-rest-174)); documents and dates ([E-SELL-REST-170](/kb/rules/e-sell-rest-2/#e-sell-rest-170), [E-SELL-REST-175](/kb/rules/e-sell-rest-2/#e-sell-rest-175)); measure, where header analyses switch between the header net total and item stock quantities ([E-SELL-REST-176](/kb/rules/e-sell-rest-2/#e-sell-rest-176), [E-SELL-REST-250](/kb/rules/e-sell-rest-3/#e-sell-rest-250)); permissions ([E-SELL-REST-177](/kb/rules/e-sell-rest-2/#e-sell-rest-177)).
 - Readers per tree type ([E-SELL-REST-178](/kb/rules/e-sell-rest-2/#e-sell-rest-178) to [E-SELL-REST-184](/kb/rules/e-sell-rest-2/#e-sell-rest-184), [E-SELL-REST-193](/kb/rules/e-sell-rest-2/#e-sell-rest-193)); restriction to selected entities ([E-SELL-REST-185](/kb/rules/e-sell-rest-2/#e-sell-rest-185)); flat and tree roll-up ([E-SELL-REST-186](/kb/rules/e-sell-rest-2/#e-sell-rest-186), [E-SELL-REST-187](/kb/rules/e-sell-rest-2/#e-sell-rest-187)); period assignment, labels and boundaries (at most 52) ([E-SELL-REST-188](/kb/rules/e-sell-rest-2/#e-sell-rest-188) to [E-SELL-REST-190](/kb/rules/e-sell-rest-2/#e-sell-rest-190)); trees ([E-SELL-REST-191](/kb/rules/e-sell-rest-2/#e-sell-rest-191), [E-SELL-REST-192](/kb/rules/e-sell-rest-2/#e-sell-rest-192)).
 - Chart ([E-SELL-REST-049](/kb/rules/e-sell-rest-1/#e-sell-rest-049), [E-SELL-REST-194](/kb/rules/e-sell-rest-2/#e-sell-rest-194)).
 
@@ -356,9 +361,11 @@ Company restrictions on items, customers and suppliers, where a report applies t
 ## Open questions
 
 - Which document embeds Supplier Number At Customer is not stated in the package ([E-SELL-REST-014](/kb/rules/e-sell-rest-1/#e-sell-rest-014)).
-- The content of the shared trend filter set is defined outside the package ([E-SELL-REST-046](/kb/rules/e-sell-rest-1/#e-sell-rest-046)).
-- The time span boundaries of Lost Quotations are computed by a framework helper ([E-SELL-REST-141](/kb/rules/e-sell-rest-2/#e-sell-rest-141)).
-- The browser widget that calls the party item methods is outside this package and has no rule ([E-SELL-REST-062](/kb/rules/e-sell-rest-1/#e-sell-rest-062), [E-SELL-REST-063](/kb/rules/e-sell-rest-1/#e-sell-rest-063)).
+- Whether an unset group filter of the payment terms lookup reaches the server as blank or as a missing value ([E-SELL-REST-147](/kb/rules/e-sell-rest-2/#e-sell-rest-147), [E-SELL-REST-248](/kb/rules/e-sell-rest-3/#e-sell-rest-248)).
+- Whether a term with no due date can exist, which would break the upcoming term comparison ([E-SELL-REST-150](/kb/rules/e-sell-rest-2/#e-sell-rest-150), [E-SELL-REST-155](/kb/rules/e-sell-rest-2/#e-sell-rest-155)).
+- Whether a disabled default price list is filtered out before the item price report reads its prices ([E-SELL-REST-117](/kb/rules/e-sell-rest-1/#e-sell-rest-117)).
+- Whether the funnel counts include the whole of the to date for stages filtered on the creation time ([E-SELL-REST-087](/kb/rules/e-sell-rest-1/#e-sell-rest-087), [E-SELL-REST-089](/kb/rules/e-sell-rest-1/#e-sell-rest-089)).
+- How a target row without a Monthly Distribution fails depends on framework document loading that was not traced ([E-SELL-REST-216](/kb/rules/e-sell-rest-2/#e-sell-rest-216)).
 - Report role definitions were not reviewed; they are not on the package checklists.
 
 ## Rule catalogue
@@ -367,4 +374,4 @@ Company restrictions on items, customers and suppliers, where a report applies t
 |---|---|
 | [Part 1](/kb/rules/e-sell-rest-1/) | E-SELL-REST-001 to E-SELL-REST-120 |
 | [Part 2](/kb/rules/e-sell-rest-2/) | E-SELL-REST-121 to E-SELL-REST-240 |
-| [Part 3](/kb/rules/e-sell-rest-3/) | E-SELL-REST-241 to E-SELL-REST-243 |
+| [Part 3](/kb/rules/e-sell-rest-3/) | E-SELL-REST-241 to E-SELL-REST-250 |

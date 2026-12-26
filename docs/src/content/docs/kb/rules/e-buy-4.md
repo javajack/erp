@@ -1,5 +1,5 @@
 ---
-title: "E-BUY: rules 361 to 431"
+title: "E-BUY: rules 371 to 446"
 description: "Rule catalogue for Buying, part 4 of 4."
 sidebar:
   hidden: true
@@ -9,181 +9,6 @@ pagefind: true
 
 
 Part 4 of 4 for [Buying](/kb/trade/e-buy/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-buy-361"></a>
-
-### E-BUY-361 · Variable: total item days
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Total item days is the sum, over lines of submitted purchase orders of the supplier that are scheduled within the period and not yet fully received, of the days from the schedule date to the period end times the full ordered `qty`. It is zero when there are none.
-
-**Edge cases**
-
-- Receipt state is the current one, not the state at the period end.
-- No company filter applies.
-
-**Formula**
-
-sum((end_date - schedule_date) * qty) over lines with received_qty &lt; qty
-
-**Evidence** [supplier_scorecard_variable.py L63–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L63-L78) `get_item_workdays`
-
----
-
-<a id="e-buy-362"></a>
-
-### E-BUY-362 · Variable: total cost of shipments
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Total cost of shipments is the sum of `base_amount` of submitted purchase order lines of the supplier whose schedule date is within the period, both ends included; zero when none.
-
-**Edge cases**
-
-- No company filter applies.
-
-**Evidence** [supplier_scorecard_variable.py L81–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L81-L105) `get_total_cost_of_shipments`
-
----
-
-<a id="e-buy-363"></a>
-
-### E-BUY-363 · Variable: cost of delayed shipments
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Cost of delayed shipments is the total cost of shipments of the period minus the cost of on-time shipments, so anything not received on time, including not received at all, counts as delayed.
-
-**Formula**
-
-delayed cost = total cost - on-time cost
-
-**Evidence** [supplier_scorecard_variable.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L108-L110) `get_cost_of_delayed_shipments`
-
----
-
-<a id="e-buy-364"></a>
-
-### E-BUY-364 · Variable: cost of on-time shipments
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Cost of on-time shipments is the sum of `base_amount` of submitted purchase receipt lines linked to purchase order lines of the supplier that are scheduled within the period, where the receipt `posting_date` is on or before the schedule date; zero when none.
-
-**Edge cases**
-
-- The amount is the receipt value, so it can differ from the ordered value used for the total cost.
-- Submitted return receipts dated on or before the schedule date reduce the sum.
-- Stock-updating purchase invoices are not considered.
-
-**Evidence** [supplier_scorecard_variable.py L113–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L113-L143) `get_cost_of_on_time_shipments`
-
----
-
-<a id="e-buy-365"></a>
-
-### E-BUY-365 · Variable: total item days late
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Item days late has two parts. For submitted receipt lines dated after the schedule date of a period order line, the days between schedule date and receipt date are multiplied by the received line `qty`. For lines of submitted orders still not fully received, the days from the schedule date to the period end are multiplied by the outstanding quantity. The two sums are added, each being zero when empty.
-
-**Edge cases**
-
-- The outstanding part uses the current received quantity.
-
-**Formula**
-
-sum((posting_date - schedule_date) * receipt qty) + sum((end_date - schedule_date) * (qty - received_qty))
-
-**Evidence** [supplier_scorecard_variable.py L146–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L146-L181) `get_total_days_late`
-
-**Tests cited** `TestSupplierScorecardVariable.test_draft_and_cancelled_orders_are_not_late`
-
----
-
-<a id="e-buy-366"></a>
-
-### E-BUY-366 · Variable: number of on-time shipments
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Counted in purchase order lines: for each line of the supplier scheduled within the period that has submitted receipt lines dated on or before its schedule date, the received quantity in stock units (receipt `received_qty` times `conversion_factor`, rejected quantity included) is compared with the ordered stock quantity. The line counts when the percentage, rounded to 6 decimals, is at least 99.999999, or when the line has no ordered quantity and received at least one such receipt line.
-
-**Edge cases**
-
-- Split deliveries of one line are summed and count once.
-- A line with no on-time receipt is never counted.
-
-**Formula**
-
-on time when not ordered, or round(received_on_time / ordered * 100, 6) &gt;= 99.999999
-
-**Evidence** [supplier_scorecard_variable.py L184–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L184-L220) `get_on_time_shipments`; [status_updater.py L11–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L11-L12) `<module>`
-
-**Tests cited** `TestSupplierScorecardVariable.test_split_on_time_receipts_count_as_one_shipment`, `TestSupplierScorecardVariable.test_on_time_receipt_with_rejected_qty_counts_as_on_time`, `TestSupplierScorecardVariable.test_on_time_receipt_is_compared_in_stock_qty`, `TestSupplierScorecardVariable.test_receipts_short_only_by_conversion_rounding_count_as_on_time`, `TestSupplierScorecardVariable.test_short_receipt_rounding_to_ordered_stock_qty_is_late`, `TestSupplierScorecardVariable.test_on_time_receipt_against_unit_price_line_counts_as_on_time`
-
----
-
-<a id="e-buy-367"></a>
-
-### E-BUY-367 · Variable: number of late shipments
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Late shipments are the total shipments of the period minus the on-time shipments. It is not one of the default variables but can be used by defining a variable for it.
-
-**Formula**
-
-late = total_shipments - on_time_shipments
-
-**Evidence** [supplier_scorecard_variable.py L223–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L223-L225) `get_late_shipments`
-
-**Tests cited** `TestSupplierScorecardVariable.test_on_time_and_late_shipments`
-
----
-
-<a id="e-buy-368"></a>
-
-### E-BUY-368 · Variable: total shipments
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Total shipments is the count of submitted purchase order lines of the supplier with a schedule date within the period; only lines with a non-empty `base_amount` are counted, and the result is zero when none.
-
-**Evidence** [supplier_scorecard_variable.py L410–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L410-L433) `get_total_shipments`
-
----
-
-<a id="e-buy-369"></a>
-
-### E-BUY-369 · Variable: number of receipt lines
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-This count is the number of submitted purchase receipt lines of the supplier, having a `base_amount`, on receipts posted within the period; zero when none. It is available to custom variables only.
-
-**Evidence** [supplier_scorecard_variable.py L228–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L228-L251) `get_total_received`
-
----
-
-<a id="e-buy-370"></a>
-
-### E-BUY-370 · Variable: received amount
-
-`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
-
-Received amount is the sum of `received_qty` times `base_rate` (company currency) over submitted purchase receipt lines of the supplier posted within the period; zero when none. It includes rejected quantity.
-
-**Edge cases**
-
-- Submitted return receipts in the period carry negative quantities and reduce the figure.
-- No company filter applies.
-
-**Evidence** [supplier_scorecard_variable.py L254–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L254-L277) `get_total_received_amount`
-
----
 
 <a id="e-buy-371"></a>
 
@@ -386,7 +211,7 @@ sum over (request, quotation) pairs of (quotation date - request date) in days
 
 `report` · trigger `report:Item-wise Purchase History` · applies to Purchase Order · confidence high
 
-Running the report first checks the date range, then returns the columns, one row per submitted purchase order line matching the filters, no message, and a bar chart of purchase amount by item. Row selection, row figures and the chart are described by the rules for the report's data and chart functions.
+Running the report first checks the date range, then returns the columns, one row per submitted purchase order line matching the filters, no message, and a bar chart of purchase amount by item. Row selection, row figures and the chart are described by the rules for the report's data and chart functions. The report definition grants it to the roles Stock User, Purchase Manager and Purchase User and adds a total row.
 
 **Refused when**
 
@@ -397,7 +222,7 @@ Running the report first checks the date range, then returns the columns, one ro
 
 - The second check is effectively unreachable when the first one has already compared the same values.
 
-**Evidence** [item_wise_purchase_history.py L14–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py#L14-L25) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
+**Evidence** [item_wise_purchase_history.py L14–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py#L14-L25) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [item_wise_purchase_history.json L2–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.json#L2-L31) `<module>`
 
 ---
 
@@ -413,8 +238,10 @@ Rows cover the chosen company and all its descendant companies. Each submitted p
 
 - Rows of companies with different currencies appear side by side without conversion.
 - A line whose item or supplier has no master record would make the report fail.
+- Descendant companies come from a permission-checked list, so a descendant the user cannot list is silently left out; the same applies to descendant item groups in the line filter.
+- `rate`, `amount` and `billed_amt` are formatted with the row currency held in the hidden `currency` column.
 
-**Evidence** [item_wise_purchase_history.py L155–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py#L155-L190) `get_data`
+**Evidence** [item_wise_purchase_history.py L155–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py#L155-L190) `get_data`; [nestedset.py L455–470](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L455-L470) `get_descendants_of`; [item_wise_purchase_history.py L71–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py#L71-L84) `get_columns`
 
 **Tests cited** `TestItemWisePurchaseHistory.test_runs_without_dates`
 
@@ -476,13 +303,13 @@ The chart totals the row `amount` per item code, sorts items by total from large
 
 `report` · trigger `report:Procurement Tracker` · applies to Purchase Order, Material Request · confidence high
 
-The report checks the date range and returns columns and rows. The optional filters are company, cost center and project of the line, and transaction date from and to (inclusive) of the parent document. The same filter set is applied to the order lines and to the not-yet-ordered request lines.
+The report checks the date range and returns columns and rows. The optional filters are company, cost center and project of the line, and transaction date from and to (inclusive) of the parent document. The same filter set is applied to the order lines and to the not-yet-ordered request lines. The report definition grants it to the roles Purchase Manager and Purchase User and adds a total row.
 
 **Refused when**
 
 - The from date is later than the to date: refused saying the from date must come first.
 
-**Evidence** [procurement_tracker.py L14–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L14-L18) `execute`; [procurement_tracker.py L135–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L135-L151) `apply_filters_on_query`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
+**Evidence** [procurement_tracker.py L14–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L14-L18) `execute`; [procurement_tracker.py L135–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L135-L151) `apply_filters_on_query`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [procurement_tracker.json L2–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.json#L2-L29) `<module>`
 
 **Tests cited** `TestProcurementTracker.test_cost_center_and_project_filters_both_apply`
 
@@ -519,6 +346,7 @@ Request lines are taken from submitted material requests of type Purchase or Sub
 
 - A stopped request that is still submitted is included, since its status is not filtered.
 - Unordered rows are listed even when only part of the request has been ordered.
+- A request line that is partly ordered is not listed as unordered; if all its orders are hidden by status it does not appear at all.
 
 **Evidence** [procurement_tracker.py L238–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L238-L290) `get_mapped_mr_details`
 
@@ -534,7 +362,12 @@ Request lines are taken from submitted material requests of type Purchase or Sub
 
 The result lists the unordered request rows first, then one row per order line. A line row shows the request date and requester from the linked request line (the order owner as requester when there is none), the order's request number, item, quantity, unit, cost center, project, warehouse as requesting site, order status, date, number and supplier, the estimated and actual cost, the line `amount` (transaction currency) and `base_amount` (company currency), the line `schedule_date` as expected delivery and the latest receipt date as actual delivery.
 
-**Evidence** [procurement_tracker.py L154–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L154-L194) `get_data`
+**Edge cases**
+
+- When the linked request is not a submitted Purchase or Subcontracting request, the request date is blank, the order owner is the requester and the estimated cost is 0.
+- The estimated, actual and order amount columns are plain numbers without a currency; `amount` is in order currency, so the total row can add different currencies.
+
+**Evidence** [procurement_tracker.py L154–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L154-L194) `get_data`; [procurement_tracker.py L100–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L100-L118) `get_columns`; [procurement_tracker.py L259–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L259-L269) `get_mapped_mr_details`
 
 **Tests cited** `TestProcurementTracker.test_each_po_line_is_a_row`, `TestProcurementTracker.test_quantity_is_shown_in_its_order_unit`
 
@@ -566,6 +399,10 @@ quantity of a line = fg_item_qty when is_subcontracted = 1 and is_old_subcontrac
 
 The estimated cost of an order line row is the linked request line's `amount` multiplied by this line's share of the total quantity ordered against that request line. When nothing is recorded as ordered the whole amount is used; a line without a request link gets 0.
 
+**Edge cases**
+
+- The divisor counts every submitted order line of the request line, including lines of Closed or Completed orders that are not listed, so the listed shares can add up to less than the request amount.
+
 **Formula**
 
 estimated = request amount * request_qty / ordered quantity for the request line
@@ -583,6 +420,10 @@ estimated = request amount * request_qty / ordered quantity for the request line
 `report` · trigger `report:Procurement Tracker` · applies to Purchase Order, Purchase Invoice · confidence high
 
 When submitted invoice lines exist for the order line, the actual cost is their total, even if it is zero. Without any, it is 0 for a Closed order and the order line's `base_amount` otherwise.
+
+**Edge cases**
+
+- Draft invoices do not count, and a partly invoiced line shows only the invoiced amount, not the remaining order value.
 
 **Evidence** [procurement_tracker.py L223–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/procurement_tracker/procurement_tracker.py#L223-L227) `get_actual_cost`
 
@@ -622,11 +463,11 @@ The actual delivery date of an order line is the latest `posting_date` among sub
 
 ### E-BUY-397 · Order analysis: run sequence
 
-`report` · trigger `report:Purchase Order Analysis` · applies to Purchase Order · confidence high
+`report` · trigger `report:Purchase Order Analysis, dashboard chart Purchase Order Analysis` · applies to Purchase Order · confidence high
 
-Without filters the report returns empty columns and data. A missing company filter is replaced by the default company. After validation the columns and order lines are built; with no lines the report returns empty results. Otherwise received amounts and billed quantities are attached and the rows are totalled, charted and optionally grouped.
+Without filters the report returns empty columns and data. A missing company filter is replaced by the default company. After validation the columns and order lines are built; with no lines the report returns empty results. Otherwise received amounts and billed quantities are attached and the rows are totalled, charted and optionally grouped. The report definition grants it to the roles Purchase Manager, Purchase User, Stock User and Supplier and adds a total row. The Buying dashboard chart of the same name runs it for the user's default company, the last month and no grouping by order, and shows the report's donut chart. The Purchase Orders Outstanding print format belongs to this report.
 
-**Evidence** [purchase_order_analysis.py L18–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L18-L38) `execute`
+**Evidence** [purchase_order_analysis.py L18–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L18-L38) `execute`; [purchase_order_analysis.json L2–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.json#L2-L34) `<module>`; [purchase_order_analysis.json L2–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/dashboard_chart/purchase_order_analysis/purchase_order_analysis.json#L2-L23) `<module>`; [purchase_orders_outstanding.json L27–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/print_format/purchase_orders_outstanding/purchase_orders_outstanding.json#L27-L32) `<module>`
 
 **Tests cited** `TestPurchaseOrderAnalysis.test_company_falls_back_to_the_default`
 
@@ -648,6 +489,11 @@ A company is required. The from and to dates are compared, with a missing date t
 - The to date is before the from date: refused.
 - Both group by order and group by item are ticked: refused asking for only one.
 
+**Edge cases**
+
+- A past `to_date` given without a `from_date` is refused by the shared range check, because the missing date counts as today, before the both-dates message is reached.
+- The later check that the to date is before the from date cannot fire after the shared check has passed.
+
 **Evidence** [purchase_order_analysis.py L41–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L41-L54) `validate_filters`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [data.py L345–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L345-L347) `days_diff`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 **Tests cited** `TestPurchaseOrderAnalysis.test_company_is_mandatory_without_a_default`, `TestPurchaseOrderAnalysis.test_group_by_filters_cannot_be_combined`
@@ -661,6 +507,10 @@ A company is required. The from and to dates are compared, with a missing date t
 `report` · trigger `report:Purchase Order Analysis` · applies to Purchase Order · confidence high
 
 Lines come from submitted orders of the company whose status is not Stopped or On Hold, ordered by `transaction_date`, filtered optionally by a list of orders, a date range (only when both dates are given), a list of statuses and the line project, and restricted by the user's permission conditions on purchase orders. Pending quantity is `qty` minus `received_qty`. Amount is `base_amount`; billed amount is `billed_amt` times the order `conversion_rate` (1 when empty); pending amount is the difference. The warehouse shown is the order header `set_warehouse`.
+
+**Edge cases**
+
+- Over-receipt gives a negative pending quantity and billing above the line amount gives a negative pending amount.
 
 **Formula**
 
@@ -763,7 +613,11 @@ Lines merge by the combination of company, item code and unit, adding the same a
 
 Grouped by item, the columns are item, unit, the quantity and amount columns and company. Otherwise they are the order columns (date, required date, order, status, supplier, project), then the item column only when not grouped by order, the quantity and amount columns, warehouse and company.
 
-**Evidence** [purchase_order_analysis.py L261–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L261-L273) `get_columns`; [purchase_order_analysis.py L276–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L276-L281) `get_grouped_by_item_columns`; [purchase_order_analysis.py L284–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L284-L310) `get_purchase_order_columns`
+**Edge cases**
+
+- The amount columns are formatted in the default currency of the row company.
+
+**Evidence** [purchase_order_analysis.py L261–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L261-L273) `get_columns`; [purchase_order_analysis.py L276–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L276-L281) `get_grouped_by_item_columns`; [purchase_order_analysis.py L284–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L284-L310) `get_purchase_order_columns`; [purchase_order_analysis.py L373–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L373-L407) `get_amount_columns`
 
 ---
 
@@ -771,9 +625,9 @@ Grouped by item, the columns are item, unit, the quantity and amount columns and
 
 ### E-BUY-406 · Purchase order trends: run and filter validation
 
-`report` · trigger `report:Purchase Order Trends` · applies to Purchase Order · confidence high
+`report` · trigger `report:Purchase Order Trends, dashboard chart Purchase Order Trends` · applies to Purchase Order · confidence high
 
-The report uses the shared trend engine for purchase orders: it builds columns and conditions, fetches the data and derives a line chart. A missing fiscal year defaults to the current one and a missing company to the user's default company. The report is refused for incomplete or inconsistent filters.
+The report uses the shared trend engine for purchase orders: it builds columns and conditions, fetches the data and derives a line chart. A missing fiscal year defaults to the current one and a missing company to the user's default company. The report is refused for incomplete or inconsistent filters. The report definition grants it to the roles Stock User, Purchase Manager and Purchase User and adds no total row of its own. The Buying dashboard chart of the same name runs it monthly, based on Item, for the user's default company and the current fiscal year.
 
 **Refused when**
 
@@ -782,7 +636,7 @@ The report uses the shared trend engine for purchase orders: it builds columns a
 - Based on and group by are the same: refused.
 - A period basis other than bill date or posting date is passed: refused.
 
-**Evidence** [purchase_order_trends.py L10–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_trends/purchase_order_trends.py#L10-L17) `execute`; [trends.py L62–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L62-L83) `validate_filters`
+**Evidence** [purchase_order_trends.py L10–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_trends/purchase_order_trends.py#L10-L17) `execute`; [trends.py L62–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L62-L83) `validate_filters`; [purchase_order_trends.json L2–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_trends/purchase_order_trends.json#L2-L36) `<module>`; [purchase_order_trends.json L2–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/dashboard_chart/purchase_order_trends/purchase_order_trends.json#L2-L24) `<module>`
 
 ---
 
@@ -812,8 +666,9 @@ With no data there is no chart. Otherwise the chart takes, from each row, the am
 
 - The grand total row is recognised by its translated label.
 - Removing the suffix matches only the English text of it.
+- The shared engine always appends a total row, so the data is never empty and a chart of zeros is returned when no order matches.
 
-**Evidence** [purchase_order_trends.py L20–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_trends/purchase_order_trends.py#L20-L70) `get_chart_data`
+**Evidence** [purchase_order_trends.py L20–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_trends/purchase_order_trends.py#L20-L70) `get_chart_data`; [trends.py L228–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/trends.py#L228-L245) `get_data`
 
 ---
 
@@ -823,9 +678,9 @@ With no data there is no chart. Otherwise the chart takes, from each row, the am
 
 `report` · trigger `report:Requested Items to Order and Receive` · applies to Material Request · confidence high
 
-Without filters the report returns empty results. Otherwise it validates the dates, builds the columns, queries the rows, and prepares the chart and optional grouping.
+Without filters the report returns empty results. Otherwise it validates the dates, builds the columns, queries the rows, and prepares the chart and optional grouping. The report definition grants it to the roles Purchase Manager, Stock Manager, Stock User and Purchase User and adds a total row.
 
-**Evidence** [requested_items_to_order_and_receive.py L15–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py#L15-L27) `execute`
+**Evidence** [requested_items_to_order_and_receive.py L15–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py#L15-L27) `execute`; [requested_items_to_order_and_receive.json L2–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.json#L2-L35) `<module>`
 
 ---
 
@@ -842,6 +697,11 @@ The from and to dates are compared, a missing date being converted to today. A t
 - The converted from date is later than the converted to date: refused by the shared date range check.
 - A to date is given without a from date: refused saying both dates are required.
 - The to date is before the from date: refused.
+
+**Edge cases**
+
+- A past `to_date` given without a `from_date` is refused by the shared range check, because the missing date counts as today, before the both-dates message is reached.
+- The later check that the to date is before the from date cannot fire after the shared check has passed.
 
 **Evidence** [requested_items_to_order_and_receive.py L30–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py#L30-L37) `validate_filters`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [data.py L345–347](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L345-L347) `days_diff`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
@@ -862,6 +722,7 @@ Rows cover submitted Purchase material requests whose status is not Stopped and 
 - Other fields of a merged row, such as unit and description, come from one of its lines.
 - No record-level permission condition is added.
 - Over-ordering or over-receipt gives negative figures.
+- The `per_received` test is made on the whole request, so fully received lines of a partly received request are still listed.
 
 **Formula**
 
@@ -915,7 +776,11 @@ The chart is a stacked bar of quantity to order, ordered, received and to receiv
 
 Every view shows request, date, required date, stock-unit quantity, ordered, received, to receive, to order and company. Unless grouped by request it also shows item code, name, description, unit, stock unit and requested quantity.
 
-**Evidence** [requested_items_to_order_and_receive.py L184–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py#L184-L279) `get_columns`
+**Edge cases**
+
+- The requested quantity column is excluded from the total row.
+
+**Evidence** [requested_items_to_order_and_receive.py L184–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py#L184-L279) `get_columns`; [requested_items_to_order_and_receive.py L221–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/requested_items_to_order_and_receive/requested_items_to_order_and_receive.py#L221-L228) `get_columns`
 
 ---
 
@@ -925,7 +790,11 @@ Every view shows request, date, required date, stock-unit quantity, ordered, rec
 
 `report` · trigger `report:Subcontract Order Summary` · applies to Subcontracting Order, Purchase Order · confidence high
 
-After the date range check, orders of the chosen `order_type` are read with the permission-checked list query: submitted, `transaction_date` between the from and to dates, optionally a given order and company, and for purchase orders only those of the older subcontracting flow (`is_old_subcontracting_flow`). One result is returned per order line with its order, item, quantity, received quantity, status and supplier. With no orders the report is empty.
+After the date range check, orders of the chosen `order_type` are read with the permission-checked list query: submitted, `transaction_date` between the from and to dates, optionally a given order and company, and for purchase orders only those of the older subcontracting flow (`is_old_subcontracting_flow`). One result is returned per order line with its order, item, quantity, received quantity, status and supplier. With no orders the report is empty. The report definition grants it to the roles Stock User, Purchase Manager and Purchase User and adds no total row. No filter is applied on order status, supplier or received percentage, so Closed and fully received orders are listed together with open ones. The order name and company restrict the list only when a value is supplied, each as an exact match.
+
+**Conditions**
+
+- The filters are built from `order_type`, `from_date`, `to_date`, `name` and `company`.
 
 **Refused when**
 
@@ -935,7 +804,7 @@ After the date range check, orders of the chosen `order_type` are read with the 
 
 - The order type taken from the filter is used as the document type and table name without a server-side check of allowed values.
 
-**Evidence** [subcontract_order_summary.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L11-L18) `execute`; [subcontract_order_summary.py L21–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L21-L30) `get_data`; [subcontract_order_summary.py L33–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L33-L47) `get_subcontracted_orders`; [subcontract_order_summary.py L50–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L50-L68) `get_filters`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
+**Evidence** [subcontract_order_summary.py L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L11-L18) `execute`; [subcontract_order_summary.py L21–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L21-L30) `get_data`; [subcontract_order_summary.py L33–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L33-L47) `get_subcontracted_orders`; [subcontract_order_summary.py L50–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L50-L68) `get_filters`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [subcontract_order_summary.json L2–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.json#L2-L33) `<module>`
 
 **Tests cited** `TestSubcontractOrderSummary.test_restricted_user_sees_only_permitted_suppliers`
 
@@ -947,9 +816,17 @@ After the date range check, orders of the chosen `order_type` are read with the 
 
 `report` · trigger `report:Subcontract Order Summary` · applies to Subcontracting Order, Purchase Order · confidence high
 
-The submitted supplied-material rows of the listed orders are read from the Purchase Order Item Supplied table for purchase orders and from Subcontracting Order Supplied Item otherwise, with required, supplied, returned, total supplied and consumed quantities, and are grouped by order, order line reference and finished item.
+When the order list is not empty, the submitted supplied-material rows of those orders are read, without permission filtering, from Purchase Order Item Supplied for purchase orders and from Subcontracting Order Supplied Item otherwise. Each row carries the finished item, the raw material, the required, supplied, returned, total supplied and consumed quantities and the order line reference. The rows are grouped by order, `reference_name` and `main_item_code`. With no orders nothing is read.
 
-**Evidence** [subcontract_order_summary.py L71–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L71-L100) `get_supplied_items`
+**Conditions**
+
+- Only rows with `docstatus` 1 whose parent is one of the listed orders are read.
+
+**Edge cases**
+
+- `total_supplied_qty` is read, but the report has no column for it; the Supplied Qty column shows `supplied_qty`.
+
+**Evidence** [subcontract_order_summary.py L71–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L71-L100) `get_supplied_items`; [subcontract_order_summary.py L160–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L160-L171) `get_columns`
 
 ---
 
@@ -960,6 +837,11 @@ The submitted supplied-material rows of the listed orders are read from the Purc
 `report` · trigger `report:Subcontract Order Summary` · applies to Subcontracting Order, Purchase Order · confidence high
 
 Order lines are keyed by order, line identifier and item code, and each takes the material rows with the matching key. A line with no material rows appears alone. Otherwise the first material row is merged into the line's row and each further material row appears on its own, carrying only the order number besides the material figures.
+
+**Edge cases**
+
+- A material row whose order, order line reference and finished item match no listed order line is left out of the report.
+- Figures are shown as stored; no rounding, netting or totalling is applied by the report code.
 
 **Evidence** [subcontract_order_summary.py L103–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L103-L116) `prepare_subcontracted_data`; [subcontract_order_summary.py L119–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontract_order_summary/subcontract_order_summary.py#L119-L131) `get_subcontracted_data`
 
@@ -981,7 +863,8 @@ After the date range check, submitted orders of the chosen `order_type` for the 
 
 **Edge cases**
 
-- A second comparison in the report only shows a message and does not stop it; the earlier refusal makes it practically unreachable.
+- A second comparison of the two dates only shows a message and does not stop the report; the earlier refusal makes it practically unreachable.
+- No company filter is applied and completed orders are not excluded by status, so the orders of every company for that supplier are considered.
 
 **Evidence** [subcontracted_item_to_be_received.py L11–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py#L11-L19) `execute`; [subcontracted_item_to_be_received.py L82–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py#L82-L96) `get_subcontract_orders`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
 
@@ -995,13 +878,19 @@ After the date range check, submitted orders of the chosen `order_type` for the 
 
 `report` · trigger `report:Subcontracted Item To Be Received` · applies to Subcontracting Order, Purchase Order · confidence high
 
-For the selected orders all their lines are read, and a line is listed only when its `received_qty` is less than its `qty`. The row shows order, date, supplier, finished item code and name, required quantity, received quantity and the difference as pending quantity.
+All lines of the selected orders are read, and a line is listed only when its `received_qty` is strictly less than its `qty`. The row shows the order, its date (a hidden column), the supplier, the line's item code and name as the finished good, the required quantity `qty`, the received quantity and `qty` minus `received_qty` as the pending quantity. No rounding is applied, and with no selected orders the report is empty.
+
+**Edge cases**
+
+- Fully received and over-received lines are omitted.
+- A very small binary remainder still counts as pending.
+- For purchase orders every line of a qualifying order is considered.
 
 **Formula**
 
 pending_qty = qty - received_qty
 
-**Evidence** [subcontracted_item_to_be_received.py L62–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py#L62-L79) `get_data`; [subcontracted_item_to_be_received.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py#L99-L104) `get_subcontract_order_supplied_item`
+**Evidence** [subcontracted_item_to_be_received.py L62–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py#L62-L79) `get_data`; [subcontracted_item_to_be_received.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py#L99-L104) `get_subcontract_order_supplied_item`; [subcontracted_item_to_be_received.py L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py#L31-L31) `get_columns`
 
 **Tests cited** `TestSubcontractedItemToBeReceived.test_pending_and_received_qty`
 
@@ -1013,7 +902,7 @@ pending_qty = qty - received_qty
 
 `report` · trigger `report:Subcontracted Raw Materials To Be Transferred` · applies to Subcontracting Order, Purchase Order · confidence high
 
-After the date range check, the report joins supplied-material rows to submitted orders of the chosen `order_type` for the given supplier, dated within the range, not Closed, with `per_received` below 100, and for purchase orders of the older subcontracting flow only. It reads them without permission filtering.
+After the date range check, the report reads, without permission filtering, the submitted orders of the chosen `order_type` for the given supplier whose `transaction_date` lies within the from and to dates (both included), whose status is not Closed and whose `per_received` is below 100; purchase orders must also be of the older subcontracting flow. The supplied-material table (Purchase Order Item Supplied for purchase orders, else Subcontracting Order Supplied Item) is joined to these orders with a left join, giving one row per supplied material with its raw material item, `required_qty`, `supplied_qty` and `returned_qty`. No company filter is applied.
 
 **Refused when**
 
@@ -1021,14 +910,10 @@ After the date range check, the report joins supplied-material rows to submitted
 
 **Edge cases**
 
-- A second comparison in the report only shows a message and does not stop it.
-- How an order with no supplied-material rows behaves is not guarded by the code.
+- A second comparison of the two dates only shows a message and does not stop the report.
+- An order with no supplied-material row still produces one joined row whose material figures are empty. The pending-quantity step then compares a number with the empty required quantity, which the language does not allow, so the report fails with an error instead of returning.
 
-**Open questions**
-
-- Whether such an order yields a row with empty required quantity, which the pending comparison would not handle, depends on the framework join.
-
-**Evidence** [subcontracted_raw_materials_to_be_transferred.py L11–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py#L11-L19) `execute`; [subcontracted_raw_materials_to_be_transferred.py L66–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py#L66-L97) `get_order_items_to_supply`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
+**Evidence** [subcontracted_raw_materials_to_be_transferred.py L11–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py#L11-L19) `execute`; [subcontracted_raw_materials_to_be_transferred.py L66–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py#L66-L97) `get_order_items_to_supply`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [query.py L2243–2252](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L2243-L2252) `ChildTableField.apply_join`; [query.py L2155–2169](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L2155-L2169) `DynamicTableField.parse`; [subcontracted_raw_materials_to_be_transferred.py L56–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py#L56-L58) `get_data`
 
 **Tests cited** `TestSubcontractedItemToBeTransferred.test_closed_order_is_not_listed`, `TestSubcontractedItemToBeTransferred.test_one_day_range_is_accepted`
 
@@ -1045,6 +930,8 @@ For each material row the net transferred quantity is supplied minus returned qu
 **Edge cases**
 
 - The transferred quantity column still shows the gross supplied quantity.
+- The difference is not rounded, so a binary remainder can list a material as pending with a very small quantity.
+- The returned quantity can make the net transferred figure lower than zero, in which case the pending quantity exceeds the required quantity.
 
 **Formula**
 
@@ -1083,6 +970,8 @@ Lines of quotations of the company with `transaction_date` between the from and 
 **Edge cases**
 
 - A quotation past its validity but not yet marked Expired is still shown.
+- The order status choice Not Ordered keeps every other stored status, for example Draft and Stopped quotations, subject to the other filters.
+- The draft or submitted filter and the item, quotation and request filters are applied to the quotation lines; the supplier, company, date and order status filters to the quotation itself.
 
 **Evidence** [supplier_quotation_comparison.py L37–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L37-L102) `get_data`
 
@@ -1096,7 +985,7 @@ Lines of quotations of the company with `transaction_date` between the from and 
 
 `report` · trigger `report:Supplier Quotation Comparison` · applies to Supplier Quotation · confidence high
 
-Rows are grouped by supplier only when `categorize_by` is Categorize by Supplier and by item otherwise. Price is the line `amount`, and the company-currency price and rate are `base_amount` and `base_rate`, each rounded to the default float precision (2 when unset). Each row also carries quantity, units, currencies, request, validity date and lead time. The order status shown is Partially Ordered or Ordered when the stored status is one of these, else Not Ordered. Only the first row of a group shows the group value.
+Rows are grouped by supplier only when `categorize_by` is Categorize by Supplier, and by item code in every other case. `price` is the line `amount`, and the company-currency `base_amount` and `base_rate` are taken from the line, each of these three rounded to the default `float_precision` (2 when unset or zero); the quantity is not rounded. Each row also carries the quotation, units, currencies, the company default currency, the request for quotation, `valid_till`, `lead_time_days` and the order status, which is Partially Ordered or Ordered when the stored status is one of those and Not Ordered otherwise. Only the first row of a group shows the group value; in the other rows that column is blank. Rows of one group stay in the query order (quotation date, then item code).
 
 **Settings**
 
@@ -1104,7 +993,7 @@ Rows are grouped by supplier only when `categorize_by` is Categorize by Supplier
 
 **Edge cases**
 
-- Groups are collected into a set, so their order in the result is not defined.
+- Groups are collected into a set, so the order of the groups in the result is not defined and can differ between runs.
 
 **Evidence** [supplier_quotation_comparison.py L105–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L105-L174) `prepare_data`; [supplier_quotation_comparison.py L191–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L191-L192) `get_order_status`
 
@@ -1118,13 +1007,13 @@ Rows are grouped by supplier only when `categorize_by` is Categorize by Supplier
 
 `calculation` · trigger `report:Supplier Quotation Comparison` · applies to Supplier Quotation · confidence high
 
-The price per stock unit is the line value divided by its `stock_qty`. For a line with no stock quantity, such as a unit price line, it is the unit rate divided by the `conversion_factor`, taken as 1 when empty. It is computed once in the quotation currency from amount and rate, and once in company currency from the base figures.
+The price per stock unit is the line value divided by its `stock_qty`. For a line with a zero or empty stock quantity, such as a unit price line, it is the unit rate divided by `conversion_factor`, with an empty or zero factor counting as 1. It is computed once in quotation currency (`price_per_unit`) from the rounded `price` and the stored `rate`, and once in company currency (`base_price_per_unit`) from the rounded `base_amount` and rounded `base_rate`. The quotient itself is not rounded.
 
 **Formula**
 
 per unit = amount / stock_qty, else rate / (conversion_factor or 1)
 
-**Evidence** [supplier_quotation_comparison.py L185–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L185-L188) `get_price_per_stock_unit`; [supplier_quotation_comparison.py L140–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L140-L141) `prepare_data`
+**Evidence** [supplier_quotation_comparison.py L185–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L185-L188) `get_price_per_stock_unit`; [supplier_quotation_comparison.py L140–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L140-L141) `prepare_data`; [supplier_quotation_comparison.py L128–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L128-L136) `prepare_data`
 
 **Tests cited** `TestSupplierQuotationComparison.test_unit_price_quote_is_compared_by_rate`
 
@@ -1138,6 +1027,11 @@ per unit = amount / stock_qty, else rate / (conversion_factor or 1)
 
 When rows are grouped by item, or an item filter is set, every row whose company-currency price per stock unit equals the minimum for its item is flagged as cheapest; ties are all flagged. The browser shows the flagged price per unit in green.
 
+**Edge cases**
+
+- The comparison uses the unrounded company-currency price per stock unit and exact equality; that figure has no column of its own, so the highlighted cell is the quotation-currency price per stock unit.
+- Grouped by supplier without an item filter, no row is flagged. The flag is worked out over the rows that passed the report filters only.
+
 **Evidence** [supplier_quotation_comparison.py L177–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L177-L182) `flag_cheapest_quotes`; [supplier_quotation_comparison.py L161–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L161-L162) `prepare_data`; [supplier_quotation_comparison.js L129–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js#L129-L130) `<module>`
 
 **Tests cited** `TestSupplierQuotationComparison.test_cheapest_quote_is_compared_in_company_currency`, `TestSupplierQuotationComparison.test_cheapest_quote_is_flagged_across_suppliers_when_categorized_by_supplier`
@@ -1150,7 +1044,15 @@ When rows are grouped by item, or an item filter is set, every row whose company
 
 `report` · trigger `report:Supplier Quotation Comparison` · applies to Supplier Quotation · confidence high
 
-Only with an item filter is a bar chart built, with suppliers as labels and one series per distinct quoted quantity, sorted ascending. A supplier's value for a quantity is the lowest rounded company-currency amount it quoted for that quantity, or empty when it did not quote it. Series names use the company currency symbol.
+Only when an item filter is set is a bar chart built. Its labels are the distinct suppliers, in no defined order, and it has one series per distinct quoted quantity, sorted ascending. A supplier's value for a quantity is the lowest rounded company-currency line amount (`base_amount`, a line total rather than a unit price) that it quoted for that quantity, or empty when it did not quote it. Each series is named from the company currency symbol and the quantity. Without an item filter no chart data is returned.
+
+**Edge cases**
+
+- The series name is built by joining the currency symbol to text with no fallback, so a company currency without a stored symbol would make the report fail.
+
+**Open questions**
+
+- Whether a currency with no symbol returns a null value (failure) or empty text (no failure) depends on how the record was stored.
 
 **Evidence** [supplier_quotation_comparison.py L195–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L195-L221) `prepare_chart_data`; [supplier_quotation_comparison.py L147–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L147-L151) `prepare_data`; [supplier_quotation_comparison.py L170–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L170-L172) `prepare_data`
 
@@ -1164,9 +1066,13 @@ Only with an item filter is a bar chart built, with suppliers as labels and one 
 
 `report` · trigger `report:Supplier Quotation Comparison` · applies to Supplier Quotation · confidence high
 
-Supplier and item columns lead, supplier first, or item first when categorised by item. They are followed by unit, quantity, stock unit, currency, price, price per stock unit, company-currency price and rate, quotation, order status, validity date, lead time and request for quotation.
+The report columns start with Supplier then Item, reversed to Item then Supplier only when `categorize_by` is exactly Categorize by Item. They continue with unit, quantity, stock unit, currency, `price`, `price_per_unit` (quotation currency per stock unit), `base_amount`, `base_rate`, the quotation, order status, validity date, lead time in days and request for quotation. The `base_rate` column is headed as a price per unit in company currency, but it is the company-currency rate per transaction unit, not per stock unit. No column shows the company-currency price per stock unit.
 
-**Evidence** [supplier_quotation_comparison.py L224–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L224-L322) `get_columns`
+**Edge cases**
+
+- With `categorize_by` empty the rows are grouped by item while the Supplier column still comes first.
+
+**Evidence** [supplier_quotation_comparison.py L224–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L224-L322) `get_columns`; [supplier_quotation_comparison.py L111–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L111-L113) `prepare_data`; [supplier_quotation_comparison.py L135–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L135-L141) `prepare_data`
 
 ---
 
@@ -1193,13 +1099,13 @@ The externally callable method requires write permission on the item, then sets 
 
 <a id="e-buy-430"></a>
 
-### E-BUY-430 · Highlighting of quotation validity dates in the comparison
+### E-BUY-430 · Legend of the validity date colours in the quotation comparison
 
-`report` · trigger `client` · applies to Supplier Quotation · confidence high
+`report` · trigger `report:Supplier Quotation Comparison` · applies to Supplier Quotation · confidence high
 
-In the browser a validity date is shown red when it is at most 1 day ahead of today, including past dates, and orange when it is at most 7 days ahead. The legend describes red as expiring today or already expired, although tomorrow is also red.
+The report returns, with its rows, a message that explains the colours of the `valid_till` column: orange is labelled as expiring in a week or less and red as expiring today or already expired. The colouring itself is rule [E-BUY-220](/kb/rules/e-buy-2/#e-buy-220). Because that rule already turns a date red when it is 1 day after today, a quotation expiring tomorrow is red although the legend says today or earlier.
 
-**Evidence** [supplier_quotation_comparison.js L118–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js#L118-L127) `<module>`; [supplier_quotation_comparison.py L325–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L325-L335) `get_message`
+**Evidence** [supplier_quotation_comparison.js L118–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js#L118-L127) `<module>`; [supplier_quotation_comparison.py L325–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L325-L335) `get_message`; [supplier_quotation_comparison.py L26–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L26-L28) `execute`
 
 ---
 
@@ -1209,25 +1115,199 @@ In the browser a validity date is shown red when it is at most 1 day ahead of to
 
 `calculation` · trigger `client` · applies to Purchase Order, Supplier Quotation, Request for Quotation, Material Request · confidence high
 
-In the browser the returned lines are assigned to document rows of the same item that have no `material_request_item`. Each returned line with a positive remainder fills a row up to the smaller of the row quantity still unassigned and the remainder: the row takes the request and line links, that quantity, and a `stock_qty` of quantity times `conversion_factor`. The assigned amount is deducted from the returned line. A row quantity left over is moved to a new copy of the row with empty request links, which can then receive further request lines.
+In the browser, request lines returned by the server (see [E-BUY-020](/kb/rules/e-buy-1/#e-buy-020)) are assigned to document rows of the same item that have no `material_request_item`. Rows are visited in order, including rows appended during the run. For each returned line with a positive remaining quantity, a matching row with a positive unassigned quantity takes the request link `material_request`, the line link `material_request_item`, the smaller of the two quantities as `qty`, and a `stock_qty` of that quantity times `conversion_factor`; the same amount is deducted from the returned line. If part of the row quantity is left over, a copy of the whole row is appended with that quantity, the next row index, a recomputed `stock_qty` and empty request links, so that it can receive further request lines. Each assignment and split is announced, the item grid is refreshed and nothing is saved.
 
 **Conditions**
 
-- The purchase order action sends only the items of rows without `material_request`; the shared action used on quotations and requests for quotation sends every row's item.
+- The Purchase Order action `Link to Material Request` sends only the item codes of rows without `material_request`; the shared action used on Supplier Quotation and Request for Quotation sends the item code of every row.
+- The Purchase Order action stops if the server call raised an error.
 
 **Refused when**
 
-- The shared action stops with a notice when no pending material request exists for the items; the purchase order action does nothing in that case.
+- In the shared action, when no pending Material Request is found for the items, the action stops with a notice. The Purchase Order action silently does nothing in that case.
 
 **Edge cases**
 
-- Each assignment and split is announced to the user.
-- The changes are made only in the unsaved form.
+- The request remainder is the request quantity minus its ordered quantity and is compared with the row quantity without converting units of measure, so different units give wrong allocations.
+- The handlers do not recompute row amounts or document totals after changing quantities.
+
+**Porting notes**
+
+- The appended row is a field-by-field copy of the source row, including identity fields, before the index, quantities and links are overwritten.
 
 **Formula**
 
-assigned = min(unassigned row qty, remaining request qty)
+assigned = min(unassigned row qty, remaining request qty); stock_qty = assigned x conversion_factor
 
-**Evidence** [buying.js L547–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L547-L605) `<module>`; [purchase_order.js L588–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L588-L654) `<module>`
+**Evidence** [buying.js L547–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L547-L605) `<module>`; [purchase_order.js L588–654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L588-L654) `<module>`; [utils.py L176–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L176-L185) `get_linked_material_requests`
+
+---
+
+<a id="e-buy-432"></a>
+
+### E-BUY-432 · Supplier form sections that are hidden or shown only after saving
+
+`data-model` · trigger `client` · applies to Supplier · confidence high
+
+In the Supplier definition the section `primary_address_and_contact_detail_section` is hidden, so the fields placed in it (`supplier_primary_address`, `primary_address`, `supplier_primary_contact`, `mobile_no` and `email_id`) are not shown by the definition itself. The tab `overview_tab` (holding `overview_html`), the tab `items_tab` (holding `frequently_bought_html` and `party_specific_items_html`) and the section `address_contacts` (holding `address_html` and `contact_html`) are shown only when the record has already been saved. The child table `accounts` lies outside these and has no such condition. The section `rfq_and_purchase_order_settings_section`, which holds the warn and prevent flags, is also hidden.
+
+**Evidence** [supplier.json L420–466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L420-L466) `<module>`; [supplier.json L607–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L607-L611) `<module>`; [supplier.json L98–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L98-L103) `<module>`; [supplier.json L342–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L342-L349) `<module>`; [supplier.json L473–478](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L473-L478) `<module>`; [supplier.py L29–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L29-L92) `Supplier`; [supplier.json L13–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L13-L96) `<module>`
+
+---
+
+<a id="e-buy-433"></a>
+
+### E-BUY-433 · Request for quotation email sections appear only when a supplier is marked for email
+
+`data-model` · trigger `client` · applies to Request for Quotation · confidence high
+
+On the Request for Quotation two sections are shown only when at least one row of `suppliers` has `send_email` on. The first, `supplier_response_section`, holds `email_template`, the `preview` button, `html_llwp`, `send_attached_files` and `send_document_print`. The second, `sec_break_email_2`, holds `subject`, `use_html` (itself hidden), `message_for_supplier` and `mfs_html`. When no supplier row is marked for email these fields are not visible on the form, although their values remain on the document. The header `schedule_date`, `incoterm` and `billing_address` sit outside both sections and are not affected.
+
+**Evidence** [request_for_quotation.json L139–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.json#L139-L157) `<module>`; [request_for_quotation.json L266–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.json#L266-L362) `<module>`; [request_for_quotation.py L33–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L33-L78) `RequestforQuotation`; [request_for_quotation.json L11–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.json#L11-L54) `<module>`
+
+---
+
+<a id="e-buy-434"></a>
+
+### E-BUY-434 · Closed or held Material Requests block the order
+
+`validation` · trigger `validate, on_cancel` · applies to Purchase Order, Material Request · confidence high
+
+When a Purchase Order is validated and when it is cancelled, the statuses of all Material Requests linked on its rows through `material_request` are read once per request. If any of them is Closed or On Hold, the operation is refused with one message line for each such request. Rows without a request link are ignored.
+
+**Refused when**
+
+- One or more linked Material Requests are Closed or On Hold: the save or cancellation is refused, naming each request and its status.
+
+**Evidence** [purchase_order.py L227–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L227-L227) `PurchaseOrder.validate`; [purchase_order.py L622–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L622-L622) `PurchaseOrder.on_cancel`; [stock_controller.py L2859–2894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2859-L2894) `StockController.check_for_on_hold_or_closed_status`
+
+---
+
+<a id="e-buy-435"></a>
+
+### E-BUY-435 · Who may download a request for quotation PDF
+
+`permission` · trigger `api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.get_pdf` · applies to Request for Quotation · confidence high
+
+The `get_pdf` action ([E-BUY-248](/kb/rules/e-buy-3/#e-buy-248)) loads the request and applies the given supplier's part numbers before any permission check; the check is made inside the framework's `download_pdf`. It lets the download through when the framework flag `ignore_print_permissions` is set, when the user has read or print permission on the document, when website permission is granted, or when a valid print key is supplied. Otherwise the download is refused. No check requires the named supplier to be on the request.
+
+**Refused when**
+
+- A user with none of these grounds is refused print permission.
+
+**Evidence** [request_for_quotation.py L668–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L668-L688) `get_pdf`; [print_format.py L416–417](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/print_format.py#L416-L417) `download_pdf`; [printview.py L612–626](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/www/printview.py#L612-L626) `validate_print_permission`
+
+---
+
+<a id="e-buy-438"></a>
+
+### E-BUY-438 · Payable and advance accounts must share a currency; currency reference used
+
+`validation` · trigger `validate` · applies to Supplier · confidence high
+
+Beyond the checks in [E-BUY-263](/kb/rules/e-buy-3/#e-buy-263) and [E-BUY-264](/kb/rules/e-buy-3/#e-buy-264), saving a supplier is refused when an account row has both a payable account and an advance account and their currencies differ. The billing currency check of [E-BUY-263](/kb/rules/e-buy-3/#e-buy-263) compares `default_currency` with the account currency and with the currency of the user's default Company when one is set, and only otherwise with the currency of the row's company. The check of [E-BUY-264](/kb/rules/e-buy-3/#e-buy-264) always uses the row company's currency, so on a multi-company site the two can use different reference currencies.
+
+**Refused when**
+
+- The payable account and the advance account of one row are in different currencies.
+- The billing currency matches neither the account currency nor the reference company currency.
+
+**Evidence** [supplier.py L163–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L163-L173) `Supplier.validate`; [party.py L690–713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L690-L713) `validate_party_accounts`; [transaction_base.py L410–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L410-L425) `TransactionBase.validate_currency_for_receivable_payable_and_advance_account`
+
+---
+
+<a id="e-buy-439"></a>
+
+### E-BUY-439 · Bulk conversion of supplier quotations into purchase orders
+
+`automation` · trigger `called-by:erpnext.utilities.bulk_transaction.task` · applies to Supplier Quotation, Purchase Order · confidence high
+
+The bulk transaction tool converts each selected supplier quotation into a purchase order with the same mapping as the single action, passing only the quotation name, so all eligible lines are taken. A returned order gets its title set and is inserted as a new record with validation and mandatory-field checks switched off.
+
+**Edge cases**
+
+- The refusals of the mapping itself, such as an expired or unsubmitted quotation, still apply.
+
+**Porting notes**
+
+- Orders created this way are stored without the usual draft validation.
+
+**Evidence** [bulk_transaction.py L199–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L199-L201) `task`; [bulk_transaction.py L218–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L218-L227) `task`; [supplier_quotation.py L272–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L272-L273) `make_purchase_order`
+
+---
+
+<a id="e-buy-440"></a>
+
+### E-BUY-440 · What the deprecated invoice mapping leaves undone
+
+`integration` · trigger `api:erpnext.buying.doctype.supplier_quotation.supplier_quotation.make_purchase_invoice` · applies to Supplier Quotation, Purchase Invoice · confidence high
+
+This completes [E-BUY-326](/kb/rules/e-buy-3/#e-buy-326). The deprecated invoice mapping runs no default filling and no tax or total recalculation after copying, and it does not skip quotation lines already present in a target invoice, so mapping the same quotation twice into one draft repeats its lines. The user needs create permission on the Purchase Invoice and read permission on the quotation. The draft is returned unsaved.
+
+**Refused when**
+
+- The user lacks create permission on the invoice or read permission on the quotation: refused by the framework permission check.
+
+**Evidence** [supplier_quotation.py L341–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L341-L358) `make_purchase_invoice`; [mapper.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L101) `get_mapped_doc`; [mapper.py L164–175](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L164-L175) `get_mapped_doc`
+
+---
+
+<a id="e-buy-441"></a>
+
+### E-BUY-441 · Linked documents shown on a supplier quotation
+
+`report` · trigger `called-by:dashboard connections` · applies to Supplier Quotation · confidence high
+
+The connections panel of a supplier quotation lists Purchase Order and Quotation records that refer to it through `supplier_quotation`, and Auto Repeat records that refer to it through `reference_document`. Material Request, Request for Quotation and Project are found from the quotation's own item rows.
+
+**Evidence** [supplier_quotation_dashboard.py L4–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation_dashboard.py#L4-L18) `get_data`
+
+---
+
+<a id="e-buy-443"></a>
+
+### E-BUY-443 · The standings list has no row limit
+
+`integration` · trigger `api:erpnext.buying.doctype.supplier_scorecard_standing.supplier_scorecard_standing.get_standings_list` · applies to Supplier Scorecard Standing · confidence high
+
+This completes [E-BUY-206](/kb/rules/e-buy-2/#e-buy-206). The standings list is read with the user's own permissions, returns only names and sets no row limit of its own.
+
+**Evidence** [supplier_scorecard_standing.py L42–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.py#L42-L46) `get_standings_list`; [db_query.py L191–192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L191-L192) `DatabaseQuery.execute`
+
+---
+
+<a id="e-buy-444"></a>
+
+### E-BUY-444 · Purchase analytics report runs the shared analytics engine
+
+`report` · trigger `report:Purchase Analytics, client` · applies to Purchase Order, Purchase Receipt, Purchase Invoice · confidence high
+
+The report refuses a from date later than the to date and then runs the Sales Analytics engine once with the given filters; the engine behaviour is described by [E-SELL-REST-170](/kb/rules/e-sell-rest-2/#e-sell-rest-170) to [E-SELL-REST-194](/kb/rules/e-sell-rest-2/#e-sell-rest-194). The special All mode of the sales report is not applied. The report definition grants it to the roles Purchase Manager and Purchase User and asks for a total row, which the engine suppresses for group trees ([E-SELL-REST-172](/kb/rules/e-sell-rest-2/#e-sell-rest-172)). The supplier overview opens it preset to the Supplier tree for that supplier, based on Purchase Invoice, measured by value, for the overview company and period range.
+
+**Refused when**
+
+- The from date is later than the to date: refused saying the from date must come first.
+
+**Evidence** [purchase_analytics.py L9–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_analytics/purchase_analytics.py#L9-L12) `execute`; [utils.py L42–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L42-L43) `validate_date_range`; [purchase_analytics.json L2–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_analytics/purchase_analytics.json#L2-L28) `<module>`; [supplier_overview.js L264–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/supplier_overview.js#L264-L275) `<module>`
+
+---
+
+<a id="e-buy-446"></a>
+
+### E-BUY-446 · Default supplier is written directly to the item default rows
+
+`integration` · trigger `api:erpnext.buying.report.supplier_quotation_comparison.supplier_quotation_comparison.set_default_supplier` · applies to Item · confidence high
+
+The write described in rule [E-BUY-429](/kb/rules/e-buy-4/#e-buy-429) is a direct database update of every Item Default row whose `parent` is the item and whose `company` is the given company. The Item document is not loaded or saved, so none of its validation or document events run, and the method adds no row when none matches.
+
+**Conditions**
+
+- The caller holds write permission on that item.
+
+**Refused when**
+
+- The caller may not write the item: the permission check raises and nothing is changed.
+
+**Evidence** [supplier_quotation_comparison.py L339–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py#L339-L346) `set_default_supplier`; [database.py L969–973](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L969-L973) `Database.set_value`
 
 ---

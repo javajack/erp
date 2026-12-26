@@ -1,23 +1,23 @@
 {
  "package": "E-SELL-ORDER",
  "source": "erpnext",
- "rules": 437,
+ "rules": 455,
  "by_kind": {
-  "calculation": 54,
-  "integration": 53,
-  "state": 18,
+  "calculation": 58,
+  "integration": 50,
+  "state": 20,
   "naming": 11,
-  "automation": 28,
-  "validation": 79,
-  "defaulting": 44,
-  "permission": 34,
-  "report": 22,
-  "data-model": 94
+  "automation": 32,
+  "validation": 80,
+  "defaulting": 47,
+  "permission": 39,
+  "report": 23,
+  "data-model": 95
  },
  "india_specific": 0,
  "confidence": {
-  "high": 434,
-  "medium": 3
+  "high": 447,
+  "medium": 8
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -29,7 +29,7 @@
  "doctypes": 12,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1065,
+ "citations": 1218,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

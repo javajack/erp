@@ -66,15 +66,7 @@ Scale = 10 to the precision power. Modern epsilon = 2 to the power (base-two log
 
 `integration` · trigger `onload` · applies to Customer · confidence medium
 
-Load addresses and contacts, then put the party dashboard response in `dashboard_info` using the customer type, key and loyalty program. This supplies form context without a customer save.
-
-**Conditions**
-
-- This supplies form context without a customer save.
-
-**Open questions**
-
-- Which dashboard measures are returned by the shared party service for each role?
+Opening the customer form loads the linked addresses and contacts and puts the party dashboard figures under `dashboard_info` in the form's onload data. The dashboard routine is given the document type, the customer name and the loyalty program; nothing is saved. The figures themselves and who may see them are described in [E-SELL-ORDER-274](/kb/rules/e-sell-order-3/#e-sell-order-274).
 
 **Evidence** [customer.py L114–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L114-L117) `Customer.onload`; [customer.py L119–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L119-L121) `Customer.load_dashboard_info`
 
@@ -153,22 +145,13 @@ When customers are named by customer name, the name is trimmed and stored back i
 
 `automation` · trigger `validate` · applies to Customer · confidence high
 
-Record newness and the incoming lead, check the group and render a changed primary address with permission checks unless permissions are ignored. Check lead uniqueness, party accounts, duplicate credit companies and changed limits. Select loyalty, detect group change, check bank and internal status, primary links and prospect, then process portal roles, account currencies and selling price list.
-
-**Conditions**
-
-- Record newness and the incoming lead, check the group and render a changed primary address with permission checks unless permissions are ignored.
-
-**Steps**
-
-1. Record newness and the incoming lead, check the group and render a changed primary address with permission checks unless permissions are ignored.
-2. Check lead uniqueness, party accounts, duplicate credit companies and changed limits. Select loyalty, detect group change, check bank and internal status, primary links and prospect, then process portal roles, account currencies and selling price list.
+Customer validation runs in this order. It records whether the record is new and remembers the current `lead_name`; checks the customer group; when `customer_primary_address` has changed, renders it into `primary_address` (with a permission check on the address unless permissions are ignored); checks lead reuse, party accounts, duplicate credit limit companies and changed credit limits; selects a loyalty program; flags a group change; checks the bank account, internal customer status, primary contact and address links and prospect reuse; grants portal roles; checks account currencies and the selling price list; restores the loyalty tier; and finally checks the sales team total.
 
 **Edge cases**
 
-- Record newness and the incoming lead, check the group and render a changed primary address with permission checks unless permissions are ignored.
+- Clearing the primary address also changes the value, so the rendered address text is replaced by the empty result.
 
-**Evidence** [customer.py L194–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L194-L214) `Customer.validate`
+**Evidence** [customer.py L194–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L194-L214) `Customer.validate`; [customer.py L216–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L216-L224) `Customer.validate`
 
 **Tests cited** `TestCustomer.test_primary_address_text_follows_primary_address`
 
@@ -270,13 +253,11 @@ Process each customer account row once per company. Check both the ordinary and 
 
 `validation` · trigger `validate` · applies to Customer · confidence high
 
-For each customer account use its currency or resolve the party account currency if missing. Compare with the first submitted uncancelled general ledger row for that customer and row company, without explicit ordering. Cache per party type, party and company, refreshing missing results. When all three currencies exist, compare customer billing currency against account currency and the default company currency, using the row company if there is no default company.
+Each customer account row is compared with the currency of earlier ledger entries. The account currency is taken from the row account, or resolved from the party account when the row has none, and compared with that of the first submitted, uncancelled general ledger row of this customer in the row company (no explicit ordering). Separately, when the customer has a `default_currency` and the row itself names a receivable account with a currency, the billing currency must equal that account currency or the company currency; the company currency is that of the default company, or of the row company when no default company is set.
 
 **Conditions**
 
-- For each customer account use its currency or resolve the party account currency if missing.
-- Compare with the first submitted uncancelled general ledger row for that customer and row company, without explicit ordering.
-- When all three currencies exist, compare customer billing currency against account currency and the default company currency, using the row company if there is no default company.
+- The billing currency comparison is skipped for a row without its own receivable account, even though the ledger comparison still resolves one.
 
 **Refused when**
 
@@ -285,8 +266,7 @@ For each customer account use its currency or resolve the party account currency
 
 **Edge cases**
 
-- For each customer account use its currency or resolve the party account currency if missing.
-- Cache per party type, party and company, refreshing missing results.
+- The ledger currency is cached per party type, party and company and looked up again while nothing is found.
 
 **Evidence** [customer.py L203–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L203-L203) `Customer.validate`; [party.py L690–713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L690-L713) `validate_party_accounts`; [party.py L669–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L669-L687) `validate_party_gle_currency`; [party.py L621–642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L621-L642) `get_party_gle_currency`
 
@@ -400,6 +380,11 @@ Rounded sum of `allocated_percentage` = 100.
 
 The POST method `get_customer_group_details` loads the customer's group and empties the customer's `accounts`, `credit_limits`, `payment_terms` and `default_price_list`. It then copies each group account row (company, `account`, `advance_account`) and each group credit row (company, `credit_limit`, `overdue_billing_threshold`, `bypass_credit_limit_check`), and copies `payment_terms` and `default_price_list` when the group has them. The customer is saved even when the group supplied nothing, so the earlier values are lost in that case.
 
+**Edge cases**
+
+- A group table with no rows is skipped, so the matching customer table stays empty because it was cleared first.
+- The action ends with a full save, so every customer validation runs on the copied values.
+
 **Evidence** [customer.py L238–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L238-L266) `Customer.get_customer_group_details`
 
 **Tests cited** `TestCustomer.test_get_customer_group_details`
@@ -412,18 +397,17 @@ The POST method `get_customer_group_details` loads the customer's group and empt
 
 `state` · trigger `on_update` · applies to Customer · confidence high
 
-During validation reset the request group-change flag and set it only for a nonlocal customer whose group differs from storage. On update propagate the new customer group through linked documents only under that flag, excluding Lead, Opportunity, POS Profile, Tax Rule and Pricing Rule.
+Validation clears the request-wide group change flag and sets it when a saved customer's `customer_group` differs from the stored one. On update, when the flag is set, every other document type that has both a link field to Customer and a link field to Customer Group has its group field overwritten with the new group on all records of this customer that hold a different value. Lead, Opportunity, POS Profile, Tax Rule and Pricing Rule are left out, as are single document types.
 
-**Conditions**
+**Edge cases**
 
-- During validation reset the request group-change flag and set it only for a nonlocal customer whose group differs from storage.
-- On update propagate the new customer group through linked documents only under that flag, excluding Lead, Opportunity, POS Profile, Tax Rule and Pricing Rule.
+- The overwrite is a direct database update filtered only by customer and the differing value, so submitted and cancelled records change too and no validations or hooks run on them.
 
 **Porting notes**
 
 - The flag is request scoped, so nested saves can change it.
 
-**Evidence** [customer.py L268–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L268-L273) `Customer.check_customer_group_change`; [customer.py L358–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L358-L358) `Customer.on_update`; [customer.py L366–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L366-L371) `Customer.update_customer_groups`
+**Evidence** [customer.py L268–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L268-L273) `Customer.check_customer_group_change`; [customer.py L358–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L358-L358) `Customer.on_update`; [customer.py L366–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L366-L371) `Customer.update_customer_groups`; [rename_doc.py L10–29](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/rename_doc.py#L10-L29) `update_linked_doctypes`; [rename_doc.py L46–61](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/utils/rename_doc.py#L46-L61) `get_fetch_fields`
 
 ---
 
@@ -433,19 +417,19 @@ During validation reset the request group-change flag and set it only for a nonl
 
 `validation` · trigger `validate` · applies to Customer · confidence high
 
-When a default bank account is supplied, read its company-account flag. A blank account bypasses the check.
+A customer's default bank account must be a company bank account: its `is_company_account` flag is read and must be true.
 
 **Conditions**
 
-- When a default bank account is supplied, read its company-account flag.
+- A default bank account is set.
 
 **Refused when**
 
-- Reject a missing or false flag and tell the user to select a company account.
+- A default bank account whose company account flag is off or cannot be found is refused, saying that the named account is not a company bank account.
 
 **Edge cases**
 
-- A blank account bypasses the check.
+- A blank default bank account is not checked.
 
 **Evidence** [customer.py L275–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L275-L283) `Customer.validate_default_bank_account`
 
@@ -503,14 +487,17 @@ For each nonempty changed primary contact or address fetch all Dynamic Link pair
 
 `automation` · trigger `on_update` · applies to Customer · confidence high
 
-Check for a name clash, ensure primary contact then address, and process conversion if the stored validation flag for the lead differs from the current lead. Only for a new record inherit contact links and communications. Finally propagate group changes and link portal contacts.
+On update the customer runs, in order: the check against Customer Group names, primary contact creation, primary address creation, the lead status update if `lead_name` differs from the value remembered at validation, then for a newly inserted customer the linking of lead, opportunity and prospect contacts and addresses and the copying of lead history, then group propagation and portal user contact links.
 
-**Conditions**
+**Edge cases**
 
-- Check for a name clash, ensure primary contact then address, and process conversion if the stored validation flag for the lead differs from the current lead.
-- Only for a new record inherit contact links and communications.
+- Validation remembers the value of `lead_name` that is about to be saved, so merely choosing or changing the lead on an existing customer does not by itself run the lead status update; on insert it runs from the after-insert step ([E-SELL-ORDER-028](/kb/rules/e-sell-order-1/#e-sell-order-028)).
 
-**Evidence** [customer.py L346–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L346-L360) `Customer.on_update`
+**Porting notes**
+
+- If a lead attached after creation should be converted, compare with the previously stored lead rather than with the incoming one.
+
+**Evidence** [customer.py L346–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L346-L360) `Customer.on_update`; [customer.py L194–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L194-L196) `Customer.validate`; [customer.py L190–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L190-L192) `Customer.after_insert`
 
 ---
 
@@ -565,18 +552,14 @@ Skip an empty or unchanged set of nonblank portal users. Find distinct contacts 
 
 `automation` · trigger `on_update` · applies to Customer · confidence high
 
-Mark a selected contact primary. Without a selection, skip creation if a Dynamic Link connects any contact to the lead. Otherwise create a contact only if mobile, email, first or last name exists, and persist its key plus the customer mobile and email.
-
-**Conditions**
-
-- Without a selection, skip creation if a Dynamic Link connects any contact to the lead.
-- Otherwise create a contact only if mobile, email, first or last name exists, and persist its key plus the customer mobile and email.
+When a customer is saved and `customer_primary_contact` is already set, that contact is marked as primary through a normal document save. When it is empty and no contact is linked to the customer's lead, a contact is created if any of `mobile_no`, `email_id`, `first_name` or `last_name` is filled; its name is stored as the primary contact together with the customer's mobile and email by direct database writes.
 
 **Edge cases**
 
-- Otherwise create a contact only if mobile, email, first or last name exists, and persist its key plus the customer mobile and email.
+- When the lead already has a contact, none is created and none is selected as primary here; the lead contact is only linked to the customer afterwards.
+- Marking the existing contact primary happens on every customer update and saves the contact with the current user's permissions and the contact's own validations, so a user who cannot write that contact is blocked.
 
-**Evidence** [customer.py L373–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L373-L381) `Customer.create_primary_contact`; [customer.py L383–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L383-L390) `Customer.lead_has_contact`
+**Evidence** [customer.py L373–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L373-L381) `Customer.create_primary_contact`; [customer.py L383–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L383-L390) `Customer.lead_has_contact`; [client.py L238–248](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/client.py#L238-L248) `set_value`; [__init__.py L745–749](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L745-L749) `set_value`
 
 ---
 
@@ -634,13 +617,18 @@ Split on whitespace. Use the first token as given name, the last as surname only
 
 `automation` · trigger `on_update` · applies to Customer · confidence high
 
-For a newly inserted customer that carries `address_line1`, an address is created and linked: it is titled with the party name and takes both address lines, city, state, postal code and country, is flagged as primary and shipping by default, and is inserted with the permission override when one is flagged. The new key is stored in `customer_primary_address` and its rendered text in `primary_address`. In every other case an already selected primary address is marked as primary.
+On the insert of a customer that carries `address_line1`, an address is created: titled with the customer name, holding both address lines, city, state, postal code and country, flagged primary and shipping, linked to the customer and inserted with the permission override when the record carries flags. Its name is written to `customer_primary_address` and its rendered text to `primary_address` by direct database writes. In every other update, an already selected primary address is marked as primary through a normal document save.
 
 **Refused when**
 
 - Creating the address is refused when city or country is missing, listing the missing fields.
 
-**Evidence** [customer.py L392–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L392-L402) `Customer.create_primary_address`; [customer.py L1149–1185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1149-L1185) `make_address`
+**Edge cases**
+
+- Rendering the new address text checks the current user's permission on the address.
+- Marking the selected address primary repeats on every customer update and saves the address with the current user's permissions.
+
+**Evidence** [customer.py L392–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L392-L402) `Customer.create_primary_address`; [customer.py L1149–1185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1149-L1185) `make_address`; [address.py L172–181](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L172-L181) `render_address`; [client.py L238–248](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/client.py#L238-L248) `set_value`
 
 **Tests cited** `TestCustomer.test_primary_address_text_follows_primary_address`
 
@@ -652,23 +640,14 @@ For a newly inserted customer that carries `address_line1`, an address is create
 
 `state` · trigger `after_insert` · applies to Customer · confidence medium
 
-On insertion or a lead change detected on update, skip a blank lead. Set the lead to Converted and invoke its prospect refresh. For each quotation and opportunity naming that lead as a Lead party, retain only writable records. Recheck type and party in the bulk write, replacing each party type with Customer and party key with this customer.
-
-**Conditions**
-
-- On insertion or a lead change detected on update, skip a blank lead.
-- For each quotation and opportunity naming that lead as a Lead party, retain only writable records.
-- Recheck type and party in the bulk write, replacing each party type with Customer and party key with this customer.
+Conversion of the lead runs after a customer is inserted (and on update only if `lead_name` differs from the value remembered at validation). Without a lead nothing happens. The lead is set to Converted by a direct database write; if the lead is listed on a prospect, that row is refreshed with the lead's name, email, mobile, owner and status. Then every Quotation and Opportunity addressed to this lead that the user may write is re-pointed: the party type becomes Customer and `party_name` the new customer.
 
 **Edge cases**
 
-- On insertion or a lead change detected on update, skip a blank lead.
+- Records the user cannot write stay addressed to the lead without any message.
+- The re-pointing is a direct database update that repeats the lead filter, applies to records of any document status and runs no validations.
 
-**Open questions**
-
-- What additional prospect changes does the Lead controller make?
-
-**Evidence** [customer.py L190–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L190-L192) `Customer.after_insert`; [customer.py L351–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L351-L352) `Customer.on_update`; [customer.py L404–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L404-L414) `Customer.update_lead_status`; [customer.py L416–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L416-L429) `Customer.link_lead_records`
+**Evidence** [customer.py L190–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L190-L192) `Customer.after_insert`; [customer.py L351–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L351-L352) `Customer.on_update`; [customer.py L404–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L404-L414) `Customer.update_lead_status`; [customer.py L416–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L416-L429) `Customer.link_lead_records`; [lead.py L219–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/lead/lead.py#L219-L232) `Lead.update_prospect`; [customer.py L194–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L194-L196) `Customer.validate`
 
 ---
 
@@ -695,12 +674,7 @@ Only on the new customer, visit each populated lead, opportunity and prospect. F
 
 `automation` · trigger `on_update` · applies to Customer · confidence high
 
-For a new customer with a lead and history carry-forward enabled, copy comments and then link communications from that lead with the permission override. Otherwise leave history alone.
-
-**Conditions**
-
-- For a new customer with a lead and history carry-forward enabled, copy comments and then link communications from that lead with the permission override.
-- Otherwise leave history alone.
+For a newly inserted customer with a lead, when CRM Settings `carry_forward_communication_and_comments` is on, the lead's comments are copied to the customer and the lead's communications are linked to it.
 
 **Settings**
 
@@ -708,9 +682,9 @@ For a new customer with a lead and history carry-forward enabled, copy comments 
 
 **Edge cases**
 
-- Otherwise leave history alone.
+- Unless the save ignores permissions, each of the two copies is skipped without any message when the user may not read the lead.
 
-**Evidence** [customer.py L354–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L354-L356) `Customer.on_update`; [customer.py L458–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L458-L467) `Customer.copy_communication`
+**Evidence** [customer.py L354–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L354-L356) `Customer.on_update`; [customer.py L458–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L458-L467) `Customer.copy_communication`; [utils.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L211-L213) `can_read_source`; [utils.py L52–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L52-L54) `copy_comments`; [utils.py L69–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L69-L71) `link_communications`
 
 ---
 
@@ -846,7 +820,7 @@ For merges only compare both customers in every company using the first submitte
 
 ### E-SELL-ORDER-036 · Loyalty eligibility
 
-`defaulting` · trigger `api:erpnext.selling.doctype.customer.customer.Customer.set_loyalty_program` · applies to Customer · confidence high
+`defaulting` · trigger `validate` · applies to Customer · confidence high
 
 Return names of all automatic opt-in programs beginning by today and ending today or later, treating a null end as 2500-01-01. Each specified group and territory must contain the customer value in its own node or descendants, independent of viewer permissions. During validation keep an existing choice, assign a sole match, prompt for manual choice on multiple matches and leave empty if none.
 
@@ -857,8 +831,8 @@ Return names of all automatic opt-in programs beginning by today and ending toda
 
 **Edge cases**
 
-- Return names of all automatic opt-in programs beginning by today and ending today or later, treating a null end as 2500-01-01.
-- During validation keep an existing choice, assign a sole match, prompt for manual choice on multiple matches and leave empty if none.
+- A program without an end date counts as running until 2500-01-01.
+- The lookup applies no company condition.
 
 **Evidence** [customer.py L563–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L563-L578) `Customer.set_loyalty_program`; [customer.py L675–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L675-L700) `get_loyalty_programs`; [customer.py L703–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L703-L705) `get_nested_links`
 
@@ -871,6 +845,10 @@ Return names of all automatic opt-in programs beginning by today and ending toda
 `integration` · trigger `api:erpnext.selling.doctype.customer.customer.make_quotation` · applies to Customer · confidence high
 
 Making a quotation from a customer creates a Quotation whose `party_name` is the customer name and whose `quotation_to` is Customer. The customer default price list becomes `selling_price_list` and the default currency becomes `currency`, each only when set. Missing values are then filled, other charges set and taxes and totals calculated, and the unsaved document is returned.
+
+**Edge cases**
+
+- Nothing is inserted, and the mapping itself does not test whether the customer is disabled or on hold.
 
 **Evidence** [customer.py L581–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L581-L604) `make_quotation`
 
@@ -924,24 +902,14 @@ Map customer key to payment party, populate address and contact on the optional 
 
 `defaulting` · trigger `called-by:_set_missing_values` · applies to Customer · confidence medium
 
-For opportunity and payment mapping prefer the primary address unless missing or disabled, then request the default address. Prefer primary contact or otherwise request the default contact. Only write found values, including full name, email and mobile from the selected contact.
-
-**Conditions**
-
-- For opportunity and payment mapping prefer the primary address unless missing or disabled, then request the default address.
-- Prefer primary contact or otherwise request the default contact.
-- Only write found values, including full name, email and mobile from the selected contact.
+When an Opportunity or Payment Entry is mapped from a customer, the address is the customer's primary address; if that is empty or disabled, the enabled address linked to the customer that sorts first by its primary flag. The contact is the customer's primary contact or, when empty, a linked contact flagged primary, else the first linked contact. A found address is written to `customer_address`; a found contact to `contact_person` with its full name, email and mobile.
 
 **Edge cases**
 
-- For opportunity and payment mapping prefer the primary address unless missing or disabled, then request the default address.
-- Prefer primary contact or otherwise request the default contact.
+- The chosen primary contact is used as it is; only the address is checked for being disabled.
+- With no address or no contact found, the corresponding fields are left untouched.
 
-**Open questions**
-
-- How are ties among default addresses and contacts ordered by the shared contacts service?
-
-**Evidence** [customer.py L656–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L656-L672) `_set_missing_values`
+**Evidence** [customer.py L656–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L656-L672) `_set_missing_values`; [address.py L148–160](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L148-L160) `get_default_address`; [contact.py L362–368](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/contact/contact.py#L362-L368) `get_default_contact`
 
 ---
 
@@ -1110,7 +1078,7 @@ Billed quantity per resolved detail = sum of signed `stock_qty`.
 
 `calculation` · trigger `called-by:get_customer_outstanding` · applies to Customer, Customer Credit Limit · confidence high
 
-Use submitted customer and company deliveries outside Closed and Stopped with positive base net total and neither order nor invoice references on the line, accepting null or empty references. Left join billed stock from [E-SELL-ORDER-045](/kb/rules/e-sell-order-1/#e-sell-order-045) and default absent billed and returned quantities to zero. Include only stock exceeding their sum. Prorate the base grand total and return zero for an empty sum.
+Use submitted customer and company deliveries outside Closed and Stopped with positive base net total and neither order nor invoice references on the line, accepting null or empty references. Left join billed stock from [E-SELL-ORDER-046](/kb/rules/e-sell-order-1/#e-sell-order-046) and default absent billed and returned quantities to zero. Include only stock exceeding their sum. Prorate the base grand total and return zero for an empty sum.
 
 **Conditions**
 
@@ -1121,7 +1089,7 @@ Use submitted customer and company deliveries outside Closed and Stopped with po
 **Edge cases**
 
 - Use submitted customer and company deliveries outside Closed and Stopped with positive base net total and neither order nor invoice references on the line, accepting null or empty references.
-- Left join billed stock from [E-SELL-ORDER-045](/kb/rules/e-sell-order-1/#e-sell-order-045) and default absent billed and returned quantities to zero.
+- Left join billed stock from [E-SELL-ORDER-046](/kb/rules/e-sell-order-1/#e-sell-order-046) and default absent billed and returned quantities to zero.
 - Prorate the base grand total and return zero for an empty sum.
 
 **Formula**
@@ -1183,9 +1151,9 @@ For a crossed positive limit, allow a user holding the configured controller rol
 
 **Edge cases**
 
-- Otherwise find users of that role or Sales Master Manager when unset.
+- The people listed are the enabled users holding the controller role (or Sales Master Manager when none is set), never Administrator.
 
-**Evidence** [customer.py L728–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L728-L776) `check_credit_limit`; [customer.py L797–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L797-L799) `get_credit_controller_users`
+**Evidence** [customer.py L728–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L728-L776) `check_credit_limit`; [customer.py L797–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L797-L799) `get_credit_controller_users`; [user.py L469–481](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/user.py#L469-L481) `get_users_with_role`
 
 **Tests cited** `TestCustomer.test_customer_credit_limit`
 
@@ -1296,16 +1264,7 @@ Outstanding = sum of payment ledger `amount` per invoice.
 
 `calculation` · trigger `called-by:get_past_due_payable_amounts` · applies to Customer, Customer Credit Limit · confidence high
 
-For the supplied invoice keys group Sales Invoice payment schedules by parent. Include only due dates strictly before today, returning floating sums keyed by invoice. No matching schedule leaves the key absent.
-
-**Conditions**
-
-- For the supplied invoice keys group Sales Invoice payment schedules by parent.
-- Include only due dates strictly before today, returning floating sums keyed by invoice.
-
-**Edge cases**
-
-- No matching schedule leaves the key absent.
+For the given invoices, the amount that has fallen due is the sum of the company-currency instalment amounts (`base_payment_amount`) of their Sales Invoice payment schedule rows with a due date strictly before today, per invoice. An invoice without such a row has no entry.
 
 **Formula**
 
@@ -1323,24 +1282,15 @@ Payable = sum of `base_payment_amount` per parent.
 
 `calculation` · trigger `called-by:get_customer_overdue_amount` · applies to Customer, Customer Credit Limit · confidence high
 
-Return zero without positive outstanding invoices. For each, if the payable sum is absent count its entire balance only when the invoice has a due date before today. Otherwise subtract implied payments from past due instalments, floor at zero and cap at outstanding. Sum the resulting portions without additional rounding.
-
-**Conditions**
-
-- Return zero without positive outstanding invoices.
-- For each, if the payable sum is absent count its entire balance only when the invoice has a due date before today.
-- Otherwise subtract implied payments from past due instalments, floor at zero and cap at outstanding.
-- Sum the resulting portions without additional rounding.
+A customer's overdue amount is zero without outstanding invoices. Otherwise each invoice contributes an overdue portion and the portions are added without further rounding. If an invoice has no past-due instalment amount, its whole balance counts when it has a due date before today, else nothing. Otherwise the amount already paid is taken as `base_grand_total` less the balance, subtracted from the past-due amount, floored at zero and capped at the balance.
 
 **Edge cases**
 
-- Return zero without positive outstanding invoices.
-- For each, if the payable sum is absent count its entire balance only when the invoice has a due date before today.
-- Otherwise subtract implied payments from past due instalments, floor at zero and cap at outstanding.
+- The paid amount is derived from the grand total, not from the rounded total.
 
 **Formula**
 
-Paid = `base_grand_total` − outstanding. Scheduled portion = min(outstanding, max(payable − paid, 0)).
+paid = base_grand_total - outstanding; portion = min(max(payable_amount - paid, 0), outstanding)
 
 **Evidence** [customer.py L848–859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L848-L859) `get_customer_overdue_amount`; [customer.py L909–918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L909-L918) `get_overdue_portion`
 
@@ -1378,7 +1328,7 @@ Require read access to this customer. When a company is supplied and the user ha
 
 ### E-SELL-ORDER-057 · Customer overview response
 
-`report` · trigger `api:erpnext.selling.doctype.customer.customer_overview.<module>` · applies to Customer · confidence high
+`report` · trigger `api:erpnext.selling.doctype.customer.customer_overview.get_customer_overview` · applies to Customer · confidence high
 
 The customer overview requires access to the customer and company, replaces a period outside Current Fiscal Year, Last 12 Months, This Quarter and Last Fiscal Year by Current Fiscal Year, and uses today as the reference date. It returns customer, company, company currency, period, its date range, the reference date, whether the user has accounting access, and the sections position, trend and pipeline. A section that raises an error is returned as null, flagged in `errors` and logged, and the other sections are still returned.
 
@@ -1419,7 +1369,7 @@ For Last 12 Months start at the first of the month eleven months earlier. For Th
 
 ### E-SELL-ORDER-059 · Net sales position
 
-`calculation` · trigger `called-by:permitted` · applies to Customer · confidence high
+`calculation` · trigger `called-by:get_customer_overview` · applies to Customer · confidence high
 
 Without accounts visibility return an empty position. Otherwise query readable submitted nonopening invoices for customer and company posted within inclusive bounds. Sum company net totals including returns, count only nonreturns and default both to zero. Compare against totals with both bounds moved back one year, marking positive change favourable.
 
@@ -1450,25 +1400,15 @@ Net sales = sum of `base_net_total`. Count = sum of one per nonreturn.
 
 ### E-SELL-ORDER-060 · Relative movement
 
-`calculation` · trigger `called-by:pct_change` · applies to Customer · confidence high
+`calculation` · trigger `called-by:get_customer_receivables, position, supplier overview` · applies to Customer · confidence high
 
-Return null for a false prior amount. Otherwise divide the signed change by the magnitude of the prior amount and express as a percentage rounded to one decimal by [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001).
-
-**Conditions**
-
-- Return null for a false prior amount.
-- Otherwise divide the signed change by the magnitude of the prior amount and express as a percentage rounded to one decimal by [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001).
-
-**Edge cases**
-
-- Return null for a false prior amount.
-- Otherwise divide the signed change by the magnitude of the prior amount and express as a percentage rounded to one decimal by [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001).
+The relative movement of a figure is null when the previous figure is zero or missing. Otherwise it is the current figure minus the previous one, divided by the absolute value of the previous one, times 100, rounded with `flt` to one decimal using the system rounding method ([E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001)). Using the absolute value keeps the sign of the change correct when the previous figure is negative.
 
 **Formula**
 
-(current − previous) / abs(previous) × 100.
+(current - previous) / abs(previous) * 100
 
-**Evidence** [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`
+**Evidence** [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`; [customer_overview.py L68–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L68-L72) `get_customer_receivables`
 
 ---
 
@@ -1476,7 +1416,7 @@ Return null for a false prior amount. Otherwise divide the signed change by the 
 
 ### E-SELL-ORDER-061 · Monthly trend
 
-`calculation` · trigger `called-by:permitted` · applies to Customer · confidence high
+`calculation` · trigger `called-by:get_customer_overview` · applies to Customer · confidence high
 
 Without accounting access return null. Group visible submitted nonopening invoices for the customer and company inside inclusive posting dates by posting day, then sum base net totals by month. Emit first-of-month points chronologically from the first to last month inclusive, filling gaps with zero. Flag the reference month and whether it occurs. Exclude that month from the average, retaining empty closed months.
 
@@ -1489,9 +1429,7 @@ Without accounting access return null. Group visible submitted nonopening invoic
 
 **Edge cases**
 
-- Without accounting access return null.
-- Emit first-of-month points chronologically from the first to last month inclusive, filling gaps with zero.
-- Exclude that month from the average, retaining empty closed months.
+- The average is zero when the period holds no month other than the reference month.
 
 **Formula**
 
@@ -1507,20 +1445,15 @@ Average = sum of closed monthly totals / closed month count, or zero without clo
 
 ### E-SELL-ORDER-062 · Pipeline permissions and quotations
 
-`report` · trigger `called-by:pipeline` · applies to Customer · confidence high
+`report` · trigger `called-by:get_customer_overview` · applies to Customer · confidence high
 
-Independently include quotation and sales order tiles with read permission and unpaid invoices with accounts access. For quotations count readable submitted Open records addressed to this Customer in this company and sum their company grand totals, defaulting the sum to zero. The overview period does not filter these tiles.
-
-**Conditions**
-
-- Independently include quotation and sales order tiles with read permission and unpaid invoices with accounts access.
-- For quotations count readable submitted Open records addressed to this Customer in this company and sum their company grand totals, defaulting the sum to zero.
+The pipeline section of the customer overview is assembled from independent parts: the quotation tile only with read permission on Quotation, the delivery and billing tiles only with read permission on Sales Order, and the unpaid invoices tile only when the viewer has accounting access. The quotation tile counts, and sums `base_grand_total` of, the permission-visible Quotations of the company that are submitted (`docstatus` 1), have `status` Open and are addressed to this Customer (`quotation_to` Customer, `party_name`). The sum is zero when there are none. The overview period does not filter any pipeline tile.
 
 **Edge cases**
 
-- For quotations count readable submitted Open records addressed to this Customer in this company and sum their company grand totals, defaulting the sum to zero.
+- Quotations that are Partially Ordered, Ordered, Lost or Expired are not counted.
 
-**Evidence** [customer_overview.py L324–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L324-L332) `pipeline`; [customer_overview.py L335–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L335-L348) `quotation_tiles`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
+**Evidence** [customer_overview.py L324–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L324-L332) `pipeline`; [customer_overview.py L335–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L335-L348) `quotation_tiles`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`; [customer_overview.py L88–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L88-L89) `accounts_access`
 
 **Tests cited** `TestCustomerOverview.test_overview_sections`, `TestCustomerOverview.test_invoice_data_needs_accounts_access`
 
@@ -1530,22 +1463,18 @@ Independently include quotation and sales order tiles with read permission and u
 
 ### E-SELL-ORDER-063 · Order backlog
 
-`calculation` · trigger `called-by:<module>` · applies to Customer · confidence high
+`calculation` · trigger `called-by:pipeline` · applies to Customer · confidence high
 
-From readable submitted company orders for the customer exclude Closed, Completed and On Hold. Count delivery candidates below full delivery without delivery skipping and count those dated for delivery strictly before the reference day. Independently count orders below full billing. Sum remaining company grand total shares separately, defaulting empty figures to zero.
-
-**Conditions**
-
-- From readable submitted company orders for the customer exclude Closed, Completed and On Hold.
-- Count delivery candidates below full delivery without delivery skipping and count those dated for delivery strictly before the reference day.
+The sales order tiles read the permission-visible submitted Sales Orders of the customer and company whose status is not Closed, Completed or On Hold. The delivery tile takes those with `per_delivered` below 100 and `skip_delivery_note` 0: it reports their number, how many have a `delivery_date` strictly before today, and the undelivered value. The billing tile takes those with `per_billed` below 100 and reports their number and the unbilled value. Empty sums and counts become zero and the values are not rounded.
 
 **Edge cases**
 
-- Sum remaining company grand total shares separately, defaulting empty figures to zero.
+- An order can appear in both tiles.
+- The constant that lists the excluded statuses is named OPEN_SO_STATUS although those statuses are excluded.
 
 **Formula**
 
-Delivery = sum of `base_grand_total` × (100 − `per_delivered`) / 100. Billing substitutes `per_billed`.
+delivery value = sum(base_grand_total * (100 - per_delivered) / 100); billing value = sum(base_grand_total * (100 - per_billed) / 100)
 
 **Evidence** [customer_overview.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L12-L12) `<module>`; [customer_overview.py L351–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L351-L385) `sales_order_tiles`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
@@ -1557,25 +1486,20 @@ Delivery = sum of `base_grand_total` × (100 − `per_delivered`) / 100. Billing
 
 ### E-SELL-ORDER-064 · Unpaid invoices
 
-`calculation` · trigger `called-by:base_outstanding` · applies to Customer · confidence high
+`calculation` · trigger `called-by:pipeline, get_customer_receivables` · applies to Customer · confidence high
 
-Count readable submitted nonreturn invoices for the customer and company with positive balances, with a separate count due strictly before the reference date. Sum outstanding directly for company-currency accounts and multiply by invoice conversion rate otherwise. Empty figures yield zero.
-
-**Conditions**
-
-- Count readable submitted nonreturn invoices for the customer and company with positive balances, with a separate count due strictly before the reference date.
-- Sum outstanding directly for company-currency accounts and multiply by invoice conversion rate otherwise.
+Unpaid invoices are the permission-visible submitted Sales Invoices of the customer and company that are not returns (`is_return` 0) and have `outstanding_amount` above zero. The function returns their value in company currency, their number, and the number whose `due_date` is strictly before the reference date. An invoice whose `party_account_currency` is the company currency contributes its outstanding amount directly; any other contributes outstanding times `conversion_rate`. Empty results are zero.
 
 **Edge cases**
 
-- Sum outstanding directly for company-currency accounts and multiply by invoice conversion rate otherwise.
-- Empty figures yield zero.
+- Opening invoices are included and no date range applies, unlike the period figures of the overview.
+- `overdue` here is a count of invoices, not an amount.
 
 **Formula**
 
-Value = sum of `outstanding_amount` × (one for company currency, else `conversion_rate`).
+value = sum(outstanding_amount * (1 if party_account_currency = company currency else conversion_rate))
 
-**Evidence** [customer_overview.py L388–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L388-L394) `base_outstanding`; [customer_overview.py L397–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L397-L414) `unpaid_invoices`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
+**Evidence** [customer_overview.py L388–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L388-L394) `base_outstanding`; [customer_overview.py L397–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L397-L414) `unpaid_invoices`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`; [customer_overview.py L61–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L61-L67) `get_customer_receivables`; [customer_overview.py L330–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L330-L331) `pipeline`
 
 **Tests cited** `TestCustomerOverview.test_overview_sections`
 
@@ -1601,17 +1525,11 @@ The receivables panel returns nothing when the user lacks receivables access. Ot
 
 `permission` · trigger `called-by:_unrestricted_read` · applies to Customer · confidence high
 
-Return the floating credit limit. Show full customer exposure only when GL Entry, Sales Order and Delivery Note each have read permission and no match conditions. Otherwise return null usage.
-
-**Conditions**
-
-- Show full customer exposure only when GL Entry, Sales Order and Delivery Note each have read permission and no match conditions.
-- Otherwise return null usage.
+The credit panel returns the customer's credit limit, and as used amount the customer's full outstanding only when the user has read permission without any record restriction on GL Entry, Sales Order and Delivery Note; otherwise the used amount is empty.
 
 **Edge cases**
 
-- Return the floating credit limit.
-- Otherwise return null usage.
+- The used amount is computed without the Sales Order bypass: all unbilled order value counts, even for a customer whose credit check counts only delivered amounts.
 
 **Evidence** [customer_overview.py L96–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L96-L100) `_unrestricted_read`; [customer_overview.py L103–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L103-L112) `credit_position`
 
@@ -1658,11 +1576,16 @@ Days = round(outstanding / (trailing net sales / history)).
 
 Receivables figures come from the Accounts Receivable report for the company and customer as of the requested date, ageing by due date as on the report date with breaks 30, 60 and 90. `outstanding` is the sum over all rows, including negative ones. The overdue figure and the four range amounts are summed only over rows with positive outstanding (overdue is their `total_due`). The not-due bucket is the positive outstanding sum less the overdue figure, and it is listed first, followed by the ranges 0 to 30, 31 to 60, 61 to 90 and above 90 days.
 
+**Edge cases**
+
+- An item due on the report date already counts in the 0 to 30 range and in the overdue figure, although the billing threshold check treats it as not yet overdue ([E-SELL-ORDER-054](/kb/rules/e-sell-order-1/#e-sell-order-054)).
+- An item without a due date is aged by its posting date.
+
 **Formula**
 
 Overdue = positive-row sum of `total_due`. Not due = positive-row outstanding − overdue.
 
-**Evidence** [customer_overview.py L214–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L214-L249) `receivables`
+**Evidence** [customer_overview.py L214–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L214-L249) `receivables`; [accounts_receivable.py L837–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L837-L858) `ReceivablePayableReport.set_ageing`; [accounts_receivable.py L860–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L860-L872) `ReceivablePayableReport.get_ageing_data`
 
 **Tests cited** `TestCustomerOverview.test_receivables_ageing_adds_up_to_outstanding`, `TestCustomerOverview.test_historical_overdue_uses_report_date`
 
@@ -1674,19 +1597,11 @@ Overdue = positive-row sum of `total_due`. Not due = positive-row outstanding �
 
 `calculation` · trigger `called-by:ageing` · applies to Customer · confidence high
 
-Retain all buckets. Sum their values separately for all and overdue buckets, returning zero percentage for zero total and otherwise rounding to one decimal with [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001).
-
-**Conditions**
-
-- Sum their values separately for all and overdue buckets, returning zero percentage for zero total and otherwise rounding to one decimal with [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001).
-
-**Edge cases**
-
-- Sum their values separately for all and overdue buckets, returning zero percentage for zero total and otherwise rounding to one decimal with [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001).
+The ageing block returns all buckets, the total of their values, the total of the overdue buckets and the overdue share: overdue divided by total as a percentage rounded to one decimal, or zero when the total is zero.
 
 **Formula**
 
-Overdue percentage = overdue / total × 100.
+overdue_pct = round(overdue / total * 100, 1), 0 when total is 0
 
 **Evidence** [customer_overview.py L278–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L278-L287) `ageing`
 
@@ -1736,21 +1651,14 @@ The recent transactions list requires access to the customer and company. A `doc
 
 ### E-SELL-ORDER-072 · Transaction rows
 
-`report` · trigger `called-by:_txn_specs` · applies to Customer · confidence high
+`report` · trigger `called-by:get_customer_transactions` · applies to Customer · confidence high
 
-List submitted company records by customer or Customer party for payments, newest transaction date for orders or posting date otherwise, then newest creation, within the supplied limit. Return name, type, translated label, date string and status. Orders and invoices show base grand total, payments show base paid amount with Submitted status. Only invoices show outstanding, scaled by conversion rate unless account and company currency agree, and returns override invoice status to Return.
-
-**Conditions**
-
-- List submitted company records by customer or Customer party for payments, newest transaction date for orders or posting date otherwise, then newest creation, within the supplied limit.
-- Orders and invoices show base grand total, payments show base paid amount with Submitted status.
-- Only invoices show outstanding, scaled by conversion rate unless account and company currency agree, and returns override invoice status to Return.
+Each transaction type is read with the permission-checked list call, restricted to submitted records of the company for the customer (`customer` for orders and invoices; `party_type` Customer with `party` for payments), newest first by transaction date for Sales Orders or posting date otherwise, then by creation, up to the limit. A row carries name, document type, translated type label, date text, status and amount. Sales Invoices and Sales Orders show `base_grand_total`; Payment Entries show `base_paid_amount` with the status Submitted. Only invoices show an outstanding figure, which is `outstanding_amount` as is when the party account currency is the company currency and multiplied by `conversion_rate` otherwise. A return invoice shows the status Return.
 
 **Edge cases**
 
-- List submitted company records by customer or Customer party for payments, newest transaction date for orders or posting date otherwise, then newest creation, within the supplied limit.
-- Return name, type, translated label, date string and status.
-- Only invoices show outstanding, scaled by conversion rate unless account and company currency agree, and returns override invoice status to Return.
+- Payment Entries are not filtered by payment type, so refunds appear alongside receipts.
+- Amounts are not rounded.
 
 **Evidence** [customer_overview.py L440–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L440-L477) `_txn_specs`; [customer_overview.py L480–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L480-L497) `_fetch_rows`
 
@@ -1766,6 +1674,10 @@ List submitted company records by customer or Customer party for payments, newes
 
 After checking access to the customer, the company list is the union of the distinct companies of submitted Sales Invoices, Sales Orders, Quotations addressed to the customer, customer Payment Entries and uncancelled customer GL Entry rows (all filtered to document status 1), taking only types the user can read and using permission-filtered lists. Empty values are removed and the result is sorted.
 
+**Edge cases**
+
+- A company that appears only on draft or cancelled records is not offered.
+
 **Evidence** [customer_overview.py L506–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L506-L523) `get_customer_companies`
 
 **Tests cited** `TestCustomerOverview.test_companies_include_journal_entry_receivables`
@@ -1778,20 +1690,9 @@ After checking access to the customer, the company list is the union of the dist
 
 `defaulting` · trigger `validate` · applies to Installation Note, Installation Note Item · confidence high
 
-For a changed nonblank customer fill unsent name, territory, group, default contact and default address, skipping addresses without read permission unless permissions are ignored. On party or address change render an unsent display from the selected address subject to the same permission override. Fill unsent contact details when the person changes. Then check dates, presence of items and references before income defaults.
+Validating an Installation Note first fills party details, as the form would. When `customer` is new or changed, the customer name, `territory` and `customer_group` are copied into fields the caller did not send, and the default address and default contact are filled the same way; a default address the user may not read is skipped unless permissions are ignored. When the customer or `customer_address` changed and `address_display` was not sent, the display text is rendered from the address, or left empty without one. When `contact_person` changed, unsent contact fields are filled from the contact. A value counts as sent on a new record when it is filled and differs from the new-record default, and on a saved record when it was changed. Date, item table and reference checks and then the income account defaults follow.
 
-**Conditions**
-
-- For a changed nonblank customer fill unsent name, territory, group, default contact and default address, skipping addresses without read permission unless permissions are ignored.
-- On party or address change render an unsent display from the selected address subject to the same permission override.
-- Fill unsent contact details when the person changes.
-- Then check dates, presence of items and references before income defaults.
-
-**Edge cases**
-
-- For a changed nonblank customer fill unsent name, territory, group, default contact and default address, skipping addresses without read permission unless permissions are ignored.
-
-**Evidence** [installation_note.py L66–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L66-L74) `InstallationNote.validate`; [transaction_base.py L316–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L316-L361) `TransactionBase.set_customer_details`
+**Evidence** [installation_note.py L66–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L66-L74) `InstallationNote.validate`; [transaction_base.py L302–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L302-L361) `TransactionBase`
 
 ---
 
@@ -1801,18 +1702,13 @@ For a changed nonblank customer fill unsent name, territory, group, default cont
 
 `defaulting` · trigger `validate` · applies to Installation Note, Installation Note Item · confidence high
 
-Visit items sorted by code with blank keys first. Only for rows supplying both code and income account different from the cached company default, pass the row account as the item’s company income default.
-
-**Conditions**
-
-- Visit items sorted by code with blank keys first.
-- Only for rows supplying both code and income account different from the cached company default, pass the row account as the item’s company income default.
+After the other checks, validation walks the rows sorted by item code (blank codes first). For a row with both an item code and an `income_account` that differs from the company `default_income_account`, the account is offered as the Item default for that company: if the Item already has a default row for the company, the account is written only when that row has no income account yet; otherwise a new default row is inserted for the company. The Item cache is cleared after a write.
 
 **Edge cases**
 
-- Visit items sorted by code with blank keys first.
+- This writes to the Item master during an ordinary save of the note.
 
-**Evidence** [installation_note.py L72–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L72-L74) `InstallationNote.validate`; [selling_controller.py L1468–1481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1468-L1481) `set_default_income_account_for_item`
+**Evidence** [installation_note.py L72–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L72-L74) `InstallationNote.validate`; [selling_controller.py L1468–1481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1468-L1481) `set_default_income_account_for_item`; [item.py L1733–1746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1733-L1746) `set_item_default`
 
 ---
 
@@ -1822,22 +1718,13 @@ Visit items sorted by code with blank keys first. Only for rows supplying both c
 
 `validation` · trigger `validate` · applies to Installation Note, Installation Note Item · confidence high
 
-For every row naming a delivery compare its posting date to the installation date. Same-day installation passes and unreferenced rows are skipped.
-
-**Conditions**
-
-- For every row naming a delivery compare its posting date to the installation date.
-- Same-day installation passes and unreferenced rows are skipped.
+For every row that names a Delivery Note (`prevdoc_docname`), the note is refused when the posting date of that Delivery Note is later than the installation date (`inst_date`). Installation on the delivery day is allowed and rows without a delivery reference are not checked. This check runs before the item table and reference checks.
 
 **Refused when**
 
-- Reject an earlier installation and identify the item.
+- The installation date is before the delivery date; the item is named.
 
-**Edge cases**
-
-- Same-day installation passes and unreferenced rows are skipped.
-
-**Evidence** [installation_note.py L68–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L68-L68) `InstallationNote.validate`; [installation_note.py L152–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L152-L159) `InstallationNote.validate_installation_date`
+**Evidence** [installation_note.py L66–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L66-L70) `InstallationNote.validate`; [installation_note.py L152–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L152-L159) `InstallationNote.validate_installation_date`
 
 ---
 
@@ -1847,17 +1734,13 @@ For every row naming a delivery compare its posting date to the installation dat
 
 `validation` · trigger `validate` · applies to Installation Note, Installation Note Item · confidence high
 
-Require a nonempty installation item table before checking delivery references.
-
-**Conditions**
-
-- Require a nonempty installation item table before checking delivery references.
+An Installation Note with an empty item table is refused on validation; the user is asked to pull items from a Delivery Note. The check runs after the installation date check and before the reference checks.
 
 **Refused when**
 
-- If empty ask the user to bring in delivery items.
+- The item table is empty.
 
-**Evidence** [installation_note.py L69–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L69-L69) `InstallationNote.validate`; [installation_note.py L161–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L161-L163) `InstallationNote.check_item_table`
+**Evidence** [installation_note.py L66–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L66-L70) `InstallationNote.validate`; [installation_note.py L161–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L161-L163) `InstallationNote.check_item_table`
 
 ---
 
@@ -1867,20 +1750,21 @@ Require a nonempty installation item table before checking delivery references.
 
 `validation` · trigger `validate` · applies to Installation Note, Installation Note Item · confidence high
 
-When a detail key exists look up its parent and submission state, then require that parent to equal the named delivery. Compare referenced delivery customer and company and detail item code against nonblank source values. Repeated detail references are allowed.
-
-**Conditions**
-
-- When a detail key exists look up its parent and submission state, then require that parent to equal the named delivery.
+For each row with a `prevdoc_detail_docname`, the referenced Delivery Note Item must exist and be submitted, and its parent must equal the row `prevdoc_docname`. Then the general previous-document check compares `customer` and `company` with every distinct Delivery Note named, and `item_code` with each referenced Delivery Note Item. A source value that is empty is not compared, and several rows may reference the same Delivery Note Item.
 
 **Refused when**
 
-- Reject a missing or nonsubmitted detail and require submitted delivery.
-- Reject a detail outside the specified delivery and identify the row.
-- Reject an unresolved document reference as invalid.
-- Reject different customer, company or item and require a matching value.
+- The referenced delivery row is missing or not submitted.
+- The referenced row does not belong to the named Delivery Note.
+- A referenced document cannot be found (invalid reference).
+- Customer, company or item differs from the referenced document.
 
-**Evidence** [installation_note.py L76–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L76-L91) `InstallationNote.validate_with_previous_doc`; [installation_note.py L93–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L93-L115) `InstallationNote.validate_prevdoc_references`; [transaction_base.py L129–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L129-L155) `TransactionBase.validate_with_previous_doc`
+**Edge cases**
+
+- Rows without any reference are accepted.
+- A row with `prevdoc_docname` but no detail reference gets only the header comparison, so the submitted state of that Delivery Note is not checked here.
+
+**Evidence** [installation_note.py L76–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L76-L91) `InstallationNote.validate_with_previous_doc`; [installation_note.py L93–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L93-L115) `InstallationNote.validate_prevdoc_references`; [transaction_base.py L108–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L155) `TransactionBase`
 
 **Tests cited** `TestInstallationNote.test_item_must_match_delivery_note_row`, `TestInstallationNote.test_cannot_install_against_cancelled_delivery_note`, `TestInstallationNote.test_cannot_install_against_foreign_delivery_row`
 
@@ -1892,17 +1776,12 @@ When a detail key exists look up its parent and submission state, then require t
 
 `validation` · trigger `on_submit` · applies to Installation Note, Installation Note Item · confidence high
 
-For each installation row read the item serialization flag. An exact value of one requires a truthy serial field. Other values forbid nonblank trimmed serial text.
-
-**Conditions**
-
-- For each installation row read the item serialization flag.
-- An exact value of one requires a truthy serial field.
+When the note is submitted, each row is checked against the Item flag `has_serial_no`. A serialised item (flag 1) requires a filled `serial_no`; any other item must have no serial text apart from white space. The check is made row by row, immediately before that row serial list is parsed, and it is not made on save.
 
 **Refused when**
 
-- Reject missing serials on a serialized item.
-- Reject serials for an unserialized item.
+- A serialised item has no serial number.
+- A serial number is given for an item that is not serialised.
 
 **Evidence** [installation_note.py L117–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L117-L122) `InstallationNote.is_serial_no_added`; [installation_note.py L140–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L140-L145) `InstallationNote.validate_serial_no`; [installation_note.py L168–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L168-L169) `InstallationNote.on_submit`
 
@@ -1914,20 +1793,18 @@ For each installation row read the item serialization flag. An exact value of on
 
 `validation` · trigger `on_submit` · applies to Installation Note, Installation Note Item · confidence high
 
-For a truthy row serial field trim the whole string, split commas and newlines and trim each initially nonempty token. Require distinct tokens and, for a nonzero quantity, exactly its absolute count. Check each key for existence. Parse the delivery detail serial list the same way without a count requirement.
-
-**Conditions**
-
-- For a truthy row serial field trim the whole string, split commas and newlines and trim each initially nonempty token.
-- Require distinct tokens and, for a nonzero quantity, exactly its absolute count.
-- Check each key for existence.
-- Parse the delivery detail serial list the same way without a count requirement.
+On submit, the `serial_no` text of a row is trimmed, split at commas and line breaks, and each non-empty piece is trimmed. A repeated serial number is refused. When the row quantity is not zero, the number of serial numbers must equal its absolute value. Each number must then exist as a Serial No record. The serial list of the referenced Delivery Note Item is parsed the same way but without a count check.
 
 **Refused when**
 
-- Reject a repeated serial and name it.
-- Reject the wrong count and state the required count and item.
-- Reject an unknown serial and name it.
+- A serial number is entered more than once.
+- The count of serial numbers differs from the quantity.
+- A serial number does not exist.
+
+**Edge cases**
+
+- A piece that holds only spaces survives the empty test and becomes an empty serial number after trimming.
+- A fractional quantity can never match the count.
 
 **Evidence** [installation_note.py L124–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L124-L127) `InstallationNote.is_serial_no_exist`; [installation_note.py L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L129-L131) `InstallationNote.get_prevdoc_serial_no`; [installation_note.py L140–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L140-L150) `InstallationNote.validate_serial_no`; [utils.py L624–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L624-L641) `get_valid_serial_nos`
 
@@ -1939,20 +1816,20 @@ For a truthy row serial field trim the whole string, split commas and newlines a
 
 `validation` · trigger `on_submit` · applies to Installation Note, Installation Note Item · confidence high
 
-Only if the delivery detail has parsed serials, require membership of each current serial in that list. The current list is initialized before iteration and replaced only on rows with serial text, so a blank row can reuse the prior list.
-
-**Conditions**
-
-- Only if the delivery detail has parsed serials, require membership of each current serial in that list.
-- The current list is initialized before iteration and replaced only on rows with serial text, so a blank row can reuse the prior list.
+On submit, when the referenced Delivery Note Item has serial numbers in its `serial_no` text, every serial number of the current list must be among them; otherwise the note is refused. The current list is replaced only by rows that have serial text, so a row without serials is checked against the list left over from an earlier row. When the delivery row has no serial text, no membership check is made.
 
 **Refused when**
 
-- Reject a serial outside the referenced delivery and identify both.
+- A serial number does not belong to the referenced Delivery Note.
 
-**Edge cases**
+**Porting notes**
 
-- The current list is initialized before iteration and replaced only on rows with serial text, so a blank row can reuse the prior list.
+- Reset the list for every row in a port unless the carry-over is wanted.
+
+**Open questions**
+
+- What the lookup of the delivery serial list returns for a row without a detail reference was not established.
+- Only the `serial_no` text is compared; serial and batch bundles of the delivery row are not read.
 
 **Evidence** [installation_note.py L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L129-L131) `InstallationNote.get_prevdoc_serial_no`; [installation_note.py L133–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L133-L138) `InstallationNote.is_serial_no_match`; [installation_note.py L140–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L140-L150) `InstallationNote.validate_serial_no`
 
@@ -1964,25 +1841,13 @@ Only if the delivery detail has parsed serials, require membership of each curre
 
 `state` · trigger `on_submit` · applies to Installation Note, Installation Note Item · confidence high
 
-On update store Draft. On submission check serials first. On submission and cancellation recompute each referenced delivery detail’s installed quantity as the sum of linked submitted installation quantities, forcing the current parent in on submit and out on cancel, defaulting to zero. Refresh delivery percentages and check overflow before writing Submitted or Cancelled respectively.
-
-**Conditions**
-
-- On update store Draft.
-- On submission check serials first.
-- On submission and cancellation recompute each referenced delivery detail’s installed quantity as the sum of linked submitted installation quantities, forcing the current parent in on submit and out on cancel, defaulting to zero.
-- Refresh delivery percentages and check overflow before writing Submitted or Cancelled respectively.
-
-**Edge cases**
-
-- On submission and cancellation recompute each referenced delivery detail’s installed quantity as the sum of linked submitted installation quantities, forcing the current parent in on submit and out on cancel, defaulting to zero.
-- Refresh delivery percentages and check overflow before writing Submitted or Cancelled respectively.
+Saving the note writes `status` Draft. On submit the serial checks run first, then the Delivery Note figures are recalculated, then `status` is written as Submitted. On cancel the figures are recalculated and `status` becomes Cancelled. For each referenced Delivery Note Item, `installed_qty` is set to the sum of `qty` over Installation Note Item rows that point to it and are submitted, including the rows of the current note on submit and excluding them on cancel, or zero when there are none; the modification stamp of the row is updated. The delivery percentages are refreshed next and the quantity ceiling is checked last.
 
 **Porting notes**
 
-- Keep the dependent writes transactional because the quantity check follows them.
+- The writes precede the ceiling check, so a port must run them in one transaction.
 
-**Evidence** [installation_note.py L165–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L165-L166) `InstallationNote.on_update`; [installation_note.py L168–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L168-L171) `InstallationNote.on_submit`; [installation_note.py L173–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L173-L175) `InstallationNote.on_cancel`; [installation_note.py L47–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L47-L64) `InstallationNote.__init__`; [status_updater.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L211-L213) `StatusUpdater.update_prevdoc_status`; [status_updater.py L634–667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L634-L667) `StatusUpdater.update_qty`; [status_updater.py L687–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L687-L726) `StatusUpdater._update_children`
+**Evidence** [installation_note.py L165–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L165-L175) `InstallationNote`; [installation_note.py L47–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L47-L64) `InstallationNote.__init__`; [status_updater.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L211-L213) `StatusUpdater.update_prevdoc_status`; [status_updater.py L634–667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L634-L667) `StatusUpdater`; [status_updater.py L687–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L687-L726) `StatusUpdater._update_children`
 
 **Tests cited** `TestInstallationNote.test_return_does_not_block_note_cancellation`
 
@@ -1994,25 +1859,13 @@ On update store Draft. On submission check serials first. On submission and canc
 
 `calculation` · trigger `called-by:update_prevdoc_status` · applies to Installation Note, Installation Note Item · confidence high
 
-For each distinct nonempty delivery reference fetch all its delivery rows. Cap absolute installed quantity at absolute delivered quantity per row. Use zero if the denominator vanishes, otherwise round percentage to six decimals with ties to even. Snap at or above 99.999999 to 100. Below 0.001 label Not Installed, at completion Fully Installed, otherwise Partly Installed. Recompute parent status and persist with notification.
-
-**Conditions**
-
-- For each distinct nonempty delivery reference fetch all its delivery rows.
-- Use zero if the denominator vanishes, otherwise round percentage to six decimals with ties to even.
-- Below 0.001 label Not Installed, at completion Fully Installed, otherwise Partly Installed.
-- Recompute parent status and persist with notification.
-
-**Edge cases**
-
-- Use zero if the denominator vanishes, otherwise round percentage to six decimals with ties to even.
-- Below 0.001 label Not Installed, at completion Fully Installed, otherwise Partly Installed.
+For each distinct Delivery Note named on the rows, all its Delivery Note Item rows are read. `per_installed` is the sum over rows of the smaller of the absolute `installed_qty` and the absolute `qty`, divided by the sum of absolute `qty`, times 100, rounded to 6 decimals; it is zero when the denominator is zero. A result of 99.999999 or more is stored as 100. `installation_status` is Not Installed below 0.001, Fully Installed at 99.999999 or more and Partly Installed in between. The Delivery Note own status is then recomputed and all values are written directly with a change notification.
 
 **Formula**
 
-`per_installed` = 100 × sum of min(abs(`installed_qty`), abs(`qty`)) / sum of abs(`qty`).
+per_installed = 100 * sum(min(abs(installed_qty), abs(qty))) / sum(abs(qty))
 
-**Evidence** [installation_note.py L47–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L47-L64) `InstallationNote.__init__`; [installation_note.py L168–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L168-L171) `InstallationNote.on_submit`; [installation_note.py L173–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L173-L175) `InstallationNote.on_cancel`; [status_updater.py L729–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L729-L767) `StatusUpdater._calculate_target_parent_percentage`; [status_updater.py L769–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L769-L830) `StatusUpdater._update_percent_field_in_targets`; [status_updater.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L12-L12) `<module>`
+**Evidence** [installation_note.py L47–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L47-L64) `InstallationNote.__init__`; [status_updater.py L769–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L769-L830) `StatusUpdater`; [status_updater.py L728–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L728-L767) `StatusUpdater`; [status_updater.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L12-L12) `<module>`
 
 **Tests cited** `TestInstallationNote.test_return_does_not_block_note_cancellation`
 
@@ -2024,28 +1877,22 @@ For each distinct nonempty delivery reference fetch all its delivery rows. Cap a
 
 `validation` · trigger `on_submit` · applies to Installation Note, Installation Note Item · confidence high
 
-Skip on cancellation. Check referenced submitted delivery details including bundles and nonstock items only when installed exceeds delivered less returned stock divided by the conversion factor. For a nonzero ceiling use item allowance or, when false, the global quantity allowance. Installation receives no delivery bypass role.
-
-**Conditions**
-
-- Skip on cancellation.
-- Check referenced submitted delivery details including bundles and nonstock items only when installed exceeds delivered less returned stock divided by the conversion factor.
-- For a nonzero ceiling use item allowance or, when false, the global quantity allowance.
+On submit, but not on cancel, each referenced submitted Delivery Note Item whose installed quantity exceeds its ceiling is checked. The ceiling is the delivered `qty` less `returned_qty` divided by `conversion_factor`; product bundles and non-stock items are included. With a ceiling of zero, any positive installed quantity is refused. Otherwise the allowance percentage is the Item `over_delivery_receipt_allowance`, or the Stock Settings value of the same name when the item has none, and the note is refused when the excess percentage is more than 0.01 above the allowance. No role can bypass the refusal for installation.
 
 **Settings**
 
-- Item then Stock Settings `over_delivery_receipt_allowance` sets tolerance.
+- Item and Stock Settings `over_delivery_receipt_allowance`: tolerance in percent.
 
 **Refused when**
 
-- Reject positive installations against zero remaining capacity and require reduction.
-- Reject excess percentage more than 0.01 above allowance and give the reduction to the allowed maximum.
+- A positive quantity is installed although nothing remains to install.
+- The installed quantity exceeds the ceiling plus allowance; the user is told by how much to reduce.
 
 **Formula**
 
-Ceiling = `qty` − `returned_qty` / `conversion_factor`. Excess percentage = 100 × (`installed_qty` − ceiling) / ceiling. Maximum = ceiling × (100 + allowance) / 100.
+ceiling = qty - returned_qty / conversion_factor; excess % = 100 * (installed_qty - ceiling) / ceiling; maximum = ceiling * (100 + allowance) / 100
 
-**Evidence** [installation_note.py L47–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L47-L64) `InstallationNote.__init__`; [installation_note.py L168–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L168-L171) `InstallationNote.on_submit`; [installation_note.py L173–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L173-L175) `InstallationNote.on_cancel`; [status_updater.py L346–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L346-L349) `StatusUpdater.validate_qty`; [status_updater.py L363–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L363-L364) `StatusUpdater.validate_qty`; [status_updater.py L416–460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L416-L460) `StatusUpdater.validate_qty`; [status_updater.py L476–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L476-L520) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L901–952](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L901-L952) `get_allowance_for`
+**Evidence** [installation_note.py L47–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L47-L64) `InstallationNote.__init__`; [status_updater.py L348–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L348-L348) `StatusUpdater.validate_qty`; [status_updater.py L363–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L363-L364) `StatusUpdater.validate_qty`; [status_updater.py L416–460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L416-L460) `StatusUpdater`; [status_updater.py L476–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L476-L520) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L901–960](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L901-L960) `get_allowance_for`
 
 **Tests cited** `TestInstallationNote.test_returned_qty_is_not_installable`, `TestInstallationNote.test_full_return_blocks_installation`, `TestInstallationNote.test_return_does_not_block_note_cancellation`, `TestInstallationNote.test_over_installation_blocked_for_non_stock_item`
 
@@ -2057,7 +1904,7 @@ Ceiling = `qty` − `returned_qty` / `conversion_factor`. Excess percentage = 10
 
 `naming` · trigger `autoname` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Use the parent item code as bundle key. Validation checks parent eligibility, components, reverse nesting, conversion, positivity and whole units in that order.
+A Product Bundle is named after its parent item code (`new_item_code`), so there is at most one bundle per item. Every save, of a disabled bundle too, checks in this order: the parent item, the component items, reverse nesting, component units, component quantities and then whole-number and disabled units.
 
 **Evidence** [product_bundle.py L29–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L29-L30) `ProductBundle.autoname`; [product_bundle.py L32–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L32-L40) `ProductBundle.validate`
 
@@ -2069,16 +1916,12 @@ Use the parent item code as bundle key. Validation checks parent eligibility, co
 
 `validation` · trigger `validate` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Read the parent item’s stock flag first and fixed asset flag second. Both must be false.
-
-**Conditions**
-
-- Both must be false.
+The parent item of a Product Bundle must be neither a stock item (`is_stock_item`) nor a fixed asset (`is_fixed_asset`). The stock flag is tested first.
 
 **Refused when**
 
-- Reject a stock parent and identify it.
-- Reject a fixed asset parent and identify it.
+- The parent item is a stock item.
+- The parent item is a fixed asset.
 
 **Evidence** [product_bundle.py L78–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L78-L83) `ProductBundle.validate_main_item`
 
@@ -2090,16 +1933,12 @@ Read the parent item’s stock flag first and fixed asset flag second. Both must
 
 `validation` · trigger `validate` · applies to Product Bundle, Product Bundle Item · confidence high
 
-For each component compare its key to the parent, then search enabled bundles by component name. Disabled child bundles alone do not prevent use.
-
-**Conditions**
-
-- For each component compare its key to the parent, then search enabled bundles by component name.
+Components are checked row by row: a row may not use the parent item itself, and may not use an item that names an enabled (`disabled` 0) Product Bundle. An item whose bundle is disabled can be a component.
 
 **Refused when**
 
-- Reject self-reference by row.
-- Reject an enabled bundle component and ask for its removal.
+- A row uses the bundle parent item.
+- A row uses an item that has an enabled Product Bundle.
 
 **Evidence** [product_bundle.py L85–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L85-L98) `ProductBundle.validate_child_items`
 
@@ -2113,11 +1952,11 @@ For each component compare its key to the parent, then search enabled bundles by
 
 `validation` · trigger `validate` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Join components to enabled bundles other than the current bundle and take one unordered match using this parent code as component. Even a disabled current bundle runs this check.
+The bundle is refused when its parent item is already a component of another enabled Product Bundle, because that bundle would then nest this one. Only one match is looked up and named. The check runs even when the bundle being saved is disabled.
 
 **Refused when**
 
-- Reject a match and identify the containing bundle.
+- The parent item is a component of another enabled bundle, which is named.
 
 **Evidence** [product_bundle.py L100–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L100-L119) `ProductBundle.validate_not_nested`
 
@@ -2131,19 +1970,11 @@ Join components to enabled bundles other than the current bundle and take one un
 
 `validation` · trigger `validate` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Skip absent units, unresolved items and stock units. Accept an existing conversion detail under the item or its variant template regardless of value, or a truthy global conversion from the supplied unit to stock unit.
-
-**Conditions**
-
-- Skip absent units, unresolved items and stock units.
+For each component row with a `uom`, the check is skipped when the item is not found or the unit is its `stock_uom`. Otherwise the unit is accepted when a UOM Conversion Detail row for that unit exists under the item or its template (`variant_of`), whatever its value, or when the global conversion search from the unit to the stock unit returns a non-zero factor.
 
 **Refused when**
 
-- Otherwise refuse the row and require a configured conversion or stock unit.
-
-**Edge cases**
-
-- Skip absent units, unresolved items and stock units.
+- The unit has no conversion to the item stock unit; the user is told to add one or use the stock unit.
 
 **Evidence** [product_bundle.py L121–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L121-L142) `ProductBundle.validate_child_items_uom`
 
@@ -2157,22 +1988,13 @@ Skip absent units, unresolved items and stock units. Accept an existing conversi
 
 `calculation` · trigger `called-by:validate_child_items_uom` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Use unity for identical units, then a positive direct factor, then reciprocal of a positive inverse factor. Otherwise try positive same-category pairs with common source then common destination, taking the first ordered by both record names. Round reciprocal and pair results to conversion value precision per [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001). No route yields no factor.
-
-**Conditions**
-
-- Use unity for identical units, then a positive direct factor, then reciprocal of a positive inverse factor.
-- Otherwise try positive same-category pairs with common source then common destination, taking the first ordered by both record names.
-
-**Edge cases**
-
-- Otherwise try positive same-category pairs with common source then common destination, taking the first ordered by both record names.
+The global unit conversion factor is 1.0 for identical units. Otherwise it is the value of a positive direct UOM Conversion Factor, returned unrounded; failing that, the reciprocal of a positive inverse factor. Failing that, two positive factors of the same category that share the source unit, and then two that share the target unit, are combined as a ratio, taking the first pair ordered by the two record names. The reciprocal and the ratios are rounded to the precision of the factor `value`. Without any route there is no factor.
 
 **Formula**
 
-Common source ratio = factor to stock / factor to submitted unit. Common destination ratio = factor from submitted unit / factor from stock.
+shared source: factor(to stock unit) / factor(to row unit); shared target: factor(from row unit) / factor(from stock unit)
 
-**Evidence** [product_bundle.py L136–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L136-L137) `ProductBundle.validate_child_items_uom`; [item.py L1772–1839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1772-L1839) `get_uom_conv_factor`
+**Evidence** [product_bundle.py L136–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L136-L137) `ProductBundle.validate_child_items_uom`; [item.py L1772–1840](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1772-L1840) `get_uom_conv_factor`
 
 **Tests cited** `TestProductBundle.test_component_uom_resolved_by_global_conversion_is_allowed`
 
@@ -2184,21 +2006,13 @@ Common source ratio = factor to stock / factor to submitted unit. Common destina
 
 `validation` · trigger `validate` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Require every bundle line to have quantity strictly greater than zero before unit checks.
-
-**Conditions**
-
-- Require every bundle line to have quantity strictly greater than zero before unit checks.
+Every component row must have a quantity above zero. The check runs after the unit conversion check and before the whole-number check.
 
 **Refused when**
 
-- Reject zero or negative quantity and request an increase or removal.
+- A component quantity is zero or negative; the user is asked to raise it or remove the row.
 
-**Edge cases**
-
-- Require every bundle line to have quantity strictly greater than zero before unit checks.
-
-**Evidence** [product_bundle.py L144–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L144-L151) `ProductBundle.validate_child_items_qty_non_zero`
+**Evidence** [product_bundle.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L36-L37) `ProductBundle.validate`; [product_bundle.py L144–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L144-L151) `ProductBundle.validate_child_items_qty_non_zero`
 
 ---
 
@@ -2208,21 +2022,19 @@ Require every bundle line to have quantity strictly greater than zero before uni
 
 `validation` · trigger `validate` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Check unit enablement and cache the subset of distinct nonblank units requiring whole numbers. For each such component round nonzero quantity to its field precision per [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001) and compare it with integer truncation. Other units bypass the integer test.
-
-**Conditions**
-
-- For each such component round nonzero quantity to its field precision per [E-SELL-ORDER-001](/kb/rules/e-sell-order-1/#e-sell-order-001) and compare it with integer truncation.
+At the end of validation the units of all child rows are collected. A disabled unit (`enabled` 0) refuses the save. For rows whose unit has `must_be_whole_number`, a non-zero `qty` is rounded to the field precision and must then equal its integer part.
 
 **Settings**
 
-- UOM `must_be_whole_number` activates integer checking.
+- UOM `enabled`: a disabled unit cannot be used.
+- UOM `must_be_whole_number`: the quantity must be whole.
 
 **Refused when**
 
-- Reject fractional quantities after rounding and identify row and unit.
+- A unit used on a row is disabled.
+- A quantity is fractional for a whole-number unit; row and unit are named.
 
-**Evidence** [product_bundle.py L37–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L37-L40) `ProductBundle.validate`; [transaction_base.py L770–795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L770-L795) `get_whole_number_uoms`; [transaction_base.py L825–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L825-L841) `validate_qty_is_integer`
+**Evidence** [product_bundle.py L37–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L37-L40) `ProductBundle.validate`; [transaction_base.py L770–795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L770-L795) `validate_uom_is_integer`; [transaction_base.py L825–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L825-L841) `validate_qty_is_integer`; [uom.py L10–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/uom/uom.py#L10-L17) `validate_uoms_are_enabled`
 
 ---
 
@@ -2232,16 +2044,16 @@ Check unit enablement and cache the subset of distinct nonblank units requiring 
 
 `validation` · trigger `on_trash` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Search submitted item rows by parent item code across delivery notes, sales and POS invoices, purchase receipts and invoices, stock entries, stock reconciliations, sales and purchase orders and material requests. Use Detail for stock entries and Item for the rest. Collect a parent link per match without deduplication.
-
-**Conditions**
-
-- Use Detail for stock entries and Item for the rest.
-- Collect a parent link per match without deduplication.
+Deleting a Product Bundle is refused when a submitted item row for the parent item exists on a Delivery Note, Sales Invoice, POS Invoice, Purchase Receipt, Purchase Invoice, Stock Entry, Stock Reconciliation, Sales Order, Purchase Order or Material Request (Stock Entry rows are in the Detail table). Every matching row adds a link to its parent document, so a document can be listed more than once.
 
 **Refused when**
 
-- Block deletion if any match exists and list documents to cancel.
+- The bundle parent item appears on submitted documents; they are listed and must be cancelled first.
+
+**Edge cases**
+
+- Draft and cancelled documents do not block, and Quotations are not searched.
+- The search is by item code only, so use of the item before the bundle existed also blocks.
 
 **Evidence** [product_bundle.py L42–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L42-L76) `ProductBundle.on_trash`
 

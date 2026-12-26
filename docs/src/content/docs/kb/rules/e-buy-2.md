@@ -1,5 +1,5 @@
 ---
-title: "E-BUY: rules 121 to 240"
+title: "E-BUY: rules 122 to 241"
 description: "Rule catalogue for Buying, part 2 of 4."
 sidebar:
   hidden: true
@@ -9,18 +9,6 @@ pagefind: true
 
 
 Part 2 of 4 for [Buying](/kb/trade/e-buy/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-buy-121"></a>
-
-### E-BUY-121 · Purchase Order fields from tc_name to per_billed
-
-`data-model` · trigger `called-by:frappe.new_doc` · applies to Purchase Order · confidence high
-
-The Purchase Order definition declares these fields. `tc_name` is a link to Terms and Conditions. `terms` is a formatted text. `status` is a selection among Draft, On Hold, To Pay, To Receive and Bill, To Bill, To Receive, Completed, Cancelled, Closed, Delivered, or blank; it is mandatory, read-only, defaulted to Draft, left out of copies. `ref_sq` is a link to Supplier Quotation; it is read-only, left out of copies. `party_account_currency` is a link to Currency; it is read-only, hidden, left out of copies. `inter_company_order_reference` is a link to Sales Order; it is read-only, left out of copies. `remarks` is a long text; it is left out of copies. `per_received` is a percentage; it is read-only, left out of copies; it is shown only when the record has already been saved. `per_billed` is a percentage; it is read-only, left out of copies; it is shown only when the record has already been saved.
-
-**Evidence** [purchase_order.json L886–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L886-L977) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
-
----
 
 <a id="e-buy-122"></a>
 
@@ -220,7 +208,7 @@ Purchase Receipt Item Supplied is a child table that exists only as rows of a pa
 
 `data-model` · trigger `called-by:frappe.new_doc` · applies to Request for Quotation · confidence high
 
-The Request for Quotation definition declares these fields. `naming_series` is a selection among PUR-RFQ-.YYYY.-; it is mandatory, settable only once, left out of copies. `company` is a link to Company; it is mandatory, prefilled with the last selected value. `vendor` is a link to Supplier; it is read-only, hidden, left out of copies. `transaction_date` is a date; it is mandatory, defaulted to Today. `suppliers` is a child table of Request for Quotation Supplier rows; it is mandatory. `items` is a child table of Request for Quotation Item rows; it is mandatory. The section holding `email_template`, `message_for_supplier` is shown only when at least one row of `suppliers` has `send_email` on. `email_template` is a link to Email Template. `message_for_supplier` is a formatted text; it is defaulted to Please supply the specified items at the best possible rates, editable after submission; it is shown only when `use_html` is off; it becomes mandatory when `use_html` is off. `tc_name` is a link to Terms and Conditions. `terms` is a formatted text. `select_print_heading` is a link to Print Heading; it is editable after submission, left out of copies. `letter_head` is a link to Letter Head; it is editable after submission. `opportunity` is a link to Opportunity; it is read-only. `status` is a selection among Draft, Submitted, Cancelled, or blank; it is mandatory, read-only, left out of copies. `amended_from` is a link to Request for Quotation; it is read-only, left out of copies. `preview` is an action button; it is shown only when the document is not submitted.
+The Request for Quotation definition declares these fields. `naming_series` is a selection among PUR-RFQ-.YYYY.-; it is mandatory, settable only once, left out of copies. `company` is a link to Company; it is mandatory, prefilled with the last selected value. `vendor` is a link to Supplier; it is read-only, hidden, left out of copies. `transaction_date` is a date; it is mandatory, defaulted to Today. `suppliers` is a child table of Request for Quotation Supplier rows; it is mandatory. `items` is a child table of Request for Quotation Item rows; it is mandatory. Which of the email fields are shown only when a supplier is marked for email is stated in [E-BUY-433](/kb/rules/e-buy-4/#e-buy-433). `email_template` is a link to Email Template. `message_for_supplier` is a formatted text; it is defaulted to Please supply the specified items at the best possible rates, editable after submission; it is shown only when `use_html` is off; it becomes mandatory when `use_html` is off. `tc_name` is a link to Terms and Conditions. `terms` is a formatted text. `select_print_heading` is a link to Print Heading; it is editable after submission, left out of copies. `letter_head` is a link to Letter Head; it is editable after submission. `opportunity` is a link to Opportunity; it is read-only. `status` is a selection among Draft, Submitted, Cancelled, or blank; it is mandatory, read-only, left out of copies. `amended_from` is a link to Request for Quotation; it is read-only, left out of copies. `preview` is an action button; it is shown only while the document is a draft (hidden once submitted or cancelled).
 
 **Evidence** [request_for_quotation.json L56–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.json#L56-L205) `<module>`; [request_for_quotation.json L206–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.json#L206-L265) `<module>`; [request_for_quotation.py L33–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L33-L78) `<module>`
 
@@ -232,7 +220,7 @@ The Request for Quotation definition declares these fields. `naming_series` is a
 
 `data-model` · trigger `called-by:frappe.new_doc` · applies to Request for Quotation · confidence high
 
-The Request for Quotation definition declares these fields. The section holding `schedule_date`, `incoterm`, `named_place`, `html_llwp`, `send_attached_files`, `send_document_print`, `billing_address`, `billing_address_display`, `has_unit_price_items`, `subject`, `mfs_html`, `use_html` is shown only when at least one row of `suppliers` has `send_email` on. `schedule_date` is a date. `incoterm` is a link to Incoterm. `named_place` is a short text; it is shown only when `incoterm` has a value. `html_llwp` is a display-only area; it is read-only. `send_attached_files` is a yes/no flag; it is defaulted to on. `send_document_print` is a yes/no flag; it is defaulted to off. `billing_address` is a link to Address. `billing_address_display` is a formatted text; it is read-only. `has_unit_price_items` is a yes/no flag; it is hidden, defaulted to off, left out of copies. `subject` is a short text; it is mandatory, defaulted to Request for Quotation, never null. `mfs_html` is a code text; it is editable after submission; it is shown only when `use_html` is on; it becomes mandatory when `use_html` is on. `use_html` is a yes/no flag; it is hidden, defaulted to off. `shipping_address` is a link to Address. `shipping_address_display` is a formatted text; it is read-only. `title` is a short text; it is editable after submission, left out of copies.
+The Request for Quotation definition declares these fields. Section visibility of these fields is stated in [E-BUY-433](/kb/rules/e-buy-4/#e-buy-433). `schedule_date` is a date. `incoterm` is a link to Incoterm. `named_place` is a short text; it is shown only when `incoterm` has a value. `html_llwp` is a display-only area; it is read-only. `send_attached_files` is a yes/no flag; it is defaulted to on. `send_document_print` is a yes/no flag; it is defaulted to off. `billing_address` is a link to Address. `billing_address_display` is a formatted text; it is read-only. `has_unit_price_items` is a yes/no flag; it is hidden, defaulted to off, left out of copies. `subject` is a short text; it is mandatory, defaulted to Request for Quotation, never null. `mfs_html` is a code text; it is editable after submission; it is shown only when `use_html` is on; it becomes mandatory when `use_html` is on. `use_html` is a yes/no flag; it is hidden, defaulted to off. `shipping_address` is a link to Address. `shipping_address_display` is a formatted text; it is read-only. `title` is a short text; it is editable after submission, left out of copies.
 
 **Evidence** [request_for_quotation.json L266–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.json#L266-L385) `<module>`; [request_for_quotation.py L33–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L33-L78) `<module>`
 
@@ -328,7 +316,7 @@ Request for Quotation Supplier is a child table that exists only as rows of a pa
 
 `data-model` · trigger `called-by:frappe.new_doc` · applies to Supplier · confidence high
 
-The Supplier definition declares these fields. The section holding `overview_html` is shown only when the record has already been saved. `overview_html` is a display-only area.
+The Supplier definition declares these fields. When the field is visible is stated in [E-BUY-432](/kb/rules/e-buy-4/#e-buy-432). `overview_html` is a display-only area.
 
 **Evidence** [supplier.json L98–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L98-L108) `<module>`; [supplier.py L29–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L29-L92) `<module>`
 
@@ -364,7 +352,7 @@ The Supplier definition declares these fields. `companies` is a child table of A
 
 `data-model` · trigger `called-by:frappe.new_doc` · applies to Supplier · confidence high
 
-The Supplier definition declares these fields. The section holding `address_html`, `contact_html`, `accounts` is shown only when the record has already been saved. `address_html` is a display-only area; it is read-only. `contact_html` is a display-only area; it is read-only. `accounts` is a child table of Party Account rows. `website` is a short text. `supplier_details` is a long text. `is_frozen` is a yes/no flag; it is defaulted to off. `allow_purchase_invoice_creation_without_purchase_order` is a yes/no flag; it is defaulted to off. `allow_purchase_invoice_creation_without_purchase_receipt` is a yes/no flag; it is defaulted to off. The section holding `supplier_primary_contact`, `mobile_no`, `email_id`, `primary_address`, `supplier_primary_address` is hidden. `supplier_primary_contact` is a link to Contact; it is left out of copies. `mobile_no` is a display-only value; it is hidden, filled from field `mobile_no` of the record linked in `supplier_primary_contact`, left out of copies. `email_id` is a display-only value; it is hidden, filled from field `email_id` of the record linked in `supplier_primary_contact`, left out of copies. `primary_address` is a formatted text; it is read-only, hidden, left out of copies. `supplier_primary_address` is a link to Address; it is left out of copies. The section holding `frequently_bought_html` is shown only when the record has already been saved. `frequently_bought_html` is a display-only area. `party_specific_items_html` is a display-only area.
+The Supplier definition declares these fields. Which of these fields are hidden or shown only after saving is stated in [E-BUY-432](/kb/rules/e-buy-4/#e-buy-432). `address_html` is a display-only area; it is read-only. `contact_html` is a display-only area; it is read-only. `accounts` is a child table of Party Account rows. `website` is a short text. `supplier_details` is a long text. `is_frozen` is a yes/no flag; it is defaulted to off. `allow_purchase_invoice_creation_without_purchase_order` is a yes/no flag; it is defaulted to off. `allow_purchase_invoice_creation_without_purchase_receipt` is a yes/no flag; it is defaulted to off. `supplier_primary_contact` is a link to Contact; it is left out of copies. `mobile_no` is a display-only value; it is hidden, filled from field `mobile_no` of the record linked in `supplier_primary_contact`, left out of copies. `email_id` is a display-only value; it is hidden, filled from field `email_id` of the record linked in `supplier_primary_contact`, left out of copies. `primary_address` is a formatted text; it is read-only, hidden, left out of copies. `supplier_primary_address` is a link to Address; it is left out of copies. `frequently_bought_html` is a display-only area. `party_specific_items_html` is a display-only area.
 
 **Evidence** [supplier.json L342–491](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L342-L491) `<module>`; [supplier.json L491–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.json#L491-L492) `<module>`; [supplier.py L29–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L29-L92) `<module>`
 
@@ -832,9 +820,9 @@ The Supplier Scorecard Variable definition grants these rights. At document leve
 
 `defaulting` · trigger `client` · applies to Request for Quotation · confidence high
 
-On the Request for Quotation form the supplier row `contact` picker lists only contacts linked to the row's supplier. The item `warehouse` picker lists only non-group warehouses of the document company, and the supplier picker uses the common supplier query. An item row is marked yellow when it has no quantity and the document has `has_unit_price_items` on. A contact's `email_id` is fetched when a contact is chosen.
+On the Request for Quotation form the supplier row `contact` picker lists only contacts linked to the row's supplier. The item `warehouse` picker lists only non-group warehouses of the document company, and the supplier picker uses the common supplier query. An item row is marked yellow when it has no quantity and the document has `has_unit_price_items` on. A contact's `email_id` is fetched when a contact is chosen. A draft request with `has_unit_price_items` on that has already been saved also shows a note that it contains unit price items.
 
-**Evidence** [request_for_quotation.js L4–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.js#L4-L35) `<module>`
+**Evidence** [request_for_quotation.js L4–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.js#L4-L35) `<module>`; [request_for_quotation.js L164–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.js#L164-L166) `<module>`; [transaction.js L3619–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3619-L3634) `<module>`
 
 ---
 
@@ -935,6 +923,10 @@ The supplier selection dialog asks to search by Supplier Group or Tag, loading t
 - A tag search with no tag chosen falls back to the group when one is filled, and otherwise does nothing.
 - Disabled suppliers are excluded only from the group search.
 
+**Porting notes**
+
+- The blank-row removal walks the row list by position while removing from it, so adjacent blank rows may not all be removed.
+
 **Evidence** [request_for_quotation.js L481–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.js#L481-L588) `<module>`
 
 ---
@@ -969,17 +961,18 @@ Turning `restrict_to_companies` off empties `allowed_companies`. A new supplier 
 
 `integration` · trigger `client` · applies to Supplier · confidence high
 
-The naming series field is shown only when the default `supp_master_name` is Naming Series. A saved supplier shows its addresses and contacts, while a new one hides and clears them. The form offers General Ledger and Accounts Payable reports filtered to the supplier; creation of a Purchase Order, Purchase Invoice, Request for Quotation with the supplier preloaded, Supplier Quotation, Bank Account and Pricing Rule (buying, applicable to this supplier); a manual reload of group details when a group is set; party indicators; and a list of supplier specific and frequently ordered items based on purchase orders.
+The naming series field is shown only when the default `supp_master_name` is Naming Series. A saved supplier shows its addresses and contacts, while a new one hides and clears them. The form offers General Ledger and Accounts Payable reports filtered to the supplier; creation of a Purchase Order, Purchase Invoice, Request for Quotation with the supplier preloaded, Supplier Quotation, Bank Account and Pricing Rule (buying, applicable to this supplier); a manual reload of group details when a group is set; party indicators; when the default `enable_common_party_accounting` is on and the user may create a Party Link, an action that asks for a Customer and links it to the supplier as primary party (see the Party Link rules); and a list of supplier specific and frequently ordered items based on purchase orders.
 
 **Settings**
 
-- `supp_master_name` decides whether the series field is visible.
+- `supp_master_name` decides whether the naming series field is visible.
+- `enable_common_party_accounting` decides whether the action that links a Customer is offered.
 
 **Edge cases**
 
-- The party link button is described in E-ACC-REST rules on Party Link.
+- When the link call fails, the dialog is closed and a failure message is shown.
 
-**Evidence** [supplier.js L81–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L81-L110) `<module>`; [supplier.js L118–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L118-L169) `<module>`; [supplier.js L183–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L183-L213) `<module>`; [supplier.js L302–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L302-L309) `<module>`
+**Evidence** [supplier.js L81–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L81-L110) `<module>`; [supplier.js L118–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L118-L169) `<module>`; [supplier.js L183–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L183-L213) `<module>`; [supplier.js L302–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L302-L309) `<module>`; [supplier.js L260–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L301) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`
 
 ---
 
@@ -1049,33 +1042,30 @@ The list colours Submitted blue, Partially Ordered yellow, Ordered green and Exp
 
 <a id="e-buy-206"></a>
 
-### E-BUY-206 · Load standings into a new scorecard
+### E-BUY-206 · Load standings into an unsaved scorecard and copy standing settings
 
 `defaulting` · trigger `client` · applies to Supplier Scorecard · confidence high
 
-When an unsaved scorecard form loads, the browser asks the server for the list of standings, removes standing rows that have no `standing_name` property, and appends one row for every returned standing, triggering the copy of each standing's settings. Choosing a `standing_name` in a row asks the server for that standing's values and writes them onto the row. The status indicator uses `indicator_color` in lower case.
+When an unsaved Supplier Scorecard form loads, the browser asks `get_standings_list` for the names of the Supplier Scorecard Standing records the user may list, removes standing rows that have no `standing_name`, appends one row for every returned name and triggers the copy of each standing's settings. Choosing a `standing_name` in a row asks the server for that standing and writes its values onto the row. The status indicator colour is `indicator_color` in lower case.
 
 **Edge cases**
 
-- Existing named rows are kept, so a repeated load of an unsaved form can append duplicates.
+- Existing named rows are kept, so loading the same unsaved form again can append duplicate standings.
+- The preload happens only in the browser; a scorecard created by other means gets no standings automatically.
 
-**Evidence** [supplier_scorecard.js L4–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L4-L15) `<module>`; [supplier_scorecard.js L34–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L34-L48) `<module>`; [supplier_scorecard.js L72–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L72-L89) `<module>`
+**Evidence** [supplier_scorecard.js L4–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L4-L15) `<module>`; [supplier_scorecard.js L34–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L34-L48) `<module>`; [supplier_scorecard.js L72–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L72-L89) `<module>`; [supplier_scorecard_standing.py L42–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.py#L42-L46) `get_standings_list`
 
 ---
 
 <a id="e-buy-207"></a>
 
-### E-BUY-207 · Fill scorecard criteria weight
+### E-BUY-207 · Fill scorecard criteria weight and load all criteria
 
 `defaulting` · trigger `client` · applies to Supplier Scorecard · confidence high
 
-Choosing a criteria name in a scorecard criteria row reads that Supplier Scorecard Criteria record and writes its `weight` to the row. A helper that replaces the `criteria` table with one row per server-listed criterion is defined on the form, but no handler in this script calls it.
+Choosing a `criteria_name` in a criteria row of a Supplier Scorecard reads that Supplier Scorecard Criteria record and writes its `weight` onto the row. The form also has a button field `load_criteria`; pressing it empties the `criteria` table, adds one row for every criterion returned by the server list and triggers the weight copy for each row. Existing rows and any weights typed into them are discarded.
 
-**Open questions**
-
-- Whether another script or a custom button calls `load_criteria` cannot be told from this file.
-
-**Evidence** [supplier_scorecard.js L17–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L17-L32) `<module>`; [supplier_scorecard.js L50–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L50-L70) `<module>`
+**Evidence** [supplier_scorecard.js L17–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L17-L32) `<module>`; [supplier_scorecard.js L50–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L50-L70) `<module>`; [supplier_scorecard.json L100–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.json#L100-L104) `<module>`
 
 ---
 
@@ -1319,6 +1309,7 @@ Each supplier row is checked in turn for disabled or frozen status against the r
 
 - A disabled supplier is refused.
 - A frozen supplier is refused unless the user holds the company role allowed for frozen entries.
+- The disabled and frozen check is skipped entirely when the framework flag `ignore_party_validation` is set.
 
 **Settings**
 
@@ -1434,6 +1425,14 @@ Submission writes status Submitted, resets every supplier row to email not sent 
 2. Reset each row `email_sent` and `quote_status`.
 3. Send the request.
 
+**Porting notes**
+
+- The reset of `email_sent` and `quote_status` is made on the rows in memory during submission; the dispatch saves only the rows it mails, so whether the reset is stored for other rows depends on the framework's submit order.
+
+**Open questions**
+
+- Whether the in-memory reset of rows that are not mailed is persisted.
+
 **Evidence** [request_for_quotation.py L212–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L212-L217) `RequestforQuotation.on_submit`; [request_for_quotation.py L228–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L228-L229) `RequestforQuotation.on_cancel`
 
 ---
@@ -1498,7 +1497,11 @@ Sending visits every supplier row that has a non-null email field and the send s
 
 - An empty but non-null email address is refused.
 
-**Evidence** [request_for_quotation.py L244–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L244-L258) `RequestforQuotation.send_to_supplier`
+**Edge cases**
+
+- The same dispatch is run again by the send emails action on a submitted request (see the rule on `send_supplier_emails`).
+
+**Evidence** [request_for_quotation.py L244–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L244-L258) `RequestforQuotation.send_to_supplier`; [request_for_quotation.py L474–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L474-L475) `send_supplier_emails`
 
 ---
 
@@ -1564,15 +1567,16 @@ The row contact is loaded, or a new one is created named after the supplier, lin
 
 ### E-BUY-237 · RFQ portal user creation
 
-`automation` · trigger `called-by:create_user` · applies to Request for Quotation · confidence high
+`automation` · trigger `called-by:update_supplier_contact` · applies to Request for Quotation · confidence high
 
 A new Website User is created for the row email with a welcome email and a redirect to the request link. The first name is the full contact name when available, otherwise the supplier name or identifier. The user is saved without permission checks and the password setup address is returned.
 
 **Edge cases**
 
 - The returned address is the generic forgot-password page rather than a per-user token.
+- A new user is created only when no User exists for the row email. An existing user is reused only if `can_link_portal_user` accepts it: a Website User with no portal user entry for any other party ([E-BUY-235](/kb/rules/e-buy-2/#e-buy-235)).
 
-**Evidence** [request_for_quotation.py L332–353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L332-L353) `RequestforQuotation.create_user`
+**Evidence** [request_for_quotation.py L332–353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L332-L353) `RequestforQuotation.create_user`; [request_for_quotation.py L464–471](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L464-L471) `can_link_portal_user`; [request_for_quotation.py L281–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L281-L286) `RequestforQuotation.update_supplier_contact`
 
 ---
 
@@ -1580,7 +1584,7 @@ A new Website User is created for the row email with a welcome email and a redir
 
 ### E-BUY-238 · RFQ email content
 
-`integration` · trigger `called-by:supplier_rfq_mail` · applies to Request for Quotation · confidence high
+`integration` · trigger `called-by:send_to_supplier, get_supplier_email_preview` · applies to Request for Quotation · confidence high
 
 The message template is the HTML body when `use_html` is set, else the plain supplier message. It is rendered with restricted globals against the document fields plus contact, supplier, supplier name, password and portal buttons and the current user full name, with Guest shown as Administrator. The subject is the document subject, else the template subject, else a default title, rendered the same way. Preview mode returns here.
 
@@ -1601,11 +1605,12 @@ The sender is the address of the configured fixed procurement Email Account; wit
 - Buying Settings.`fixed_email` chooses the sender.
 - Request `send_attached_files` and `send_document_print` control attachments.
 
-**Refused when**
+**Edge cases**
 
-- After sending, a confirmation message names the supplier.
+- A confirmation message naming the supplier is shown after each mail.
+- Before the print is attached on the send path, the supplier part numbers have been set for the supplier being mailed, so each supplier's print shows its own numbers.
 
-**Evidence** [request_for_quotation.py L376–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L376-L380) `RequestforQuotation.supplier_rfq_mail`; [request_for_quotation.py L398–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L398-L422) `RequestforQuotation.supplier_rfq_mail`; [request_for_quotation.py L424–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L424-L436) `RequestforQuotation.send_email`; [request_for_quotation.py L438–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L438-L439) `RequestforQuotation.get_attachments`
+**Evidence** [request_for_quotation.py L376–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L376-L380) `RequestforQuotation.supplier_rfq_mail`; [request_for_quotation.py L398–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L398-L422) `RequestforQuotation.supplier_rfq_mail`; [request_for_quotation.py L424–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L424-L436) `RequestforQuotation.send_email`; [request_for_quotation.py L438–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L438-L439) `RequestforQuotation.get_attachments`; [request_for_quotation.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L253-L254) `RequestforQuotation.send_to_supplier`
 
 ---
 
@@ -1625,6 +1630,10 @@ For all supplier rows, or only the named supplier, quote status becomes Received
 
 - A request with no items yields Received.
 
+**Porting notes**
+
+- The values written are the translated words for Received and Pending, so the stored value depends on the language in force; a re-implementation should store fixed codes.
+
 **Open questions**
 
 - No caller of this method was found in the source; the quotation controller has its own method of the same name that drives status on submit and cancel.
@@ -1632,5 +1641,35 @@ For all supplier rows, or only the named supplier, quote status becomes Received
 **Evidence** [request_for_quotation.py L441–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L441-L462) `RequestforQuotation.update_rfq_supplier_status`
 
 **Tests cited** `TestRequestforQuotation.test_quote_status`
+
+---
+
+<a id="e-buy-241"></a>
+
+### E-BUY-241 · RFQ resend emails
+
+`permission` · trigger `api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.send_supplier_emails` · applies to Request for Quotation · confidence high
+
+Resending is POST only. It requires the request portal menu item to be enabled and write permission on the document, and sends only for a submitted request. Supplier rows are not reset first.
+
+**Conditions**
+
+- A draft or cancelled request is silently ignored.
+
+**Settings**
+
+- Portal Menu Item `enabled` for Request for Quotation
+
+**Refused when**
+
+- A disabled portal entry is refused with instructions to enable it.
+
+**Edge cases**
+
+- The portal setting is checked before the request is loaded. Every row with an email and `send_email` on is mailed again, including rows already marked as sent ([E-BUY-233](/kb/rules/e-buy-2/#e-buy-233)).
+
+**Evidence** [request_for_quotation.py L474–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L474-L479) `send_supplier_emails`; [request_for_quotation.py L482–488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L482-L488) `check_portal_enabled`; [request_for_quotation.py L246–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L246-L247) `RequestforQuotation.send_to_supplier`
+
+**Tests cited** `TestRequestforQuotation.test_send_supplier_emails_needs_write_permission`
 
 ---

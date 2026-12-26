@@ -1,5 +1,5 @@
 ---
-title: "E-BUY: rules 241 to 360"
+title: "E-BUY: rules 242 to 370"
 description: "Rule catalogue for Buying, part 3 of 4."
 sidebar:
   hidden: true
@@ -9,32 +9,6 @@ pagefind: true
 
 
 Part 3 of 4 for [Buying](/kb/trade/e-buy/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-buy-241"></a>
-
-### E-BUY-241 · RFQ resend emails
-
-`permission` · trigger `api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.send_supplier_emails` · applies to Request for Quotation · confidence high
-
-Resending is POST only. It requires the request portal menu item to be enabled and write permission on the document, and sends only for a submitted request. Supplier rows are not reset first.
-
-**Conditions**
-
-- A draft or cancelled request is silently ignored.
-
-**Settings**
-
-- Portal Menu Item `enabled` for Request for Quotation
-
-**Refused when**
-
-- A disabled portal entry is refused with instructions to enable it.
-
-**Evidence** [request_for_quotation.py L474–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L474-L479) `send_supplier_emails`; [request_for_quotation.py L482–488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L482-L488) `check_portal_enabled`
-
-**Tests cited** `TestRequestforQuotation.test_send_supplier_emails_needs_write_permission`
-
----
 
 <a id="e-buy-242"></a>
 
@@ -56,6 +30,10 @@ The portal list reuses the contact list context with sidebar and search on, brea
 
 A submitted request is mapped to a new Supplier Quotation, carrying the opportunity and, per row, the request and request row references, project and cost center. If a supplier is given it is set, currency comes from the supplier or its account and the buying price list from the supplier or Buying Settings. Standard mapping defaults and totals then run.
 
+**Conditions**
+
+- The supplier, currency and price list are set only when a supplier is passed.
+
 **Settings**
 
 - Buying Settings.`buying_price_list` is the price list fallback.
@@ -64,7 +42,18 @@ A submitted request is mapped to a new Supplier Quotation, carrying the opportun
 
 - An unsubmitted request fails mapping.
 
-**Evidence** [request_for_quotation.py L507–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L507-L544) `make_supplier_quotation_from_rfq`; [request_for_quotation.py L509–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L509-L519) `make_supplier_quotation_from_rfq.postprocess`
+**Edge cases**
+
+- Party details are fetched with permission checks ignored and without a company. The supplier's `default_currency` is used when set; otherwise the value returned is a company currency looked up with no company given, so the fallback to the supplier account currency for the request company is normally not reached.
+- The price list is the supplier's enabled `default_price_list`, else the Buying Settings list; user permissions on price lists can restrict it.
+- Nothing removes rows already on a target quotation, so choosing the same request twice adds its rows twice.
+- No check requires the passed supplier to be one of the request's suppliers.
+
+**Open questions**
+
+- Which company's currency the lookup without a company returns on a multi-company site.
+
+**Evidence** [request_for_quotation.py L507–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L507-L544) `make_supplier_quotation_from_rfq`; [request_for_quotation.py L509–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L509-L519) `make_supplier_quotation_from_rfq.postprocess`; [party.py L158–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L158-L212) `_get_party_details`; [party.py L417–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L417-L424) `get_default_price_list`; [material_request.py L729–733](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L729-L733) `set_missing_values`
 
 **Tests cited** `TestRequestforQuotation.test_make_supplier_quotation`
 
@@ -116,7 +105,7 @@ The request row is locked for update, then any draft or submitted quotation by t
 
 ### E-BUY-246 · Portal quotation document
 
-`defaulting` · trigger `api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.create_supplier_quotation` · applies to Supplier Quotation · confidence high
+`defaulting` · trigger `api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.create_supplier_quotation (portal page script)` · applies to Supplier Quotation · confidence high
 
 The quotation takes supplier and terms from the submission and company from the request. Currency is the submitted one or the supplier account currency, price list the submitted one or the Buying Settings list, and pricing rules are ignored so the quoted rate stands. Rows are added, permissions bypassed, defaults filled and the document saved as a draft; its name is returned.
 
@@ -125,13 +114,11 @@ The quotation takes supplier and terms from the submission and company from the 
 - Buying Settings.`buying_price_list` is the fallback.
 - `ignore_pricing_rule` is set on the quotation.
 
-**Refused when**
-
-- A confirmation names the created quotation.
-
 **Edge cases**
 
 - The quotation is not submitted here.
+- A confirmation message names the created quotation.
+- A currency or price list sent by the portal client is accepted as given.
 
 **Evidence** [request_for_quotation.py L562–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L562-L580) `create_supplier_quotation`
 
@@ -155,6 +142,10 @@ Every submitted line must name a row of this request. Item code, name, descripti
 
 - A line that is not part of the request is refused.
 
+**Edge cases**
+
+- The submitted quantity is converted to a number with a missing value becoming zero. Nothing compares it with the requested quantity, and the same request row may be submitted more than once; a zero quantity is left to the quotation's own validation.
+
 **Evidence** [request_for_quotation.py L620–630](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L620-L630) `add_items`; [request_for_quotation.py L633–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L633-L665) `create_rfq_items`
 
 **Tests cited** `TestRequestforQuotation.test_portal_supplier_quotation_is_built_from_the_rfq_rows`
@@ -167,11 +158,7 @@ Every submitted line must name a row of this request. Item code, name, descripti
 
 `report` · trigger `api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.get_pdf` · applies to Request for Quotation · confidence high
 
-Downloading loads the request, sets supplier part numbers for a given supplier, and produces a PDF with the chosen print format, language and letterhead, an empty letterhead being passed as none. Permission checking is left to the PDF routine.
-
-**Open questions**
-
-- The permission check happens inside the framework PDF routine, which was not examined.
+Downloading loads the request, sets supplier part numbers for a given supplier, and produces a PDF with the chosen print format, language and letterhead, an empty letterhead being passed as none. Permission checking is left to the PDF routine. The permission check that the download routine applies is stated in [E-BUY-435](/kb/rules/e-buy-4/#e-buy-435).
 
 **Evidence** [request_for_quotation.py L668–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L668-L688) `get_pdf`
 
@@ -185,7 +172,7 @@ Downloading loads the request, sets supplier part numbers for a given supplier, 
 
 `integration` · trigger `api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.get_item_from_material_requests_based_on_supplier` · applies to Request for Quotation, Material Request · confidence high
 
-Open demand is found from Material Request lines whose item lists the supplier in Item Supplier, on submitted Purchase requests that are not Stopped and are less than 99.99 percent ordered. Each such request is mapped into the target request, taking only those item codes and keeping request and row references, unit and cost center.
+Open demand is found from Material Request lines whose item lists the supplier in Item Supplier, on submitted Purchase requests that are not Stopped and are less than 99.99 percent ordered. Each such request is mapped into the target request, taking only those item codes and keeping request and row references, unit and cost center. The full requested quantity of each selected row is carried over: the quantity already ordered on the row is not subtracted.
 
 **Conditions**
 
@@ -193,9 +180,13 @@ Open demand is found from Material Request lines whose item lists the supplier i
 
 **Edge cases**
 
-- No company or date filter is applied, and the lookup is raw SQL without per-document permission filtering at this step.
+- No company or date filter is applied by the lookup; the raw query does not filter by user permission, though the shared mapper then requires create permission on the target and read permission on each mapped request.
+- Rows already present on the target request are not removed, so pulling the same supplier twice adds them twice.
+- A fully ordered row of a partly ordered request is still carried over when its item matches.
+- When no request qualifies, the target is returned unchanged.
+- On the request form suppliers can also be added by tag; the tag choices offered are the distinct tags recorded for suppliers ([E-BUY-250](/kb/rules/e-buy-3/#e-buy-250)).
 
-**Evidence** [request_for_quotation.py L692–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L692-L744) `get_item_from_material_requests_based_on_supplier`
+**Evidence** [request_for_quotation.py L692–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L692-L744) `get_item_from_material_requests_based_on_supplier`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`; [request_for_quotation.py L747–752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L747-L752) `get_supplier_tag`
 
 ---
 
@@ -316,6 +307,10 @@ On every save, a supplier with no primary contact but with a mobile number or em
 
 - Skipped when a primary contact is already set or both values are empty.
 
+**Edge cases**
+
+- The contact is inserted with the saver's own permissions unless the document carries the flag that ignores them; it is marked primary and given the email and mobile number as primary entries.
+
 **Evidence** [supplier.py L126–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L126-L129) `Supplier.on_update`; [supplier.py L254–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L254-L262) `Supplier.create_primary_contact`; [customer.py L1104–1146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1104-L1146) `make_contact`
 
 ---
@@ -335,6 +330,10 @@ Only during the insert save, when a first address line was entered, a primary bi
 **Refused when**
 
 - A missing city or country stops creation and lists the mandatory fields.
+
+**Edge cases**
+
+- The address is inserted with the saver's own permissions unless the document flags ignore them.
 
 **Evidence** [supplier.py L264–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L264-L274) `Supplier.create_primary_address`; [customer.py L1149–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1149-L1160) `make_address`
 
@@ -366,7 +365,7 @@ Validation offers the Supplier role to each newly added portal user row. If the 
 
 - Only rows that are new are considered.
 
-**Refused when**
+**Edge cases**
 
 - Without System Manager the saver is told to add the role manually.
 - When the role is added it is announced.
@@ -383,7 +382,7 @@ Validation offers the Supplier role to each newly added portal user row. If the 
 
 A supplier-specific helper applies the same logic: for a new portal user row lacking the Supplier role, add it only when the current user is a System Manager, otherwise show a reminder.
 
-**Refused when**
+**Edge cases**
 
 - Without System Manager the saver is told to add the role manually.
 - When the role is added it is announced.
@@ -424,6 +423,7 @@ Validation records whether the record is new, requires a series when naming by s
 **Edge cases**
 
 - Address permissions are checked while rendering unless the save ignores permissions.
+- The account row checks and their refusals are stated in [E-BUY-263](/kb/rules/e-buy-3/#e-buy-263) and [E-BUY-264](/kb/rules/e-buy-3/#e-buy-264).
 
 **Evidence** [supplier.py L155–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L155-L173) `Supplier.validate`; [price_list.py L148–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/price_list/price_list.py#L148-L154) `validate_default_price_list_side`
 
@@ -518,11 +518,15 @@ A changed primary contact or primary address must be linked to this supplier thr
 
 `defaulting` · trigger `api:erpnext.buying.doctype.supplier.supplier.Supplier.get_supplier_group_details` · applies to Supplier · confidence high
 
-Fetching group defaults requires read permission on the group. It clears the supplier payment terms and account rows, then copies the company and account of each group account and the group payment terms.
+When the supplier group defaults are fetched into a supplier, the user must have read permission on the Supplier Group. The supplier's `payment_terms` is set to empty and its `accounts` rows are cleared, then one row is added per account row of the group copying only `company` and `account`, and the group's `payment_terms` is copied when it has a value. An advance account set on a group row is not carried over, and any advance account previously entered on the supplier is lost with the cleared rows. The change is made on the document in memory and takes effect only when the form is saved.
+
+**Refused when**
+
+- The user may not read the Supplier Group: the framework refuses the fetch.
 
 **Edge cases**
 
-- Advance accounts are not copied, and existing values are discarded even when the group has none.
+- Existing payment terms and account rows are discarded even when the group has none.
 
 **Evidence** [supplier.py L209–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L209-L222) `Supplier.get_supplier_group_details`
 
@@ -560,7 +564,11 @@ A supplier not marked internal has its represented company cleared. Unless disab
 
 Deleting a supplier first clears its primary contact and address pointers, then removes every linked contact and address: those linked only to this supplier are deleted and shared ones just lose the link.
 
-**Evidence** [supplier.py L276–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L276-L282) `Supplier.on_trash`; [address_and_contact.py L142–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/address_and_contact.py#L142-L161) `delete_contact_and_address`
+**Edge cases**
+
+- The linked contacts and addresses are deleted or saved without any permission bypass, so a user lacking rights on them cannot delete the supplier.
+
+**Evidence** [supplier.py L276–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L276-L282) `Supplier.on_trash`; [address_and_contact.py L142–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/address_and_contact.py#L142-L161) `delete_contact_and_address`; [address_and_contact.py L142–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/address_and_contact.py#L142-L161) `delete_contact_and_address`
 
 ---
 
@@ -590,15 +598,12 @@ Merging suppliers is refused when, in any company, both have ledger entries in d
 
 `permission` · trigger `api:erpnext.buying.doctype.supplier.supplier.get_supplier_primary` · applies to Supplier · confidence high
 
-The picker accepts only the Contact or Address type, requires permission on the supplier itself rather than the contact or address, and returns records linked to that supplier whose name matches the search text, with email for contacts.
+The primary contact and address picker accepts only the type Contact or Address. It requires permission on the Supplier itself, not on the contact or address. It returns the Contact or Address records linked to that supplier (link type Supplier) whose record name contains the search text, with `email_id` as a second column for contacts. It receives `start` and `page_len` but applies neither, so every match is returned at once, and it sets no ordering and no filter on disabled records.
 
 **Refused when**
 
-- Any other type is refused with a permission error.
-
-**Edge cases**
-
-- No paging limit is applied by the query.
+- A `type` other than Contact or Address is refused with a permission error.
+- A user without permission on the supplier is refused.
 
 **Evidence** [supplier.py L293–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.py#L293-L325) `get_supplier_primary`
 
@@ -613,23 +618,6 @@ The picker accepts only the Contact or Address type, requires permission on the 
 The supplier dashboard groups requests and quotations, orders, receipts and invoices, payment entries and bank accounts, and pricing rules. Links use the supplier field, the party field for payments and bank accounts, and a party type dynamic link.
 
 **Evidence** [supplier_dashboard.py L4–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_dashboard.py#L4-L15) `get_data`
-
----
-
-<a id="e-buy-273"></a>
-
-### E-BUY-273 · Supplier overview access
-
-`permission` · trigger `called-by:check_access` · applies to Supplier · confidence high
-
-Overview requests require read permission on the supplier. A user restricted by company user permissions may only ask for an allowed company.
-
-**Refused when**
-
-- No supplier read permission is refused.
-- A company outside the user restriction is refused.
-
-**Evidence** [supplier_overview.py L85–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L85-L91) `check_access`
 
 ---
 
@@ -649,7 +637,11 @@ After access checks, an unknown period falls back to the current fiscal year. Th
 
 - Allowed periods come from the shared list, defaulting to Current Fiscal Year.
 
-**Evidence** [supplier_overview.py L21–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L21-L56) `get_supplier_overview`; [supplier_overview.py L94–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L94-L97) `accounts_access`; [customer_overview.py L132–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L132-L142) `resolve_period`
+**Edge cases**
+
+- Last 12 Months runs from the first day of the month eleven months before today to today. This Quarter runs from the first day of the current calendar quarter to today. Current Fiscal Year runs from the company fiscal year start to the earlier of today and its end. Last Fiscal Year is the whole previous fiscal year, and falls back to the current one when no previous year exists. With no fiscal year for the company, both fiscal options use the twelve months up to today.
+
+**Evidence** [supplier_overview.py L21–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L21-L56) `get_supplier_overview`; [supplier_overview.py L94–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L94-L97) `accounts_access`; [customer_overview.py L132–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L132-L142) `resolve_period`; [customer_overview.py L132–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L132-L151) `resolve_period`
 
 ---
 
@@ -665,142 +657,16 @@ Payables are returned only when the user can read Purchase Invoice and GL Entry 
 
 - Overdue comparison date is today minus 30 days.
 
+**Edge cases**
+
+- The ageing block carries the buckets, their total, the overdue part, and the overdue share of the total as a percentage rounded to one decimal, which is 0 when the total is zero.
+- The figure for 30 days earlier comes from running the payable report a second time as of that date.
+
 **Formula**
 
 Change percent = (current − previous) / abs(previous) × 100, one decimal, none when previous is zero.
 
-**Evidence** [supplier_overview.py L59–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L59-L82) `get_supplier_payables`; [supplier_overview.py L100–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L100-L101) `payables_access`; [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`
-
----
-
-<a id="e-buy-276"></a>
-
-### E-BUY-276 · Supplier payable measures
-
-`calculation` · trigger `called-by:get_supplier_payables` · applies to Supplier · confidence high
-
-Outstanding and overdue come from the Accounts Payable report by due date with 30, 60 and 90 day bands, counting only rows with positive balances. Unpaid count is submitted non-return invoices with positive outstanding. Days to pay divides outstanding by average daily net purchases over history from the first non-opening bill in the past 365 days; it is blank without a balance, with under 30 days of history, without purchases, or above 730. Advances are blank unless ledger access is unrestricted.
-
-**Conditions**
-
-- History under 30 days gives no figure.
-- Results above 730 days are suppressed.
-
-**Formula**
-
-Days to pay = round(outstanding / (trailing purchases / history days)).
-
-**Evidence** [supplier_overview.py L442–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L442-L473) `payables`; [supplier_overview.py L475–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L475-L487) `unpaid_bills`; [supplier_overview.py L490–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L490-L514) `payment_days`; [supplier_overview.py L517–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L517-L523) `advances`
-
----
-
-<a id="e-buy-277"></a>
-
-### E-BUY-277 · Bulk close or reopen orders
-
-`state` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.close_or_unclose_purchase_orders` · applies to Purchase Order · confidence high
-
-The bulk action is POST only and needs write permission on the type, plus submit permission on each named order. Only submitted orders are touched. Asking for Closed closes orders not already Closed or Cancelled that are under 100 percent received or billed. Any other requested value reopens Closed orders to Draft status, which is then re-derived. Blanket consumption is refreshed for every submitted order and queued messages are cleared.
-
-**Conditions**
-
-- Fully received and billed orders are not closed.
-
-**Refused when**
-
-- A name that is not text is refused as a permission error.
-
-**Evidence** [purchase_order.py L862–885](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L862-L885) `close_or_unclose_purchase_orders`
-
----
-
-<a id="e-buy-278"></a>
-
-### E-BUY-278 · Set order status by API
-
-`state` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.update_status` · applies to Purchase Order · confidence high
-
-The status endpoint is POST only, accepts Draft, Submitted, On Hold or Closed, needs submit permission and a submitted order, applies the status change and then refreshes sales order delivery figures.
-
-**Refused when**
-
-- Any other status value is refused.
-- An order that is not submitted is refused.
-
-**Evidence** [purchase_order.py L1099–1109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1099-L1109) `update_status`
-
----
-
-<a id="e-buy-279"></a>
-
-### E-BUY-279 · Portal purchase invoice
-
-`permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_invoice_from_portal` · applies to Purchase Order, Purchase Invoice · confidence high
-
-A portal user can raise an invoice from an order: the order is mapped with permissions bypassed, the session user must be a portal user of the invoice supplier, zero quantity rows are removed, the invoice is saved and the browser redirected to it.
-
-**Refused when**
-
-- A user who is not a portal user of the supplier is refused.
-
-**Porting notes**
-
-- The authorisation check runs after mapping; check before doing work in a port.
-
-**Evidence** [purchase_order.py L969–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L969-L980) `make_purchase_invoice_from_portal`
-
----
-
-<a id="e-buy-280"></a>
-
-### E-BUY-280 · Intercompany sales order from purchase
-
-`integration` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_inter_company_sales_order` · applies to Purchase Order, Sales Order · confidence high
-
-Creating the counterpart sales order delegates to the shared intercompany mapping with the purchase order as source, which targets a Sales Order, excludes quantities already received into sales orders and validates the company pairing.
-
-**Evidence** [purchase_order.py L1112–1116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1112-L1116) `make_inter_company_sales_order`; [sales_invoice.py L3261–3275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3261-L3275) `make_inter_company_transaction`
-
----
-
-<a id="e-buy-281"></a>
-
-### E-BUY-281 · Subcontracting order save and submit
-
-`automation` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_subcontracting_order` · applies to Purchase Order, Subcontracting Order · confidence high
-
-After mapping, the order is saved when saving or submitting was requested and the user may create it, then submitted when asked and permitted. A submit failure is caught and recorded as a comment on the saved draft. A notice is shown when notification is requested, and the document is returned.
-
-**Conditions**
-
-- Without create permission the unsaved mapped document is returned.
-
-**Refused when**
-
-- A fully subcontracted order is refused.
-- With notification requested, a success alert links the created order.
-
-**Evidence** [purchase_order.py L1119–1144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1119-L1144) `make_subcontracting_order`
-
----
-
-<a id="e-buy-282"></a>
-
-### E-BUY-282 · Reprice from last voucher
-
-`defaulting` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.PurchaseOrder.get_last_purchase_rate` · applies to Purchase Order · confidence high
-
-When earlier purchase history exists for a coded line, the company list and gross rates are scaled by the line conversion factor, the discount percentage is copied, the discount amount is converted into order currency, and order list price and rate are derived by the exchange rate. The last purchase rate is set to the new rate and margin is removed.
-
-**Conditions**
-
-- Lines without history fall back to the Item cache as in [E-BUY-049](/kb/rules/e-buy-1/#e-buy-049).
-
-**Formula**
-
-List price = historic base list rate × factor / rate of exchange; rate = historic base rate × factor / rate of exchange.
-
-**Evidence** [purchase_order.py L474–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L474-L496) `PurchaseOrder.get_last_purchase_rate`
+**Evidence** [supplier_overview.py L59–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L59-L82) `get_supplier_payables`; [supplier_overview.py L100–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L100-L101) `payables_access`; [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`; [customer_overview.py L278–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L278-L287) `ageing`; [supplier_overview.py L67–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L67-L67) `get_supplier_payables`
 
 ---
 
@@ -909,11 +775,15 @@ Overview queries built through the `permitted` helper apply the current user's r
 
 Net purchases of a supplier for a company and date range is the sum of `base_net_total` (company currency, net of taxes) over submitted purchase invoices that are not opening entries and whose `posting_date` lies in the range, both ends included. Returns are part of the sum, so their negative net totals reduce it. The accompanying bill count counts only invoices with `is_return` equal to zero. With no invoices the total is zero and the count is zero.
 
+**Edge cases**
+
+- The query applies the reader's own record permissions, so a user restricted to some invoices gets totals over those invoices only, without any notice; the same holds for the other overview queries built with `permitted`.
+
 **Formula**
 
 net purchases = sum(base_net_total); bill count = number of rows with is_return = 0
 
-**Evidence** [supplier_overview.py L115–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L115-L125) `purchase_totals`; [supplier_overview.py L104–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L104-L112) `invoice_filters`
+**Evidence** [supplier_overview.py L115–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L115-L125) `purchase_totals`; [supplier_overview.py L104–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L104-L112) `invoice_filters`; [customer_overview.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L115-L118) `permitted`
 
 ---
 
@@ -1209,6 +1079,7 @@ The method returns nothing when the user lacks payables access. Otherwise it ret
 **Edge cases**
 
 - Unlike the overview sections, a failure here is not caught and fails the whole request.
+- The overdue change is (current minus earlier) divided by the absolute earlier amount, times 100, rounded to one decimal; it is null when the earlier overdue amount is zero.
 
 **Evidence** [supplier_overview.py L59–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier_overview.py#L59-L82) `get_supplier_payables`; [customer_overview.py L278–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L278-L288) `ageing`; [customer_overview.py L500–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L500-L503) `pct_change`
 
@@ -1514,7 +1385,7 @@ On submit the quotation derives its status, writes it, and recomputes the suppli
 
 `state` · trigger `called-by:set_status, called-by:make_purchase_order` · applies to Supplier Quotation · confidence high
 
-The status is the first match in this order: Cancelled when the document is cancelled; Ordered when fully ordered; Partially Ordered when partly ordered; Stopped when the stored status is already Stopped; Expired when submitted with a `valid_till` before today; Submitted when submitted; otherwise Draft. The derived value is written only when it differs from the stored one.
+The status is the first match in this order: Cancelled when the document is cancelled; Ordered when fully ordered; Partially Ordered when partly ordered; Stopped when the stored status is already Stopped; Expired when submitted with a `valid_till` before today; Submitted when submitted; otherwise Draft. The derived value is written only when it differs from the stored one. Status derivation by `set_status` is skipped for a document that is not yet saved; such a document is only set to Draft when it is an amendment (`amended_from`). When the derived status changes, a timeline comment with the new status is also added, except when the new status is Cancelled, Partially Ordered or Ordered.
 
 **Conditions**
 
@@ -1524,8 +1395,9 @@ The status is the first match in this order: Cancelled when the document is canc
 
 - A quotation valid until today is not expired.
 - Ordering takes precedence over expiry, so a partly ordered quotation past its validity remains Partially Ordered.
+- A Stopped quotation stays Stopped after its validity date, because the stored Stopped status is matched before expiry.
 
-**Evidence** [status_updater.py L48–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L48-L59) `<module>`; [status_updater.py L260–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L260-L278) `StatusUpdater.get_status`; [status_updater.py L226–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L226-L234) `StatusUpdater.set_status`; [supplier_quotation.py L274–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L274-L274) `make_purchase_order`
+**Evidence** [status_updater.py L48–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L48-L59) `<module>`; [status_updater.py L260–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L260-L278) `StatusUpdater.get_status`; [status_updater.py L226–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L226-L234) `StatusUpdater.set_status`; [supplier_quotation.py L274–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L274-L274) `make_purchase_order`; [status_updater.py L215–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L215-L234) `StatusUpdater.set_status`
 
 ---
 
@@ -1597,9 +1469,9 @@ For every request for quotation referenced by the quotation lines, plus any that
 
 `integration` · trigger `called-by:website list page` · applies to Supplier Quotation · confidence high
 
-The website list for supplier quotations starts from the shared contact-based portal list settings and turns on the sidebar and search, hides breadcrumbs, sets the page title and uses the standard list template.
+The website list for supplier quotations starts from the shared contact-based portal list settings and turns on the sidebar and search, hides breadcrumbs, sets the page title and uses the standard list template. The shared settings give the site number format (by default `#,###.##`), the default currency, the symbols of enabled currencies, the transaction row template and the contact-restricted transaction list reader. The page is served on the `/supplier-quotations` route, listed in the portal menu for the Supplier role.
 
-**Evidence** [supplier_quotation.py L254–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L254-L268) `get_list_context`
+**Evidence** [supplier_quotation.py L254–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L254-L268) `get_list_context`; [website_list_for_contact.py L35–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L35-L49) `get_list_context`; [hooks.py L179–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L179-L187) `<module>`; [hooks.py L282–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L282-L287) `<module>`
 
 ---
 
@@ -1609,18 +1481,20 @@ The website list for supplier quotations starts from the shared contact-based po
 
 `validation` · trigger `api:erpnext.buying.doctype.supplier_quotation.supplier_quotation.make_purchase_order` · applies to Supplier Quotation, Purchase Order · confidence high
 
-A purchase order can be drafted only from a submitted quotation whose currently derived status is not Expired; the expiry is recomputed from the validity date rather than read from the stored status. The method is reached from the quotation form and from the Get Items From action of a purchase order, which on the client offers only submitted quotations of the chosen supplier that are not Stopped, Ordered or Expired.
+A purchase order can be drafted only from a submitted quotation whose status, derived afresh at the time of the call, is not Expired. The derivation gives Cancelled, Ordered, Partially Ordered and Stopped priority over expiry, so a quotation past `valid_till` that is partly ordered or Stopped is not refused. The method is reached from the quotation form, from the Get Items From action of a purchase order (which offers only submitted quotations of the chosen supplier that are not Stopped, Ordered or Expired) and from bulk conversion ([E-BUY-439](/kb/rules/e-buy-4/#e-buy-439)). The user needs create permission on the target order and read permission on the quotation.
 
 **Refused when**
 
 - The derived status is Expired: refused saying the quotation has expired.
 - The quotation is not submitted: the mapping is refused because the required document status condition fails.
+- The user lacks create permission on the Purchase Order or read permission on the quotation: the framework permission check refuses.
 
 **Edge cases**
 
 - The server does not refuse a Stopped quotation here; that exclusion is applied by the client buttons only.
+- A partly ordered quotation past its validity can still be used to order the remaining quantity.
 
-**Evidence** [supplier_quotation.py L272–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L272-L275) `make_purchase_order`; [supplier_quotation.py L304–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L304-L310) `make_purchase_order`; [purchase_order.js L552–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L552-L567) `<module>`; [supplier_quotation.js L38–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L38-L47) `<module>`
+**Evidence** [supplier_quotation.py L272–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L272-L275) `make_purchase_order`; [supplier_quotation.py L304–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L304-L310) `make_purchase_order`; [purchase_order.js L552–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L552-L567) `<module>`; [supplier_quotation.js L38–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L38-L47) `<module>`; [status_updater.py L48–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L48-L59) `<module>`; [status_updater.py L260–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L260-L278) `StatusUpdater.get_status`; [bulk_transaction.py L199–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L199-L201) `task`; [mapper.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L101) `get_mapped_doc`
 
 ---
 
@@ -1640,6 +1514,8 @@ A quotation line is copied when it is not already present in the target order (m
 
 - Remaining quantity is computed by `get_qty_to_order` from submitted purchase order lines (see [E-BUY-021](/kb/rules/e-buy-1/#e-buy-021)).
 - Rows already mapped into the unsaved order are skipped even if only part of their quantity was taken.
+- A line quoted with zero quantity stays eligible however often it was ordered before, and the new line gets quantity 0 when the remaining quantity is zero or negative.
+- `stock_qty` is not rounded in this step.
 
 **Formula**
 
@@ -1685,13 +1561,17 @@ This externally callable method, marked deprecated in favour of invoicing from t
 
 `integration` · trigger `api:erpnext.buying.doctype.supplier_quotation.supplier_quotation.make_quotation` · applies to Supplier Quotation, Quotation · confidence high
 
-The method drafts a selling `Quotation` from a supplier quotation and records its name in `supplier_quotation`. Only lines whose item is flagged `is_sales_item` are copied, and none are copied when the target quotation already has item rows. A terms template that is not marked applicable to the selling side is removed together with the terms text. No document status condition is imposed by the mapping.
+The method drafts a selling `Quotation` from a supplier quotation and records its name in `supplier_quotation`. Only lines whose item is flagged `is_sales_item` are copied, and none are copied when the target quotation already has item rows. A terms template that is not marked applicable to the selling side is removed together with the terms text. No document status condition is imposed by the mapping. The user needs create permission on the Quotation and read permission on the supplier quotation. The form offers this action only on a submitted quotation whose status is not Stopped, Ordered or Expired.
+
+**Refused when**
+
+- The user lacks create permission on the Quotation or read permission on the supplier quotation: the framework permission check refuses.
 
 **Edge cases**
 
 - A draft or cancelled supplier quotation is not rejected by this method.
 
-**Evidence** [supplier_quotation.py L362–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L362-L383) `make_quotation`; [terms_and_conditions.py L235–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L235-L241) `clear_inapplicable_terms`
+**Evidence** [supplier_quotation.py L362–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L362-L383) `make_quotation`; [terms_and_conditions.py L235–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L235-L241) `clear_inapplicable_terms`; [mapper.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L101) `get_mapped_doc`; [supplier_quotation.js L37–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L37-L54) `<module>`
 
 **Tests cited** `TestPurchaseOrder.test_quotation_drops_terms_not_applicable_to_selling`, `TestPurchaseOrder.test_quotation_keeps_terms_applicable_to_selling`
 
@@ -1749,6 +1629,8 @@ Any two different standing rows whose ranges intersect, meaning the first row's 
 
 - A gap anywhere below 100 stops the chain and is refused.
 - The number of passes equals the number of rows, which lets bands listed out of order still chain.
+- A row whose `max_grade` is below its `min_grade` is not refused for that reason alone.
+- A scorecard with no standing rows fails the coverage test.
 
 **Evidence** [supplier_scorecard.py L98–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L98-L117) `SupplierScorecard.validate_standings`
 
@@ -1778,12 +1660,18 @@ The `weight` values of the scorecard's criteria rows are added and the sum, roun
 
 `calculation` · trigger `validate` · applies to Supplier Scorecard, Supplier Scorecard Period · confidence high
 
-All submitted periods of the scorecard are taken newest first by `end_date`, numbered from 0. For each, the scorecard's `weighting_function` has `{period_number}` replaced by that number; it is evaluated once with `{total_score}` replaced by 100 to give the maximum and once with the period's `total_score` to give the achieved value. The supplier score is the sum of achieved values divided by the sum of maxima, times 100, rounded to one decimal. When the sum of maxima is not positive, which includes having no periods, the score is 100.
+All submitted periods of the scorecard are taken newest first by `end_date` and numbered from 0. For each, the scorecard's `weighting_function` has `{period_number}` replaced by that number; it is evaluated once with `{total_score}` replaced by 100 to give the maximum and once with it replaced by the period's unrounded `total_score` to give the achieved value. The supplier score (`supplier_score`) is 100 times the sum of achieved values divided by the sum of maxima, rounded to one decimal. When the sum of maxima is not positive, which includes having no periods, the score is 100. The default weighting expression is `{total_score} * max( 0, min ( 1 , (12 - {period_number}) / 12) )`, so the newest period has weight 1 and periods numbered 12 or higher have weight 0.
+
+**Refused when**
+
+- An evaluation fails for some period: the save is refused by the weighted score check ([E-BUY-354](/kb/rules/e-buy-3/#e-buy-354)).
 
 **Edge cases**
 
 - A new scorecard starts with score 100.
 - Each evaluation also substitutes the period's own variables, through the period formula rule.
+- Submitting or cancelling a period does not itself recompute the scorecard; the score changes when the scorecard is next validated.
+- Rounding uses the language default rounding of binary floating point, not the site rounding method.
 
 **Porting notes**
 
@@ -1793,7 +1681,7 @@ All submitted periods of the scorecard are taken newest first by `end_date`, num
 
 score = round(100 * sum of weighted period scores / sum of weighted maxima, 1); 100 when the denominator is not positive
 
-**Evidence** [supplier_scorecard.py L127–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L127-L163) `SupplierScorecard.calculate_total_score`
+**Evidence** [supplier_scorecard.py L127–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L127-L163) `SupplierScorecard.calculate_total_score`; [supplier_scorecard.json L34–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.json#L34-L174) `<module>`
 
 **Tests cited** `TestSupplierScorecard.test_perfect_score_maps_to_top_standing`
 
@@ -1810,6 +1698,11 @@ The highest non-empty `max_grade` among the standing rows is determined. Every r
 **Edge cases**
 
 - When no row matches, the previous status and switches are left as they are.
+- A score above every band, possible with a custom weighting expression, matches no row and leaves the previous standing in place.
+
+**Porting notes**
+
+- The Supplier record is written during validation, before the scorecard itself is stored; both must be in one transaction.
 
 **Evidence** [supplier_scorecard.py L165–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L165-L178) `SupplierScorecard.update_standing`; [supplier_scorecard.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L20-L20) `<module>`
 
@@ -1879,7 +1772,11 @@ An email naming the supplier and the new standing, linked to the scorecard, is s
 
 When a scorecard is deleted, the supplier's `prevent_pos`, `prevent_rfqs`, `warn_rfqs` and `warn_pos` switches are all reset to 0.
 
-**Evidence** [supplier_scorecard.py L95–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L95-L96) `SupplierScorecard.on_trash`; [supplier_scorecard.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L20-L20) `<module>`
+**Porting notes**
+
+- The reset runs before the framework checks whether other documents link to the scorecard; a refused deletion must roll the reset back with it.
+
+**Evidence** [supplier_scorecard.py L95–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L95-L96) `SupplierScorecard.on_trash`; [supplier_scorecard.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L20-L20) `<module>`; [delete_doc.py L185–194](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L185-L194) `delete_doc`
 
 **Tests cited** `TestSupplierScorecard.test_deleting_scorecard_clears_supplier_flags`
 
@@ -1921,13 +1818,13 @@ A daily maintenance job processes every supplier scorecard. Each one is refreshe
 
 `automation` · trigger `called-by:refresh_scorecards` · applies to Supplier Scorecard · confidence high
 
-The scorecard is loaded, missing periods are created, and only when at least one was created is the scorecard saved, which recomputes score and standing. The number of new periods is returned. The function is not exposed to external callers.
+The scorecard is loaded, missing periods are created, and only when at least one was created is the scorecard saved, which recomputes score and standing. The number of new periods is returned. The function is not exposed to external callers. That save runs the after-save handler, which looks for missing periods again (finding none) and sends the standing notification when the status changed, so the daily job can notify.
 
 **Edge cases**
 
 - A scorecard without new periods is not recalculated by the daily job.
 
-**Evidence** [supplier_scorecard.py L242–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L242-L247) `make_all_scorecards`
+**Evidence** [supplier_scorecard.py L242–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L242-L247) `make_all_scorecards`; [supplier_scorecard.py L62–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L62-L73) `SupplierScorecard.on_update`
 
 **Tests cited** `TestSupplierScorecard.test_make_all_scorecards_is_not_whitelisted`, `TestSupplierScorecard.test_make_all_scorecards_refreshes_standing`
 
@@ -1944,12 +1841,15 @@ The acting user needs write permission on the supplier. Starting at the supplier
 **Refused when**
 
 - The user lacks write permission on the supplier: the framework permission check refuses the operation.
+- Inserting or submitting a period fails its validation (for example criteria weights or an unsolvable formula): the whole operation is refused; the daily job rolls back that scorecard and logs the error.
 
 **Edge cases**
 
 - The period that contains today, or ends today, is not created yet.
+- Generation starts from the supplier creation date on every run and only submitted periods count as present, so a cancelled or deleted period is generated again.
+- A candidate that overlaps a submitted period starting later than the candidate is skipped as a whole, so the days before that period are never covered.
 
-**Evidence** [supplier_scorecard.py L250–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L250-L289) `create_scorecard_periods`
+**Evidence** [supplier_scorecard.py L250–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L250-L289) `create_scorecard_periods`; [supplier_scorecard_period.py L139–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L139-L152) `get_overlapping_period_end`
 
 **Tests cited** `TestSupplierScorecard.test_weekly_periods_continue_after_an_existing_period`, `TestSupplierScorecard.test_period_ending_today_is_not_created`
 
@@ -1961,13 +1861,13 @@ The acting user needs write permission on the supplier. Starting at the supplier
 
 `calculation` · trigger `called-by:create_scorecard_periods` · applies to Supplier Scorecard · confidence high
 
-For Per Week the end date is six days after the start. For Per Month it is the last day of the start date's month, so a first period starting mid-month is shorter. For Per Year it is one day before the same date a year later.
+For Per Week the end date is six days after the start. For Per Month it is the last day of the start date's month, so a first period starting mid-month is shorter. For Per Year it is one day before the same date a year later. The scorecard's `period` field is mandatory and defaults to Per Month.
 
 **Edge cases**
 
 - No other period value is handled; the code would fail for one.
 
-**Evidence** [supplier_scorecard.py L292–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L292-L299) `get_scorecard_date`
+**Evidence** [supplier_scorecard.py L292–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L292-L299) `get_scorecard_date`; [supplier_scorecard.json L34–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.json#L34-L174) `<module>`
 
 **Tests cited** `TestSupplierScorecard.test_scorecard_period_end_dates`
 
@@ -1979,7 +1879,7 @@ For Per Week the end date is six days after the start. For Per Month it is the l
 
 `data-model` · trigger `called-by:setup wizard fixtures` · applies to Supplier Scorecard Variable, Supplier Scorecard Standing · confidence high
 
-Company setup inserts a fixed catalogue of scorecard variables and four standings. A record whose name already exists is skipped. The standings are: Very Poor, 0 to 30, red, blocks requests for quotation and purchase orders; Poor, 30 to 50, yellow, warns on both; Average, 50 to 80, green, no restriction; Excellent, 80 to 100, blue, no restriction. None of them notifies the supplier or an employee.
+Company setup inserts a fixed catalogue of scorecard variables and four standings. A record whose name already exists is skipped. The variables, as formula parameter name and function, are: `total_accepted_items`, `total_accepted_amount`, `total_rejected_items`, `total_rejected_amount`, `total_received_items`, `total_received_amount`, `rfq_response_days`, `sq_total_items`, `sq_total_number`, `rfq_total_number`, `rfq_total_items` (each computed by the function of the same name prefixed `get_`); `tot_item_days` (`get_item_workdays`), `on_time_shipment_num` (`get_on_time_shipments`), `cost_of_delayed_shipments` and `cost_of_on_time_shipments` (prefixed `get_`), `total_working_days` (`get_total_workdays`), `tot_cost_shipments` (`get_total_cost_of_shipments`), `tot_days_late` (`get_total_days_late`), `total_shipments` (`get_total_shipments`), `total_ordered` (`get_ordered_qty`) and `total_invoiced` (`get_invoiced_qty`). The standings are: Very Poor, 0 to 30, red, blocks requests for quotation and purchase orders; Poor, 30 to 50, yellow, warns on both; Average, 50 to 80, green, no restriction; Excellent, 80 to 100, blue, no restriction. None of them notifies the supplier or an employee.
 
 **Steps**
 
@@ -1988,7 +1888,7 @@ Company setup inserts a fixed catalogue of scorecard variables and four standing
 
 **Edge cases**
 
-- The variables are those for accepted, rejected and received quantities and amounts, request and quotation counts and response days, shipment counts, costs and lateness, working days, and ordered and invoiced quantities.
+- No default variable exists for the late shipment count or the received line count.
 
 **Evidence** [supplier_scorecard.py L465–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L465-L480) `make_default_records`; [supplier_scorecard.py L412–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L412-L462) `get_default_scorecard_standing`; [supplier_scorecard.py L302–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L302-L409) `get_default_scorecard_variables`; [install_fixtures.py L351–353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/operations/install_fixtures.py#L351-L353) `<module>`
 
@@ -2009,6 +1909,7 @@ Every name written in braces in a criterion formula must be the `param_name` of 
 **Edge cases**
 
 - A name used twice is collected twice here.
+- The name is looked up exactly as written between the braces, so a name split over two lines is not found even though evaluation removes line breaks.
 
 **Evidence** [supplier_scorecard_criteria.py L31–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py#L31-L33) `SupplierScorecardCriteria.validate`; [supplier_scorecard_criteria.py L35–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py#L35-L37) `SupplierScorecardCriteria.validate_variables`; [supplier_scorecard_criteria.py L65–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py#L65-L90) `_get_variables`; [supplier_scorecard_criteria.py L60–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py#L60-L62) `get_variables`
 
@@ -2045,12 +1946,9 @@ The method returns the names of the Supplier Scorecard Criteria the user may lis
 **Edge cases**
 
 - Loaded weights are not adjusted, so they must still total 100 to save.
+- The list has no row limit of its own.
 
-**Open questions**
-
-- Whether the framework list query applies a default row limit is not shown by this code.
-
-**Evidence** [supplier_scorecard_criteria.py L52–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py#L52-L57) `get_criteria_list`; [supplier_scorecard.js L17–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L17-L31) `<module>`; [supplier_scorecard.js L50–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L50-L70) `<module>`; [supplier_scorecard.py L119–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L119-L125) `SupplierScorecard.validate_criteria_weights`
+**Evidence** [supplier_scorecard_criteria.py L52–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_criteria/supplier_scorecard_criteria.py#L52-L57) `get_criteria_list`; [supplier_scorecard.js L17–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L17-L31) `<module>`; [supplier_scorecard.js L50–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L50-L70) `<module>`; [supplier_scorecard.py L119–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py#L119-L125) `SupplierScorecard.validate_criteria_weights`; [db_query.py L191–192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/db_query.py#L191-L192) `DatabaseQuery.execute`
 
 ---
 
@@ -2065,6 +1963,11 @@ Validating a period first copies the `supplier` from its scorecard, then checks 
 **Refused when**
 
 - `end_date` is earlier than `start_date`: refused saying the end date must be after the start date.
+
+**Edge cases**
+
+- The date order check is skipped when either date is missing.
+- Validation also runs when the period is submitted, so variable values and scores are recomputed at that moment from the then current data.
 
 **Evidence** [supplier_scorecard_period.py L44–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L44-L51) `SupplierScorecardPeriod.validate`; [document.py L2274–2297](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2274-L2297) `Document.validate_from_to_dates`
 
@@ -2217,13 +2120,13 @@ Line breaks are removed from the formula. For each period variable, the braced p
 
 `automation` · trigger `called-by:create_scorecard_periods` · applies to Supplier Scorecard Period, Supplier Scorecard · confidence high
 
-A new period is mapped from the scorecard, ignoring permissions, with its criteria rows. Each row takes the current `max_score` and `formula` from the criterion master. The period's variable rows are the variables used by all its criteria formulas, identical records being listed once.
+A new period is mapped from the scorecard, ignoring permissions, with its criteria rows. Each row takes the current `max_score` and `formula` from the criterion master. The period's variable rows are the variables used by all its criteria formulas, identical records being listed once. The period's `scorecard` link is set to the source scorecard, each criterion row keeps the `weight` of the scorecard row, and the standings table is not copied.
 
 **Edge cases**
 
 - Criterion changes made later do not alter the copied maximum and formula of existing period rows.
 
-**Evidence** [supplier_scorecard_period.py L163–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L163-L193) `make_supplier_scorecard`; [supplier_scorecard_period.py L164–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L164-L167) `make_supplier_scorecard.update_criteria_fields`; [supplier_scorecard_period.py L169–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L169-L176) `make_supplier_scorecard.post_process`
+**Evidence** [supplier_scorecard_period.py L163–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L163-L193) `make_supplier_scorecard`; [supplier_scorecard_period.py L164–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L164-L167) `make_supplier_scorecard.update_criteria_fields`; [supplier_scorecard_period.py L169–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L169-L176) `make_supplier_scorecard.post_process`; [mapper.py L192–219](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L192-L219) `map_fields`
 
 ---
 
@@ -2233,29 +2136,13 @@ A new period is mapped from the scorecard, ignoring permissions, with its criter
 
 `integration` · trigger `api:erpnext.buying.doctype.supplier_scorecard_standing.supplier_scorecard_standing.get_scoring_standing` · applies to Supplier Scorecard Standing, Supplier Scorecard · confidence high
 
-The method returns the named standing after checking read permission on it. The scorecard form calls it when a standing name is chosen in a row, to fill the row from the standing master.
+The method returns the whole named Supplier Scorecard Standing after checking read permission on it. The scorecard form calls it when a `standing_name` is chosen in a standing row. The form then writes every returned field onto that row, except `doctype` and the standard and child-table bookkeeping fields, overwriting what the user had entered there. If the row has been deleted in the meantime nothing is written.
 
 **Refused when**
 
 - The user may not read the standing: the framework permission check refuses the call.
 
-**Evidence** [supplier_scorecard_standing.py L34–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.py#L34-L39) `get_scoring_standing`; [supplier_scorecard.js L34–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L34-L47) `<module>`
-
----
-
-<a id="e-buy-358"></a>
-
-### E-BUY-358 · Standings preloaded into a new scorecard
-
-`defaulting` · trigger `api:erpnext.buying.doctype.supplier_scorecard_standing.supplier_scorecard_standing.get_standings_list, client` · applies to Supplier Scorecard, Supplier Scorecard Standing · confidence high
-
-The method returns the names of the standings the user may list. When the form of an unsaved scorecard loads, rows lacking a standing name are removed and one row is added for each returned standing.
-
-**Edge cases**
-
-- This preload happens only in the browser; a scorecard created by other means gets no standings automatically.
-
-**Evidence** [supplier_scorecard_standing.py L42–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.py#L42-L46) `get_standings_list`; [supplier_scorecard.js L72–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L72-L90) `<module>`; [supplier_scorecard.js L11–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L11-L14) `<module>`
+**Evidence** [supplier_scorecard_standing.py L34–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.py#L34-L39) `get_scoring_standing`; [supplier_scorecard.js L34–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.js#L34-L47) `<module>`; [form.js L2161–2173](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/form.js#L2161-L2173) `<module>`
 
 ---
 
@@ -2275,6 +2162,7 @@ A variable `path` containing a dot must resolve as a dotted import path; otherwi
 **Edge cases**
 
 - A dotted path whose top module cannot be imported raises the import error itself rather than this message.
+- Any attribute of the variable module passes, including one that is not a variable function, which then fails when the period is calculated.
 
 **Evidence** [supplier_scorecard_variable.py L39–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L39-L40) `SupplierScorecardVariable.validate`; [supplier_scorecard_variable.py L42–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L42-L55) `SupplierScorecardVariable.validate_path_exists`; [supplier_scorecard_period.py L155–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py#L155-L160) `import_string_path`
 
@@ -2297,5 +2185,189 @@ days = end_date - start_date + 1
 **Evidence** [supplier_scorecard_variable.py L58–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L58-L60) `get_total_workdays`
 
 **Tests cited** `TestSupplierScorecardVariable.test_total_workdays_include_both_ends`
+
+---
+
+<a id="e-buy-361"></a>
+
+### E-BUY-361 · Variable: total item days
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Total item days is the sum, over lines of submitted purchase orders of the supplier that are scheduled within the period and not yet fully received, of the days from the schedule date to the period end times the full ordered `qty`. It is zero when there are none.
+
+**Edge cases**
+
+- Receipt state is the current one, not the state at the period end.
+- No company filter applies.
+- Lines of closed or on-hold orders are included, and `qty` is in the order line unit, not the stock unit.
+
+**Formula**
+
+sum((end_date - schedule_date) * qty) over lines with received_qty &lt; qty
+
+**Evidence** [supplier_scorecard_variable.py L63–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L63-L78) `get_item_workdays`
+
+---
+
+<a id="e-buy-362"></a>
+
+### E-BUY-362 · Variable: total cost of shipments
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Total cost of shipments is the sum of `base_amount` of submitted purchase order lines of the supplier whose schedule date is within the period, both ends included; zero when none.
+
+**Edge cases**
+
+- No company filter applies.
+- Lines of closed orders are included.
+
+**Evidence** [supplier_scorecard_variable.py L81–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L81-L105) `get_total_cost_of_shipments`
+
+---
+
+<a id="e-buy-363"></a>
+
+### E-BUY-363 · Variable: cost of delayed shipments
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Cost of delayed shipments is the total cost of shipments of the period minus the cost of on-time shipments, so anything not received on time, including not received at all, counts as delayed.
+
+**Edge cases**
+
+- The result can be negative when receipt values exceed the ordered values.
+
+**Formula**
+
+delayed cost = total cost - on-time cost
+
+**Evidence** [supplier_scorecard_variable.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L108-L110) `get_cost_of_delayed_shipments`
+
+---
+
+<a id="e-buy-364"></a>
+
+### E-BUY-364 · Variable: cost of on-time shipments
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Cost of on-time shipments is the sum of `base_amount` of submitted purchase receipt lines linked to purchase order lines of the supplier that are scheduled within the period, where the receipt `posting_date` is on or before the schedule date; zero when none.
+
+**Edge cases**
+
+- The amount is the receipt value, so it can differ from the ordered value used for the total cost.
+- Submitted return receipts dated on or before the schedule date reduce the sum.
+- Stock-updating purchase invoices are not considered.
+
+**Evidence** [supplier_scorecard_variable.py L113–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L113-L143) `get_cost_of_on_time_shipments`
+
+---
+
+<a id="e-buy-365"></a>
+
+### E-BUY-365 · Variable: total item days late
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Item days late has two parts. For submitted receipt lines dated after the schedule date of a period order line, the days between schedule date and receipt date are multiplied by the received line `qty`. For lines of submitted orders still not fully received, the days from the schedule date to the period end are multiplied by the outstanding quantity. The two sums are added, each being zero when empty.
+
+**Edge cases**
+
+- The outstanding part uses the current received quantity.
+- The receipt quantity is the accepted `qty` in the receipt line unit while the outstanding part uses the order line unit; no unit conversion is applied.
+- The late receipt part counts receipts of any date after the schedule date, also after the period end.
+
+**Formula**
+
+sum((posting_date - schedule_date) * receipt qty) + sum((end_date - schedule_date) * (qty - received_qty))
+
+**Evidence** [supplier_scorecard_variable.py L146–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L146-L181) `get_total_days_late`
+
+**Tests cited** `TestSupplierScorecardVariable.test_draft_and_cancelled_orders_are_not_late`
+
+---
+
+<a id="e-buy-366"></a>
+
+### E-BUY-366 · Variable: number of on-time shipments
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Counted in purchase order lines: for each line of the supplier scheduled within the period that has submitted receipt lines dated on or before its schedule date, the received quantity in stock units (receipt `received_qty` times `conversion_factor`, rejected quantity included) is compared with the ordered stock quantity. The line counts when the percentage, rounded to 6 decimals, is at least 99.999999, or when the line has no ordered quantity and received at least one such receipt line.
+
+**Edge cases**
+
+- Split deliveries of one line are summed and count once.
+- A line with no on-time receipt is never counted.
+- Submitted return receipts dated on or before the schedule date carry negative quantities and can make a line no longer count.
+
+**Formula**
+
+on time when not ordered, or round(received_on_time / ordered * 100, 6) &gt;= 99.999999
+
+**Evidence** [supplier_scorecard_variable.py L184–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L184-L220) `get_on_time_shipments`; [status_updater.py L11–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L11-L12) `<module>`
+
+**Tests cited** `TestSupplierScorecardVariable.test_split_on_time_receipts_count_as_one_shipment`, `TestSupplierScorecardVariable.test_on_time_receipt_with_rejected_qty_counts_as_on_time`, `TestSupplierScorecardVariable.test_on_time_receipt_is_compared_in_stock_qty`, `TestSupplierScorecardVariable.test_receipts_short_only_by_conversion_rounding_count_as_on_time`, `TestSupplierScorecardVariable.test_short_receipt_rounding_to_ordered_stock_qty_is_late`, `TestSupplierScorecardVariable.test_on_time_receipt_against_unit_price_line_counts_as_on_time`
+
+---
+
+<a id="e-buy-367"></a>
+
+### E-BUY-367 · Variable: number of late shipments
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Late shipments are the total shipments of the period minus the on-time shipments. It is not one of the default variables but can be used by defining a variable for it.
+
+**Formula**
+
+late = total_shipments - on_time_shipments
+
+**Evidence** [supplier_scorecard_variable.py L223–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L223-L225) `get_late_shipments`
+
+**Tests cited** `TestSupplierScorecardVariable.test_on_time_and_late_shipments`
+
+---
+
+<a id="e-buy-368"></a>
+
+### E-BUY-368 · Variable: total shipments
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Total shipments is the count of submitted purchase order lines of the supplier with a schedule date within the period; only lines with a non-empty `base_amount` are counted, and the result is zero when none.
+
+**Evidence** [supplier_scorecard_variable.py L410–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L410-L433) `get_total_shipments`
+
+---
+
+<a id="e-buy-369"></a>
+
+### E-BUY-369 · Variable: number of receipt lines
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+This count is the number of submitted purchase receipt lines of the supplier, having a `base_amount`, on receipts posted within the period; zero when none. It is available to custom variables only.
+
+**Evidence** [supplier_scorecard_variable.py L228–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L228-L251) `get_total_received`
+
+---
+
+<a id="e-buy-370"></a>
+
+### E-BUY-370 · Variable: received amount
+
+`calculation` · trigger `called-by:calculate_variables` · applies to Supplier Scorecard Period · confidence high
+
+Received amount is the sum of `received_qty` times `base_rate` (company currency) over submitted purchase receipt lines of the supplier posted within the period; zero when none. It includes rejected quantity.
+
+**Edge cases**
+
+- Submitted return receipts in the period carry negative quantities and reduce the figure.
+- No company filter applies.
+
+**Evidence** [supplier_scorecard_variable.py L254–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py#L254-L277) `get_total_received_amount`
 
 ---

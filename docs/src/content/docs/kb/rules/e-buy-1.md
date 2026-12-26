@@ -1,5 +1,5 @@
 ---
-title: "E-BUY: rules 001 to 120"
+title: "E-BUY: rules 001 to 121"
 description: "Rule catalogue for Buying, part 1 of 4."
 sidebar:
   hidden: true
@@ -89,12 +89,11 @@ Before saving, force `set_landed_cost_based_on_purchase_invoice_rate` off if `ma
 
 `naming` · trigger `client` · applies to Buying Settings · confidence high
 
-On refresh initialize the naming controller once. On refresh or naming change show series details and configuration and load Supplier series only in Naming Series mode. Changing away clears the details. Configuration writes the selected options back. Render the transaction table for Material Request, Request for Quotation, Purchase Order, Purchase Invoice and Purchase Receipt, prepending Supplier only in series mode.
+On each refresh of the Buying Settings form the browser creates the naming series controller if it does not exist yet, shows `naming_series_details` and the `configure` button only when `supp_master_name` is Naming Series, and in that case also loads the Supplier naming series into `naming_series_details`. When the user changes `supp_master_name` the same visibility rule is applied again; choosing Naming Series loads the Supplier series, and choosing another value empties `naming_series_details`. The `configure` button opens the naming series dialog for Supplier and writes the chosen options back into `naming_series_details`. Both refresh and the change handler draw a table of transaction naming for Supplier, Material Request, Request for Quotation, Purchase Order, Purchase Invoice and Purchase Receipt, leaving Supplier out unless `supp_master_name` is Naming Series.
 
 **Conditions**
 
-- On refresh or naming change show series details and configuration and load Supplier series only in Naming Series mode.
-- Render the transaction table for Material Request, Request for Quotation, Purchase Order, Purchase Invoice and Purchase Receipt, prepending Supplier only in series mode.
+- The behaviour runs only in the browser form.
 
 **Evidence** [buying_settings.js L4–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.js#L4-L57) `<module>`
 
@@ -113,6 +112,10 @@ Only a Purchase Receipt or Purchase Invoice with a detail identifier qualifies. 
 - Only a Purchase Receipt or Purchase Invoice with a detail identifier qualifies.
 - Treat any populated cached source warehouse on that voucher item as a transfer without checking warehouse type.
 - Missing evidence yields false.
+
+**Porting notes**
+
+- The same test is also called directly by Serial and Batch Bundle valuation for rejected bundles, in addition to the call from the rejected-value decision.
 
 **Evidence** [buying_settings.py L96–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L96-L100) `is_material_from_in_transit_warehouse`
 
@@ -135,6 +138,10 @@ Transfer evidence under [E-BUY-006](/kb/rules/e-buy-1/#e-buy-006) always permits
 
 - Buying Settings.`set_valuation_rate_for_rejected_materials` controls ordinary rejected value and `bill_for_rejected_quantity_in_purchase_invoice` gates invoice value.
 
+**Edge cases**
+
+- The decision is used by buying valuation, Purchase Receipt postings, Serial and Batch Bundle valuation and the invoice billing test ([E-BUY-008](/kb/rules/e-buy-1/#e-buy-008)).
+
 **Formula**
 
 Value allowed = transfer or (valuation and (other voucher or billing)).
@@ -145,17 +152,21 @@ Value allowed = transfer or (valuation and (other voucher or billing)).
 
 <a id="e-buy-008"></a>
 
-### E-BUY-008 · Bill rejected quantities
+### E-BUY-008 · Whether an invoice bills rejected quantities
 
-`validation` · trigger `called-by:bills_rejected_quantity` · applies to Purchase Receipt, Purchase Invoice · confidence high
+`calculation` · trigger `called-by:bills_rejected_quantity` · applies to Purchase Receipt, Purchase Invoice · confidence high
 
-Reject the billing option for anything except a stock-updating Purchase Invoice. Exclude internal suppliers representing the invoice company. Otherwise use [E-BUY-007](/kb/rules/e-buy-1/#e-buy-007) without detail identification, so the transfer exception cannot apply.
+The helper `bills_rejected_quantity` answers no for any document other than a stock-updating Purchase Invoice (`update_stock` on). It also answers no for an internal transfer invoice, that is one with `is_internal_supplier` on whose `represents_company` equals its `company`. In every other case it returns the result of [E-BUY-007](/kb/rules/e-buy-1/#e-buy-007) for voucher type Purchase Invoice without a row identifier, so the in-transit transfer exception cannot apply.
 
 **Conditions**
 
 - Reject the billing option for anything except a stock-updating Purchase Invoice.
 - Exclude internal suppliers representing the invoice company.
 - Otherwise use [E-BUY-007](/kb/rules/e-buy-1/#e-buy-007) without detail identification, so the transfer exception cannot apply.
+
+**Edge cases**
+
+- The helper refuses nothing; a negative answer means only the accepted quantity is billed. It is consulted by the tax and total calculation and the buying controller for rows with a rejected quantity, and by return charge allocation.
 
 **Evidence** [buying_settings.py L103–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L103-L116) `bills_rejected_quantity`
 
@@ -280,6 +291,7 @@ After submitting a purchase order, receipt or invoice, after cancelling one, and
 - A purchase on the same date as this one does not override this document on submission.
 - Later lines of the same item overwrite earlier ones.
 - A line without an item code and without a factor is not refused.
+- A line without an item code writes nothing to any item, because the direct database write ignores an empty record name on a table that is not a single settings record.
 
 **Porting notes**
 
@@ -289,7 +301,7 @@ After submitting a purchase order, receipt or invoice, after cancelling one, and
 
 current rate = base_net_rate / conversion_factor
 
-**Evidence** [utils.py L15–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L15-L51) `update_last_purchase_rate`; [buying_controller.py L1882–1890](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1882-L1890) `BuyingController.on_submit`; [buying_controller.py L1892–1899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1892-L1899) `BuyingController.on_cancel`; [accounts_controller.py L5416–5417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5416-L5417) `update_child_qty_rate`
+**Evidence** [utils.py L15–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L15-L51) `update_last_purchase_rate`; [buying_controller.py L1882–1890](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1882-L1890) `BuyingController.on_submit`; [buying_controller.py L1892–1899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1892-L1899) `BuyingController.on_cancel`; [accounts_controller.py L5416–5417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5416-L5417) `update_child_qty_rate`; [database.py L983–985](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L983-L985) `Database.set_value`
 
 **Tests cited** `TestPurchaseOrder.test_update_items_keeps_last_purchase_rate_when_disabled`
 
@@ -307,46 +319,60 @@ The common item validation processes the rows one at a time: stock fields, item 
 
 - On purchase receipts and invoices the buying controller calls this for receipts and for invoices that update stock.
 
+**Edge cases**
+
+- Whatever a saved row held in `ordered_qty` (and in `received_qty`, outside receipt and invoice rows) is overwritten with 0 each time this validation runs, and `projected_qty` becomes 0 when the item has no bin in that warehouse or the row has no warehouse.
+
 **Evidence** [utils.py L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L54-L61) `validate_for_items`; [utils.py L82–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L82-L102) `set_stock_levels`; [buying_controller.py L83–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L83-L87) `BuyingController.validate`; [purchase_order.py L225–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L225-L225) `PurchaseOrder.validate`; [supplier_quotation.py L135–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L135-L135) `SupplierQuotation.validate`; [request_for_quotation.py L90–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L90-L90) `RequestforQuotation.validate`; [material_request.py L221–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L221-L221) `MaterialRequest.validate`
 
 ---
 
 <a id="e-buy-014"></a>
 
-### E-BUY-014 · Resolve item master
+### E-BUY-014 · Item master lookup for each row
 
 `validation` · trigger `called-by:validate_for_items` · applies to Buying transactions · confidence high
 
-After stock defaults fetch stock and subcontract flags, end of life and disabled state by exact item name. Use the first record for subsequent checks.
+During the common item validation the Item record named by each row's `item_code` is read with its `is_stock_item`, `is_sub_contracted_item`, `end_of_life` and `disabled` values. When no record matches, the document is refused and the user is told the row and the item that does not exist. The values read are used by the warehouse check and the eligibility check that follow for the same row; `is_sub_contracted_item` is fetched but none of the cited steps uses it.
 
 **Conditions**
 
-- After stock defaults fetch stock and subcontract flags, end of life and disabled state by exact item name.
+- The row is being checked by the common item validation (rule [E-BUY-013](/kb/rules/e-buy-1/#e-buy-013) states which documents run it).
 
 **Refused when**
 
-- An absent master stops validation with the item and row identified.
+- No item record matches the row's item code: the document is refused, naming the row number and the item.
 
-**Evidence** [utils.py L55–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L55-L59) `validate_for_items`; [utils.py L105–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L105-L115) `validate_item_and_get_basic_data`
+**Edge cases**
+
+- A row with no item code matches no item record either, so it is refused by the same check.
+
+**Evidence** [utils.py L55–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L55-L59) `validate_for_items`; [utils.py L105–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L105-L115) `validate_item_and_get_basic_data`; [database.py L686–707](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L686-L707) `Database.get_values`
 
 ---
 
 <a id="e-buy-015"></a>
 
-### E-BUY-015 · Require a destination
+### E-BUY-015 · Stock rows need a warehouse
 
 `validation` · trigger `called-by:validate_for_items` · applies to Buying transactions · confidence high
 
-Require a warehouse for stock flag equal to one and any truthy quantity unless `delivered_by_supplier` is set. Zero and missing quantities bypass this check.
+For each row of the common item validation, a warehouse is required when the item is a stock item (`is_stock_item` equals 1), the row quantity `qty` is not empty or zero, the row has no `warehouse`, and the row is not marked `delivered_by_supplier` (a row type without that field counts as not marked). Otherwise the row passes this check.
 
 **Conditions**
 
-- Require a warehouse for stock flag equal to one and any truthy quantity unless `delivered_by_supplier` is set.
-- Zero and missing quantities bypass this check.
+- `is_stock_item` equals 1.
+- `qty` is non-zero; a negative quantity counts.
+- `warehouse` is empty.
+- `delivered_by_supplier` is empty or absent.
 
 **Refused when**
 
-- A missing destination for such a stock line stops processing and identifies row and item.
+- A stock row with a quantity and no warehouse that is not delivered by the supplier: the document is refused, naming the row and item and saying a warehouse is mandatory.
+
+**Edge cases**
+
+- Rows with a zero or missing quantity, and rows of non-stock items, may be left without a warehouse.
 
 **Evidence** [utils.py L55–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L55-L59) `validate_for_items`; [utils.py L118–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L118-L124) `validate_stock_item_warehouse`
 
@@ -354,23 +380,27 @@ Require a warehouse for stock flag equal to one and any truthy quantity unless `
 
 <a id="e-buy-016"></a>
 
-### E-BUY-016 · Current item eligibility
+### E-BUY-016 · Refuse expired and disabled items
 
 `validation` · trigger `called-by:validate_for_items` · applies to Buying transactions · confidence high
 
-After the warehouse check refresh both master attributes if end of life is empty or disabled is null. Compare against today's server date, ignoring an empty or all-zero date. Then check the disabled flag.
+After the warehouse check, each row's item is checked for eligibility. When the `end_of_life` passed in is empty or the `disabled` value passed in is null, both are read again from the Item. The item is refused if `end_of_life` is set, is not the all-zero date, and is today or earlier by the system's current date. It is then refused if `disabled` is set.
 
 **Conditions**
 
-- After the warehouse check refresh both master attributes if end of life is empty or disabled is null.
-- Then check the disabled flag.
+- The check runs row by row inside the common item validation of buying documents.
 
 **Refused when**
 
-- An end date on or before today blocks use and reports the item and date.
-- A disabled item blocks use and is identified.
+- The item's end of life date is today or in the past: refused, naming the item and that date.
+- The item is disabled: refused, naming the item.
 
-**Evidence** [utils.py L55–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L55-L59) `validate_for_items`; [item.py L1559–1569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1559-L1569) `<module>`
+**Edge cases**
+
+- An item whose end of life is today is already refused.
+- The comparison uses the current date, not the document date, so a back-dated document cannot use an item that has since expired.
+
+**Evidence** [utils.py L55–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L55-L59) `validate_for_items`; [item.py L1559–1569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1559-L1569) `validate_end_of_life`
 
 ---
 
@@ -407,17 +437,18 @@ A document may not repeat the same combination of item code, purchase receipt, p
 
 `validation` · trigger `called-by:Material Request before_cancel, Stock Entry, Work Order, Subcontracting Order and Subcontracting Inward Order status changes, sales order mapping` · applies to Buying transactions · confidence high
 
-The status of the named document is read, and the caller is stopped when it is Closed or On Hold. Any other or missing status passes. The gate is used when a material request is cancelled, when stock entries, work orders and subcontracting inward orders refer to closed source orders, when a closed subcontracting order or inward order is reopened, and when an inward order is created from a sales order.
+The stored `status` of the named document is read from the database, and the caller is stopped when it is Closed or On Hold; any other or missing status passes. A material request runs the check on itself before cancellation. A stock entry checks its subcontracting order, else its subcontracting inward order. A work order checks its sales order, unless it is for a production plan sub-assembly item. A subcontracting inward order checks its sales order on validation, and it and a subcontracting order check their source order when their own status is being changed away from Closed. Creating a subcontracting inward order from a sales order checks that sales order first.
 
 **Conditions**
 
-- Only Closed and On Hold block.
+- Only the statuses Closed and On Hold block.
+- Each caller decides whether to run the check, as listed in the statement.
 
 **Refused when**
 
-- Either blocked state raises an invalid status error identifying document and state.
+- The referenced document is Closed or On Hold: refused with an invalid status error naming the document type, the document and its status.
 
-**Evidence** [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`; [material_request.py L415–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L415-L417) `MaterialRequest.before_cancel`; [stock_entry.py L3256–3262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3256-L3262) `StockEntry.validate_closed_subcontracting_order`; [work_order.py L658–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L658-L659) `<module>`; [subcontracting_order.py L424–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L424-L425) `SubcontractingOrder.update_status`; [subcontracting_inward_order.py L79–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L79-L81) `SubcontractingInwardOrder.validate`; [sales_order.py L2565–2567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2565-L2567) `make_subcontracting_inward_order`
+**Evidence** [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`; [material_request.py L415–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L415-L417) `MaterialRequest.before_cancel`; [stock_entry.py L3256–3262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3256-L3262) `StockEntry.validate_closed_subcontracting_order`; [subcontracting_order.py L424–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L424-L425) `SubcontractingOrder.update_status`; [sales_order.py L2565–2567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2565-L2567) `make_subcontracting_inward_order`; [work_order.py L642–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L642-L659) `WorkOrder.validate_sales_order`; [subcontracting_inward_order.py L79–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L79-L81) `SubcontractingInwardOrder.validate`; [subcontracting_inward_order.py L98–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L98-L100) `SubcontractingInwardOrder.update_status`
 
 **Tests cited** `TestPurchaseOrder.test_purchase_order_on_hold`
 
@@ -617,7 +648,7 @@ For each line whose `against_blanket_order` flag converts to integer zero, clear
 
 `validation` · trigger `validate` · applies to Purchase Order · confidence medium
 
-Run shared buying validation first, including buying terms, supplier name fallback, item and manufacturer checks, units, stock quantity, warehouse and address handling. Then derive status before checking supplier and dates. Apply [E-BUY-013](/kb/rules/e-buy-1/#e-buy-013) through [E-BUY-017](/kb/rules/e-buy-1/#e-buy-017) and refresh previous prices. Check linked Material Requests for hold or closure before integer checks.
+Validating a Purchase Order first runs the shared buying validation (terms, supplier name fallback, item and manufacturer checks, stock quantity, warehouses, addresses). It then derives the status ([E-BUY-027](/kb/rules/e-buy-1/#e-buy-027)), checks the supplier scorecard and payable currency ([E-BUY-029](/kb/rules/e-buy-1/#e-buy-029), [E-BUY-030](/kb/rules/e-buy-1/#e-buy-030)), the delivery dates ([E-BUY-031](/kb/rules/e-buy-1/#e-buy-031)), the item lines through `validate_for_items` ([E-BUY-013](/kb/rules/e-buy-1/#e-buy-013) to [E-BUY-017](/kb/rules/e-buy-1/#e-buy-017)), and refreshes previous purchase prices ([E-BUY-032](/kb/rules/e-buy-1/#e-buy-032)). Next it blocks Closed or On Hold Material Requests ([E-BUY-434](/kb/rules/e-buy-4/#e-buy-434)), enforces whole units ([E-BUY-033](/kb/rules/e-buy-1/#e-buy-033)), compares source documents ([E-BUY-034](/kb/rules/e-buy-1/#e-buy-034)), checks subcontracting rows, minimum order quantities and blanket orders, and for drafts only warns about quantities above the source quotation ([E-BUY-046](/kb/rules/e-buy-1/#e-buy-046)).
 
 **Conditions**
 
@@ -626,8 +657,11 @@ Run shared buying validation first, including buying terms, supplier name fallba
 
 **Steps**
 
-1. Compare source documents, check subcontracting, enforce minimums and validate blanket commitments. Only drafts request overflow warnings.
-2. Process legacy materials before checking finished goods. Default an empty advance status to Not Initiated, check company relationships and reconcile the default warehouse.
+1. Run the shared buying validation.
+2. Set status, supplier checks, delivery dates, item checks and last purchase rates.
+3. Check linked Material Requests, whole units, source consistency, subcontracting, minimum quantity and blanket orders.
+4. For the legacy subcontracting flow require bills of materials and build the supplied materials, then check finished goods.
+5. Default an empty `advance_payment_status` to Not Initiated, check the intercompany pairing and reconcile the header warehouse `set_warehouse`.
 
 **Open questions**
 
@@ -657,6 +691,7 @@ For new records force amendments to Draft and otherwise retain status. For exist
 **Edge cases**
 
 - When the derived value differs from original add a label except for cancellation, assign it and persist only when the update flag is true. If unchanged an explicit input may remain in memory.
+- A submitted order that matches no status condition, for example one billed above 100 percent without an initiated advance, gets the status Draft.
 
 **Evidence** [purchase_order.py L218–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L218-L221) `PurchaseOrder.validate`; [status_updater.py L86–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L86-L100) `<module>`; [status_updater.py L101–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L101-L108) `<module>`; [status_updater.py L215–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L215-L234) `<module>`; [status_updater.py L260–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L260-L279) `<module>`
 
@@ -784,11 +819,15 @@ Unless disabled, refresh `last_purchase_rate` on coded lines at that field's pre
 
 - Buying Settings.`disable_last_purchase_rate` preserves existing values.
 
+**Edge cases**
+
+- The same rate function also supplies `last_purchase_rate` when item details are fetched for a line of any purchase document, unless `disable_last_purchase_rate` is on.
+
 **Formula**
 
 Displayed rate = round(stock rate × line factor / `conversion_rate`, line rate field precision).
 
-**Evidence** [purchase_order.py L225–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L225-L227) `PurchaseOrder.validate`; [purchase_order.py L253–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L253-L264) `PurchaseOrder.set_last_purchase_rate`; [purchase_order.py L844–859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L844-L859) `item_last_purchase_rate`
+**Evidence** [purchase_order.py L225–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L225-L227) `PurchaseOrder.validate`; [purchase_order.py L253–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L253-L264) `PurchaseOrder.set_last_purchase_rate`; [purchase_order.py L844–859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L844-L859) `item_last_purchase_rate`; [get_item_details.py L766–774](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L766-L774) `get_basic_details`
 
 **Tests cited** `TestPurchaseOrder.test_update_items_keeps_last_purchase_rate_when_disabled`, `TestPurchaseOrder.test_item_last_purchase_rate_in_row_uom`, `TestPurchaseOrder.test_last_purchase_rate_follows_row_uom_change`, `TestPurchaseOrder.test_last_purchase_rate_follows_update_items_uom_change`, `TestPurchaseOrder.test_last_purchase_rate_from_a_newer_purchase_invoice`
 
@@ -866,7 +905,11 @@ When same-rate enforcement converts to true, skip internal transfers and fetch r
 
 - Stop without the override role rejects all mismatches together with row and quotation references.
 
-**Evidence** [purchase_order.py L312–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L312-L312) `PurchaseOrder.validate_with_previous_doc`; [purchase_order.py L314–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L314-L318) `PurchaseOrder.validate_maintain_same_rate`; [transaction_base.py L170–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L227) `<module>`
+**Porting notes**
+
+- The same check runs again when rows of a submitted order are changed through Update Items.
+
+**Evidence** [purchase_order.py L312–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L312-L312) `PurchaseOrder.validate_with_previous_doc`; [purchase_order.py L314–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L314-L318) `PurchaseOrder.validate_maintain_same_rate`; [transaction_base.py L170–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L227) `<module>`; [accounts_controller.py L5396–5421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5396-L5421) `update_child_qty_rate`
 
 **Tests cited** `TestPurchaseOrder.test_update_purchase_order_rate_same_as_supplier_quotation`
 
@@ -890,7 +933,11 @@ Skip an empty order. Fetch minimums for distinct item codes. Sum numeric stock q
 
 - Below-minimum totals stop ordering with item, rounded total and original minimum.
 
-**Evidence** [purchase_order.py L234–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L234-L234) `PurchaseOrder.validate`; [purchase_order.py L344–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L344-L371) `PurchaseOrder.validate_minimum_order_qty`
+**Porting notes**
+
+- The same check runs again when rows of a submitted order are changed through Update Items.
+
+**Evidence** [purchase_order.py L234–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L234-L234) `PurchaseOrder.validate`; [purchase_order.py L344–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L344-L371) `PurchaseOrder.validate_minimum_order_qty`; [accounts_controller.py L5396–5421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5396-L5421) `update_child_qty_rate`
 
 **Tests cited** `TestPurchaseOrder.test_marginal_min_order_qty_toast_with_duplicate_rows`, `TestPurchaseOrder.test_min_order_qty_with_uom_conversion_dust`
 
@@ -1003,7 +1050,7 @@ For new-flow subcontracting require truthy finished quantities, then fetch stock
 
 `validation` · trigger `validate` · applies to Purchase Order · confidence high
 
-Skip absent suppliers. With an intercompany reference, load the Sales Order and require its company to resolve to this supplier through an enabled representative. Its customer must represent this purchasing company. Without a reference require an internal supplier to list this company among its allowed companies. Ordinary unlinked suppliers pass.
+Skip absent suppliers. With an intercompany reference, load the Sales Order and require its company to resolve to this supplier through an enabled representative. Its customer must represent this purchasing company. Without a reference require an internal supplier to list this company among its allowed companies. Ordinary unlinked suppliers pass. The opposite document for an order can be created through `make_inter_company_sales_order`, which hands the order to the shared intercompany mapping ([E-BUY-084](/kb/rules/e-buy-1/#e-buy-084) to [E-BUY-086](/kb/rules/e-buy-1/#e-buy-086)).
 
 **Conditions**
 
@@ -1017,7 +1064,7 @@ Skip absent suppliers. With an intercompany reference, load the Sales Order and 
 - The opposite customer representing another company causes a company error.
 - An unlisted purchasing company blocks the internal transaction and prompts a company or permission change.
 
-**Evidence** [purchase_order.py L248–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L248-L250) `PurchaseOrder.validate`; [sales_invoice.py L2954–2996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2954-L2996) `<module>`
+**Evidence** [purchase_order.py L248–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L248-L250) `PurchaseOrder.validate`; [sales_invoice.py L2954–2996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2954-L2996) `<module>`; [purchase_order.py L1112–1116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1112-L1116) `make_inter_company_sales_order`
 
 **Tests cited** `TestPurchaseOrder.test_internal_transfer_flow`
 
@@ -1128,14 +1175,13 @@ Expected rate = round(blanket rate × (factor or unity), order rate precision).
 
 `validation` · trigger `validate` · applies to Purchase Order · confidence high
 
-For drafts group linked lines by quotation row. Fetch targets in bulk and process by first matching order line index. Add draft stock quantities to existing ordered quantity and subtract quoted stock quantity. Round at target stock precision. Positive excess prompts an orange warning with first row, item, quotation and excess in stock units. Do not block submission for quotation overflow.
+For drafts group linked lines by quotation row. Fetch targets in bulk and process by first matching order line index. Add draft stock quantities to existing ordered quantity and subtract quoted stock quantity. Round at target stock precision. Positive excess prompts an orange warning with first row, item, quotation and excess in stock units. Do not block submission for quotation overflow. The same warning is raised after Update Items changes quantities or rows of a submitted order; in that case the order rows are already in the quotation's ordered quantity and are not added again.
 
 **Conditions**
 
-- For drafts group linked lines by quotation row.
-- Add draft stock quantities to existing ordered quantity and subtract quoted stock quantity.
+- The warning is raised when validating a draft, and after Update Items when quantities, rows or unit factors changed.
 
-**Evidence** [purchase_order.py L196–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L196-L206) `PurchaseOrder.__init__`; [purchase_order.py L236–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L236-L237) `PurchaseOrder.validate`; [status_updater.py L567–615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L567-L615) `<module>`
+**Evidence** [purchase_order.py L196–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L196-L206) `PurchaseOrder.__init__`; [purchase_order.py L236–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L236-L237) `PurchaseOrder.validate`; [status_updater.py L567–615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L567-L615) `<module>`; [accounts_controller.py L5396–5421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5396-L5421) `update_child_qty_rate`
 
 **Tests cited** `TestPurchaseOrder.test_purchase_order_can_exceed_supplier_quotation_qty`
 
@@ -1153,27 +1199,36 @@ When schedule dates are requested fill only missing dates on rows referencing a 
 
 - When schedule dates are requested fill only missing dates on rows referencing a Material Request Item, using that row's stored schedule date.
 
-**Evidence** [purchase_order.py L467–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L467-L472) `PurchaseOrder.get_schedule_dates`
+**Edge cases**
+
+- The fill is requested when a Purchase Order is mapped from a Supplier Quotation.
+
+**Evidence** [purchase_order.py L467–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L467-L472) `PurchaseOrder.get_schedule_dates`; [supplier_quotation.py L286–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L286-L289) `make_purchase_order.set_missing_values`
 
 ---
 
 <a id="e-buy-048"></a>
 
-### E-BUY-048 · Reprice from history
+### E-BUY-048 · Reprice order lines from purchase history, falling back to the Item last rate
 
 `calculation` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.PurchaseOrder.get_last_purchase_rate` · applies to Purchase Order · confidence high
 
-For coded lines with history excluding this order use [E-BUY-011](/kb/rules/e-buy-1/#e-buy-011) at stock unit and company currency. Multiply list and gross rates by line factor for company prices. Divide those by document exchange rate for transaction prices and set `last_purchase_rate` to transaction gross. Copy percentage discount, convert absolute discount and clear margin type and zero its value. False numeric factors and exchange rates become unity. No explicit rounding or disable switch applies here.
+The externally callable document method `get_last_purchase_rate` reprices every order line that has an `item_code`. It takes the order `conversion_rate`, or 1 when empty or zero, and looks up the latest purchase of the item, excluding this order (see [E-BUY-011](/kb/rules/e-buy-1/#e-buy-011) for the lookup). When history exists, `base_price_list_rate` and `base_rate` become the historical per-stock-unit values times the line `conversion_factor` (1 when empty or zero); `discount_percentage` is copied; `discount_amount` is the historical per-unit discount (the positive part of list rate minus rate) times the factor divided by `conversion_rate`; `price_list_rate` and `rate` are the two company-currency values divided by `conversion_rate`; `last_purchase_rate` is set to the new `rate`; and `margin_type` is cleared with `margin_rate_or_amount` set to 0. When there is no history but the Item record has a non-zero `last_purchase_rate`, that rate times the factor becomes both company-currency rates, its quotient by `conversion_rate` becomes `price_list_rate`, `rate` and `last_purchase_rate`, the margin is cleared and the discount fields are left as they were. A line with neither source is left unchanged.
 
 **Conditions**
 
-- For coded lines with history excluding this order use [E-BUY-011](/kb/rules/e-buy-1/#e-buy-011) at stock unit and company currency.
+- The line has an `item_code`.
+
+**Edge cases**
+
+- The method applies no rounding and does not consult the Buying Settings switch that disables the last purchase rate.
+- The method changes only the in-memory document; it does not save it or recompute totals itself (the client action recomputes them, see [E-BUY-104](/kb/rules/e-buy-1/#e-buy-104)).
 
 **Formula**
 
-Transaction discount = historical discount × line factor / exchange rate.
+history: base_rate = historical base rate x factor; rate = base_rate / conversion_rate; discount_amount = max(historical list rate - historical rate, 0) x factor / conversion_rate. No history: rate = Item last_purchase_rate x factor / conversion_rate
 
-**Evidence** [purchase_order.py L474–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L474-L496) `PurchaseOrder.get_last_purchase_rate`; [taxes_and_totals.py L1436–1438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1436-L1438) `<module>`
+**Evidence** [purchase_order.py L474–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L474-L506) `PurchaseOrder.get_last_purchase_rate`; [taxes_and_totals.py L1436–1438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1436-L1438) `remove_margin`; [item.py L1589–1626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1589-L1626) `get_last_purchase_details`
 
 **Tests cited** `TestPurchaseOrder.test_update_rate_as_per_last_purchase_carries_discount_amount`, `TestPurchaseOrder.test_update_rate_as_per_last_purchase_clears_the_row_margin`
 
@@ -1202,13 +1257,17 @@ On coded lines lacking history use a truthy cached Item last rate for both compa
 
 `permission` · trigger `onload` · applies to Purchase Order · confidence high
 
-On load expose `can_update_items` as false only for subcontracted new-flow orders with at least one linked Subcontracting Order whose document status differs from cancelled, including drafts. All others receive true.
+On load expose `can_update_items` as false only for subcontracted new-flow orders with at least one linked Subcontracting Order whose document status differs from cancelled, including drafts. All others receive true. The same test is enforced on the server by Update Items: for a subcontracted order of the current flow with such a Subcontracting Order, the change is refused.
 
 **Conditions**
 
 - On load expose `can_update_items` as false only for subcontracted new-flow orders with at least one linked Subcontracting Order whose document status differs from cancelled, including drafts.
 
-**Evidence** [purchase_order.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L209-L210) `PurchaseOrder.onload`; [purchase_order.py L807–816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L807-L816) `PurchaseOrder.can_update_items`
+**Refused when**
+
+- Update Items on a current-flow subcontracted order that has a non-cancelled Subcontracting Order is refused.
+
+**Evidence** [purchase_order.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L209-L210) `PurchaseOrder.onload`; [purchase_order.py L807–816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L807-L816) `PurchaseOrder.can_update_items`; [accounts_controller.py L5428–5440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5428-L5440) `update_child_qty_rate`
 
 **Tests cited** `TestPurchaseOrder.test_new_sc_flow`
 
@@ -1231,7 +1290,11 @@ Only for new-flow subcontract orders, find distinct finished goods on uncoded ro
 
 - Lack of both order read permissions denies the lookup.
 
-**Evidence** [purchase_order.py L788–805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L788-L805) `PurchaseOrder.set_service_items_for_finished_goods`; [subcontracting_bom.py L214–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L214-L230) `<module>`; [subcontracting_bom.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L154-L157) `<module>`
+**Edge cases**
+
+- This fill is run by Production Plan when it creates subcontract purchase orders, before inserting them.
+
+**Evidence** [purchase_order.py L788–805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L788-L805) `PurchaseOrder.set_service_items_for_finished_goods`; [subcontracting_bom.py L214–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L214-L230) `<module>`; [subcontracting_bom.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L154-L157) `<module>`; [production_plan.py L1183–1187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1183-L1187) `ProductionPlan.make_subcontracted_purchase_order`
 
 **Tests cited** `TestPurchaseOrder.test_new_sc_flow`
 
@@ -1243,7 +1306,7 @@ Only for new-flow subcontract orders, find distinct finished goods on uncoded ro
 
 `state` · trigger `on_submit` · applies to Purchase Order · confidence medium
 
-After inherited submission extend applicable sales and planning updates. Recalculate source documents, requested bins and ordered bins in that sequence. Run document budget validation unless legacy mode is enabled, which checks each submitted row with company, type and transaction date as posting date. Recompute subcontract reservations, then ask cached Authorization Control for approval on company and company grand total. Refresh agreements, link the counterpart and try automatic subcontracting in that order.
+Submitting a Purchase Order first runs the inherited submission logic. When rows link a Sales Order or Production Plan it adds their quantity updates, then updates source document quantities, the requested quantity and the ordered quantity in stock bins, checks the budget, recomputes legacy subcontract reservations, asks Authorization Control to approve the company grand total `base_grand_total`, refreshes blanket order consumption, writes the intercompany link and finally creates a subcontracting order automatically when configured ([E-BUY-066](/kb/rules/e-buy-1/#e-buy-066)). The budget check uses the newer budget controller unless `use_legacy_budget_controller` is on, in which case each row of the submitted order is checked with its company, document type and `transaction_date` as posting date.
 
 **Conditions**
 
@@ -1523,18 +1586,22 @@ Contribution = (quantity − received quantity) × conversion factor.
 
 `calculation` · trigger `called-by:update_reserved_qty_for_subcontract` · applies to Purchase Order · confidence high
 
-For legacy orders visit supplied lines with raw item codes using their reserve warehouse. For that bin gather submitted legacy orders other than Closed with receipt below 100 percent. Group by order, treating null quantities as zero. Write `reserved_qty_for_sub_contract` and touch modification time. Other orders skip this step.
+For legacy orders visit supplied lines with raw item codes using their reserve warehouse. For that bin gather submitted legacy orders other than Closed with receipt below 100 percent. Group by order, treating null quantities as zero. Write `reserved_qty_for_sub_contract` and touch modification time. Other orders skip this step. The bin then recalculates and saves its `projected_qty`.
 
 **Conditions**
 
 - For that bin gather submitted legacy orders other than Closed with receipt below 100 percent.
 - Other orders skip this step.
 
+**Edge cases**
+
+- The recomputation also filters supplied rows to the bin's raw item and reserve warehouse.
+
 **Formula**
 
 Reservation = sum over orders of max(sum(`required_qty`) − sum(`total_supplied_qty`), zero).
 
-**Evidence** [purchase_order.py L771–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L771-L776) `PurchaseOrder.update_reserved_qty_for_subcontract`; [bin.py L164–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L164-L203) `<module>`
+**Evidence** [purchase_order.py L771–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L771-L776) `PurchaseOrder.update_reserved_qty_for_subcontract`; [bin.py L164–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L164-L205) `<module>`
 
 ---
 
@@ -1588,7 +1655,7 @@ On submission with a reference set the Sales Order reciprocal order reference to
 
 `automation` · trigger `on_submit` · applies to Purchase Order · confidence high
 
-Only on new-flow subcontract submission with automatic creation enabled call the subcontract mapper with save and notification requested. Submission of the resulting order is not requested.
+Only on new-flow subcontract submission with automatic creation enabled call the subcontract mapper with save and notification requested. Submission of the resulting order is not requested. The mapper is `make_subcontracting_order`, which first refuses an order with no line whose quantity exceeds its subcontracted quantity, and saves the result only if the user may create Subcontracting Orders ([E-BUY-088](/kb/rules/e-buy-1/#e-buy-088)).
 
 **Conditions**
 
@@ -1598,7 +1665,11 @@ Only on new-flow subcontract submission with automatic creation enabled call the
 
 - Buying Settings.`auto_create_subcontracting_order` enables the request.
 
-**Evidence** [purchase_order.py L597–597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L597-L597) `PurchaseOrder.on_submit`; [purchase_order.py L827–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L827-L830) `PurchaseOrder.auto_create_subcontracting_order`
+**Refused when**
+
+- A fully subcontracted Purchase Order is refused.
+
+**Evidence** [purchase_order.py L597–597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L597-L597) `PurchaseOrder.on_submit`; [purchase_order.py L827–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L827-L830) `PurchaseOrder.auto_create_subcontracting_order`; [purchase_order.py L1119–1144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1119-L1144) `make_subcontracting_order`
 
 **Tests cited** `TestPurchaseOrder.test_auto_create_subcontracting_order`
 
@@ -1610,18 +1681,17 @@ Only on new-flow subcontract submission with automatic creation enabled call the
 
 `permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.PurchaseOrder.update_dropship_received_qty` · applies to Purchase Order · confidence high
 
-Require document write permission and nonempty changes. For each change select the first current order line with the supplied row name before processing it.
+Recording delivered quantities for drop-ship lines through `update_dropship_received_qty` first requires write permission on the order and a non-empty list of changes. The changes are then processed one by one in the order given; for each, the first order line whose row name equals the supplied `name` is selected, and the call is refused if no line has that name. The per-line checks and the update that follow are described in the other rules on this method.
 
 **Conditions**
 
-- Require document write permission and nonempty changes.
-- For each change select the first current order line with the supplied row name before processing it.
+- The caller has write permission on the Purchase Order.
 
 **Refused when**
 
-- Denied write access prevents the operation.
-- An empty selection prompts for at least one row.
-- An unknown row name is refused as absent from this order.
+- The caller lacks write permission on the order: the framework refuses the call.
+- The list of changes is empty: the user is told to select at least one item.
+- A supplied row name matches no line of the order: the user is told the named row was not found.
 
 **Evidence** [purchase_order.py L704–717](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L704-L717) `PurchaseOrder.update_dropship_received_qty`
 
@@ -1689,6 +1759,7 @@ For each accepted change write `received_qty` as existing quantity plus the subm
 **Porting notes**
 
 - No comparison with client-reported current quantity or explicit submitted-state guard appears here.
+- Rows are checked and written one at a time, so a refusal on a later row relies on the request transaction to roll back earlier writes.
 
 **Evidence** [purchase_order.py L705–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L705-L705) `PurchaseOrder.update_dropship_received_qty`; [purchase_order.py L753–763](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L753-L763) `PurchaseOrder.update_dropship_received_qty`
 
@@ -1775,14 +1846,20 @@ Before a status update read the stored modification timestamp by order name and 
 
 `state` · trigger `called-by:update_status` · applies to Purchase Order · confidence high
 
-After [E-BUY-073](/kb/rules/e-buy-1/#e-buy-073) check agreement capacity only when leaving Closed. Resolve the requested state using [E-BUY-027](/kb/rules/e-buy-1/#e-buy-027), refresh requested, ordered and legacy reserved quantities. Only when requesting Closed for new-flow subcontracting close all submitted linked subcontract orders. Reopening leaves those orders alone. Refresh blanket balances, notify and clear document notifications.
+After [E-BUY-073](/kb/rules/e-buy-1/#e-buy-073) check agreement capacity only when leaving Closed. Resolve the requested state using [E-BUY-027](/kb/rules/e-buy-1/#e-buy-027), refresh requested, ordered and legacy reserved quantities. Only when requesting Closed for new-flow subcontracting close all submitted linked subcontract orders. Reopening leaves those orders alone. Refresh blanket balances, notify and clear document notifications. The method is reached from the `update_status` endpoint, which accepts only Draft, Submitted, On Hold or Closed on a submitted order ([E-BUY-076](/kb/rules/e-buy-1/#e-buy-076)), and from the bulk action `close_or_unclose_purchase_orders`, which closes or reopens submitted orders only ([E-BUY-075](/kb/rules/e-buy-1/#e-buy-075)).
 
 **Conditions**
 
 - After [E-BUY-073](/kb/rules/e-buy-1/#e-buy-073) check agreement capacity only when leaving Closed.
 - Only when requesting Closed for new-flow subcontracting close all submitted linked subcontract orders.
 
-**Evidence** [purchase_order.py L552–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L552-L571) `PurchaseOrder.update_status`; [purchase_order.py L832–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L832-L841) `PurchaseOrder.close_subcontracting_orders`; [subcontracting_order.py L782–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L782-L786) `<module>`
+**Refused when**
+
+- Endpoint: a requested status outside the four accepted values is refused.
+- Endpoint: an order that is not submitted is refused.
+- Bulk action: a supplied name that is not text is refused as a permission error.
+
+**Evidence** [purchase_order.py L552–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L552-L571) `PurchaseOrder.update_status`; [purchase_order.py L832–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L832-L841) `PurchaseOrder.close_subcontracting_orders`; [subcontracting_order.py L782–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L782-L786) `<module>`; [purchase_order.py L1099–1109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1099-L1109) `update_status`; [purchase_order.py L862–885](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L862-L885) `close_or_unclose_purchase_orders`
 
 **Tests cited** `TestPurchaseOrder.test_ordered_qty_for_closing_po`, `TestPurchaseOrder.test_blanket_order_on_po_close_and_open`
 
@@ -1790,24 +1867,27 @@ After [E-BUY-073](/kb/rules/e-buy-1/#e-buy-073) check agreement capacity only wh
 
 <a id="e-buy-075"></a>
 
-### E-BUY-075 · Bulk close or reopen
+### E-BUY-075 · Bulk close or reopen purchase orders
 
-`permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.close_or_unclose_purchase_orders` · applies to Purchase Order · confidence high
+`state` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.close_or_unclose_purchase_orders` · applies to Purchase Order · confidence high
 
-Require POST and order write permission. Decode names as JSON and load each with submit authorization. Skip nonsubmitted records. Closed requests close only noncancelled, nonclosed orders with receipt or billing below 100 percent. Any other input reopens only Closed orders via Draft. Refresh agreements for every submitted record even if unchanged. Clear the local message log at the end.
+The bulk action `close_or_unclose_purchase_orders` accepts only POST requests and first requires write permission on the Purchase Order type. The `names` argument is decoded from JSON, and each name must be text. Each named order is then loaded with a submit permission check on that order. Only submitted orders (`docstatus` 1) are acted on. When the requested `status` is Closed, an order is closed only if its status is neither Cancelled nor Closed and either `per_received` or `per_billed` is below 100. For any other requested value, an order is reopened (with status Draft, from which the real status is derived again) only if its status is Closed. The blanket order balances are refreshed for every submitted order, whether or not its status changed, and the queued user messages are cleared at the end.
 
 **Conditions**
 
-- Require POST and order write permission.
-- Skip nonsubmitted records.
-- Closed requests close only noncancelled, nonclosed orders with receipt or billing below 100 percent.
-- Any other input reopens only Closed orders via Draft.
-- Refresh agreements for every submitted record even if unchanged.
+- Orders that are draft or cancelled are skipped.
+- An order that is both fully received and fully billed is not closed.
 
 **Refused when**
 
-- A nonstring name raises a permission error for invalid identity.
-- Missing type write permission or per-order submit authority prevents the operation.
+- The user lacks write permission on Purchase Order: the call is refused.
+- A supplied name is not a text value: refused as a permission error for an invalid name.
+- The user lacks submit permission on a named order: loading it is refused and the batch stops.
+
+**Edge cases**
+
+- The status change itself has the effects of the single-order status change (see [E-BUY-074](/kb/rules/e-buy-1/#e-buy-074)).
+- Unlike the single-order endpoint ([E-BUY-076](/kb/rules/e-buy-1/#e-buy-076)), the bulk action does not refresh delivery status on linked Sales Orders.
 
 **Evidence** [purchase_order.py L862–885](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L862-L885) `close_or_unclose_purchase_orders`
 
@@ -1815,22 +1895,22 @@ Require POST and order write permission. Decode names as JSON and load each with
 
 <a id="e-buy-076"></a>
 
-### E-BUY-076 · Individual status change
+### E-BUY-076 · Set one purchase order status through the API
 
 `permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.update_status` · applies to Purchase Order · confidence high
 
-Accept POST with Draft, Submitted, On Hold or Closed. Require submit permission on the specific submitted order. Apply [E-BUY-074](/kb/rules/e-buy-1/#e-buy-074) and then refresh sales deliveries. There is no completion percentage guard here.
+The POST endpoint `update_status` accepts only the requested values Draft, Submitted, On Hold or Closed. It loads the order with a submit permission check and requires the order to be submitted. It then applies the status change (see [E-BUY-074](/kb/rules/e-buy-1/#e-buy-074)) and afterwards refreshes the delivery status of the Sales Orders linked through drop-ship lines. No received or billed percentage is checked here, so an order can be closed or held through this endpoint even when it is complete.
 
 **Conditions**
 
-- Accept POST with Draft, Submitted, On Hold or Closed.
-- Require submit permission on the specific submitted order.
+- The order has `docstatus` 1.
+- The caller has submit permission on the order.
 
 **Refused when**
 
-- Other requested states are rejected as unsupported.
-- An order outside submitted state cannot be held, closed or reopened.
-- Lack of submit access denies loading.
+- The requested status is not one of the four accepted values: refused, naming the value.
+- The order is not submitted: the user is told that only a submitted order can be held, closed or re-opened.
+- The user lacks submit permission on the order: refused by the permission check.
 
 **Evidence** [purchase_order.py L1099–1109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1099-L1109) `update_status`
 
@@ -1859,7 +1939,12 @@ Decode string options, default missing options to empty. Require a submitted ord
 
 - The mapper rejects an unsubmitted source.
 
-**Evidence** [purchase_order.py L899–907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L899-L907) `make_purchase_receipt`; [purchase_order.py L918–961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L918-L961) `make_purchase_receipt`; [purchase_order.py L918–921](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L918-L921) `make_purchase_receipt.select_item`; [purchase_order.py L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L895-L896) `is_unit_price_row`; [mapper.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/mapper.py#L8-L25) `<module>`
+**Edge cases**
+
+- The mapping itself does not refuse a Closed or On Hold order; only the submitted document status is required here.
+- The same method is used by the bulk creation of receipts from the order list.
+
+**Evidence** [purchase_order.py L899–907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L899-L907) `make_purchase_receipt`; [purchase_order.py L918–961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L918-L961) `make_purchase_receipt`; [purchase_order.py L918–921](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L918-L921) `make_purchase_receipt.select_item`; [purchase_order.py L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L895-L896) `is_unit_price_row`; [mapper.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/mapper.py#L8-L25) `<module>`; [bulk_transaction.py L202–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L202-L206) `task`
 
 **Tests cited** `TestPurchaseOrder.test_make_purchase_receipt`, `TestPurchaseOrder.test_receive_zero_qty_purchase_order`
 
@@ -1876,6 +1961,10 @@ For selected lines subtract signed numeric receipts and already mapped amounts i
 **Conditions**
 
 - Use this pending quantity for stock and both amounts even when the marked zero-price-quantity line retains its original zero quantity.
+
+**Edge cases**
+
+- For a unit price row the pending quantity is zero minus what was already received, so after earlier receipts the mapped stock quantity and amounts are negative until the receipt recalculates them.
 
 **Formula**
 
@@ -1918,7 +2007,7 @@ Before filling missing values, when currency and the date-rate switch are set an
 
 `integration` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_invoice` · applies to Purchase Order · confidence high
 
-For a submitted order parse optional JSON arguments and restrict to nonempty `filtered_children` when supplied. Sum submitted invoice quantity times invoice factor per `po_detail`, excluding returns unless they update order billing. Divide by order factor, round at order row quantity precision using [E-BUY-009](/kb/rules/e-buy-1/#e-buy-009) then add numeric existing target quantities by reference. A marked zero line maps only if unrepresented. Other rows map for a positive quantity balance or when unrepresented with billed quantity at least ordered but absolute billed value below absolute amount. Reset taxes, carry supplier warehouse and account currency, exclude payment terms template and map order, request and composite asset references.
+For a submitted order parse optional JSON arguments and restrict to nonempty `filtered_children` when supplied. Sum submitted invoice quantity times invoice factor per `po_detail`, excluding returns unless they update order billing. Divide by order factor, round at order row quantity precision using [E-BUY-009](/kb/rules/e-buy-1/#e-buy-009) then add numeric existing target quantities by reference. A marked zero line maps only if unrepresented. Other rows map for a positive quantity balance or when unrepresented with billed quantity at least ordered but absolute billed value below absolute amount. Reset taxes, carry supplier warehouse and account currency, exclude payment terms template and map order, request and composite asset references. The portal action `make_purchase_invoice_from_portal` uses the same mapping with permission checks ignored and then requires the session user to be a portal user of the supplier ([E-BUY-083](/kb/rules/e-buy-1/#e-buy-083)).
 
 **Conditions**
 
@@ -1931,8 +2020,13 @@ For a submitted order parse optional JSON arguments and restrict to nonempty `fi
 **Refused when**
 
 - The mapper requires a submitted source.
+- Portal action: a session user who is not a portal user of the invoice supplier is refused.
 
-**Evidence** [purchase_order.py L964–966](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L964-L966) `make_purchase_invoice`; [purchase_order.py L983–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L983-L987) `get_mapped_purchase_invoice`; [purchase_order.py L1000–1016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1000-L1016) `get_mapped_purchase_invoice`; [purchase_order.py L1007–1009](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1007-L1009) `get_mapped_purchase_invoice.get_billed_and_mapped_qty`; [purchase_order.py L1011–1016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1011-L1016) `get_mapped_purchase_invoice.is_qty_billed_below_amount`; [purchase_order.py L1034–1080](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1034-L1080) `get_mapped_purchase_invoice`; [purchase_order.py L1034–1037](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1034-L1037) `get_mapped_purchase_invoice.select_item`; [purchase_order.py L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L895-L896) `is_unit_price_row`; [mapper.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/mapper.py#L8-L25) `<module>`; [purchase_order_analysis.py L125–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L125-L145) `get_billed_qty_data`
+**Edge cases**
+
+- The same method serves the order's create action, the Purchase Invoice get-items action, bulk creation from the order list and the portal ([E-BUY-083](/kb/rules/e-buy-1/#e-buy-083)).
+
+**Evidence** [purchase_order.py L964–966](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L964-L966) `make_purchase_invoice`; [purchase_order.py L983–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L983-L987) `get_mapped_purchase_invoice`; [purchase_order.py L1000–1016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1000-L1016) `get_mapped_purchase_invoice`; [purchase_order.py L1007–1009](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1007-L1009) `get_mapped_purchase_invoice.get_billed_and_mapped_qty`; [purchase_order.py L1011–1016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1011-L1016) `get_mapped_purchase_invoice.is_qty_billed_below_amount`; [purchase_order.py L1034–1080](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1034-L1080) `get_mapped_purchase_invoice`; [purchase_order.py L1034–1037](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1034-L1037) `get_mapped_purchase_invoice.select_item`; [purchase_order.py L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L895-L896) `is_unit_price_row`; [mapper.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/mapper.py#L8-L25) `<module>`; [purchase_order_analysis.py L125–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py#L125-L145) `get_billed_qty_data`; [purchase_order.py L969–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L969-L980) `make_purchase_invoice_from_portal`
 
 **Tests cited** `TestPurchaseOrder.test_make_purchase_invoice`, `TestPurchaseOrder.test_po_billed_amount_against_return_entry`, `TestPurchaseOrder.test_billed_qty_after_debit_note_in_stock_uom`, `TestPurchaseOrder.test_fully_billed_row_with_recurring_conversion_factor_is_not_billed_again`, `TestPurchaseOrder.test_returned_qty_from_invoice_return_ignores_receipts`, `TestPurchaseOrder.test_order_neutral_debit_note_stays_out_of_later_billing`
 
@@ -1950,11 +2044,15 @@ For eligible lines set zero quantity for marked unit-price rows. Otherwise subtr
 
 - Otherwise subtract the billed and mapped total from [E-BUY-080](/kb/rules/e-buy-1/#e-buy-080) with a zero floor.
 
+**Edge cases**
+
+- A row that qualifies only because its billed amount is below its ordered amount, while the billed quantity already covers the ordered quantity, is mapped with quantity zero, so the invoice shows the line without any quantity to bill.
+
 **Formula**
 
 Invoice quantity = max(order quantity − accounted quantity, zero) except marked rows.
 
-**Evidence** [purchase_order.py L983–983](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L983-L983) `get_mapped_purchase_invoice`; [purchase_order.py L1018–1032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1018-L1032) `get_mapped_purchase_invoice.update_item`; [purchase_order.py L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L895-L896) `is_unit_price_row`
+**Evidence** [purchase_order.py L983–983](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L983-L983) `get_mapped_purchase_invoice`; [purchase_order.py L1018–1032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1018-L1032) `get_mapped_purchase_invoice.update_item`; [purchase_order.py L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L895-L896) `is_unit_price_row`; [purchase_order.py L1011–1016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1011-L1016) `get_mapped_purchase_invoice.is_qty_billed_below_amount`
 
 **Tests cited** `TestPurchaseOrder.test_bill_zero_qty_purchase_order`, `TestPurchaseOrder.test_purchase_invoice_creation_with_partial_qty`, `TestPurchaseOrder.test_full_qty_billed_below_amount_is_mapped_with_zero_qty`
 
@@ -1985,22 +2083,30 @@ Forward the permission bypass flag, false by default, to mapping and to the invo
 
 <a id="e-buy-083"></a>
 
-### E-BUY-083 · Portal billing
+### E-BUY-083 · Portal user creates a purchase invoice from an order
 
-`permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_invoice_from_portal` · applies to Purchase Order · confidence high
+`permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_invoice_from_portal` · applies to Purchase Order, Purchase Invoice · confidence high
 
-On POST map with permission bypass first. Require the session user among Portal User rows parented by the mapped supplier with Supplier parent type. Remove every false-quantity row, save and redirect to the new invoice under the purchase invoices route. No local empty-table exception is provided.
+The POST method `make_purchase_invoice_from_portal` first maps the order into a Purchase Invoice with permission checks switched off (`ignore_permissions`), using the same mapping as the desk action, and marks the new invoice to ignore permissions. Only after mapping does it require that the session user is listed among the Portal User rows of the invoice supplier. It then removes every invoice line whose quantity is zero, saves the invoice as a draft (which therefore also bypasses role permissions) and answers with a redirect to the invoice under the purchase invoices portal route.
 
 **Conditions**
 
-- Require the session user among Portal User rows parented by the mapped supplier with Supplier parent type.
-- No local empty-table exception is provided.
+- The source order is submitted (checked by the mapping).
 
 **Refused when**
 
-- An unlinked session user receives a permission denial before save.
+- The session user is not a portal user of the invoice supplier: refused as not permitted, and nothing is saved.
 
-**Evidence** [purchase_order.py L969–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L969-L980) `make_purchase_invoice_from_portal`
+**Edge cases**
+
+- Unit price lines are mapped with zero quantity and are therefore removed.
+- No explicit check covers the case where every line is removed.
+
+**Porting notes**
+
+- The authorisation check runs after the mapping; a re-implementation should authorise before doing the work.
+
+**Evidence** [purchase_order.py L969–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L969-L980) `make_purchase_invoice_from_portal`; [purchase_order.py L989–991](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L989-L991) `get_mapped_purchase_invoice.postprocess`; [purchase_order.py L1018–1023](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1018-L1023) `get_mapped_purchase_invoice.update_item`
 
 **Tests cited** `TestPurchaseOrder.test_portal_purchase_invoice_skips_zero_qty_rows`
 
@@ -2012,7 +2118,7 @@ On POST map with permission bypass first. Require the session user among Portal 
 
 `permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_inter_company_sales_order` · applies to Purchase Order · confidence high
 
-Read the source Purchase Order with document permission for counterpart lookup. Sum stock quantities by populated `purchase_order_item` for submitted Sales Orders referencing it. If the source has a counterpart reference but none of its lines occurs in that map, disallow creating the opposite direction again.
+Creating the counterpart Sales Order from a Purchase Order (`make_inter_company_sales_order`) delegates to the shared intercompany mapping with the Purchase Order as source and Sales Order as target. The mapping loads the source order and sums, by `purchase_order_item`, the stock quantities already on submitted Sales Orders that reference it; reading these requires read access to the source order. If the source order itself carries a counterpart reference and none of its lines appears in that sum, it was created from a sales document and the opposite direction cannot be created from it.
 
 **Conditions**
 
@@ -2021,12 +2127,10 @@ Read the source Purchase Order with document permission for counterpart lookup. 
 
 **Refused when**
 
-- A reverse mapping reports the existing source counterpart.
-- Lack of source read access denies lookup.
-- The helper refuses unsupported destination types, fixed here to Sales Order.
-- It also refuses a mismatched reference column, fixed here to the purchase row link.
+- The source order was itself created from a counterpart sales document: refused, naming that document.
+- The user lacks read access to the source order: the lookup of already ordered quantities is refused.
 
-**Evidence** [purchase_order.py L1112–1116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1112-L1116) `make_inter_company_sales_order`; [sales_invoice.py L3262–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3262-L3276) `<module>`; [sales_invoice.py L3475–3487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3475-L3487) `<module>`; [sales_invoice.py L3499–3532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3499-L3532) `<module>`; [sales_invoice.py L3538–3556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3538-L3556) `<module>`
+**Evidence** [purchase_order.py L1112–1116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1112-L1116) `make_inter_company_sales_order`; [sales_invoice.py L3262–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3262-L3276) `<module>`; [sales_invoice.py L3475–3487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3475-L3487) `<module>`; [sales_invoice.py L3499–3532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3499-L3532) `<module>`; [sales_invoice.py L3538–3556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3538-L3556) `<module>`; [sales_invoice.py L3261–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3261-L3276) `make_inter_company_transaction`
 
 **Tests cited** `TestPurchaseOrder.test_no_internal_sales_order_from_purchase_order_made_from_one`, `TestPurchaseOrder.test_second_partial_internal_order_links_to_its_own_source`
 
@@ -2112,19 +2216,25 @@ Before mapping require at least one order row with quantity strictly above subco
 
 <a id="e-buy-088"></a>
 
-### E-BUY-088 · Subcontract persistence
+### E-BUY-088 · Saving and submitting the mapped subcontracting order
 
-`state` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_subcontracting_order` · applies to Purchase Order · confidence high
+`state` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.make_subcontracting_order` · applies to Purchase Order, Subcontracting Order · confidence high
 
-Return the mapped target unsaved unless save or submit was requested and create permission exists. Save first, then attempt submission only when requested and authorized on that target. Catch submission exceptions in a document comment. If notification was requested after saving display a green creation link even after submission failure.
+`make_subcontracting_order` refuses a fully subcontracted order (see [E-BUY-087](/kb/rules/e-buy-1/#e-buy-087)) and otherwise maps the Purchase Order into a Subcontracting Order. The mapped document is returned unsaved unless saving or submitting was requested and the user may create Subcontracting Orders; in that case it is saved. Submission is attempted only when requested and the user may submit that document; an error raised during submission is caught and written as a comment on the saved draft instead of failing the call. When notification was requested, a green alert with a link to the created order is shown, but only on the path where the document was saved, and even if the submission failed.
 
 **Conditions**
 
-- Return the mapped target unsaved unless save or submit was requested and create permission exists.
-- Save first, then attempt submission only when requested and authorized on that target.
-- If notification was requested after saving display a green creation link even after submission failure.
+- Saving requires `save` or `submit` to be requested and create permission.
 
-**Evidence** [purchase_order.py L1119–1142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1119-L1142) `make_subcontracting_order`
+**Refused when**
+
+- No order line has a quantity above its subcontracted quantity: refused as fully subcontracted.
+
+**Edge cases**
+
+- Without create permission the unsaved mapped document is returned silently.
+
+**Evidence** [purchase_order.py L1119–1144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1119-L1144) `make_subcontracting_order`
 
 **Tests cited** `TestPurchaseOrder.test_auto_create_subcontracting_order`
 
@@ -2159,7 +2269,7 @@ For string targets decode JSON, remove service, finished and supplied item table
 
 `calculation` · trigger `called-by:get_mapped_subcontracting_order` · applies to Purchase Order · confidence high
 
-Load the finished item and reread quantities, subassembly and project from each linked order line. Skip exactly zero available service quantity. Set service quantity to available, amount to available times service rate and finished quantity at Purchase Order Item quantity precision. Append goods with item identity, description, stock unit, target schedule, conversion ratio, BOM, order row, request links, subassembly and project, then fill defaults.
+Load the finished item and reread quantities, subassembly and project from each linked order line. Skip exactly zero available service quantity. Set service quantity to available, amount to available times service rate and finished quantity at Purchase Order Item quantity precision. Append goods with item identity, description, stock unit, target schedule, conversion ratio, BOM, order row, request links, subassembly and project, then fill defaults. The goods row BOM is the finished good BOM of the active Subcontracting BOM, else the item's default BOM, else the template's default BOM, and the target then fills its remaining missing values.
 
 **Conditions**
 
@@ -2169,11 +2279,15 @@ Load the finished item and reread quantities, subassembly and project from each 
 
 - A service without a finished item is refused with the service identified.
 
+**Edge cases**
+
+- A service row whose available quantity is negative is not skipped; only an exact zero is.
+
 **Formula**
 
 Available = ordered − subcontracted. Ratio = original service / original finished quantity. Goods = round(available / ratio, order quantity precision).
 
-**Evidence** [purchase_order.py L1157–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1157-L1160) `get_mapped_subcontracting_order`; [purchase_order.py L1158–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1158-L1160) `get_mapped_subcontracting_order.post_process`; [subcontracting_order.py L357–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L357-L415) `<module>`; [subcontracting_order.py L417–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L417-L421) `<module>`
+**Evidence** [purchase_order.py L1157–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1157-L1160) `get_mapped_subcontracting_order`; [purchase_order.py L1158–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1158-L1160) `get_mapped_subcontracting_order.post_process`; [subcontracting_order.py L357–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L357-L415) `<module>`; [subcontracting_order.py L417–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L417-L421) `<module>`; [subcontracting_bom.py L111–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L111-L119) `get_finished_good_bom`
 
 **Tests cited** `TestPurchaseOrder.test_new_sc_flow`, `TestPurchaseOrder.test_subcontracting_order_qty_is_limited_in_po_uom`
 
@@ -2271,7 +2385,7 @@ Install purchasing tax checks and warehouse queries. Constrain expenses by compa
 
 `defaulting` · trigger `client` · applies to Purchase Order · confidence high
 
-A populated header date change overwrites all item dates. On load, validation and row rendering fill blanks only. A populated row date change fills blanks from the header or else that row. Refresh and transaction date change set the header picker minimum to the transaction date when present. Changing transaction date also clears header schedule. Show the unit pricing note on draft refresh.
+On the Purchase Order form, changing the header `schedule_date` to a value overwrites `schedule_date` on every item row. When the form loads, is validated or renders a row, the header date is copied only into rows whose date is empty. Changing a row `schedule_date` to a value fills the empty rows from the header date, or, when the header date is empty, from that row. On refresh and when `transaction_date` changes, the header date picker does not allow a date earlier than `transaction_date`, and changing `transaction_date` also clears the header `schedule_date`. A saved draft with `has_unit_price_items` on shows a note that the order contains unit price items.
 
 **Conditions**
 
@@ -2279,7 +2393,7 @@ A populated header date change overwrites all item dates. On load, validation an
 - Refresh and transaction date change set the header picker minimum to the transaction date when present.
 - Show the unit pricing note on draft refresh.
 
-**Evidence** [purchase_order.js L57–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L57-L87) `<module>`; [purchase_order.js L132–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L132-L135) `<module>`; [purchase_order.js L169–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L169-L178) `<module>`; [purchase_order.js L467–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L467-L469) `<module>`; [purchase_order.js L837–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L837-L839) `<module>`; [purchase_order.js L870–879](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L870-L879) `<module>`; [utils.js L298–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L298-L307) `<module>`; [buying.js L712–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L712-L718) `<module>`
+**Evidence** [purchase_order.js L57–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L57-L87) `<module>`; [purchase_order.js L132–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L132-L135) `<module>`; [purchase_order.js L169–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L169-L178) `<module>`; [purchase_order.js L467–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L467-L469) `<module>`; [purchase_order.js L837–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L837-L839) `<module>`; [purchase_order.js L870–879](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L870-L879) `<module>`; [utils.js L298–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L298-L307) `<module>`; [buying.js L712–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L712-L718) `<module>`; [transaction.js L3619–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3619-L3634) `<module>`
 
 ---
 
@@ -2306,11 +2420,11 @@ Legacy refresh removes Duplicate and offers component return only when receipt i
 
 `defaulting` · trigger `client` · applies to Purchase Order · confidence high
 
-On new-flow subcontract service change with code but no finished good query active matching subcontract bills. For a single finished good assign it automatically. For multiple choices use the selected valid entry only. Both paths set the row unit to the finished good unit. Empty results leave the row alone.
+On a subcontracted Purchase Order of the current flow, when a row gets an `item_code` and has no `fg_item`, the browser asks for the active Subcontracting BOMs that use the code as service item. If exactly one finished good is returned, it is written to `fg_item` and the row `uom` is set to that finished good's unit. If several are returned, the user picks one in a dialog and only a selection that matches a returned entry is applied in the same way. The values are assigned directly to the row, so the handler that runs on a change of `fg_item` ([E-BUY-099](/kb/rules/e-buy-1/#e-buy-099)) is not triggered and service quantity is not recalculated. An empty result leaves the row unchanged.
 
 **Conditions**
 
-- For multiple choices use the selected valid entry only.
+- `is_subcontracted` is on and `is_old_subcontracting_flow` is off.
 
 **Evidence** [purchase_order.js L147–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L147-L165) `<module>`; [purchase_order.js L180–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L180-L226) `<module>`; [subcontracting_bom.py L234–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L234-L243) `<module>`
 
@@ -2322,18 +2436,21 @@ On new-flow subcontract service change with code but no finished good query acti
 
 `calculation` · trigger `client` · applies to Purchase Order · confidence high
 
-For new-flow subcontract rows with finished good selected use the first active bill. Changing the good sets service item, service quantity and service unit. Changing quantity updates finished quantity only if service code and service unit both match the bill. Missing matches make no change.
+On a subcontracted Purchase Order of the current flow, choosing `fg_item` on a row fetches one active Subcontracting BOM for that finished good (no ordering is specified). The row `item_code` is set to its `service_item`, `qty` to `fg_item_qty` times `conversion_factor`, and `uom` to `service_item_uom`. Changing `qty` on a row with a finished good sets `fg_item_qty` to `qty` divided by `conversion_factor`, but only when both the row item and the row unit equal the BOM service item and service unit. The `conversion_factor` of a Subcontracting BOM is its service item quantity divided by its finished good quantity. When no BOM is found, or item or unit differ, nothing changes. The lookup requires read permission on Purchase Order or Sales Order.
 
 **Conditions**
 
-- Changing quantity updates finished quantity only if service code and service unit both match the bill.
-- Missing matches make no change.
+- `is_subcontracted` is on and `is_old_subcontracting_flow` is off.
+
+**Refused when**
+
+- The user can read neither Purchase Order nor Sales Order: the lookup is refused.
 
 **Formula**
 
 Service quantity = finished quantity × conversion factor. In reverse divide by that factor.
 
-**Evidence** [purchase_order.js L228–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L228-L271) `<module>`; [subcontracting_bom.py L214–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L214-L230) `<module>`
+**Evidence** [purchase_order.js L228–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L228-L271) `<module>`; [subcontracting_bom.py L214–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L214-L230) `<module>`; [subcontracting_bom.py L107–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L107-L108) `SubcontractingBOM.set_conversion_factor`; [subcontracting_bom.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L154-L157) `check_order_read_permission`
 
 ---
 
@@ -2371,6 +2488,7 @@ Show the delivery area for any supplier-delivered item. Offer direct delivery on
 - Show the delivery area for any supplier-delivered item.
 - Offer direct delivery on submitted orders excluding Closed, Delivered and Completed.
 - Include only supplier-delivered rows with fixed membership, precheck open rows and require change defaulted to ordered minus received.
+- The order is submitted and its status is not Closed, Delivered or Completed.
 
 **Evidence** [purchase_order.js L289–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L289-L310) `<module>`; [purchase_order.js L356–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L356-L365) `<module>`; [purchase_order.js L732–835](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L732-L835) `<module>`
 
@@ -2429,30 +2547,6 @@ Allow child selection from submitted Purchase requests for this company excludin
 
 ---
 
-<a id="e-buy-105"></a>
-
-### E-BUY-105 · Assign requests and split
-
-`calculation` · trigger `client` · applies to Purchase Order · confidence high
-
-Send codes lacking a request to [E-BUY-020](/kb/rules/e-buy-1/#e-buy-020). Abort on error. Iterate order rows including appended ones and returned requests in order. For positive matching quantities on a row without request detail assign both references, report the assignment and debit both balances by the smaller quantity. Replace row quantity and stock quantity with allocated values. For positive surplus notify and clone all fields to an appended row with new index, remaining quantities and cleared request links. Refresh items.
-
-**Conditions**
-
-- For positive matching quantities on a row without request detail assign both references, report the assignment and debit both balances by the smaller quantity.
-
-**Porting notes**
-
-- The clone copies even identity fields before specific overrides.
-
-**Formula**
-
-Allocated = min(request balance, order balance). Stock = assigned or remaining quantity × line factor.
-
-**Evidence** [purchase_order.js L462–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L462-L464) `<module>`; [purchase_order.js L585–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L585-L661) `<module>`
-
----
-
 <a id="e-buy-106"></a>
 
 ### E-BUY-106 · New order row
@@ -2483,6 +2577,10 @@ A marked zero row is yellow, otherwise a row received at least in full is green 
 - Below 100 percent receipt show both pending if billing is below 100 and receipt pending otherwise.
 - At or above full receipt show pending billing below 100 and completion for exactly 100 billed.
 - Progress filters require submitted nonclosed orders and use equality for the full side.
+
+**Edge cases**
+
+- When received is at least 100 percent and billed is above 100 percent (and no earlier condition applies), the list function returns no indicator of its own.
 
 **Evidence** [purchase_order.js L27–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L27-L37) `<module>`; [purchase_order_list.js L1–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order_list.js#L1-L50) `<module>`
 
@@ -2645,5 +2743,17 @@ The Purchase Order definition declares these fields. `total_qty` is a decimal nu
 The Purchase Order definition declares these fields. `apply_discount_on` is a selection among Grand Total, Net Total, or blank; it is defaulted to Grand Total. `base_discount_amount` is a money amount in the currency named by `default_currency`; it is read-only. `additional_discount_percentage` is a decimal number. `discount_amount` is a money amount in the document currency. `base_grand_total` is a money amount in the currency named by `default_currency`; it is read-only, left out of copies. `base_rounding_adjustment` is a money amount in the currency named by `default_currency`; it is read-only, left out of copies; it is shown only when `disable_rounded_total` is off. `base_in_words` is a short text; it is read-only, limited to 240 characters. `base_rounded_total` is a money amount in the currency named by `default_currency`; it is read-only. `grand_total` is a money amount in the document currency; it is read-only. `rounding_adjustment` is a money amount in the document currency; it is read-only, left out of copies; it is shown only when `disable_rounded_total` is off. `rounded_total` is a money amount in the document currency; it is read-only. `disable_rounded_total` is a yes/no flag; it is defaulted to off. `in_words` is a short text; it is read-only, limited to 240 characters. `advance_paid` is a money amount in the currency named by `party_account_currency`; it is read-only, left out of copies. `payment_terms_template` is a link to Payment Terms Template. `payment_schedule` is a child table of Payment Schedule rows; it is left out of copies.
 
 **Evidence** [purchase_order.json L723–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L723-L872) `<module>`; [purchase_order.json L873–877](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L873-L877) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
+
+---
+
+<a id="e-buy-121"></a>
+
+### E-BUY-121 · Purchase Order fields from tc_name to per_billed
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Purchase Order · confidence high
+
+The Purchase Order definition declares these fields. `tc_name` is a link to Terms and Conditions. `terms` is a formatted text. `status` is a selection among Draft, On Hold, To Pay, To Receive and Bill, To Bill, To Receive, Completed, Cancelled, Closed, Delivered, or blank; it is mandatory, read-only, defaulted to Draft, left out of copies. `ref_sq` is a link to Supplier Quotation; it is read-only, left out of copies. `party_account_currency` is a link to Currency; it is read-only, hidden, left out of copies. `inter_company_order_reference` is a link to Sales Order; it is read-only, left out of copies. `remarks` is a long text; it is left out of copies. `per_received` is a percentage; it is read-only, left out of copies; it is shown only when the record has already been saved. `per_billed` is a percentage; it is read-only, left out of copies; it is shown only when the record has already been saved.
+
+**Evidence** [purchase_order.json L886–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L886-L977) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
 
 ---

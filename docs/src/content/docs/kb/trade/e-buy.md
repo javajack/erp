@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `frappe/erpnext` at commit `3eb2a9435466` (7,878 lines of logic in 85 files). **431 rules**, each citing the code it describes.
+Digested from `frappe/erpnext` at commit `3eb2a9435466` (7,878 lines of logic in 85 files). **432 rules**, each citing the code it describes.
 
 Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
@@ -50,7 +50,7 @@ Purchase Order also gets a composite index on item and warehouse through its ite
 
 ## Lifecycle and states
 
-**Purchase Order.** Draft, submitted, cancelled, with a derived business status ([E-BUY-027](/kb/rules/e-buy-1/#e-buy-027)). Precedence for an existing order: a requested status is applied first; Closed is preserved unless cancelled; then On Hold, Cancelled, Delivered; then, for submitted orders, Completed, To Pay (advance initiated), To Receive and Bill, To Receive, To Bill; otherwise Draft. New amendments start as Draft. Users drive Hold, Resume, Close and Reopen ([E-BUY-075](/kb/rules/e-buy-1/#e-buy-075), 076, 100, 277, 278); the status change refreshes bin quantities and agreements ([E-BUY-073](/kb/rules/e-buy-1/#e-buy-073), 074). Progress indicators are [E-BUY-107](/kb/rules/e-buy-1/#e-buy-107).
+**Purchase Order.** Draft, submitted, cancelled, with a derived business status ([E-BUY-027](/kb/rules/e-buy-1/#e-buy-027)). Precedence for an existing order: a requested status is applied first; Closed is preserved unless cancelled; then On Hold, Cancelled, Delivered; then, for submitted orders, Completed, To Pay (advance initiated), To Receive and Bill, To Receive, To Bill; otherwise Draft. New amendments start as Draft. A submitted order that matches none of these conditions (for example billed above 100 percent with no initiated advance) also derives Draft. Users drive Hold, Resume, Close and Reopen ([E-BUY-075](/kb/rules/e-buy-1/#e-buy-075), 076, 100); the status change refreshes bin quantities and agreements ([E-BUY-073](/kb/rules/e-buy-1/#e-buy-073), 074). Progress indicators are [E-BUY-107](/kb/rules/e-buy-1/#e-buy-107).
 
 **Request for Quotation.** Draft while unsubmitted ([E-BUY-226](/kb/rules/e-buy-2/#e-buy-226)), Submitted on submit, Cancelled on cancel ([E-BUY-230](/kb/rules/e-buy-2/#e-buy-230)). Each supplier row has an email-sent flag and a quote status Pending or Received ([E-BUY-240](/kb/rules/e-buy-2/#e-buy-240), 321).
 
@@ -65,29 +65,29 @@ Purchase Order also gets a composite index on item and warehouse through its ite
 ### Request to quotation to order
 
 1. Open demand is pulled from material requests, or from the requests related to a supplier ([E-BUY-196](/kb/rules/e-buy-2/#e-buy-196), 249). Suppliers are added by group or tag ([E-BUY-197](/kb/rules/e-buy-2/#e-buy-197)).
-2. The request is validated ([E-BUY-222](/kb/rules/e-buy-2/#e-buy-222)..229) and submitted, which mails the suppliers ([E-BUY-230](/kb/rules/e-buy-2/#e-buy-230), 233..239). A supplier without a usable user account gets a portal user and contact ([E-BUY-235](/kb/rules/e-buy-2/#e-buy-235)..237). Emails can be previewed ([E-BUY-232](/kb/rules/e-buy-2/#e-buy-232)) and resent ([E-BUY-241](/kb/rules/e-buy-3/#e-buy-241)).
+2. The request is validated ([E-BUY-222](/kb/rules/e-buy-2/#e-buy-222)..229) and submitted, which mails the suppliers ([E-BUY-230](/kb/rules/e-buy-2/#e-buy-230), 233..239). A supplier without a usable user account gets a portal user and contact ([E-BUY-235](/kb/rules/e-buy-2/#e-buy-235)..237). Emails can be previewed ([E-BUY-232](/kb/rules/e-buy-2/#e-buy-232)) and resent ([E-BUY-241](/kb/rules/e-buy-2/#e-buy-241)).
 3. A supplier quotes on the portal ([E-BUY-244](/kb/rules/e-buy-3/#e-buy-244)..247; one live quotation per request and supplier) or a user maps the request to a quotation ([E-BUY-195](/kb/rules/e-buy-2/#e-buy-195), 243).
 4. The quotation is validated and submitted; request quote status updates ([E-BUY-313](/kb/rules/e-buy-3/#e-buy-313)..321).
-5. Quotations are compared (report) and a purchase order is drafted from a quotation ([E-BUY-323](/kb/rules/e-buy-3/#e-buy-323)..325). A selling quotation can be made from it ([E-BUY-327](/kb/rules/e-buy-3/#e-buy-327)). Making a purchase invoice from it is deprecated ([E-BUY-326](/kb/rules/e-buy-3/#e-buy-326)).
+5. Quotations are compared (report) and a purchase order is drafted from a quotation ([E-BUY-323](/kb/rules/e-buy-3/#e-buy-323)..325). A selling quotation can be made from it ([E-BUY-327](/kb/rules/e-buy-3/#e-buy-327)). Selected quotations can also be converted to orders in bulk; those orders are inserted with validation switched off ([E-BUY-439](/kb/rules/e-buy-4/#e-buy-439)). The quotation connections panel is [E-BUY-441](/kb/rules/e-buy-4/#e-buy-441). Making a purchase invoice from it is deprecated and neither fills defaults nor recalculates ([E-BUY-326](/kb/rules/e-buy-3/#e-buy-326), 440).
 
 ### Purchase order
 
-1. Sources: material requests and supplier quotations ([E-BUY-104](/kb/rules/e-buy-1/#e-buy-104)), outstanding request assignment ([E-BUY-019](/kb/rules/e-buy-1/#e-buy-019)..021, 105, 431), repricing from history ([E-BUY-048](/kb/rules/e-buy-1/#e-buy-048), 049, 282).
-2. Draft validation, in order ([E-BUY-026](/kb/rules/e-buy-1/#e-buy-026)): shared buying checks, status, supplier and date checks, item row checks ([E-BUY-013](/kb/rules/e-buy-1/#e-buy-013)..017), previous prices, material request hold/closed gate ([E-BUY-018](/kb/rules/e-buy-1/#e-buy-018)), then the specific checks listed under Validations.
+1. Sources: material requests and supplier quotations ([E-BUY-104](/kb/rules/e-buy-1/#e-buy-104)), outstanding request assignment ([E-BUY-019](/kb/rules/e-buy-1/#e-buy-019)..021, 431), repricing from history ([E-BUY-048](/kb/rules/e-buy-1/#e-buy-048), 049).
+2. Draft validation, in order ([E-BUY-026](/kb/rules/e-buy-1/#e-buy-026); closed or held material requests block validation and cancellation, [E-BUY-434](/kb/rules/e-buy-4/#e-buy-434)): shared buying checks, status, supplier and date checks, item row checks ([E-BUY-013](/kb/rules/e-buy-1/#e-buy-013)..017), previous prices, material request hold/closed gate ([E-BUY-018](/kb/rules/e-buy-1/#e-buy-018)), then the specific checks listed under Validations.
 3. Submit ([E-BUY-052](/kb/rules/e-buy-1/#e-buy-052)): update source documents, requested and ordered bins, budgets, subcontract reservations, authorisation, blanket agreements, the intercompany link and optional automatic subcontracting ([E-BUY-054](/kb/rules/e-buy-1/#e-buy-054)..066).
 4. After submit: receive ([E-BUY-077](/kb/rules/e-buy-1/#e-buy-077)..079), bill ([E-BUY-080](/kb/rules/e-buy-1/#e-buy-080)..083), pay ([E-BUY-103](/kb/rules/e-buy-1/#e-buy-103)), record direct supplier delivery ([E-BUY-067](/kb/rules/e-buy-1/#e-buy-067)..072, 101), edit items where permitted ([E-BUY-050](/kb/rules/e-buy-1/#e-buy-050), 100), close or hold.
 5. Cancel ([E-BUY-053](/kb/rules/e-buy-1/#e-buy-053)) reverses the commitments, clears direct-delivery quantities and repairs counterpart references ([E-BUY-065](/kb/rules/e-buy-1/#e-buy-065)).
 
 ### Intercompany and subcontracting
 
-- Internal sales order from a purchase order: [E-BUY-041](/kb/rules/e-buy-1/#e-buy-041), 084..086, 280.
-- Newer subcontracting flow: the order buys a service and names the finished good ([E-BUY-022](/kb/rules/e-buy-1/#e-buy-022), 023, 039, 040, 051, 098, 099); a Subcontracting Order is mapped from it ([E-BUY-087](/kb/rules/e-buy-1/#e-buy-087)..091, 281).
+- Internal sales order from a purchase order: [E-BUY-041](/kb/rules/e-buy-1/#e-buy-041), 084..086.
+- Newer subcontracting flow: the order buys a service and names the finished good ([E-BUY-022](/kb/rules/e-buy-1/#e-buy-022), 023, 039, 040, 051, 098, 099); a Subcontracting Order is mapped from it ([E-BUY-087](/kb/rules/e-buy-1/#e-buy-087)..091).
 - Older flow: bill of materials and supplied-material rows on the order ([E-BUY-038](/kb/rules/e-buy-1/#e-buy-038), 063, 097).
 
 ### Supplier scorecard
 
 1. Company setup seeds variables and four standings: Very Poor 0 to 30 (blocks requests and orders), Poor 30 to 50 (warns), Average 50 to 80, Excellent 80 to 100 ([E-BUY-343](/kb/rules/e-buy-3/#e-buy-343)).
-2. A new scorecard preloads standings and criteria weights ([E-BUY-206](/kb/rules/e-buy-2/#e-buy-206), 207, 346, 357, 358).
+2. A new scorecard preloads standings and criteria weights ([E-BUY-206](/kb/rules/e-buy-2/#e-buy-206), 207, 346, 357, 443).
 3. Saving validates bands and weights and computes score and standing ([E-BUY-329](/kb/rules/e-buy-3/#e-buy-329)..334).
 4. After saving, and daily, completed periods are generated, evaluated and submitted ([E-BUY-335](/kb/rules/e-buy-3/#e-buy-335), 339..342, 347..356).
 5. The standing writes restriction switches to the supplier and may notify ([E-BUY-333](/kb/rules/e-buy-3/#e-buy-333), 336); deletion lifts them ([E-BUY-337](/kb/rules/e-buy-3/#e-buy-337)).
@@ -122,10 +122,10 @@ Purchase Order also gets a composite index on item and warehouse through its ite
 | Variable | Measure | Rule |
 |---|---|---|
 | Total working days | calendar days | [E-BUY-360](/kb/rules/e-buy-3/#e-buy-360) |
-| Total item days, days late | schedule-to-end days times quantity | [E-BUY-361](/kb/rules/e-buy-4/#e-buy-361), 365 |
-| Shipment cost: total, delayed, on time | company-currency amounts | [E-BUY-362](/kb/rules/e-buy-4/#e-buy-362)..364 |
-| Shipments: on time, late, total, receipt lines | line counts | [E-BUY-366](/kb/rules/e-buy-4/#e-buy-366)..369 |
-| Received, rejected, accepted amount and quantity | receipt lines in the period | [E-BUY-370](/kb/rules/e-buy-4/#e-buy-370)..375 |
+| Total item days, days late | schedule-to-end days times quantity | [E-BUY-361](/kb/rules/e-buy-3/#e-buy-361), 365 |
+| Shipment cost: total, delayed, on time | company-currency amounts | [E-BUY-362](/kb/rules/e-buy-3/#e-buy-362)..364 |
+| Shipments: on time, late, total, receipt lines | line counts | [E-BUY-366](/kb/rules/e-buy-3/#e-buy-366)..369 |
+| Received, rejected, accepted amount and quantity | receipt lines in the period | [E-BUY-370](/kb/rules/e-buy-3/#e-buy-370)..375 |
 | Ordered and invoiced quantity | document totals | [E-BUY-376](/kb/rules/e-buy-4/#e-buy-376), 377 |
 | Requests, request lines, quotations, quotation lines, response days | sourcing activity | [E-BUY-378](/kb/rules/e-buy-4/#e-buy-378)..382 |
 
@@ -133,7 +133,7 @@ None of these measures filters by company.
 
 ### Supplier overview
 
-Period ranges ([E-BUY-284](/kb/rules/e-buy-3/#e-buy-284)); net purchases and change against the prior year ([E-BUY-288](/kb/rules/e-buy-3/#e-buy-288), 289); monthly purchased and paid ([E-BUY-290](/kb/rules/e-buy-3/#e-buy-290)..292); delivery performance and on-time rate ([E-BUY-293](/kb/rules/e-buy-3/#e-buy-293)..295); pipeline tiles ([E-BUY-296](/kb/rules/e-buy-3/#e-buy-296)..302); payables, ageing, days to pay, advances and currency conversion ([E-BUY-276](/kb/rules/e-buy-3/#e-buy-276), 303..308, 311); recent transactions ([E-BUY-309](/kb/rules/e-buy-3/#e-buy-309), 310); companies with dealings ([E-BUY-312](/kb/rules/e-buy-3/#e-buy-312)).
+Period ranges ([E-BUY-284](/kb/rules/e-buy-3/#e-buy-284)); net purchases and change against the prior year ([E-BUY-288](/kb/rules/e-buy-3/#e-buy-288), 289); monthly purchased and paid ([E-BUY-290](/kb/rules/e-buy-3/#e-buy-290)..292); delivery performance and on-time rate ([E-BUY-293](/kb/rules/e-buy-3/#e-buy-293)..295); pipeline tiles ([E-BUY-296](/kb/rules/e-buy-3/#e-buy-296)..302); payables, ageing, days to pay, advances and currency conversion ([E-BUY-303](/kb/rules/e-buy-3/#e-buy-303)..308, 311); recent transactions ([E-BUY-309](/kb/rules/e-buy-3/#e-buy-309), 310); companies with dealings ([E-BUY-312](/kb/rules/e-buy-3/#e-buy-312)).
 
 ## Ledger postings
 
@@ -156,6 +156,7 @@ Rejected-goods valuation rules ([E-BUY-007](/kb/rules/e-buy-1/#e-buy-007), 008) 
 | All buying transactions | warehouse required, item end of life and disabled, duplicate rows, hold or closed source | [E-BUY-014](/kb/rules/e-buy-1/#e-buy-014)..018 |
 | All buying transactions | quantity and rate signs; over-order allowance | [E-BUY-056](/kb/rules/e-buy-1/#e-buy-056), 057 |
 | Purchase Order | scorecard block or warning | [E-BUY-029](/kb/rules/e-buy-1/#e-buy-029) |
+| Purchase Order | linked material request Closed or On Hold (also on cancel) | [E-BUY-434](/kb/rules/e-buy-4/#e-buy-434) |
 | Purchase Order | whole units; origin consistency; quoted rate | [E-BUY-033](/kb/rules/e-buy-1/#e-buy-033)..035 |
 | Purchase Order | minimum quantity; blanket identity and capacity | [E-BUY-036](/kb/rules/e-buy-1/#e-buy-036), 043, 044 |
 | Purchase Order | subcontracting prerequisites; intercompany pairing | [E-BUY-038](/kb/rules/e-buy-1/#e-buy-038)..041 |
@@ -166,7 +167,7 @@ Rejected-goods valuation rules ([E-BUY-007](/kb/rules/e-buy-1/#e-buy-007), 008) 
 | Request for Quotation (portal) | portal user, listed supplier, one quotation, rows of this request | [E-BUY-244](/kb/rules/e-buy-3/#e-buy-244), 245, 247 |
 | Supplier Quotation | status set, whole units, validity date | [E-BUY-314](/kb/rules/e-buy-3/#e-buy-314), 315, 317 |
 | Supplier Quotation | material request comparison that currently checks nothing | [E-BUY-316](/kb/rules/e-buy-3/#e-buy-316) |
-| Supplier | account rows and currencies, leaf group, contact and address ownership, one internal supplier per company, merge currency | [E-BUY-262](/kb/rules/e-buy-3/#e-buy-262)..266, 268, 270 |
+| Supplier | account rows and currencies, leaf group, contact and address ownership, one internal supplier per company, merge currency | [E-BUY-262](/kb/rules/e-buy-3/#e-buy-262)..266, 268, 270, 438 |
 | Supplier Scorecard | bands do not overlap and reach 100; weights total 100 | [E-BUY-330](/kb/rules/e-buy-3/#e-buy-330), 331 |
 | Supplier Scorecard Criteria | only defined variables; evaluates with zero and one | [E-BUY-344](/kb/rules/e-buy-3/#e-buy-344), 345 |
 | Supplier Scorecard Period | dates, overlap, weights | [E-BUY-347](/kb/rules/e-buy-3/#e-buy-347)..350 |
@@ -196,6 +197,7 @@ Rejected-goods valuation rules ([E-BUY-007](/kb/rules/e-buy-1/#e-buy-007), 008) 
 | Stock Settings `auto_reserve_stock` | stock reservation on subcontracting order | [E-BUY-091](/kb/rules/e-buy-1/#e-buy-091) |
 | Accounts Settings `use_legacy_budget_controller` | line-level budget checks | [E-BUY-052](/kb/rules/e-buy-1/#e-buy-052) |
 | System Settings `rounding_method`, default `float_precision` | rounding behaviour | [E-BUY-009](/kb/rules/e-buy-1/#e-buy-009), 412, 424 |
+| Default `enable_common_party_accounting` | offers linking a supplier to a customer | [E-BUY-200](/kb/rules/e-buy-2/#e-buy-200) |
 | Supplier `prevent_pos`, `prevent_rfqs`, `warn_pos`, `warn_rfqs`, `on_hold` | blocks and warnings | [E-BUY-029](/kb/rules/e-buy-1/#e-buy-029), 225, 255, 333 |
 | Request `send_attached_files`, `send_document_print`, `email_template` | email content | [E-BUY-223](/kb/rules/e-buy-2/#e-buy-223), 238, 239 |
 | Portal Menu Item for requests | portal link and resend permission | [E-BUY-234](/kb/rules/e-buy-2/#e-buy-234), 241 |
@@ -214,31 +216,32 @@ Related automatic work on save or submit: [E-BUY-066](/kb/rules/e-buy-1/#e-buy-0
 | Method | Purpose | Rules |
 |---|---|---|
 | `get_linked_material_requests` | outstanding request lines for items | [E-BUY-019](/kb/rules/e-buy-1/#e-buy-019), 020 |
-| `PurchaseOrder.get_last_purchase_rate` | reprice from history | [E-BUY-048](/kb/rules/e-buy-1/#e-buy-048), 049, 282 |
+| `PurchaseOrder.get_last_purchase_rate` | reprice from history | [E-BUY-048](/kb/rules/e-buy-1/#e-buy-048), 049 |
 | `update_dropship_received_qty` | record direct delivery | [E-BUY-067](/kb/rules/e-buy-1/#e-buy-067)..070 |
-| `update_status`, `close_or_unclose_purchase_orders` | status changes | [E-BUY-075](/kb/rules/e-buy-1/#e-buy-075), 076, 277, 278 |
+| `update_status`, `close_or_unclose_purchase_orders` | status changes | [E-BUY-075](/kb/rules/e-buy-1/#e-buy-075), 076 |
 | `make_purchase_receipt` | map receipt | [E-BUY-077](/kb/rules/e-buy-1/#e-buy-077)..079 |
-| `make_purchase_invoice`, `make_purchase_invoice_from_portal` (order) | map invoice | [E-BUY-080](/kb/rules/e-buy-1/#e-buy-080)..083, 279 |
-| `make_inter_company_sales_order` | counterpart sales order | [E-BUY-084](/kb/rules/e-buy-1/#e-buy-084)..086, 280 |
-| `make_subcontracting_order` | subcontracting order | [E-BUY-087](/kb/rules/e-buy-1/#e-buy-087)..091, 281 |
+| `make_purchase_invoice`, `make_purchase_invoice_from_portal` (order) | map invoice | [E-BUY-080](/kb/rules/e-buy-1/#e-buy-080)..083 |
+| `make_inter_company_sales_order` | counterpart sales order | [E-BUY-084](/kb/rules/e-buy-1/#e-buy-084)..086 |
+| `make_subcontracting_order` | subcontracting order | [E-BUY-087](/kb/rules/e-buy-1/#e-buy-087)..091 |
 | `get_supplier_email_preview`, `send_supplier_emails`, `get_pdf` | request email and PDF | [E-BUY-232](/kb/rules/e-buy-2/#e-buy-232), 241, 248 |
 | `make_supplier_quotation_from_rfq`, `create_supplier_quotation` | quotation from request, desk and portal | [E-BUY-243](/kb/rules/e-buy-3/#e-buy-243)..247 |
 | `get_item_from_material_requests_based_on_supplier`, `get_supplier_tag`, `get_rfq_containing_supplier` | pickers | [E-BUY-249](/kb/rules/e-buy-3/#e-buy-249)..251 |
+| `set_default_supplier` write path | direct row update, no document events | [E-BUY-446](/kb/rules/e-buy-4/#e-buy-446) |
 | `get_supplier_group_details`, `get_supplier_primary` | supplier defaults and pickers | [E-BUY-267](/kb/rules/e-buy-3/#e-buy-267), 271 |
 | `get_supplier_overview`, `get_supplier_payables`, `get_supplier_transactions`, `get_supplier_companies` | overview page | [E-BUY-274](/kb/rules/e-buy-3/#e-buy-274), 275, 283, 303, 309, 312 |
 | `make_purchase_order`, `make_purchase_invoice`, `make_quotation` (supplier quotation) | mappings | [E-BUY-323](/kb/rules/e-buy-3/#e-buy-323)..327 |
-| `get_criteria_list`, `get_scoring_standing`, `get_standings_list` | scorecard form loading | [E-BUY-346](/kb/rules/e-buy-3/#e-buy-346), 357, 358 |
+| `get_criteria_list`, `get_scoring_standing`, `get_standings_list` | scorecard form loading | [E-BUY-346](/kb/rules/e-buy-3/#e-buy-346), 357, 206, 443 |
 | `set_default_supplier` | item default supplier from comparison | [E-BUY-429](/kb/rules/e-buy-4/#e-buy-429) |
 
-Permissions on documents: [E-BUY-113](/kb/rules/e-buy-1/#e-buy-113), 125, 141, 153, 161, 170, 173, 176, 185, 188. Extra checks: [E-BUY-253](/kb/rules/e-buy-3/#e-buy-253), 260, 261, 273, 285..287, 341.
+Permissions on documents: [E-BUY-113](/kb/rules/e-buy-1/#e-buy-113), 125, 141, 153, 161, 170, 173, 176, 185, 188. Extra checks: [E-BUY-253](/kb/rules/e-buy-3/#e-buy-253), 260, 261, 285..287, 341, 435.
 
 ## User interface behaviour
 
-These exist only, or partly, in the browser and must be reproduced by a new client: Buying Settings ([E-BUY-005](/kb/rules/e-buy-1/#e-buy-005)); order form and list ([E-BUY-095](/kb/rules/e-buy-1/#e-buy-095)..108); request form ([E-BUY-189](/kb/rules/e-buy-2/#e-buy-189)..197); supplier form and list ([E-BUY-198](/kb/rules/e-buy-2/#e-buy-198)..201); quotation form and list ([E-BUY-202](/kb/rules/e-buy-2/#e-buy-202)..205); scorecard forms ([E-BUY-206](/kb/rules/e-buy-2/#e-buy-206)..208). Portal and dashboard pages: [E-BUY-092](/kb/rules/e-buy-1/#e-buy-092), 093, 242, 250, 252, 272, 322, 338.
+These exist only, or partly, in the browser and must be reproduced by a new client: Buying Settings ([E-BUY-005](/kb/rules/e-buy-1/#e-buy-005)); order form and list ([E-BUY-095](/kb/rules/e-buy-1/#e-buy-095)..108); request form ([E-BUY-189](/kb/rules/e-buy-2/#e-buy-189)..197, 433); supplier form and list ([E-BUY-198](/kb/rules/e-buy-2/#e-buy-198)..201, 432); quotation form and list ([E-BUY-202](/kb/rules/e-buy-2/#e-buy-202)..205); scorecard forms ([E-BUY-206](/kb/rules/e-buy-2/#e-buy-206)..208). Portal and dashboard pages: [E-BUY-092](/kb/rules/e-buy-1/#e-buy-092), 093, 242, 250, 252, 272, 322, 338.
 
 Other naming and definition rules: [E-BUY-124](/kb/rules/e-buy-2/#e-buy-124), 133, 140, 144, 152, 160, 167, 169, 172, 175, 184, 187, 231, 256.
 
-Supplier record automation: primary contact and address creation ([E-BUY-257](/kb/rules/e-buy-3/#e-buy-257), 258), portal users and role ([E-BUY-259](/kb/rules/e-buy-3/#e-buy-259)..261), group defaults ([E-BUY-267](/kb/rules/e-buy-3/#e-buy-267)), deletion cleanup ([E-BUY-269](/kb/rules/e-buy-3/#e-buy-269)).
+Supplier record automation: primary contact and address creation ([E-BUY-257](/kb/rules/e-buy-3/#e-buy-257), 258), portal users and role ([E-BUY-259](/kb/rules/e-buy-3/#e-buy-259)..261), group defaults, which drop advance accounts ([E-BUY-267](/kb/rules/e-buy-3/#e-buy-267)), deletion cleanup ([E-BUY-269](/kb/rules/e-buy-3/#e-buy-269)).
 
 ## India-specific behaviour
 
@@ -250,7 +253,7 @@ None found in this package.
 |---|---|---|---|---|
 | Item-wise Purchase History | What was bought, from whom, at what price | company (with its subsidiaries), date range, item group, item, supplier | one row per submitted order line: quantity, company-currency rate and amount, received, billed converted to company currency; bar chart of the top 30 items by amount | [E-BUY-209](/kb/rules/e-buy-2/#e-buy-209), 383..387 |
 | Procurement Tracker | Where each requirement stands | company, cost center, project, dates, include completed | unordered request rows, then order lines with estimated cost (share of request amount), actual cost (invoiced, else order amount, 0 if closed), expected and actual delivery | [E-BUY-210](/kb/rules/e-buy-2/#e-buy-210), 388..396 |
-| Purchase Analytics | Trend of purchases by supplier, supplier group, item or item group | tree type, basis document, value or quantity, period, dates, company, subsidiaries | period columns from a shared analytics engine outside this package; the figures are not described by these rules | [E-BUY-211](/kb/rules/e-buy-2/#e-buy-211), 212 |
+| Purchase Analytics | Trend of purchases by supplier, supplier group, item or item group | tree type, basis document, value or quantity, period, dates, company, subsidiaries | period columns from the shared Sales Analytics engine, run once; figures per [E-SELL-REST-170](/kb/rules/e-sell-rest-2/#e-sell-rest-170)..194; dates checked first | [E-BUY-211](/kb/rules/e-buy-2/#e-buy-211), 212, 444 |
 | Purchase Order Analysis | What is pending to receive and bill | company, dates, project, orders, status, group by order or item | quantity, received, pending, billed, to bill, amounts and received value; donut of billed against to bill | [E-BUY-213](/kb/rules/e-buy-2/#e-buy-213), 397..405 |
 | Purchase Order Trends | Purchases per period | company, period, fiscal year, basis, grouping, items, include closed | stock quantity and company-currency net amount per period; line chart | [E-BUY-214](/kb/rules/e-buy-2/#e-buy-214), 406..408 |
 | Requested Items to Order and Receive | Which requested items still need ordering or receipt | company, dates, request, item, group by request | stock quantity, ordered, received, to receive (stock minus received), to order (stock minus ordered); stacked chart of at most 30 items | [E-BUY-215](/kb/rules/e-buy-2/#e-buy-215), 409..414 |
@@ -266,6 +269,9 @@ None found in this package.
 - Concurrency: blanket agreements are locked in sorted order ([E-BUY-043](/kb/rules/e-buy-1/#e-buy-043), 044, 064); portal quotations lock the request row ([E-BUY-245](/kb/rules/e-buy-3/#e-buy-245)). The status conflict check does not lock ([E-BUY-073](/kb/rules/e-buy-1/#e-buy-073)); scorecard period overlap is checked without locks ([E-BUY-348](/kb/rules/e-buy-3/#e-buy-348)).
 - Several reports read without record-level permission filtering (procurement tracker, requested items, the two subcontracting reports).
 - Formulas and variable paths in scorecards are evaluated or imported by name. Replace with a restricted expression evaluator and an explicit function registry ([E-BUY-345](/kb/rules/e-buy-3/#e-buy-345), 351, 355).
+- Stored values that depend on the user's language (request quote status) should become fixed codes ([E-BUY-240](/kb/rules/e-buy-2/#e-buy-240), 321).
+- Scorecard validation writes the supplier switches before the scorecard is stored, and deletion lifts them before link checks; both need one transaction ([E-BUY-333](/kb/rules/e-buy-3/#e-buy-333), 337).
+- Direct database writes that skip document events: [E-BUY-012](/kb/rules/e-buy-1/#e-buy-012), 328, 446.
 - Behaviour noted per rule:
   - [E-BUY-010](/kb/rules/e-buy-1/#e-buy-010): The result is cached for the duration of a request, so repeated lookups with the same arguments do not see later changes.
   - [E-BUY-012](/kb/rules/e-buy-1/#e-buy-012): Later duplicate lines can overwrite earlier ones.
@@ -273,11 +279,11 @@ None found in this package.
   - [E-BUY-021](/kb/rules/e-buy-1/#e-buy-021): Rounding once at the end avoids accumulating errors when parts of a row are ordered separately.
   - [E-BUY-070](/kb/rules/e-buy-1/#e-buy-070): No comparison with client-reported current quantity or explicit submitted-state guard appears here.
   - [E-BUY-073](/kb/rules/e-buy-1/#e-buy-073): Subtraction depends on database timestamp coercion and does not lock the row.
-  - [E-BUY-105](/kb/rules/e-buy-1/#e-buy-105): The clone copies even identity fields before specific overrides.
+  - [E-BUY-431](/kb/rules/e-buy-4/#e-buy-431): The clone copies even identity fields before specific overrides.
   - [E-BUY-245](/kb/rules/e-buy-3/#e-buy-245): The lock serialises concurrent portal submissions; keep an equivalent.
   - [E-BUY-245](/kb/rules/e-buy-3/#e-buy-245): This check is made on the portal path; no such check was seen on the desk mapping.
   - [E-BUY-264](/kb/rules/e-buy-3/#e-buy-264): The refusal text refers to customer billing currency even for suppliers.
-  - [E-BUY-279](/kb/rules/e-buy-3/#e-buy-279): The authorisation check runs after mapping; check before doing work in a port.
+  - [E-BUY-083](/kb/rules/e-buy-1/#e-buy-083): The authorisation check runs after mapping; check before doing work in a port.
   - [E-BUY-283](/kb/rules/e-buy-3/#e-buy-283): A failure inside a section does not fail the request; it is written to the error log with a title naming the section.
   - [E-BUY-287](/kb/rules/e-buy-3/#e-buy-287): The row filtering is supplied by the framework query builder; a port must apply the same record-level restriction inside aggregates.
   - [E-BUY-290](/kb/rules/e-buy-3/#e-buy-290): The payment entry query goes through the same permission-filtered helper, so entries the user cannot see are left out.
@@ -297,22 +303,21 @@ None found in this package.
 - [E-BUY-052](/kb/rules/e-buy-1/#e-buy-052): What limits and approval combinations are installed in the external budget and authorization controllers?
 - [E-BUY-079](/kb/rules/e-buy-1/#e-buy-079): Which exchange quote providers and tax templates will the target site configure?
 - [E-BUY-082](/kb/rules/e-buy-1/#e-buy-082): How does the external invoice controller distribute each advance and schedule remainder?
-- [E-BUY-207](/kb/rules/e-buy-2/#e-buy-207): Whether another script or a custom button calls `load_criteria` cannot be told from this file.
+- [E-BUY-230](/kb/rules/e-buy-2/#e-buy-230): Whether the reset of email and quote status on rows that are not mailed is stored depends on the framework submit order.
+- [E-BUY-243](/kb/rules/e-buy-3/#e-buy-243): Which company currency the lookup without a company returns on a multi-company site.
 - [E-BUY-240](/kb/rules/e-buy-2/#e-buy-240): No caller of this method was found in the source; the quotation controller has its own method of the same name that drives status on submit and cancel.
-- [E-BUY-248](/kb/rules/e-buy-3/#e-buy-248): The permission check happens inside the framework PDF routine, which was not examined.
 - [E-BUY-261](/kb/rules/e-buy-3/#e-buy-261): No caller of this helper was found in the source; validation uses the shared portal role function.
 - [E-BUY-291](/kb/rules/e-buy-3/#e-buy-291): That only the lines of this supplier (not other lines of the same entry) are returned depends on how the framework joins the child table for both filter and selected fields; the code relies on it.
 - [E-BUY-316](/kb/rules/e-buy-3/#e-buy-316): Whether a site adds custom fields with the two looked-up names cannot be established from the code.
 - [E-BUY-346](/kb/rules/e-buy-3/#e-buy-346): Whether the framework list query applies a default row limit is not shown by this code.
-- [E-BUY-420](/kb/rules/e-buy-4/#e-buy-420): Whether such an order yields a row with empty required quantity, which the pending comparison would not handle, depends on the framework join.
-- The column calculations of Purchase Analytics live outside this package and are not covered by these rules.
-- Some rule pairs overlap because they were written in separate passes (for example [E-BUY-075](/kb/rules/e-buy-1/#e-buy-075) and 277, 076 and 278, 080 and 302, 105 and 431, 383 and 384). Where wording differs, read both and check the cited code.
+- [E-BUY-427](/kb/rules/e-buy-4/#e-buy-427): Whether a currency without a symbol makes the comparison chart fail depends on how the record was stored.
+- The column calculations of Purchase Analytics are owned by another package ([E-SELL-REST-170](/kb/rules/e-sell-rest-2/#e-sell-rest-170)..194).
 
 ## Rule catalogue
 
 | Page | Rules |
 |---|---|
-| [Part 1](/kb/rules/e-buy-1/) | E-BUY-001 to E-BUY-120 |
-| [Part 2](/kb/rules/e-buy-2/) | E-BUY-121 to E-BUY-240 |
-| [Part 3](/kb/rules/e-buy-3/) | E-BUY-241 to E-BUY-360 |
-| [Part 4](/kb/rules/e-buy-4/) | E-BUY-361 to E-BUY-431 |
+| [Part 1](/kb/rules/e-buy-1/) | E-BUY-001 to E-BUY-121 |
+| [Part 2](/kb/rules/e-buy-2/) | E-BUY-122 to E-BUY-241 |
+| [Part 3](/kb/rules/e-buy-3/) | E-BUY-242 to E-BUY-370 |
+| [Part 4](/kb/rules/e-buy-4/) | E-BUY-371 to E-BUY-446 |

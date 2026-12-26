@@ -1,5 +1,5 @@
 ---
-title: "E-SELL-ORDER: rules 241 to 360"
+title: "E-SELL-ORDER: rules 241 to 368"
 description: "Rule catalogue for Sales orders, quotations and related selling documents, part 3 of 4."
 sidebar:
   hidden: true
@@ -77,6 +77,11 @@ On a submitted quotation whose status is neither Lost nor Ordered, Sales Order c
 **Settings**
 
 - The system default `allow_sales_order_creation_for_expired_quotation` permits ordering from an expired quotation.
+- The system default `allow_sales_order_creation_for_expired_quotation` keeps the Sales Order action available after `valid_till`.
+
+**Edge cases**
+
+- A Partially Ordered quotation still shows Set as Lost, but the server refuses the request (rule [E-SELL-ORDER-305](/kb/rules/e-sell-order-3/#e-sell-order-305)).
 
 **Evidence** [quotation.js L127–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L127-L150) `<module>`
 
@@ -88,7 +93,7 @@ On a submitted quotation whose status is neither Lost nor Ordered, Sales Order c
 
 `integration` · trigger `client` · applies to Quotation · confidence high
 
-A draft quotation lets users who may read Opportunity pull from opportunities of the company whose status is neither Lost nor Closed, with party and opportunity type preset from the quotation.
+A draft quotation lets users who may read Opportunity pull from opportunities of the quotation's company whose status is neither Lost nor Closed. The search presets the party to the quotation's `party_name`, searched in the document type named by `quotation_to`, and presets the opportunity type with the quotation's `order_type` value.
 
 **Evidence** [quotation.js L152–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L152-L187) `<module>`
 
@@ -101,6 +106,10 @@ A draft quotation lets users who may read Opportunity pull from opportunities of
 `integration` · trigger `client` · applies to Quotation, Quotation Item · confidence high
 
 When a quotation has any alternative row, creating a Sales Order first shows the rows that are alternatives or have an alternative; the user selects rows, which cannot be added or removed, and the selection is passed as `selected_items` to the mapping. Without alternative rows the mapping opens directly.
+
+**Edge cases**
+
+- The browser does not check that exactly one item of each alternative set is selected; the selection is passed to the server mapping as made.
 
 **Evidence** [quotation.js L190–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L190-L202) `<module>`; [quotation.js L330–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L330-L376) `<module>`
 
@@ -124,7 +133,7 @@ The quotation list filter on recipient type offers Customer and Lead only. Users
 
 `validation` · trigger `validate` · applies to Proforma Invoice · confidence high
 
-Saving or submitting a Proforma Invoice first requires the Selling Settings switch `enable_proforma_invoice`, then runs in order: the amendment check, the order state check, the duplicate line check, copying of line values from the order, the total quantity calculation and the clearing of generated values.
+Saving or submitting a Proforma Invoice first requires the Selling Settings switch `enable_proforma_invoice`, then runs in this order: the amendment check, the order state check, the duplicate line check, copying of line values from the order, the total quantity and the clearing of generated values. The same switch guard is applied when a proforma is made from an order. Emailing an issued proforma and listing the order lines for the dialog do not call it.
 
 **Settings**
 
@@ -134,7 +143,7 @@ Saving or submitting a Proforma Invoice first requires the Selling Settings swit
 
 - Saving is refused when proforma invoices are not enabled in Selling Settings.
 
-**Evidence** [proforma_invoice.py L47–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L47-L54) `ProformaInvoice.validate`; [proforma_invoice.py L352–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L352-L354) `validate_feature_enabled`
+**Evidence** [proforma_invoice.py L47–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L47-L54) `ProformaInvoice.validate`; [proforma_invoice.py L264–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L264-L264) `make_proforma_invoice`; [proforma_invoice.py L352–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L352-L354) `validate_feature_enabled`
 
 ---
 
@@ -290,9 +299,9 @@ The share of the order covered by a proforma is the sum of the proforma row amou
 
 `calculation` · trigger `on_submit` · applies to Proforma Invoice · confidence high
 
-On the order copy, when no additional discount percentage is set, the fixed `discount_amount` is multiplied by the proforma share and rounded to its field precision. Every tax row of charge type Actual has its `tax_amount` multiplied by the share and rounded to its precision. Percentage based discounts and taxes are left to scale through the recalculation.
+On the in-memory order copy, when no additional discount percentage is set, the fixed `discount_amount` is multiplied by the proforma share and rounded to its field precision. Every tax row of charge type Actual has its `tax_amount` multiplied by the share and rounded to its precision. Percentage based discounts and taxes are not scaled here and follow from the recalculation. The stored Sales Order is not changed.
 
-**Evidence** [proforma_invoice.py L341–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L341-L349) `prorate_fixed_charges`
+**Evidence** [proforma_invoice.py L341–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L341-L349) `prorate_fixed_charges`; [proforma_invoice.py L153–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L153-L161) `ProformaInvoice.get_sales_order_copy`
 
 ---
 
@@ -302,9 +311,9 @@ On the order copy, when no additional discount percentage is set, the fixed `dis
 
 `calculation` · trigger `on_submit` · applies to Proforma Invoice · confidence high
 
-The proforma variant of the tax engine first computes item values the standard way and then, unless a discount amount has already been applied in that calculation pass, overwrites each line `amount` and `net_amount` with the proforma row amount rounded to the amount precision, and converts both to company currency. This avoids a difference between the entered amount and rounded rate times quantity.
+The proforma variant of the tax engine first computes item values the standard way and then, unless a discount amount is being applied in that calculation pass, overwrites each line `amount` and `net_amount` with the proforma row amount rounded to the amount precision. The company currency values of both are the transaction values times `conversion_rate`, rounded to their field precision. This avoids a difference between the entered amount and the rounded rate times quantity.
 
-**Evidence** [proforma_invoice.py L194–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L194-L196) `ProformaTotals.__init__`; [proforma_invoice.py L198–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L198-L204) `ProformaTotals.calculate_item_values`
+**Evidence** [proforma_invoice.py L165–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L165-L165) `ProformaInvoice.get_sales_order_copy`; [proforma_invoice.py L194–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L194-L196) `ProformaTotals.__init__`; [proforma_invoice.py L198–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L198-L204) `ProformaTotals.calculate_item_values`; [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`
 
 ---
 
@@ -374,39 +383,43 @@ The method requires the feature switch, then builds a proforma for the order wit
 
 `integration` · trigger `api:erpnext.selling.doctype.proforma_invoice.proforma_invoice.send_proforma_email` · applies to Proforma Invoice · confidence high
 
-On a POST request the caller needs email permission on the proforma. The proforma must be submitted, have a PDF address and have the matching File record attached to it. The recipients text is split on commas, trimmed and empty parts dropped; the mail is sent with the PDF attached, then `sent_on` is set to the current time and `emailed_to` to the recipients text as entered. The method itself does not check the feature switch.
+On a POST request the caller needs email permission on the proforma, which must be submitted, have a PDF address and have the matching File record attached to this proforma. The recipients text is split on commas, trimmed and empty parts dropped, and the mail is queued with the PDF attached. Then `sent_on` is set to the current time and `emailed_to` to the recipients text as entered, overwriting any earlier send, so no history is kept. The feature switch is not checked.
 
 **Refused when**
 
-- A proforma that is not submitted is refused.
-- A proforma without a PDF is refused.
-- A missing File record for the PDF is refused.
+- The proforma is not submitted.
+- The proforma has no PDF address.
+- No File record for the PDF is attached to the proforma.
 
-**Evidence** [proforma_invoice.py L297–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L297-L316) `send_proforma_email`; [proforma_invoice.py L317–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L317-L325) `send_proforma_email`
+**Edge cases**
 
----
+- A recipients text of only commas or blanks gives an empty recipient list, which the method does not refuse itself.
 
-<a id="e-sell-order-267"></a>
-
-### E-SELL-ORDER-267 · Proforma settings handed to the order form
-
-`integration` · trigger `client` · applies to Sales Order, Proforma Invoice · confidence high
-
-When a submitted or cancelled Sales Order is loaded and proforma invoices are enabled, the server attaches the flag `enable_proforma_invoice` and the default print format to the form data, because sales users cannot read Selling Settings. Drafts get nothing.
-
-**Evidence** [sales_order.py L266–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L266-L278) `SalesOrder.set_proforma_onload`
+**Evidence** [proforma_invoice.py L297–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L297-L325) `send_proforma_email`
 
 ---
 
 <a id="e-sell-order-268"></a>
 
-### E-SELL-ORDER-268 · When a sales order checks credit and overdue position
+### E-SELL-ORDER-268 · When a Sales Order checks the customer credit limit
 
 `validation` · trigger `on_submit` · applies to Sales Order, Customer · confidence high
 
-A Sales Order checks the customer credit limit on submission, on an update after submission and when it is reopened to Draft status while submitted. The check is skipped entirely when the customer or group credit row has the Sales Order bypass switched on.
+A Sales Order runs the customer credit limit check on submission, on every update after submission, and when a submitted order has its status set to Draft, which is how it is re-opened. The check is skipped entirely when the Sales Order bypass is on for the customer: the flag on the customer credit limit row of the company, or, only when the customer has no limit amount of its own, the flag on the customer group row.
 
-**Evidence** [sales_order.py L599–601](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L599-L601) `SalesOrder.on_submit`; [sales_order.py L680–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L680-L682) `SalesOrder.check_credit_limit`; [sales_order.py L718–722](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L718-L722) `SalesOrder.update_status`; [sales_order.py L776–777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L776-L777) `SalesOrder.on_update_after_submit`
+**Conditions**
+
+- A limit applies from the customer row, else the group row, else the company credit_limit; with no limit nothing is checked.
+
+**Settings**
+
+- Accounts Settings `credit_controller`
+
+**Edge cases**
+
+- An exceeded limit refuses the action unless the user holds the role named as credit_controller in Accounts Settings.
+
+**Evidence** [sales_order.py L680–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L680-L682) `SalesOrder.check_credit_limit`; [sales_order.py L718–722](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L718-L722) `SalesOrder.update_status`; [sales_order.py L776–777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L776-L777) `SalesOrder.on_update_after_submit`; [sales_order.py L599–601](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L599-L601) `SalesOrder.on_submit`; [customer.py L1072–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1072-L1101) `get_credit_limit_settings`; [customer.py L715–737](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L715-L737) `check_credit_limit`
 
 ---
 
@@ -440,7 +453,11 @@ A submitted Sales Invoice that is not a return and not an opening entry checks b
 
 `validation` · trigger `on_submit` · applies to Delivery Note, Customer · confidence high
 
-A submitted non-return Delivery Note checks the credit limit unless it is fully billed (`per_billed` equals 100). Without the Sales Order bypass it checks only when some row refers to neither a sales order nor a sales invoice. With the bypass it checks when some row has no sales invoice reference; while the note is still a draft the matching share of its base grand total is added as extra exposure, or the whole base grand total when its net total is zero.
+A submitted non-return Delivery Note checks the credit limit unless `per_billed` equals 100. Without the Sales Order bypass it checks only when some row refers to neither a sales order nor a sales invoice. With the bypass it checks when some row has no sales invoice reference. In that case a note with a zero net total adds its whole base grand total as extra exposure, at any document status, because such notes are absent from the outstanding figure; a note still in draft with a net total adds each uninvoiced row's share of the base grand total.
+
+**Edge cases**
+
+- On submission the note is already submitted, so the draft share is not added there.
 
 **Evidence** [delivery_note.py L516–517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L516-L517) `DeliveryNote.on_submit`; [delivery_note.py L579–597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L579-L597) `DeliveryNote.check_credit_limit`; [delivery_note.py L598–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L598-L607) `DeliveryNote.check_credit_limit`; [customer.py L715–731](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L715-L731) `check_credit_limit`
 
@@ -481,6 +498,10 @@ Selling transactions refuse a customer that is on hold: `on_hold` is set and eit
 `report` · trigger `client` · applies to Customer · confidence high
 
 The dashboard figures of a customer are empty when the user may not read Sales Invoice (shares are not enough). Otherwise, for each company with submitted invoices of the customer, they hold the current fiscal year billing (company-currency total when the party account currency is the company currency, else transaction-currency total), the unpaid amount as account-currency debits less credits of uncancelled ledger rows of all dates, and unexpired loyalty points. A negative unpaid amount is labelled as an advance received and shown as a positive figure.
+
+**Edge cases**
+
+- The billing figure needs a fiscal year covering today; the lookup is not told to tolerate its absence.
 
 **Evidence** [party.py L995–1025](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L995-L1025) `get_dashboard_info`; [party.py L1029–1060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L1029-L1060) `get_dashboard_info`; [party.py L1062–1099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L1062-L1099) `get_dashboard_info`; [customer.py L119–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L119-L121) `Customer.load_dashboard_info`
 
@@ -538,30 +559,6 @@ The primary contact and address helpers of this module are also used when a Supp
 
 ---
 
-<a id="e-sell-order-279"></a>
-
-### E-SELL-ORDER-279 · Customer group copy action
-
-`integration` · trigger `api:erpnext.selling.doctype.customer.customer.Customer.get_customer_group_details` · applies to Customer · confidence high
-
-Copying group details is a saving action on the customer: it ends with a full save, so all customer validations run on the copied values. A group table that is empty is skipped, leaving the corresponding customer table empty because it was cleared beforehand.
-
-**Evidence** [customer.py L238–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L238-L266) `Customer.get_customer_group_details`
-
----
-
-<a id="e-sell-order-280"></a>
-
-### E-SELL-ORDER-280 · Quotation from customer is a mapped draft
-
-`integration` · trigger `api:erpnext.selling.doctype.customer.customer.make_quotation` · applies to Customer, Quotation · confidence high
-
-The mapping from Customer to Quotation inserts nothing. It does not itself test whether the customer is disabled or on hold.
-
-**Evidence** [customer.py L581–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L581-L604) `make_quotation`
-
----
-
 <a id="e-sell-order-281"></a>
 
 ### E-SELL-ORDER-281 · Primary contact and address search scope
@@ -615,18 +612,6 @@ Each readable type is fetched with the full limit before the rows are merged and
 
 ---
 
-<a id="e-sell-order-285"></a>
-
-### E-SELL-ORDER-285 · Company list counts only submitted records
-
-`report` · trigger `api:erpnext.selling.doctype.customer.customer_overview.get_customer_companies` · applies to Customer · confidence high
-
-Every source of the company list is filtered to document status 1, including the ledger rows; a company that appears only on draft or cancelled records is not offered.
-
-**Evidence** [customer_overview.py L506–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L506-L523) `get_customer_companies`
-
----
-
 <a id="e-sell-order-286"></a>
 
 ### E-SELL-ORDER-286 · Disabled bundles do not reserve their parent item
@@ -648,76 +633,6 @@ The parent item search excludes only items named by enabled bundles. An item who
 The Opportunity and Payment Entry mappings from a customer return unsaved documents and are reached from the Create menu of the customer form.
 
 **Evidence** [customer.py L607–628](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L607-L628) `make_opportunity`; [customer.py L631–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L631-L653) `make_payment_entry`
-
----
-
-<a id="e-sell-order-288"></a>
-
-### E-SELL-ORDER-288 · Emailing a proforma can be repeated and records only the latest send
-
-`integration` · trigger `client` · applies to Proforma Invoice · confidence high
-
-Each successful send of an issued proforma overwrites the sent time and the recipient text, so the record holds only the most recent send and no history of earlier ones. The PDF sent is the File record matching the stored address and attached to this proforma; a matching address attached elsewhere is not used.
-
-**Conditions**
-
-- The proforma is submitted and has a PDF address.
-
-**Refused when**
-
-- Refused when the Proforma Invoice is not submitted.
-- Refused when the proforma has no PDF address.
-- Refused when no File record for the PDF address is attached to the proforma.
-
-**Edge cases**
-
-- A recipients text made only of commas or blanks leaves an empty recipient list; this method does not refuse it itself before calling the mail routine.
-
-**Porting notes**
-
-- Keep a send log if an audit trail of every dispatch is needed.
-
-**Evidence** [proforma_invoice.py L298–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L298-L325) `send_proforma_email`
-
----
-
-<a id="e-sell-order-289"></a>
-
-### E-SELL-ORDER-289 · Proforma line override and charge scaling work on the in-memory order only
-
-`calculation` · trigger `validate` · applies to Proforma Invoice, Sales Order · confidence high
-
-The helpers that shape a proforma change only the order object handed to them and save nothing. The line helper replaces quantity, rate, list rate and description and removes item level pricing adjustments; the charge helper scales only the fixed header discount and tax rows of type Actual.
-
-**Edge cases**
-
-- When an additional discount percentage is set, the header discount amount is left as is and follows from the percentage on recalculation.
-
-**Porting notes**
-
-- Never persist the shaped order copy.
-
-**Evidence** [proforma_invoice.py L328–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L328-L338) `set_proforma_line`; [proforma_invoice.py L341–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L341-L349) `prorate_fixed_charges`
-
----
-
-<a id="e-sell-order-290"></a>
-
-### E-SELL-ORDER-290 · Proforma entry points are blocked while the feature is switched off
-
-`permission` · trigger `validate` · applies to Proforma Invoice · confidence high
-
-A shared guard reads the Selling Settings switch from the database and refuses the operation when it is off. It is applied on validation of the proforma and when a new proforma is made from an order; emailing an already issued proforma does not call it.
-
-**Settings**
-
-- Selling Settings `enable_proforma_invoice`
-
-**Refused when**
-
-- Refused when proforma invoicing is not enabled in Selling Settings.
-
-**Evidence** [proforma_invoice.py L352–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/proforma_invoice/proforma_invoice.py#L352-L354) `validate_feature_enabled`
 
 ---
 
@@ -775,9 +690,16 @@ After the shared selling checks, the quotation sets its status, requires whole n
 
 `validation` · trigger `validate` · applies to Quotation · confidence high
 
-When a quotation carries a coupon code, it is checked against the customer that already exists for the quotation party. The quotation does not count the coupon as used; only the Sales Order does that on submit.
+When a quotation carries a coupon code, it is checked against the customer that already exists for the quotation party. A Gift Card coupon must belong to that customer, today must not be before `valid_from` or after `valid_upto`, and a coupon with a `maximum_use` must have `used` below it. The quotation does not count the coupon as used.
 
-**Evidence** [quotation.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L154-L157) `Quotation.validate`
+**Refused when**
+
+- A gift card belongs to another customer, or no customer exists.
+- The coupon validity has not started.
+- The coupon validity has expired.
+- The coupon usage limit is reached.
+
+**Evidence** [quotation.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L154-L157) `Quotation.validate`; [quotation.py L684–695](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L684-L695) `get_existing_customer_name`; [utils.py L955–965](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L955-L965) `validate_coupon_code`
 
 ---
 
@@ -787,11 +709,11 @@ When a quotation carries a coupon code, it is checked against the customer that 
 
 `automation` · trigger `after_insert` · applies to Quotation, Opportunity, Lead · confidence high
 
-When a quotation is first saved, and the CRM Settings switch is on, comments and communications are carried over from the linked opportunity, or from the lead when there is no opportunity and the quotation is addressed to a lead.
+When a quotation is first saved and the CRM Settings switch is on, comments and communications are carried over from the header opportunity, or else from the lead when the quotation is addressed to a lead. Nothing is carried when the user may not read the source (unless permissions are ignored). Each comment of type Comment is copied as a new comment on the quotation, and each communication linked to the source gets an extra link to the quotation.
 
 **Conditions**
 
-- The quotation names an opportunity in its header, or is addressed to a Lead with a party name.
+- The quotation names a header opportunity, or is addressed to a Lead with a party name.
 
 **Settings**
 
@@ -799,10 +721,10 @@ When a quotation is first saved, and the CRM Settings switch is on, comments and
 
 **Edge cases**
 
-- Opportunities referenced only on item rows are not used as a source.
+- Opportunities named only on item rows are not used.
 - Quotations to a Customer, Prospect or CRM Deal without a header opportunity carry nothing over.
 
-**Evidence** [quotation.py L168–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L168-L169) `Quotation.after_insert`; [quotation.py L363–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L363-L375) `Quotation.carry_forward_communication`
+**Evidence** [quotation.py L168–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L168-L169) `Quotation.after_insert`; [quotation.py L363–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L363-L375) `Quotation.carry_forward_communication`; [utils.py L52–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L52-L78) `copy_comments`
 
 ---
 
@@ -918,14 +840,15 @@ When Selling Settings allows zero quantity in quotations, the quotation is marke
 
 `calculation` · trigger `other` · applies to Quotation · confidence high
 
-A submitted quotation is Open while no row has a positive ordered quantity. Otherwise it is Partially Ordered if any relevant row has no ordered quantity or an ordered quantity below its stock quantity, and Ordered if every relevant row is covered. When there are alternatives only one set of rows per group counts.
+The ordered state of a quotation is Open while no row has a positive `ordered_qty`. Otherwise it is Partially Ordered if any relevant row is missing from the ordered map or has `stock_qty` above its ordered quantity, and Ordered if every relevant row is covered. With alternatives, each group counts only as described in [E-SELL-ORDER-302](/kb/rules/e-sell-order-3/#e-sell-order-302). In the status recomputation of a quotation, Cancelled is tested first, then Ordered, Partially Ordered, a stored Lost status, submitted (Open) and Draft, so the ordered states override Lost.
 
 **Edge cases**
 
-- A zero quantity unit price row that was never ordered keeps the quotation Partially Ordered, because it is absent from the ordered map.
-- Over ordering still counts as Ordered.
+- A zero quantity unit price row never ordered keeps the quotation Partially Ordered.
+- Over-ordering still counts as Ordered.
+- Expired is not one of the recomputed states, so recomputing an expired quotation makes it Open again.
 
-**Evidence** [quotation.py L210–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L210-L226) `Quotation.get_ordered_status`; [quotation.py L738–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L738-L746) `get_ordered_items`; [quotation.py L262–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L262-L263) `Quotation.is_fully_ordered`; [quotation.py L265–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L265-L266) `Quotation.is_partially_ordered`
+**Evidence** [quotation.py L210–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L210-L226) `Quotation.get_ordered_status`; [quotation.py L738–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L738-L746) `get_ordered_items`; [quotation.py L262–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L262-L266) `Quotation`; [status_updater.py L40–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L40-L47) `<module>`; [status_updater.py L260–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L260-L264) `StatusUpdater.get_status`
 
 ---
 
@@ -969,22 +892,19 @@ The customer name is rewritten on each validation from the party: the customer r
 
 <a id="e-sell-order-304"></a>
 
-### E-SELL-ORDER-304 · Quotation status is pushed to its opportunities and lead
+### E-SELL-ORDER-304 · Quotation events recompute opportunity and lead status
 
 `automation` · trigger `other` · applies to Quotation, Opportunity, Lead · confidence high
 
-On quotation events every opportunity named on an item row, and the header opportunity, is asked to recompute its status with a requested base value; a lead party recomputes its own status. The opportunity rules can override the requested value from the state of its linked quotations, and its lost date is refreshed when the status changes.
+On quotation events every distinct opportunity on the item rows (`prevdoc_docname`), and the header opportunity, is asked to recompute its status starting from a requested value, and a Lead party recomputes its own status. For an opportunity the outcome is, in order of precedence: Closed if the requested value is Closed; Converted if a linked submitted quotation is Ordered or Partially Ordered; Quotation if a linked submitted quotation is not Lost, Cancelled or Expired; Lost if a submitted header-linked quotation is Lost and none is active; Lost if the requested value is Lost; Open if the requested value is Quotation; otherwise the requested value. When the status changes, `lost_on` is set to today for Lost and cleared otherwise.
 
 **Edge cases**
 
-- An opportunity named both on rows and in the header is updated twice, with the same result.
-- The header opportunity is updated even when no row refers to it.
+- An opportunity named both on rows and in the header is processed twice with the same result.
+- A request of Lost does not take effect while another quotation is still active.
+- Linked quotations are those that name the opportunity in the header or on an item row.
 
-**Open questions**
-
-- The exact opportunity and lead status tests live in the CRM package and were not traced here.
-
-**Evidence** [quotation.py L285–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L285-L291) `Quotation.update_opportunity`; [quotation.py L293–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L293-L298) `Quotation.update_opportunity_status`; [quotation.py L268–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L268-L270) `Quotation.update_lead`; [opportunity.py L263–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L263-L268) `Opportunity.set_status`; [status_updater.py L32–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L32-L39) `<module>`
+**Evidence** [quotation.py L268–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L268-L270) `Quotation.update_lead`; [quotation.py L285–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L285-L291) `Quotation.update_opportunity`; [quotation.py L293–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L293-L298) `Quotation.update_opportunity_status`; [status_updater.py L32–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L32-L39) `<module>`; [opportunity.py L256–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L256-L268) `Opportunity`; [opportunity.py L429–456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L429-L456) `Opportunity`; [opportunity.py L458–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L458-L473) `Opportunity`
 
 ---
 
@@ -1026,9 +946,9 @@ A user with write permission can mark a submitted quotation Lost only while noth
 
 `permission` · trigger `on_submit` · applies to Quotation · confidence high
 
-Submitting a quotation runs the approval authority check on its base grand total for the company, then moves its opportunities to the Quotation state and refreshes the lead.
+Submitting a quotation runs the approval authority check on its base grand total for the company, which does nothing when no Authorization Rule record exists. It then asks its opportunities to move to the Quotation state and refreshes the lead.
 
-**Evidence** [quotation.py L340–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L340-L348) `Quotation.on_submit`
+**Evidence** [quotation.py L340–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L340-L348) `Quotation.on_submit`; [authorization_control.py L163–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/authorization_control/authorization_control.py#L163-L165) `AuthorizationControl.validate_approving_authority`
 
 ---
 
@@ -1075,17 +995,13 @@ A helper returns, for each tax row, its description and running total as a list 
 
 `defaulting` · trigger `other` · applies to Quotation · confidence high
 
-When a quotation is generated by auto repeat, the copied validity date is cleared after the shared recurring handling.
-
-**Edge cases**
-
-- The default validity days are applied again only if the copy is validated as a new document after this step.
+When a quotation is generated by auto repeat, the shared recurring handling first refreshes the exchange rates of the copy for its transaction date, and then the quotation clears the copied `valid_till`.
 
 **Open questions**
 
 - Whether the framework validates the copy after clearing the date was not traced here.
 
-**Evidence** [quotation.py L386–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L386-L388) `Quotation.on_recurring`
+**Evidence** [quotation.py L386–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L386-L388) `Quotation.on_recurring`; [accounts_controller.py L1322–1323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1322-L1323) `AccountsController.on_recurring`; [accounts_controller.py L1329–1330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1329-L1330) `AccountsController.refresh_exchange_rates`
 
 ---
 
@@ -1117,9 +1033,9 @@ The quotation dashboard lists related Sales Orders through the row field prevdoc
 
 ### E-SELL-ORDER-312 · Expired quotations cannot be converted unless allowed
 
-`validation` · trigger `client` · applies to Quotation, Sales Order, Sales Invoice · confidence high
+`validation` · trigger `api:erpnext.selling.doctype.quotation.quotation.make_sales_order, api:erpnext.selling.doctype.quotation.quotation.make_sales_invoice` · applies to Quotation, Sales Order, Sales Invoice · confidence high
 
-Making a Sales Order or Sales Invoice from a quotation is refused when its validity has ended, meaning the validity date is before today or before the quotation date. A Selling Settings switch turns the check off, and quotations without a validity date never expire.
+Making a Sales Order or Sales Invoice from a quotation is refused when its validity has ended: it has a `valid_till` that is before today or before its `transaction_date`. The Selling Settings switch turns the check off, and a quotation without a validity date never expires. The check is made by the two callable entry points, not by the internal mappers or by Sales Order validation.
 
 **Settings**
 
@@ -1131,14 +1047,13 @@ Making a Sales Order or Sales Invoice from a quotation is refused when its valid
 
 **Edge cases**
 
-- The last valid day itself is still accepted.
-- The check sits in the client entry point, not in the internal mapper or in Sales Order validation.
+- The last valid day is still accepted.
 
 **Porting notes**
 
 - Enforce expiry on the order side too if conversions can happen by other routes.
 
-**Evidence** [quotation.py L424–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L424-L434) `validate_quotation_expiry`; [quotation.py L437–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L437-L440) `make_sales_order`
+**Evidence** [quotation.py L424–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L424-L434) `validate_quotation_expiry`; [quotation.py L438–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L438-L440) `make_sales_order`; [quotation.py L607–613](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L607-L613) `make_sales_invoice`
 
 ---
 
@@ -1146,17 +1061,15 @@ Making a Sales Order or Sales Invoice from a quotation is refused when its valid
 
 ### E-SELL-ORDER-313 · Sales Order from a quotation maps only the unordered balance
 
-`integration` · trigger `client` · applies to Quotation, Sales Order · confidence high
+`integration` · trigger `api:erpnext.selling.doctype.quotation.quotation.make_sales_order` · applies to Quotation, Sales Order · confidence high
 
-The mapper takes a submitted quotation and gives each order row the stock quantity not yet ordered, never below zero, converted back to the entry unit. Quantities already placed on the unsaved target document for the same quotation row count as ordered.
+The mapper takes a submitted quotation and gives each order row the stock quantity not yet ordered: `stock_qty` minus the `ordered_qty` of the quotation row and minus what the unsaved target already holds for that row, never below zero. The row quantity is that figure divided by `conversion_factor`. Blanket order flag, link and rate are carried from rows ticked as against a blanket order, the payment terms template is not copied, taxes are copied as reset values and the sales team only when the target has none. The result is unsaved.
 
 **Edge cases**
 
-- Blanket order link, flag and rate are carried from rows ticked as against a blanket order.
-- The payment terms template is deliberately not copied.
-- The result is an unsaved document; nothing is reserved against the quotation until submit.
+- Nothing is reserved on the quotation until the order is submitted.
 
-**Evidence** [quotation.py L443–557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L443-L557) `_make_sales_order`; [mapper.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/mapper.py#L8-L25) `get_qty_already_mapped`; [quotation.py L490–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L490-L498) `_make_sales_order.update_item`
+**Evidence** [quotation.py L449–453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L449-L453) `_make_sales_order`; [quotation.py L490–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L490-L498) `_make_sales_order.update_item`; [quotation.py L531–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L531-L552) `_make_sales_order`; [mapper.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/mapper.py#L8-L25) `get_qty_already_mapped`; [quotation.py L738–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L738-L746) `get_ordered_items`
 
 ---
 
@@ -1164,7 +1077,7 @@ The mapper takes a submitted quotation and gives each order row the stock quanti
 
 ### E-SELL-ORDER-314 · Which quotation rows go to the Sales Order
 
-`validation` · trigger `client` · applies to Quotation, Sales Order · confidence high
+`validation` · trigger `api:erpnext.selling.doctype.quotation.quotation.make_sales_order, client` · applies to Quotation, Sales Order · confidence high
 
 A row is mapped only when it still has unordered quantity, or is a zero quantity unit price row not already in the target. With no selection all non alternative rows are taken. With a selection, alternative rows and rows that have alternatives are taken only when selected, while plain rows are always taken. A row filter from the Get Items dialog is then applied.
 
@@ -1173,7 +1086,7 @@ A row is mapped only when it still has unordered quantity, or is a zero quantity
 - The quotation form asks the user to choose from alternative sets before mapping when any row is an alternative.
 - The selection is read from the request flags, the row filter from the args parameter.
 
-**Evidence** [quotation.py L500–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L500-L545) `_make_sales_order`; [quotation.py L455–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L455-L461) `_make_sales_order`; [quotation.js L190–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L190-L202) `<module>`; [quotation.js L365–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L365-L372) `<module>`; [quotation.py L500–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L500-L520) `_make_sales_order.can_map_row`; [quotation.py L522–525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L522-L525) `_make_sales_order.select_item`
+**Evidence** [quotation.py L455–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L455-L461) `_make_sales_order`; [quotation.py L500–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L500-L520) `_make_sales_order.can_map_row`; [quotation.py L522–525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L522-L525) `_make_sales_order.select_item`; [quotation.py L538–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L538-L545) `_make_sales_order`; [quotation.js L190–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L190-L202) `<module>`; [quotation.js L365–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L365-L372) `<module>`
 
 ---
 
@@ -1181,19 +1094,15 @@ A row is mapped only when it still has unordered quantity, or is a zero quantity
 
 ### E-SELL-ORDER-315 · Customer details carried to the order made from a quotation
 
-`defaulting` · trigger `client` · applies to Quotation, Sales Order · confidence high
+`defaulting` · trigger `api:erpnext.selling.doctype.quotation.quotation.make_sales_order` · applies to Quotation, Sales Order · confidence high
 
-The order receives the customer and its name. When the order has no sales team yet, the customer sales team is copied with person, allocation and commission rate. A referral sales partner on the quotation becomes the order sales partner with the commission rate of that partner.
-
-**Conditions**
-
-- A customer exists or was created for the quotation party.
+The order made from a quotation receives the customer and customer name when a customer exists or was created for the party. When the order has no sales team yet, the customer sales team is copied with person, allocation and commission rate. A `referral_sales_partner` on the quotation becomes the order `sales_partner` with that partner commission rate. Missing values are then filled and taxes and totals recalculated on the unsaved order.
 
 **Edge cases**
 
 - A zero allocation percentage on the customer team is carried as empty.
 
-**Evidence** [quotation.py L463–488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L463-L488) `_make_sales_order`; [quotation.py L463–488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L463-L488) `_make_sales_order.set_missing_values`
+**Evidence** [quotation.py L463–488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L463-L488) `_make_sales_order.set_missing_values`
 
 ---
 
@@ -1217,7 +1126,7 @@ When Accounts Settings asks to fetch payment terms automatically, the mapped ord
 
 ### E-SELL-ORDER-317 · Direct invoicing of a quotation
 
-`integration` · trigger `client` · applies to Quotation, Sales Invoice · confidence high
+`integration` · trigger `api:erpnext.selling.doctype.quotation.quotation.make_sales_invoice` · applies to Quotation, Sales Invoice · confidence high
 
 A submitted quotation that is not Lost and not expired can be mapped to an unsaved Sales Invoice. All non alternative rows are taken at their full quotation quantity, optionally narrowed by a row filter; the row cost center is blanked so it is defaulted again, and stock quantity is quantity times conversion factor. Taxes and sales team are carried over.
 
@@ -1299,21 +1208,21 @@ When automatic customer creation lacks mandatory data, earlier messages are clea
 
 ### E-SELL-ORDER-321 · Daily expiry of overdue quotations
 
-`automation` · trigger `scheduled` · applies to Quotation, Opportunity · confidence high
+`automation` · trigger `scheduler:daily_maintenance` · applies to Quotation, Opportunity · confidence high
 
-A daily job sets to Expired every submitted quotation whose validity date is before today, whose status is neither Expired nor Lost and which has no submitted Sales Order row pointing to it. The affected opportunities then recompute their status.
+A daily job sets to Expired every submitted quotation whose `valid_till` is before today, whose status is neither Expired nor Lost and which has no submitted Sales Order row (of a submitted order) pointing to it through `prevdoc_docname`. The status is written directly and the affected opportunities then recompute their status.
 
 **Edge cases**
 
-- The update writes the status directly, without document hooks or comments.
-- Expired is not part of the computed quotation statuses, so a later status recomputation can turn it back into Open.
+- No document hooks or comments run for the quotation.
+- Expired is not part of the computed quotation statuses, so a later recomputation can turn it back into Open.
 - The PostgreSQL variant of the update joins the order tables differently and may not select the same rows.
 
 **Open questions**
 
 - The behaviour of the PostgreSQL statement was not verified.
 
-**Evidence** [quotation.py L560–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L560-L588) `set_expired_status`; [hooks.py L587–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L587-L587) `<module>`
+**Evidence** [quotation.py L560–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L560-L588) `set_expired_status`; [hooks.py L569–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L569) `<module>`; [hooks.py L587–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L587-L587) `<module>`; [status_updater.py L40–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L40-L47) `<module>`
 
 ---
 
@@ -1436,13 +1345,18 @@ After the shared selling checks the order clears a stale skip delivery flag, the
 
 <a id="e-sell-order-329"></a>
 
-### E-SELL-ORDER-329 · Initial billing, delivery and advance states of an order
+### E-SELL-ORDER-329 · Initial states and header warehouse of an order
 
 `defaulting` · trigger `validate` · applies to Sales Order · confidence high
 
-After status is set, empty billing, delivery and advance payment states start as Not Billed, Not Delivered and Not Requested, and the header set warehouse field is reconciled with the row warehouses.
+At the end of validation, empty billing, delivery and advance payment states start as Not Billed, Not Delivered and Not Requested. The header set_warehouse is then reconciled with the rows: if it was changed since the last save and no saved row or packed row changed its warehouse, the new value is copied onto them; and if the rows end up with more than one warehouse the header value is cleared.
 
-**Evidence** [sales_order.py L325–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L325-L334) `SalesOrder.validate`
+**Edge cases**
+
+- Drop shipped rows are ignored for both the copy and the comparison.
+- The copy happens only on an already saved order and repeats the write permission check.
+
+**Evidence** [sales_order.py L325–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L325-L334) `SalesOrder.validate`; [transaction_base.py L254–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L254-L276) `TransactionBase.reset_default_field_value`; [transaction_base.py L278–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L278-L300) `TransactionBase.copy_changed_default_field`
 
 ---
 
@@ -1452,7 +1366,7 @@ After status is set, empty billing, delivery and advance payment states start as
 
 `validation` · trigger `validate` · applies to Sales Order · confidence high
 
-Every row of a subcontracted order needs a finished good item that is marked as subcontracted and has an active Subcontracting BOM or a default BOM, and a finished good quantity. On other orders the finished good fields are cleared.
+Every row of a subcontracted order must name a finished good item that is flagged as subcontracted and has a BOM, either the finished good BOM of an active Subcontracting BOM or a default BOM, and must carry a finished good quantity. On other orders the finished good item and quantity are wiped from every row.
 
 **Refused when**
 
@@ -1461,7 +1375,12 @@ Every row of a subcontracted order needs a finished good item that is marked as 
 - No BOM is found for the finished good.
 - Finished good quantity is zero.
 
-**Evidence** [sales_order.py L336–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L336-L365) `SalesOrder.validate_fg_item_for_subcontracting`
+**Edge cases**
+
+- The default BOM must be submitted, active and default; a variant without one falls back to the BOM of its template.
+- An active Subcontracting BOM with an empty BOM field does not satisfy the check by itself.
+
+**Evidence** [sales_order.py L336–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L336-L365) `SalesOrder.validate_fg_item_for_subcontracting`; [get_item_details.py L2129–2143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2129-L2143) `get_default_bom`
 
 ---
 
@@ -1509,13 +1428,13 @@ When a saved Maintenance order that skips delivery is changed to another order t
 
 `defaulting` · trigger `before_validate` · applies to Sales Order · confidence high
 
-When Selling Settings allows zero quantity in sales orders, the order is marked as having unit price items if any row with an item has no quantity. With the setting off the flag is not touched.
+When Selling Settings allows zero quantity in sales orders, the unit price flag of the order is recomputed on every save: on if any row with an item has no quantity, off otherwise. With the setting off the flag is left as stored, and zero quantities are accepted only if it is set.
 
 **Settings**
 
 - Selling Settings `allow_zero_qty_in_sales_order`
 
-**Evidence** [sales_order.py L382–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L382-L391) `SalesOrder.set_has_unit_price_items`
+**Evidence** [sales_order.py L382–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L382-L391) `SalesOrder.set_has_unit_price_items`; [sales_order.py L289–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L289-L293) `SalesOrder.before_validate`
 
 ---
 
@@ -1616,8 +1535,9 @@ For every row taken from a quotation, a warning is shown when the quotation orde
 **Edge cases**
 
 - The warning repeats once per row.
+- It runs for every order type and also on updates after submit, because the delivery date check ends by calling it.
 
-**Evidence** [sales_order.py L458–468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L458-L468) `SalesOrder.validate_sales_mntc_quotation`; [sales_order.py L492–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L492-L492) `SalesOrder.validate_delivery_date`
+**Evidence** [sales_order.py L458–468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L458-L468) `SalesOrder.validate_sales_mntc_quotation`; [sales_order.py L492–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L492-L492) `SalesOrder.validate_delivery_date`; [sales_order.py L782–787](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L782-L787) `SalesOrder.before_update_after_submit`
 
 ---
 
@@ -1744,9 +1664,9 @@ On submit and cancel the order first updates quotation ordered quantities, then 
 
 **Edge cases**
 
-- Update Items calls the same routine with a flag that also recomputes the quantities and re checks overflow.
+- Update Items calls the same routine with a flag that also recomputes the ordered quantities; exceeding the quoted quantity is not refused there either.
 
-**Evidence** [sales_order.py L552–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L552-L565) `SalesOrder.update_prevdoc_status`; [sales_order.py L599–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L599-L609) `SalesOrder.on_submit`; [sales_order.py L643–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L643-L649) `SalesOrder.on_cancel`
+**Evidence** [sales_order.py L552–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L552-L565) `SalesOrder.update_prevdoc_status`; [sales_order.py L599–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L599-L609) `SalesOrder.on_submit`; [sales_order.py L643–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L643-L649) `SalesOrder.on_cancel`; [accounts_controller.py L5451–5455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5451-L5455) `update_child_qty_rate`; [sales_order.py L229–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L229-L243) `SalesOrder.__init__`
 
 ---
 
@@ -1839,17 +1759,13 @@ A coupon on the order must be inside its validity dates, not used up, and for a 
 
 `integration` · trigger `on_submit` · applies to Sales Order, Purchase Order · confidence high
 
-The order checks that its customer is a valid inter company party. On submit the referenced Purchase Order receives a link back to it, and on cancel that link is released.
-
-**Edge cases**
-
-- The party checks themselves belong to the accounting side.
+The order checks that its customer is a valid inter company party. On submit the referenced Purchase Order is linked back to it. On cancel, links held by cancelled counterparts are blanked, and if the referenced Purchase Order still points at this order it is re-pointed to another submitted order with the same reference, or blanked when none exists. The cancelled order keeps its own reference so an amendment stays linked.
 
 **Porting notes**
 
 - Keep the two way reference consistent in one transaction.
 
-**Evidence** [sales_order.py L311–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L311-L313) `SalesOrder.validate`; [sales_order.py L613–613](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L613-L613) `SalesOrder.on_submit`; [sales_order.py L656–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L656-L656) `SalesOrder.on_cancel`; [sales_invoice.py L3009–3012](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3009-L3012) `update_linked_doc`
+**Evidence** [sales_order.py L311–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L311-L313) `SalesOrder.validate`; [sales_order.py L613–613](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L613-L613) `SalesOrder.on_submit`; [sales_order.py L656–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L656-L656) `SalesOrder.on_cancel`; [sales_invoice.py L3009–3012](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3009-L3012) `update_linked_doc`; [sales_invoice.py L3015–3027](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3015-L3027) `unlink_inter_company_doc`
 
 ---
 
@@ -1903,13 +1819,9 @@ Cancellation is refused for a closed order. Otherwise it reverses quotation quan
 
 `data-model` · trigger `on_cancel` · applies to Sales Order, Delivery Schedule Item · confidence high
 
-All delivery schedule lines of an order are deleted when it is cancelled or deleted. The same routine can limit deletion to one row and keep named lines.
+All delivery schedule lines of an order are deleted when it is cancelled or the order record is deleted. When a row is removed through Update Items, only the lines of that row are deleted. The routine can also keep a list of named lines.
 
-**Edge cases**
-
-- Cancelling loses the schedule; an amended order starts without it.
-
-**Evidence** [sales_order.py L662–663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L662-L663) `SalesOrder.on_trash`; [sales_order.py L645–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L645-L645) `SalesOrder.on_cancel`; [sales_order.py L1208–1220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1208-L1220) `SalesOrder.delete_delivery_schedule_items`
+**Evidence** [sales_order.py L662–663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L662-L663) `SalesOrder.on_trash`; [sales_order.py L645–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L645-L645) `SalesOrder.on_cancel`; [sales_order.py L1208–1220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1208-L1220) `SalesOrder.delete_delivery_schedule_items`; [accounts_controller.py L4897–4899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4897-L4899) `validate_and_delete_children`
 
 ---
 
@@ -1953,22 +1865,6 @@ When Selling Settings asks for updates on each transaction, every project named 
 
 ---
 
-<a id="e-sell-order-357"></a>
-
-### E-SELL-ORDER-357 · Credit limit checked for orders unless bypassed
-
-`validation` · trigger `on_submit` · applies to Sales Order, Customer · confidence high
-
-The customer credit limit for the company is checked on submit, on update after submit and when a submitted order is re-opened, unless the customer setting bypasses the check for sales orders.
-
-**Edge cases**
-
-- The limit computation itself is defined with the Customer.
-
-**Evidence** [sales_order.py L680–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L680-L682) `SalesOrder.check_credit_limit`; [sales_order.py L776–777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L776-L777) `SalesOrder.on_update_after_submit`; [sales_order.py L721–722](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L721-L722) `SalesOrder.update_status`
-
----
-
 <a id="e-sell-order-358"></a>
 
 ### E-SELL-ORDER-358 · Stale form guard on status changes
@@ -1981,11 +1877,15 @@ Before a status change, the stored modification time is compared with the one in
 
 - The order has been modified and must be refreshed.
 
+**Edge cases**
+
+- The status change endpoint loads the order fresh just before it calls the status routine, so the guard can only catch a change made in between; it protects callers that hold an older copy.
+
 **Porting notes**
 
 - Use an explicit version number for optimistic locking; the time difference query is database specific.
 
-**Evidence** [sales_order.py L700–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L700-L704) `SalesOrder.check_modified_date`; [sales_order.py L711–711](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L711-L711) `SalesOrder.update_status`
+**Evidence** [sales_order.py L700–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L700-L704) `SalesOrder.check_modified_date`; [sales_order.py L711–711](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L711-L711) `SalesOrder.update_status`; [sales_order.py L2265–2265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2265-L2265) `update_status`; [sales_order.py L2269–2269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2269-L2269) `update_status`
 
 ---
 
@@ -2023,5 +1923,158 @@ An order that still holds stock reservations cannot be closed until the user unr
 - Reserved stock must be unreserved before closing.
 
 **Evidence** [sales_order.py L731–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L731-L738) `SalesOrder.validate_no_reserved_stock`; [sales_order.py L712–713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L712-L713) `SalesOrder.update_status`
+
+---
+
+<a id="e-sell-order-361"></a>
+
+### E-SELL-ORDER-361 · Closing an order closes its subcontracting inward orders
+
+`automation` · trigger `client` · applies to Sales Order, Subcontracting Inward Order · confidence high
+
+Closing a subcontracted order sets every submitted inward order of it to Closed. Holding or re-opening leaves inward orders unchanged.
+
+**Evidence** [sales_order.py L740–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L740-L749) `SalesOrder.close_inward_orders`; [sales_order.py L724–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L724-L726) `SalesOrder.update_status`
+
+---
+
+<a id="e-sell-order-362"></a>
+
+### E-SELL-ORDER-362 · Reserved bin quantity recomputed from open order rows
+
+`calculation` · trigger `other` · applies to Sales Order, Bin · confidence high
+
+On submit, cancel, status change and item update, the order collects the distinct stock item and warehouse pairs of its rows, taking the packed rows instead of a bundle row and skipping drop ship rows, and stores a fresh reserved quantity on each bin. That quantity sums, over all submitted orders not On Hold or Closed, each row quantity in stock units times the share still open: ordered less delivered, less returned when the setting says so, never below zero, divided by ordered.
+
+**Settings**
+
+- Selling Settings `dont_reserve_sales_order_qty_on_sales_return`
+
+**Edge cases**
+
+- Rows delivered beyond the ordered quantity are left out altogether.
+- For packed components the open share is that of the parent order row.
+
+**Porting notes**
+
+- Recompute from source documents rather than applying deltas.
+
+**Formula**
+
+reserved = sum(row stock qty * max(ordered - delivered - returned, 0) / ordered), returned counted only under the setting
+
+**Evidence** [sales_order.py L751–774](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L751-L774) `SalesOrder.update_reserved_qty`; [stock_balance.py L94–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L94-L98) `get_reserved_qty`; [stock_balance.py L99–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L99-L134) `get_reserved_qty`; [stock_balance.py L135–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_balance.py#L135-L152) `get_reserved_qty`
+
+---
+
+<a id="e-sell-order-363"></a>
+
+### E-SELL-ORDER-363 · Follow up after editing a submitted order
+
+`automation` · trigger `on_update_after_submit` · applies to Sales Order · confidence high
+
+Updates to a submitted order first run the shared selling checks, which recompute commission and contribution unless the sales team is unchanged, then the purchase order, drop ship, supplier and delivery date checks, and afterwards the credit limit and project totals.
+
+**Evidence** [sales_order.py L776–780](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L776-L780) `SalesOrder.on_update_after_submit`; [sales_order.py L782–787](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L782-L787) `SalesOrder.before_update_after_submit`; [selling_controller.py L85–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L85-L90) `SellingController.before_update_after_submit`
+
+---
+
+<a id="e-sell-order-364"></a>
+
+### E-SELL-ORDER-364 · Supplier locked once a purchase order exists
+
+`validation` · trigger `before_update_after_submit` · applies to Sales Order, Purchase Order · confidence high
+
+After submit, the supplier of a row that already has ordered quantity cannot be changed. All offending rows are reported together.
+
+**Refused when**
+
+- Supplier cannot change because a Purchase Order already exists.
+
+**Edge cases**
+
+- Clearing the supplier altogether is not caught, because only rows with a supplier are examined.
+
+**Evidence** [sales_order.py L789–804](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L789-L804) `SalesOrder.validate_supplier_after_submit`
+
+---
+
+<a id="e-sell-order-365"></a>
+
+### E-SELL-ORDER-365 · Delivered quantity and percentage for drop shipments
+
+`calculation` · trigger `other` · applies to Sales Order, Purchase Order · confidence high
+
+When a drop shipping Purchase Order is cancelled, has its status changed or has its received quantity updated, and when Sales Order items are updated, each drop ship row gets its delivered quantity from the purchase side. The order delivery percentage is the sum over all rows of delivered quantity capped at the ordered quantity, divided by the total quantity, times 100. The caller then recomputes the order status.
+
+**Edge cases**
+
+- The percentage is left unchanged when the total quantity is zero.
+- Over delivery on one row cannot offset another.
+- The percentage is stored unrounded and neither write touches the modified time.
+
+**Formula**
+
+per_delivered = sum(min(delivered_qty, qty)) / sum(qty) * 100
+
+**Evidence** [sales_order.py L806–818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L806-L818) `SalesOrder.update_delivery_status`; [purchase_order.py L682–694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L682-L694) `PurchaseOrder.update_delivered_qty_in_sales_order`; [accounts_controller.py L5456–5456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5456-L5456) `update_child_qty_rate`; [purchase_order.py L616–619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L616-L619) `PurchaseOrder.on_cancel`; [purchase_order.py L1108–1109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L1108-L1109) `update_status`; [purchase_order.py L761–763](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L761-L763) `PurchaseOrder.update_dropship_received_qty`
+
+---
+
+<a id="e-sell-order-366"></a>
+
+### E-SELL-ORDER-366 · Drop ship received quantity in the order unit
+
+`calculation` · trigger `other` · applies to Sales Order, Purchase Order · confidence high
+
+The delivered quantity of a drop ship row is the total received stock quantity on submitted purchase order rows linked to it, divided by the sales conversion factor and rounded.
+
+**Evidence** [sales_order.py L820–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L820-L830) `SalesOrder.get_drop_ship_delivered_qty`
+
+---
+
+<a id="e-sell-order-367"></a>
+
+### E-SELL-ORDER-367 · Picked percentage and over picking limit
+
+`calculation` · trigger `other` · applies to Sales Order, Pick List · confidence high
+
+Pick Lists update the order picked percentage from stock items and bundles as total picked over total stock quantity. Picking more than the ordered quantity plus the over picking allowance percentage is refused.
+
+**Settings**
+
+- Stock Settings `over_picking_allowance`
+
+**Refused when**
+
+- Picked quantity exceeds the ordered quantity plus allowance.
+
+**Edge cases**
+
+- The limit is on totals, so one row may be over picked while another is short.
+- The stored percentage can exceed one hundred within the allowance.
+
+**Evidence** [sales_order.py L832–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L832-L858) `SalesOrder.update_picking_status`; [pick_list.py L628–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L628-L635) `PickList.update_sales_order_picking_status`
+
+---
+
+<a id="e-sell-order-368"></a>
+
+### E-SELL-ORDER-368 · Billing percentage of an order
+
+`calculation` · trigger `other` · applies to Sales Order · confidence high
+
+The billed percentage is the sum over order rows of the absolute billed amount capped at the absolute row amount, divided by the sum of absolute row amounts, times 100, rounded to six decimals and zero when that sum is zero. From 99.999999 it counts as 100. The billing status is Not Billed below 0.001, Fully Billed at completion and Partly Billed between, and the order status is recomputed with it.
+
+**Edge cases**
+
+- Over billing one row cannot make up for another.
+- When asked not to touch the modified time and nothing changed, nothing is written.
+
+**Formula**
+
+per_billed = round(sum(min(abs(billed_amt), abs(amount))) / sum(abs(amount)) * 100, 6)
+
+**Evidence** [sales_order.py L860–873](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L860-L873) `SalesOrder.update_billing_percentage`; [status_updater.py L729–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L729-L767) `StatusUpdater`; [status_updater.py L787–830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L787-L830) `StatusUpdater._update_percent_field`; [status_updater.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L12-L12) `<module>`
 
 ---

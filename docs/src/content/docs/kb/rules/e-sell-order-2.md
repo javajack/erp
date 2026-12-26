@@ -522,6 +522,10 @@ Definition of the `Sales Order` fields. The field `ignore_default_payment_terms_
 
 Definition of the `Sales Order` fields. The field `more_info` is a Tab Break field with option `fa fa-file-text`; its section opens expanded when `project` has a value. The field `status` is a Select with the choices blank, `Draft`, `On Hold`, `To Pay`, `To Deliver and Bill`, `To Bill`, `To Deliver`, `Completed`, `Cancelled`, `Closed`; mandatory, read-only, not copied to duplicates or amendments; default `Draft`. The field `delivery_status` is a Select with the choices `Not Delivered`, `Fully Delivered`, `Partly Delivered`, `Closed`, `Not Applicable`; hidden, not copied to duplicates or amendments. The field `per_delivered` is a Percent field; read-only, not copied to duplicates or amendments; shown only when the record has been saved and `skip_delivery_note_creation` is not set. The field `per_billed` is a Percent field; read-only, not copied to duplicates or amendments; shown only when the record has already been saved. The field `per_picked` is a Percent field; read-only, not copied to duplicates or amendments. The field `billing_status` is a Select with the choices `Not Billed`, `Fully Billed`, `Partly Billed`, `Closed`; hidden, not copied to duplicates or amendments. The field `advance_payment_status` is a Select with the choices `Not Requested`, `Requested`, `Partially Paid`, `Fully Paid`; hidden, not copied to duplicates or amendments.
 
+**Edge cases**
+
+- The display condition of `per_delivered` also tests `skip_delivery_note_creation`, which is not a field of the definition, so in practice that part is always satisfied and the field shows on every saved order.
+
 **Evidence** [sales_order.json L1107–1118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1107-L1118) `<module>`; [sales_order.json L1130–1140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1130-L1140) `<module>`; [sales_order.json L1229–1274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1229-L1274) `<module>`; [sales_order.json L1281–1308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1281-L1308) `<module>`; [sales_order.json L1494–1500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1494-L1500) `<module>`; [sales_order.json L1606–1617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1606-L1617) `<module>`; [sales_order.py L80–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L80-L83) `WarehouseRequired`
 
 ---
@@ -641,6 +645,10 @@ Definition of the `Sales Order Item` fields. The field `stock_qty` is a Float fi
 `data-model` · trigger `validate` · applies to Sales Order Item · confidence high
 
 Definition of the `Sales Order Item` fields. The field `distributed_discount_amount` is a Currency field with option `currency`. The field `mapped_additional_discount_amount` is a Currency field with option `currency`; read-only; default `0`; precision 9. The field `base_rate_with_margin` is a Currency field with option `Company:company:default_currency`; read-only; shown only when `margin_type`, `price_list_rate` and `margin_rate_or_amount` are all non-empty and non-zero. The field `rate` is a Currency field with option `currency`; shown only when `type` is not the empty string. The field `amount` is a Currency field with option `currency`; read-only. The field `item_tax_template` is a Link to `Item Tax Template`. The field `base_rate` is a Currency field with option `Company:company:default_currency`; read-only. The field `base_amount` is a Currency field with option `Company:company:default_currency`; read-only. The field `pricing_rules` is a Small Text field; read-only, hidden. The field `stock_uom_rate` is a Currency field with option `currency`; read-only, not copied to duplicates or amendments; shown only when `uom` differs from `stock_uom`.
+
+**Edge cases**
+
+- The display condition of `rate` tests `type`, which is not a field of the row, so the condition is always satisfied and `rate` is effectively always shown.
 
 **Evidence** [sales_order_item.json L226–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L226-L237) `<module>`; [sales_order_item.json L242–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L242-L248) `<module>`; [sales_order_item.json L272–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L272-L283) `<module>`; [sales_order_item.json L303–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L303-L317) `<module>`; [sales_order_item.json L350–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L350-L358) `<module>`; [sales_order_item.json L364–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L364-L390) `<module>`; [sales_order_item.json L395–426](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L395-L426) `<module>`; [sales_order_item.json L709–715](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L709-L715) `<module>`; [sales_order_item.json L824–833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L824-L833) `<module>`; [sales_order_item.json L936–953](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.json#L936-L953) `<module>`; [sales_order_item.py L9–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order_item/sales_order_item.py#L9-L106) `SalesOrderItem`
 
@@ -874,7 +882,15 @@ The order form controller also adds an Update Items button on a submitted order 
 
 On a draft order that is not subcontracted the form asks the server for the stock reservation status. When it is off, the header `reserve_stock` is set to 0 and made read-only and hidden, the item `reserve_stock` column is hidden, read-only and defaults to 0, and the row field `ensure_delivery_based_on_produced_serial_no` is hidden. On submitted and cancelled orders the help text of `reserve_stock` is removed. A draft also shows the unit price items note.
 
-**Evidence** [sales_order.js L143–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L143-L185) `<module>`
+**Conditions**
+
+- The status is asked from the server method `get_stock_reservation_status`, which returns Stock Settings `enable_stock_reservation`.
+
+**Settings**
+
+- Stock Settings `enable_stock_reservation` off hides and clears the reservation controls.
+
+**Evidence** [sales_order.js L143–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L143-L185) `<module>`; [sales_order.py L2560–2562](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2560-L2562) `get_stock_reservation_status`; [sales_order.js L150–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L150-L163) `<module>`
 
 ---
 
@@ -913,6 +929,11 @@ unreserved = (stock_qty - delivered_qty * conversion_factor - stock_reserved_qty
 `defaulting` · trigger `client` · applies to Sales Order · confidence high
 
 In the Reserve dialog, choosing a warehouse (limited to non-group warehouses of the order company) overwrites the warehouse of every row except packed components, which keep the packed row warehouse that cannot be edited. A further order item row with `reserve_stock` can be added: its quantity is its unreserved quantity less the quantities already listed for the same row, never below 0, and its warehouse is the dialog warehouse or the row warehouse. Each line requires the order item, item code, warehouse and quantity, and picking another order item in a line fills its item code.
+
+**Edge cases**
+
+- The initial lines take each row's own warehouse even when the dialog warehouse is pre-filled from the order's `set_warehouse`; only a later change of the dialog warehouse overwrites them.
+- A row added by hand is listed even when its remaining quantity is 0.
 
 **Evidence** [sales_order.js L264–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L264-L290) `<module>`; [sales_order.js L292–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L292-L336) `<module>`; [sales_order.js L346–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L346-L417) `<module>`
 
@@ -981,6 +1002,10 @@ The row button `add_schedule` loads the existing delivery schedule of a saved or
 - Saving is refused when a line has no quantity.
 - Saving is refused when the summed quantity of the lines is greater than the row quantity; a smaller total is accepted.
 
+**Edge cases**
+
+- Preloaded lines carry their record `name`, so saving updates those records instead of creating new ones.
+
 **Evidence** [sales_order.js L910–928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L910-L928) `<module>`; [sales_order.js L620–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L620-L647) `<module>`; [sales_order.js L692–748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L692-L748) `<module>`
 
 ---
@@ -999,11 +1024,16 @@ The Get Delivery Schedule button replaces the dialog lines with `no_of_deliverie
 - A missing first delivery date is refused.
 - A number of deliveries of zero or less is refused.
 
+**Edge cases**
+
+- Generated lines carry no record identifier, so saving them creates new schedule records and the server removes the earlier lines of that row.
+- With whole-number units and fewer units than deliveries, the earlier lines get 0 and saving is then refused for a missing quantity.
+
 **Formula**
 
 each = qty / n (truncated if whole); last = qty - sum(previous)
 
-**Evidence** [sales_order.js L750–805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L750-L805) `<module>`; [sales_order.js L653–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L653-L661) `<module>`
+**Evidence** [sales_order.js L750–805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L750-L805) `<module>`; [sales_order.js L653–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L653-L661) `<module>`; [sales_order.js L697–708](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L697-L708) `<module>`; [sales_order.py L1153–1154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1153-L1154) `SalesOrder.create_delivery_schedule`
 
 ---
 
@@ -1167,6 +1197,14 @@ The Work Order action asks the server for items that can be manufactured. An emp
 
 - Creating without any selected row is refused.
 
+**Edge cases**
+
+- The dialog passes the project from the form object rather than from the order document. The form object is not given a `project` value by these lines, so the order's project does not appear to reach the created work orders.
+
+**Open questions**
+
+- Whether the framework form object ever exposes a `project` property; if not, work orders created from this dialog have no project.
+
 **Evidence** [sales_order.js L1290–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1290-L1309) `<module>`; [sales_order.js L1317–1365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1317-L1365) `<module>`; [sales_order.js L1367–1402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1367-L1402) `<module>`
 
 ---
@@ -1177,9 +1215,9 @@ The Work Order action asks the server for items that can be manufactured. An emp
 
 `integration` · trigger `client` · applies to Sales Order · confidence high
 
-Request for Raw Materials fetches finished goods of the order that have a BOM, all preselected, and shows a notice instead when the server returns nothing. The dialog has options `include_exploded_items` and `ignore_existing_ordered_qty`, a warehouse per row, a mandatory BOM and required quantity, and rows cannot be deleted. Its values are sent to `make_raw_material_request` with company, order and project; the resulting material request is linked in a message and the order reloaded.
+Request for Raw Materials asks the server for the finished goods of the order that have a BOM, preselects them all and opens a dialog with the options `include_exploded_items` and `ignore_existing_ordered_qty`, a warehouse per row, a mandatory BOM and required quantity, and rows that cannot be deleted. The notice about items without a BOM appears only when the server returns no value at all; an empty list still opens the dialog with no rows. The dialog values are sent to `make_raw_material_request` with company, order and the order's project; a resulting material request is linked in a message, and the order is reloaded.
 
-**Evidence** [sales_order.js L1445–1466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1445-L1466) `<module>`; [sales_order.js L1468–1533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1468-L1533) `<module>`
+**Evidence** [sales_order.js L1445–1466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1445-L1466) `<module>`; [sales_order.js L1468–1533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1468-L1533) `<module>`; [sales_order.py L2495–2503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2495-L2503) `get_work_order_items`; [sales_order.py L2542–2557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2542-L2557) `get_work_order_items`
 
 ---
 
@@ -1191,7 +1229,12 @@ Request for Raw Materials fetches finished goods of the order that have a BOM, a
 
 Creating a delivery note from the button passes a reserved-stock flag set to true. When no item rows are selected and the rows carry more than one distinct delivery date, a dialog lists the dates, preticking those that are not after the current day, and passes the ticked dates to the mapping. Otherwise the mapping is opened with an empty date list.
 
-**Evidence** [sales_order.js L1557–1618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1557-L1618) `<module>`; [sales_order.js L1620–1631](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1620-L1631) `<module>`
+**Edge cases**
+
+- Unticking every date passes an empty list, and the server applies no date filter for an empty list, so all dates are delivered.
+- Rows without a delivery date count as their own distinct date.
+
+**Evidence** [sales_order.js L1557–1618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1557-L1618) `<module>`; [sales_order.js L1620–1631](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L1620-L1631) `<module>`; [sales_order.py L1547–1549](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1547-L1549) `make_delivery_note`
 
 ---
 
@@ -1202,6 +1245,11 @@ Creating a delivery note from the button passes a reserved-stock flag set to tru
 `calculation` · trigger `client` · applies to Sales Order, Sales Order Item · confidence high
 
 The Purchase Order action lists order rows still to be purchased. A row counts as ordered by its `ordered_qty`; for a row with packed bundle components it counts as fully ordered (`stock_qty`) only when every component has `ordered_qty` at least its `qty`, and as 0 otherwise. The pending quantity shown is `stock_qty` minus the ordered quantity, divided by `conversion_factor`, only for positive values, with the row supplier preset.
+
+**Steps**
+
+1. The dialog opens with every listed row already selected.
+2. The pending quantity is not rounded.
 
 **Refused when**
 
@@ -1320,6 +1368,10 @@ qty = max(0, qty - proformed_qty); amount = max(0, amount - proformed_amount)
 
 In Quantity basis editing a quantity recomputes the amount of every row as quantity times rate. Amount can be edited only in Amount basis; quantity stays editable in both. A non-blocking warning lists item codes whose already issued quantity (or amount) plus the entered one exceeds the ordered figure by more than 0.0001.
 
+**Edge cases**
+
+- Switching the basis back to Quantity does not recompute amounts typed while the basis was Amount; they are recomputed only when a quantity is edited.
+
 **Formula**
 
 warn if proformed + entered &gt; ordered + 0.0001
@@ -1402,7 +1454,7 @@ A saved customer offers Accounts Receivable and General Ledger views filtered to
 
 `validation` · trigger `client` · applies to Customer · confidence high
 
-On the customer form the price list picker shows selling price lists, the receivable `account` picker shows non-group Asset accounts of type Receivable in the row company and in the party account currency, and `advance_account` uses the party advance account query. Primary contact and address are searched among records linked to the customer, the default bank account must be a company account, and customer group and territory must be non-group nodes. Choosing `lead_name` fetches the company name into `customer_name`, and the sales partner supplies `default_commission_rate`.
+On the customer form the price list picker shows selling price lists, the receivable `account` picker shows non-group Asset accounts of type Receivable in the row company and in the party account currency, and `advance_account` uses the party advance account query. Primary contact and address are searched among records linked to the customer, the default bank account must be a company account, and customer group and territory must be non-group nodes. Choosing `lead_name` fetches the company name into `customer_name`, and the sales partner supplies `default_commission_rate`. The user picker of the `portal_users` table searches all users regardless of user type (`ignore_user_type`).
 
 **Evidence** [customer.js L48–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L48-L75) `<module>`; [customer.js L81–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L81-L115) `<module>`; [customer.js L238–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L238-L252) `<module>`
 
@@ -1475,6 +1527,10 @@ The customer list shows a red On Hold indicator when the customer is not disable
 `defaulting` · trigger `client` · applies to Installation Note, Installation Note Item · confidence high
 
 On the Installation Note form, addresses and contacts are searched for the chosen customer, and the serial and batch bundle picker of a row shows non-cancelled bundles of the row item for this document type that belong to this document or to none. An empty `status` is set to Draft and a new document gets today as `inst_date`. Choosing customer, address or contact fills the related party details.
+
+**Edge cases**
+
+- Because the date is set for every unsaved document, a new note mapped from another document also has its `inst_date` replaced by today on load.
 
 **Evidence** [installation_note.js L5–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.js#L5-L38) `<module>`; [installation_note.js L40–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.js#L40-L49) `<module>`
 

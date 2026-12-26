@@ -1,22 +1,22 @@
 {
  "package": "E-BUY",
  "source": "erpnext",
- "rules": 431,
+ "rules": 432,
  "by_kind": {
-  "defaulting": 43,
+  "defaulting": 41,
   "naming": 15,
-  "validation": 56,
-  "calculation": 75,
-  "state": 26,
-  "permission": 31,
+  "validation": 57,
+  "calculation": 74,
+  "state": 25,
+  "permission": 29,
   "automation": 17,
-  "integration": 33,
-  "data-model": 60,
-  "report": 75
+  "integration": 35,
+  "data-model": 62,
+  "report": 77
  },
  "india_specific": 0,
  "confidence": {
-  "high": 423,
+  "high": 424,
   "medium": 8
  },
  "dispositions": 0,
@@ -29,7 +29,7 @@
  "doctypes": 20,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 950,
+ "citations": 1039,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

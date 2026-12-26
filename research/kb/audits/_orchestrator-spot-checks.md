@@ -52,3 +52,7 @@ Read the whole function against rules E-MFG-BOM-PLAN-263, 265, 266, 267, 268 and
 ## 36. E-MFG-WO after the second read: close_work_order (work_order.py 4066-4094)
 
 The chunk checker reported this function and its three refusals as uncovered in chunk 6; the agent said another chunk's rules already state them. Confirmed: the package-level checker passes with nothing uncovered, and rules E-MFG-WO-436 and 442 state the permission check, the allowed status, the already-closed refusal, the job card refusal (including that only job cards visible to the user are counted) and the closing side effects. Only the on-screen message and the refresh notice have no rule, which is acceptable. Verdict: faithful.
+
+## 37. E-BUY after the second read: PurchaseOrder.validate_minimum_order_qty
+
+Read the whole function against E-BUY-036 and E-BUY-037. Covered: the empty-order skip, the lookup per distinct item, the sum of stock quantity over all lines of an item, rounding of both sides at the first line's precision, a missing minimum counting as zero, equality passing, the refusal and its three values, and the follow-on marginal warning. Verdict: faithful. The wording is terse and the conditions repeat the statement, which is a style point only.

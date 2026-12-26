@@ -16,7 +16,7 @@ Part 1 of 3 for [Remaining selling documents and reports](/kb/trade/e-sell-rest/
 
 `data-model` · trigger `called-by:document type definition` · applies to Delivery Schedule Item · confidence high
 
-A Delivery Schedule Item record holds one dated delivery of an item. Its fields are the item (`item_code`, link to Item), quantity (`qty`, decimal), unit conversion factor (`conversion_factor`, decimal shown with precision 9), stock quantity (`stock_qty`, decimal), delivery date (`delivery_date`), source sales order (`sales_order`, link to Sales Order, indexed), source order line (`sales_order_item`, free text key, indexed), warehouse (`warehouse`, link to Warehouse), unit (`uom`, link to UOM) and stock unit (`stock_uom`, link to UOM). Every one of these data fields is read-only in the form, and none is marked mandatory or has a default.
+A Delivery Schedule Item record holds one dated delivery of an item. Its fields are the item (`item_code`, link to Item), quantity (`qty`, decimal), unit conversion factor (`conversion_factor`, decimal shown with precision 9), stock quantity (`stock_qty`, decimal), delivery date (`delivery_date`), source sales order (`sales_order`, link to Sales Order, indexed), source order line (`sales_order_item`, free text key, indexed), warehouse (`warehouse`, link to Warehouse), unit (`uom`, link to UOM) and stock unit (`stock_uom`, link to UOM). Every one of these data fields is read-only in the form, and none is marked mandatory or has a default. Quantity, delivery date and unit are the columns shown in list view.
 
 **Porting notes**
 
@@ -68,7 +68,7 @@ Sales Manager and Sales Master Manager may create, read, write, share, print, em
 
 `data-model` · trigger `called-by:document type definition` · applies to Party Specific Item · confidence high
 
-A Party Specific Item record restricts which items a party may be offered. It has four mandatory fields: the party type (`party_type`, one of Customer, Customer Group, Supplier or Supplier Group), the party (`party`, a link whose target document type is the chosen party type), the restriction basis (`restrict_based_on`, one of Item, Item Group or Brand) and the value (`based_on_value`, a link whose target document type is the chosen basis). There are no defaults, hidden fields or conditional expressions. The record title is the party (`title_field`), changes are tracked, and data import and bulk edit are allowed.
+A Party Specific Item record restricts which items a party may be offered. It has four mandatory fields: the party type (`party_type`, one of Customer, Customer Group, Supplier or Supplier Group), the party (`party`, a link whose target document type is the chosen party type), the restriction basis (`restrict_based_on`, one of Item, Item Group or Brand) and the value (`based_on_value`, a link whose target document type is the chosen basis). There are no defaults, hidden fields or conditional expressions. The record title is the party (`title_field`), changes are tracked, and data import and bulk edit are allowed. The document type is neither submittable nor a tree.
 
 **Edge cases**
 
@@ -132,7 +132,7 @@ SMS Center is a single record (`issingle`) whose definition is flagged read-only
 
 `data-model` · trigger `called-by:document type definition` · applies to Sales Partner Type · confidence high
 
-Sales Partner Type is a master with a single mandatory, unique field (`sales_partner_type`) that also serves as the record identifier. It supports quick entry and its values are flagged for translation. System Manager may create, read, write, delete, share, export, print, email and report; Sales Master Manager is granted only the select right, which allows picking a value in a link field.
+Sales Partner Type is a master with a single mandatory, unique field (`sales_partner_type`) that also serves as the record identifier. It supports quick entry and its values are flagged for translation. System Manager may create, read, write, delete, share, export, print, email and report; Sales Master Manager is granted only the select right, which allows picking a value in a link field. It is neither submittable nor a tree.
 
 **Evidence** [sales_partner_type.json L1–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_partner_type/sales_partner_type.json#L1-L52) `<module>`; [sales_partner_type.py L8–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_partner_type/sales_partner_type.py#L8-L20) `SalesPartnerType`
 
@@ -188,7 +188,7 @@ Sales Team is a child table (`istable`) with change tracking and quick entry ena
 
 `data-model` · trigger `called-by:document type definition` · applies to Supplier Number At Customer · confidence medium
 
-Supplier Number At Customer is a child table row holding the number under which one of our companies is registered as a supplier at a customer. It has two optional fields: the company (`company`, link to Company) and the supplier number (`supplier_number`, free text). Neither is unique or mandatory in the definition, and the table declares no permissions of its own.
+Supplier Number At Customer is a child table row holding the number under which one of our companies is registered as a supplier at a customer. It has two optional fields: the company (`company`, link to Company) and the supplier number (`supplier_number`, free text). Neither is unique or mandatory in the definition, and the table declares no permissions of its own. The child table may be renamed (`allow_rename`).
 
 **Edge cases**
 
@@ -198,7 +198,7 @@ Supplier Number At Customer is a child table row holding the number under which 
 
 - Which parent document embeds this table is not stated in these files.
 
-**Evidence** [supplier_number_at_customer.json L13–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/supplier_number_at_customer/supplier_number_at_customer.json#L13-L42) `<module>`; [supplier_number_at_customer.py L8–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/supplier_number_at_customer/supplier_number_at_customer.py#L8-L24) `SupplierNumberAtCustomer`
+**Evidence** [supplier_number_at_customer.json L13–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/supplier_number_at_customer/supplier_number_at_customer.json#L13-L42) `<module>`; [supplier_number_at_customer.py L8–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/supplier_number_at_customer/supplier_number_at_customer.py#L8-L24) `SupplierNumberAtCustomer`; [supplier_number_at_customer.json L1–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/supplier_number_at_customer/supplier_number_at_customer.json#L1-L6) `<module>`
 
 ---
 
@@ -292,9 +292,13 @@ Three checks default to off. `editable_bundle_item_rates` makes the price of a p
 
 `data-model` · trigger `called-by:document type definition` · applies to Selling Settings, Quotation, Sales Order, Delivery Note · confidence high
 
-The following checks default to off: `allow_sales_order_creation_for_expired_quotation` lets a Sales Order be made from a quotation past its validity date; `dont_reserve_sales_order_qty_on_sales_return` stops sales returns from reserving Sales Order stock again; `enable_cutoff_date_on_bulk_delivery_note_creation` adds a transaction cut-off date filter when Delivery Notes are created in bulk from Sales Orders; `set_zero_rate_for_expired_batch` sets the incoming rate to zero for stand-alone credit notes on an expired batch item; `fallback_to_default_price_list` takes prices from the default price list when the transaction price list has no item price.
+The following checks default to off: `allow_sales_order_creation_for_expired_quotation` lets a Sales Order be made from a quotation past its validity date; `dont_reserve_sales_order_qty_on_sales_return` stops sales returns from reserving Sales Order stock again; `enable_cutoff_date_on_bulk_delivery_note_creation` offers a cut-off date when Delivery Notes are created in bulk from Sales Orders, after which only order lines with a delivery date on or before it are carried over; `set_zero_rate_for_expired_batch` sets the incoming rate to zero for stand-alone credit notes on an expired batch item; `fallback_to_default_price_list` takes prices from the default price list when the transaction price list has no item price.
 
-**Evidence** [selling_settings.json L221–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L221-L234) `<module>`; [selling_settings.json L249–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L249-L255) `<module>`; [selling_settings.json L303–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L303-L322) `<module>`; [selling_settings.py L32–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L32-L75) `SellingSettings`
+**Edge cases**
+
+- The help text of the cut-off switch speaks of the transaction date, but the code compares the delivery date of each order line (`delivery_date`).
+
+**Evidence** [selling_settings.json L221–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L221-L234) `<module>`; [selling_settings.json L249–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L249-L255) `<module>`; [selling_settings.json L303–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L303-L322) `<module>`; [selling_settings.py L32–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L32-L75) `SellingSettings`; [sales_order.py L1550–1552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1550-L1552) `make_delivery_note`; [sales_order_list.js L106–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order_list.js#L106-L113) `<module>`
 
 ---
 
@@ -392,7 +396,7 @@ A customer is considered to have sales activity when it appears on any of Sales 
 
 `data-model` · trigger `report:Sales Order Analysis` · applies to Sales Order · confidence medium
 
-When rows of the Sales Order Analysis report are grouped, exactly these quantities and amounts are added up: `qty`, `delivered_qty`, `pending_qty`, `billed_qty`, `qty_to_bill`, `amount`, `delivered_qty_amount`, `billed_amount` and `pending_amount`. Every other column keeps the value of a single source row.
+When rows of the Sales Order Analysis report are grouped, exactly these quantities and amounts are added up: `qty`, `delivered_qty`, `pending_qty`, `billed_qty`, `qty_to_bill`, `amount`, `delivered_qty_amount`, `billed_amount` and `pending_amount`. Other columns keep the value of the first row of the group; grouping by order additionally recalculates the delay (see [E-SELL-REST-201](/kb/rules/e-sell-rest-2/#e-sell-rest-201)).
 
 **Evidence** [sales_order_analysis.py L200–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_order_analysis/sales_order_analysis.py#L200-L210) `<module>`
 
@@ -473,6 +477,10 @@ When the user changes the party type (`party_type`), the form removes any custom
 `defaulting` · trigger `client` · applies to Lead, Opportunity, Quotation, Sales Order · confidence high
 
 The Sales Funnel page has a mandatory company filter (default: the user's default company), a from date, a to date and a chart selector. The from date defaults to one month before today and the to date to today. The chart defaults to the sales funnel and can be switched to sales pipeline or to opportunities by UTM source, campaign or medium. A date that cannot be parsed is replaced by today, and clearing the company falls back to the user default company. Any change reloads the data.
+
+**Edge cases**
+
+- The Refresh button is wired both as the page primary action and with a separate click handler, so one click requests the data twice.
 
 **Evidence** [sales_funnel.js L29–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/sales_funnel/sales_funnel.js#L29-L100) `<module>`
 
@@ -612,13 +620,13 @@ All filters are optional: company, customer, sales order (the lookup lists only 
 
 `report` · trigger `report:Sales Order Trends` · applies to Quotation, Sales Order · confidence high
 
-Both trend reports take the shared sales trend filter set defined in the framework application (`sales_trends_filters`). Sales Order Trends adds one check, include closed orders (`include_closed_orders`), which is off by default.
+Both trend reports use one shared sales trend filter set (`sales_trends_filters`): company (user default), period (Monthly by default, Quarterly, Half-Yearly or Yearly), based on (Item by default, Item Group, Customer, Customer Group, Territory or Project), an optional group by (blank by default, Item or Customer), fiscal year (default the current one) and a multi-select of items (`item_code`). None is marked mandatory. Sales Order Trends adds one check, include closed orders (`include_closed_orders`), which is off by default.
 
 **Open questions**
 
 - The content of the shared trend filter set is defined outside this package.
 
-**Evidence** [quotation_trends.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/quotation_trends/quotation_trends.js#L4-L4) `<module>`; [sales_order_trends.js L4–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_order_trends/sales_order_trends.js#L4-L14) `<module>`
+**Evidence** [quotation_trends.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/quotation_trends/quotation_trends.js#L4-L4) `<module>`; [sales_order_trends.js L4–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_order_trends/sales_order_trends.js#L4-L14) `<module>`; [sales_trends_filters.js L4–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/sales_trends_filters.js#L4-L67) `<module>`
 
 ---
 
@@ -641,6 +649,10 @@ The report requires a tree type (Customer Group, Customer by default, Item Group
 `report` · trigger `report:Sales Analytics` · applies to Quotation, Sales Order, Delivery Note, Sales Invoice · confidence high
 
 When the source is All, the report works with the Customer tree type regardless of the tree type selected. The entity multi-select offers records of the effective tree type and is hidden for Order Type. Changing the tree type or the source relabels the entity filter, empties its selection if the effective tree type changed, and reruns the report.
+
+**Edge cases**
+
+- The visibility condition of the entity filter looks at the selected tree type, not the effective one, so with source All and tree type Order Type the filter is hidden although the report works by customer.
 
 **Evidence** [sales_analytics.js L6–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.js#L6-L22) `<module>`; [sales_analytics.js L39–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.js#L39-L54) `<module>`; [sales_analytics.js L70–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_analytics/sales_analytics.js#L70-L73) `<module>`
 
@@ -748,16 +760,17 @@ For a given party type and party, the restriction condition is built from all ru
 
 **Steps**
 
-1. Transaction validation takes the party of the document (for a quotation addressed to a Customer it takes `party_name`) and does nothing without a party.
-2. It checks each row with an item code against the condition; which return rows are skipped is decided by the accounts controller.
-3. An opportunity is checked only when it is raised from a Customer (`opportunity_from`).
-4. The item search adds the condition as a name filter.
+1. Transaction validation takes the customer or supplier of the document; a quotation addressed to a Customer uses `party_name`; without a party nothing is checked.
+2. It runs on every validation of an accounts-controller document and again when child items are updated on a submitted order.
+3. Every row with an item code is checked, except that on a return made against an original document a row is checked only when its quantity is positive or its item differs from the item of the referenced original row.
+4. An opportunity is checked only when it is raised from a Customer (`opportunity_from`); all its rows with an item code are checked.
+5. The item search adds the condition as a name filter when its filters carry a customer or a supplier.
 
 **Refused when**
 
 - A transaction or opportunity row whose item is not covered by any rule of the party is refused, naming the row number, item and party.
 
-**Evidence** [party_specific_item.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L46-L48) `get_allowed_items_condition`; [accounts_controller.py L2920–2948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2920-L2948) `AccountsController.validate_party_specific_items`; [opportunity.py L179–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L179-L197) `Opportunity.validate_party_specific_items`; [queries.py L361–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L361-L369) `get_allowed_items_cond`
+**Evidence** [party_specific_item.py L46–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L46-L48) `get_allowed_items_condition`; [accounts_controller.py L2920–2948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2920-L2948) `AccountsController.validate_party_specific_items`; [opportunity.py L179–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/doctype/opportunity/opportunity.py#L179-L197) `Opportunity.validate_party_specific_items`; [queries.py L361–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L361-L369) `get_allowed_items_cond`; [accounts_controller.py L2949–2970](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2949-L2970) `AccountsController.get_rows_for_item_restrictions`; [accounts_controller.py L2972–2993](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2972-L2993) `AccountsController.get_party`; [accounts_controller.py L364–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L370) `AccountsController.validate`; [accounts_controller.py L5383–5385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5383-L5385) `<module>`; [queries.py L285–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L285-L295) `item_query`
 
 **Tests cited** `TestPartySpecificItem.test_sales_user_cannot_bypass_rules_they_cannot_read`, `TestPartySpecificItem.test_opportunity_enforces_party_rules`
 
@@ -770,6 +783,10 @@ For a given party type and party, the restriction condition is built from all ru
 `calculation` · trigger `called-by:get_allowed_items_condition; called-by:get_party_specific_items` · applies to Party Specific Item, Customer, Supplier · confidence high
 
 The rules of a party are its own rules (party type Customer or Supplier and party equal to it) plus the rules of its group type (Customer Group or Supplier Group) whose party is the party's own group or any ancestor of that group. The group is read from the party record; if the party has no group, no group rules apply. The list query is permission-filtered unless the caller asks to ignore permissions, and a second in-memory filter keeps only rows where the party matches the row's own party type, so that a party and a group with the same name are not confused.
+
+**Edge cases**
+
+- The permission-filtered variant refuses a user without read access to Party Specific Item (by default only System Manager has it); the transaction check bypasses this.
 
 **Evidence** [party_specific_item.py L173–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L173-L189) `get_party_rules`
 
@@ -846,7 +863,7 @@ Each party item request first requires the party type to be Customer or Supplier
 
 ### E-SELL-REST-062 · Frequently ordered items of a party
 
-`report` · trigger `api:erpnext.selling.doctype.party_specific_item.party_specific_item.get_frequently_ordered_items` · applies to Customer, Supplier, Item · confidence high
+`report` · trigger `api:erpnext.selling.doctype.party_specific_item.party_specific_item.get_frequently_ordered_items; Items tab of Customer and Supplier, Frequently Bought list` · applies to Customer, Supplier, Item · confidence high
 
 Returns up to 5 items the party has ordered most. The caller must pass the party check and also hold read permission on the order document type (Sales Order or Purchase Order). The history rows are joined with the item name and disabled flag from an item list limited to what the user may see; history rows whose item is not in that list are dropped. Each result carries the item code, order count, last order date, name, item name and disabled flag, in the history order. Disabled items are not filtered out, only flagged.
 
@@ -867,13 +884,14 @@ Returns up to 5 items the party has ordered most. The caller must pass the party
 
 ### E-SELL-REST-063 · Party item search ranked by order history
 
-`report` · trigger `api:erpnext.selling.doctype.party_specific_item.party_specific_item.party_item_query` · applies to Customer, Supplier, Item · confidence medium
+`report` · trigger `api:erpnext.selling.doctype.party_specific_item.party_specific_item.party_item_query; item field of the add-restriction dialog on the party Items tab` · applies to Customer, Supplier, Item · confidence medium
 
 This link-field search takes the party type and party from the filters and runs the party check. It lists non-disabled items whose identifier or item name contains the typed text (no text filter when nothing is typed), ranked by the party's order history, and returns for each the item identifier, item name and a hint sentence about past orders.
 
 **Edge cases**
 
 - The restriction rules of the party are not applied by this search, so it offers items the party is not currently allowed, which is what is needed when picking an item to add as a restriction.
+- The search itself does not require read access to the order document type; without it the history is empty and every item carries the never-ordered hint.
 
 **Evidence** [party_specific_item.py L114–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L114-L130) `party_item_query`
 
@@ -927,13 +945,14 @@ Each search result carries a sentence chosen by party type and order count. For 
 
 ### E-SELL-REST-067 · Listing the restriction rules shown on a party
 
-`report` · trigger `api:erpnext.selling.doctype.party_specific_item.party_specific_item.get_party_specific_items` · applies to Customer, Supplier, Party Specific Item · confidence high
+`report` · trigger `api:erpnext.selling.doctype.party_specific_item.party_specific_item.get_party_specific_items; Items tab of Customer and Supplier, restriction list` · applies to Customer, Supplier, Party Specific Item · confidence high
 
 Returns the restriction rules that apply to a customer or supplier, using the permission-filtered rule query. If the user may read items, Item rules get the item name (taken from a permission-filtered item list) and an item count of 1, and other rules get the number of items they cover (0 if none). Without item read permission only Item rules get the count of 1 and an empty name, and other rules get no count. The list is sorted with the party's own rules before group rules, then non-Item rules before Item rules, then by item name or value, case-insensitively. Own rules have their party type and party removed, so that only inherited group rules still carry them.
 
 **Refused when**
 
 - The party check fails: see the party type and party check rule.
+- The user has no read permission on Party Specific Item: the rule query is refused by the framework.
 
 **Evidence** [party_specific_item.py L134–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/party_specific_item/party_specific_item.py#L134-L170) `get_party_specific_items`
 
@@ -971,13 +990,13 @@ On every save of Selling Settings the values of `cust_master_name`, `customer_gr
 
 `defaulting` · trigger `validate` · applies to Selling Settings, Customer · confidence high
 
-On every save of Selling Settings the Customer form is reconfigured. When customer naming is Naming Series, the `naming_series` field is shown and made mandatory, and customers with a blank series get the default Customer series written directly to the database (skipped silently if no series is configured). Otherwise the series field is hidden and not mandatory. The `customer_name` field is left unchanged in both cases because the name field is not to be hidden.
+On every save of Selling Settings the Customer form is reconfigured. When customer naming is Naming Series, the `naming_series` field is shown and made mandatory, and customers with a blank series are updated directly in the database with the default series, which is the first non-empty series option; with no option configured they are left without a series. Otherwise the series field is hidden and not mandatory. The `customer_name` field is left unchanged in both cases because the name field is not to be hidden.
 
 **Settings**
 
 - Selling Settings `cust_master_name`
 
-**Evidence** [selling_settings.py L96–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L96-L103) `SellingSettings.validate`; [naming.py L9–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L38) `set_by_naming_series`
+**Evidence** [selling_settings.py L96–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.py#L96-L103) `SellingSettings.validate`; [naming.py L9–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L38) `set_by_naming_series`; [naming.py L493–501](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L493-L501) `get_default_naming_series`
 
 ---
 
@@ -1093,13 +1112,15 @@ Toggling UTM sets the hidden property of `utm_analytics_section` on each of the 
 
 `automation` · trigger `api:SMSCenter.create_receiver_list` · applies to SMS Center · confidence medium
 
-The button does nothing when no audience (`send_to`) is selected. Otherwise it picks the query for the audience (the four contact audiences share one query; open leads, active employees and sales persons each have their own), runs it and replaces the receiver list with one line per result in the form name, a spaced hyphen, number.
+The button does nothing when no audience (`send_to`) is selected. Otherwise it picks the query for the audience (the four contact audiences share one query; open leads, active employees and sales persons each have their own), runs it and replaces the receiver list with one line per result in the form name, a spaced hyphen, number. The lines are written in the order the database returns the results, each ended by a line break, with no sorting and no limit. The button only assigns the field on the document held by the form and saves nothing.
 
 **Edge cases**
 
 - The result replaces any receiver list typed by hand.
 - No permission filter is applied to these queries beyond access to SMS Center itself.
 - A sales person or lead with no name would make the text concatenation fail.
+- Only a blank audience stops early; if the audience value is unset (null) rather than blank, no query is chosen and the call fails.
+- Repeated numbers under different names are not removed, so two records sharing one mobile number produce two lines and therefore two sends.
 
 **Evidence** [sms_center.py L43–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sms_center/sms_center.py#L43-L72) `SMSCenter.create_receiver_list`
 
@@ -1187,11 +1208,16 @@ Each line of the receiver list is split at the last spaced hyphen and the right-
 
 `integration` · trigger `api:SMSCenter.send_sms` · applies to SMS Center · confidence high
 
-Sending requires message text; without it a message is shown and nothing is sent. Otherwise the numbers are extracted from the receiver list and, if at least one exists, the framework SMS gateway function is called with the numbers and the message.
+The send action works on the message and receiver list as they stand on the form document sent with the request, so hand edits to the list are honoured and nothing needs to be saved first. Sending requires message text; without it a message is shown and nothing is sent. Otherwise the numbers are extracted from the receiver list and, if at least one exists, the framework SMS gateway function is called with the numbers, in list order and without removing duplicates, and the message converted to text. The action itself records nothing on the SMS Center document. The gateway function applies its own permission check and number clean-up (see [E-SELL-REST-244](/kb/rules/e-sell-rest-3/#e-sell-rest-244)).
 
 **Refused when**
 
 - No message text: the user is asked to enter a message; this is a message, not an exception, and nothing is sent.
+
+**Edge cases**
+
+- With a message but an empty receiver list only the empty-list message is shown and the gateway is not called.
+- A receiver list that has text but yields no number sends nothing and shows no message.
 
 **Porting notes**
 
@@ -1293,6 +1319,7 @@ Each of the three methods groups opportunities by one field, `utm_source`, `utm_
 **Edge cases**
 
 - A blank sales stage next to named stages in the same group would make the sort of the grouping keys fail.
+- Unlike the funnel counts, these methods make no separate permission check on the company; only the permission-filtered opportunity list limits what is seen.
 
 **Formula**
 
@@ -1308,9 +1335,9 @@ weighted = value in company currency * probability / 100
 
 `report` · trigger `called-by:get_opp_by` · applies to Opportunity · confidence high
 
-The output has one dataset per sales stage and one label per group value; a group with nothing in a stage gets 0. The order of the stage datasets is not fixed because the stages are collected in a set. If no opportunity matches the filters the marker "empty" is returned; if some match but none has the grouping field, empty datasets and labels are returned instead.
+The output has one dataset per sales stage and one label per group value; a group with nothing in a stage gets 0. The order of the stage datasets is not fixed because the stages are collected in a set. If no opportunity matches the filters the marker "empty" is returned; if some match but none has the grouping field, empty datasets and labels are returned instead. Labels follow the sorted order of the group values.
 
-**Evidence** [sales_funnel.py L141–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/sales_funnel/sales_funnel.py#L141-L171) `get_opp_by`
+**Evidence** [sales_funnel.py L141–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/sales_funnel/sales_funnel.py#L141-L171) `get_opp_by`; [sales_funnel.py L151–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/sales_funnel/sales_funnel.py#L151-L159) `get_opp_by`
 
 ---
 
@@ -1321,6 +1348,11 @@ The output has one dataset per sales stage and one label per group value; a grou
 `report` · trigger `api:erpnext.selling.page.sales_funnel.sales_funnel.get_pipeline_data` · applies to Opportunity · confidence high
 
 After filter validation, permission-filtered opportunities of the company with status Open, Quotation or Replied and transaction date in the range are valued as company-currency value times probability divided by 100 and summed per sales stage. The result is one dataset named Total Amount with a label per stage in order of first appearance. With no matching opportunity the marker "empty" is returned.
+
+**Edge cases**
+
+- Opportunities without a sales stage are not left out; they form their own unnamed label.
+- No separate company permission check is made, only the permission-filtered opportunity list.
 
 **Formula**
 
@@ -1339,6 +1371,10 @@ total per stage = sum(value in company currency * probability / 100)
 `report` · trigger `report:Address And Contacts` · applies to Customer, Supplier, Sales Partner, Lead, Address, Contact · confidence high
 
 The columns are the party, the party's grouping value (`customer_group`, `supplier_group`, `partner_type` for a Sales Partner or `status` for a Lead), a hidden address link followed by address line 1, line 2, postal code, city, state, country and the primary address flag, then a hidden contact link followed by first name, last name, designation, phone, mobile number, email and the primary contact flag. When the party name column applies, it is inserted as the third column.
+
+**Edge cases**
+
+- Without a party type the column builder still runs and produces placeholder party columns while the report has no rows.
 
 **Evidence** [address_and_contacts.py L37–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/address_and_contacts/address_and_contacts.py#L37-L69) `get_columns`; [address_and_contacts.py L175–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/address_and_contacts/address_and_contacts.py#L175-L185) `get_party_group`; [address_and_contacts.py L8–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/address_and_contacts/address_and_contacts.py#L8-L29) `<module>`
 
@@ -1385,7 +1421,6 @@ Parties are taken from a permission-filtered list of the party type, limited to 
 **Edge cases**
 
 - Pairing an address with a contact on the same row does not mean they are related.
-- A list query that limits page size by default would truncate parties; this call sets no limit of its own.
 
 **Evidence** [address_and_contacts.py L89–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/address_and_contacts/address_and_contacts.py#L89-L141) `get_party_addresses_and_contact`; [address_and_contacts.py L164–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/address_and_contacts/address_and_contacts.py#L164-L172) `get_party_name_field`
 
@@ -1398,6 +1433,10 @@ Parties are taken from a permission-filtered list of the party type, limited to 
 `report` · trigger `called-by:get_party_addresses_and_contact` · applies to Address, Contact · confidence high
 
 Addresses and contacts are fetched separately through permission-filtered lists, matched by their dynamic link rows (link document type equal to the party type and link name in the party list), and attached to each linked party. A record linked to several listed parties appears under each. The fields returned are those of the report field map.
+
+**Edge cases**
+
+- Because permission-filtered lists are used, a user without read access to Address or Contact is refused by the framework.
 
 **Evidence** [address_and_contacts.py L144–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/address_and_contacts/address_and_contacts.py#L144-L157) `get_party_details`
 
@@ -1414,6 +1453,7 @@ For each bundle that can be assembled, the report lists one row per warehouse wi
 **Edge cases**
 
 - The total row is added inside the branch for a non-zero quantity; since only non-zero counts are kept, every listed bundle gets one.
+- Bundles are listed in item code order, but the order of warehouses within a bundle follows an unordered set and is not fixed.
 
 **Evidence** [available_stock_for_packing_items.py L14–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/available_stock_for_packing_items/available_stock_for_packing_items.py#L14-L45) `execute`
 
@@ -1459,9 +1499,9 @@ bundles = max(0, floor(round(min over components (projected_qty / stock-unit qua
 
 `calculation` · trigger `called-by:get_item_warehouse_quantity_map` · applies to Product Bundle, Item · confidence high
 
-A component row's quantity is multiplied by the factor from the row's unit to the item's stock unit. The factor is 1 when the row has no unit or uses the stock unit, and also 1 when no usable conversion factor is found for the item and unit.
+A component row quantity is multiplied by the factor from the row unit to the item stock unit. The factor is 1 when the row has no unit or uses the stock unit. Otherwise it is taken from the unit conversion table of the item, preferred over that of its template item; failing that from the general unit-to-unit conversion factors; and it is 1 when neither gives a non-zero value.
 
-**Evidence** [packed_item.py L429–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L429-L433) `get_component_conversion_factor`; [available_stock_for_packing_items.py L92–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/available_stock_for_packing_items/available_stock_for_packing_items.py#L92-L97) `get_item_warehouse_quantity_map`
+**Evidence** [packed_item.py L429–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L429-L433) `get_component_conversion_factor`; [available_stock_for_packing_items.py L92–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/available_stock_for_packing_items/available_stock_for_packing_items.py#L92-L97) `get_item_warehouse_quantity_map`; [get_item_details.py L1883–1915](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1883-L1915) `get_conversion_factor`
 
 **Tests cited** `TestAvailableStockForPackingItems.test_component_qty_is_converted_to_stock_uom`
 
@@ -1524,6 +1564,8 @@ All submitted sales invoices dated up to the to date are read, ordered by postin
 - A customer whose only invoices are returns is classed as repeat and contributes revenue without headcount.
 - Grand totals of different company currencies would be added together if several companies are included.
 - In the territory view every counted invoice of the customer in the acquisition territory counts as new when the acquisition date is within the range.
+- In the territory view, invoices with no territory are classified but never shown because only existing territories are listed.
+- Opening invoices are not excluded from either counts or revenue.
 
 **Evidence** [customer_acquisition_and_loyalty.py L159–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py#L159-L211) `get_customer_stats`
 
@@ -1583,7 +1625,7 @@ One row is produced for every calendar month from the month of the from date to 
 
 `report` · trigger `report:Customer Acquisition and Loyalty` · applies to Territory, Sales Invoice · confidence high
 
-Every territory is listed in tree order with its indent depth; root territories are bold. Each territory starts with its own figures, and then, processing the deepest first, every numeric figure is added into its parent, so a parent shows its own plus all descendants' figures.
+Every territory is listed in tree order with its indent depth; root territories are bold. Each territory starts with its own figures, and then, processing the deepest first, every numeric figure is added into its parent, so a parent shows its own plus all descendants' figures. All territories are read without any permission filter, and the automatic total row of the grid is suppressed.
 
 **Edge cases**
 
@@ -1635,7 +1677,12 @@ Columns are customer, credit limit, outstanding amount, credit balance, bypass c
 
 `report` · trigger `called-by:execute` · applies to Customer, Customer Credit Limit · confidence high
 
-Customers are joined to their own credit limit row for the company, optionally filtered to one customer. When the company has no company-wide credit limit, only customers with their own limit row for the company, or whose customer group has a positive limit for the company, are kept. Disabled and frozen customers are included.
+The credit balance report builds its customer list by joining each Customer to that customer's own `Customer Credit Limit` row for the selected company, optionally restricted to one customer. When the company-wide `credit_limit` of the Company is zero or empty, only customers that have their own limit row for the company, or whose own `customer_group` has a limit greater than 0 for the company, are kept; limits set on a parent group are not considered here. When the company-wide limit is non-zero, every customer is listed. No user permission or company restriction is applied to the customer query, disabled and frozen customers are included, and no sort order is set.
+
+**Edge cases**
+
+- A customer whose own limit row holds 0 is still selected here, because the row exists; whether it is shown is decided afterwards from the resolved limit (see [E-SELL-REST-111](/kb/rules/e-sell-rest-1/#e-sell-rest-111)).
+- The row in `Customer Credit Limit` counts only when its `parenttype` matches Customer (for own rows) or Customer Group (for group rows) and its `company` is the selected one.
 
 **Evidence** [customer_credit_balance.py L80–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_credit_balance/customer_credit_balance.py#L80-L109) `get_details`
 
@@ -1651,6 +1698,10 @@ Customers are joined to their own credit limit row for the company, optionally f
 
 The limit is the customer's own limit for the company; if that is zero or absent, the customer group's limit for the company; if still zero, the company's default `credit_limit`. The bypass flag is true if the customer row sets it, or, when the group row is consulted, if the group row sets it.
 
+**Edge cases**
+
+- Only the immediate customer group is consulted, not its parent groups; a bypass flag on the customer row stays in force even when the limit itself comes from the group or company.
+
 **Evidence** [customer.py L1072–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1072-L1101) `get_credit_limit_settings`; [customer_credit_balance.py L25–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_credit_balance/customer_credit_balance.py#L25-L31) `execute`
 
 ---
@@ -1663,11 +1714,20 @@ The limit is the customer's own limit for the company; if that is zero or absent
 
 Outstanding is the sum of three parts. First, debit minus credit of non-cancelled general ledger entries of the customer in the company. Second, the unbilled part of submitted sales orders that are under 100 percent billed and not Closed: grand total times the unbilled percentage, or with bypass, only the share of each line delivered beyond what is billed. Third, the unbilled and unreturned part of submitted delivery notes (not Closed or Stopped) whose lines are not tied to a sales order or sales invoice, prorated from net amounts to the grand total. All amounts are in company currency.
 
+**Conditions**
+
+- Delivery notes count only with a positive net total (`base_net_total`), and only lines whose stock quantity exceeds the billed plus returned quantity.
+
+**Steps**
+
+1. Billed quantity per delivery line comes from submitted invoice lines of the customer and company, excluding return invoices unless they update the billed amount of the delivery note; a credit against a return delivery reduces the billed quantity of the original line.
+2. In the bypass case an order line share is the delivered fraction minus the billed fraction, not below 0, and only lines with positive amount and delivered quantity of orders with positive net total count.
+
 **Formula**
 
 outstanding = ledger balance + unbilled sales orders + unbilled delivery notes
 
-**Evidence** [customer.py L921–943](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L921-L943) `get_customer_outstanding`; [customer.py L978–1019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L978-L1019) `get_customer_outstanding`; [customer.py L1022–1061](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1022-L1061) `get_sales_order_outstanding`; [customer_credit_balance.py L25–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_credit_balance/customer_credit_balance.py#L25-L31) `execute`
+**Evidence** [customer.py L921–943](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L921-L943) `get_customer_outstanding`; [customer.py L978–1019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L978-L1019) `get_customer_outstanding`; [customer.py L1022–1061](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1022-L1061) `get_sales_order_outstanding`; [customer_credit_balance.py L25–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_credit_balance/customer_credit_balance.py#L25-L31) `execute`; [customer.py L950–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L950-L977) `get_customer_outstanding`
 
 ---
 
@@ -1695,13 +1755,22 @@ The report refuses to run without a customer; otherwise it returns item code, it
 
 `report` · trigger `called-by:execute` · applies to Item, Price List · confidence high
 
-The candidate price lists are the price list resolved for the customer and, when `fallback_to_default_price_list` is on, the Selling Settings default selling price list, with blanks and duplicates removed. Every selling item gets one row with its rate, the price list that supplied it and the available stock.
+The candidate price lists are, in this order, the selling price list resolved for the customer ([E-SELL-REST-121](/kb/rules/e-sell-rest-2/#e-sell-rest-121)) and, only when `fallback_to_default_price_list` is on in Selling Settings, the Selling Settings default `selling_price_list`. Blank entries and repeats are removed while the order is kept. Every item returned by the item query gets exactly one row with its code, name, selling rate, the price list reported for that rate and its available stock, which is left blank when the item has no stock bin. The fallback list is appended without checking that it is enabled.
 
 **Settings**
 
 - Selling Settings `fallback_to_default_price_list`, `selling_price_list`
 
-**Evidence** [customer_wise_item_price.py L55–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py#L55-L79) `get_data`
+**Edge cases**
+
+- The selling rate is shown as stored on the Item Price; this report converts no currency and applies no rounding.
+- With no candidate price list every item still gets a row (rate 0 and no price list, see [E-SELL-REST-118](/kb/rules/e-sell-rest-1/#e-sell-rest-118)).
+
+**Open questions**
+
+- Whether a disabled default price list is filtered elsewhere before its prices are read was not found: the price query shown does not test the price list's enabled flag.
+
+**Evidence** [customer_wise_item_price.py L55–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py#L55-L79) `get_data`; [get_item_details.py L1542–1545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1542-L1545) `_get_item_price_query`
 
 **Tests cited** `TestCustomerWiseItemPrice.test_falls_back_to_selling_settings_price_list`
 
@@ -1713,13 +1782,22 @@ The candidate price lists are the price list resolved for the customer and, when
 
 `calculation` · trigger `called-by:get_data` · applies to Item Price · confidence high
 
-For each candidate list in order, the item price is looked up for the customer, the item stock unit and today's date; the first list whose best price is non-zero wins. If none does, the rate is 0 and the first candidate list is shown (none if there are no lists).
+For each item the report builds a pricing context from the customer, the item's stock unit (`stock_uom`) and today's date (`nowdate`), with no batch and no quantity. It goes through the candidate price lists in order and, for each, takes only the single top-ranked Item Price ([E-SELL-REST-119](/kb/rules/e-sell-rest-1/#e-sell-rest-119)). The first list whose top price has a non-zero `price_list_rate` supplies the rate. A list whose top-ranked price is zero is skipped even if a lower-ranked price in the same list is non-zero. If no list qualifies, the rate is 0 and the first candidate list is still shown, or no list when there are none.
+
+**Conditions**
+
+- At least one candidate price list exists for any lookup to run.
+
+**Edge cases**
+
+- The test is for non-zero, so a negative stored rate would be taken as the rate.
+- No rounding is applied to the rate.
 
 **Formula**
 
 rate = first non-zero price_list_rate over the candidate lists, else 0
 
-**Evidence** [customer_wise_item_price.py L82–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py#L82-L92) `get_item_selling_rate`
+**Evidence** [customer_wise_item_price.py L82–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py#L82-L92) `get_item_selling_rate`; [get_item_details.py L1489–1496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1489-L1496) `get_item_price`
 
 **Tests cited** `TestCustomerWiseItemPrice.test_selling_rate_and_available_stock_for_item`
 
@@ -1731,7 +1809,18 @@ rate = first non-zero price_list_rate over the candidate lists, else 0
 
 `calculation` · trigger `called-by:get_item_selling_rate` · applies to Item Price · confidence high
 
-An item price qualifies when it is in the price list, its unit is blank or the requested unit, its batch is blank or the requested batch, it is for this customer or for no party at all, and today lies between its validity dates (open ends allowed). Among qualifying prices a customer-specific one comes first, then by batch, later valid-from date and unit, and only the top one is used.
+An Item Price qualifies for the report when its item and price list match, its `uom` is blank or equals the item's stock unit, its `batch_no` is blank (the report passes no batch), it is for this customer or has neither a customer nor a supplier, and today lies between `valid_from` and `valid_upto`. A missing `valid_from` counts as 2000-01-01 and a missing `valid_upto` as 2500-12-31. Qualifying prices are ordered descending by customer (so a customer-specific price comes before a general one), then by batch, then by `valid_from`, then by `uom` (so a price naming the unit beats a blank one), and only the first is used.
+
+**Steps**
+
+1. Match item and price list.
+2. Apply unit, batch, party and date-validity conditions.
+3. Order by customer, batch, valid-from date and unit, all descending.
+4. Keep one row.
+
+**Edge cases**
+
+- The packing unit (`packing_unit`) is read but no quantity multiple is checked, since the report has no quantity.
 
 **Evidence** [get_item_details.py L1535–1577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1535-L1577) `_get_item_price_query`; [get_item_details.py L1575–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1575-L1585) `_order_item_prices`; [get_item_details.py L1479–1496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1479-L1496) `get_item_price`; [customer_wise_item_price.py L82–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py#L82-L92) `get_item_selling_rate`
 

@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **612 questions in 59 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **615 questions in 59 packages**.
 
 ## Accounts controller and tax totals
 
@@ -477,30 +477,30 @@ Each rule can carry open questions: points its author could not settle from the 
 | [E-BUY-052](/kb/rules/e-buy-1/#e-buy-052) | Submission order | What limits and approval combinations are installed in the external budget and authorization controllers? |
 | [E-BUY-079](/kb/rules/e-buy-1/#e-buy-079) | Mapped receipt and invoice defaults | Which exchange quote providers and tax templates will the target site configure? |
 | [E-BUY-082](/kb/rules/e-buy-1/#e-buy-082) | Invoice postprocessing | How does the external invoice controller distribute each advance and schedule remainder? |
-| [E-BUY-207](/kb/rules/e-buy-2/#e-buy-207) | Fill scorecard criteria weight | Whether another script or a custom button calls `load_criteria` cannot be told from this file. |
+| [E-BUY-230](/kb/rules/e-buy-2/#e-buy-230) | RFQ submit and cancel state | Whether the in-memory reset of rows that are not mailed is persisted. |
 | [E-BUY-240](/kb/rules/e-buy-2/#e-buy-240) | RFQ supplier quote status | No caller of this method was found in the source; the quotation controller has its own method of the same name that drives status on submit and cancel. |
-| [E-BUY-248](/kb/rules/e-buy-3/#e-buy-248) | RFQ PDF per supplier | The permission check happens inside the framework PDF routine, which was not examined. |
+| [E-BUY-243](/kb/rules/e-buy-3/#e-buy-243) | Desk quotation from RFQ | Which company's currency the lookup without a company returns on a multi-company site. |
 | [E-BUY-261](/kb/rules/e-buy-3/#e-buy-261) | Supplier role helper | No caller of this helper was found in the source; validation uses the shared portal role function. |
 | [E-BUY-291](/kb/rules/e-buy-3/#e-buy-291) | Journal entries counted as supplier payments | That only the lines of this supplier (not other lines of the same entry) are returned depends on how the framework joins the child table for both filter and selected fields; the code relies on it. |
 | [E-BUY-316](/kb/rules/e-buy-3/#e-buy-316) | Declared material request consistency check is inert | Whether a site adds custom fields with the two looked-up names cannot be established from the code. |
-| [E-BUY-346](/kb/rules/e-buy-3/#e-buy-346) | Listing scorecard criteria for loading into a scorecard | Whether the framework list query applies a default row limit is not shown by this code. |
-| [E-BUY-420](/kb/rules/e-buy-4/#e-buy-420) | Materials to transfer: run and order selection | Whether such an order yields a row with empty required quantity, which the pending comparison would not handle, depends on the framework join. |
+| [E-BUY-427](/kb/rules/e-buy-4/#e-buy-427) | Quotation comparison: chart for a single item | Whether a currency with no symbol returns a null value (failure) or empty text (no failure) depends on how the record was stored. |
 
 ## Sales orders, quotations and related selling documents
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-SELL-ORDER-002](/kb/rules/e-sell-order-1/#e-sell-order-002) | Customer form context | Which dashboard measures are returned by the shared party service for each role? |
-| [E-SELL-ORDER-028](/kb/rules/e-sell-order-1/#e-sell-order-028) | Lead conversion | What additional prospect changes does the Lead controller make? |
-| [E-SELL-ORDER-040](/kb/rules/e-sell-order-1/#e-sell-order-040) | Party contact defaults | How are ties among default addresses and contacts ordered by the shared contacts service? |
+| [E-SELL-ORDER-081](/kb/rules/e-sell-order-1/#e-sell-order-081) | Serial membership | What the lookup of the delivery serial list returns for a row without a detail reference was not established. |
+| [E-SELL-ORDER-081](/kb/rules/e-sell-order-1/#e-sell-order-081) | Serial membership | Only the `serial_no` text is compared; serial and batch bundles of the delivery row are not read. |
+| [E-SELL-ORDER-213](/kb/rules/e-sell-order-2/#e-sell-order-213) | Manufacture dialog from the order | Whether the framework form object ever exposes a `project` property; if not, work orders created from this dialog have no project. |
 | [E-SELL-ORDER-275](/kb/rules/e-sell-order-3/#e-sell-order-275) | Company restrictions on customers | The exact restriction rules belong to the company restriction module and are not described here. |
-| [E-SELL-ORDER-304](/kb/rules/e-sell-order-3/#e-sell-order-304) | Quotation status is pushed to its opportunities and lead | The exact opportunity and lead status tests live in the CRM package and were not traced here. |
 | [E-SELL-ORDER-308](/kb/rules/e-sell-order-3/#e-sell-order-308) | Charge list helper for printing a quotation | It may be used from print formats or custom scripts outside the repository. |
 | [E-SELL-ORDER-309](/kb/rules/e-sell-order-3/#e-sell-order-309) | Recurring copy of a quotation drops the validity date | Whether the framework validates the copy after clearing the date was not traced here. |
 | [E-SELL-ORDER-321](/kb/rules/e-sell-order-3/#e-sell-order-321) | Daily expiry of overdue quotations | The behaviour of the PostgreSQL statement was not verified. |
 | [E-SELL-ORDER-343](/kb/rules/e-sell-order-3/#e-sell-order-343) | Unused helper that writes the opportunity status of a quotation | Custom apps outside the repository may call it. |
 | [E-SELL-ORDER-370](/kb/rules/e-sell-order-4/#e-sell-order-370) | Delivery dates of an auto repeated order | The schedule date routine belongs to the framework and was not inspected. |
-| [E-SELL-ORDER-405](/kb/rules/e-sell-order-4/#e-sell-order-405) | Payment schedule and callers of order invoicing | Pick List and bulk creation also use this mapper; their rules belong to those documents. |
+| [E-SELL-ORDER-402](/kb/rules/e-sell-order-4/#e-sell-order-402) | Quantity and amounts of invoice rows made from an order | How the later totals calculation treats a row with zero quantity and non-zero amount is decided outside this mapping. |
+| [E-SELL-ORDER-415](/kb/rules/e-sell-order-4/#e-sell-order-415) | Product bundle test used by the order routines | Whether Product Bundle records can have a name different from `new_item_code` was not established here. |
+| [E-SELL-ORDER-457](/kb/rules/e-sell-order-4/#e-sell-order-457) | Permission handling and request arguments of the invoice mapping | Whether the framework strips `ignore_permissions` from remote requests before the method runs was not established. |
 
 ## Remaining selling documents and reports
 
@@ -508,7 +508,10 @@ Each rule can carry open questions: points its author could not settle from the 
 |---|---|---|
 | [E-SELL-REST-014](/kb/rules/e-sell-rest-1/#e-sell-rest-014) | Supplier Number At Customer child row | Which parent document embeds this table is not stated in these files. |
 | [E-SELL-REST-046](/kb/rules/e-sell-rest-1/#e-sell-rest-046) | Quotation Trends and Sales Order Trends report filters | The content of the shared trend filter set is defined outside this package. |
+| [E-SELL-REST-117](/kb/rules/e-sell-rest-1/#e-sell-rest-117) | Price lists consulted and rows of customer-wise item price | Whether a disabled default price list is filtered elsewhere before its prices are read was not found: the price query shown does not test the price list's enabled flag. |
 | [E-SELL-REST-141](/kb/rules/e-sell-rest-2/#e-sell-rest-141) | Lost quotations report execution | The boundaries of each time span are computed by a framework helper outside the repository. |
+| [E-SELL-REST-147](/kb/rules/e-sell-rest-2/#e-sell-rest-147) | Customer and item lookup for the payment terms filters | When no group is selected the script may send a null value rather than a blank; the server only skips blank strings. |
+| [E-SELL-REST-248](/kb/rules/e-sell-rest-3/#e-sell-rest-248) | Request handling of the payment terms customer and item lookup | Whether the client sends null or an empty string when no group is chosen depends on framework code that was not checked. |
 
 ## Fixed assets
 
