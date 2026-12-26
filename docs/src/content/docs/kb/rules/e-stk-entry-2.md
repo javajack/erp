@@ -16,7 +16,7 @@ Part 2 of 4 for [Stock entry](/kb/inventory/e-stk-entry/). Source: `frappe/erpne
 
 `defaulting` · trigger `validate` · applies to Stock Entry · confidence high
 
-For qualifying inward flows process unbundled and resized rows by presence of entered serials first then batch, preserving ties. Only direct mode supplies selection filters. For a linked bundle read its tracking children without ordering, retaining distinct populated serials and the first populated batch. Otherwise parse direct serials and take the direct batch. Draw against the detail pool with these filters. When entered selections were satisfied by serial set inclusion or, absent serials, batch membership and a positive shortfall remains, draw unrestricted extras, merge quantities and clear both direct fields.
+For the three inward flows of [E-STK-ENTRY-118](/kb/rules/e-stk-entry-1/#e-stk-entry-118), every row without a bundle or with a wrong-sized one draws its serials and batches from the reserved pool of its inward order detail. Rows with both entered serial numbers and an entered batch draw first, then rows with entered serial numbers only, then rows with an entered batch only, then the rest, keeping document order within each group. Entries count as entered only on rows using the direct serial and batch fields; for a row with a bundle they are its distinct serials and first batch, otherwise the typed serials and batch, and they restrict the draw. If something was entered, a positive shortfall remains and everything entered was taken (all serials, or else the batch), extra quantity is drawn without restriction, merged, and both direct fields are cleared. A row with more than one selected batch stops using direct fields; a row still using them has a blank serial field filled with the picked serials, one per line, and a blank batch filled with the first picked batch. A row that entered neither serial numbers nor a batch never counts as taken, so it is never topped up.
 
 **Conditions**
 
@@ -27,11 +27,17 @@ For qualifying inward flows process unbundled and resized rows by presence of en
 1. Disable direct mode for multiple batches. Otherwise in direct mode fill blank serial text with newline-separated picks and blank batch with the first selection.
 2. Return serial and batch selections indexed by row name.
 
+**Edge cases**
+
+- These row fields are written on draft saves too, because this step runs before the draft exit of [E-STK-ENTRY-116](/kb/rules/e-stk-entry-1/#e-stk-entry-116).
+- When an entered serial or batch is not available in the pool, no top-up is done and the typed values stay on the row.
+- A row with no inward order detail has an empty pool and gets an empty selection.
+
 **Formula**
 
 Shortfall = stock quantity less batch total or, when that total is zero, serial count, rounded at tracking entry quantity precision.
 
-**Evidence** [stock_entry.py L2945–2979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2945-L2979) `StockEntry.set_serial_batch_fields_for_subcontracting_inward`; [stock_entry.py L6167–6173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6167-L6173) `get_entered_serial_nos_and_batch`; [stock_entry.py L6176–6181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6176-L6181) `is_entered_taken`; [serial_batch_bundle.py L1834–1856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1834-L1856) `get_serial_batch_list_from_item`
+**Evidence** [stock_entry.py L2945–2979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2945-L2979) `StockEntry.set_serial_batch_fields_for_subcontracting_inward`; [stock_entry.py L6167–6173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6167-L6173) `get_entered_serial_nos_and_batch`; [stock_entry.py L6176–6181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6176-L6181) `is_entered_taken`; [serial_batch_bundle.py L1834–1856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1834-L1856) `get_serial_batch_list_from_item`; [stock_entry.py L6184–6204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6184-L6204) `take_reserved_entries`; [stock_entry.py L6167–6173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6167-L6173) `get_entered_serial_nos_and_batch`
 
 ---
 
@@ -46,6 +52,7 @@ For Send to Subcontractor with the selected order, sum supplied requirements mat
 **Conditions**
 
 - Buying Settings `backflush_raw_materials_of_subcontract_based_on` is BOM and the dispatch references an order.
+- The order checked is the purchase order when one is set, otherwise the inward subcontracting order, otherwise the subcontracting order; the check runs on validate for Send to Subcontractor only when that link is filled, and every row is checked.
 
 **Settings**
 
@@ -57,11 +64,15 @@ For Send to Subcontractor with the selected order, sum supplied requirements mat
 
 - Reject a still-zero requirement and identify the item missing from the order supplies.
 
+**Edge cases**
+
+- The required quantity adds up all supplied rows of the order with the same raw material, whatever finished item they belong to.
+
 **Formula**
 
 Allowed = required × (1 + allowance / 100).
 
-**Evidence** [stock_entry.py L3035–3097](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3035-L3097) `StockEntry.validate_subcontract_order`; [buying_settings.json L108–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L108-L114) `<module>`; [buying_settings.json L116–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L116-L122) `<module>`
+**Evidence** [stock_entry.py L3035–3097](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3035-L3097) `StockEntry.validate_subcontract_order`; [buying_settings.json L108–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L108-L114) `<module>`; [buying_settings.json L116–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L116-L122) `<module>`; [stock_entry.py L277–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L277-L303) `StockEntry.__init__`
 
 ---
 
@@ -84,6 +95,12 @@ Sum submitted Send to Subcontractor stock quantity by nonblank original or actua
 **Refused when**
 
 - Reject a net amount above the allowed quantity after rounding both and identify row, item, limit and order.
+
+**Edge cases**
+
+- When a substitute item is accepted through Item Alternative on a row without `original_item`, earlier dispatches and returns are totalled under the substitute's own code while the ceiling comes from the original item's requirement.
+- For a purchase order the returns are not subtracted.
+- The refusal shows the unrounded ceiling.
 
 **Formula**
 
@@ -134,6 +151,11 @@ For dispatch based on Material Transferred for Subcontract, collect finished cod
 
 - Reject a missing subcontracted code and identify the raw material row.
 - Reject a code outside the order outputs and identify the order and code.
+
+**Edge cases**
+
+- This mode applies no quantity ceiling and does not require the raw material to be found in the order's supplied rows.
+- A setting value other than the two options performs neither the ceiling check nor this attribution.
 
 **Evidence** [stock_entry.py L3038–3045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3038-L3045) `StockEntry.validate_subcontract_order`; [stock_entry.py L3181–3215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3181-L3215) `StockEntry.validate_subcontract_order`; [stock_entry.py L3217–3224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3217-L3224) `StockEntry.get_order_finished_goods`; [stock_entry.py L3226–3235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3226-L3235) `StockEntry.get_finished_good_of_order_rows`; [buying_settings.json L108–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L108-L114) `<module>`
 
@@ -285,12 +307,20 @@ Compare the current header completion alone with ordered quantity plus percentag
 **Refused when**
 
 - Reject completion above maximum and report both quantities.
+- A finished row whose item differs from the work order's product is refused, as [E-STK-ENTRY-131](/kb/rules/e-stk-entry-2/#e-stk-entry-131) states.
+- An entry with no finished row is refused, as [E-STK-ENTRY-131](/kb/rules/e-stk-entry-2/#e-stk-entry-131) states.
+- A Manufacture entry with more than one distinct finished item is refused, as [E-STK-ENTRY-131](/kb/rules/e-stk-entry-2/#e-stk-entry-131) states.
+
+**Edge cases**
+
+- The work order product and quantity are read first; when that lookup returns nothing the product is empty and the quantity 0, so every finished row counts as a mismatch.
+- The finished-item refusals of [E-STK-ENTRY-131](/kb/rules/e-stk-entry-2/#e-stk-entry-131) are raised in this order: a mismatching finished row at once while rows are read, then a missing finished good, then several finished items, and only then this quantity check.
 
 **Formula**
 
 Maximum = order quantity × (1 + allowance / 100).
 
-**Evidence** [stock_entry.py L3312–3316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3312-L3316) `StockEntry.validate_finished_goods`; [stock_entry.py L3349–3362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3349-L3362) `StockEntry.validate_finished_goods`; [manufacturing_settings.json L93–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L93-L99) `<module>`
+**Evidence** [stock_entry.py L3312–3316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3312-L3316) `StockEntry.validate_finished_goods`; [stock_entry.py L3349–3362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3349-L3362) `StockEntry.validate_finished_goods`; [manufacturing_settings.json L93–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L93-L99) `<module>`; [stock_entry.py L3318–3347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3318-L3347) `StockEntry.validate_finished_goods`
 
 ---
 
@@ -305,12 +335,13 @@ For each detail emit two tuples in row order with item and warehouse, source fir
 **Conditions**
 
 - A caller requests stock movements.
+- The putaway capacity check calls this only when at least one enabled Putaway Rule exists; it ignores tuples without a warehouse, nets the quantities per item and warehouse and keeps only positive net receipts after rounding at the rule's capacity precision.
 
 **Formula**
 
 Source movement = negative numeric stock quantity. Target movement = positive numeric stock quantity.
 
-**Evidence** [stock_entry.py L3364–3371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3364-L3371) `StockEntry.get_stock_movements`
+**Evidence** [stock_entry.py L3364–3371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3364-L3371) `StockEntry.get_stock_movements`; [putaway_rule.py L535–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/putaway_rule/putaway_rule.py#L535-L545) `validate_putaway_capacity`
 
 ---
 
@@ -318,7 +349,7 @@ Source movement = negative numeric stock quantity. Target movement = positive nu
 
 ### E-STK-ENTRY-134 · Two-phase stock posting
 
-`posting` · trigger `on_submit, on_cancel` · applies to Stock Entry · confidence high
+`posting` · trigger `on_submit, on_cancel, called-by:Repost Item Valuation, called-by:Landed Cost Voucher, called-by:ledger preview` · applies to Stock Entry · confidence high
 
 Build both leg lists first. Outside cancellation post sources with dimension checks deferred, perform at most one pick-driven recalculation and replace target incoming rates by detail when recalculated. Post targets through the controller which refreshes voucher-wide batch quantities and checks reserved batches, then run pending dimension checks. Forward negative-stock and landed-voucher flags, both false by default.
 
@@ -326,13 +357,27 @@ Build both leg lists first. Outside cancellation post sources with dimension che
 
 - Status other than 2 follows the split path. Status 2 sends the reversed concatenation of source then target lists once through the controller and exits.
 
+**Steps**
+
+1. The batch quantity change is the voucher-wide quantity rounded at batch quantity precision, added on submit and subtracted on cancel, on a locked batch record.
+
+**Refused when**
+
+- The second posting step refuses when a batch's quantity would become negative after this voucher, except on a landed cost repost; the message names the batch and quantity.
+
+**Edge cases**
+
+- A repost that recreates ledgers sets the stored status to 2, runs this routine to cancel, sets it back to 1 and runs it again to post, both times allowing negative stock.
+- A landed cost voucher cancels and reposts the receiving voucher the same way, with its own flag and negative stock allowed.
+- The stock ledger preview runs the submit path inside a transaction that is rolled back.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | stock | Target warehouse | Source warehouse | Converted stock units with row valuation on intake | Reverse both list and leg order in one call. |
 
-**Evidence** [stock_entry.py L3373–3402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3373-L3402) `StockEntry.update_stock_ledger`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`
+**Evidence** [stock_entry.py L3373–3402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3373-L3402) `StockEntry.update_stock_ledger`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [repost_item_valuation.py L570–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L570-L578) `RepostItemValuation.recreate_stock_ledger_entries`; [landed_cost_voucher.py L538–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L538-L545) `LandedCostVoucher.update_landed_cost`; [stock_controller.py L2992–2995](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2992-L2995) `get_stock_ledger_preview`; [serial_batch_bundle.py L1782–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1782-L1790) `update_batch_qty`; [serial_batch_bundle.py L1795–1798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1795-L1798) `get_batch_current_qty`; [serial_batch_bundle.py L1803–1808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1803-L1808) `throw_negative_batch_validation`
 
 **Tests cited** `TestStockEntry.test_auto_picked_repack_values_finished_good_at_consumed_cost`, `TestStockEntry.test_additional_cost_follows_auto_picked_transfer_rows`, `TestStockEntry.test_transfer_with_picked_and_auto_picked_rows_keeps_batch_qty`, `TestStockEntry.test_material_transfer_on_half_cent_moves_no_value`, `TestStockEntry.test_batch_transfer_on_half_cent_moves_no_value`, `TestStockEntry.test_serial_transfer_without_serial_wise_valuation_on_half_cent_moves_no_value`
 
@@ -408,13 +453,22 @@ At submitted status require an outward bundle for every bundled source. During c
 
 `defaulting` · trigger `called-by:make_stock_in_entry` · applies to Stock Entry · confidence high
 
-Index bundled details of the outgoing entry. For those names join submitted referencing details to bundle rows, accumulating serial lists and, only for rows without serial, absolute quantities per batch by original detail. For each matched current row construct a draft outward package at its source excluding these selections. Clear direct serials and disable direct entry, leaving unmatched rows alone.
+When an end-of-transit receipt is built from an outgoing entry, the outgoing rows that have a bundle are indexed. For those rows, the serial numbers, and for entries without a serial the absolute quantities per batch, held by the bundles of submitted rows that reference them through `ste_detail` are collected per outgoing row. Each new row that references such an outgoing row gets a draft Outward copy of its bundle at the new row's source warehouse with those serials and quantities removed ([E-STK-ENTRY-398](/kb/rules/e-stk-entry-4/#e-stk-entry-398)). The row's serial field is cleared and direct serial and batch entry is switched off; other rows are left unchanged.
 
 **Conditions**
 
-- An outgoing entry has bundled details linked by `ste_detail`.
+- The builder calls this only when Stock Settings `use_serial_batch_fields` is off.
+- The outgoing entry (`outgoing_stock_entry`) has at least one row with a bundle.
 
-**Evidence** [stock_entry.py L3483–3512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3483-L3512) `StockEntry.make_serial_and_batch_bundle_for_transfer`; [stock_entry.py L3514–3534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3514-L3534) `StockEntry.get_serial_batch_received_from_transit`
+**Settings**
+
+- Stock Settings `use_serial_batch_fields`: when on, no bundle copy is made for the receipt.
+
+**Edge cases**
+
+- The batch field of the row is not cleared.
+
+**Evidence** [stock_entry.py L3483–3512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3483-L3512) `StockEntry.make_serial_and_batch_bundle_for_transfer`; [stock_entry.py L3514–3534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3514-L3534) `StockEntry.get_serial_batch_received_from_transit`; [stock_entry.py L6310–6316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6310-L6316) `make_stock_in_entry.set_missing_values`
 
 **Tests cited** `TestStockEntry.test_second_end_transit_maps_only_the_serial_and_batch_still_in_transit`
 
@@ -432,13 +486,18 @@ Create a positive stock movement at row valuation for every populated target. Ma
 
 - A target warehouse exists and bundle changes require the indicated status.
 
+**Edge cases**
+
+- Every replay of the submit path, by a valuation repost that recreates ledgers or by a landed cost voucher, creates the inward package again from the row's current bundle.
+- Purposes outside the three listed post the row's own bundle on the target movement.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | stock | Target warehouse | Source or production input where applicable | Positive stock quantity at incoming unit valuation | Reverse quantity and use inward bundle lookup. |
 
-**Evidence** [stock_entry.py L3536–3578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3536-L3578) `StockEntry.get_sle_for_target_warehouse`
+**Evidence** [stock_entry.py L3536–3578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3536-L3578) `StockEntry.get_sle_for_target_warehouse`; [repost_item_valuation.py L570–578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py#L570-L578) `RepostItemValuation.recreate_stock_ledger_entries`
 
 **Tests cited** `TestStockEntry.test_material_receipt_gl_entry`, `TestStockEntry.test_material_transfer_gl_entry`, `TestStockEntry.test_manufacture_splits_cost_over_finished_good_rows`, `TestStockEntry.test_auto_picked_transfer_batches_keep_their_rates`, `TestStockEntry.test_repost_restores_flattened_transfer_batch_rates`
 
@@ -456,6 +515,11 @@ For nonempty ledger batches check closing freezes and standard cost chronology, 
 
 - The batch is nonempty and first ledger row determines cancellation.
 
+**Edge cases**
+
+- A movement for an item that is not a stock item still gets its ledger record, but no bin or valuation work follows and a message says the item was ignored.
+- On a cancellation made by a landed cost voucher the current voucher is not revalued, but later quantities are still updated.
+
 **Open questions**
 
 - How does the separate stock ledger engine reconcile future negative balances across all dimensions and reservation states during a full historical replay?
@@ -466,7 +530,7 @@ For nonempty ledger batches check closing freezes and standard cost chronology, 
 |---|---|---|---|---|
 | stock | Positive movement warehouse | Negative movement warehouse | Signed stock units and effective movement rate | Negate quantities and recover missing directional rates. |
 
-**Evidence** [stock_entry.py L3373–3402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3373-L3402) `StockEntry.update_stock_ledger`; [stock_ledger.py L275–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L335) `make_sl_entries`
+**Evidence** [stock_entry.py L3373–3402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3373-L3402) `StockEntry.update_stock_ledger`; [stock_ledger.py L275–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L335) `make_sl_entries`; [stock_ledger.py L361–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L361-L387) `repost_current_voucher`
 
 **Tests cited** `TestStockEntry.test_serial_cancel`, `TestStockEntry.test_future_negative_sle`, `TestStockEntry.test_future_negative_sle_batch`, `TestStockEntry.test_freeze_stocks`
 
@@ -476,7 +540,7 @@ For nonempty ledger batches check closing freezes and standard cost chronology, 
 
 ### E-STK-ENTRY-141 · Accounting activation
 
-`posting` · trigger `on_submit` · applies to Stock Entry · confidence high
+`posting` · trigger `on_submit, called-by:Repost Accounting Ledger preview, called-by:Repost Item Valuation, called-by:ledger preview` · applies to Stock Entry · confidence high
 
 On submitted entries request an inventory map for stock or packed items with perpetual accounting. Generate and post general entries if that condition, company provisional nonstock accounting or a fixed asset row applies. Build from uncancelled stock ledger records by voucher type and name grouped by detail. Cache general ledger debit-in-account-currency precision for posting calculations.
 
@@ -489,13 +553,17 @@ On submitted entries request an inventory map for stock or packed items with per
 - Company `enable_provisional_accounting_for_non_stock_items` can activate accounting independently of perpetual inventory.
 - Company `enable_perpetual_inventory` defaults to enabled.
 
+**Edge cases**
+
+- Voucher reposting and the accounting ledger preview rebuild the same map by calling `get_gl_entries` again.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Inventory for receipts | Inventory for issues | Stock ledger value changes in company currency | Reverse voucher postings under E-STK-ENTRY-148. |
 
-**Evidence** [stock_entry.py L3580–3581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3580-L3581) `StockEntry.get_gl_entries`; [stock_entry.py L834–834](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L834-L834) `StockEntry.on_submit`; [stock_controller.py L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L403) `StockController.make_gl_entries`; [stock_controller.py L1292–1322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1292-L1322) `StockController.get_stock_ledger_details`; [stock_controller.py L1234–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1234-L1238) `StockController.get_debit_field_precision`; [company.json L493–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L493-L499) `<module>`
+**Evidence** [stock_entry.py L3580–3581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3580-L3581) `StockEntry.get_gl_entries`; [stock_entry.py L834–834](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L834-L834) `StockEntry.on_submit`; [stock_controller.py L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L403) `StockController.make_gl_entries`; [stock_controller.py L1292–1322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1292-L1322) `StockController.get_stock_ledger_details`; [stock_controller.py L1234–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1234-L1238) `StockController.get_debit_field_precision`; [company.json L493–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L493-L499) `<module>`; [repost_accounting_ledger.py L164–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L164-L166) `RepostAccountingLedger.generate_preview_data`
 
 **Tests cited** `TestStockEntry.test_periodic_accounting_entries`, `TestStockEntry.test_material_receipt_gl_entry`
 
@@ -507,7 +575,7 @@ On submitted entries request an inventory map for stock or packed items with per
 
 `posting` · trigger `on_submit` · applies to Stock Entry · confidence high
 
-Resolve inventory by item when configured, preferring raw item code if present, otherwise by warehouse from row then header with cached account and currency fallback. For each mapped ledger movement debit inventory by signed stock value change rounded at debit precision and debit the expense account by its negative, substituting target inventory when a `target_warehouse` field is supplied. Carry row cost center, ledger then row then header project, row then header opening flag defaulting to No and document or default stock remarks. Collect missing warehouse accounts before checking company ownership.
+For each entry row and each uncancelled stock ledger record of that row, the inventory account is taken from the item (raw material code first) when item-wise inventory accounts are on, otherwise from the ledger record's warehouse as resolved in [E-STK-ENTRY-451](/kb/rules/e-stk-entry-4/#e-stk-entry-451). The inventory account is debited by the record's stock value difference rounded at the debit precision and the row's expense account is debited by the negated rounded value. Both carry the row cost center; the project is the ledger record's, else the row's, else the header's; the opening flag is the row's, else the header's, else No; remarks are the document's or a default stock text. The inherited map is merged and sign-normalised once (as in [E-STK-ENTRY-150](/kb/rules/e-stk-entry-2/#e-stk-entry-150)) before Stock Entry adds its own postings.
 
 **Conditions**
 
@@ -523,13 +591,19 @@ Resolve inventory by item when configured, preferring raw item code if present, 
 - Missing item mapping stops posting and requests item, group or brand inventory defaults.
 - For a company warehouse with no account reject and request warehouse or company inventory configuration.
 
+**Edge cases**
+
+- A negative stock value difference is carried as a negative debit and moved to the credit side afterwards.
+- The rounding gain or loss pair of the shared routine applies only to internal transfers, which a Stock Entry never is.
+- A `target_warehouse` value on the row would replace the expense account with that warehouse's inventory account.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Inventory on increase, difference on decrease | Difference on increase, inventory on decrease | Rounded stock value difference in company currency | Swap both sides on cancellation. |
 
-**Evidence** [stock_entry.py L3580–3581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3580-L3581) `StockEntry.get_gl_entries`; [stock_controller.py L314–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L314-L315) `StockController.use_item_inventory_account`; [stock_controller.py L327–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L327-L368) `StockController.get_inventory_account_dict`; [stock_controller.py L1011–1083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1011-L1083) `StockController.get_gl_entries`; [stock_controller.py L1137–1151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1137-L1151) `StockController.get_gl_entries`; [company.json L1014–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L1014-L1020) `<module>`
+**Evidence** [stock_entry.py L3580–3581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3580-L3581) `StockEntry.get_gl_entries`; [stock_controller.py L314–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L314-L315) `StockController.use_item_inventory_account`; [stock_controller.py L327–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L327-L368) `StockController.get_inventory_account_dict`; [stock_controller.py L1011–1083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1011-L1083) `StockController.get_gl_entries`; [stock_controller.py L1137–1151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1137-L1151) `StockController.get_gl_entries`; [company.json L1014–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L1014-L1020) `<module>`; [stock_controller.py L1257–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1257-L1267) `StockController.get_voucher_details`; [accounts_controller.py L3440–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3440-L3450) `AccountsController.is_internal_transfer`
 
 **Tests cited** `TestStockEntry.test_material_receipt_gl_entry`, `TestStockEntry.test_material_issue_gl_entry`, `TestStockEntry.test_material_transfer_gl_entry`, `TestStockEntry.test_gle_for_opening_stock_entry`
 
@@ -656,7 +730,7 @@ For Material Receipt take only Standard Cost target rows without source, finishe
 
 `posting` · trigger `on_submit` · applies to Stock Entry · confidence high
 
-Sum stock value changes only for positive actual quantities matching the detail, defaulting the sum to zero. Subtract this from full row amount and round at debit precision. Post a signed debit on the variance account against expense and a negated debit on expense against target inventory when an account map is passed, otherwise against variance. Prefer row cost center and project over company cost center and header project respectively.
+The variance is the row's full `amount` minus the stock value the ledger booked for that row (the sum of the value differences of its records with positive quantity, zero if none), rounded at the debit precision. A nonzero variance is posted as a debit of that signed amount on the variance account against the expense account, and as a debit of the negated amount on the row's expense account, shown against the target warehouse's inventory account when a non-empty inventory map is passed and otherwise against the variance account. Both lines use the row cost center, else the company cost center, and the row project, else the header project.
 
 **Conditions**
 
@@ -706,11 +780,17 @@ Outside repost cancel the exchange gain or loss journal. When voucher ledger rec
 
 `posting` · trigger `on_submit` · applies to Stock Entry · confidence high
 
-For nonsource rows iterate landed allocations keyed by item and detail, skipping records with both amounts falsy. Credit the landed expense account against target inventory with allocation cost center and project falling back to row values, then apply custom dimension overrides. Offset against target inventory on row expense with row dimensions and a negative credit. Both use their own account currencies, with original amount as account credit then account debit.
+Landed charges are read only when the entry has a landed cost amount and a submitted landed cost voucher lists it. Per matching voucher row and charge line, grouped by item, entry row, expense account and dimensions, the share is the charge amount and base amount times the row's distribution basis divided by the basis total of all voucher rows; with a basis total not above zero the row's applicable charges are used instead (divided by the exchange rate, default 1, for the original amount). For each entry row without a source warehouse and each share that has a nonzero amount or base amount, the charge's expense account is credited against the target inventory account, with the share's cost center and project falling back to the row's, plus any other dimension values of the share. The row's expense account then receives a negative credit of the same value against the same inventory account, with the row's cost center and project.
 
 **Conditions**
 
 - Landed allocations exist and the detail has no source.
+
+**Edge cases**
+
+- The shares are not rounded here.
+- The basis is the voucher's chosen distribution field, or the applicable charges when charges are distributed manually.
+- Each leg carries its own account currency; the original amount is stored as account-currency credit on the first and account-currency debit on the second.
 
 **Formula**
 
@@ -722,7 +802,7 @@ Company credit = base amount if truthy or expense currency differs from company 
 |---|---|---|---|---|
 | general | Row expense via negative credit | Landed expense | Company credit and original account amount | Reverse both postings. |
 
-**Evidence** [stock_entry.py L3773–3832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3773-L3832) `StockEntry.set_gl_entries_for_landed_cost_voucher`
+**Evidence** [stock_entry.py L3773–3832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3773-L3832) `StockEntry.set_gl_entries_for_landed_cost_voucher`; [stock_controller.py L1635–1704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1635-L1704) `StockController.get_item_account_wise_lcv_entries`; [landed_cost_voucher.py L773–778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L773-L778) `get_custom_dimension_overrides`
 
 **Tests cited** `TestStockEntry.test_repack_output_keeps_its_landed_cost`
 
@@ -734,11 +814,19 @@ Company credit = base amount if truthy or expense currency differs from company 
 
 `posting` · trigger `on_submit` · applies to Stock Entry · confidence high
 
-After landed and applicable manufacturing or receipt variance entries, run general ledger processing with the valuation repost flag. An empty map remains empty. For this voucher distribute cost center allocations, merge compatible entries then switch negative debit or credit amounts to the opposite side.
+After the landed cost and the manufacturing or receipt variance lines are added, the whole map is processed again; an empty map stays empty. Lines whose cost center has a submitted Cost Center Allocation (latest `valid_from` not after the posting date, then latest creation) are split by its percentages, rounding the running total so the parts add up, and unless this is a valuation repost the budget of the main cost center is checked first. Lines with the same account, cost center, party, voucher detail, project and other merge keys or dimensions are summed, and lines with both debit and credit rounding to zero are dropped. Finally a negative debit moves to the credit side and a negative credit to the debit side; when both are negative and equal, both are made positive.
 
 **Conditions**
 
 - The accounting map has been built.
+
+**Refused when**
+
+- The budget check can refuse the posting for a cost center that has an allocation, except during a valuation repost.
+
+**Edge cases**
+
+- A line on the company round-off account is not split; it takes the first allocated cost center.
 
 **Ledger effects**
 
@@ -746,7 +834,7 @@ After landed and applicable manufacturing or receipt variance entries, run gener
 |---|---|---|---|---|
 | general | Net debit roles after sign normalization | Net credit roles after sign normalization | Merged general amounts | Reverse posted results under E-STK-ENTRY-148. |
 
-**Evidence** [stock_entry.py L3647–3654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3647-L3654) `StockEntry.get_gl_entries`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`
+**Evidence** [stock_entry.py L3647–3654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3647-L3654) `StockEntry.get_gl_entries`; [general_ledger.py L195–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L195-L207) `process_gl_map`; [general_ledger.py L220–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L220-L243) `distribute_gl_based_on_cost_center_allocation`; [general_ledger.py L285–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L285-L306) `get_cost_center_allocation_data`; [general_ledger.py L268–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L268-L278) `split_gl_entry_by_cost_center_allocation`; [general_ledger.py L324–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L324-L364) `merge_similar_entries`; [general_ledger.py L367–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L367-L384) `get_merge_properties`; [general_ledger.py L408–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L408-L424) `toggle_debit_credit_if_negative`
 
 **Tests cited** `TestStockEntry.test_additional_cost_no_rounding_residual_on_stock_adjustment`, `TestStockEntry.test_additional_cost_gl_matches_valuation_split`
 
@@ -802,6 +890,10 @@ Before work order checks sum completed quantity on submitted Material Transfer f
 
 - A job card is linked and purpose differs from Manufacture.
 
+**Steps**
+
+1. For an order that is not tracking semi-finished goods, transfers material against Job Card and does not skip transfer, set the order's transferred quantity to the smallest, over its operations, of (completed quantity + process loss + upstream process loss) × order quantity / operation quantity rounded at the card's completed quantity precision, or to 0 if any operation gives zero.
+
 **Settings**
 
 - Manufacturing Settings `job_card_excess_transfer` bypasses child requirement limits.
@@ -813,7 +905,12 @@ Before work order checks sum completed quantity on submitted Material Transfer f
 - Reject a child total below zero at 6 places as already returned.
 - With excess disabled reject a child total greater than its requirement and identify row, item, card and cap.
 
-**Evidence** [stock_entry.py L3858–3862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3858-L3862) `StockEntry.update_work_order`; [job_card.py L1592–1629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1592-L1629) `JobCard.set_transferred_qty`; [job_card.py L1517–1582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1517-L1582) `JobCard.set_transferred_qty_in_job_card_item`; [manufacturing_settings.json L184–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L184-L190) `<module>`
+**Edge cases**
+
+- The required-quantity comparison for a child row is not rounded.
+- The card status is recomputed by its own status rules after each of the two writes.
+
+**Evidence** [stock_entry.py L3858–3862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3858-L3862) `StockEntry.update_work_order`; [job_card.py L1592–1629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1592-L1629) `JobCard.set_transferred_qty`; [job_card.py L1517–1582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1517-L1582) `JobCard.set_transferred_qty_in_job_card_item`; [manufacturing_settings.json L184–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L184-L190) `<module>`; [job_card.py L1728–1749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1728-L1749) `JobCard.set_transferred_qty_in_work_order`
 
 ---
 
@@ -829,7 +926,20 @@ For linked Manufacture sum submitted Manufacture stock quantities by referenced 
 
 - A job card is linked on Manufacture.
 
-**Evidence** [stock_entry.py L3863–3866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3863-L3866) `StockEntry.update_work_order`; [stock_entry.py L3858–3859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3858-L3859) `StockEntry.update_work_order`; [job_card.py L1487–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1487-L1515) `JobCard.set_consumed_qty_in_job_card_item`; [job_card.py L325–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L325-L350) `JobCard.set_manufactured_qty`
+**Steps**
+
+1. For a card with an operation, set that order operation's completed quantity from the submitted non-corrective cards; if the card's finished good is the order's product, also write the order's produced quantity, validate it against the production plan row, update the sales order quantities and the order status.
+2. Then, unless the card is corrective and Manufacturing Settings `add_corrective_operation_cost_in_finished_good_valuation` is off, push the summed card figures to the order: a corrective card updates the order's corrective operation cost; a card with an operation updates the operation's completed, loss and pending quantities and times, operation status, operating cost, actual dates and order status.
+
+**Settings**
+
+- Manufacturing Settings `add_corrective_operation_cost_in_finished_good_valuation` decides whether a corrective card changes the order.
+
+**Refused when**
+
+- The production plan check can refuse the produced quantity written for a semi-finished card (see [E-STK-ENTRY-362](/kb/rules/e-stk-entry-4/#e-stk-entry-362)).
+
+**Evidence** [stock_entry.py L3863–3866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3863-L3866) `StockEntry.update_work_order`; [stock_entry.py L3858–3859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3858-L3859) `StockEntry.update_work_order`; [job_card.py L1487–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1487-L1515) `JobCard.set_consumed_qty_in_job_card_item`; [job_card.py L325–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L325-L350) `JobCard.set_manufactured_qty`; [job_card.py L1362–1380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1362-L1380) `JobCard.update_semi_finished_good_details`; [job_card.py L1333–1359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1333-L1359) `JobCard.update_work_order`; [job_card.py L1437–1456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1437-L1456) `JobCard.update_work_order_data`
 
 ---
 
@@ -845,11 +955,21 @@ After order validation lock its linked production plan row. With truthy completi
 
 - A work order exists and [E-STK-ENTRY-152](/kb/rules/e-stk-entry-2/#e-stk-entry-152) passes.
 
+**Steps**
+
+1. Planned quantity refresh, skipped for semi-finished tracking: recompute the bin's planned quantity for the product in the finished goods warehouse and, if the order came from a Material Request, that request item's requested quantity.
+2. Actual dates for an order without operations: start is the earliest and, only when the order is Completed, end is the latest posting instant of its submitted manufacturing transfers and Manufacture entries; lead time is the difference in hours times 60, else 0.
+
+**Refused when**
+
+- With a production plan, an order that references both a plan item row and a sub-assembly row is refused.
+- With a production plan, an order that references no existing row of that plan is refused.
+
 **Porting notes**
 
 - These are order controller operations within the voucher transaction.
 
-**Evidence** [stock_entry.py L3868–3886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3868-L3886) `StockEntry.update_work_order`
+**Evidence** [stock_entry.py L3868–3886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3868-L3886) `StockEntry.update_work_order`; [work_order_quantities.py L65–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/work_order_quantities.py#L65-L93) `ProductionPlanWorkOrderQuantities.lock_plan_row`; [work_order.py L1699–1710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1699-L1710) `WorkOrder.update_planned_qty`; [work_order.py L2068–2085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2068-L2085) `WorkOrder.set_actual_dates`
 
 **Tests cited** `TestStockEntry.test_work_order`, `TestStockEntry.test_work_order_manufacture_with_material_consumption`
 
@@ -887,7 +1007,11 @@ For linked manufacturing transfer or Manufacture whose cached order reserves sto
 
 - Order `reserve_stock` is on, purpose qualifies and the Manufacture exclusion does not apply.
 
-**Evidence** [stock_entry.py L3895–3901](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3895-L3901) `StockEntry.make_stock_reserve_for_wip_and_fg`; [stock_entry.py L3903–3909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3903-L3909) `StockEntry.skips_finished_good_reservation`; [stock_entry.py L4022–4028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4022-L4028) `StockEntry.cancel_stock_reserve_for_wip_and_fg`; [stock_entry.py L4030–4038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4030-L4038) `StockEntry.is_stock_reserve_for_work_order`
+**Edge cases**
+
+- On submission the reservations are made after the stock ledger is posted; on cancellation they are cancelled before the work order is updated and before the ledger is reversed.
+
+**Evidence** [stock_entry.py L3895–3901](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3895-L3901) `StockEntry.make_stock_reserve_for_wip_and_fg`; [stock_entry.py L3903–3909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3903-L3909) `StockEntry.skips_finished_good_reservation`; [stock_entry.py L4022–4028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4022-L4028) `StockEntry.cancel_stock_reserve_for_wip_and_fg`; [stock_entry.py L4030–4038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4030-L4038) `StockEntry.is_stock_reserve_for_work_order`; [stock_entry.py L823–827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L823-L827) `StockEntry.on_submit`; [stock_entry.py L860–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L860-L869) `StockEntry.on_cancel`
 
 ---
 
@@ -903,11 +1027,20 @@ For a reserving Send to Subcontractor, or Material Transfer return linked to a r
 
 - The subcontract order reserves stock and purpose is dispatch or component return.
 
+**Steps**
+
+1. For each target warehouse, the order keeps only the supplied rows named in the request, takes warehouse and quantity from the request, records the Stock Entry, origin row and bundles as the source, and creates the reservation entries.
+
 **Settings**
 
 - Subcontracting Order `reserve_stock` controls both paths.
 
-**Evidence** [stock_entry.py L3912–3919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3912-L3919) `StockEntry.is_reserved_components_return`; [stock_entry.py L3921–3940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3921-L3940) `StockEntry.reserve_stock_for_subcontracting`; [stock_entry.py L3942–3964](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3942-L3964) `StockEntry.get_subcontracting_reservation_items`
+**Edge cases**
+
+- A dispatch against a Purchase Order has no subcontracting order, so nothing is reserved.
+- The order in which warehouses are processed is not defined.
+
+**Evidence** [stock_entry.py L3912–3919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3912-L3919) `StockEntry.is_reserved_components_return`; [stock_entry.py L3921–3940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3921-L3940) `StockEntry.reserve_stock_for_subcontracting`; [stock_entry.py L3942–3964](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3942-L3964) `StockEntry.get_subcontracting_reservation_items`; [subcontracting_order.py L526–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L526-L591) `SubcontractingOrder.make_raw_material_reservations`
 
 ---
 
@@ -922,6 +1055,11 @@ For grouped return items fetch supplied requirements by name. Across all warehou
 **Conditions**
 
 - A reserving subcontract component return has grouped items.
+
+**Edge cases**
+
+- Only the quantity is capped; the collected bundles are passed on unchanged.
+- Stock already consumed under a reservation still counts as held.
 
 **Formula**
 
@@ -957,13 +1095,13 @@ For Send to Subcontractor or a Material Transfer return on a reserving subcontra
 
 `state` · trigger `on_cancel` · applies to Stock Entry · confidence high
 
-On dispatch cancellation or reversal of a reserving subcontract component return, cancel reservations by originating Stock Entry type and name with notifications disabled. Other entries skip this release.
+When a Send to Subcontractor entry, or a component return of a reserving subcontracting order, is cancelled, the submitted reservations that originate from this Stock Entry and whose delivered quantity is less than the reserved quantity are cancelled in creation order, without a notification. Fully delivered reservations stay. Other entries release nothing.
 
 **Conditions**
 
 - Send to Subcontractor or a return qualifying under [E-STK-ENTRY-160](/kb/rules/e-stk-entry-2/#e-stk-entry-160) is cancelled.
 
-**Evidence** [stock_entry.py L4012–4020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4012-L4020) `StockEntry.cancel_stock_reservation_entries_for_subcontracting`; [stock_entry.py L3912–3919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3912-L3919) `StockEntry.is_reserved_components_return`
+**Evidence** [stock_entry.py L4012–4020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4012-L4020) `StockEntry.cancel_stock_reservation_entries_for_subcontracting`; [stock_entry.py L3912–3919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3912-L3919) `StockEntry.is_reserved_components_return`; [stock_reservation_entry.py L2253–2280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2253-L2280) `cancel_stock_reservation_entries`
 
 ---
 
@@ -979,11 +1117,23 @@ Before either ledger preview temporarily write submitted status without changing
 
 - The preview is for an order reserving stock and one of the two supported purposes.
 
+**Steps**
+
+1. The order refresh recomputes returned and consumed quantities, transferred quantities and reservation usage (this entry now counts as submitted), the bins' quantity reserved for production and the inward order's allocated quantities.
+
+**Refused when**
+
+- The refresh refuses when a requirement's consumed quantity would exceed its reserved quantity.
+
+**Edge cases**
+
+- The preview requests require read permission on the document and on the ledger shown, and the transaction is rolled back afterwards.
+
 **Porting notes**
 
 - The preview relies on rollback of this status write and reservation changes.
 
-**Evidence** [stock_entry.py L4040–4041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4040-L4041) `StockEntry.before_sl_preview`; [stock_entry.py L4043–4044](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4043-L4044) `StockEntry.before_gl_preview`; [stock_entry.py L4046–4052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4046-L4052) `StockEntry.release_work_order_reservation_for_preview`; [stock_entry.py L4030–4038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4030-L4038) `StockEntry.is_stock_reserve_for_work_order`
+**Evidence** [stock_entry.py L4040–4041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4040-L4041) `StockEntry.before_sl_preview`; [stock_entry.py L4043–4044](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4043-L4044) `StockEntry.before_gl_preview`; [stock_entry.py L4046–4052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4046-L4052) `StockEntry.release_work_order_reservation_for_preview`; [stock_entry.py L4030–4038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4030-L4038) `StockEntry.is_stock_reserve_for_work_order`; [work_order.py L2162–2177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2162-L2177) `WorkOrder.update_required_items`; [work_order.py L2759–2767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2759-L2767) `WorkOrder.validate_reserved_qty`; [stock_controller.py L2916–2922](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2916-L2922) `show_stock_ledger_preview`
 
 ---
 
@@ -1019,7 +1169,11 @@ Left join Item to defaults for the document company by item name. Require the re
 
 - If no result survives report that the item is inactive or expired.
 
-**Evidence** [stock_entry.py L4101–4142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4101-L4142) `StockEntry.get_item_details`
+**Edge cases**
+
+- This method makes no permission check for the item lookup itself; its permission checks come only through the warehouse lookup, which runs when a warehouse is supplied.
+
+**Evidence** [stock_entry.py L4101–4142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4101-L4142) `StockEntry.get_item_details`; [stock_entry.py L4200–4201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4200-L4201) `StockEntry.get_item_details`
 
 **Tests cited** `TestStockEntry.test_stock_entry_item_details`
 
@@ -1031,13 +1185,13 @@ Left join Item to defaults for the document company by item name. Require the re
 
 `defaulting` · trigger `api:erpnext.stock.doctype.stock_entry.stock_entry.StockEntry.get_item_details` · applies to Stock Entry · confidence high
 
-Return stock unit for both units, factor one, input quantity for both quantities, zero actual and basic rate, item name, description, image, serial and batch flags and sample quantity. Expose item alternative permission directly for Send to Subcontractor or its integer conjunction with order permission for linked Manufacture, manufacturing transfer and consumption. Only update mode with supplied unit overlays unit details.
+Return stock unit for both units, factor one, input quantity for both quantities, zero actual and basic rate, item name, description, image, serial and batch flags and sample quantity. Expose item alternative permission directly for Send to Subcontractor or its integer conjunction with order permission for linked Manufacture, manufacturing transfer and consumption. Only update mode with supplied unit overlays unit details. The unit overlay changes only the conversion factor and the stock quantity, computed as the quantity times the factor without rounding; the returned entered unit stays the stock unit. A falsy factor instead shows a message and blanks the unit.
 
 **Conditions**
 
 - An eligible item was found and `for_update` defaults false.
 
-**Evidence** [stock_entry.py L4144–4177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4144-L4177) `StockEntry.get_item_details`; [stock_entry.py L170–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L170-L174) `<module>`
+**Evidence** [stock_entry.py L4144–4177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4144-L4177) `StockEntry.get_item_details`; [stock_entry.py L170–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L170-L174) `<module>`; [stock_entry.py L6713–6726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6713-L6726) `get_uom_details`
 
 **Tests cited** `TestStockEntry.test_stock_entry_item_details`
 
@@ -1058,6 +1212,11 @@ Start expense at item then group including Material Issue, replacing it for Subc
 **Settings**
 
 - Company `default_expense_account`, `stock_adjustment_account` and `cost_center` supply purpose-dependent defaults.
+
+**Edge cases**
+
+- A center returned from the fetched item, group or brand defaults is returned at once, so it is not checked against the company that owns the cost center.
+- The brand defaults are consulted for the center only; the expense account never comes from the brand.
 
 **Evidence** [stock_entry.py L4151–4163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4151-L4163) `StockEntry.get_item_details`; [stock_entry.py L4178–4195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4178-L4195) `StockEntry.get_item_details`; [get_item_details.py L1239–1285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1239-L1285) `get_default_cost_center`
 
@@ -1087,7 +1246,7 @@ Write entry posting date and time into the arguments and overlay warehouse resul
 
 `integration` · trigger `api:erpnext.stock.doctype.stock_entry.stock_entry.StockEntry.set_items_for_stock_in` · applies to Stock Entry · confidence high
 
-Clear items unconditionally. For Material Transfer with outgoing entry require permission and load it. Copy every original row’s full entered quantity, item, units and conversion, using original destination as source and retaining parent and detail references. No partial deduction is made here.
+Clear items unconditionally. For Material Transfer with outgoing entry require permission and load it. Copy every original row’s full entered quantity, item, units and conversion, using original destination as source and retaining parent and detail references. No partial deduction is made here. The copied rows receive no destination warehouse and no stock quantity here, and the table stays empty when the purpose or outgoing link does not qualify.
 
 **Conditions**
 
@@ -1152,13 +1311,17 @@ Use [E-STK-ENTRY-067](/kb/rules/e-stk-entry-1/#e-stk-entry-067) as the denominat
 
 `defaulting` · trigger `called-by:_add_items_for_disassembly_from_stock_entry,_add_items_for_disassembly_from_work_order` · applies to Stock Entry · confidence high
 
-For each finished source row use the full requested completion as entered quantity and issue from header source or original target. For others divide [E-STK-ENTRY-069](/kb/rules/e-stk-entry-1/#e-stk-entry-069) by original factor and round at entered precision. Return original inputs to header destination or original source, and issue original secondary outputs from original target. Skip zero quantities. Copy item identity, description, units, factor, basic rate, finished and secondary classifications and bill links, enabling direct mode on original batch or serial presence but deferring selections. Only explicit sources set both entry and detail references.
+For each finished source row use the full requested completion as entered quantity and issue from header source or original target. For others divide [E-STK-ENTRY-069](/kb/rules/e-stk-entry-1/#e-stk-entry-069) by original factor and round at entered precision. Return original inputs to header destination or original source, and issue original secondary outputs from original target. Skip zero quantities. Copy item identity, description, units, factor, basic rate, finished and secondary classifications and bill links, enabling direct mode on original batch or serial presence but deferring selections. Whenever the entry has a source entry, whether chosen by the user or assigned automatically because the order has exactly one submitted Manufacture entry, every row gets both the entry and detail references.
 
 **Conditions**
 
 - A valid specific or averaged disassembly source exists.
 
-**Evidence** [stock_entry.py L4304–4356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4304-L4356) `StockEntry._append_disassembly_row_from_source`
+**Porting notes**
+
+- Rows are appended directly to the table, so this step sets no expense account, cost center or stock quantity on them.
+
+**Evidence** [stock_entry.py L4304–4356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4304-L4356) `StockEntry._append_disassembly_row_from_source`; [stock_entry.py L4261–4278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4261-L4278) `StockEntry.get_items_for_disassembly`
 
 **Tests cited** `TestStockEntry.test_disassemble_entry_without_wo`, `TestStockEntry.test_disassembly_picks_finished_serial_nos_from_its_source_warehouse`
 
@@ -1170,7 +1333,7 @@ For each finished source row use the full requested completion as entered quanti
 
 `defaulting` · trigger `called-by:get_items_for_disassembly` · applies to Stock Entry · confidence high
 
-Expand raw inputs for completion and make them nonfinished receipts into the header target with blank source. Reverse secondary rows into nonfinished issues with the bill link from header source, preferring order scrap warehouse then header source then order finished warehouse if an order is available. Finally load the bill finished good as an issue.
+Expand raw inputs for completion and make them nonfinished receipts into the header target with blank source. Reverse secondary rows into nonfinished issues with a blank destination and the header bill link, taking them from the header source. Finally load the bill finished good as an issue.
 
 **Conditions**
 
@@ -1180,7 +1343,11 @@ Expand raw inputs for completion and make them nonfinished receipts into the hea
 
 - When bill or completed quantity is falsy refuse and require both.
 
-**Evidence** [stock_entry.py L4358–4390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4358-L4390) `StockEntry._add_items_for_disassembly_from_bom`
+**Edge cases**
+
+- The builder also has a preference for the order scrap warehouse, then the header source, then the order finished warehouse, but this route is entered only when no work order is linked, so that preference cannot take effect.
+
+**Evidence** [stock_entry.py L4358–4390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4358-L4390) `StockEntry._add_items_for_disassembly_from_bom`; [stock_entry.py L4280–4283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4280-L4283) `StockEntry.get_items_for_disassembly`
 
 **Tests cited** `TestStockEntry.test_bom_disassembly_values_components_per_stock_uom`
 
@@ -1197,6 +1364,10 @@ Join submitted entries to details. For an explicit source select that entry by n
 **Conditions**
 
 - An original production dataset is needed.
+
+**Edge cases**
+
+- The order-wide grouping is by item alone, so one item that is both a finished output and a component or secondary row is merged into a single row.
 
 **Porting notes**
 
@@ -1278,7 +1449,11 @@ Expand bill inputs for completed quantity. When production context requests work
 
 - Refuse falsy completion and require manufacturing quantity.
 
-**Evidence** [stock_entry.py L4512–4553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4512-L4553) `StockEntry.get_items`
+**Edge cases**
+
+- A raw code absent from the order's supplied rows gets no source from the override, and the header source fills it when the row is appended.
+
+**Evidence** [stock_entry.py L4512–4553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4512-L4553) `StockEntry.get_items`; [stock_entry.py L5735–5736](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5735-L5736) `StockEntry.add_to_stock_entry_detail`
 
 ---
 
@@ -1306,7 +1481,7 @@ Within bill generation rebuild additional costs for linked Manufacture, then for
 
 `calculation` · trigger `called-by:get_items` · applies to Stock Entry · confidence high
 
-Clear additional costs, resolve the company operating expense account and load order bill rows, using exploded rows for a multilevel order without a card. A card filters direct rows to its operation. Skip phantom rows, total direct base amounts or exploded amounts by item and retain nonstock items including null stock flags. Append a nonzero prorated total before operation costs.
+Clear additional costs, resolve the company operating expense account and load order bill rows, using exploded rows for a multilevel order without a card. A card filters direct rows to its operation. Skip phantom rows, total direct base amounts or exploded amounts by item and retain nonstock items including null stock flags. Append a nonzero prorated total before operation costs. The bill is the one on the work order, not the one on the entry, and the total is not rounded here.
 
 **Conditions**
 
@@ -1315,6 +1490,10 @@ Clear additional costs, resolve the company operating expense account and load o
 **Settings**
 
 - Company `default_operating_cost_account` receives manufacturing charges.
+
+**Edge cases**
+
+- Multilevel orders without a card total the exploded amount column, while the direct table totals the base amount column.
 
 **Formula**
 
@@ -1358,7 +1537,7 @@ Corrective charge = (corrective cost − utilized corrective cost) × completion
 
 `defaulting` · trigger `called-by:before_insert,get_items` · applies to Stock Entry · confidence high
 
-The reservation lookup also runs without a reserving work order. For a reserving work order skip purposes other than manufacturing transfer when backflush differs from BOM and transfer is required. Exit on empty reservation pool. Skip rows with any tracking and match others by item and source. After batch splitting fill original row serials with the first integer entered quantity of unbatched names joined by newlines and enable direct mode. Append pending copies, sort by code then stably by target for Manufacture, renumber from one and replace the table.
+The reservation lookup also runs without a reserving work order. For a reserving work order skip purposes other than manufacturing transfer when backflush differs from BOM and transfer is required. Exit on empty reservation pool. Skip rows with any tracking and match others by item and source. After batch splitting fill original row serials with the first integer entered quantity of unbatched names joined by newlines  and enable direct mode on every matched row, including one that received only batches. Append pending copies, sort by code then stably by target for Manufacture, renumber from one and replace the table.
 
 **Conditions**
 
@@ -1367,8 +1546,11 @@ The reservation lookup also runs without a reserving work order. For a reserving
 **Porting notes**
 
 - Serial lists are sliced without removing selected names here.
+- Reservation balances come from tracking-entry quantities but are compared with and written to the entered quantity, with no unit conversion.
+- Split rows are copies that keep the earlier stock quantity; the amount recalculation that ends item generation does not recompute it.
+- The second sort orders rows by target warehouse, so a mix of missing and textual targets cannot be ordered and would fail.
 
-**Evidence** [stock_entry.py L4572–4595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4572-L4595) `StockEntry.set_serial_batch_from_reserved_entry`; [stock_entry.py L4621–4638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4621-L4638) `StockEntry.set_serial_batch_from_reserved_entry`
+**Evidence** [stock_entry.py L4572–4595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4572-L4595) `StockEntry.set_serial_batch_from_reserved_entry`; [stock_entry.py L4621–4638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4621-L4638) `StockEntry.set_serial_batch_from_reserved_entry`; [stock_entry.py L4685–4693](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4685-L4693) `StockEntry.get_reserved_materials`; [stock_entry.py L2292–2298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2292-L2298) `StockEntry.calculate_rate_and_amount`
 
 ---
 
@@ -1459,7 +1641,7 @@ For Manufacture omit estimated secondaries with any card-recorded item and type 
 
 ### E-STK-ENTRY-185 · Process loss synchronization
 
-`calculation` · trigger `validate` · applies to Stock Entry · confidence high
+`calculation` · trigger `validate,get_items` · applies to Stock Entry · confidence high
 
 For Manufacture or Repack replace existing loss with positive pending loss rounded at loss precision if they differ at loss precision and alert the user. Read upstream order loss under [E-STK-ENTRY-073](/kb/rules/e-stk-entry-1/#e-stk-entry-073). Only when percentage, quantity and upstream loss are all falsy take the cached bill percentage. Derive missing loss from percentage, otherwise resynchronize percentage when loss and completion are truthy. Neither derivation supplies precision.
 
@@ -1471,7 +1653,7 @@ For Manufacture or Repack replace existing loss with positive pending loss round
 
 Loss = completion × percentage / 100. Percentage = loss × 100 / completion.
 
-**Evidence** [stock_entry.py L4744–4772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4744-L4772) `StockEntry.set_process_loss_qty`
+**Evidence** [stock_entry.py L4744–4772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4744-L4772) `StockEntry.set_process_loss_qty`; [stock_entry.py L4560–4562](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4560-L4562) `StockEntry.get_items`
 
 **Tests cited** `TestStockEntry.test_process_loss_percentage_resyncs_from_qty`, `TestStockEntry.test_process_loss_qty_derived_from_percentage_when_qty_blank`
 
@@ -1506,7 +1688,7 @@ Pending = planned card quantity − card pending quantity − manufactured quant
 
 ### E-STK-ENTRY-187 · Pending loss
 
-`calculation` · trigger `validate` · applies to Stock Entry · confidence high
+`calculation` · trigger `called-by:set_process_loss_qty,get_secondary_items_from_job_card` · applies to Stock Entry · confidence high
 
 Prefer linked card loss less summed process loss of submitted Manufacture entries for that card, defaulting the sum to zero. Otherwise use cumulative upstream operation loss under [E-STK-ENTRY-073](/kb/rules/e-stk-entry-1/#e-stk-entry-073) less work order process loss. Clamp either result at zero and return zero without a link.
 
@@ -1518,7 +1700,7 @@ Prefer linked card loss less summed process loss of submitted Manufacture entrie
 
 Pending loss = maximum of zero and applicable total less recorded loss.
 
-**Evidence** [stock_entry.py L4820–4833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4820-L4833) `StockEntry.get_pending_process_loss_qty`; [job_card.py L2454–2461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2454-L2461) `JobCard.get_consumed_process_loss`
+**Evidence** [stock_entry.py L4820–4833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4820-L4833) `StockEntry.get_pending_process_loss_qty`; [job_card.py L2454–2461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2454-L2461) `JobCard.get_consumed_process_loss`; [stock_entry.py L4750–4751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4750-L4751) `StockEntry.set_process_loss_qty`; [stock_entry.py L5166–5170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5166-L5170) `StockEntry.get_secondary_items_from_job_card`
 
 ---
 
@@ -1596,6 +1778,10 @@ Start with work-order-referenced batches for its product and their planned quant
 
 - Generation has a batched but nonserialized work order product with automatic order tracking enabled, or invalid batch selections are being reset.
 
+**Steps**
+
+1. Creating the bundle inserts a Serial and Batch Bundle record, ignoring permissions, at generation time, before the stock entry itself is saved.
+
 **Settings**
 
 - Manufacturing Settings `make_serial_no_batch_from_work_order` enables generated output selection.
@@ -1604,8 +1790,10 @@ Start with work-order-referenced batches for its product and their planned quant
 **Edge cases**
 
 - Reset supplies `t_warehouse` instead, leaving the requested bundle warehouse unset.
+- When the usable batches cover only part of the requested quantity, the row keeps the full quantity while the bundle holds only the covered part.
+- A finished row on a submitted Manufacture entry that carries a batch not linked to this order by reference breaks the subtraction with a lookup failure.
 
-**Evidence** [stock_entry.py L4895–4907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4895-L4907) `StockEntry.load_items_from_bom`; [stock_entry.py L4909–4916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4909-L4916) `StockEntry.set_batchwise_finished_goods`; [stock_entry.py L4918–4945](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4918-L4945) `StockEntry.add_batchwise_finished_good`; [stock_entry.py L585–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L585-L606) `StockEntry.reset_serial_batch_on_fg_row`; [serial_batch_bundle.py L1178–1198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1178-L1198) `get_empty_batches_based_work_order`; [serial_batch_bundle.py L1201–1209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1201-L1209) `get_batches_from_work_order`; [serial_batch_bundle.py L1212–1227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1212-L1227) `get_batches_from_stock_entries`; [serial_batch_bundle.py L1230–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1230-L1238) `set_batch_details_from_package`; [manufacturing_settings.json L162–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L162-L168) `<module>`
+**Evidence** [stock_entry.py L4895–4907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4895-L4907) `StockEntry.load_items_from_bom`; [stock_entry.py L4909–4916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4909-L4916) `StockEntry.set_batchwise_finished_goods`; [stock_entry.py L4918–4945](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4918-L4945) `StockEntry.add_batchwise_finished_good`; [stock_entry.py L585–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L585-L606) `StockEntry.reset_serial_batch_on_fg_row`; [serial_batch_bundle.py L1178–1198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1178-L1198) `get_empty_batches_based_work_order`; [serial_batch_bundle.py L1201–1209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1201-L1209) `get_batches_from_work_order`; [serial_batch_bundle.py L1212–1227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1212-L1227) `get_batches_from_stock_entries`; [serial_batch_bundle.py L1230–1238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1230-L1238) `set_batch_details_from_package`; [manufacturing_settings.json L162–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L162-L168) `<module>`; [stock_entry.py L7184–7231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L7184-L7231) `create_serial_and_batch_bundle`
 
 ---
 
@@ -1621,7 +1809,16 @@ Expand company bill for requested quantity with header explosion choice, request
 
 - Bill raw materials are requested.
 
-**Evidence** [stock_entry.py L4955–4993](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4955-L4993) `StockEntry.get_bom_raw_materials`
+**Edge cases**
+
+- The alternative flag is replaced by the order value even when the entry names no work order, so the bill flag does not survive unchanged.
+- When the order source applies it has no fallback in this step: a blank order item source stays blank here and is filled from the header source only when the row is appended.
+
+**Open questions**
+
+- Which value does the framework return for the order alternative permission when the entry names no work order?
+
+**Evidence** [stock_entry.py L4955–4993](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4955-L4993) `StockEntry.get_bom_raw_materials`; [stock_entry.py L5735–5738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5735-L5738) `StockEntry.add_to_stock_entry_detail`
 
 **Tests cited** `TestStockEntry.test_validation_as_per_bom_with_continuous_raw_material_consumption`
 
@@ -1653,7 +1850,7 @@ Substitute quantity = share × original numeric factor defaulting to one, rounde
 
 `calculation` · trigger `called-by:get_bom_secondary_items,_add_items_for_disassembly_from_bom` · applies to Stock Entry · confidence high
 
-Use nested outputs only with a linked order whose cached multilevel flag and manufacturing subassembly setting are both on. Otherwise query nonexploded bill secondary rows for company and quantity, default empty. Clear sources, subtract each numeric loss and round at entered precision, dropping nonpositive results.
+Use nested outputs only with a linked order whose cached multilevel flag and manufacturing subassembly setting are both on. Otherwise query nonexploded bill secondary rows for company and quantity, default empty. Clear sources, subtract each numeric loss and round at entered precision, dropping nonpositive results. The nested route takes its rows as described in [E-STK-ENTRY-452](/kb/rules/e-stk-entry-4/#e-stk-entry-452).
 
 **Conditions**
 
@@ -1666,7 +1863,7 @@ Use nested outputs only with a linked order whose cached multilevel flag and man
 
 **Formula**
 
-Net secondary = rounded bill quantity less process loss, with rounding after subtraction.
+Net secondary = (bill quantity for the request − process loss quantity) rounded at detail entered quantity precision.
 
 **Evidence** [stock_entry.py L5034–5060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5034-L5060) `StockEntry.get_secondary_items`; [manufacturing_settings.json L248–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L248-L254) `<module>`
 
@@ -1680,11 +1877,16 @@ Net secondary = rounded bill quantity less process loss, with rounding after sub
 
 `defaulting` · trigger `called-by:get_items` · applies to Stock Entry · confidence high
 
-For Manufacture and Repack retain positive card stock amounts after rounding at detail entered precision. Fetch valuation type, base cost and stock quantity for populated bill secondary names. Build rows keyed by [E-STK-ENTRY-004](/kb/rules/e-stk-entry-1/#e-stk-entry-004) with both units equal to stock unit, factor one, rounded quantity, identity, type and link, blank source and scrap or header destination under [E-STK-ENTRY-184](/kb/rules/e-stk-entry-2/#e-stk-entry-184). Append without passing a bill argument.
+For Manufacture and Repack retain positive card stock amounts after rounding at detail entered precision. Fetch valuation type, base cost and stock quantity for populated bill secondary names. Build rows keyed by [E-STK-ENTRY-004](/kb/rules/e-stk-entry-1/#e-stk-entry-004) with both units equal to stock unit, factor one, rounded quantity, identity, type and link, blank source and the production scrap warehouse for Scrap rows when set and the header target otherwise. Append without passing a bill argument.
 
 **Conditions**
 
 - Positive card secondary balances exist for Manufacture or Repack.
+
+**Edge cases**
+
+- Unlike estimated secondary rows, no order or bill target is tried when both of those are blank.
+- The valuation mode comes only from the linked bill secondary row, so a card row without a bill link carries none.
 
 **Formula**
 
@@ -1708,11 +1910,15 @@ Initialize production context if needed and return no rows without operations. J
 
 - Order operations exist.
 
+**Steps**
+
+1. Initializing the context can replace the header bill with the order bill, or clear the work order link for an order that tracks semi-finished goods, after which the card query filters on an empty order.
+
 **Formula**
 
 Recorded stock = sum of child stock quantities per group.
 
-**Evidence** [stock_entry.py L5113–5155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5113-L5155) `StockEntry.get_job_card_secondary_items`
+**Evidence** [stock_entry.py L5113–5155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5113-L5155) `StockEntry.get_job_card_secondary_items`; [stock_entry.py L4848–4857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4848-L4857) `StockEntry.set_work_order_details`
 
 **Tests cited** `TestStockEntry.test_manual_secondary_item_from_job_card_of_foreign_currency_bom`
 
@@ -1772,6 +1978,11 @@ For [E-STK-ENTRY-175](/kb/rules/e-stk-entry-2/#e-stk-entry-175) bill consumption
 
 - Linked Manufacture or consumption uses bill-based continuous consumption.
 
+**Edge cases**
+
+- The demand is not rounded here, each order item row is processed separately, and a zero completion adds nothing.
+- The order work in progress warehouse is preferred whenever it is set, without looking at the skip transfer choice.
+
 **Porting notes**
 
 - The order item query does not select the name and description fields later read from that row.
@@ -1806,7 +2017,7 @@ Look up alternative pools for order item codes excluding the current voucher onl
 
 ### E-STK-ENTRY-201 · Transfer-based consumption
 
-`calculation` · trigger `called-by:get_items` · applies to Stock Entry · confidence high
+`calculation` · trigger `called-by:get_items,make_stock_return_entry` · applies to Stock Entry · confidence high
 
 Read order availability restricted to a card only for returns. Pending production equals transferred coverage less produced and loss. Outside returns stop when pending rounds nonpositive at completion precision or completion is zero. For each pool use [E-STK-ENTRY-202](/kb/rules/e-stk-entry-2/#e-stk-entry-202) but consume the entire balance when covered less completion rounds nonpositive. Returns always use the full balance. Apply whole stock unit ceiling after any proration. Allocate batches first or trim serials to integer demand and emit only quantities nonzero at detail entered precision.
 
@@ -1818,7 +2029,7 @@ Read order availability restricted to a card only for returns. Pending productio
 
 Partial demand = available quantity × completion / material pending, rounded to 9 decimals before ceiling.
 
-**Evidence** [stock_entry.py L5296–5348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5296-L5348) `StockEntry.add_transfered_raw_materials_in_items`
+**Evidence** [stock_entry.py L5296–5348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5296-L5348) `StockEntry.add_transfered_raw_materials_in_items`; [stock_entry.py L5297–5299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5297-L5299) `StockEntry.add_transfered_raw_materials_in_items`
 
 **Tests cited** `TestStockEntry.test_material_transfer_for_manufacture_qty_precision`
 
@@ -1917,7 +2128,7 @@ Batch share = minimum of remaining demand and positive batch quantity.
 
 `defaulting` · trigger `called-by:add_transfered_raw_materials_in_items` · applies to Stock Entry · confidence high
 
-Ignore zero quantity. Issue from material warehouse to blank destination or back to original source for returns. Carry identity, description, stock unit, expense, buying center and original item. Create an outward bundle unless direct mode applies and include newline serial text when no batches are selected. In direct mode with batches and no singular serial field, append one row per batch, taking the first integer batch quantity of residual serials and removing selected names. Otherwise append once.
+Ignore zero quantity. Issue from the material warehouse with a blank destination, or with the original source as destination on a return. Carry item name, description, stock unit, expense account, buying cost center and original item. Unless direct mode applies, create an outward tracking bundle for the row under [E-STK-ENTRY-258](/kb/rules/e-stk-entry-3/#e-stk-entry-258) before the detail is appended. Set newline serial text only when serials remain and no batches were selected. In direct mode with selected batches and a blank singular serial field, append one detail per batch with that batch and its quantity, and, while serials remain, take the first integer batch quantity of them and remove the taken names. Otherwise append once with the whole quantity.
 
 **Conditions**
 
@@ -1927,6 +2138,11 @@ Ignore zero quantity. Issue from material warehouse to blank destination or back
 
 - Stock Settings `use_serial_batch_fields` selects direct tracking.
 - Stock Settings `use_serial_batch_fields` defaults to on.
+
+**Edge cases**
+
+- Serial text is taken from the remaining list in list order and is not filtered to the batch of the detail.
+- Once the serial list is exhausted a later batch detail keeps the serial text set for an earlier batch, because one detail map is reused.
 
 **Porting notes**
 
@@ -1942,7 +2158,7 @@ Ignore zero quantity. Issue from material warehouse to blank destination or back
 
 `calculation` · trigger `called-by:get_items` · applies to Stock Entry · confidence high
 
-For grouped requirements compute pending as target requirement less transferred. Permit excess when transferred production coverage plus requested completion is at most order target plus extra allowance. If desired fits pending, is positive under transferred backflush, or excess is permitted, use positive desired or else pending. Otherwise use positive pending or zero. Delete falsy quantities and alert when nothing remains.
+For grouped requirements compute pending as target requirement less transferred. Permit excess when transferred production coverage plus requested completion is at most the order target quantity plus the extra allowance. The target quantity is the order quantity, plus its process loss when `complete_work_order_based_on` is Manufactured Qty. If desired fits pending, or desired is positive under transferred backflush, or excess is permitted, request desired when positive and otherwise pending. In other cases request positive pending or zero. Delete falsy quantities and alert when nothing remains. No quantity is rounded here.
 
 **Conditions**
 
@@ -1954,11 +2170,16 @@ For grouped requirements compute pending as target requirement less transferred.
 - Manufacturing Settings `overproduction_percentage_for_work_order` has no explicit metadata default.
 - Manufacturing Settings `transfer_extra_materials_percentage` has no explicit metadata default.
 
+**Edge cases**
+
+- A negative pending balance is kept as the requested quantity when excess is permitted and desired is not positive.
+- A zero order quantity is used as a divisor without a guard when any requirement exists.
+
 **Formula**
 
 Desired = completion × required / order quantity. Extra allowance = order quantity × selected percentage / 100.
 
-**Evidence** [stock_entry.py L5536–5593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5536-L5593) `StockEntry.get_pending_raw_materials`; [manufacturing_settings.json L93–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L93-L99) `<module>`; [manufacturing_settings.json L234–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L234-L240) `<module>`
+**Evidence** [stock_entry.py L5536–5593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5536-L5593) `StockEntry.get_pending_raw_materials`; [manufacturing_settings.json L93–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L93-L99) `<module>`; [manufacturing_settings.json L234–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L234-L240) `<module>`; [work_order.py L229–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L229-L233) `WorkOrder.target_qty`
 
 **Tests cited** `TestStockEntry.test_material_transfer_for_manufacture_qty_precision`
 
@@ -2004,19 +2225,23 @@ Target total = sum of each target-scaled requirement before extra allowance unde
 
 ### E-STK-ENTRY-210 · Create stock details
 
-`defaulting` · trigger `called-by:get_items,add_raw_materials,add_finished_good,add_finished_goods,update_item_in_stock_entry_detail` · applies to Stock Entry · confidence high
+`defaulting` · trigger `called-by:get_items,set_secondary_items,set_secondary_items_from_job_card,add_finished_goods,get_unconsumed_raw_materials,update_item_in_stock_entry_detail,external` · applies to Stock Entry · confidence high
 
-Round input quantity at detail entered precision and skip nonpositive amounts unless return, secondary or valuation type, Receive from Customer or Send to Subcontractor. Clamp retained entered quantity to zero minimum. Use supplied code or string key and supplied stock unit or Item lookup by key, default entered unit to stock unit and use header warehouses only for null sides, preserving explicit blanks. Use supplied center or [E-STK-ENTRY-166](/kb/rules/e-stk-entry-2/#e-stk-entry-166) defaults. Set supplied bill argument and copy card detail only with header card.
+Round input quantity at detail entered precision and skip nonpositive amounts unless the entry is a return, the row has a secondary or valuation type, or the purpose is Receive from Customer or Send to Subcontractor. Clamp the retained entered quantity to a zero minimum, on returns too. Use the supplied code or string key and the supplied stock unit or an Item lookup by key, default entered unit to stock unit, and use header warehouses only for null sides, preserving explicit blanks. Use the supplied cost center, else the default chosen from the row map and company: project center, then item, item group and brand defaults when the row names an item, then the row or company center. Set the supplied bill argument and copy the card detail only when the header has a card.
 
 **Conditions**
 
 - A generated item map is appended.
 
+**Edge cases**
+
+- A retained row with negative input gets zero entered quantity but a negative stock quantity until later recalculation or validation.
+
 **Formula**
 
-Initial stock quantity = original input quantity × numeric factor defaulting to one, rounded at entered quantity precision before later validation.
+Stock quantity = unrounded, unclamped input quantity × numeric factor defaulting to one, rounded at entered quantity precision.
 
-**Evidence** [stock_entry.py L5678–5705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5678-L5705) `StockEntry.add_to_stock_entry_detail`; [stock_entry.py L5735–5747](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5735-L5747) `StockEntry.add_to_stock_entry_detail`
+**Evidence** [stock_entry.py L5678–5705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5678-L5705) `StockEntry.add_to_stock_entry_detail`; [stock_entry.py L5735–5747](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5735-L5747) `StockEntry.add_to_stock_entry_detail`; [get_item_details.py L1239–1285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1239-L1285) `get_default_cost_center`
 
 **Tests cited** `TestStockEntry.test_stock_entry_qty`, `TestStockEntry.test_conversion_factor_change`
 
@@ -2026,7 +2251,7 @@ Initial stock quantity = original input quantity × numeric factor defaulting to
 
 ### E-STK-ENTRY-211 · Generated detail metadata
 
-`defaulting` · trigger `called-by:get_items,add_raw_materials,add_finished_good,add_finished_goods,update_item_in_stock_entry_detail` · applies to Stock Entry · confidence high
+`defaulting` · trigger `called-by:get_items,set_secondary_items,set_secondary_items_from_job_card,add_finished_goods,get_unconsumed_raw_materials,update_item_in_stock_entry_detail,external` · applies to Stock Entry · confidence high
 
 Default alternative, finished and sample fields to zero. Copy main item as subcontracted item, all three order details, secondary type and valuation mode. Manual mode enables manual pricing and assigns numeric manual rate. Prefer explicit secondary bill link, otherwise use input row name only for typed secondaries. Copy populated configured supply link, original code, account, description, name, bundle, zero permission, direct mode, batch and serial fields.
 
@@ -2086,6 +2311,11 @@ Skip returns or no references. Fetch picked items by distinct referenced names a
 - Reject an unqualified code mismatch and identify both codes and pick list.
 - Reject a populated source differing from the picked warehouse and name both locations.
 - Reject a rounded cumulative excess and identify item, row and limit.
+
+**Edge cases**
+
+- A referenced pick row is not checked for belonging to the header pick list; the header value only appears in messages.
+- The work order allowance depends on the header work order alone, whatever the purpose.
 
 **Formula**
 
@@ -2199,7 +2429,7 @@ On submission check the inspection document status then its acceptance status in
 
 `validation` · trigger `on_cancel` · applies to Stock Entry · confidence high
 
-Before reversing a linked Send to Subcontractor check submitted reservations originating from this entry. If allowed load the selected order for update, recalculate its consumed quantities on surviving supplies and check batch coverage before item coverage.
+Before reversing a linked Send to Subcontractor check submitted reservations originating from this entry. If allowed, load the selected order with a row lock, recalculate its consumed quantities on the surviving supplies and persist changed values under [E-STK-ENTRY-454](/kb/rules/e-stk-entry-4/#e-stk-entry-454), then check batch coverage before item coverage.
 
 **Conditions**
 
@@ -2213,7 +2443,7 @@ Before reversing a linked Send to Subcontractor check submitted reservations ori
 
 - The order row serializes concurrent dispatch cancellations.
 
-**Evidence** [stock_entry.py L5859–5869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5859-L5869) `StockEntry.update_consumed_qty_in_order`; [stock_entry.py L5902–5917](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5902-L5917) `StockEntry.validate_reservation_is_not_consumed`
+**Evidence** [stock_entry.py L5859–5869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5859-L5869) `StockEntry.update_consumed_qty_in_order`; [stock_entry.py L5902–5917](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5902-L5917) `StockEntry.validate_reservation_is_not_consumed`; [subcontracting_controller.py L1724–1735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/subcontracting_controller.py#L1724-L1735) `SubcontractingController.set_consumed_qty_in_subcontract_order`
 
 ---
 
@@ -2253,6 +2483,10 @@ For distinct current actual item codes sum converted quantities by code across s
 
 - Reject a positive rounded difference and identify order, item and shortfall.
 
+**Edge cases**
+
+- The consumption query matches the receipt detail `subcontracting_order` field, so when the order is a Purchase Order its name matches nothing and consumption reads zero.
+
 **Formula**
 
 Shortage = receipt consumption − net supplied.
@@ -2267,7 +2501,7 @@ Shortage = receipt consumption − net supplied.
 
 `state` · trigger `on_submit, on_cancel` · applies to Stock Entry · confidence high
 
-Fetch all supplied children by order parent. From every submitted entry for the configured order, without purpose filtering, accumulate stock quantities by populated supply link separately for returns and other entries. Write supplied, returned and net totals per order row or zero all three if absent. Map raw codes to reserve warehouses, then refresh subcontract reservation in the bin for each current original or actual item with a mapped warehouse.
+Fetch all supplied children by order parent. From every submitted entry for the configured order, without purpose filtering, accumulate stock quantities (`transfer_qty`) by populated supply link, separately for returns and other entries, without rounding. Write supplied, returned and net totals on each order row, or zero all three when the row has none. Map raw codes to reserve warehouses, the last order row winning for a repeated code. Then for each current row whose original item, or else item, has a mapped warehouse, recalculate subcontract reservation in that bin under [E-STK-ENTRY-453](/kb/rules/e-stk-entry-4/#e-stk-entry-453). Only submitted entries count, rows with an empty supply link are ignored, rows of return entries (`is_return`) accumulate into `returned_qty` and all others into `supplied_qty`, and the net total can be negative because it is not clamped at zero.
 
 **Conditions**
 
@@ -2281,7 +2515,7 @@ Fetch all supplied children by order parent. From every submitted entry for the 
 
 `total_supplied_qty` = `supplied_qty` − `returned_qty`.
 
-**Evidence** [stock_entry.py L5943–5981](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5943-L5981) `StockEntry.update_subcontract_order_supplied_items`; [stock_entry.py L6898–6933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6898-L6933) `get_supplied_items`
+**Evidence** [stock_entry.py L5943–5981](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5943-L5981) `StockEntry.update_subcontract_order_supplied_items`; [stock_entry.py L6898–6933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6898-L6933) `get_supplied_items`; [stock_entry.py L6898–6933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6898-L6933) `get_supplied_items`
 
 ---
 
@@ -2300,6 +2534,10 @@ For rows with both original entry and detail references fetch outward details by
 **Refused when**
 
 - If cumulative receipts exceed original transferred stock quantity reject and identify the excess row.
+
+**Edge cases**
+
+- The cap compares the summed and original stock quantities without rounding either.
 
 **Evidence** [stock_entry.py L5983–6004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5983-L6004) `StockEntry.get_stock_in_transferred_qty`; [stock_entry.py L6770–6778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6770-L6778) `get_outward_rows`; [stock_entry.py L6781–6789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6781-L6789) `get_transferred_qty_map`
 
@@ -2357,7 +2595,7 @@ For each populated inspection on an inspection-required entry persist reference 
 
 `state` · trigger `on_submit, on_cancel` · applies to Stock Entry · confidence high
 
-For Material Transfer take each request once. When the outgoing entry added to transit, resolve the original detail request if the row’s own request has not been seen. Skip empty or repeated references. Apply the requested state from [E-STK-ENTRY-027](/kb/rules/e-stk-entry-1/#e-stk-entry-027) or [E-STK-ENTRY-028](/kb/rules/e-stk-entry-1/#e-stk-entry-028), downgrading Completed to In Transit when summed requested movement exceeds summed completed movement. Persist `transfer_status` directly.
+For Material Transfer take each request once. When the outgoing entry added to transit, resolve the original detail request if the row’s own request has not been seen. Skip empty or repeated references. Apply the requested state from [E-STK-ENTRY-027](/kb/rules/e-stk-entry-1/#e-stk-entry-027) or [E-STK-ENTRY-028](/kb/rules/e-stk-entry-1/#e-stk-entry-028), downgrading Completed to In Transit when summed requested movement exceeds summed completed movement. Persist `transfer_status` directly. The two sums are compared without rounding. Any excess of requested over completed movement, however small, therefore keeps the request In Transit. The sums cover every submitted detail row that names the request, with no filter on purpose, warehouse or company, so receiving-leg rows that carry the request add the same amount to both sums and only transit rows (`add_to_transit` set on the parent) can create a difference, through `transferred_qty`.
 
 **Conditions**
 
@@ -2367,7 +2605,7 @@ For Material Transfer take each request once. When the outgoing entry added to t
 
 Across submitted details for this request, requested movement sums stock quantities and completed movement sums transferred quantities for transit parents and full stock quantities otherwise.
 
-**Evidence** [stock_entry.py L6062–6083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6062-L6083) `StockEntry.set_material_request_transfer_status`; [stock_entry.py L7249–7267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L7249-L7267) `get_transferred_qty`
+**Evidence** [stock_entry.py L6062–6083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6062-L6083) `StockEntry.set_material_request_transfer_status`; [stock_entry.py L7249–7267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L7249-L7267) `get_transferred_qty`; [stock_entry.py L7249–7267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L7249-L7267) `get_transferred_qty`; [stock_entry.py L6076–6083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6076-L6083) `StockEntry.set_material_request_transfer_status`
 
 **Tests cited** `TestStockEntry.test_add_to_transit_entry`
 
@@ -2377,23 +2615,29 @@ Across submitted details for this request, requested movement sums stock quantit
 
 ### E-STK-ENTRY-226 · Finished order serial selection
 
-`defaulting` · trigger `called-by:reset_serial_batch_on_fg_row` · applies to Stock Entry · confidence high
+`defaulting` · trigger `called-by:reset_serial_batch_on_fg_row,make_stock_entry` · applies to Stock Entry · confidence high
 
-For each unbundled finished row matching production item query Inactive Serial No records with that item and order and no warehouse, earliest creation first. If available take the first integer entered quantity, create an inward bundle at the target and disable direct mode. Leave rows alone when no serials exist.
+For each unbundled finished row matching the production item, query Inactive Serial No records with that item and order and no warehouse, earliest creation first. If any exist, take the first integer entered quantity of them, request a bundle for the target warehouse under [E-STK-ENTRY-258](/kb/rules/e-stk-entry-3/#e-stk-entry-258), assign the returned name and disable direct mode. Leave rows alone when no serials exist.
 
 **Conditions**
 
 - The order item has serial or batch tracking and Manufacturing Settings `make_serial_no_batch_from_work_order` is enabled.
+- It runs when finished row tracking is reset for a serialized item, and after items are generated for a new work order entry of any purpose other than Disassemble.
 
 **Settings**
 
 - Manufacturing Settings `make_serial_no_batch_from_work_order` defaults to off.
 
+**Edge cases**
+
+- A batch-only item without serial records gets nothing from this step.
+- An entered quantity below one selects no serials, yet the row bundle link is still overwritten with an empty value and direct mode disabled.
+
 **Porting notes**
 
 - Each matching row queries the same pool independently.
 
-**Evidence** [stock_entry.py L6085–6114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6085-L6114) `StockEntry.set_serial_no_batch_for_finished_good`; [stock_entry.py L6116–6133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6116-L6133) `StockEntry.get_available_serial_nos`; [manufacturing_settings.json L162–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L162-L168) `<module>`
+**Evidence** [stock_entry.py L6085–6114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6085-L6114) `StockEntry.set_serial_no_batch_for_finished_good`; [stock_entry.py L6116–6133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6116-L6133) `StockEntry.get_available_serial_nos`; [manufacturing_settings.json L162–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L162-L168) `<module>`; [stock_entry.py L603–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L603-L604) `StockEntry.reset_serial_batch_on_fg_row`; [work_order.py L3783–3784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3783-L3784) `make_stock_entry`
 
 ---
 
@@ -2403,17 +2647,21 @@ For each unbundled finished row matching production item query Inactive Serial N
 
 `state` · trigger `on_submit, on_cancel` · applies to Stock Entry · confidence high
 
-For linked subcontract dispatch or Material Transfer call the trusted order update without a separate order write check. Submitted Draft becomes Open, otherwise receipts at least 100 percent yield Completed and positive partial receipts yield Partially Received. With no receipts sum net supplied and required quantities by raw code. No nonzero supply gives Open, any shortage at net supply precision gives Partial Material Transferred, otherwise Material Transferred. Cancelled orders become Cancelled. Persist changed status and refresh requests, ordered and reserved balances and subcontract work order quantities.
+For linked subcontract dispatch or Material Transfer call the trusted order update without a separate order write check. Submitted Draft becomes Open, otherwise receipts at least 100 percent yield Completed and positive partial receipts yield Partially Received. With no receipts sum net supplied and required quantities by raw code. No nonzero supply gives Open, any shortage at net supply precision gives Partial Material Transferred, otherwise Material Transferred. Cancelled orders become Cancelled. Persist changed status and refresh requests, ordered and reserved balances and subcontract work order quantities. The status is recomputed from progress even when the order was Closed, provided its purchase order passes the status check. Reservations are released only when the resulting status is Closed.
 
 **Conditions**
 
 - A Subcontracting Order is linked on either applicable purpose.
 
+**Refused when**
+
+- For a Closed subcontracting order refuse when its purchase order is Closed or On Hold, naming the document and status.
+
 **Porting notes**
 
-- A closed order invokes an additional purchase order status check.
+- A closed order invokes an additional purchase order status check before recomputation.
 
-**Evidence** [stock_entry.py L6135–6143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6135-L6143) `StockEntry.update_subcontracting_order_status`; [subcontracting_order.py L782–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L782-L786) `set_subcontracting_order_status`; [subcontracting_order.py L423–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L423-L450) `SubcontractingOrder.update_status`; [subcontracting_order.py L452–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L452-L467) `SubcontractingOrder.get_transfer_status`
+**Evidence** [stock_entry.py L6135–6143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6135-L6143) `StockEntry.update_subcontracting_order_status`; [subcontracting_order.py L782–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L782-L786) `set_subcontracting_order_status`; [subcontracting_order.py L423–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L423-L450) `SubcontractingOrder.update_status`; [subcontracting_order.py L452–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L452-L467) `SubcontractingOrder.get_transfer_status`; [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`
 
 ---
 
@@ -2423,13 +2671,13 @@ For linked subcontract dispatch or Material Transfer call the trusted order upda
 
 `state` · trigger `on_submit, on_cancel` · applies to Stock Entry · confidence high
 
-When a pick list exists refresh transferred quantities using [E-STK-ENTRY-006](/kb/rules/e-stk-entry-1/#e-stk-entry-006), then refresh bundle delivery quantities, list status and picked work order quantity in that order. The status helper has no effect for an empty link.
+When a pick list is linked, first set each referenced Pick List Item `transferred_qty` to the sum of `transfer_qty` over submitted stock details that reference it, including this entry rows on submission and excluding them on cancellation, using the binding in [E-STK-ENTRY-006](/kb/rules/e-stk-entry-1/#e-stk-entry-006). Then refresh bundle delivery quantities, list status and picked work order quantity in that order. Nothing happens for an empty link.
 
 **Conditions**
 
 - A pick list is linked.
 
-**Evidence** [stock_entry.py L6145–6151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6145-L6151) `StockEntry.update_pick_list_status`; [stock_entry.py L268–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L268-L276) `StockEntry.__init__`; [pick_list.py L1218–1223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1218-L1223) `update_pick_list_status`
+**Evidence** [stock_entry.py L6145–6151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6145-L6151) `StockEntry.update_pick_list_status`; [stock_entry.py L268–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L268-L276) `StockEntry.__init__`; [pick_list.py L1218–1223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1218-L1223) `update_pick_list_status`; [status_updater.py L634–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L634-L649) `StatusUpdater.update_qty`; [status_updater.py L687–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L687-L726) `StatusUpdater._update_children`
 
 ---
 
@@ -2437,13 +2685,13 @@ When a pick list exists refresh transferred quantities using [E-STK-ENTRY-006](/
 
 ### E-STK-ENTRY-229 · Complete mapped rows
 
-`defaulting` · trigger `called-by:make_stock_in_entry` · applies to Stock Entry · confidence high
+`defaulting` · trigger `called-by:make_stock_in_entry,external` · applies to Stock Entry · confidence high
 
-For mapped documents recalculate stock quantities first, then historical availability and then pricing with default flags. This sequence does not itself fetch work order details.
+Recalculate stock quantities first, then historical availability and then rates and amounts with default flags. This sequence does not itself fetch work order details.
 
 **Conditions**
 
-- A mapper calls the missing-value handler.
+- A mapper or other document builder calls this handler on a new entry.
 
 **Evidence** [stock_entry.py L6153–6157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6153-L6157) `StockEntry.set_missing_values`
 
@@ -2457,13 +2705,18 @@ For mapped documents recalculate stock quantities first, then historical availab
 
 `integration` · trigger `api:erpnext.stock.doctype.stock_entry.stock_entry.move_sample_to_retention_warehouse` · applies to Stock Entry · confidence high
 
-Decode text items as JSON, resolve the authorized company retention warehouse and create a Material Transfer with standard type. Only process inputs having both sample quantity and bundle. Duplicate each as an unsaved outward bundle at target or fallback warehouse. For every original batch validate its sample independently against stock quantity or fallback entered quantity and locate the first matching duplicate detail.
+Decode text items as JSON, resolve the authorized company retention warehouse under [E-STK-ENTRY-251](/kb/rules/e-stk-entry-3/#e-stk-entry-251) and create a Material Transfer with the standard type. Only process inputs having both sample quantity and bundle. Copy each bundle as an unsaved outward bundle at the row target warehouse, else its warehouse. For every batch of the original bundle check the requested sample under [E-STK-ENTRY-250](/kb/rules/e-stk-entry-3/#e-stk-entry-250), against stock quantity or else entered quantity, and locate the first matching entry of the copy.
 
 **Conditions**
 
-- Company and candidate items are supplied.
+- A company and candidate items are supplied, from the Sample Retention Stock Entry action of a submitted receipt or manufacture entry, or of a purchase receipt.
 
-**Evidence** [stock_entry.py L6221–6261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6221-L6261) `move_sample_to_retention_warehouse`
+**Edge cases**
+
+- Only entries carrying a batch produce the batch list, so a bundle holding serial numbers without batches is skipped silently.
+- Each batch is checked against the whole row sample quantity; the request is not split or reduced across batches.
+
+**Evidence** [stock_entry.py L6221–6261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6221-L6261) `move_sample_to_retention_warehouse`; [stock_entry.js L544–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L544-L556) `<module>`; [stock_entry.js L839–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L839-L852) `<module>`; [purchase_receipt.js L347–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L347-L362) `<module>`
 
 **Tests cited** `TestStockEntry.test_sample_retention_stock_entry`
 
@@ -2475,11 +2728,16 @@ Decode text items as JSON, resolve the authorized company retention warehouse an
 
 `integration` · trigger `api:erpnext.stock.doctype.stock_entry.stock_entry.move_sample_to_retention_warehouse` · applies to Stock Entry · confidence high
 
-For serialized batches keep up to the integer allowed sample of matching entries whose Serial No exists at source, counting actual selections. For nonserialized batches change the first matching quantity and accumulate the allowed amount. Remove the first match for a zero allowance. For nonzero totals replace entries with selected serial rows if any, save the bundle and append a transfer detail to retention with quantity total, valuation as basic rate, units, factor default one and bundle. Return the unsaved document as a dictionary only when rows exist.
+For serialized batches keep up to the integer allowed sample of matching entries whose Serial No exists at the source warehouse, counting the actual selections. For nonserialized batches change the quantity of the first matching entry and accumulate the allowed amount. Remove the first matching entry for a zero allowance. When the total is nonzero, replace the entries with the selected serial entries if any, save the bundle and append a transfer row to the retention warehouse with the total as quantity, the input valuation rate as basic rate, the input units, the conversion factor defaulting to one and the bundle. The bundle is saved although the returned entry is not. Return the entry as a dictionary only when rows exist.
 
 **Conditions**
 
 - [E-STK-ENTRY-230](/kb/rules/e-stk-entry-2/#e-stk-entry-230) prepared a sample bundle.
+
+**Edge cases**
+
+- A negative allowance, possible when retained stock already exceeds the item maximum, is truthy: it slices entries from the end for serialized batches and adds a negative quantity otherwise.
+- The sample total is written as the entered quantity together with the input unit and factor, without conversion.
 
 **Evidence** [stock_entry.py L6221–6226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6221-L6226) `move_sample_to_retention_warehouse`; [stock_entry.py L6260–6299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6260-L6299) `move_sample_to_retention_warehouse`
 
@@ -2493,11 +2751,12 @@ For serialized batches keep up to the integer allowed sample of matching entries
 
 `integration` · trigger `api:erpnext.stock.doctype.stock_entry.stock_entry.make_stock_in_entry` · applies to Stock Entry · confidence high
 
-Map a submitted Material Transfer with `add_to_transit` equal to 1 into the optional target. Set outgoing reference from its name and copy original detail and parent references, serials and batch for rows with strictly positive stock remainder after rounding. Return the mapped document.
+Map a submitted Material Transfer with `add_to_transit` equal to 1 into the optional target. Set the outgoing reference from its name and copy original detail and parent references, serials and batch for rows with a strictly positive stock remainder after rounding. Return the mapped document. The mapper checks source read permission, and target create permission when strict user permissions are not applied.
 
 **Conditions**
 
 - The caller supplies a source name and optionally an existing target.
+- The form offers it as End Transit on a submitted transit transfer whose `per_transferred` is below 100, and as a Transit Entry item source on a draft.
 
 **Refused when**
 
@@ -2507,7 +2766,7 @@ Map a submitted Material Transfer with `add_to_transit` equal to 1 into the opti
 
 Stock remainder = stock quantity − transferred quantity rounded at detail stock precision.
 
-**Evidence** [stock_entry.py L6303–6308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6303-L6308) `make_stock_in_entry`; [stock_entry.py L6306–6308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6306-L6308) `make_stock_in_entry.get_remaining_transfer_qty`; [stock_entry.py L6358–6387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6358-L6387) `make_stock_in_entry`
+**Evidence** [stock_entry.py L6303–6308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6303-L6308) `make_stock_in_entry`; [stock_entry.py L6306–6308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6306-L6308) `make_stock_in_entry.get_remaining_transfer_qty`; [stock_entry.py L6358–6387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6358-L6387) `make_stock_in_entry`; [mapper.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L101) `get_mapped_doc`; [stock_entry.js L342–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L342-L354) `<module>`; [stock_entry.js L577–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L577-L599) `<module>`
 
 **Tests cited** `TestStockEntry.test_add_to_transit_entry`, `TestStockEntry.test_end_transit_maps_smallest_remaining_qty`
 
@@ -2604,7 +2863,7 @@ After search sanitization return work order names and production items for submi
 
 `defaulting` · trigger `api:erpnext.stock.doctype.stock_entry.stock_entry.get_work_order_details` · applies to Stock Entry · confidence high
 
-Load the named order and check read permission. Return enabled bill mode, order bill, multilevel flag, work-in-progress and finished warehouses and the purpose-specific pending quantity under [E-STK-ENTRY-238](/kb/rules/e-stk-entry-2/#e-stk-entry-238). The company argument is not used for filtering.
+Load the named order and check read permission. Return enabled bill mode, order bill, multilevel flag, work-in-progress and finished warehouses and the purpose-specific pending quantity under [E-STK-ENTRY-238](/kb/rules/e-stk-entry-2/#e-stk-entry-238). The company argument is not used for filtering. The work order form calls this when a work order is chosen without a job card, writes bill mode, bill, completion quantity and multilevel flag, fills a blank target with work-in-progress for material transfer and with finished goods for Manufacture, fills a blank source with work-in-progress for Manufacture and consumption, and then fetches items.
 
 **Conditions**
 
@@ -2614,7 +2873,7 @@ Load the named order and check read permission. Return enabled bill mode, order 
 
 - Deny an unreadable work order before returning defaults.
 
-**Evidence** [stock_entry.py L6415–6426](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6415-L6426) `get_work_order_details`
+**Evidence** [stock_entry.py L6415–6426](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6415-L6426) `get_work_order_details`; [stock_entry.js L1756–1795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L1756-L1795) `<module>`
 
 ---
 
@@ -2624,7 +2883,7 @@ Load the named order and check read permission. Return enabled bill mode, order 
 
 `calculation` · trigger `called-by:get_work_order_details` · applies to Stock Entry · confidence high
 
-Disassemble uses produced less disassembled. Material Transfer for Manufacture uses target less transferred coverage. Manufacture starts from target, capped at transferred coverage only when transfer is required and coverage nonzero, and subtracts produced and loss. All other purposes use order quantity less produced. Round at order quantity precision before clamping to zero.
+Disassemble uses produced less disassembled. Material Transfer for Manufacture uses the target quantity less transferred coverage. Manufacture starts from the target quantity, capped at transferred coverage only when transfer is required and coverage is nonzero, and subtracts produced and process loss. All other purposes use order quantity less produced. The target quantity is order quantity, plus process loss when `complete_work_order_based_on` is Manufactured Qty. Round at order quantity precision before clamping to zero.
 
 **Conditions**
 
@@ -2634,7 +2893,7 @@ Disassemble uses produced less disassembled. Material Transfer for Manufacture u
 
 Default = maximum of zero and rounded purpose balance.
 
-**Evidence** [stock_entry.py L6429–6445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6429-L6445) `get_pending_fg_qty`
+**Evidence** [stock_entry.py L6429–6445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6429-L6445) `get_pending_fg_qty`; [work_order.py L229–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L229-L233) `WorkOrder.target_qty`
 
 ---
 
@@ -2642,7 +2901,7 @@ Default = maximum of zero and rounded purpose balance.
 
 ### E-STK-ENTRY-239 · Operating component utilization
 
-`calculation` · trigger `called-by:get_remaining_operating_cost` · applies to Stock Entry · confidence high
+`calculation` · trigger `called-by:get_remaining_operating_cost,_get_operation_cost_and_qty` · applies to Stock Entry · confidence high
 
 Join landed charges to submitted Manufacture entries matching order and bill. Restrict to flagged operating charges for the requested operation. Group by operation and component and return both sums alongside component identity.
 

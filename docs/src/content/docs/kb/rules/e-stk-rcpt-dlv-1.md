@@ -1,5 +1,5 @@
 ---
-title: "E-STK-RCPT-DLV: rules 001 to 112"
+title: "E-STK-RCPT-DLV: rules 001 to 1018"
 description: "Rule catalogue for Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection, part 1 of 9."
 sidebar:
   hidden: true
@@ -12,23 +12,32 @@ Part 1 of 9 for [Purchase receipt, delivery note, landed cost, packing, shipping
 
 <a id="e-stk-rcpt-dlv-001"></a>
 
-### E-STK-RCPT-DLV-001 · Shipment lifecycle
+### E-STK-RCPT-DLV-001 · Shipment save checks and status
 
-`state` · trigger `validate` · applies to Shipment · confidence high
+`state` · trigger `validate, on_cancel, on_discard` · applies to Shipment · confidence high
 
-Validation checks parcels, pickup, parties and notes in that order before deriving value and weight. Draft documents receive Draft status. Discard and cancellation persist Cancelled.
+Every validation of a Shipment runs, in this order, the parcel checks, the pickup time and date checks, the party checks and the Delivery Note checks, then derives the value of goods and the total weight. When the document is a draft (document status 0) the `status` field is then set to Draft. Cancelling a submitted Shipment and discarding a draft both store the status Cancelled directly. The first failing check stops the save.
 
 **Conditions**
 
-- Validation checks parcels, pickup, parties and notes in that order before deriving value and weight.
+- The status is reset to Draft only while the document status is 0; a validation during submission leaves it for the submission step.
 
 **Steps**
 
-1. Validation checks parcels, pickup, parties and notes in that order before deriving value and weight.
-2. Draft documents receive Draft status.
-3. Discard and cancellation persist Cancelled.
+1. Check the parcels (`validate_weight`).
+2. Check the pickup window and date.
+3. Check and normalise the two parties.
+4. Check the Delivery Note rows.
+5. Set the value of goods, then the total weight.
+6. Set the status to Draft on a draft.
 
-**Evidence** [shipment.py L73–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L73-L74) `Shipment.on_discard`; [shipment.py L76–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L76-L84) `Shipment.validate`; [shipment.py L96–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L96-L97) `Shipment.on_cancel`
+**Edge cases**
+
+- An amended copy is a draft again, so its status becomes Draft.
+- An edit after submission does not run this sequence; only the pickup check of [E-STK-RCPT-DLV-005](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-005) runs.
+- No step of this sequence, submission or cancellation sets the statuses Booked or Completed.
+
+**Evidence** [shipment.py L76–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L76-L84) `Shipment.validate`; [shipment.py L73–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L73-L74) `Shipment.on_discard`; [shipment.py L86–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L86-L87) `Shipment.before_update_after_submit`; [shipment.py L96–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L96-L97) `Shipment.on_cancel`
 
 ---
 
@@ -38,16 +47,20 @@ Validation checks parcels, pickup, parties and notes in that order before derivi
 
 `state` · trigger `on_submit` · applies to Shipment · confidence high
 
-Submission requires at least one parcel and positive numeric goods value before persisting Submitted.
+On submission the Shipment must have at least one parcel row, and its value of goods (`value_of_goods`, read as a number with a missing value counting as 0) must be greater than 0. The parcel check comes first. When both pass, the status Submitted is stored directly.
 
 **Conditions**
 
-- Submission requires at least one parcel and positive numeric goods value before persisting Submitted.
+- The normal validation of [E-STK-RCPT-DLV-001](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-001) has already run.
 
 **Refused when**
 
-- Missing parcels block submission with a request for parcel details.
-- A nonpositive declaration blocks submission and requires a positive value.
+- Submission is refused when the parcel table is empty, asking for parcel information.
+- Submission is refused when the value of goods is zero or negative, stating that it must be greater than zero.
+
+**Edge cases**
+
+- A draft may be saved without parcels or with a zero declared value; only submission refuses it.
 
 **Evidence** [shipment.py L89–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L89-L94) `Shipment.on_submit`
 
@@ -59,23 +72,17 @@ Submission requires at least one parcel and positive numeric goods value before 
 
 `validation` · trigger `validate` · applies to Shipment · confidence high
 
-For each shipment parcel convert the weight to a number and require it to be positive. Convert the count to an integer by truncation and require the result to be at least one. Check length, width and height in that order and reject negative values. Zero dimensions pass.
-
-**Conditions**
-
-- For each shipment parcel convert the weight to a number and require it to be positive.
-- Convert the count to an integer by truncation and require the result to be at least one.
+Each parcel row is checked in row order. The weight, read as a number, must be greater than 0. The parcel count, converted to a whole number (a fraction is truncated and a missing or unreadable value becomes 0), must be at least 1. Then length, width and height are checked in that order and none may be negative; a zero or missing dimension passes. The first failure stops the validation.
 
 **Refused when**
 
-- Nonpositive weight fails the weight check.
-- A count below one fails with the row and minimum.
-- A negative dimension fails with its row and field.
+- A weight that is zero, negative or missing is refused.
+- A count below 1 is refused, naming the row.
+- A negative length, width or height is refused, naming the row and the dimension.
 
 **Edge cases**
 
-- Check length, width and height in that order and reject negative values.
-- Zero dimensions pass.
+- A Shipment with no parcel rows passes this check; submission refuses it ([E-STK-RCPT-DLV-002](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-002)).
 
 **Evidence** [shipment.py L99–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L99-L113) `Shipment.validate_weight`
 
@@ -85,24 +92,15 @@ For each shipment parcel convert the weight to a number and require it to be pos
 
 <a id="e-stk-rcpt-dlv-004"></a>
 
-### E-STK-RCPT-DLV-004 · Shipment mass
+### E-STK-RCPT-DLV-004 · Shipment total weight
 
 `calculation` · trigger `validate` · applies to Shipment · confidence high
 
-Sum numeric parcel weight times count across positive counts only. Store the unrounded result in `total_weight`.
-
-**Conditions**
-
-- Sum numeric parcel weight times count across positive counts only.
-
-**Steps**
-
-1. Sum numeric parcel weight times count across positive counts only.
-2. Store the unrounded result in `total_weight`.
+On every validation the total weight (`total_weight`) is recomputed as the sum, over parcel rows whose `count` is greater than 0, of the row weight times the row count. A missing weight counts as 0. The result is not rounded and no unit is converted. Any value previously held in the field is overwritten, and with no parcels it becomes 0.
 
 **Formula**
 
-`total_weight` = sum(weight × count)
+`total_weight` = Σ (weight × `count`) over rows with `count` &gt; 0
 
 **Evidence** [shipment.py L115–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L115-L116) `Shipment.set_total_weight`; [shipment.py L118–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L118-L119) `Shipment.get_total_weight`
 
@@ -112,44 +110,52 @@ Sum numeric parcel weight times count across positive counts only. Store the unr
 
 <a id="e-stk-rcpt-dlv-005"></a>
 
-### E-STK-RCPT-DLV-005 · Pickup window
+### E-STK-RCPT-DLV-005 · Pickup window and date
 
-`validation` · trigger `validate` · applies to Shipment · confidence high
+`validation` · trigger `validate, on_update_after_submit` · applies to Shipment · confidence high
 
-Validation and edits after submission require a strictly later end when both times exist. Check the date against today only on creation or a date change. The pickup date must be today or later when the date check applies.
+When both `pickup_from` and `pickup_to` are present, the end time must be strictly later than the start time. Separately, when the Shipment is new or its `pickup_date` has changed, the pickup date must not be earlier than today. An unchanged past date is accepted, so an existing Shipment can still be saved or submitted after its pickup day. Both checks run on validation and again on every edit after submission.
 
 **Conditions**
 
-- Validation and edits after submission require a strictly later end when both times exist.
-- Check the date against today only on creation or a date change.
-- The pickup date must be today or later when the date check applies.
+- The time comparison runs only when both times hold a value.
+- The date comparison runs only for a new document or a changed date.
 
 **Refused when**
 
-- Equal or reversed times require a later end.
-- A new or changed past date requires today or later.
+- An end time equal to or earlier than the start time is refused.
+- A new or changed pickup date before today is refused.
 
-**Evidence** [shipment.py L121–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L121-L126) `Shipment.validate_pickup_time`; [shipment.py L86–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L86-L87) `Shipment.before_update_after_submit`
+**Edge cases**
+
+- A missing pickup date is converted to the current date by the date helper, so it passes this check (the schema separately marks the field as required).
+- A new copy or amendment carrying an old pickup date is refused until the date is updated, because a new document is always checked.
+
+**Porting notes**
+
+- The date and time fields stay editable after submission, which is why the check is repeated at that stage.
+
+**Evidence** [shipment.py L121–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L121-L126) `Shipment.validate_pickup_time`; [shipment.py L86–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L86-L87) `Shipment.before_update_after_submit`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `getdate`
 
 ---
 
 <a id="e-stk-rcpt-dlv-006"></a>
 
-### E-STK-RCPT-DLV-006 · Party normalization
+### E-STK-RCPT-DLV-006 · Party selection and normalisation
 
 `validation` · trigger `validate` · applies to Shipment · confidence high
 
-For pickup and delivery independently require the selected company, customer or supplier. Clear both other party slots and copy the selection into pickup or `delivery_to`.
-
-**Conditions**
-
-- For pickup and delivery independently require the selected company, customer or supplier.
+The pickup side is processed first, then the delivery side. For each side the chosen type (`pickup_from_type` or `delivery_to_type`: Company, Customer or Supplier) decides which field must be filled (`pickup_company`, `pickup_customer`, `pickup_supplier` or the `delivery_` equivalents). The other two party fields of that side are emptied. The chosen party name is then written to `pickup` for the pickup side or `delivery_to` for the delivery side.
 
 **Refused when**
 
-- A missing selection identifies the side and required type.
+- The save is refused when the field matching the chosen type is empty, naming the type and the side.
 
-**Evidence** [shipment.py L128–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L128-L140) `Shipment.validate_parties`
+**Edge cases**
+
+- Because the pickup side is completed, including its link check, before the delivery side starts, only the first problem is reported.
+
+**Evidence** [shipment.py L128–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L128-L140) `Shipment.validate_parties`; [shipment.py L47–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L47-L56) `Shipment`
 
 **Tests cited** `TestShipment.test_parties_addresses_and_contacts_are_validated`
 
@@ -161,22 +167,20 @@ For pickup and delivery independently require the selected company, customer or 
 
 `validation` · trigger `validate` · applies to Shipment · confidence high
 
-On creation or changes to that side’s company, customer, supplier, address or contact name, require a Dynamic Link for each supplied Address and Contact matching parent type and name and party type and name. Skip absent links and unchanged sides.
-
-**Conditions**
-
-- On creation or changes to that side’s company, customer, supplier, address or contact name, require a Dynamic Link for each supplied Address and Contact matching parent type and name and party type and name.
-- Skip absent links and unchanged sides.
+For a side, the address and contact links are checked when the Shipment is new or when any of that side's company, customer, supplier, address name or contact name fields has changed. The supplied address (`pickup_address_name` or `delivery_address_name`) and then the supplied contact name must each have a Dynamic Link record whose parent is that Address or Contact and whose linked type and name are the chosen party. An empty address or contact is skipped, and an unchanged side is not re-checked.
 
 **Refused when**
 
-- An unrelated record is refused with its identity and the selected party.
+- An address that is not linked to the chosen party is refused, naming both.
+- A contact that is not linked to the chosen party is refused, naming both.
 
 **Edge cases**
 
-- Skip absent links and unchanged sides.
+- The rule applies to company parties as well as customers and suppliers.
+- Only the existence of the link is tested; this check does not look at whether the address is disabled or at its address type.
+- The pickup contact person (a user) is not checked here.
 
-**Evidence** [shipment.py L139–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L139-L140) `Shipment.validate_parties`; [shipment.py L142–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L142-L146) `Shipment.has_party_details_changed`; [shipment.py L148–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L148-L156) `Shipment.validate_party_links`; [shipment.py L208–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L208-L214) `is_linked_to_party`
+**Evidence** [shipment.py L139–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L139-L140) `Shipment.validate_parties`; [shipment.py L142–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L142-L146) `Shipment.has_party_details_changed`; [shipment.py L148–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L148-L156) `Shipment.validate_party_links`; [shipment.py L208–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L208-L214) `is_linked_to_party`; [shipment.py L31–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L31-L46) `Shipment`
 
 **Tests cited** `TestShipment.test_parties_addresses_and_contacts_are_validated`
 
@@ -184,17 +188,21 @@ On creation or changes to that side’s company, customer, supplier, address or 
 
 <a id="e-stk-rcpt-dlv-008"></a>
 
-### E-STK-RCPT-DLV-008 · Duplicate shipment notes
+### E-STK-RCPT-DLV-008 · Duplicate Delivery Note rows
 
 `validation` · trigger `validate` · applies to Shipment · confidence high
 
-Track note names within this shipment and check each new name immediately. Separate shipments can reuse the same note.
+The Delivery Note rows are processed in order. A row whose `delivery_note` already appeared on an earlier row of the same Shipment is refused. Otherwise the name is remembered and that row is validated ([E-STK-RCPT-DLV-009](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-009)) before the next row is looked at. The same Delivery Note may appear in several Shipments, and no check compares the Delivery Note customer with the delivery party.
 
 **Refused when**
 
-- Repeating a note identifies the duplicate and row.
+- A repeated Delivery Note is refused, naming the row and the note.
 
-**Evidence** [shipment.py L158–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L158-L169) `Shipment.validate_delivery_notes`
+**Edge cases**
+
+- A Shipment without Delivery Note rows passes.
+
+**Evidence** [shipment.py L158–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L158-L169) `Shipment.validate_delivery_notes`; [shipment.py L171–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L171-L174) `Shipment.validate_delivery_note_row`
 
 **Tests cited** `TestShipment.test_delivery_note_rows_are_validated`, `TestShipment.test_delivery_note_in_more_than_one_shipment`
 
@@ -202,24 +210,24 @@ Track note names within this shipment and check each new name immediately. Separ
 
 <a id="e-stk-rcpt-dlv-009"></a>
 
-### E-STK-RCPT-DLV-009 · Shipment note valuation
+### E-STK-RCPT-DLV-009 · Delivery Note state and row total
 
 `validation` · trigger `validate` · applies to Shipment · confidence high
 
-Read each note by name with a write lock only when the shipment is submitted. Require submitted status and overwrite the row total with `base_grand_total` regardless of delivery customer.
-
-**Conditions**
-
-- Read each note by name with a write lock only when the shipment is submitted.
-- Require submitted status and overwrite the row total with `base_grand_total` regardless of delivery customer.
+For each row the Delivery Note's document status and `base_grand_total` (its total in company currency) are read on every validation. The note must be submitted (status 1). The row's `grand_total` is then overwritten with `base_grand_total`, whatever was entered before. When the Shipment itself is being submitted (its document status is already 1) the read also locks the Delivery Note row until the transaction ends, so the note cannot be cancelled at the same time.
 
 **Refused when**
 
-- An unsubmitted note is refused by name and row.
+- A Delivery Note that is a draft or cancelled is refused, naming the row and the note.
+
+**Edge cases**
+
+- This check does not test whether the Delivery Note is a return, so a submitted return note added by hand is accepted and contributes its total; the automated test about returns only covers creating a Shipment from a return note.
+- No currency conversion or rounding is applied here.
 
 **Porting notes**
 
-- Keep the lock through commit to serialize against cancellation.
+- Keep the lock until commit to serialise submission against cancellation of the Delivery Note.
 
 **Evidence** [shipment.py L171–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L171-L186) `Shipment.validate_delivery_note_row`
 
@@ -229,33 +237,30 @@ Read each note by name with a write lock only when the shipment is submitted. Re
 
 <a id="e-stk-rcpt-dlv-010"></a>
 
-### E-STK-RCPT-DLV-010 · Declared value
+### E-STK-RCPT-DLV-010 · Declared value of goods
 
 `calculation` · trigger `validate` · applies to Shipment · confidence high
 
-Replace a zero or absent declaration with the sum of numeric note totals. Also replace an unchanged declaration if a previous snapshot exists and its declaration equals its own note sum after rounding both to declaration precision. Preserve other nonzero overrides.
-
-**Conditions**
-
-- Replace a zero or absent declaration with the sum of numeric note totals.
-- Also replace an unchanged declaration if a previous snapshot exists and its declaration equals its own note sum after rounding both to declaration precision.
+The value of goods (`value_of_goods`) is replaced by the sum of the Delivery Note row totals (`grand_total`, missing counting as 0) in two cases. The first is that the current value is zero or empty. The second is that a saved previous version exists, the value was not changed in this save, and the previous value equals the sum of the previous version's row totals when both are rounded to the precision of `value_of_goods`. In every other case the entered value is kept, so a user can declare only part of the goods.
 
 **Steps**
 
-1. Replace a zero or absent declaration with the sum of numeric note totals.
-2. Also replace an unchanged declaration if a previous snapshot exists and its declaration equals its own note sum after rounding both to declaration precision.
-3. Preserve other nonzero overrides.
+1. Run after the row totals have been refreshed from the Delivery Notes ([E-STK-RCPT-DLV-009](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-009)).
+2. Decide whether the value is empty or still the calculated one.
+3. Write the unrounded sum of the current rows.
 
 **Edge cases**
 
-- Replace a zero or absent declaration with the sum of numeric note totals.
-- Also replace an unchanged declaration if a previous snapshot exists and its declaration equals its own note sum after rounding both to declaration precision.
+- A new Shipment has no previous version, so any non-zero value on it, including one copied from another Shipment, is kept.
+- A user value that happens to equal the calculated sum is treated as calculated on later saves and follows changes of the rows.
+- With no Delivery Note rows a recalculated value is 0, which blocks submission ([E-STK-RCPT-DLV-002](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-002)).
+- A negative non-zero value is kept on save.
 
 **Formula**
 
-`value_of_goods` = sum(`grand_total`) when recalculated
+`value_of_goods` = Σ `grand_total` over the Delivery Note rows, when recalculated
 
-**Evidence** [shipment.py L188–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L188-L193) `Shipment.set_value_of_goods`; [shipment.py L195–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L195-L201) `Shipment.is_value_of_goods_calculated`; [shipment.py L204–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L204-L205) `get_delivery_notes_value`
+**Evidence** [shipment.py L188–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L188-L193) `Shipment.set_value_of_goods`; [shipment.py L195–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L195-L201) `Shipment.is_value_of_goods_calculated`; [shipment.py L204–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L204-L205) `get_delivery_notes_value`; [shipment.py L80–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L80-L81) `Shipment.validate`
 
 **Tests cited** `TestShipment.test_calculated_value_of_goods_follows_delivery_notes`
 
@@ -267,74 +272,62 @@ Replace a zero or absent declaration with the sum of numeric note totals. Also r
 
 `permission` · trigger `api:erpnext.stock.doctype.shipment.shipment.get_address_name` · applies to Shipment · confidence high
 
-Require select access on the named party. Among enabled linked addresses with shipping flag or Shipping type, sort flag descending. Return the first flagged address or the sole candidate, otherwise return null.
-
-**Conditions**
-
-- Require select access on the named party.
-- Among enabled linked addresses with shipping flag or Shipping type, sort flag descending.
-- Return the first flagged address or the sole candidate, otherwise return null.
+The caller needs the select right on the record named by `ref_doctype` and `docname`; the type is not limited to party types. The lookup then takes addresses linked to that record that are not disabled and either have the shipping flag (`is_shipping_address` = 1) or the address type Shipping, sorted with flagged ones first. It returns the first address when that one is flagged, otherwise the only candidate when there is exactly one, otherwise nothing.
 
 **Refused when**
 
-- Party selection without select rights is denied.
+- A caller without the select right on the named record is refused.
 
 **Edge cases**
 
-- Return the first flagged address or the sole candidate, otherwise return null.
+- Two or more unflagged Shipping-type addresses give no result.
+- Which of several flagged addresses is returned is not fixed by any further ordering.
+- The address query itself does not apply user permissions.
 
-**Evidence** [shipment.py L218–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L218-L220) `get_address_name`; [party.py L1102–1132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L1102-L1132) `get_party_shipping_address`
+**Evidence** [shipment.py L217–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L217-L220) `get_address_name`; [party.py L1113–1133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L1113-L1133) `get_party_shipping_address`; [shipment.js L354–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L354-L377) `<module>`
 
 ---
 
 <a id="e-stk-rcpt-dlv-012"></a>
 
-### E-STK-RCPT-DLV-012 · Shipment contact lookup
+### E-STK-RCPT-DLV-012 · Party contact lookup
 
 `permission` · trigger `api:erpnext.stock.doctype.shipment.shipment.get_contact_name` · applies to Shipment · confidence high
 
-Require select access on the party. Among Contact dynamic links matching type and name return the first primary, otherwise the first result or null. No ordering is specified.
-
-**Conditions**
-
-- Require select access on the party.
-- Among Contact dynamic links matching type and name return the first primary, otherwise the first result or null.
+The caller needs the select right on the record named by `ref_doctype` and `docname`. All Contact links (Dynamic Link rows with parent type Contact) pointing at that record are read. The first one whose contact is marked primary (`is_primary_contact`) is returned, otherwise the first row, otherwise nothing.
 
 **Refused when**
 
-- Party selection without select rights is denied.
+- A caller without the select right on the named record is refused.
 
 **Edge cases**
 
-- Among Contact dynamic links matching type and name return the first primary, otherwise the first result or null.
-- No ordering is specified.
+- The query states no ordering, so the choice among several equal candidates depends on the database.
+- No filter on contact status is applied and the query does not apply user permissions.
 
-**Evidence** [shipment.py L224–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L224-L226) `get_contact_name`; [contact.py L346–368](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/contact/contact.py#L346-L368) `get_default_contact`
+**Evidence** [shipment.py L223–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L223-L226) `get_contact_name`; [contact.py L346–368](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/contact/contact.py#L346-L368) `get_default_contact`
 
 ---
 
 <a id="e-stk-rcpt-dlv-013"></a>
 
-### E-STK-RCPT-DLV-013 · Company contact lookup
+### E-STK-RCPT-DLV-013 · Company user contact lookup
 
 `permission` · trigger `api:erpnext.stock.doctype.shipment.shipment.get_company_contact` · applies to Shipment · confidence high
 
-Require Shipment write permission. Read the given user’s first, last and full names, email, phone and mobile directly. Supply mobile as phone when phone is absent.
-
-**Conditions**
-
-- Require Shipment write permission.
-- Supply mobile as phone when phone is absent.
+The caller needs the write right on the Shipment document type (no particular Shipment is checked). The lookup then reads `first_name`, `last_name`, `full_name`, `email`, `phone` and `mobile_no` of the User record given in `user`, without requiring any right on User. When `phone` is empty it is filled with `mobile_no`. The six values are returned.
 
 **Refused when**
 
-- Without Shipment write access the request is denied.
+- A caller without write access to Shipment is refused.
 
 **Edge cases**
 
-- Supply mobile as phone when phone is absent.
+- Any user name may be asked for, not only the caller's own.
+- An unknown user is not handled and the call fails when the phone field is read.
+- Because of the fallback, the returned `phone` is empty only when both numbers are empty.
 
-**Evidence** [shipment.py L230–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L230-L248) `get_company_contact`
+**Evidence** [shipment.py L229–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L229-L248) `get_company_contact`
 
 **Tests cited** `TestShipment.test_company_contact_needs_shipment_access`, `TestShipment.test_company_contact_for_user_without_user_read_access`
 
@@ -342,19 +335,15 @@ Require Shipment write permission. Read the given user’s first, last and full 
 
 <a id="e-stk-rcpt-dlv-014"></a>
 
-### E-STK-RCPT-DLV-014 · Template dimensions
+### E-STK-RCPT-DLV-014 · Parcel template dimensions
 
 `validation` · trigger `validate` · applies to Shipment Parcel Template · confidence high
 
-A parcel template requires strictly positive length, width, height and weight after numeric conversion.
-
-**Conditions**
-
-- A parcel template requires strictly positive length, width, height and weight after numeric conversion.
+When a Shipment Parcel Template is saved, `length`, `width`, `height` and `weight` are checked in that order. Each is read as a number (missing counts as 0) and must be greater than 0. This is stricter than the parcel rows of a Shipment, where a zero dimension is allowed ([E-STK-RCPT-DLV-003](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-003)).
 
 **Refused when**
 
-- The first nonpositive field is identified and must be positive.
+- The first of the four fields that is zero, negative or missing is refused, naming that field.
 
 **Evidence** [shipment_parcel_template.py L27–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment_parcel_template/shipment_parcel_template.py#L27-L32) `ShipmentParcelTemplate.validate`
 
@@ -364,45 +353,23 @@ A parcel template requires strictly positive length, width, height and weight af
 
 <a id="e-stk-rcpt-dlv-015"></a>
 
-### E-STK-RCPT-DLV-015 · Shipment selectors
+### E-STK-RCPT-DLV-015 · Shipment · address, contact and delivery note choices
 
 `defaulting` · trigger `client` · applies to Shipment · confidence high
 
-Filter contacts and addresses by side and selected party, specifying own addresses only for companies. Offer submitted noncancelled notes. Refresh hides address and contact controls, address changes render with company mode for companies, and save copies party names to pickup and `delivery_to`. Booked appears green.
+Pickup and delivery address choices are limited to addresses linked to the party selected on that side, through `address_query`; only when the side's type is Company does the query also ask for the company's own addresses. Contact choices on each side are limited to contacts linked to that side's party. The delivery note rows offer only submitted notes whose status is not Cancelled.
 
-**Conditions**
-
-- Filter contacts and addresses by side and selected party, specifying own addresses only for companies.
-- Refresh hides address and contact controls, address changes render with company mode for companies, and save copies party names to pickup and `delivery_to`.
-
-**Steps**
-
-1. Filter contacts and addresses by side and selected party, specifying own addresses only for companies.
-2. Offer submitted noncancelled notes.
-3. Refresh hides address and contact controls, address changes render with company mode for companies, and save copies party names to pickup and `delivery_to`.
-4. Booked appears green.
-
-**Evidence** [shipment.js L4–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L4-L71) `<module>`; [shipment.js L159–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L159-L172) `<module>`; [shipment_list.js L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment_list.js#L1-L8) `<module>`
+**Evidence** [shipment.js L5–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L5-L59) `<module>`
 
 ---
 
 <a id="e-stk-rcpt-dlv-016"></a>
 
-### E-STK-RCPT-DLV-016 · Party type change
+### E-STK-RCPT-DLV-016 · Shipment · changing the pickup or delivery party type
 
 `defaulting` · trigger `client` · applies to Shipment · confidence high
 
-Clear the two unrelated party slots. Company uses the default company, while other types clear that side’s address and contact names, displays and email plus pickup contact person on pickup. Hide the note table for supplier delivery only.
-
-**Conditions**
-
-- Hide the note table for supplier delivery only.
-
-**Steps**
-
-1. Clear the two unrelated party slots.
-2. Company uses the default company, while other types clear that side’s address and contact names, displays and email plus pickup contact person on pickup.
-3. Hide the note table for supplier delivery only.
+Choosing Company as `pickup_from_type` sets `pickup_company` to the user's default company and empties `pickup_customer` and `pickup_supplier`, but leaves the pickup address and contact fields as they are. Any other value empties the pickup address, contact, contact email and `pickup_contact_person`; Customer also empties company and supplier, and Supplier empties customer and company. The delivery side behaves the same way for its own fields, without a contact person. The delivery note table is hidden when `delivery_to_type` is Supplier and shown otherwise.
 
 **Evidence** [shipment.js L122–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L122-L158) `<module>`; [shipment.js L423–447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L423-L447) `<module>`
 
@@ -410,54 +377,27 @@ Clear the two unrelated party slots. Company uses the default company, while oth
 
 <a id="e-stk-rcpt-dlv-017"></a>
 
-### E-STK-RCPT-DLV-017 · Company selection
+### E-STK-RCPT-DLV-017 · Shipment · company address and company contact on selection
 
 `defaulting` · trigger `client` · applies to Shipment · confidence high
 
-For a selected company on its own side request the first own address by company title and link, applying the name or empty result only if company still matches. Set pickup contact person to session user even on delivery. Display that user’s full name, email and phone falling back to mobile and store email.
+When a company is chosen on a side whose type is Company, the form asks for one own-company address whose `address_title` and linked company are that company, and puts its name (or empty when none) into the side's address field, but only if the company has not changed in the meantime. It also loads the session user's contact data for that side.
 
-**Conditions**
-
-- For a selected company on its own side request the first own address by company title and link, applying the name or empty result only if company still matches.
-
-**Steps**
-
-1. For a selected company on its own side request the first own address by company title and link, applying the name or empty result only if company still matches.
-2. Set pickup contact person to session user even on delivery.
-3. Display that user’s full name, email and phone falling back to mobile and store email.
-
-**Refused when**
-
-- Missing name, email or both telephone numbers clears that side’s company and contact display and requests profile completion.
-
-**Edge cases**
-
-- For a selected company on its own side request the first own address by company title and link, applying the name or empty result only if company still matches.
-
-**Evidence** [shipment.js L72–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L72-L121) `<module>`; [shipment.js L280–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L280-L337) `<module>`
+**Evidence** [shipment.js L72–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L72-L121) `<module>`; [shipment.js L326–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L326-L337) `<module>`
 
 ---
 
 <a id="e-stk-rcpt-dlv-018"></a>
 
-### E-STK-RCPT-DLV-018 · Reachable contact
+### E-STK-RCPT-DLV-018 · Shipment · selected contact must have email or telephone
 
 `validation` · trigger `client` · applies to Shipment · confidence high
 
-On either nonempty contact change, append available email and phone or fallback mobile to the returned display and copy email when present. No response leaves fields alone.
-
-**Conditions**
-
-- On either nonempty contact change, append available email and phone or fallback mobile to the returned display and copy email when present.
+When a pickup or delivery contact is chosen, the form loads its details. It builds the display from the contact display text, the email, the phone, and the mobile number only when there is no phone, and copies a present email to that side's contact email. When the call returns nothing the fields are left unchanged.
 
 **Refused when**
 
-- If all three channels are absent clear the name and display and request contact details.
-
-**Edge cases**
-
-- On either nonempty contact change, append available email and phone or fallback mobile to the returned display and copy email when present.
-- No response leaves fields alone.
+- The contact is refused when it has no email, phone or mobile number; the contact name and display of that side are cleared and the user is told to add them, with a link to the contact.
 
 **Evidence** [shipment.js L173–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L173-L232) `<module>`
 
@@ -465,27 +405,11 @@ On either nonempty contact change, append available email and phone or fallback 
 
 <a id="e-stk-rcpt-dlv-019"></a>
 
-### E-STK-RCPT-DLV-019 · Pickup user
+### E-STK-RCPT-DLV-019 · Shipment · pickup contact person display
 
 `defaulting` · trigger `client` · applies to Shipment · confidence high
 
-Load the chosen pickup user or, only for company pickup with no choice, the session user. Show first and last name, optional email and phone or fallback mobile. Store email if present.
-
-**Conditions**
-
-- Load the chosen pickup user or, only for company pickup with no choice, the session user.
-- Store email if present.
-
-**Steps**
-
-1. Load the chosen pickup user or, only for company pickup with no choice, the session user.
-2. Show first and last name, optional email and phone or fallback mobile.
-3. Store email if present.
-
-**Edge cases**
-
-- Load the chosen pickup user or, only for company pickup with no choice, the session user.
-- Show first and last name, optional email and phone or fallback mobile.
+When `pickup_contact_person` changes to a user, or is emptied while `pickup_from_type` is Company (then the session user is used), the form loads that user through `get_company_contact`. It shows first and last name, email, phone, and the mobile number only when there is no phone, and stores a present email in `pickup_contact_email`. When it is emptied for another pickup type nothing happens.
 
 **Evidence** [shipment.js L233–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L233-L279) `<module>`
 
@@ -493,20 +417,11 @@ Load the chosen pickup user or, only for company pickup with no choice, the sess
 
 <a id="e-stk-rcpt-dlv-020"></a>
 
-### E-STK-RCPT-DLV-020 · External party selection
+### E-STK-RCPT-DLV-020 · Shipment · address and contact of a chosen customer or supplier
 
 `defaulting` · trigger `client` · applies to Shipment · confidence high
 
-Customer and supplier changes on delivery clear delivery details first. On either side, request shipping address and default contact for nonempty parties and apply only successful nonempty names.
-
-**Conditions**
-
-- On either side, request shipping address and default contact for nonempty parties and apply only successful nonempty names.
-
-**Steps**
-
-1. Customer and supplier changes on delivery clear delivery details first.
-2. On either side, request shipping address and default contact for nonempty parties and apply only successful nonempty names.
+Changing the delivery customer or supplier first clears the delivery address and contact fields, even when the party is being emptied. Choosing a customer or supplier on either side then fetches its default address name through `get_address_name` and default contact through `get_contact_name`, and applies each only when the server returns a value. The pickup side does not clear fields in this step.
 
 **Evidence** [shipment.js L338–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L338-L401) `<module>`
 
@@ -514,24 +429,15 @@ Customer and supplier changes on delivery clear delivery details first. On eithe
 
 <a id="e-stk-rcpt-dlv-021"></a>
 
-### E-STK-RCPT-DLV-021 · Template insertion and pickup date
+### E-STK-RCPT-DLV-021 · Shipment · add a parcel from a template and check the pickup date
 
 `automation` · trigger `client` · applies to Shipment · confidence high
 
-Adding a selected template appends a parcel copying dimensions and weight without setting count explicitly. Changing pickup date checks against today.
-
-**Conditions**
-
-- Adding a selected template appends a parcel copying dimensions and weight without setting count explicitly.
-
-**Steps**
-
-1. Adding a selected template appends a parcel copying dimensions and weight without setting count explicitly.
-2. Changing pickup date checks against today.
+Using the add-template button with a `parcel_template` selected appends a `shipment_parcel` row and copies the template's `length`, `width`, `height` and `weight`; the row count is not set by this code. Changing `pickup_date` to a date earlier than today is rejected in the browser.
 
 **Refused when**
 
-- An earlier date is refused as past.
+- An earlier pickup date than today is refused as being in the past.
 
 **Evidence** [shipment.js L402–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L402-L422) `<module>`
 
@@ -539,36 +445,30 @@ Adding a selected template appends a parcel copying dimensions and weight withou
 
 <a id="e-stk-rcpt-dlv-022"></a>
 
-### E-STK-RCPT-DLV-022 · Note table edits
+### E-STK-RCPT-DLV-022 · Shipment · duplicate delivery note check and declared value accumulation
 
-`calculation` · trigger `client` · applies to Shipment · confidence high
+`calculation` · trigger `client` · applies to Shipment, Shipment Delivery Note · confidence medium
 
-Reject a selected note already on any other index. A truthy changed row total increases the current declaration by that total using floating parsing and nearest integer rounding with ties upward. No prior contribution is subtracted. The email removal utility removes grid rows matching the specified email.
-
-**Conditions**
-
-- A truthy changed row total increases the current declaration by that total using floating parsing and nearest integer rounding with ties upward.
-
-**Steps**
-
-1. Reject a selected note already on any other index.
-2. A truthy changed row total increases the current declaration by that total using floating parsing and nearest integer rounding with ties upward.
-3. No prior contribution is subtracted.
-4. The email removal utility removes grid rows matching the specified email.
+Selecting a delivery note that already appears on another row is rejected. When a row's `grand_total` changes to a non-zero value, `value_of_goods` becomes the current `value_of_goods` plus that row total, rounded to the nearest whole number with halves going upward. Nothing is subtracted when a row is changed or removed.
 
 **Refused when**
 
-- A repeated note requests correction at its row.
+- A delivery note repeated on another row is refused, naming the row.
 
 **Edge cases**
 
-- No prior contribution is subtracted.
+- The duplicated value itself is not cleared by this code.
+- An email-row removal helper in the same file has no caller in it.
+
+**Open questions**
+
+- The row `grand_total` is read-only with no fetch expression, so which action sets it in the browser and fires this handler is not shown here.
 
 **Formula**
 
-`value_of_goods` = nearest integer of old `value_of_goods` + `grand_total`
+new `value_of_goods` = nearest whole number of (`value_of_goods` + row `grand_total`)
 
-**Evidence** [shipment.js L448–485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L448-L485) `<module>`
+**Evidence** [shipment.js L457–485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L457-L485) `<module>`
 
 ---
 
@@ -578,15 +478,11 @@ Reject a selected note already on any other index. A truthy changed row total in
 
 `validation` · trigger `validate` · applies to Quality Inspection Template · confidence high
 
-Check all specifications for repeats before checking formulas and values in row order.
-
-**Conditions**
-
-- Check all specifications for repeats before checking formulas and values in row order.
+Saving a Quality Inspection Template first checks all parameter rows for repeats: a `specification` that equals one on an earlier row is refused. Only after every row has passed this check are the rows validated one by one, in row order, for the formula ([E-STK-RCPT-DLV-025](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-025)) and then for the acceptance values ([E-STK-RCPT-DLV-024](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-024)).
 
 **Refused when**
 
-- A repeated specification identifies its parameter and row.
+- A repeated specification is refused, naming the row and the parameter.
 
 **Evidence** [quality_inspection_template.py L28–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py#L28-L32) `QualityInspectionTemplate.validate`; [quality_inspection_template.py L34–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py#L34-L44) `QualityInspectionTemplate.validate_duplicate_parameters`
 
@@ -596,25 +492,20 @@ Check all specifications for repeats before checking formulas and values in row 
 
 <a id="e-stk-rcpt-dlv-024"></a>
 
-### E-STK-RCPT-DLV-024 · Nonformula criteria
+### E-STK-RCPT-DLV-024 · Template acceptance values
 
 `validation` · trigger `validate` · applies to Quality Inspection Template · confidence high
 
-Skip formula rows. Numeric lower limits may equal but cannot exceed numeric upper limits. Text criteria require a truthy value.
-
-**Conditions**
-
-- Skip formula rows.
-- Text criteria require a truthy value.
+A template row that is not formula based is checked for values that could never pass. For a numeric row the minimum (`min_value`), read as a number with missing as 0, must not exceed the maximum (`max_value`); equal limits are allowed. For a non-numeric row the acceptance `value` must not be empty. Formula based rows skip both checks.
 
 **Refused when**
 
-- Inverted bounds identify the parameter and row.
-- A missing text criterion requires a value for that parameter.
+- A numeric row whose minimum is greater than its maximum is refused, naming the row and parameter.
+- A non-numeric row without an acceptance value is refused, naming the row and parameter.
 
 **Edge cases**
 
-- Skip formula rows.
+- A numeric row with neither limit set passes here, and an inspection made from it then accepts only readings equal to 0 (see [E-STK-RCPT-DLV-046](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-046)).
 
 **Evidence** [quality_inspection_template.py L46–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py#L46-L62) `QualityInspectionTemplate.validate_acceptance_values`
 
@@ -624,19 +515,15 @@ Skip formula rows. Numeric lower limits may equal but cannot exceed numeric uppe
 
 <a id="e-stk-rcpt-dlv-025"></a>
 
-### E-STK-RCPT-DLV-025 · Formula presence
+### E-STK-RCPT-DLV-025 · Template formula presence
 
 `validation` · trigger `validate` · applies to Quality Inspection Template · confidence high
 
-Formula rows require a nonblank `acceptance_formula` after string conversion and trimming.
-
-**Conditions**
-
-- Formula rows require a nonblank `acceptance_formula` after string conversion and trimming.
+A template row flagged `formula_based_criteria` must have an `acceptance_formula` that is not empty after converting it to text and trimming blanks. The formula is not parsed or evaluated when the template is saved.
 
 **Refused when**
 
-- An empty formula identifies the parameter and row.
+- A formula row with a blank formula is refused, naming the row and parameter.
 
 **Evidence** [quality_inspection_template.py L64–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py#L64-L70) `QualityInspectionTemplate.validate_acceptance_formula`
 
@@ -646,28 +533,13 @@ Formula rows require a nonblank `acceptance_formula` after string conversion and
 
 <a id="e-stk-rcpt-dlv-026"></a>
 
-### E-STK-RCPT-DLV-026 · Template retrieval
+### E-STK-RCPT-DLV-026 · Template criteria retrieval
 
-`defaulting` · trigger `validate` · applies to Quality Inspection Template · confidence high
+`defaulting` · trigger `called-by:set_acceptance_criteria_from_template, get_item_specification_details` · applies to Quality Inspection Template, Quality Inspection · confidence high
 
-Return an empty list without a template. Otherwise select its Item Quality Inspection Parameter children by parent name and template type in index order, including specification, value, formula, numeric and formula flags and both bounds.
+Given a template name, the criteria are the Item Quality Inspection Parameter rows whose parent is that template, in row order (`idx`), with `specification`, `value`, `acceptance_formula`, `numeric`, `formula_based_criteria`, `min_value` and `max_value`. Without a template name the result is an empty list. The parameter group is not part of the result.
 
-**Conditions**
-
-- Return an empty list without a template.
-- Otherwise select its Item Quality Inspection Parameter children by parent name and template type in index order, including specification, value, formula, numeric and formula flags and both bounds.
-
-**Steps**
-
-1. Return an empty list without a template.
-2. Otherwise select its Item Quality Inspection Parameter children by parent name and template type in index order, including specification, value, formula, numeric and formula flags and both bounds.
-
-**Edge cases**
-
-- Return an empty list without a template.
-- Otherwise select its Item Quality Inspection Parameter children by parent name and template type in index order, including specification, value, formula, numeric and formula flags and both bounds.
-
-**Evidence** [quality_inspection_template.py L73–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py#L73-L90) `get_template_details`
+**Evidence** [quality_inspection_template.py L73–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py#L73-L90) `get_template_details`; [quality_inspection.py L104–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L104-L110) `QualityInspection.set_acceptance_criteria_from_template`; [quality_inspection.py L239–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L239-L244) `QualityInspection.get_item_specification_details`
 
 ---
 
@@ -737,6 +609,10 @@ For in-process Job Cards prefer the inspection’s template over the item’s. O
 
 1. For in-process Job Cards prefer the inspection’s template over the item’s.
 2. Overlay matching specification criteria on existing readings, leaving unmatched ones intact.
+
+**Edge cases**
+
+- Criteria are re-applied on every validation of such an inspection, overwriting values edited on matching readings.
 
 **Evidence** [quality_inspection.py L103–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L103-L110) `QualityInspection.set_acceptance_criteria_from_template`
 
@@ -816,6 +692,8 @@ Only with complete reference and no assigned row, search the corresponding Item 
 **Edge cases**
 
 - Only with complete reference and no assigned row, search the corresponding Item children or Stock Entry Detail by parent and item below cancelled status.
+- A row reference once set is never re-evaluated, even if the item or reference is later changed.
+- For a Job Card reference the search runs over its Job Card Item rows.
 
 **Evidence** [quality_inspection.py L122–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L122-L157) `QualityInspection.set_child_row_reference`
 
@@ -939,7 +817,7 @@ Before submission require a positive numeric `sample_size` and then a status for
 
 ### E-STK-RCPT-DLV-037 · Populate readings
 
-`defaulting` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.QualityInspection.get_item_specification_details` · applies to Quality Inspection · confidence high
+`defaulting` · trigger `validate; api:erpnext.stock.doctype.quality_inspection.quality_inspection.QualityInspection.get_item_specification_details` · applies to Quality Inspection · confidence high
 
 Use the selected template or fetch the item default. Without either leave readings intact. Otherwise replace them with template criteria, initially Accepted, fetching each specification’s parameter group.
 
@@ -957,8 +835,10 @@ Use the selected template or fetch the item default. Without either leave readin
 **Edge cases**
 
 - Otherwise replace them with template criteria, initially Accepted, fetching each specification’s parameter group.
+- Validation calls this when an inspection with an item has no readings; the form calls it when the template is changed. The chosen template is stored on the inspection.
+- Each new reading copies specification, value, acceptance formula, numeric and formula flags and the minimum and maximum.
 
-**Evidence** [quality_inspection.py L230–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L230-L247) `QualityInspection.get_item_specification_details`
+**Evidence** [quality_inspection.py L230–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L230-L247) `QualityInspection.get_item_specification_details`; [quality_inspection.py L80–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L80-L81) `QualityInspection.validate`; [quality_inspection_template.py L73–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py#L73-L90) `get_template_details`; [quality_inspection.js L81–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.js#L81-L86) `<module>`
 
 **Tests cited** `TestQualityInspection.test_make_quality_inspections_from_linked_document`
 
@@ -980,8 +860,10 @@ Try the named BOM first, then look up a BOM named by `item_code`. Assign that re
 **Edge cases**
 
 - Assign that result and invoke reading population including its item fallback.
+- The form calls this when an item is chosen and no template is set; creating an inspection from a BOM also calls it.
+- The assignment replaces any template already set, even with an empty value, before the item default is consulted.
 
-**Evidence** [quality_inspection.py L250–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L250-L259) `QualityInspection.get_quality_inspection_template`
+**Evidence** [quality_inspection.py L250–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L250-L259) `QualityInspection.get_quality_inspection_template`; [quality_inspection.js L69–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.js#L69-L73) `<module>`; [quality_inspection.py L660–662](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L660-L662) `make_quality_inspection`
 
 ---
 
@@ -1010,8 +892,9 @@ A blank or Warn policy for unsubmitted inspections writes inspection references 
 **Edge cases**
 
 - A blank or Warn policy for unsubmitted inspections writes inspection references on update.
+- Frappe runs the update hook during submission as well, so under a blank or Warn policy a draft is linked at every save and again at submission.
 
-**Evidence** [quality_inspection.py L261–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L261-L267) `QualityInspection.on_update`; [quality_inspection.py L269–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L269-L274) `QualityInspection.on_submit`; [stock_settings.json L132–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L132-L138) `<module>`
+**Evidence** [quality_inspection.py L261–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L261-L267) `QualityInspection.on_update`; [quality_inspection.py L269–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L269-L274) `QualityInspection.on_submit`; [stock_settings.json L132–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L132-L138) `<module>`; [document.py L1797–1799](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1797-L1799) `Document.run_post_save_methods`
 
 **Tests cited** `TestQualityInspection.test_doc_update_published_for_reference_on_submit`
 
@@ -1062,7 +945,11 @@ Discard and cancellation synchronize links and persist Cancelled. Cancellation i
 2. Cancellation ignores Serial and Batch Bundle links.
 3. Deletion explicitly requests link removal.
 
-**Evidence** [quality_inspection.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L73-L75) `QualityInspection.on_discard`; [quality_inspection.py L306–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L306-L310) `QualityInspection.on_cancel`; [quality_inspection.py L312–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L312-L313) `QualityInspection.on_trash`
+**Edge cases**
+
+- A discarded draft has already been given cancelled document status by Frappe when the hook runs, so its references are cleared rather than written.
+
+**Evidence** [quality_inspection.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L73-L75) `QualityInspection.on_discard`; [quality_inspection.py L306–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L306-L310) `QualityInspection.on_cancel`; [quality_inspection.py L312–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L312-L313) `QualityInspection.on_trash`; [document.py L1711–1713](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1711-L1713) `Document.discard`
 
 **Tests cited** `TestQualityInspection.test_status_follows_cancellation`, `TestQualityInspection.test_delete_cancelled_qi_after_its_receipt_is_deleted`
 
@@ -1070,28 +957,36 @@ Discard and cancellation synchronize links and persist Cancelled. Cancellation i
 
 <a id="e-stk-rcpt-dlv-042"></a>
 
-### E-STK-RCPT-DLV-042 · Job Card link
+### E-STK-RCPT-DLV-042 · Job Card link is written, overwritten or blanked
 
 `state` · trigger `called-by:update_qc_reference` · applies to Quality Inspection · confidence high
 
-For a named Job Card matching the inspection item by finished good or fallback production item, write inspection name when below cancelled status and removal was not requested, otherwise blank. Copy modification time. Notify an existing named reference even without a match.
+For an inspection whose reference is a named Job Card, the update applies only when the inspection item equals the Job Card's produced item, which is its `finished_good` or, when that is empty, its `production_item`. The system then writes the inspection name to the Job Card's `quality_inspection` when the inspection is not cancelled and removal was not requested, and writes a blank otherwise, copying the inspection's modification time to `modified`. The write does not look at which inspection the Job Card currently names, so writing one inspection replaces another's link, and cancelling, discarding or deleting a matching inspection blanks a link that points to a different one. Item rows of other reference types are protected against this ([E-STK-RCPT-DLV-043](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-043)). An existing reference document is notified of the update even when the item did not match.
 
 **Conditions**
 
-- For a named Job Card matching the inspection item by finished good or fallback production item, write inspection name when below cancelled status and removal was not requested, otherwise blank.
-- Notify an existing named reference even without a match.
+- The reference type is Job Card, the reference has a name and the inspection item equals the produced item.
+- On save the update runs only when the Stock Settings value `action_if_quality_inspection_is_not_submitted` is empty or `Warn`; on submit only when it is `Stop`. Cancellation, discard and deletion run it regardless of that value.
 
 **Steps**
 
-1. For a named Job Card matching the inspection item by finished good or fallback production item, write inspection name when below cancelled status and removal was not requested, otherwise blank.
-2. Copy modification time.
-3. Notify an existing named reference even without a match.
+1. Read `finished_good` and `production_item` of the Job Card and take the first non-empty one.
+2. On a match, write `quality_inspection` and `modified` directly in the database.
+3. Notify the reference document if it exists.
+
+**Settings**
+
+- Stock Settings `action_if_quality_inspection_is_not_submitted` decides whether the link is written on save or on submit.
 
 **Edge cases**
 
-- For a named Job Card matching the inspection item by finished good or fallback production item, write inspection name when below cancelled status and removal was not requested, otherwise blank.
+- A Job Card that does not exist or has neither item field gives no produced item, so an inspection with an item does not match it.
 
-**Evidence** [quality_inspection.py L320–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L320-L324) `QualityInspection.get_job_card_produced_item`; [quality_inspection.py L326–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L326-L339) `QualityInspection.update_qc_reference`; [quality_inspection.py L381–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L381-L386) `QualityInspection.update_qc_reference`
+**Porting notes**
+
+- The write is a direct database update that bypasses Job Card validation. Decide whether to keep the unprotected overwrite and blanking.
+
+**Evidence** [quality_inspection.py L320–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L320-L324) `QualityInspection.get_job_card_produced_item`; [quality_inspection.py L326–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L326-L339) `QualityInspection.update_qc_reference`; [quality_inspection.py L381–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L381-L386) `QualityInspection.update_qc_reference`; [quality_inspection.py L261–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L261-L267) `QualityInspection.on_update`; [quality_inspection.py L269–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L269-L274) `QualityInspection.on_submit`; [quality_inspection.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L73-L75) `QualityInspection.on_discard`; [quality_inspection.py L306–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L306-L309) `QualityInspection.on_cancel`; [quality_inspection.py L312–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L312-L313) `QualityInspection.on_trash`
 
 **Tests cited** `TestQualityInspection.test_qi_updates_job_card_reference`, `TestQualityInspection.test_qi_job_card_reference_respects_production_item`
 
@@ -1099,60 +994,58 @@ For a named Job Card matching the inspection item by finished good or fallback p
 
 <a id="e-stk-rcpt-dlv-043"></a>
 
-### E-STK-RCPT-DLV-043 · Transaction inspection link
+### E-STK-RCPT-DLV-043 · Write the inspection onto transaction rows
 
 `state` · trigger `called-by:update_qc_reference` · applies to Quality Inspection · confidence high
 
-For other named references update Item children or Stock Entry Detail by parent and item, restricting to assigned child when present. Below cancelled status with a batch, require direct batch equality without assigned child, otherwise allow batch eligibility including unassigned stock. On cancellation or explicit removal clear only this inspection’s links. Otherwise write the name only over blank, null or own links. Copy modification time to parent and notify existing references.
+For a reference that is not a Job Card, the rows updated are those of the reference type's item table (Stock Entry Detail for a Stock Entry) whose parent is the reference and whose item equals the inspection item. The value written to `quality_inspection` is the inspection name when the inspection is not cancelled and removal was not requested, otherwise blank. When blanking (cancellation, discard or removal) only rows naming this inspection are changed. When writing, only rows that are blank or already name this inspection are changed. When an assigned row (`child_row_reference`) exists, only that row is changed; without one every matching row is changed.
 
 **Conditions**
 
-- For other named references update Item children or Stock Entry Detail by parent and item, restricting to assigned child when present.
-- Below cancelled status with a batch, require direct batch equality without assigned child, otherwise allow batch eligibility including unassigned stock.
-- On cancellation or explicit removal clear only this inspection’s links.
-- Otherwise write the name only over blank, null or own links.
+- The update needs a reference name.
+- A batch filter applies only when the inspection has a `batch_no` and is not cancelled: with an assigned row the row must hold the batch or no batch ([E-STK-RCPT-DLV-034](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-034)); without one the row's own `batch_no` must equal it.
 
 **Steps**
 
-1. For other named references update Item children or Stock Entry Detail by parent and item, restricting to assigned child when present.
-2. Below cancelled status with a batch, require direct batch equality without assigned child, otherwise allow batch eligibility including unassigned stock.
-3. On cancellation or explicit removal clear only this inspection’s links.
-4. Otherwise write the name only over blank, null or own links.
-5. Copy modification time to parent and notify existing references.
+1. Choose the child table from the reference type.
+2. Filter by parent and item, then by batch, by current link and by assigned row.
+3. Write the link with one bulk update, without loading the parent document.
+4. Stamp the parent with the inspection's modification time ([E-STK-RCPT-DLV-1053](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1053)).
 
 **Edge cases**
 
-- Below cancelled status with a batch, require direct batch equality without assigned child, otherwise allow batch eligibility including unassigned stock.
-- Otherwise write the name only over blank, null or own links.
+- The update does not filter on the rows' document status, so rows of a submitted transaction are changed too.
+- Removing the link of a draft inspection (deletion) still applies the batch filter.
 
-**Evidence** [quality_inspection.py L326–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L326-L327) `QualityInspection.update_qc_reference`; [quality_inspection.py L340–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L340-L386) `QualityInspection.update_qc_reference`
+**Porting notes**
 
-**Tests cited** `TestQualityInspection.test_doc_update_published_for_reference_on_submit`, `TestQualityInspection.test_delete_quality_inspection_linked_with_stock_entry`, `TestQualityInspection.test_batch_qi_links_to_its_batch_row_or_row_without_batch`
+- Because the bulk update bypasses the parent document, no validation of the parent runs.
+
+**Evidence** [quality_inspection.py L326–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L326-L327) `QualityInspection.update_qc_reference`; [quality_inspection.py L340–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L340-L372) `QualityInspection.update_qc_reference`
+
+**Tests cited** `TestQualityInspection.test_delete_quality_inspection_linked_with_stock_entry`, `TestQualityInspection.test_batch_qi_links_to_its_batch_row_or_row_without_batch`, `TestQualityInspection.test_second_qi_does_not_take_over_inspected_row`
 
 ---
 
 <a id="e-stk-rcpt-dlv-044"></a>
 
-### E-STK-RCPT-DLV-044 · Inspection decision
+### E-STK-RCPT-DLV-044 · Overall inspection decision
 
 `state` · trigger `validate` · applies to Quality Inspection · confidence high
 
-Leave manual readings intact and evaluate other readings by formula flag or ordinary criteria. Unless the header is manual, start Accepted and stop at the first Rejected reading, changing the header to Rejected.
+Each reading row not marked `manual_inspection` first gets its status from its formula when `formula_based_criteria` is set, otherwise from its acceptance values; a manual row keeps the status it has. Then, unless the inspection header is marked `manual_inspection`, the header status is set to Accepted and changed to Rejected at the first reading row whose status is Rejected. With a manual header the header status is left as entered.
 
 **Conditions**
 
-- Unless the header is manual, start Accepted and stop at the first Rejected reading, changing the header to Rejected.
+- The inspection has reading rows.
 
-**Steps**
+**Edge cases**
 
-1. Leave manual readings intact and evaluate other readings by formula flag or ordinary criteria.
-2. Unless the header is manual, start Accepted and stop at the first Rejected reading, changing the header to Rejected.
+- A rejected reading only shows an alert; the save continues.
+- A manual row with an empty status does not make the header Rejected.
+- An inspection without any readings is not evaluated, so its status stays as entered.
 
-**Refused when**
-
-- A rejected reading produces an alert without blocking save.
-
-**Evidence** [quality_inspection.py L388–405](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L388-L405) `QualityInspection.inspect_and_set_status`
+**Evidence** [quality_inspection.py L388–405](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L388-L405) `QualityInspection.inspect_and_set_status`; [quality_inspection.py L86–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L86-L88) `QualityInspection.validate`
 
 **Tests cited** `TestQualityInspection.test_qi_status`, `TestQualityInspection.test_job_card_qi_keeps_manually_rejected_reading`
 
@@ -1160,54 +1053,51 @@ Leave manual readings intact and evaluate other readings by formula flag or ordi
 
 <a id="e-stk-rcpt-dlv-045"></a>
 
-### E-STK-RCPT-DLV-045 · Locale validation
+### E-STK-RCPT-DLV-045 · Refuse newly typed unreadable readings
 
 `validation` · trigger `validate` · applies to Quality Inspection · confidence high
 
-For numeric nonmanual rows inspect the ten numbered slots. Ignore null, whitespace and values identical to the first saved child of the same name. Parse other entries in the current user format including formula rows.
+Before statuses are derived, every reading row that is `numeric` and not marked `manual_inspection`, formula rows included, has `reading_1` to `reading_10` checked. Empty or blank entries are skipped, as is an entry whose text is identical to what the saved version of the same reading row holds in that slot. Every other entry must parse as a number in the current user's number format ([E-STK-RCPT-DLV-055](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-055)).
 
 **Conditions**
 
-- For numeric nonmanual rows inspect the ten numbered slots.
-- Ignore null, whitespace and values identical to the first saved child of the same name.
+- The inspection has reading rows.
 
 **Refused when**
 
-- An unparsable value identifies row, slot, value, format and required decimal separator.
+- The first entry that does not parse is refused, naming the row, the reading number, the value, the number format and the decimal separator to use.
 
 **Edge cases**
 
-- Ignore null, whitespace and values identical to the first saved child of the same name.
+- On a new inspection there is no saved version, so every filled entry is checked.
+- Stored entries are never re-checked, although they are re-read for the decision ([E-STK-RCPT-DLV-1055](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1055)).
 
-**Evidence** [quality_inspection.py L407–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L407-L446) `QualityInspection.validate_reading_number_format`
+**Evidence** [quality_inspection.py L407–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L407-L446) `QualityInspection.validate_reading_number_format`; [quality_inspection.py L86–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L86-L88) `QualityInspection.validate`; [quality_inspection_reading.json L23–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_reading/quality_inspection_reading.json#L23-L34) `<module>`
 
-**Tests cited** `TestQualityInspection.test_non_numeric_reading`, `TestQualityInspection.test_non_numeric_reading_in_formula_based_criteria`, `TestQualityInspection.test_manual_inspection_reading_is_not_number_checked`, `TestQualityInspection.test_stored_reading_stays_submittable_in_another_number_format`
+**Tests cited** `TestQualityInspection.test_non_numeric_reading`, `TestQualityInspection.test_non_numeric_reading_in_formula_based_criteria`, `TestQualityInspection.test_manual_inspection_reading_is_not_number_checked`
 
 ---
 
 <a id="e-stk-rcpt-dlv-046"></a>
 
-### E-STK-RCPT-DLV-046 · Direct inspection criteria
+### E-STK-RCPT-DLV-046 · Decision from acceptance values
 
 `state` · trigger `validate` · applies to Quality Inspection · confidence high
 
-For nonformula automatic readings, accept text only on exact equality after replacing falsy sides with empty strings. Numeric rows need at least one nonblank slot among ten and every parsed value within inclusive numeric bounds. Reject immediately on a violation.
-
-**Conditions**
-
-- For nonformula automatic readings, accept text only on exact equality after replacing falsy sides with empty strings.
-
-**Steps**
-
-1. For nonformula automatic readings, accept text only on exact equality after replacing falsy sides with empty strings.
-2. Numeric rows need at least one nonblank slot among ten and every parsed value within inclusive numeric bounds.
-3. Reject immediately on a violation.
+For an automatic reading that is not formula based, a non-numeric row is Accepted when `reading_value` equals `value` exactly, an empty value on either side counting as empty text. A numeric row looks at `reading_1` to `reading_10`, skipping empty or blank entries, and is Accepted only if at least one entry is filled and every filled entry, parsed as in [E-STK-RCPT-DLV-055](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-055), lies between `min_value` and `max_value`, both limits included. Missing limits count as 0. Otherwise the row is Rejected.
 
 **Edge cases**
 
-- For nonformula automatic readings, accept text only on exact equality after replacing falsy sides with empty strings.
+- The text comparison is case and space sensitive, and two empty sides are Accepted.
+- The mean is not used on this path and no rounding is applied.
+- Evaluation stops at the first out-of-range entry.
+- An entry that cannot be parsed counts as 0, which is accepted when the limits include 0.
 
-**Evidence** [quality_inspection.py L448–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L448-L457) `QualityInspection.set_status_based_on_acceptance_values`; [quality_inspection.py L459–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L459-L473) `QualityInspection.min_max_criteria_passed`
+**Formula**
+
+accepted when `min_value` &lt;= reading &lt;= `max_value` for every filled reading, with at least one filled
+
+**Evidence** [quality_inspection.py L448–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L448-L457) `QualityInspection.set_status_based_on_acceptance_values`; [quality_inspection.py L459–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L459-L473) `QualityInspection.min_max_criteria_passed`; [quality_inspection_reading.json L23–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_reading/quality_inspection_reading.json#L23-L34) `<module>`
 
 **Tests cited** `TestQualityInspection.test_value_based_qi_readings`
 
@@ -1215,37 +1105,27 @@ For nonformula automatic readings, accept text only on exact equality after repl
 
 <a id="e-stk-rcpt-dlv-047"></a>
 
-### E-STK-RCPT-DLV-047 · Formula decision
+### E-STK-RCPT-DLV-047 · Decision from acceptance formula
 
-`state` · trigger `validate` · applies to Quality Inspection · confidence medium
+`state` · trigger `validate` · applies to Quality Inspection · confidence high
 
-Automatic formula rows require a truthy expression. Evaluate against reading data with restricted evaluation and set Accepted for truthy results, Rejected otherwise.
-
-**Conditions**
-
-- Automatic formula rows require a truthy expression.
-- Evaluate against reading data with restricted evaluation and set Accepted for truthy results, Rejected otherwise.
-
-**Steps**
-
-1. Automatic formula rows require a truthy expression.
-2. Evaluate against reading data with restricted evaluation and set Accepted for truthy results, Rejected otherwise.
+An automatic formula row must have an `acceptance_formula`. The formula is evaluated as a single restricted expression whose variables are those of [E-STK-RCPT-DLV-048](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-048); a truthy result makes the row Accepted and any other result Rejected. The evaluator normalises the text to Unicode form NFKC, refuses lambda and assignment expressions, removes all built-ins and adds only a small set of globals such as `int`, `float` and `round`.
 
 **Refused when**
 
-- A missing formula requires entry at this row.
-- An unknown name identifies the invalid reading field.
-- Other evaluation failures report an invalid formula for the row.
+- A formula row with no formula is refused, naming the row.
+- A formula that uses an unknown name is refused, naming the row and the name.
+- Any other failure while evaluating, including a syntax error, is refused as an incorrect formula for that row.
 
 **Edge cases**
 
-- Evaluate against reading data with restricted evaluation and set Accepted for truthy results, Rejected otherwise.
+- A formula of only spaces passes the presence test and then fails as incorrect.
 
-**Open questions**
+**Porting notes**
 
-- Which expression constructs will the destination sandbox support?
+- Do not evaluate user formulas with an unrestricted evaluator.
 
-**Evidence** [quality_inspection.py L475–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L475-L500) `QualityInspection.set_status_based_on_acceptance_formula`
+**Evidence** [quality_inspection.py L475–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L475-L500) `QualityInspection.set_status_based_on_acceptance_formula`; [safe_exec.py L139–152](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/safe_exec.py#L139-L152) `safe_eval`; [safe_exec.py L186–192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/safe_exec.py#L186-L192) `_validate_safe_eval_syntax`; [safe_exec.py L1181–1185](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/safe_exec.py#L1181-L1185) `<module>`
 
 **Tests cited** `TestQualityInspection.test_formula_based_qi_readings`
 
@@ -1257,29 +1137,17 @@ Automatic formula rows require a truthy expression. Evaluate against reading dat
 
 `calculation` · trigger `validate` · applies to Quality Inspection · confidence high
 
-Text rows expose only `reading_value` unchanged. Numeric rows expose all ten parsed slots with null as zero, plus the arithmetic mean of nonblank parsed readings or zero if empty. Do not round the mean.
-
-**Conditions**
-
-- Text rows expose only `reading_value` unchanged.
-- Numeric rows expose all ten parsed slots with null as zero, plus the arithmetic mean of nonblank parsed readings or zero if empty.
-
-**Steps**
-
-1. Text rows expose only `reading_value` unchanged.
-2. Numeric rows expose all ten parsed slots with null as zero, plus the arithmetic mean of nonblank parsed readings or zero if empty.
-3. Do not round the mean.
+For a non-numeric row the formula sees only `reading_value`, unchanged. For a numeric row it sees `reading_1` to `reading_10` and `mean`. A reading that is absent is 0, and a present one is parsed as in [E-STK-RCPT-DLV-055](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-055), so blank or unreadable text is also 0. `mean` is the arithmetic mean of the parsed values of the non-blank entries only, or 0 when there are none, and it is not rounded. The minimum, maximum and acceptance value fields are not variables.
 
 **Edge cases**
 
-- Text rows expose only `reading_value` unchanged.
-- Numeric rows expose all ten parsed slots with null as zero, plus the arithmetic mean of nonblank parsed readings or zero if empty.
+- An empty slot is 0 as a variable but does not lower the mean.
 
 **Formula**
 
-mean = sum of parsed nonblank slots divided by their count when nonempty
+`mean` = (sum of parsed non-blank readings) / (number of non-blank readings), else 0
 
-**Evidence** [quality_inspection.py L502–517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L502-L517) `QualityInspection.get_formula_evaluation_data`; [quality_inspection.py L519–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L519-L531) `QualityInspection.calculate_mean`
+**Evidence** [quality_inspection.py L502–517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L502-L517) `QualityInspection.get_formula_evaluation_data`; [quality_inspection.py L519–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L519-L531) `QualityInspection.calculate_mean`; [quality_inspection_reading.json L23–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection_reading/quality_inspection_reading.json#L23-L34) `<module>`
 
 **Tests cited** `TestQualityInspection.test_formula_based_qi_readings`
 
@@ -1287,23 +1155,17 @@ mean = sum of parsed nonblank slots divided by their count when nonempty
 
 <a id="e-stk-rcpt-dlv-049"></a>
 
-### E-STK-RCPT-DLV-049 · Inspection item lookup
+### E-STK-RCPT-DLV-049 · Item lookup guards and Job Card case
 
 `permission` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.item_query` · applies to Quality Inspection · confidence high
 
-Return nothing without type and nonempty string reference name. For Job Card use permission-aware listing by name and return nothing if inaccessible. Otherwise return finished good or fallback production item and its cached name without text filtering.
-
-**Conditions**
-
-- Return nothing without type and nonempty string reference name.
-- For Job Card use permission-aware listing by name and return nothing if inaccessible.
-- Otherwise return finished good or fallback production item and its cached name without text filtering.
+The item picker returns an empty list unless the filters give both `reference_doctype` and a `reference_name` that is a text value. For a Job Card it looks the card up with the caller's permissions and returns an empty list when nothing is found. Otherwise it returns exactly one entry, the card's `finished_good` or else its `production_item`, with the item name, ignoring the search text, paging, inspection flags and any existing inspection.
 
 **Edge cases**
 
-- Otherwise return finished good or fallback production item and its cached name without text filtering.
+- The Supplier Quotation Comparison report also points its item filter at this picker but passes `from` and `parent` instead of the two reference filters, so that filter always gets an empty list.
 
-**Evidence** [quality_inspection.py L536–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L536-L550) `item_query`
+**Evidence** [quality_inspection.py L534–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L534-L550) `item_query`; [supplier_quotation_comparison.js L40–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js#L40-L47) `<module>`; [__init__.py L1588–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1588-L1598) `validate_and_sanitize_search_inputs`
 
 **Tests cited** `TestQualityInspection.test_item_query_for_job_card_respects_permissions`
 
@@ -1311,46 +1173,40 @@ Return nothing without type and nonempty string reference name. For Job Card use
 
 <a id="e-stk-rcpt-dlv-050"></a>
 
-### E-STK-RCPT-DLV-050 · Transaction candidates
+### E-STK-RCPT-DLV-050 · Item candidates from purchase and sales documents
 
 `permission` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.item_query` · applies to Quality Inspection · confidence high
 
-For non-Job Card parents select distinct child item codes and names with matching parent, code containing search text, document status below two and unset inspection. Outside Stock Entry and In Process restrict to permitted items requiring purchase inspection for Incoming or delivery inspection otherwise. Respect permissions, order by code and apply requested offset and length.
+For references other than Job Card and Stock Entry, the picker lists distinct item code and item name pairs from the reference's item rows, subject to the caller's permissions, where the document is not cancelled, the item code contains the search text and the row has no `quality_inspection`. Unless `inspection_type` is In Process, the item must also be one the caller can list with `inspection_required_before_purchase` set (for Incoming) or `inspection_required_before_delivery` set (for any other value, blank included). Results are ordered by item code and paged by the given start and page length.
 
 **Conditions**
 
-- For non-Job Card parents select distinct child item codes and names with matching parent, code containing search text, document status below two and unset inspection.
-- Outside Stock Entry and In Process restrict to permitted items requiring purchase inspection for Incoming or delivery inspection otherwise.
+- The two reference filters of [E-STK-RCPT-DLV-049](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-049) are present.
 
 **Edge cases**
 
-- Outside Stock Entry and In Process restrict to permitted items requiring purchase inspection for Incoming or delivery inspection otherwise.
+- The Stock Settings option for inspecting after purchase or delivery is not consulted here.
+- Draft and submitted references are both accepted.
+- A missing search text is inserted into the pattern as the literal word None.
 
-**Evidence** [quality_inspection.py L536–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L536-L539) `item_query`; [quality_inspection.py L552–563](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L552-L563) `item_query`; [quality_inspection.py L600–629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L600-L629) `item_query`
+**Evidence** [quality_inspection.py L552–563](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L552-L563) `item_query`; [quality_inspection.py L600–629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L600-L629) `item_query`; [__init__.py L1588–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1588-L1598) `validate_and_sanitize_search_inputs`; [quality_inspection.py L554–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L554-L556) `item_query`
 
 ---
 
 <a id="e-stk-rcpt-dlv-051"></a>
 
-### E-STK-RCPT-DLV-051 · Stock Entry candidates
+### E-STK-RCPT-DLV-051 · Item candidates from a Stock Entry
 
-`permission` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.item_query` · applies to Quality Inspection · confidence high
+`permission` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.item_query` · applies to Quality Inspection, Stock Entry · confidence high
 
-Read purpose with permissions and exclude secondary or valuation typed rows. Manufacture requires finished output. Material Receipt, Repack, Receive from Customer and Subcontracting Return require target warehouse. Material Issue, Material Transfer, Material Transfer for Manufacture, Send to Subcontractor, Subcontracting Delivery and Disassemble require source and a null or distinct target. Return nothing for other or inaccessible purposes.
-
-**Conditions**
-
-- Read purpose with permissions and exclude secondary or valuation typed rows.
-- Manufacture requires finished output.
-- Material Receipt, Repack, Receive from Customer and Subcontracting Return require target warehouse.
-- Material Issue, Material Transfer, Material Transfer for Manufacture, Send to Subcontractor, Subcontracting Delivery and Disassemble require source and a null or distinct target.
-- Return nothing for other or inaccessible purposes.
+For a Stock Entry the picker reads the purpose with the caller's permissions and, besides the common filters of [E-STK-RCPT-DLV-050](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-050) (not cancelled, matching text, no inspection), excludes every row that has a `secondary_item_type` or `valuation_type`. Manufacture lists only finished item rows. Material Receipt, Repack, Receive from Customer and Subcontracting Return list rows with a target warehouse. Material Issue, Material Transfer, Material Transfer for Manufacture, Send to Subcontractor, Subcontracting Delivery and Disassemble list rows with a source warehouse whose target is empty or different. Any other purpose, or an unreadable entry, gives an empty list. Item inspection flags and `inspection_type` are not applied.
 
 **Edge cases**
 
-- Material Issue, Material Transfer, Material Transfer for Manufacture, Send to Subcontractor, Subcontracting Delivery and Disassemble require source and a null or distinct target.
+- The secondary-row exclusion applies for every purpose, although the transaction check exempts such rows only for Manufacture, Repack and Disassemble.
+- Material Consumption for Manufacture is in neither list, so it gets no candidates.
 
-**Evidence** [quality_inspection.py L536–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L536-L539) `item_query`; [quality_inspection.py L564–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L564-L599) `item_query`; [quality_inspection.py L630–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L630-L637) `item_query`; [stock_controller.py L65–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L65-L85) `<module>`
+**Evidence** [quality_inspection.py L552–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L552-L599) `item_query`; [quality_inspection.py L620–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L620-L637) `item_query`; [stock_controller.py L65–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L65-L85) `<module>`; [stock_controller.py L88–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L88-L88) `<module>`; [stock_controller.py L93–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L93-L97) `is_inspection_exempt_secondary_row`; [quality_inspection.py L600–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L600-L600) `item_query`
 
 **Tests cited** `TestQualityInspection.test_item_query_for_stock_entry_respects_permissions`
 
@@ -1358,71 +1214,54 @@ Read purpose with permissions and exclude secondary or valuation typed rows. Man
 
 <a id="e-stk-rcpt-dlv-052"></a>
 
-### E-STK-RCPT-DLV-052 · Inspection search
+### E-STK-RCPT-DLV-052 · Search inspections to link to a row
 
 `permission` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.quality_inspection_query` · applies to Quality Inspection · confidence high
 
-Page accessible noncancelled inspections by requested start and length with name containing search text, exact item, and both reference name and child reference independently matching supplied value or blank. Missing reference filters default blank.
-
-**Conditions**
-
-- Page accessible noncancelled inspections by requested start and length with name containing search text, exact item, and both reference name and child reference independently matching supplied value or blank.
+The inspection picker lists, with the caller's permissions, inspections that are not cancelled, whose name contains the search text, whose `item_code` equals the given item, and whose `reference_name` and `child_row_reference` are each either the given value or blank. A filter that is not given counts as blank. Paging uses the given start and page length; drafts and rejected inspections are included, and neither the reference type nor an ordering is specified.
 
 **Edge cases**
 
-- Page accessible noncancelled inspections by requested start and length with name containing search text, exact item, and both reference name and child reference independently matching supplied value or blank.
-- Missing reference filters default blank.
+- The Stock Entry form passes item, document name and row name. The Job Card form passes no row name, so only inspections with a blank row reference are offered there.
 
-**Evidence** [quality_inspection.py L642–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L642-L655) `quality_inspection_query`
+**Evidence** [quality_inspection.py L640–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L640-L655) `quality_inspection_query`; [stock_entry.js L211–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.js#L211-L215) `<module>`; [job_card.js L204–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L204-L210) `<module>`; [__init__.py L1588–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1588-L1598) `validate_and_sanitize_search_inputs`
 
 ---
 
 <a id="e-stk-rcpt-dlv-053"></a>
 
-### E-STK-RCPT-DLV-053 · Inspect BOM
+### E-STK-RCPT-DLV-053 · Create an inspection from a bill of materials
 
-`integration` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.make_quality_inspection` · applies to Quality Inspection · confidence high
+`integration` · trigger `api:erpnext.stock.doctype.quality_inspection.quality_inspection.make_quality_inspection` · applies to Quality Inspection, BOM · confidence high
 
-Map a submitted BOM into the optional inspection target, carrying name to `bom_no`, item to `item_code` and stock unit and quantity to transaction equivalents. Set inspector to session user and load template.
-
-**Steps**
-
-1. Map a submitted BOM into the optional inspection target, carrying name to `bom_no`, item to `item_code` and stock unit and quantity to transaction equivalents.
-2. Set inspector to session user and load template.
+A new, unsaved Quality Inspection is built from a submitted BOM (or merged into the given target). Fields with the same name are copied when the source value is filled, and the BOM name goes to `bom_no` and its `item` to `item_code`. The mapping also lists `stock_uom` to `uom` and `stock_qty` to `qty`. Then `inspected_by` is set to the current user and the template is chosen as in [E-STK-RCPT-DLV-038](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-038), which fills the readings. No reference document or inspection type is set here.
 
 **Refused when**
 
-- An unsubmitted BOM fails mapping.
+- A BOM that is not submitted cannot be mapped.
+- The caller is refused without read access to the BOM, and, unless strict user permissions are applied, without create access on the target.
 
-**Evidence** [quality_inspection.py L659–678](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L659-L678) `make_quality_inspection`; [quality_inspection.py L660–662](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L660-L662) `make_quality_inspection.postprocess`
+**Edge cases**
+
+- The `uom` and `qty` mappings have no visible effect in this schema, which defines neither field on the inspection.
+
+**Evidence** [quality_inspection.py L658–678](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L658-L678) `make_quality_inspection`; [quality_inspection.py L660–662](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L660-L662) `make_quality_inspection.postprocess`; [mapper.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L101) `get_mapped_doc`; [mapper.py L205–210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L205-L210) `map_fields`; [quality_inspection.json L7–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.json#L7-L42) `<module>`; [bom.js L678–683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L678-L683) `<module>`
 
 ---
 
 <a id="e-stk-rcpt-dlv-054"></a>
 
-### E-STK-RCPT-DLV-054 · Reading separators
+### E-STK-RCPT-DLV-054 · Number format and separators for readings
 
 `defaulting` · trigger `validate` · applies to Quality Inspection · confidence high
 
-Use user number format with global fallback, substituting grouped comma and decimal point for unrecognized formats. A missing decimal mark becomes a point. Disable grouping when separators coincide.
-
-**Conditions**
-
-- Use user number format with global fallback, substituting grouped comma and decimal point for unrecognized formats.
-- Disable grouping when separators coincide.
-
-**Steps**
-
-1. Use user number format with global fallback, substituting grouped comma and decimal point for unrecognized formats.
-2. A missing decimal mark becomes a point.
-3. Disable grouping when separators coincide.
+The number format for readings is the current user's default `number_format`, which overlays the global default. A format that is not one of the framework's known formats is replaced by `#,###.##`. The decimal separator is the format's decimal separator, or a dot when the format has none. The grouping separator is the format's own, except that it is dropped when it equals the decimal separator.
 
 **Edge cases**
 
-- Use user number format with global fallback, substituting grouped comma and decimal point for unrecognized formats.
-- A missing decimal mark becomes a point.
+- The format `#.###` has no decimal mark, so readings use a dot for decimals and no grouping.
 
-**Evidence** [quality_inspection.py L681–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L681-L690) `get_reading_number_format`; [quality_inspection.py L693–701](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L693-L701) `get_reading_separators`
+**Evidence** [quality_inspection.py L681–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L681-L690) `get_reading_number_format`; [quality_inspection.py L693–701](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L693-L701) `get_reading_separators`; [defaults.py L109–120](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/defaults.py#L109-L120) `get_defaults`; [number_format.py L3–14](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/number_format.py#L3-L14) `<module>`
 
 **Tests cited** `TestQualityInspection.test_reading_number_format_prefers_the_user_over_the_system`
 
@@ -1430,60 +1269,37 @@ Use user number format with global fallback, substituting grouped comma and deci
 
 <a id="e-stk-rcpt-dlv-055"></a>
 
-### E-STK-RCPT-DLV-055 · Parse numeric reading
+### E-STK-RCPT-DLV-055 · Parse a reading into a number
 
 `calculation` · trigger `validate` · applies to Quality Inspection · confidence high
 
-Trim text. If the integer portion contains grouping, require one to three leading characters excluding an optional sign, three trailing and two or three per intermediate group. Remove grouping throughout only then. Normalize decimal mark to point and require finite floating conversion. Failure returns null, converted to zero by `parse_float`.
-
-**Conditions**
-
-- If the integer portion contains grouping, require one to three leading characters excluding an optional sign, three trailing and two or three per intermediate group.
-- Remove grouping throughout only then.
-- Normalize decimal mark to point and require finite floating conversion.
-
-**Steps**
-
-1. Trim text.
-2. If the integer portion contains grouping, require one to three leading characters excluding an optional sign, three trailing and two or three per intermediate group.
-3. Remove grouping throughout only then.
-4. Normalize decimal mark to point and require finite floating conversion.
-5. Failure returns null, converted to zero by `parse_float`.
+The text is trimmed and the part before the first decimal separator is examined. If that part contains the grouping separator, the leading group (ignoring a sign) must have 1 to 3 characters, the last group exactly 3 and each middle group 2 or 3, otherwise the text is not a number; then the grouping separator is removed from the whole text. The decimal separator is turned into a dot and the text is converted to a floating point number. A failed conversion or a result that is infinite or not a number gives no value, which the decision helpers treat as 0.
 
 **Edge cases**
 
-- Failure returns null, converted to zero by `parse_float`.
+- A grouping separator that appears only after the decimal separator is not removed, so such text normally fails to convert.
+- Whatever else the platform conversion accepts, such as exponent notation, is accepted.
 
 **Evidence** [quality_inspection.py L704–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L704-L728) `parse_reading`; [quality_inspection.py L731–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L731-L738) `parse_float`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
 
-**Tests cited** `TestQualityInspection.test_parse_reading_in_every_number_format`
+**Tests cited** `TestQualityInspection.test_parse_reading_in_every_number_format`, `TestQualityInspection.test_reading_in_comma_decimal_number_format`, `TestQualityInspection.test_reading_in_space_grouped_number_format`
 
 ---
 
 <a id="e-stk-rcpt-dlv-056"></a>
 
-### E-STK-RCPT-DLV-056 · Reverse inspection check
+### E-STK-RCPT-DLV-056 · Inspection must belong to the document and item
 
-`validation` · trigger `validate` · applies to Quality Inspection · confidence high
+`validation` · trigger `validate` · applies to Quality Inspection, Purchase Receipt, Purchase Invoice, Sales Invoice, Delivery Note, Subcontracting Receipt, Stock Entry, Job Card · confidence high
 
-Skip an empty inspection or missing database record. Require its reference type and name to match this document and its item to equal the supplied override or fallback row item.
-
-**Conditions**
-
-- Skip an empty inspection or missing database record.
-- Require its reference type and name to match this document and its item to equal the supplied override or fallback row item.
+For a row that names an inspection, the inspection's `reference_type` and `reference_name` must be the document's type and name, and its `item_code` must equal the expected item, which is the item passed by the caller or else the row's item. A row without an inspection, or naming a record that does not exist, is skipped. The inspection's status, submission state, batch and row reference are not tested here. Job Card passes itself as the row and its produced item as the expected item.
 
 **Refused when**
 
-- Wrong parent identifies the required type and name.
-- Wrong item identifies the required item at that row.
+- An inspection belonging to another document is refused, naming the row and the required reference.
+- An inspection for another item is refused, naming the row and the required item.
 
-**Edge cases**
-
-- Skip an empty inspection or missing database record.
-- Require its reference type and name to match this document and its item to equal the supplied override or fallback row item.
-
-**Evidence** [quality_inspection.py L741–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L741-L766) `validate_qi_reference`
+**Evidence** [quality_inspection.py L741–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L741-L766) `validate_qi_reference`; [stock_controller.py L2089–2092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2089-L2092) `StockController.validate_inspection`; [purchase_receipt.py L376–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L376-L380) `PurchaseReceipt.validate_items_quality_inspection`; [job_card.py L1141–1143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1141-L1143) `JobCard.validate_inspection`
 
 **Tests cited** `TestQualityInspection.test_qi_of_another_document_or_item_is_refused`, `TestQualityInspection.test_qi_link_of_every_row_is_checked_when_qi_after_delivery_is_allowed`
 
@@ -1491,30 +1307,11 @@ Skip an empty inspection or missing database record. Require its reference type 
 
 <a id="e-stk-rcpt-dlv-057"></a>
 
-### E-STK-RCPT-DLV-057 · Inspection selectors
+### E-STK-RCPT-DLV-057 · Quality Inspection · form defaults, choices and cancel-all behaviour
 
 `defaulting` · trigger `client` · applies to Quality Inspection · confidence high
 
-Default missing draft company on load. Exclude cancelled references and filter company when present. Filter batches by item and serials by item when specified. With complete reference use `item_query` with inspection type. Exclude reference type and Serial and Batch Bundle from cascading cancellation.
-
-**Conditions**
-
-- Exclude cancelled references and filter company when present.
-- Filter batches by item and serials by item when specified.
-- With complete reference use `item_query` with inspection type.
-- Exclude reference type and Serial and Batch Bundle from cascading cancellation.
-
-**Steps**
-
-1. Default missing draft company on load.
-2. Exclude cancelled references and filter company when present.
-3. Filter batches by item and serials by item when specified.
-4. With complete reference use `item_query` with inspection type.
-5. Exclude reference type and Serial and Batch Bundle from cascading cancellation.
-
-**Edge cases**
-
-- Default missing draft company on load.
+A draft inspection without a company takes the user's default company on load. `reference_name` excludes cancelled documents and, when a company is set, is limited to it. `batch_no` offers batches of the inspected item, and `item_serial_no` serials of the item when one is set. When both `reference_type` and `reference_name` are set, `item_code` is searched with `item_query`, passing the inspection type. A cascading cancel from this form skips the referenced document type and Serial and Batch Bundle.
 
 **Evidence** [quality_inspection.js L6–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.js#L6-L67) `<module>`
 
@@ -1522,20 +1319,15 @@ Default missing draft company on load. Exclude cancelled references and filter c
 
 <a id="e-stk-rcpt-dlv-058"></a>
 
-### E-STK-RCPT-DLV-058 · Refresh inspection criteria
+### E-STK-RCPT-DLV-058 · Quality Inspection · template and reading rows follow the item
 
 `automation` · trigger `client` · applies to Quality Inspection · confidence high
 
-A chosen item without template requests template lookup and refreshes both template and readings. A selected template requests specification population and refreshes readings.
+Choosing an item while no `quality_inspection_template` is set calls `get_quality_inspection_template` and refreshes the template and readings. Selecting a template calls `get_item_specification_details` and refreshes the readings.
 
-**Conditions**
+**Edge cases**
 
-- A chosen item without template requests template lookup and refreshes both template and readings.
-
-**Steps**
-
-1. A chosen item without template requests template lookup and refreshes both template and readings.
-2. A selected template requests specification population and refreshes readings.
+- An item change while a template is already set does not replace it.
 
 **Evidence** [quality_inspection.js L69–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.js#L69-L92) `<module>`
 
@@ -1568,15 +1360,11 @@ A blank `dispatch_attachment` is allowed. Otherwise the selected Print Format mu
 
 <a id="e-stk-rcpt-dlv-060"></a>
 
-### E-STK-RCPT-DLV-060 · Attachment choices
+### E-STK-RCPT-DLV-060 · Delivery Settings · attachment print format choices
 
 `defaulting` · trigger `client` · applies to Delivery Settings · confidence high
 
-The settings form offers only print formats whose `doc_type` is Delivery Note.
-
-**Conditions**
-
-- The settings form offers only print formats whose `doc_type` is Delivery Note.
+The `dispatch_attachment` field offers only print formats whose `doc_type` is Delivery Note.
 
 **Evidence** [delivery_settings.js L4–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_settings/delivery_settings.js#L4-L12) `<module>`
 
@@ -1588,16 +1376,7 @@ The settings form offers only print formats whose `doc_type` is Delivery Note.
 
 `defaulting` · trigger `called-by:DeliveryTrip.__init__` · applies to Delivery Trip · confidence high
 
-On construction read `default_distance_unit` from Global Defaults or use Meter. Fetch the conversion value from Meter to this unit without a missing-factor fallback.
-
-**Conditions**
-
-- Fetch the conversion value from Meter to this unit without a missing-factor fallback.
-
-**Steps**
-
-1. On construction read `default_distance_unit` from Global Defaults or use Meter.
-2. Fetch the conversion value from Meter to this unit without a missing-factor fallback.
+Every time a Delivery Trip object is constructed, the system reads `default_distance_unit` from Global Defaults and uses Meter when it is empty. It then reads `value` of the UOM Conversion Factor record from Meter to that unit and keeps it as `uom_conversion_factor`. There is no fallback factor: when no record exists the factor stays empty, and the later multiplication of a distance by it in route processing fails.
 
 **Settings**
 
@@ -1605,9 +1384,9 @@ On construction read `default_distance_unit` from Global Defaults or use Meter. 
 
 **Edge cases**
 
-- Fetch the conversion value from Meter to this unit without a missing-factor fallback.
+- The setup data includes a Meter to Meter record with value 1, so the default unit works on a site that kept that record.
 
-**Evidence** [delivery_trip.py L42–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L42-L51) `DeliveryTrip.__init__`; [global_defaults.json L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.json#L35-L40) `<module>`
+**Evidence** [delivery_trip.py L42–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L42-L51) `DeliveryTrip.__init__`; [global_defaults.json L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/global_defaults/global_defaults.json#L35-L40) `<module>`; [delivery_trip.py L261–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L261-L268) `DeliveryTrip.process_route`; [uom_conversion_data.json L2–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/data/uom_conversion_data.json#L2-L8) `<module>`
 
 ---
 
@@ -1640,17 +1419,21 @@ Remove mapped stops only if every metadata field is falsy. Retain partially popu
 
 `validation` · trigger `validate` · applies to Delivery Trip · confidence high
 
-Submission alone requires driver and checks driver then draft notes. Every validation checks exclusive assignment, address displays and contacts in that order.
+When a Delivery Trip is submitted without a `driver`, it is refused. A submission then checks the driver's fitness and that no referenced Delivery Note is still a draft. Every run of validation (draft save and submit) then checks that the notes are not on another trip, fills missing stop address displays, and checks stop contacts, in that order.
 
 **Conditions**
 
-- Submission alone requires driver and checks driver then draft notes.
+- The driver and draft-note checks run only when the action is submit.
 
 **Refused when**
 
 - Submitting without a driver requests one.
 
-**Evidence** [delivery_trip.py L62–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L62-L71) `DeliveryTrip.validate`
+**Porting notes**
+
+- The framework does not run `validate` when an already submitted document is updated (it runs only `before_update_after_submit`), so none of these checks is repeated on edits after submission.
+
+**Evidence** [delivery_trip.py L62–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L62-L71) `DeliveryTrip.validate`; [document.py L1752–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1752-L1761) `Document.run_before_save_methods`
 
 ---
 
@@ -1806,9 +1589,9 @@ Collect other nonblank trip references, excluding this trip. Look up those below
 
 ### E-STK-RCPT-DLV-070 · Visit progress
 
-`state` · trigger `on_update_after_submit` · applies to Delivery Trip · confidence high
+`state` · trigger `on_discard, on_submit, on_update_after_submit, on_cancel` · applies to Delivery Trip · confidence high
 
-On submit, submitted edits, cancellation and discard persist status by document state. Draft and cancelled map directly. Submitted trips are Completed for all visited including an empty list, In Transit for some and Scheduled for none.
+On submit, on an update after submit, on cancellation and on discard of a Delivery Trip, the system writes `status` directly to the database from the document state: Draft for state 0, Scheduled for state 1 and Cancelled for state 2. For a submitted trip the status becomes Completed when every stop is `visited` (this also holds for an empty stop list), otherwise In Transit when at least one stop is visited, and otherwise stays Scheduled.
 
 **Conditions**
 
@@ -1822,7 +1605,7 @@ On submit, submitted edits, cancellation and discard persist status by document 
 
 **Edge cases**
 
-- Submitted trips are Completed for all visited including an empty list, In Transit for some and Scheduled for none.
+- An ordinary draft save does not call this routine.
 
 **Evidence** [delivery_trip.py L53–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L53-L55) `DeliveryTrip.on_discard`; [delivery_trip.py L80–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L80-L81) `DeliveryTrip.on_submit`; [delivery_trip.py L83–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L83-L84) `DeliveryTrip.on_update_after_submit`; [delivery_trip.py L86–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L86-L88) `DeliveryTrip.on_cancel`; [delivery_trip.py L175–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L175-L185) `DeliveryTrip.update_status`
 
@@ -1858,30 +1641,24 @@ After updating current notes, compare the previous nonempty note set against all
 
 ### E-STK-RCPT-DLV-072 · Synchronize trip transport
 
-`state` · trigger `called-by:update_delivery_notes` · applies to Delivery Trip · confidence high
+`state` · trigger `on_update, on_discard, on_trash, on_cancel` · applies to Delivery Trip · confidence high
 
-Update links on save and release on discard, trash or cancellation. Use supplied names or distinct nonblank stop notes, skipping empty sets. Fetch trip link and transport fields by name. Compare current and available previous driver, driver name, vehicle, trip as consignment number and departure date or null. Write only changed dictionaries directly.
+After a Delivery Trip is saved, the system links the Delivery Notes named on its stops to the trip; on discard, deletion or cancellation it releases them. It works on the names passed by the caller, or else the distinct nonblank `delivery_note` values of the stops, and does nothing when there are none. The trip's transport values are `driver`, `driver_name`, `vehicle_no` (from `vehicle`), `lr_no` (the trip name) and `lr_date` (the date of `departure_time`, or empty); the values of the trip before this save are also used for matching when available. Each found note is read by name, the new values are written directly to the note's database row only when something changes, and the user is then shown links to the notes that were updated.
 
 **Conditions**
 
-- Write only changed dictionaries directly.
+- The set of note names must not be empty.
 
 **Steps**
 
-1. Update links on save and release on discard, trash or cancellation.
-2. Use supplied names or distinct nonblank stop notes, skipping empty sets.
-3. Fetch trip link and transport fields by name.
-4. Compare current and available previous driver, driver name, vehicle, trip as consignment number and departure date or null.
-5. Write only changed dictionaries directly.
-
-**Refused when**
-
-- When any updates occurred show links to affected notes without refusing the operation.
+1. Collect the current transport values and, when a previous version of the trip exists, the previous ones.
+2. Read `delivery_trip` and the five transport fields of every named Delivery Note.
+3. Compute the changes with the link rule or the release rule, write them when not empty, and remember the note for the message.
 
 **Edge cases**
 
-- Use supplied names or distinct nonblank stop notes, skipping empty sets.
-- Compare current and available previous driver, driver name, vehicle, trip as consignment number and departure date or null.
+- The note query has no document status filter, so draft and cancelled Delivery Notes are written as well.
+- The write goes straight to the database, so Delivery Note validation and hooks do not run.
 
 **Evidence** [delivery_trip.py L53–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L53-L55) `DeliveryTrip.on_discard`; [delivery_trip.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L73-L75) `DeliveryTrip.on_update`; [delivery_trip.py L77–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L77-L78) `DeliveryTrip.on_trash`; [delivery_trip.py L86–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L86-L88) `DeliveryTrip.on_cancel`; [delivery_trip.py L197–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L197-L219) `DeliveryTrip.update_delivery_notes`; [delivery_trip.py L221–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L221-L228) `DeliveryTrip.get_delivery_note_values`
 
@@ -1895,7 +1672,7 @@ Update links on save and release on discard, trash or cancellation. Use supplied
 
 `state` · trigger `called-by:update_delivery_notes` · applies to Delivery Trip · confidence high
 
-Assign a different trip reference. Copy each differing current transport value only over an empty value or one matching a current or prior trip value by string comparison.
+When linking a Delivery Note to a trip, the system sets `delivery_trip` to the trip name if it differs, even when the note pointed to some other trip. For each of the trip's current transport values that differs from the note's value, it overwrites the note only when the note's value is empty or equals, compared as text, the current or previous trip value of that field.
 
 **Conditions**
 
@@ -1909,6 +1686,8 @@ Assign a different trip reference. Copy each differing current transport value o
 **Edge cases**
 
 - Copy each differing current transport value only over an empty value or one matching a current or prior trip value by string comparison.
+- A value typed on the note that matches neither trip version is kept.
+- When the trip's value was cleared, a note that still holds the previous trip value is overwritten with the empty value.
 
 **Evidence** [delivery_trip.py L394–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L394-L395) `is_trip_value`; [delivery_trip.py L398–404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L398-L404) `link_delivery_note`
 
@@ -1971,6 +1750,8 @@ Start at the rendered driver address and append customer addresses in sequence. 
 **Edge cases**
 
 - Split each address on HTML breaks and join at most three blocks with comma and space, leaving missing addresses null.
+- Without optimization the `locked` flag is ignored and all stops form one route from home to home.
+- With no stops the route list is empty.
 
 **Evidence** [delivery_trip.py L290–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L290-L326) `DeliveryTrip.form_route_list`; [delivery_trip.py L522–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L522-L539) `sanitize_address`
 
@@ -2057,19 +1838,6 @@ Process segments in order with one running stop offset. When optimizing with mor
 
 Starting at trip departure, take end coordinates in returned value order. Write distance in default units from metres times conversion factor. Add duration seconds for arrival then integer `stop_delay` minutes for next departure. Missing distance or duration contributes zero. The current stop receives the calculated arrival and the distance unit. A missing coordinate pair has no explicit fallback.
 
-**Conditions**
-
-- Add duration seconds for arrival then integer `stop_delay` minutes for next departure.
-
-**Steps**
-
-1. Starting at trip departure, take end coordinates in returned value order.
-2. Write distance in default units from metres times conversion factor.
-3. Add duration seconds for arrival then integer `stop_delay` minutes for next departure.
-4. Missing distance or duration contributes zero.
-5. The current stop receives the calculated arrival and the distance unit.
-6. A missing coordinate pair has no explicit fallback.
-
 **Settings**
 
 - Delivery Settings `stop_delay` adds minutes after each stop. The schema declares no explicit default for `stop_delay`.
@@ -2078,6 +1846,8 @@ Starting at trip departure, take end coordinates in returned value order. Write 
 
 - Missing distance or duration contributes zero.
 - A missing coordinate pair has no explicit fallback.
+- The latitude and longitude are taken by unpacking the values of `end_location`, so a leg without that entry makes the routine fail.
+- The converted distance is not rounded.
 
 **Formula**
 
@@ -2095,7 +1865,7 @@ arrival = previous departure + leg duration
 
 `calculation` · trigger `api:erpnext.stock.doctype.delivery_trip.delivery_trip.DeliveryTrip.process_route` · applies to Delivery Trip · confidence high
 
-Sum all returned leg metres including home across successful segments. For missing directions advance by point count minus one without adding time or distance. If any segment returned directions store converted total and unit. Always save.
+The trip's total distance is the sum, in metres, of every leg of every segment that returned directions, including the final leg back home, multiplied by the unit factor without rounding. For a segment with no directions the running stop position advances by the segment's point count minus one, and no time or distance is added. The unit and `total_distance` are written only if at least one segment returned directions. The trip is then always saved, which runs the normal save rules of its current state.
 
 **Conditions**
 
@@ -2113,11 +1883,15 @@ Sum all returned leg metres including home across successful segments. For missi
 
 - For missing directions advance by point count minus one without adding time or distance.
 
+**Porting notes**
+
+- On a draft trip the save runs validation and the Delivery Note linking; on a submitted trip it is an update after submit, which recomputes the status but does not call `on_update`, so the notes are not relinked.
+
 **Formula**
 
 `total_distance` = total metres × `uom_conversion_factor`
 
-**Evidence** [delivery_trip.py L231–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L231-L249) `DeliveryTrip.process_route`; [delivery_trip.py L277–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L277-L288) `DeliveryTrip.process_route`
+**Evidence** [delivery_trip.py L231–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L231-L249) `DeliveryTrip.process_route`; [delivery_trip.py L277–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L277-L288) `DeliveryTrip.process_route`; [delivery_trip.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L73-L75) `DeliveryTrip.on_update`; [delivery_trip.py L83–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L83-L84) `DeliveryTrip.on_update_after_submit`; [delivery_trip.py L62–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L62-L71) `DeliveryTrip.validate`
 
 **Tests cited** `TestDeliveryTrip.test_route_with_locks_adds_up_the_total_distance`
 
@@ -2129,13 +1903,7 @@ Sum all returned leg metres including home across successful segments. For missi
 
 `permission` · trigger `api:erpnext.stock.doctype.delivery_trip.delivery_trip.get_contact_and_address` · applies to Delivery Trip · confidence high
 
-Require Customer select access. Independently query Contact and Address dynamic links for this customer with primary or shipping flags. Return first flagged parent or first result for each, omitting empty results. Neither query specifies ordering.
-
-**Conditions**
-
-- Require Customer select access.
-- Independently query Contact and Address dynamic links for this customer with primary or shipping flags.
-- Return first flagged parent or first result for each, omitting empty results.
+The caller must have `select` permission on the given Customer. The system then reads, with two separate unordered queries, the Dynamic Links of type Contact and Address for that customer. For contacts it returns under `contact_person` the first one flagged `is_primary_contact`, else the first row; for addresses it returns under `shipping_address` the first flagged `is_shipping_address`, else the first row. Each returned value is a record holding the `parent` name and the flag, not a bare name, and a key is omitted when the customer has no such link.
 
 **Refused when**
 
@@ -2144,6 +1912,7 @@ Require Customer select access. Independently query Contact and Address dynamic 
 **Edge cases**
 
 - Return first flagged parent or first result for each, omitting empty results.
+- No check of the Contact or Address permission or of disabled records is made.
 
 **Evidence** [delivery_trip.py L420–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L420-L429) `get_contact_and_address`; [delivery_trip.py L432–455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L432-L455) `get_default_contact`; [delivery_trip.py L458–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L458-L481) `get_default_address`
 
@@ -2170,6 +1939,7 @@ Allow Contact read or require both trip read and selection rights on at least on
 **Edge cases**
 
 - Return bold first and last names followed by phone and mobile on separate lines, blanking missing last name or numbers.
+- An empty `first_name` is not blanked and appears as the text of an empty database value in the display.
 
 **Evidence** [delivery_trip.py L485–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L485-L500) `get_contact_display`; [delivery_trip.py L503–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L503-L519) `check_contact_customer_permission`
 
@@ -2212,34 +1982,19 @@ Accept POST only. Load and permission-check the trip, require submission, then c
 
 `automation` · trigger `api:erpnext.stock.doctype.delivery_trip.delivery_trip.notify_customers` · applies to Delivery Trip · confidence high
 
-Seed shared template context with trip and optional driver cell. Reset items per stop to all submitted note rows or empty. For contacts with email merge stop then contact names and email, render subject and body, send with eligible attachments and persist `email_sent_to`. Do not deduplicate. Persist `email_notification_sent` only for nonempty recipients. The action displays recipients without returning the list.
-
-**Conditions**
-
-- Seed shared template context with trip and optional driver cell.
-- For contacts with email merge stop then contact names and email, render subject and body, send with eligible attachments and persist `email_sent_to`.
-- Persist `email_notification_sent` only for nonempty recipients.
-- The action displays recipients without returning the list.
-
-**Steps**
-
-1. Seed shared template context with trip and optional driver cell.
-2. Reset items per stop to all submitted note rows or empty.
-3. For contacts with email merge stop then contact names and email, render subject and body, send with eligible attachments and persist `email_sent_to`.
-4. Do not deduplicate.
-5. Persist `email_notification_sent` only for nonempty recipients.
-6. The action displays recipients without returning the list.
+Notification builds one template context from the whole trip and, when a driver is set, the driver's `cell_number`, and reuses it for every stop. For each stop it reads the contact's names and `email_id`, resets `items` to the submitted item rows of the stop's Delivery Note (empty without a note or for an unsubmitted one), and, only when the contact has an email, merges the stop's fields and then the contact's fields into the context, renders subject and body, queues the mail with the attachments, and records the address in `email_sent_to` on the stop. If any mail was queued, the recipients are shown and `email_notification_sent` is set on the trip; otherwise a notice says that no contact has an email.
 
 **Refused when**
 
-- Successful dispatch lists recipients as information.
-- No available email produces a notice without marking sent.
+- A stop without a usable email is skipped silently; when no stop has one, the user is told that no contact with an email was found and nothing is marked.
 
 **Edge cases**
 
-- Reset items per stop to all submitted note rows or empty.
+- Stop fields overwrite trip fields of the same name in the context (for example `name`).
+- Addresses are not deduplicated, and earlier sending does not block sending again.
+- A stop without a contact yields no contact record and gets no mail.
 
-**Evidence** [delivery_trip.py L543–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L543-L545) `notify_customers`; [delivery_trip.py L556–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L556-L594) `notify_customers`
+**Evidence** [delivery_trip.py L543–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L543-L545) `notify_customers`; [delivery_trip.py L556–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L556-L594) `notify_customers`; [database.py L687–729](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L729) `Database.get_values`
 
 **Tests cited** `TestDeliveryTrip.test_delivery_trip_notify_customers`, `TestDeliveryTrip.test_dispatch_mail_renders_the_html_template`
 
@@ -2270,6 +2025,8 @@ Attach one print of the stop note using `dispatch_attachment` only with `send_wi
 **Edge cases**
 
 - Return an empty list otherwise.
+- An empty `dispatch_attachment` is passed to the print routine as no specific format.
+- A stop without a Delivery Note gets no attachment even when the setting is on.
 
 **Evidence** [delivery_trip.py L597–612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L597-L612) `get_attachments`; [delivery_settings.json L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_settings/delivery_settings.json#L35-L40) `<module>`; [delivery_settings.json L27–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_settings/delivery_settings.json#L27-L34) `<module>`
 
@@ -2308,51 +2065,27 @@ Require driver select access. Return driver user first, otherwise if a linked em
 
 <a id="e-stk-rcpt-dlv-086"></a>
 
-### E-STK-RCPT-DLV-086 · Trip controls
+### E-STK-RCPT-DLV-086 · Delivery Trip · choices, stop colouring and list indicator
 
 `defaulting` · trigger `client` · applies to Delivery Trip · confidence high
 
-Offer active drivers and customer-linked addresses and contacts when customer exists. Draft mapping offers submitted nonclosed same-company notes by posting date with optional customer. View notes by stop names and exclude notes from cascade cancellation. Mark visited green and others orange. Lists show cancelled and draft red, scheduled and in transit orange and completed green.
+`driver` offers only drivers with status Active. A stop's `address` and `contact` are limited to records linked to the stop's customer when it has one, and unfiltered otherwise. Visited stops show the customer in green and others in orange. In the list, Cancelled and Draft are red, In Transit and Scheduled orange, and Completed green.
 
-**Conditions**
-
-- Offer active drivers and customer-linked addresses and contacts when customer exists.
-- Draft mapping offers submitted nonclosed same-company notes by posting date with optional customer.
-- View notes by stop names and exclude notes from cascade cancellation.
-
-**Steps**
-
-1. Offer active drivers and customer-linked addresses and contacts when customer exists.
-2. Draft mapping offers submitted nonclosed same-company notes by posting date with optional customer.
-3. View notes by stop names and exclude notes from cascade cancellation.
-4. Mark visited green and others orange.
-5. Lists show cancelled and draft red, scheduled and in transit orange and completed green.
-
-**Evidence** [delivery_trip.js L4–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L4-L89) `<module>`; [delivery_trip_list.js L1–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip_list.js#L1-L12) `<module>`
+**Evidence** [delivery_trip.js L5–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L5-L41) `<module>`; [delivery_trip_list.js L1–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip_list.js#L1-L12) `<module>`
 
 ---
 
 <a id="e-stk-rcpt-dlv-087"></a>
 
-### E-STK-RCPT-DLV-087 · Route commands
+### E-STK-RCPT-DLV-087 · Delivery Trip · driver email and route commands
 
 `automation` · trigger `client` · applies to Delivery Trip · confidence high
 
-With driver set, fetch its email. Both route commands need driver address, call `process_route` with optimization enabled only for optimization and reload after success.
-
-**Conditions**
-
-- With driver set, fetch its email.
-- Both route commands need driver address, call `process_route` with optimization enabled only for optimization and reload after success.
-
-**Steps**
-
-1. With driver set, fetch its email.
-2. Both route commands need driver address, call `process_route` with optimization enabled only for optimization and reload after success.
+Choosing a driver fills `driver_email` from `get_driver_email`. Calculate Arrival Time calls `process_route` with `optimize` false and Optimize Route calls it with true; both reload the trip when the call returns.
 
 **Refused when**
 
-- Missing driver address blocks either command.
+- Either route command is refused when `driver_address` is empty.
 
 **Evidence** [delivery_trip.js L91–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L91-L142) `<module>`
 
@@ -2360,30 +2093,15 @@ With driver set, fetch its email. Both route commands need driver address, call 
 
 <a id="e-stk-rcpt-dlv-088"></a>
 
-### E-STK-RCPT-DLV-088 · Notify action
+### E-STK-RCPT-DLV-088 · Delivery Trip · notify customers by email
 
 `automation` · trigger `client` · applies to Delivery Trip · confidence high
 
-Offer dispatch for submitted trips with stops. Warn per missing note but allow confirmation. On confirmed successful response set the local notification flag even without recipients.
-
-**Conditions**
-
-- Offer dispatch for submitted trips with stops.
-- On confirmed successful response set the local notification flag even without recipients.
-
-**Steps**
-
-1. Offer dispatch for submitted trips with stops.
-2. Warn per missing note but allow confirmation.
-3. On confirmed successful response set the local notification flag even without recipients.
-
-**Refused when**
-
-- A missing note produces only a customer warning.
+A submitted trip with at least one stop offers Notify Customers via Email. The form first warns once for every stop without a `delivery_note`, then asks for confirmation and calls `notify_customers` for the trip. When the call succeeds it ticks `email_notification_sent` on the form, whatever was actually sent.
 
 **Edge cases**
 
-- Warn per missing note but allow confirmation.
+- The missing-note warning does not stop the user from confirming.
 
 **Evidence** [delivery_trip.js L46–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L46-L50) `<module>`; [delivery_trip.js L144–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L144-L170) `<module>`
 
@@ -2391,25 +2109,11 @@ Offer dispatch for submitted trips with stops. Warn per missing note but allow c
 
 <a id="e-stk-rcpt-dlv-089"></a>
 
-### E-STK-RCPT-DLV-089 · Stop changes
+### E-STK-RCPT-DLV-089 · Delivery Trip · stop address and contact follow the customer
 
-`defaulting` · trigger `client` · applies to Delivery Trip · confidence high
+`defaulting` · trigger `client` · applies to Delivery Stop · confidence high
 
-On nonempty customer selection assign default address and contact parents or clear missing results. On address selection convert returned display to plain text and on contact selection use returned display. Clear corresponding displays when links clear.
-
-**Conditions**
-
-- Clear corresponding displays when links clear.
-
-**Steps**
-
-1. On nonempty customer selection assign default address and contact parents or clear missing results.
-2. On address selection convert returned display to plain text and on contact selection use returned display.
-3. Clear corresponding displays when links clear.
-
-**Edge cases**
-
-- On nonempty customer selection assign default address and contact parents or clear missing results.
+Choosing a customer on a stop sets `address` to the parent of the returned `shipping_address` and `contact` to the parent of the returned `contact_person`, clearing whichever is missing, or both when nothing is returned. Choosing an address writes its display as plain text into `customer_address`; choosing a contact writes the returned display into `customer_contact`. Emptying the address or contact empties the matching display, while emptying the customer changes nothing.
 
 **Evidence** [delivery_trip.js L173–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L173-L242) `<module>`
 
@@ -2421,9 +2125,13 @@ On nonempty customer selection assign default address and contact parents or cle
 
 `state` · trigger `on_submit` · applies to Packing Slip · confidence high
 
-On submission and cancellation request recalculation of `packed_qty` against quantity from Packing Slip Item quantities, joining Delivery Note Item by `dn_detail` and Packed Item by `pi_detail`.
+When a Packing Slip is submitted or cancelled, `packed_qty` is recomputed on every Delivery Note Item row named by a slip row's `dn_detail` and every Packed Item row named by `pi_detail`. The new value is the sum of `qty` over all Packing Slip Item rows for that reference that are submitted, including the slip being submitted and excluding the slip being cancelled, with 0 when there are none. It is written directly to the row, without rounding, together with the modification stamp. The generic over-limit check that follows the update looks only at submitted target rows, so it does not catch over-packing against a draft Delivery Note; the slip's own validation ([E-STK-RCPT-DLV-098](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-098)) does that.
 
-**Evidence** [packing_slip.py L36–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L36-L57) `PackingSlip.__init__`; [packing_slip.py L72–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L72-L73) `PackingSlip.on_submit`; [packing_slip.py L86–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L86-L87) `PackingSlip.on_cancel`
+**Edge cases**
+
+- A slip row without the matching reference is skipped for that target table.
+
+**Evidence** [packing_slip.py L36–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L36-L57) `PackingSlip.__init__`; [packing_slip.py L72–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L72-L73) `PackingSlip.on_submit`; [packing_slip.py L86–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L86-L87) `PackingSlip.on_cancel`; [status_updater.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L211-L213) `StatusUpdater.update_prevdoc_status`; [status_updater.py L639–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L639-L646) `StatusUpdater.update_qty`; [status_updater.py L687–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L687-L726) `StatusUpdater._update_children`; [status_updater.py L454–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L454-L457) `StatusUpdater.fetch_items_with_pending_qty`
 
 **Tests cited** `TestPackingSlip.test_packing_slip`
 
@@ -2508,29 +2216,21 @@ The linked note’s integer document status must be zero when validating a slip.
 
 `defaulting` · trigger `validate` · applies to Packing Slip · confidence high
 
-The start case number must be positive after integer conversion. When the end is absent or falsy, copy the original start into the end and skip the overlap search. Otherwise compare both endpoints after truncating them to integers and allow equality.
+On every validation of a Packing Slip the start case number `from_case_no`, converted to an integer, must be greater than zero. If the end number `to_case_no` is empty or zero, the start number is copied into it and no overlap search runs during that validation. Otherwise the end number, converted to an integer, must not be less than the integer start number; equality is allowed.
 
 **Conditions**
 
-- The start case number must be positive after integer conversion.
-- When the end is absent or falsy, copy the original start into the end and skip the overlap search.
-- Otherwise compare both endpoints after truncating them to integers and allow equality.
-
-**Steps**
-
-1. The start case number must be positive after integer conversion.
-2. When the end is absent or falsy, copy the original start into the end and skip the overlap search.
-3. Otherwise compare both endpoints after truncating them to integers and allow equality.
+- Runs on every validation, before any missing value is defaulted by the slip.
 
 **Refused when**
 
-- Missing or nonpositive start requires a positive number.
-- An earlier end requires at least the start.
+- The start case number is empty, zero or negative: the user is told a positive package number is required.
+- A populated end case number is lower than the start case number: the user is told the end cannot precede the start.
 
 **Edge cases**
 
-- When the end is absent or falsy, copy the original start into the end and skip the overlap search.
-- Otherwise compare both endpoints after truncating them to integers and allow equality.
+- Because the copied end number stays on the document, the next validation (a later save, or the save that submits) finds it populated and runs the overlap search of [E-STK-RCPT-DLV-095](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-095).
+- A slip that is submitted in its first and only validation with an empty end number is never checked for overlap.
 
 **Evidence** [packing_slip.py L97–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L97-L105) `PackingSlip.validate_case_nos`
 
@@ -2544,23 +2244,19 @@ The start case number must be positive after integer conversion. When the end is
 
 `validation` · trigger `validate` · applies to Packing Slip · confidence high
 
-For explicit valid ends search submitted slips on this note where either existing endpoint falls inside the new span or the existing span contains the new start. Recommend one beyond the highest submitted end, defaulting the maximum to zero.
+When the start case number is positive, the end number is already populated and it is not lower than the start, validation searches submitted Packing Slips (`docstatus` 1) of the same delivery note. A slip conflicts when its start lies inside the new range, its end lies inside the new range (both inclusive), or its own range contains the new start. On any conflict the operation is refused, and the message suggests one more than the highest end number among submitted slips of that note (1 when there is none).
 
 **Conditions**
 
-- For explicit valid ends search submitted slips on this note where either existing endpoint falls inside the new span or the existing span contains the new start.
+- The end case number was populated before this validation (see [E-STK-RCPT-DLV-094](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-094)).
 
 **Refused when**
 
-- Any overlap refuses reuse and supplies the suggested start.
-
-**Edge cases**
-
-- Recommend one beyond the highest submitted end, defaulting the maximum to zero.
+- Any overlapping submitted slip on the same delivery note: the user is told the package numbers are in use and from which number to continue.
 
 **Porting notes**
 
-- The query does not lock competing case reservations.
+- Only submitted slips are searched and no rows are locked, so two drafts or two concurrent submissions can claim the same case numbers.
 
 **Evidence** [packing_slip.py L106–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L106-L129) `PackingSlip.validate_case_nos`; [packing_slip.py L216–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L216-L228) `PackingSlip.get_recommended_case_no`
 
@@ -2572,19 +2268,19 @@ For explicit valid ends search submitted slips on this note where either existin
 
 `validation` · trigger `validate` · applies to Packing Slip · confidence high
 
-Each positive quantity needs a draft reference by name. Prefer Delivery Note Item via `dn_detail` over Packed Item via `pi_detail`. Match parent note and item before testing remaining capacity then grouped totals.
-
-**Conditions**
-
-- Match parent note and item before testing remaining capacity then grouped totals.
+Every Packing Slip row is checked in table order. Its quantity `qty` must be greater than zero and it must carry a source reference: `dn_detail` (a Delivery Note Item) or `pi_detail` (a Packed Item). `dn_detail` is used when both are present. The referenced row is read by name only if it is still a draft (`docstatus` 0); it must exist, its parent must be this slip's delivery note and its item code must equal the slip row's. These identity checks run before the capacity check of [E-STK-RCPT-DLV-097](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-097) for the same row, and all rows pass before the grouped total of [E-STK-RCPT-DLV-098](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-098).
 
 **Refused when**
 
-- Nonpositive quantity requires an increase.
-- Missing both links requires a source row.
-- Absent or mismatched source identifies the invalid row.
+- A row quantity is zero or negative: the user is told it must be greater than zero.
+- A row has neither source reference: the user is told one of the two is mandatory.
+- The referenced row is missing or no longer a draft, belongs to another delivery note or has another item: the user is asked for a valid reference.
 
-**Evidence** [packing_slip.py L131–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L131-L149) `PackingSlip.validate_items`; [packing_slip.py L166–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L166-L172) `PackingSlip.get_reference_row`; [packing_slip.py L174–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L174-L180) `PackingSlip.validate_reference_row`
+**Edge cases**
+
+- If a row carries both references only the `dn_detail` row is checked, but the progress configuration of [E-STK-RCPT-DLV-090](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-090) joins on both fields, so both source rows would receive the packed quantity.
+
+**Evidence** [packing_slip.py L131–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L131-L149) `PackingSlip.validate_items`; [packing_slip.py L166–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L166-L172) `PackingSlip.get_reference_row`; [packing_slip.py L174–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L174-L180) `PackingSlip.validate_reference_row`; [packing_slip.py L36–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L36-L57) `PackingSlip.__init__`
 
 **Tests cited** `TestPackingSlipValidation.test_item_qty_must_be_greater_than_zero`, `TestPackingSlipValidation.test_item_requires_a_source_reference`, `TestPackingSlipReferences.test_row_must_belong_to_slip_delivery_note_and_item`
 
@@ -2637,25 +2333,16 @@ Accumulate numeric quantities in row order keyed by `dn_detail` or fallback `pi_
 
 `defaulting` · trigger `validate` · applies to Packing Slip · confidence high
 
-If still missing, suggest the next case after the maximum submitted end for this note. For each missing net weight with item unit weight, multiply that weight by the note row conversion factor or one for missing, zero or component references. Fill missing weight unit from Item when available.
+After all checks, a slip without a start case number takes one more than the highest end number of submitted slips of the same delivery note. Then, for every row, the Item's `weight_per_unit` and `weight_uom` are read. If the Item has a unit weight and the row's `net_weight` is empty or zero, `net_weight` becomes unit weight times the `conversion_factor` of the referenced Delivery Note Item, without rounding; the factor is 1 for a row without `dn_detail` or with a missing or zero factor. If the Item has a weight unit and the row has none, the row takes the Item's unit.
 
 **Conditions**
 
-- If still missing, suggest the next case after the maximum submitted end for this note.
-- For each missing net weight with item unit weight, multiply that weight by the note row conversion factor or one for missing, zero or component references.
-- Fill missing weight unit from Item when available.
-
-**Steps**
-
-1. If still missing, suggest the next case after the maximum submitted end for this note.
-2. For each missing net weight with item unit weight, multiply that weight by the note row conversion factor or one for missing, zero or component references.
-3. Fill missing weight unit from Item when available.
+- Each field is filled only when it is empty or zero; entered values are kept.
 
 **Edge cases**
 
-- If still missing, suggest the next case after the maximum submitted end for this note.
-- For each missing net weight with item unit weight, multiply that weight by the note row conversion factor or one for missing, zero or component references.
-- Fill missing weight unit from Item when available.
+- During server validation an empty start number has already been refused ([E-STK-RCPT-DLV-094](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-094)), so this case number default only takes effect where `set_missing_values` is called on its own, as when a slip is mapped from a delivery note ([E-STK-RCPT-DLV-247](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-247)).
+- Weights filled here are set after the whole-unit checks of [E-STK-RCPT-DLV-092](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-092), so they are not checked until the next validation.
 
 **Evidence** [packing_slip.py L196–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L196-L208) `PackingSlip.set_missing_values`; [packing_slip.py L210–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L210-L214) `PackingSlip.get_conversion_factor`; [packing_slip.py L216–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L216-L228) `PackingSlip.get_recommended_case_no`
 
@@ -2669,29 +2356,20 @@ If still missing, suggest the next case after the maximum submitted end for this
 
 `calculation` · trigger `validate` · applies to Packing Slip · confidence high
 
-Copy first weight unit or null to both header units. Sum numeric net weight times quantity and round once to two places using native nearest-even rounding. Replace only numerically falsy gross weight with this result.
-
-**Conditions**
-
-- Replace only numerically falsy gross weight with this result.
-
-**Steps**
-
-1. Copy first weight unit or null to both header units.
-2. Sum numeric net weight times quantity and round once to two places using native nearest-even rounding.
-3. Replace only numerically falsy gross weight with this result.
+Both header weight units, `net_weight_uom` and `gross_weight_uom`, are overwritten with the first row's `weight_uom` (empty when there are no rows), replacing anything entered on the header. Every row's unit must equal it. The package net weight `net_weight_pkg` is the sum over rows of numeric `net_weight` times numeric `qty`, rounded once to 2 decimals with the language's built-in rounding. Only when the gross weight `gross_weight_pkg` is empty or zero does it take the net weight.
 
 **Refused when**
 
-- Any differing row weight unit requires consistent units.
+- A row's weight unit differs from the first row's: the user is told all net weights must use the same unit.
 
 **Edge cases**
 
-- Copy first weight unit or null to both header units.
+- A gross weight already filled by an earlier save is not recalculated when rows or weights change later.
+- A row with an empty unit beside a first row with a unit is refused.
 
 **Formula**
 
-`net_weight_pkg` = rounded sum of `net_weight` × qty
+`net_weight_pkg` = round(sum of `net_weight` x `qty`, 2)
 
 **Evidence** [packing_slip.py L230–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L230-L248) `PackingSlip.calculate_net_total_pkg`
 
@@ -2905,19 +2583,6 @@ After packing, ordinary lines consume stock quantity from their warehouse. Repla
 **Conditions**
 
 - After packing, ordinary lines consume stock quantity from their warehouse.
-- Each component uses its own quantity and warehouse or the parent warehouse if missing.
-- In either case add the same signed quantity to the target when present.
-
-**Steps**
-
-1. After packing, ordinary lines consume stock quantity from their warehouse.
-2. Replace a bundle parent by its packed rows matching both parent detail name and parent code.
-3. Each component uses its own quantity and warehouse or the parent warehouse if missing.
-4. In either case add the same signed quantity to the target when present.
-
-**Edge cases**
-
-- Each component uses its own quantity and warehouse or the parent warehouse if missing.
 
 **Formula**
 
@@ -2938,19 +2603,11 @@ Skip if no enabled putaway rule exists. Otherwise sum signed movements by item a
 **Conditions**
 
 - Skip if no enabled putaway rule exists.
-- Otherwise sum signed movements by item and populated warehouse and keep only totals positive after rounding to stock capacity precision.
-- Query enabled rules for those codes and warehouses and keep exact pairs only.
 - For each rule compare net demand against available space rounded to the same precision.
-- This validation does not require automatic allocation to be enabled.
 
 **Refused when**
 
 - Demand strictly above available space blocks the document with the quantity, item, warehouse and capacity.
-
-**Edge cases**
-
-- Skip if no enabled putaway rule exists.
-- Otherwise sum signed movements by item and populated warehouse and keep only totals positive after rounding to stock capacity precision.
 
 **Formula**
 
@@ -2960,302 +2617,175 @@ Free space is the greater of zero and the rule's stock capacity less today's sto
 
 ---
 
+<a id="e-stk-rcpt-dlv-1008"></a>
+
+### E-STK-RCPT-DLV-1008 · Purchase Receipt · warehouse choices and company-dependent cost center column
+
+`defaulting` · trigger `client` · applies to Purchase Receipt · confidence high
+
+On load the form registers the shared warehouse query for warehouse fields, which offers only non-group warehouses whose `company` is the receipt's company or blank. When the company changes, and on refresh when a company is set, the `cost_center` column of the items grid is shown only if perpetual inventory is enabled for that company. A company change also refreshes the accounting dimension values.
+
+**Conditions**
+
+- The perpetual inventory switch is read from the locally cached company record field `enable_perpetual_inventory`; with no company or no cached record the helper returns nothing, which hides the column.
+
+**Evidence** [purchase_receipt.js L32–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L32-L41) `<module>`; [purchase_receipt.js L150–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L150-L158) `<module>`; [queries.js L180–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/queries.js#L180-L187) `<module>`; [utils.js L135–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L135-L142) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1009"></a>
+
+### E-STK-RCPT-DLV-1009 · Purchase Receipt · create debit note, inter-company delivery and landed cost voucher
+
+`automation` · trigger `client` · applies to Purchase Receipt · confidence high
+
+A submitted return whose `per_billed` is not exactly 100 offers a Debit Note button, which maps the receipt with `make_purchase_invoice`. A submitted receipt with `is_internal_supplier` set and no `inter_company_reference` offers a Delivery Note button, which maps it with `make_inter_company_delivery_note`. Every submitted receipt offers a Landed Cost Voucher button, which calls `make_lcv` with the document type and name, loads the returned voucher and opens it.
+
+**Conditions**
+
+- `docstatus` is 1.
+- The browser code checks no create permission for these three buttons.
+
+**Evidence** [purchase_receipt.js L43–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L43-L68) `<module>`; [purchase_receipt.js L86–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L86-L114) `<module>`
+
+---
+
 <a id="e-stk-rcpt-dlv-101"></a>
 
 ### E-STK-RCPT-DLV-101 · Slip item search
 
 `integration` · trigger `api:erpnext.stock.doctype.packing_slip.packing_slip.item_details` · applies to Packing Slip · confidence high
 
-After search sanitization return Item name, display name and description for codes on the named note matching the search field substring and permission match condition. Apply requested limit and offset without explicit order.
-
-**Conditions**
-
-- After search sanitization return Item name, display name and description for codes on the named note matching the search field substring and permission match condition.
-- Apply requested limit and offset without explicit order.
-
-**Steps**
-
-1. After search sanitization return Item name, display name and description for codes on the named note matching the search field substring and permission match condition.
-2. Apply requested limit and offset without explicit order.
-
-**Evidence** [packing_slip.py L253–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L253-L263) `item_details`
-
----
-
-<a id="e-stk-rcpt-dlv-102"></a>
-
-### E-STK-RCPT-DLV-102 · Packing form
-
-`defaulting` · trigger `client` · applies to Packing Slip · confidence high
-
-Offer draft notes and search items through `item_details` for the selected note. Changing note clears items and maps the new note when present. Show miscellaneous details only for amendments.
-
-**Conditions**
-
-- Offer draft notes and search items through `item_details` for the selected note.
-- Changing note clears items and maps the new note when present.
-- Show miscellaneous details only for amendments.
-
-**Steps**
-
-1. Offer draft notes and search items through `item_details` for the selected note.
-2. Changing note clears items and maps the new note when present.
-3. Show miscellaneous details only for amendments.
+The item search used on Packing Slip rows returns the name, `item_name` and description of Items whose code appears on any row of the delivery note passed in the filters. The chosen search field must contain the typed text, the user's permission match condition for the document type is appended, and `page_len` and `start` are used as limit and offset. No ordering is set and the delivery note's status is not filtered here. Before the query the search field name is rejected if it contains disallowed characters, `start` and `page_len` are converted to integers, and an unknown document type yields an empty result.
 
 **Refused when**
 
-- Searching before selecting a note requires selection first.
+- A search field containing disallowed special characters is refused as invalid.
 
-**Evidence** [packing_slip.js L4–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.js#L4-L46) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-103"></a>
-
-### E-STK-RCPT-DLV-103 · Reload cost items
-
-`defaulting` · trigger `api:erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher.LandedCostVoucher.get_items_from_purchase_receipts` · applies to Landed Cost Voucher · confidence high
-
-Clear items and process complete receipt references in sequence after access checks. Append eligible rows with code, description, quantity, base rate and amount, asset flag, receipt identity and row cost center or cached company center. Store Stock Entry row names separately from other receipt row names.
-
-**Conditions**
-
-- Clear items and process complete receipt references in sequence after access checks.
-- Append eligible rows with code, description, quantity, base rate and amount, asset flag, receipt identity and row cost center or cached company center.
-
-**Steps**
-
-1. Clear items and process complete receipt references in sequence after access checks.
-2. Append eligible rows with code, description, quantity, base rate and amount, asset flag, receipt identity and row cost center or cached company center.
-3. Store Stock Entry row names separately from other receipt row names.
-
-**Evidence** [landed_cost_voucher.py L61–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L61-L83) `LandedCostVoucher.get_items_from_purchase_receipts`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `get_default_cost_center`
-
-**Tests cited** `TestLandedCostVoucher.test_get_items_needs_receipt_access`, `TestLandedCostVoucher.test_stock_manager_gets_items_from_purchase_invoice`
+**Evidence** [packing_slip.py L253–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L253-L263) `item_details`; [__init__.py L1585–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1585-L1598) `validate_and_sanitize_search_inputs`; [search.py L24–29](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/search.py#L24-L29) `sanitize_searchfield`
 
 ---
 
-<a id="e-stk-rcpt-dlv-104"></a>
+<a id="e-stk-rcpt-dlv-1010"></a>
 
-### E-STK-RCPT-DLV-104 · Voucher sequence
+### E-STK-RCPT-DLV-1010 · Purchase Receipt · get items from a purchase order
 
-`automation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+`integration` · trigger `client` · applies to Purchase Receipt · confidence high
 
-Check required references, receipts, existing items and accounts. Convert and sum charges before fetching items only if empty. Allocate charges, fill claims, total them, check limits and finally check dimensions.
-
-**Conditions**
-
-- Convert and sum charges before fetching items only if empty.
-
-**Steps**
-
-1. Check required references, receipts, existing items and accounts.
-2. Convert and sum charges before fetching items only if empty.
-3. Allocate charges, fill claims, total them, check limits and finally check dimensions.
-
-**Edge cases**
-
-- Convert and sum charges before fetching items only if empty.
-
-**Evidence** [landed_cost_voucher.py L85–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L85-L99) `LandedCostVoucher.validate`
-
----
-
-<a id="e-stk-rcpt-dlv-105"></a>
-
-### E-STK-RCPT-DLV-105 · Default vendor claim
-
-`defaulting` · trigger `validate` · applies to Landed Cost Voucher · confidence high
-
-Only if a vendor invoice is selected and the amount converts to zero or is stale, require read permission and replace the amount with the unclaimed value. The amount is stale if the saved row with the same name referenced another invoice but had the same numeric amount. Other values remain untouched.
-
-**Conditions**
-
-- Only if a vendor invoice is selected and the amount converts to zero or is stale, require read permission and replace the amount with the unclaimed value.
-- The amount is stale if the saved row with the same name referenced another invoice but had the same numeric amount.
-
-**Steps**
-
-1. Only if a vendor invoice is selected and the amount converts to zero or is stale, require read permission and replace the amount with the unclaimed value.
-2. The amount is stale if the saved row with the same name referenced another invoice but had the same numeric amount.
-3. Other values remain untouched.
+A draft receipt that is not a return and whose status is not Closed offers Get Items From Purchase Order. A supplier must be chosen first. The picker lists submitted orders of the company whose status is not Closed or On Hold and whose `per_received` is below 99.99, offers the supplier and `schedule_date` as search fields, allows individual item rows to be selected and maps them with `make_purchase_receipt` of Purchase Order.
 
 **Refused when**
 
-- An unreadable invoice prevents defaulting.
+- The import is refused when no supplier is selected; the user is asked to select one.
 
-**Edge cases**
-
-- Only if a vendor invoice is selected and the amount converts to zero or is stale, require read permission and replace the amount with the unclaimed value.
-
-**Evidence** [landed_cost_voucher.py L101–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L101-L112) `LandedCostVoucher.set_vendor_invoice_amounts`
-
-**Tests cited** `TestLandedCostVoucher.test_vendor_invoice_row_without_amount_claims_unclaimed_amount`, `TestLandedCostVoucher.test_vendor_invoice_change_refetches_amount_left_unchanged`
+**Evidence** [purchase_receipt.js L215–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L215-L247) `<module>`
 
 ---
 
-<a id="e-stk-rcpt-dlv-106"></a>
+<a id="e-stk-rcpt-dlv-1011"></a>
 
-### E-STK-RCPT-DLV-106 · Vendor total
+### E-STK-RCPT-DLV-1011 · Purchase Receipt · close and reopen from the form
 
-`calculation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+`state` · trigger `client` · applies to Purchase Receipt · confidence high
 
-Reset `total_vendor_invoices_cost` and add every numeric vendor row amount without rounding.
+Close asks the server to set the receipt status to Closed, and Reopen asks it to set Submitted, both through `update_purchase_receipt_status` with the document name. The form marks itself as saving during the call and reloads the document only when the server reports no error.
 
-**Conditions**
-
-- Reset `total_vendor_invoices_cost` and add every numeric vendor row amount without rounding.
-
-**Formula**
-
-`total_vendor_invoices_cost` = sum of vendor amounts
-
-**Evidence** [landed_cost_voucher.py L114–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L114-L117) `LandedCostVoucher.set_total_vendor_invoices_cost`
-
-**Tests cited** `TestLandedCostVoucher.test_vendor_invoice_claims_add_up_and_are_capped`
+**Evidence** [purchase_receipt.js L339–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L339-L345) `<module>`; [purchase_receipt.js L386–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L386-L398) `<module>`
 
 ---
 
-<a id="e-stk-rcpt-dlv-107"></a>
+<a id="e-stk-rcpt-dlv-1012"></a>
 
-### E-STK-RCPT-DLV-107 · Draft item ownership
+### E-STK-RCPT-DLV-1012 · Purchase Receipt · view ledgers, assets and asset movements
 
-`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+`automation` · trigger `client` · applies to Purchase Receipt · confidence high
 
-For draft rows carrying `purchase_receipt_item` require a matching name under the selected receipt in its corresponding Item table. Skip other rows.
+On refresh the form sets up the accounting and stock ledger previews. When `docstatus` is above 0, which includes cancelled receipts, it adds the stock ledger and general ledger views without checking the perpetual inventory switch. It also adds an Asset list filtered on `purchase_receipt` and an Asset Movement list filtered on `reference_name`, both set to this receipt.
+
+**Evidence** [purchase_receipt.js L180–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L180-L213) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1013"></a>
+
+### E-STK-RCPT-DLV-1013 · Purchase Receipt · sample retention stock entry button
+
+`automation` · trigger `client` · applies to Purchase Receipt · confidence high
+
+The retention button sends the company and all item rows to `move_sample_to_retention_warehouse` and opens the Stock Entry that comes back. The server builds a Material Transfer row only from rows that carry both `sample_quantity` and `serial_and_batch_bundle`, and returns nothing when no row is built. In that case the form tells the user that no item on the receipt has sample retention enabled.
+
+**Evidence** [purchase_receipt.js L347–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L347-L365) `<module>`; [stock_entry.py L6221–6237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6221-L6237) `move_sample_to_retention_warehouse`; [stock_entry.py L6298–6299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6298-L6299) `move_sample_to_retention_warehouse`
+
+---
+
+<a id="e-stk-rcpt-dlv-1014"></a>
+
+### E-STK-RCPT-DLV-1014 · Purchase Receipt · applying putaway rules replaces the item rows
+
+`automation` · trigger `client` · applies to Purchase Receipt · confidence high
+
+When the `apply_putaway_rule` box changes and is ticked, the form calls the server's putaway routine with the document type, all item rows and the company. When the routine returns rows, the form empties the items table, adds the returned rows without their names and re-runs the quantity handler on each. Nothing happens when the items table is empty.
 
 **Conditions**
 
-- For draft rows carrying `purchase_receipt_item` require a matching name under the selected receipt in its corresponding Item table.
-- Skip other rows.
+- `apply_putaway_rule` is ticked.
 
 **Refused when**
 
-- Missing child or wrong parent reports the incorrect reference and row.
+- The action is refused when no company is selected.
 
-**Edge cases**
-
-- Skip other rows.
-
-**Evidence** [landed_cost_voucher.py L119–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L119-L137) `LandedCostVoucher.validate_line_items`
+**Evidence** [purchase_receipt.js L367–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L367-L369) `<module>`; [transaction.js L3586–3617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3586-L3617) `<module>`
 
 ---
 
-<a id="e-stk-rcpt-dlv-108"></a>
+<a id="e-stk-rcpt-dlv-1015"></a>
 
-### E-STK-RCPT-DLV-108 · Receipt presence
+### E-STK-RCPT-DLV-1015 · Purchase Receipt · legacy subcontracting needs a supplier warehouse
 
-`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+`defaulting` · trigger `client` · applies to Purchase Receipt · confidence high
 
-Require a nonempty list of receipt references before processing a voucher.
+`supplier_warehouse` is made mandatory on the form exactly when `is_old_subcontracting_flow` is set, both on refresh and when `is_subcontracted` changes. When `is_subcontracted` changes on a receipt of the legacy flow, the form also fills default bills of materials with `get_default_bom`.
 
-**Conditions**
-
-- Require a nonempty list of receipt references before processing a voucher.
-
-**Refused when**
-
-- An empty list requires a receipt document.
-
-**Evidence** [landed_cost_voucher.py L139–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L139-L141) `LandedCostVoucher.check_mandatory`
+**Evidence** [purchase_receipt.js L283–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L283-L283) `<module>`; [purchase_receipt.js L425–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L425-L431) `<module>`
 
 ---
 
-<a id="e-stk-rcpt-dlv-109"></a>
+<a id="e-stk-rcpt-dlv-1016"></a>
 
-### E-STK-RCPT-DLV-109 · Receipt eligibility
+### E-STK-RCPT-DLV-1016 · Delivery Note · expense account spreads to all rows and company controls columns
 
-`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+`defaulting` · trigger `client` · applies to Delivery Note · confidence high
 
-Read cached status and company for each reference. Require submission and exact company match in that order.
+Changing `expense_account` on one item row copies it to all item rows. When the company is set at setup, or changes, the items grid shows the `expense_account` and `cost_center` columns only if perpetual inventory is enabled for that company. A company change also refreshes the accounting dimension values.
 
-**Conditions**
-
-- Read cached status and company for each reference.
-- Require submission and exact company match in that order.
-
-**Refused when**
-
-- Unsubmitted references require submission.
-- Company mismatch identifies actual and required companies.
-
-**Evidence** [landed_cost_voucher.py L143–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L143-L167) `LandedCostVoucher.validate_receipt_documents`
-
-**Tests cited** `TestLandedCostVoucher.test_lcv_validates_company`
+**Evidence** [delivery_note.js L128–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L128-L133) `<module>`; [delivery_note.js L451–468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L451-L468) `<module>`; [utils.js L135–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L135-L142) `<module>`
 
 ---
 
-<a id="e-stk-rcpt-dlv-110"></a>
+<a id="e-stk-rcpt-dlv-1017"></a>
 
-### E-STK-RCPT-DLV-110 · Stock impact
+### E-STK-RCPT-DLV-1017 · Delivery Note · ledger views, close and reopen from the form
 
-`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+`state` · trigger `client` · applies to Delivery Note · confidence high
 
-Purchase Invoices require `update_stock`. Stock Entries must have Manufacture or Repack purpose. Other receipt types skip these additional checks.
+The form sets up the ledger previews, and when `docstatus` is above 0 (including cancelled) shows the stock ledger, plus the general ledger when perpetual inventory is enabled. In the same range a user with submit permission gets a Close button while status is not Closed, with no check for returns or cancellation. A submitted note with status Closed offers Reopen to such a user. Close sends status Closed and Reopen sends Submitted to `update_delivery_note_status`, and the form reloads only when the server reports no error.
 
-**Conditions**
-
-- Purchase Invoices require `update_stock`.
-- Stock Entries must have Manufacture or Repack purpose.
-- Other receipt types skip these additional checks.
-
-**Refused when**
-
-- A nonstock invoice requires stock updating.
-- Other entry purposes are identified and refused.
-
-**Edge cases**
-
-- Other receipt types skip these additional checks.
-
-**Evidence** [landed_cost_voucher.py L169–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L169-L192) `LandedCostVoucher.validate_receipt_documents`
-
-**Tests cited** `TestLandedCostVoucher.test_landed_cost_voucher_against_purchase_invoice`, `TestLandedCostVoucher.test_lcv_rejects_material_transfer_stock_entry`
+**Evidence** [delivery_note.js L308–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L308-L325) `<module>`; [delivery_note.js L357–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L357-L365) `<module>`; [delivery_note.js L425–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L425-L446) `<module>`
 
 ---
 
-<a id="e-stk-rcpt-dlv-111"></a>
+<a id="e-stk-rcpt-dlv-1018"></a>
 
-### E-STK-RCPT-DLV-111 · Existing cost lines
+### E-STK-RCPT-DLV-1018 · Delivery Note · print without amount hides price columns
 
-`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+`defaulting` · trigger `client` · applies to Delivery Note · confidence high
 
-Require each existing item to carry a receipt name present in the header list and a cost center. Membership compares names alone.
+On refresh, and when `print_without_amount` changes, the form adjusts print visibility. When the box is ticked it hides from print the header `currency` and `taxes` and the row `rate`, `discount_percentage`, `price_list_rate`, `amount` and `discount_amount`. When it is unticked the code only resets fields whose flag is not already 1, on the same metadata objects, so a flag set earlier stays set; `price_list_rate` and `discount_percentage` are never reset at all.
 
-**Conditions**
+**Porting notes**
 
-- Require each existing item to carry a receipt name present in the header list and a cost center.
+- The flags live on the shared field metadata of the browser session, so they affect every note printed from that session until reload.
 
-**Refused when**
-
-- Missing origin requests item retrieval.
-- An unlisted name identifies the offending item row.
-- Missing cost center identifies row and item.
-
-**Evidence** [landed_cost_voucher.py L194–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L194-L208) `LandedCostVoucher.validate_receipt_documents`
-
----
-
-<a id="e-stk-rcpt-dlv-112"></a>
-
-### E-STK-RCPT-DLV-112 · Account company
-
-`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
-
-After checking account type, compare every cached charge account company against voucher company only under perpetual inventory.
-
-**Conditions**
-
-- After checking account type, compare every cached charge account company against voucher company only under perpetual inventory.
-
-**Settings**
-
-- Company `enable_perpetual_inventory` defaults to off in the lookup for a missing flag. The schema defaults `enable_perpetual_inventory` to enabled.
-
-**Refused when**
-
-- Wrong company reports the account and required company.
-
-**Evidence** [landed_cost_voucher.py L210–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L210-L230) `LandedCostVoucher.validate_expense_accounts`; [__init__.py L79–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L91) `is_perpetual_inventory_enabled`; [company.json L494–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L494-L500) `<module>`
+**Evidence** [delivery_note.js L77–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L77-L79) `<module>`; [delivery_note.js L366–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L366-L366) `<module>`; [delivery_note.js L470–491](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L470-L491) `<module>`
 
 ---

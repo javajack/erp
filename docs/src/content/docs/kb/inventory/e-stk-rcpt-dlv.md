@@ -7,9 +7,9 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `frappe/erpnext` at commit `3eb2a9435466` (9,010 lines of logic in 50 files). **1007 rules**, each citing the code it describes.
+Digested from `frappe/erpnext` at commit `3eb2a9435466` (9,010 lines of logic in 50 files). **1053 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful. Line-by-line re-read after those audits: **done**. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -17,9 +17,9 @@ Mechanical check: **pass**. Independent audit after corrections: **not yet run**
 
 This chapter follows goods from a supplier or transit warehouse into stock and from a selling warehouse to a customer. It also covers inspection decisions, product bundles, physical cases, dispatch routes, carrier shipments and retrospective changes to receipt cost. The source is the ERPNext snapshot pinned at `3eb2a9435466b6b12667f37d0ef8318ba4f0ca35`, reviewed on 26 December 2026.
 
-Three balances often move independently. The quantity promised on an order can be expressed in a different unit from the ledger movement. An invoice can bill an order without identifying the particular receipt or delivery. Finally, subsequent freight or price adjustments can change stock value while preserving the original movement. Keep the row identifiers all the way through those operations. For example, two identical items on a delivery can have different component ratios and different uncredited returns ([E-STK-RCPT-DLV-159](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-159), [E-STK-RCPT-DLV-211](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-211)).
+Three balances often move independently. The quantity promised on an order can be expressed in a different unit from the ledger movement. An invoice can bill an order without identifying the particular receipt or delivery. Finally, subsequent freight or price adjustments can change stock value while preserving the original movement. Keep the row identifiers all the way through those operations. For example, two identical items on a delivery can have different component ratios and different uncredited returns ([E-STK-RCPT-DLV-159](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-159), [E-STK-RCPT-DLV-211](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-211)).
 
-Rule references in this chapter use package prefix **E-STK-RCPT-DLV-**. A short reference such as **206** means [E-STK-RCPT-DLV-206](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-206). The entity table points to the start of each document's schema rules. They include role grants, default values, editable fields after submission, links and conditional form behaviour.
+Rule references in this chapter use package prefix **E-STK-RCPT-DLV-**. A short reference such as **206** means [E-STK-RCPT-DLV-206](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-206). The entity table points to the start of each document's schema rules. They include role grants, default values, editable fields after submission, links and conditional form behaviour.
 
 ## Entities
 
@@ -57,26 +57,26 @@ The framework distinguishes draft (0), submitted (1) and cancelled (2). Business
 * **Delivery Note.** After cancellation takes precedence, a submitted unbilled return is Return. Exactly full return progress yields Return Issued before exactly full billing yields Completed. A positive percentage below full gives Partially Billed, zero gives To Bill. Other cases fall back to Draft. Recomputing a related return can reopen its billing even after an earlier settlement (206–228, 399–400).
 * **Purchase Receipt.** On a submitted receipt billing at or above full, or a zero total ordinary receipt that is not fully returned, selects Completed first. Full return progress then selects Return Issued, an unbilled return selects Return, partial billing selects Partly Billed and zero billing selects To Bill. Changed statuses can write a label comment, notify observers and clear notifications. The billing refresh can deliberately preserve modification time and omit the status write (317–318, 335).
 * **Trip and shipment.** Submitted trips with no visited stops are Scheduled, some visited means In Transit, and all visited means Completed. An empty list satisfies the all-visited test. Submitted edits recalculate this. Removing a stop, deleting, discarding or cancelling a trip releases appropriate links. Shipment validation establishes Draft, submission sets Submitted, and discard or cancellation persists Cancelled. The shipment schema offers additional carrier states without a corresponding local transition routine (001–010, 070–074, 870–916).
-* **Inspection.** Header and reading decisions can be manual independently. Automatic header acceptance ends at the first rejected reading. A user cannot label an active inspection Cancelled. Discard and cancellation synchronize references and persist cancellation. Deletion removes links. For an already submitted reference check whether it still uses the inspection before permitting cancellation (027–044).
+* **Inspection.** Header and reading decisions can be manual independently. Automatic header acceptance ends at the first rejected reading. A user cannot label an active inspection Cancelled. Discard and cancellation synchronize references and persist cancellation. Deletion removes links. For an already submitted reference check whether it still uses the inspection before permitting cancellation (027–044). Item rows that name another inspection are left alone, but a Job Card link is overwritten or blanked whichever inspection it names. After an item row update the referenced document takes the inspection's modification time (042, 043, 1053).
 * **Slips and costs.** Submitting or cancelling a slip refreshes packed quantities. A submitted delivery owns slip cancellation. A landed voucher validates distributions on submission and revalues the sources on both submission and cancellation (090–091, 119–131, 205).
 
 ## Main flows
 
 ### Receive, post and bill
 
-1. Before validating an opted-in ordinary receipt, allocate available storage by putaway priority and then free capacity. Split row quantities and tracking data, keeping rejection on the first split. Check dates, prior references, warehouse defaults, inspection, units, capital accounts, order state and provisional accounts (276–287).
+1. Before validating an opted-in ordinary receipt, allocate available storage by putaway priority and then free capacity. Split row quantities and tracking data, keeping rejection on the first split. Demand that fits no rule only produces a message on a draft save and is refused on submit; when the split table replaces the original, that unplaced quantity is dropped from the saved rows. Check dates, prior references, warehouse defaults, inspection, units, capital accounts, order state and provisional accounts (276–287).
 2. On submission check approval against the company base grand total. Update orders, requests, invoice and delivery rows before changing ordered or reserved bin quantities. Use received units for order progress and accepted units for request progress. Add return contributions when appropriate (272–275, 288–289).
 3. Build tracking bundles. Move source, accepted and rejected stock in the order in 410–419. Assemble accounting entries and schedule any necessary later valuation work. Update subcontract consumption and then reserve sales and production demand. Production plans share a decreasing quantity by plan and item (292–325).
 4. Distinguish direct invoice billing, order-only billing and receipt lines already linked to invoice details. Recompute affected parents and invoice differences using the separate populations in 326–353. Map pending quantities to invoice lines, apply internal links and payment terms, then calculate totals and the payment schedule (354–360).
-5. A return can specifically draw from the rejected warehouse. A regular return reconciles each warehouse in stock units and may change the transaction unit to preserve the exact remainder. Before cancellation clear in-memory invoice differences and cancel source reservations. On cancellation refresh prior documents and billing, reverse stock and accounts, reconsider later movements, remove automatic batches and refresh subcontract consumption (290–291, 361–363).
+5. A return can specifically draw from the rejected warehouse. A regular return reconciles each warehouse in stock units and may change the transaction unit to preserve the exact remainder. Before cancellation clear in-memory invoice differences and cancel the source reservations that are not fully delivered. On cancellation refresh prior documents and billing, reverse stock and accounts, reconsider later movements, clear the batch and serial package references on the rows and mark those packages cancelled (no Batch record is deleted), and refresh subcontract consumption (290–291, 361–363).
 
 ### Deliver, pack and settle
 
 1. Validate the sales references, customer, project, warehouse and units. Reconstruct bundle components from enabled definitions, orders and picks. Keep component identity across duplicate products, distributed picks and partial returns. Reprice the parent only when eligible (143–178, 187–196).
 2. A slip selects unpacked ordinary rows and components of a draft delivery. Validate both individual capacity and accumulated demand against each source row. Once any submitted slip exists the delivery's nonzero packed quantities must be complete. Zero packed quantities pass that particular test (090–102, 183, 199, 247).
-3. Submit after approval, prior-document updates, billing and credit checks. Requested automatic credit on a return uses the remaining creditable stock. Build tracking bundles and update reservations before the ledger. Refresh project consumption afterwards (197–202, 401–409).
+3. Submit after approval, prior-document updates, billing and credit checks. Requested automatic credit on a return uses the remaining creditable stock. Build tracking bundles and update reservations before the ledger. Refresh project consumption afterwards (197–202, 401–409). Along the way rows linked to a Pick List take over its serial and batch package, return rows without a package get one from the original delivery, remaining packed rows get one, and the Pick Lists concerned are recalculated (1039, 1040, 1042, 1044, 1046). Reservations are consumed on submission and given back on cancellation (1036, 1037).
 4. Distribute order billing in posting date, time, note and row order. Protect invoice-linked amounts from being consumed again. Direct credits, previously settled returns and quantities reserved on a target draft reduce available credit. Recheck the cap at invoice validation. Recompute related returns when a sibling delivery changes the allocation (207–244).
-5. Cancellation checks submitted invoices and installations, reverses prior quantities and reservations, unwinds stock, cancels slips and refreshes picking, accounts, repost requests and projects. An internal transaction can instead produce a corresponding receipt or delivery with reversed warehouse roles and only positive outstanding quantities (203–205, 255–262, 367).
+5. Cancellation checks submitted invoices and installations, reverses prior quantities and reservations, unwinds stock, cancels slips, refreshes picking, accounts, repost requests and projects, and releases the serial and batch packages on the rows (1045). An internal transaction can instead produce a corresponding receipt or delivery with reversed warehouse roles and only positive outstanding quantities (203–205, 255–262, 367).
 
 ### Capitalize later costs
 
@@ -86,10 +86,23 @@ The framework distinguishes draft (0), submitted (1) and cancelled (2). Business
 
 ### Inspect and dispatch
 
-1. Resolve template criteria in index order. Bind an inspection to an available reference row, preferring an exact batch. Parse changed numeric inputs in the user's number format and apply manual, ordinary or formula criteria. Link on save or submission according to policy (023–058).
+1. Resolve template criteria in index order. Bind an inspection to an available reference row, preferring an exact batch. Changed numeric inputs must parse in the saving user's number format. Every evaluation reads all stored readings in that format again, so another user's save or submission can change a decision (045, 055, 1055). Then apply manual, ordinary or formula criteria. Link on save or submission according to policy (023–058).
 2. For a trip validate company, driver, contact and exclusive assignment. Partition optimization at locked stops. Each successful segment supplies waypoint order, travel time and leg distances. Return travel contributes to total distance. A missing route advances the stop offset without adding time or distance (061–081).
-3. The dispatch action checks trip and note access before rendering mail for each eligible stop. It can attach a print of the note, records each destination and sets the trip's sent flag when recipients exist. Repeat recipients can receive separate messages (059–060, 082–089).
+3. The dispatch action checks trip and note access before rendering mail for each eligible stop. It can attach a print of the note, records each destination and sets the trip's sent flag when recipients exist. The browser ticks that flag after any successful call, whatever was sent. Repeat recipients can receive separate messages (059–060, 082–089).
 4. A shipment maps a submitted nonreturn delivery to pickup and delivery parties. Validate party ownership, parcel counts and times, then fetch current delivery totals. Preserve a manually overridden goods value. The form also supports inserting saved parcel dimensions (001–022, 248–249).
+
+### Behaviour that lives in the forms
+
+These actions, filters and defaults run in the browser. A new implementation has to decide which of them the server should also enforce.
+
+| Form | What the form does | Rules |
+|---|---|---|
+| Purchase Receipt | Offers sources (order, invoice), downstream documents, close and reopen, previews, sample retention and putaway; narrows link choices; defaults new rows from the first row or header; checks sample quantity; makes `supplier_warehouse` mandatory for the old subcontracting flow | 386–393, 1008–1015, 1052 |
+| Delivery Note | Offers sources (order, pick list), downstream documents, close and reopen, credit note and internal receipt; controls print and column visibility; list actions create several documents at once | 263–271, 1016–1018, 1049, 1050 |
+| Delivery Trip | Adds stops from delivery notes, fills stop address and contact, runs route and notification actions | 086–089, 1022 |
+| Landed Cost Voucher | Filters sources and accounts, sets charge currency and rate, redistributes charges as they change | 140–142, 1023–1025 |
+| Shipment | Filters parties, fills addresses and contacts, adds parcels, adjusts the value of goods | 015–022, 1019–1021 |
+| Quality Inspection, Packing Slip | Filters references and items and loads templates or note rows | 057–058, 102 |
 
 ## Calculations
 
@@ -101,7 +114,7 @@ The framework distinguishes draft (0), submitted (1) and cancelled (2). Business
 
 **Billing.** For receipt amount mode apply the row denominator and allowance checks in 337–338. Quantity mode weights the fraction invoiced by absolute value, falling back to quantity if all rates vanish (339–343). The receipt billing test leaves a directly invoiced two-unit receipt fully billed and assigns four order-invoiced units to an earlier five-unit receipt, yielding 80 percent. Delivery progress caps each absolute billed contribution at its own absolute reference and snaps values at least 99.999999 percent to full. For returns count settlement only once and use units when all amounts are zero (219–228, 399–400).
 
-**Charges and provisions.** Round charge amount before multiplying by exchange rate and round again in company currency. For automatic distribution divide total base charges by the rounded basis total before multiplying each row basis. Round shares and repair residuals from the end without reversing an eligible share's sign. A submission discrepancy of at least two last-place units fails (114–122, 137). For service provisions consume open quantities oldest first, restore newest first, and scale the replay by posted balances with ratios protected at nine decimals (370–385).
+**Charges and provisions.** Round charge amount before multiplying by exchange rate and round again in company currency. For automatic distribution divide total base charges by the rounded basis total before multiplying each row basis. Round shares and repair residuals from the end without reversing an eligible share's sign. A submission discrepancy of at least two last-place units fails; a smaller one is moved onto rows in memory only, and the receipts are revalued from the stored rows (114–122, 137). A missing exchange rate is looked up from stored records and then an external source, and a lookup that finds nothing gives 1 rather than a refusal (114). For service provisions consume open quantities oldest first, restore newest first, and scale the replay by posted balances with ratios protected at nine decimals (370–385).
 
 **Physical and inspection measures.** A component's stock demand is its converted per-parent ratio times parent stock quantity. A slip's net weight is the sum of line unit weight times quantity rounded once to two places. The shipment sums weight times positive count without final rounding. Each stop's arrival adds travel seconds to the prior departure, then its delay adds minutes before the next leg. Numeric inspection averages exclude blank slots and use zero when none are filled (004, 045–048, 078–079, 099–100, 158–159).
 
@@ -121,13 +134,13 @@ Amounts below are signed. A negative debit offsets a positive debit. Cancellatio
 | Receipt | Accepted and rejected warehouses separately | Transit or supplier warehouse when applicable | Converted units with separate tracking packages. Cancellation reuses prior transit movement | 410–419 |
 | Delivery accounting | Inventory for a positive change | Expense or target inventory | Signed stock value change rounded at account debit precision. A normal issue decreases inventory | 406 |
 | Internal difference | Default expense | Transfer inventory | Signed residual above one precision unit in absolute value | 407 |
-| Ordinary receipt | Warehouse inventory or capital account | Stock or asset received but not billed, or source inventory | Stock value change or asset base net value plus tax and landed cost. Rejections in transit have a separate gate | 293–302, 310 |
+| Ordinary receipt | Warehouse inventory or capital account | Stock or asset received but not billed, or source inventory | Stock value change or asset base net value plus tax and landed cost. The inventory account follows the item when Company `enable_item_wise_inventory_account` is on. Rejections in transit have a separate gate | 293–302, 310 |
 | Subcontract consumption | Included in received cost | Supplier warehouse stock | Supplied materials value, subject to the same-account exclusion | 298 |
-| Invoice exchange | Company exchange gain or loss | Receipt offset | Quantity times net rate times the invoice minus receipt exchange rate, rounded at base net amount precision | 303 |
+| Invoice exchange | Company `exchange_gain_loss_account` | Receipt offset | Quantity times net rate times the invoice minus receipt exchange rate, rounded at base net amount precision | 303 |
 | Landed cost | Included in inward value | Allocated expense accounts | Base and account-currency amounts with charge dimensions. Replay on cancellation | 124–131, 304, 420 |
 | Invoice adjustment | Included in receipt valuation | Unbilled account | Signed invoice value difference | 306, 344–352 |
 | Residual | Variance or expense account | Difference remaining from receipt pair | Rounded expected cost less posted value, adjusted for separate rejects | 307–308 |
-| Valuation tax | Included in stock or asset value | Capitalized tax accounts | Signed share of item taxes with remainder to the final qualifying position | 312–314 |
+| Valuation tax | Included in stock or asset value | Capitalized tax accounts | Signed share of item taxes with remainder to the final qualifying position. A nonzero valuation tax row without a cost center is refused | 312–314 |
 | Optional expense pairs | Expense added to stock or purchase expense | Corresponding contra account | Rounded landed cost and separately rounded valuation excluding landed cost | 305, 315 |
 | Nonstock service | Item expense | Provisional account | Base amount on receipt. Invoicing reverses eligible receipt quantities at receipt rate and exchange | 296, 370–385 |
 
@@ -142,12 +155,12 @@ Before posting receipt accounts, allocate landed charges separately by expense a
 **Internal movement.** Resolve the represented company and counterpart before choosing the destination. A link on a company address can determine the party when multiple candidates exist (968–970). The same-company transfer path requires company currency. An internal receipt may share the source timestamp but cannot precede it. Compare total accepted units by source detail and code, replacing bundle parents by component references and rounding the allowance separately (997–1000).
 
 * **Purchase Receipt (276–287, 338, 425–428).** A receipt cannot predate its referenced orders or post in the future. Enforce required orders except on returns and internal transfers, compare supplier, company, currency, project, unit and item, and reject disabled or fractional whole units. Check subcontracting receipt reuse, approvals, warehouse accounts, inspection identity and overbilling.
-* **Delivery Note (187–204, 213).** Check complete reference pairs and prior values before delivery. Enforce configured order and rate requirements on nonreturns. Require stock warehouses, compatible projects and the original internal return destination. Check exposure and any override role before posting. A credit request above the rounded available balance fails.
-* **Packing Slip (090–098, 943).** Require a draft note, positive quantities and matching draft source rows on that note. Reject inclusive case overlaps when the end is supplied. A falsy end becomes the start without that overlap query. Restrict access by the company of the linked delivery.
+* **Delivery Note (187–204, 213).** Check complete reference pairs and prior values before delivery. Enforce configured order and rate requirements on nonreturns. Require stock warehouses, compatible projects and the original internal return destination. Check exposure and any override role before posting. A credit request above the rounded available balance fails. Refuse wrong quantity signs, negative rates unless allowed, and delivery above the linked quantity plus allowance (1034); a warehouse that differs from the reserved one (1035); an item that differs from the pick list row (1038); returned serial numbers recorded for another customer (1041); and, when reservation is enabled, serial numbers not reserved for an order line that requires them (1043).
+* **Packing Slip (090–098, 943).** Require a draft note, positive quantities and matching draft source rows on that note. Reject inclusive case overlaps when the end is supplied. A falsy end becomes the start without that overlap query. Accumulated row quantities must stay within what is still unpacked. Restrict access by the company of the linked delivery.
 * **Landed Cost Voucher (107–122, 127, 130).** Require references, matching child ownership, valid source status, company and cost centers, eligible accounts, required dimensions, consistent directions, adequate linked unsubmitted assets and sufficient unclaimed invoice value.
-* **Quality Inspection and template (023–056, 425–428).** Enforce unique criteria, valid bounds or a formula, reference access, row compatibility, positive sample size and a result on every reading. Missing mandatory inspections warn on draft and block submission. Unsubmitted and unaccepted inspections have distinct policies. The later-inspection option still checks the identity of links on nonreturns.
+* **Quality Inspection and template (023–056, 425–428).** Enforce unique criteria, valid bounds or a formula, reference access, row compatibility, positive sample size and a result on every reading. Missing mandatory inspections warn on draft and block submission. Unsubmitted and unaccepted inspections have distinct policies. The later-inspection option skips the presence and status checks for purchase and sales documents but still checks the identity of links on nonreturns. A template acceptance range must be possible to satisfy and a formula row needs a formula (023–025).
 * **Delivery Trip and Delivery Settings (059–069).** An attachment format must belong to Delivery Note. At trip submission require an active driver with licence valid through departure and reject draft notes. Check contacts, company and conflicting trip assignment even before submission.
-* **Shipment and parcel template (001–014).** Require the selected party on each side and verify changed links. Reject repeated notes or unsubmitted notes. The end of the pickup window must be later than the start when both exist. Check the date against today on creation or change. Require positive weight, count at least one and nonnegative dimensions. Submission also requires parcels and positive goods value.
+* **Shipment and parcel template (001–014).** Require the selected party on each side and verify changed links. Reject repeated notes or unsubmitted notes. The end of the pickup window must be later than the start when both exist. Check the date against today on creation or change. Require positive weight, count at least one and nonnegative dimensions, while a parcel template needs every dimension and the weight above zero (014). Submission also requires parcels and positive goods value.
 
 ## Configuration switches
 
@@ -162,16 +175,16 @@ Before posting receipt accounts, allocate landed charges separately by expense a
 | Delivery Settings `dispatch_template` | Chooses the email template. The schema declares no explicit default for `dispatch_template`. | [E-STK-RCPT-DLV-082](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-082) |
 | Delivery Settings `send_with_attachment` | Enables the print and `dispatch_attachment` selects its format. The schema defaults `send_with_attachment` to disabled. The schema declares no explicit default for `dispatch_attachment`. | [E-STK-RCPT-DLV-084](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-084) |
 | UOM `must_be_whole_number` | Forbids fractions. The schema defaults `must_be_whole_number` to disabled. | [E-STK-RCPT-DLV-092](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-092) |
-| Company `enable_perpetual_inventory` | Defaults to off in the lookup for a missing flag. The schema defaults `enable_perpetual_inventory` to enabled. | [E-STK-RCPT-DLV-112](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-112) |
+| Company `enable_perpetual_inventory` | Defaults to off in the lookup for a missing flag. The schema defaults `enable_perpetual_inventory` to enabled. | [E-STK-RCPT-DLV-112](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-112) |
 | Buying Settings `project_update_frequency` | Gates immediate refresh. The schema defaults `project_update_frequency` to Each Transaction. | [E-STK-RCPT-DLV-125](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-125) |
 | Selling Settings `editable_bundle_item_rates` | Permits pricing from children. The schema defaults `editable_bundle_item_rates` to disabled. | [E-STK-RCPT-DLV-144](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-144) |
 | Item `use_serial_no_wise_valuation` | Controls individual rates on serialized items. The schema defaults `use_serial_no_wise_valuation` to enabled. | [E-STK-RCPT-DLV-153](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-153) |
 | Stock Settings `use_serial_batch_fields` | Selects legacy entry fields. The schema defaults `use_serial_batch_fields` to enabled. | [E-STK-RCPT-DLV-162](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-162) |
 | Stock Settings `allow_to_edit_stock_uom_qty_for_sales` | Requests target precision. The schema defaults `allow_to_edit_stock_uom_qty_for_sales` to disabled. | [E-STK-RCPT-DLV-182](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-182) |
-| Selling Settings `so_required` | Activates the order requirement. The schema declares no explicit default for `so_required`. | [E-STK-RCPT-DLV-187](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-187) |
-| Selling Settings `maintain_same_sales_rate` | Requests price checks. The schema defaults `maintain_same_sales_rate` to disabled. | [E-STK-RCPT-DLV-192](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-192) |
-| Customer Credit Limit `bypass_credit_limit_check` | Moves order exposure checks to delivery. The schema defaults `bypass_credit_limit_check` to disabled. | [E-STK-RCPT-DLV-200](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-200) |
-| Accounts Settings `credit_controller` | Authorizes excess. The schema declares no explicit default for `credit_controller`. | [E-STK-RCPT-DLV-201](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-201) |
+| Selling Settings `so_required` | Activates the order requirement. The schema declares no explicit default for `so_required`. | [E-STK-RCPT-DLV-187](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-187) |
+| Selling Settings `maintain_same_sales_rate` | Requests price checks. The schema defaults `maintain_same_sales_rate` to disabled. | [E-STK-RCPT-DLV-192](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-192) |
+| Customer Credit Limit `bypass_credit_limit_check` | Moves order exposure checks to delivery. The schema defaults `bypass_credit_limit_check` to disabled. | [E-STK-RCPT-DLV-200](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-200) |
+| Accounts Settings `credit_controller` | Authorizes excess. The schema declares no explicit default for `credit_controller`. | [E-STK-RCPT-DLV-201](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-201) |
 | Accounts Settings `automatically_fetch_payment_terms` | Selects automatic scheduling. The schema defaults `automatically_fetch_payment_terms` to disabled. | [E-STK-RCPT-DLV-244](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-244) |
 | Company `default_warehouse_for_sales_return` | Supplies return warehouse. The schema declares no explicit default for `default_warehouse_for_sales_return`. | [E-STK-RCPT-DLV-250](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-250) |
 | Stock Settings `allow_to_edit_stock_uom_qty_for_purchase` | Requests rounding. The schema defaults `allow_to_edit_stock_uom_qty_for_purchase` to disabled. | [E-STK-RCPT-DLV-273](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-273) |
@@ -181,15 +194,15 @@ Before posting receipt accounts, allocate landed charges separately by expense a
 | Buying Settings `set_valuation_rate_for_rejected_materials` | Enables external rejection valuation. The schema defaults `set_valuation_rate_for_rejected_materials` to disabled. | [E-STK-RCPT-DLV-293](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-293) |
 | Buying Settings `set_valuation_rate_for_rejected_materials` | Enables adjustment. The schema defaults `set_valuation_rate_for_rejected_materials` to disabled. | [E-STK-RCPT-DLV-301](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-301) |
 | Accounts Settings `book_stock_expense_gl_entries` | Enables stock expenses. The schema defaults `book_stock_expense_gl_entries` to disabled. | [E-STK-RCPT-DLV-305](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-305) |
-| Accounts Settings `book_stock_expense_gl_entries` | Controls the pair. The schema defaults `book_stock_expense_gl_entries` to disabled. | [E-STK-RCPT-DLV-315](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-315) |
-| Stock Settings `enable_stock_reservation` | And `auto_reserve_stock_for_sales_order_on_purchase` must both be enabled. The schema defaults `enable_stock_reservation` to disabled. The schema defaults `auto_reserve_stock_for_sales_order_on_purchase` to disabled. | [E-STK-RCPT-DLV-319](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-319) |
-| Stock Settings `enable_stock_reservation` | Gates plan allocation. The schema defaults `enable_stock_reservation` to disabled. | [E-STK-RCPT-DLV-320](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-320) |
-| Production Plan `reserve_stock` | Opts into reservation. The schema defaults `reserve_stock` to disabled. | [E-STK-RCPT-DLV-323](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-323) |
-| Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` | Suppresses this netting. The schema defaults `bill_for_rejected_quantity_in_purchase_invoice` to enabled. | [E-STK-RCPT-DLV-331](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-331) |
-| Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` | Selects quantity mode. The schema defaults `set_landed_cost_based_on_purchase_invoice_rate` to disabled. | [E-STK-RCPT-DLV-336](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-336) |
-| Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` | Includes rejects. The schema defaults `bill_for_rejected_quantity_in_purchase_invoice` to enabled. | [E-STK-RCPT-DLV-336](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-336) |
-| Accounts Settings `over_billing_allowance` | Sets threshold and `role_allowed_to_over_bill` permits exceptions. The schema declares no explicit default for `over_billing_allowance`. The schema declares no explicit default for `role_allowed_to_over_bill`. | [E-STK-RCPT-DLV-338](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-338) |
-| Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` | Activates repricing. The schema defaults `set_landed_cost_based_on_purchase_invoice_rate` to disabled. | [E-STK-RCPT-DLV-349](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-349) |
+| Accounts Settings `book_stock_expense_gl_entries` | Controls the pair. The schema defaults `book_stock_expense_gl_entries` to disabled. | [E-STK-RCPT-DLV-315](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-315) |
+| Stock Settings `enable_stock_reservation` | And `auto_reserve_stock_for_sales_order_on_purchase` must both be enabled. The schema defaults `enable_stock_reservation` to disabled. The schema defaults `auto_reserve_stock_for_sales_order_on_purchase` to disabled. | [E-STK-RCPT-DLV-319](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-319) |
+| Stock Settings `enable_stock_reservation` | Gates plan allocation. The schema defaults `enable_stock_reservation` to disabled. | [E-STK-RCPT-DLV-320](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-320) |
+| Production Plan `reserve_stock` | Opts into reservation. The schema defaults `reserve_stock` to disabled. | [E-STK-RCPT-DLV-323](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-323) |
+| Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` | Suppresses this netting. The schema defaults `bill_for_rejected_quantity_in_purchase_invoice` to enabled. | [E-STK-RCPT-DLV-331](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-331) |
+| Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` | Selects quantity mode. The schema defaults `set_landed_cost_based_on_purchase_invoice_rate` to disabled. | [E-STK-RCPT-DLV-336](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-336) |
+| Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` | Includes rejects. The schema defaults `bill_for_rejected_quantity_in_purchase_invoice` to enabled. | [E-STK-RCPT-DLV-336](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-336) |
+| Accounts Settings `over_billing_allowance` | Sets threshold and `role_allowed_to_over_bill` permits exceptions. The schema declares no explicit default for `over_billing_allowance`. The schema declares no explicit default for `role_allowed_to_over_bill`. | [E-STK-RCPT-DLV-338](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-338) |
+| Buying Settings `set_landed_cost_based_on_purchase_invoice_rate` | Activates repricing. The schema defaults `set_landed_cost_based_on_purchase_invoice_rate` to disabled. | [E-STK-RCPT-DLV-349](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-349) |
 | Buying Settings `bill_for_rejected_quantity_in_purchase_invoice` | Switches basis. The schema defaults `bill_for_rejected_quantity_in_purchase_invoice` to enabled. | [E-STK-RCPT-DLV-356](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-356) |
 | Buying Settings `maintain_same_rate` | Controls draft rate editing. The schema defaults `maintain_same_rate` to disabled. | [E-STK-RCPT-DLV-387](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-387) |
 | Company `sample_retention_warehouse` | Determines retained stock. The schema declares no explicit default for `sample_retention_warehouse`. | [E-STK-RCPT-DLV-392](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-392) |
@@ -202,9 +215,9 @@ Before posting receipt accounts, allocate landed charges separately by expense a
 | Buying Settings `set_valuation_rate_for_rejected_materials` | Can enable rejected quantity as the fallback weight. The schema defaults `set_valuation_rate_for_rejected_materials` to disabled. | [E-STK-RCPT-DLV-423](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-423) |
 | Buying Settings `set_valuation_rate_for_rejected_materials` | Controls the rejected base fallback. The schema defaults `set_valuation_rate_for_rejected_materials` to disabled. | [E-STK-RCPT-DLV-424](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-424) |
 | Stock Settings `allow_to_make_quality_inspection_after_purchase_or_delivery` | Permits later inspection. The schema defaults `allow_to_make_quality_inspection_after_purchase_or_delivery` to disabled. | [E-STK-RCPT-DLV-425](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-425) |
-| Stock Settings `action_if_quality_inspection_is_not_submitted` | Chooses blocking or warning. The schema defaults `action_if_quality_inspection_is_not_submitted` to Stop. | [E-STK-RCPT-DLV-427](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-427) |
-| Stock Settings `action_if_quality_inspection_is_rejected` | Chooses blocking or warning. The schema defaults `action_if_quality_inspection_is_rejected` to Stop. | [E-STK-RCPT-DLV-428](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-428) |
-| Buying Settings and Selling Settings `maintain_same_rate_action` | And `role_to_override_stop_action` govern the respective purchase and sale checks. The schema defaults `maintain_same_rate_action` to Stop. The schema declares no explicit default for `role_to_override_stop_action`. | [E-STK-RCPT-DLV-948](/kb/rules/e-stk-rcpt-dlv-8/#e-stk-rcpt-dlv-948) |
+| Stock Settings `action_if_quality_inspection_is_not_submitted` | Chooses blocking or warning. The schema defaults `action_if_quality_inspection_is_not_submitted` to Stop. | [E-STK-RCPT-DLV-427](/kb/rules/e-stk-rcpt-dlv-5/#e-stk-rcpt-dlv-427) |
+| Stock Settings `action_if_quality_inspection_is_rejected` | Chooses blocking or warning. The schema defaults `action_if_quality_inspection_is_rejected` to Stop. | [E-STK-RCPT-DLV-428](/kb/rules/e-stk-rcpt-dlv-5/#e-stk-rcpt-dlv-428) |
+| Buying Settings and Selling Settings `maintain_same_rate_action` | And `role_to_override_stop_action` govern the respective purchase and sale checks. The schema defaults `maintain_same_rate_action` to Stop. The schema declares no explicit default for `role_to_override_stop_action`. | [E-STK-RCPT-DLV-948](/kb/rules/e-stk-rcpt-dlv-9/#e-stk-rcpt-dlv-948) |
 | Asset Category `enable_cwip_accounting` | Activates the capital work account check. The schema defaults `enable_cwip_accounting` to disabled. | [E-STK-RCPT-DLV-953](/kb/rules/e-stk-rcpt-dlv-9/#e-stk-rcpt-dlv-953) |
 | Item `auto_create_assets` | And `is_grouped_asset` decide whether and how to create assets. The schema defaults `auto_create_assets` to disabled. The schema defaults `is_grouped_asset` to disabled. | [E-STK-RCPT-DLV-961](/kb/rules/e-stk-rcpt-dlv-9/#e-stk-rcpt-dlv-961) |
 | Buying Settings `disable_last_purchase_rate` | Suppresses the item price write. The schema defaults `disable_last_purchase_rate` to disabled. | [E-STK-RCPT-DLV-964](/kb/rules/e-stk-rcpt-dlv-9/#e-stk-rcpt-dlv-964) |
@@ -212,11 +225,22 @@ Before posting receipt accounts, allocate landed charges separately by expense a
 | Stock Settings `over_delivery_receipt_allowance` | Extends the limit when nonzero. The schema declares no explicit default for `over_delivery_receipt_allowance`. | [E-STK-RCPT-DLV-1000](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-1000) |
 | Buying Settings `allow_multiple_items` | Permits repeated combinations when enabled. The schema defaults `allow_multiple_items` to disabled. | [E-STK-RCPT-DLV-1004](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-1004) |
 
+| Selling Settings `allow_negative_rates_for_items` | When off, a Delivery Note row with a negative rate is refused. | [E-STK-RCPT-DLV-1034](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1034) |
+| Stock Settings `role_allowed_to_over_deliver_receive` | Holders get a warning instead of a refusal when delivering above the allowance. | [E-STK-RCPT-DLV-1034](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1034) |
+| Stock Settings `over_delivery_receipt_allowance` and the Item field of the same name | Percentage a delivery may exceed the linked quantity; the Item value wins when nonzero. | [E-STK-RCPT-DLV-1034](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1034) |
+| Stock Settings `enable_stock_reservation` | Turns on the reserved serial number check on Delivery Note submission. | [E-STK-RCPT-DLV-1043](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1043) |
+| Stock Settings `auto_create_serial_and_batch_bundle_for_outward` | Picks a serial and batch package automatically for rows without serial or batch text. | [E-STK-RCPT-DLV-1046](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1046) |
+| Company `enable_item_wise_inventory_account` | Takes the inventory account from the item instead of the warehouse. | [E-STK-RCPT-DLV-299](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-299) |
+| System setting `apply_strict_user_permissions` | Moves the mapper's create permission check from before mapping to the finished document. | [E-STK-RCPT-DLV-1048](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-1048) |
+| Accounts Settings `allow_stale` and `stale_days`; Currency Exchange Settings `disabled` | Limit the age of a stored exchange rate and turn off the external source. | [E-STK-RCPT-DLV-114](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-114) |
+
 ## Scheduled and background work
 
 The extracted hooks register no scheduled method, document callback or override implemented inside this package. The framework invokes document controllers and the explicit form actions. Hooks outside the package add the terms validation step after the receipt and delivery controllers (945), company restrictions on Packing Slip (943), and the customer Shipments routes and website permission for Delivery Note (944). The portal name can otherwise be confused with the carrier Shipment document.
 
 Future reposts are event-driven. Cancellation without voucher stock history exits early. Otherwise cancellation forces work. Other requests test for later stock movements or repeated withdrawals using queues. Item mode can skip standard-cost items without a later qualifying reconciliation. A forced submission with no eligible pair can still require accounting. Repost records bypass permission and link checks (408, 936–940). Route optimization and customer notification require explicit calls (077–089).
+
+Bulk creation from the Delivery Note list runs as bulk transaction processing. Each draft is inserted with validation and mandatory checks switched off, and one failure is logged and rolled back without stopping the others (271, 1049).
 
 ## Callable methods
 
@@ -237,7 +261,7 @@ The table uses the callable's local name. Each API rule's trigger supplies the f
 | `get_contact_display` | Resolve a stop's contact display. | [E-STK-RCPT-DLV-081](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-081) |
 | `notify_customers` | Check access and submission, send rendered messages and report recipients. | [E-STK-RCPT-DLV-082](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-082), [E-STK-RCPT-DLV-083](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-083) |
 | `get_driver_email` | Resolve the driver's user or a permitted employee email. | [E-STK-RCPT-DLV-085](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-085) |
-| `LandedCostVoucher.get_items_from_purchase_receipts` | Replace landed items from eligible referenced documents. | [E-STK-RCPT-DLV-103](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-103) |
+| `LandedCostVoucher.get_items_from_purchase_receipts` | Replace landed items from eligible referenced documents. | [E-STK-RCPT-DLV-103](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-103) |
 | `LandedCostVoucher.get_receipt_document_details` | Fetch a permitted source summary and value. | [E-STK-RCPT-DLV-123](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-123) |
 | `LandedCostVoucher.get_vendor_invoice_amount` | Read remaining eligible vendor invoice value. | [E-STK-RCPT-DLV-132](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-132) |
 | `get_vendor_invoices` | Search permission-visible eligible vendor invoices. | [E-STK-RCPT-DLV-136](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-136) |
@@ -261,7 +285,7 @@ The table uses the callable's local name. Each API rule's trigger supplies the f
 
 ## India-specific behaviour
 
-The default receipt regional accounting extension leaves the ledger list as supplied (368). The valuation flow also has a regional extension point (424). No India-only computation or separate India-specific trigger was identified in this package.
+The receipt's regional accounting hook leaves the ledger list unchanged by default. The separate India Compliance application overrides it with its handling of ineligible input tax credit; that behaviour is described by rule [I-TXN-144](/kb/rules/i-txn-2/#i-txn-144) (292, 368). Cancellation also runs a regional e-invoice hook that does nothing by default (290), and the valuation flow has a regional extension point (424). No India-only computation is implemented inside this package.
 
 ## Reports
 
@@ -275,28 +299,34 @@ There is no standalone report definition in the checklist. The receipt and deliv
 * Treat browser search filters, list actions and inherited server validation separately. The form can suppress a button even though the mapped service has a different gate. Keep role-based access, company permission filters and portal user checks independent (015–022, 057–060, 086–089, 102, 140–142, 263–271, 386–393, 943–944).
 * Preserve legacy serial fields alongside package links. Revaluing or cancelling an internal transfer can require historical packages and exact original quantities. Avoid deriving them from today's rounded balances (190, 250–253, 366, 410–419, 941–942).
 * Formula evaluation, template rendering, notification delivery and map directions cross trust or service boundaries. Preserve the restricted expression context, separate permission checks and failure handling. Do not infer success from the presence of an address or an email field (047–048, 076–085, 945).
+* Decide which framework behaviours to keep. Mapping checks read on the source and create on the target (1048). Bulk drafts skip validation (1049). The status method does not restrict the status text (254). The Job Card inspection link is written without checking its owner (042). Over-delivery is checked after the linked rows were updated, so it depends on the transaction rolling back (1034).
 
 ## Open questions
 
-- [E-STK-RCPT-DLV-047](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-047) — Which expression constructs will the destination sandbox support?
-- [E-STK-RCPT-DLV-114](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-114) — Which exchange source wins when the posting date lacks an exact rate?
-- [E-STK-RCPT-DLV-125](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-125) — Which other project cost components are recomputed externally?
+- [E-STK-RCPT-DLV-022](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-022) — The row `grand_total` is read-only with no fetch expression, so which action sets it in the browser and fires this handler is not shown here.
+- [E-STK-RCPT-DLV-140](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-140) — The voucher handler for `amount` and the row handler that refreshes `base_amount` react to the same change; their order is decided by the framework, so the total may be computed before the new base amount is written.
 - [E-STK-RCPT-DLV-174](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-174) — Which price-list record wins competing external pricing rules?
 - [E-STK-RCPT-DLV-177](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-177) — Which additional fields are populated by the shared item detail service?
-- [E-STK-RCPT-DLV-188](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-188) — Which additional constraints do inherited selling, reservation and capacity handlers impose?
-- [E-STK-RCPT-DLV-198](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-198) — How do shared stock and selling controllers allocate valuation differences and negative stock?
+- [E-STK-RCPT-DLV-188](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-188) — Which additional constraints do inherited selling, reservation and capacity handlers impose?
+- [E-STK-RCPT-DLV-198](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-198) — How do shared stock and selling controllers allocate valuation differences and negative stock?
+- [E-STK-RCPT-DLV-287](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-287) — Whether an application outside the repository calls these two methods.
 - [E-STK-RCPT-DLV-289](/kb/rules/e-stk-rcpt-dlv-3/#e-stk-rcpt-dlv-289) — How do inherited stock routines apportion serial and batch movements on backdating?
+- [E-STK-RCPT-DLV-310](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-310) — Whether a row with accepted quantity, no accepted value and a valued rejection can occur and leave the voucher unbalanced.
+- [E-STK-RCPT-DLV-311](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-311) — Whether an application outside the repository calls this method.
+- [E-STK-RCPT-DLV-325](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-325) — If rows without a rejected warehouse store a database null, a NOT IN list containing null would match no rows in standard SQL; whether empty values are stored as null or empty text, and how the query builder renders them, was not established.
+- [E-STK-RCPT-DLV-387](/kb/rules/e-stk-rcpt-dlv-4/#e-stk-rcpt-dlv-387) — Whether the framework applies this grid property per row or per column beyond what this call shows is not established from these sources.
+- [E-STK-RCPT-DLV-489](/kb/rules/e-stk-rcpt-dlv-5/#e-stk-rcpt-dlv-489), 490, 491, 492, 493, 537, 751, 752, 753, 803 — How the framework applies a true or false collapsible-section expression is not part of these sources.
 
 ## Rule catalogue
 
 | Page | Rules |
 |---|---|
-| [Part 1](/kb/rules/e-stk-rcpt-dlv-1/) | E-STK-RCPT-DLV-001 to E-STK-RCPT-DLV-112 |
-| [Part 2](/kb/rules/e-stk-rcpt-dlv-2/) | E-STK-RCPT-DLV-113 to E-STK-RCPT-DLV-232 |
-| [Part 3](/kb/rules/e-stk-rcpt-dlv-3/) | E-STK-RCPT-DLV-233 to E-STK-RCPT-DLV-352 |
-| [Part 4](/kb/rules/e-stk-rcpt-dlv-4/) | E-STK-RCPT-DLV-353 to E-STK-RCPT-DLV-472 |
-| [Part 5](/kb/rules/e-stk-rcpt-dlv-5/) | E-STK-RCPT-DLV-473 to E-STK-RCPT-DLV-592 |
-| [Part 6](/kb/rules/e-stk-rcpt-dlv-6/) | E-STK-RCPT-DLV-593 to E-STK-RCPT-DLV-712 |
-| [Part 7](/kb/rules/e-stk-rcpt-dlv-7/) | E-STK-RCPT-DLV-713 to E-STK-RCPT-DLV-832 |
-| [Part 8](/kb/rules/e-stk-rcpt-dlv-8/) | E-STK-RCPT-DLV-833 to E-STK-RCPT-DLV-952 |
-| [Part 9](/kb/rules/e-stk-rcpt-dlv-9/) | E-STK-RCPT-DLV-953 to E-STK-RCPT-DLV-999 |
+| [Part 1](/kb/rules/e-stk-rcpt-dlv-1/) | E-STK-RCPT-DLV-001 to E-STK-RCPT-DLV-1018 |
+| [Part 2](/kb/rules/e-stk-rcpt-dlv-2/) | E-STK-RCPT-DLV-1019 to E-STK-RCPT-DLV-185 |
+| [Part 3](/kb/rules/e-stk-rcpt-dlv-3/) | E-STK-RCPT-DLV-186 to E-STK-RCPT-DLV-306 |
+| [Part 4](/kb/rules/e-stk-rcpt-dlv-4/) | E-STK-RCPT-DLV-307 to E-STK-RCPT-DLV-426 |
+| [Part 5](/kb/rules/e-stk-rcpt-dlv-5/) | E-STK-RCPT-DLV-427 to E-STK-RCPT-DLV-546 |
+| [Part 6](/kb/rules/e-stk-rcpt-dlv-6/) | E-STK-RCPT-DLV-547 to E-STK-RCPT-DLV-666 |
+| [Part 7](/kb/rules/e-stk-rcpt-dlv-7/) | E-STK-RCPT-DLV-667 to E-STK-RCPT-DLV-786 |
+| [Part 8](/kb/rules/e-stk-rcpt-dlv-8/) | E-STK-RCPT-DLV-787 to E-STK-RCPT-DLV-906 |
+| [Part 9](/kb/rules/e-stk-rcpt-dlv-9/) | E-STK-RCPT-DLV-907 to E-STK-RCPT-DLV-999 |

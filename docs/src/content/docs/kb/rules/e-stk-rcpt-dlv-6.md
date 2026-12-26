@@ -1,5 +1,5 @@
 ---
-title: "E-STK-RCPT-DLV: rules 593 to 712"
+title: "E-STK-RCPT-DLV: rules 547 to 666"
 description: "Rule catalogue for Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection, part 6 of 9."
 sidebar:
   hidden: true
@@ -10,6 +10,558 @@ pagefind: true
 
 Part 6 of 9 for [Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection](/kb/inventory/e-stk-rcpt-dlv/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
+<a id="e-stk-rcpt-dlv-547"></a>
+
+### E-STK-RCPT-DLV-547 · Delivery Stop · Link fields from customer
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Link` field type to `customer`, `address`, `delivery_note`, `contact`, `uom`. For `customer`, the linked document type is `Customer`. For `address`, the linked document type is `Address`. For `delivery_note`, the linked document type is `Delivery Note`. For `contact`, the linked document type is `Contact`. For `uom`, the linked document type is `UOM`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L34–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L34-L50) `<module>`; [delivery_stop.json L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L83-L92) `<module>`; [delivery_stop.json L108–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L108-L114) `<module>`; [delivery_stop.json L159–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L159-L166) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-548"></a>
+
+### E-STK-RCPT-DLV-548 · Delivery Stop · Check fields from locked
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Check` field type to `locked`, `visited`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L51–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L51-L57) `<module>`; [delivery_stop.json L68–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L68-L77) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-549"></a>
+
+### E-STK-RCPT-DLV-549 · Delivery Stop · Small Text fields from customer_address
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Small Text` field type to `customer_address`, `customer_contact`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L62–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L62-L67) `<module>`; [delivery_stop.json L125–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L125-L130) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-550"></a>
+
+### E-STK-RCPT-DLV-550 · Delivery Stop · Currency fields from grand_total
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Currency` field type to `grand_total`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L97–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L97-L102) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-551"></a>
+
+### E-STK-RCPT-DLV-551 · Delivery Stop · Data fields from email_sent_to
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Data` field type to `email_sent_to`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L115–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L115-L120) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-552"></a>
+
+### E-STK-RCPT-DLV-552 · Delivery Stop · Float fields from distance
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Float` field type to `distance`, `lat`, `lng`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L136–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L136-L142) `<module>`; [delivery_stop.json L149–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L149-L154) `<module>`; [delivery_stop.json L167–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L167-L172) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-553"></a>
+
+### E-STK-RCPT-DLV-553 · Delivery Stop · Datetime fields from estimated_arrival
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Datetime` field type to `estimated_arrival`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L143–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L143-L148) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-554"></a>
+
+### E-STK-RCPT-DLV-554 · Delivery Stop · Text Editor fields from details
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The Delivery Stop schema assigns the `Text Editor` field type to `details`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L178–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L178-L182) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-555"></a>
+
+### E-STK-RCPT-DLV-555 · Delivery Stop · reqd from address
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The field definition for Delivery Stop requires a value for `address`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L42–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L42-L50) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-556"></a>
+
+### E-STK-RCPT-DLV-556 · Delivery Stop · read_only from customer_address
+
+`data-model` · trigger `client` · applies to Delivery Stop · confidence high
+
+The field definition for Delivery Stop marks these fields as read-only by default, `customer_address`, `delivery_note`, `grand_total`, `email_sent_to`, `customer_contact`, `distance`, `uom`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L62–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L62-L67) `<module>`; [delivery_stop.json L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L83-L92) `<module>`; [delivery_stop.json L97–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L97-L102) `<module>`; [delivery_stop.json L115–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L115-L120) `<module>`; [delivery_stop.json L125–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L125-L130) `<module>`; [delivery_stop.json L136–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L136-L142) `<module>`; [delivery_stop.json L159–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L159-L166) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-557"></a>
+
+### E-STK-RCPT-DLV-557 · Delivery Stop · no_copy from visited
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The field definition for Delivery Stop excludes these fields from copying, `visited`, `delivery_note`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L68–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L68-L77) `<module>`; [delivery_stop.json L83–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L83-L92) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-558"></a>
+
+### E-STK-RCPT-DLV-558 · Delivery Stop · hidden from lat
+
+`data-model` · trigger `client` · applies to Delivery Stop · confidence high
+
+The field definition for Delivery Stop hides these fields by default, `lat`, `lng`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L149–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L149-L154) `<module>`; [delivery_stop.json L167–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L167-L172) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-559"></a>
+
+### E-STK-RCPT-DLV-559 · Delivery Stop · allow_on_submit from visited
+
+`data-model` · trigger `validate` · applies to Delivery Stop · confidence high
+
+The field definition for Delivery Stop permits changes after submission to `visited`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L68–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L68-L77) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-560"></a>
+
+### E-STK-RCPT-DLV-560 · Delivery Stop · declared decimal precision for distance
+
+`data-model` · trigger `client` · applies to Delivery Stop · confidence high
+
+The Delivery Stop definition sets the declared decimal precision `2` for `distance`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L136–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L136-L142) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-561"></a>
+
+### E-STK-RCPT-DLV-561 · Delivery Stop · initial default for locked
+
+`defaulting` · trigger `client` · applies to Delivery Stop · confidence high
+
+The Delivery Stop definition sets the initial default `0` for `locked`, `visited`.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L51–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L51-L57) `<module>`; [delivery_stop.json L68–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L68-L77) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-562"></a>
+
+### E-STK-RCPT-DLV-562 · Delivery Stop · depends_on for visited
+
+`data-model` · trigger `client` · applies to Delivery Stop · confidence high
+
+On the Delivery Stop form, show `visited` when the field `docstatus` equals `1`. Otherwise the condition is not met.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L68–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L68-L77) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-563"></a>
+
+### E-STK-RCPT-DLV-563 · Delivery Stop · depends_on for uom
+
+`data-model` · trigger `client` · applies to Delivery Stop · confidence high
+
+On the Delivery Stop form, show `uom` when the field `distance` is truthy. Otherwise the condition is not met.
+
+**Evidence** [delivery_stop.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.py#L8-L8) `<module>`; [delivery_stop.json L159–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_stop/delivery_stop.json#L159-L166) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-564"></a>
+
+### E-STK-RCPT-DLV-564 · Delivery Trip · identity and lifecycle
+
+`naming` · trigger `before_insert` · applies to Delivery Trip · confidence high
+
+Delivery Trip is a standalone document that can be submitted. Its name comes from the series chosen in `naming_series`. The record title is `driver_name`. Lists are ordered by `creation` descending.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L197–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L197-L197) `<module>`; [delivery_trip.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L6-L6) `<module>`; [delivery_trip.json L192–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L192-L192) `<module>`; [delivery_trip.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L3-L3) `<module>`; [delivery_trip.json L198–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L198-L198) `<module>`; [delivery_trip.json L265–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L265-L265) `<module>`; [delivery_trip.json L262–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L262-L262) `<module>`; [delivery_trip.json L263–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L263-L263) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-565"></a>
+
+### E-STK-RCPT-DLV-565 · Delivery Trip · role grants for Fulfillment User, Stock User, Delivery User, Delivery Manager
+
+`permission` · trigger `called-by:has_permission` · applies to Delivery Trip · confidence high
+
+At permission level 0, the Delivery Trip definition grants `amend`, `cancel`, `create`, `delete`, `email`, `export`, `print`, `read`, `report`, `share`, `submit`, `write` to the following roles. The roles are Fulfillment User, Stock User, Delivery User, Delivery Manager.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L200–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L200-L261) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-566"></a>
+
+### E-STK-RCPT-DLV-566 · Delivery Trip · choices for naming_series
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip form lists these choices for `naming_series` in order, `MAT-DT-.YYYY.-`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L37–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L37-L42) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-567"></a>
+
+### E-STK-RCPT-DLV-567 · Delivery Trip · choices for status
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip form lists these choices for `status` in order, `Draft`, `Scheduled`, `In Transit`, `Completed`, `Cancelled`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L145–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L145-L154) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-568"></a>
+
+### E-STK-RCPT-DLV-568 · Delivery Trip · Link fields from company
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip schema assigns the `Link` field type to `company`, `driver`, `uom`, `vehicle`, `amended_from`, `driver_address`, `employee`. For `company`, the linked document type is `Company`. For `driver`, the linked document type is `Driver`. For `uom`, the linked document type is `UOM`. For `vehicle`, the linked document type is `Vehicle`. For `amended_from`, the linked document type is `Delivery Trip`. For `driver_address`, the linked document type is `Address`. For `employee`, the linked document type is `Employee`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L43–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L43-L49) `<module>`; [delivery_trip.json L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L67-L72) `<module>`; [delivery_trip.json L88–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L88-L95) `<module>`; [delivery_trip.json L100–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L100-L106) `<module>`; [delivery_trip.json L159–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L159-L175) `<module>`; [delivery_trip.json L182–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L182-L189) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-569"></a>
+
+### E-STK-RCPT-DLV-569 · Delivery Trip · Check fields from email_notification_sent
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip schema assigns the `Check` field type to `email_notification_sent`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L54-L61) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-570"></a>
+
+### E-STK-RCPT-DLV-570 · Delivery Trip · Data fields from driver_name
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip schema assigns the `Data` field type to `driver_name`, `driver_email`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L73–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L73-L80) `<module>`; [delivery_trip.json L176–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L176-L181) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-571"></a>
+
+### E-STK-RCPT-DLV-571 · Delivery Trip · Float fields from total_distance
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip schema assigns the `Float` field type to `total_distance`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L81–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L81-L87) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-572"></a>
+
+### E-STK-RCPT-DLV-572 · Delivery Trip · Datetime fields from departure_time
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip schema assigns the `Datetime` field type to `departure_time`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L107–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L107-L113) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-573"></a>
+
+### E-STK-RCPT-DLV-573 · Delivery Trip · Table fields from delivery_stops
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The Delivery Trip schema assigns the `Table` field type to `delivery_stops`. For `delivery_stops`, the child document type is `Delivery Stop`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L119–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L119-L125) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-574"></a>
+
+### E-STK-RCPT-DLV-574 · Delivery Trip · reqd from company
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The field definition for Delivery Trip requires a value for `company`, `vehicle`, `departure_time`, `delivery_stops`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L43–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L43-L49) `<module>`; [delivery_trip.json L100–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L100-L113) `<module>`; [delivery_trip.json L119–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L119-L125) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-575"></a>
+
+### E-STK-RCPT-DLV-575 · Delivery Trip · read_only from email_notification_sent
+
+`data-model` · trigger `client` · applies to Delivery Trip · confidence high
+
+The field definition for Delivery Trip marks these fields as read-only by default, `email_notification_sent`, `driver_name`, `total_distance`, `uom`, `status`, `amended_from`, `driver_email`, `employee`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L54-L61) `<module>`; [delivery_trip.json L73–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L73-L95) `<module>`; [delivery_trip.json L145–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L145-L154) `<module>`; [delivery_trip.json L159–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L159-L167) `<module>`; [delivery_trip.json L176–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L176-L189) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-576"></a>
+
+### E-STK-RCPT-DLV-576 · Delivery Trip · no_copy from status
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The field definition for Delivery Trip excludes these fields from copying, `status`, `amended_from`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L145–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L145-L154) `<module>`; [delivery_trip.json L159–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L159-L167) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-577"></a>
+
+### E-STK-RCPT-DLV-577 · Delivery Trip · allow_on_submit from email_notification_sent
+
+`data-model` · trigger `validate` · applies to Delivery Trip · confidence high
+
+The field definition for Delivery Trip permits changes after submission to `email_notification_sent`, `section_break_15`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L54-L61) `<module>`; [delivery_trip.json L140–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L140-L144) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-578"></a>
+
+### E-STK-RCPT-DLV-578 · Delivery Trip · declared decimal precision for total_distance
+
+`data-model` · trigger `client` · applies to Delivery Trip · confidence high
+
+The Delivery Trip definition sets the declared decimal precision `2` for `total_distance`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L81–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L81-L87) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-579"></a>
+
+### E-STK-RCPT-DLV-579 · Delivery Trip · initial default for email_notification_sent
+
+`defaulting` · trigger `client` · applies to Delivery Trip · confidence high
+
+The Delivery Trip definition sets the initial default `0` for `email_notification_sent`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L54-L61) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-580"></a>
+
+### E-STK-RCPT-DLV-580 · Delivery Trip · linked defaults for driver_name
+
+`defaulting` · trigger `client` · applies to Delivery Trip · confidence high
+
+When fetching linked values on Delivery Trip, use these field mappings. Populate `driver_name` from `driver.full_name`. Populate `employee` from `driver.employee`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L73–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L73-L80) `<module>`; [delivery_trip.json L182–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L182-L189) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-581"></a>
+
+### E-STK-RCPT-DLV-581 · Delivery Trip · linked defaults for driver_address
+
+`defaulting` · trigger `client` · applies to Delivery Trip · confidence high
+
+When fetching linked values on Delivery Trip, fill only empty destinations. Populate `driver_address` from `driver.address`.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L168–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L168-L175) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-582"></a>
+
+### E-STK-RCPT-DLV-582 · Delivery Trip · depends_on for uom
+
+`data-model` · trigger `client` · applies to Delivery Trip · confidence high
+
+On the Delivery Trip form, show `uom` when the field `total_distance` is truthy. Otherwise the condition is not met.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L88–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L88-L95) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-583"></a>
+
+### E-STK-RCPT-DLV-583 · Delivery Trip · depends_on for calculate_arrival_time
+
+`data-model` · trigger `client` · applies to Delivery Trip · confidence high
+
+On the Delivery Trip form, show `calculate_arrival_time`, `optimize_route` when the field `__islocal` is falsy. Otherwise the condition is not met.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L126–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L126-L139) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-584"></a>
+
+### E-STK-RCPT-DLV-584 · Landed Cost Item · identity and lifecycle
+
+`data-model` · trigger `before_insert` · applies to Landed Cost Item · confidence high
+
+Landed Cost Item is a child table; its rows live only inside a parent document and it has no submission of its own. The definition gives no naming expression. Lists are ordered by `creation` descending.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L151–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L151-L151) `<module>`; [landed_cost_item.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L4-L4) `<module>`; [landed_cost_item.json L146–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L146-L146) `<module>`; [landed_cost_item.json L155–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L155-L155) `<module>`; [landed_cost_item.json L156–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L156-L156) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-585"></a>
+
+### E-STK-RCPT-DLV-585 · Landed Cost Item · Link fields from item_code
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item schema assigns the `Link` field type to `item_code`, `cost_center`. For `item_code`, the linked document type is `Item`. For `cost_center`, the linked document type is `Cost Center`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L26–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L26-L35) `<module>`; [landed_cost_item.json L112–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L112-L117) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-586"></a>
+
+### E-STK-RCPT-DLV-586 · Landed Cost Item · Text Editor fields from description
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item schema assigns the `Text Editor` field type to `description`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L36–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L36-L46) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-587"></a>
+
+### E-STK-RCPT-DLV-587 · Landed Cost Item · choices for receipt_document_type
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item form lists these choices for `receipt_document_type` in order, `Purchase Invoice`, `Purchase Receipt`, `Stock Entry`, `Subcontracting Receipt`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L47–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L47-L55) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-588"></a>
+
+### E-STK-RCPT-DLV-588 · Landed Cost Item · Dynamic Link fields from receipt_document
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item schema assigns the `Dynamic Link` field type to `receipt_document`. For `receipt_document`, the field holding the target type is `receipt_document_type`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L56–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L56-L65) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-589"></a>
+
+### E-STK-RCPT-DLV-589 · Landed Cost Item · Float fields from qty
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item schema assigns the `Float` field type to `qty`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L70–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L70-L76) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-590"></a>
+
+### E-STK-RCPT-DLV-590 · Landed Cost Item · Currency fields from rate
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item schema assigns the `Currency` field type to `rate`, `amount`, `applicable_charges`. For `rate`, `amount`, `applicable_charges`, the currency reference is `Company:company:default_currency`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L77–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L77-L102) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-591"></a>
+
+### E-STK-RCPT-DLV-591 · Landed Cost Item · Data fields from purchase_receipt_item
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item schema assigns the `Data` field type to `purchase_receipt_item`, `stock_entry_item`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L103–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L103-L111) `<module>`; [landed_cost_item.json L136–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L136-L142) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-592"></a>
+
+### E-STK-RCPT-DLV-592 · Landed Cost Item · Check fields from is_fixed_asset
+
+`data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
+
+The Landed Cost Item schema assigns the `Check` field type to `is_fixed_asset`.
+
+**Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L127–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L127-L135) `<module>`
+
+---
+
 <a id="e-stk-rcpt-dlv-593"></a>
 
 ### E-STK-RCPT-DLV-593 · Landed Cost Item · reqd from item_code
@@ -17,10 +569,6 @@ Part 6 of 9 for [Purchase receipt, delivery note, landed cost, packing, shipping
 `data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
 
 The field definition for Landed Cost Item requires a value for `item_code`, `amount`.
-
-**Conditions**
-
-- The field definition for Landed Cost Item requires a value for `item_code`, `amount`.
 
 **Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L26–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L26-L35) `<module>`; [landed_cost_item.json L84–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L84-L94) `<module>`
 
@@ -34,10 +582,6 @@ The field definition for Landed Cost Item requires a value for `item_code`, `amo
 
 The field definition for Landed Cost Item marks these fields as read-only by default, `item_code`, `description`, `receipt_document_type`, `receipt_document`, `qty`, `rate`, `amount`, `purchase_receipt_item`, `is_fixed_asset`, `stock_entry_item`.
 
-**Conditions**
-
-- The field definition for Landed Cost Item marks these fields as read-only by default, `item_code`, `description`, `receipt_document_type`, `receipt_document`, `qty`, `rate`, `amount`, `purchase_receipt_item`, `is_fixed_asset`, `stock_entry_item`.
-
 **Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L26–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L26-L65) `<module>`; [landed_cost_item.json L70–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L70-L94) `<module>`; [landed_cost_item.json L103–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L103-L111) `<module>`; [landed_cost_item.json L127–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L127-L142) `<module>`
 
 ---
@@ -49,10 +593,6 @@ The field definition for Landed Cost Item marks these fields as read-only by def
 `data-model` · trigger `validate` · applies to Landed Cost Item · confidence high
 
 The field definition for Landed Cost Item excludes these fields from copying, `receipt_document_type`, `receipt_document`, `purchase_receipt_item`, `stock_entry_item`.
-
-**Conditions**
-
-- The field definition for Landed Cost Item excludes these fields from copying, `receipt_document_type`, `receipt_document`, `purchase_receipt_item`, `stock_entry_item`.
 
 **Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L47–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L47-L65) `<module>`; [landed_cost_item.json L103–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L103-L111) `<module>`; [landed_cost_item.json L136–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L136-L142) `<module>`
 
@@ -66,10 +606,6 @@ The field definition for Landed Cost Item excludes these fields from copying, `r
 
 The field definition for Landed Cost Item hides these fields by default, `purchase_receipt_item`, `is_fixed_asset`.
 
-**Conditions**
-
-- The field definition for Landed Cost Item hides these fields by default, `purchase_receipt_item`, `is_fixed_asset`.
-
 **Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L103–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L103-L111) `<module>`; [landed_cost_item.json L127–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L127-L135) `<module>`
 
 ---
@@ -80,11 +616,7 @@ The field definition for Landed Cost Item hides these fields by default, `purcha
 
 `defaulting` · trigger `client` · applies to Landed Cost Item · confidence high
 
-When constructing the Landed Cost Item form, use the initial default `0` for `is_fixed_asset`.
-
-**Conditions**
-
-- When constructing the Landed Cost Item form, use the initial default `0` for `is_fixed_asset`.
+The Landed Cost Item definition sets the initial default `0` for `is_fixed_asset`.
 
 **Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L127–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L127-L135) `<module>`
 
@@ -98,15 +630,6 @@ When constructing the Landed Cost Item form, use the initial default `0` for `is
 
 When fetching linked values on Landed Cost Item, use these field mappings. Populate `is_fixed_asset` from `item_code.is_fixed_asset`.
 
-**Conditions**
-
-- When fetching linked values on Landed Cost Item, use these field mappings.
-
-**Steps**
-
-1. When fetching linked values on Landed Cost Item, use these field mappings.
-2. Populate `is_fixed_asset` from `item_code.is_fixed_asset`.
-
 **Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L127–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L127-L135) `<module>`
 
 ---
@@ -117,16 +640,7 @@ When fetching linked values on Landed Cost Item, use these field mappings. Popul
 
 `data-model` · trigger `client` · applies to Landed Cost Item · confidence high
 
-On the Landed Cost Item form, make read-only `applicable_charges` when the parent field `distribute_charges_based_on` differs from `Distribute Manually`. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Landed Cost Item form, make read-only `applicable_charges` when the parent field `distribute_charges_based_on` differs from `Distribute Manually`.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Landed Cost Item form, make read-only `applicable_charges` when the parent field `distribute_charges_based_on` differs from `Distribute Manually`. Otherwise the condition is not met.
 
 **Evidence** [landed_cost_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.py#L8-L8) `<module>`; [landed_cost_item.json L95–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_item/landed_cost_item.json#L95-L102) `<module>`
 
@@ -138,14 +652,9 @@ On the Landed Cost Item form, make read-only `applicable_charges` when the paren
 
 `data-model` · trigger `before_insert` · applies to Landed Cost Purchase Receipt · confidence high
 
-Landed Cost Purchase Receipt is a child table. It has no independent submission stage. The definition specifies no naming expression. The configured sort is `creation` in ascending order.
+Landed Cost Purchase Receipt is a child table; its rows live only inside a parent document and it has no submission of its own. The definition gives no naming expression. Lists are ordered by `creation` ascending.
 
-**Edge cases**
-
-- It has no independent submission stage.
-- The definition specifies no naming expression.
-
-**Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L4-L4) `<module>`; [landed_cost_purchase_receipt.json L67–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L67-L67) `<module>`; [landed_cost_purchase_receipt.json L72–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L72-L72) `<module>`; [landed_cost_purchase_receipt.json L76–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L76-L77) `<module>`
+**Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L72–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L72-L72) `<module>`; [landed_cost_purchase_receipt.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L4-L4) `<module>`; [landed_cost_purchase_receipt.json L67–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L67-L67) `<module>`; [landed_cost_purchase_receipt.json L76–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L76-L76) `<module>`; [landed_cost_purchase_receipt.json L77–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L77-L77) `<module>`
 
 ---
 
@@ -156,14 +665,6 @@ Landed Cost Purchase Receipt is a child table. It has no independent submission 
 `data-model` · trigger `validate` · applies to Landed Cost Purchase Receipt · confidence high
 
 The Landed Cost Purchase Receipt form lists these choices for `receipt_document_type` in order, a blank choice, `Purchase Invoice`, `Purchase Receipt`, `Stock Entry`, `Subcontracting Receipt`.
-
-**Conditions**
-
-- The Landed Cost Purchase Receipt form lists these choices for `receipt_document_type` in order, a blank choice, `Purchase Invoice`, `Purchase Receipt`, `Stock Entry`, `Subcontracting Receipt`.
-
-**Edge cases**
-
-- The Landed Cost Purchase Receipt form lists these choices for `receipt_document_type` in order, a blank choice, `Purchase Invoice`, `Purchase Receipt`, `Stock Entry`, `Subcontracting Receipt`.
 
 **Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L17–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L17-L24) `<module>`
 
@@ -177,10 +678,6 @@ The Landed Cost Purchase Receipt form lists these choices for `receipt_document_
 
 The Landed Cost Purchase Receipt schema assigns the `Dynamic Link` field type to `receipt_document`. For `receipt_document`, the field holding the target type is `receipt_document_type`.
 
-**Conditions**
-
-- For `receipt_document`, the field holding the target type is `receipt_document_type`.
-
 **Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L25–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L25-L36) `<module>`
 
 ---
@@ -192,10 +689,6 @@ The Landed Cost Purchase Receipt schema assigns the `Dynamic Link` field type to
 `data-model` · trigger `validate` · applies to Landed Cost Purchase Receipt · confidence high
 
 The Landed Cost Purchase Receipt schema assigns the `Link` field type to `supplier`. For `supplier`, the linked document type is `Supplier`.
-
-**Conditions**
-
-- For `supplier`, the linked document type is `Supplier`.
 
 **Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L37–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L37-L44) `<module>`
 
@@ -221,10 +714,6 @@ The Landed Cost Purchase Receipt schema assigns the `Date` field type to `postin
 
 The Landed Cost Purchase Receipt schema assigns the `Currency` field type to `grand_total`. For `grand_total`, the currency reference is `Company:company:default_currency`.
 
-**Conditions**
-
-- For `grand_total`, the currency reference is `Company:company:default_currency`.
-
 **Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L56–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L56-L63) `<module>`
 
 ---
@@ -236,10 +725,6 @@ The Landed Cost Purchase Receipt schema assigns the `Currency` field type to `gr
 `data-model` · trigger `validate` · applies to Landed Cost Purchase Receipt · confidence high
 
 The field definition for Landed Cost Purchase Receipt requires a value for `receipt_document_type`, `receipt_document`.
-
-**Conditions**
-
-- The field definition for Landed Cost Purchase Receipt requires a value for `receipt_document_type`, `receipt_document`.
 
 **Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L17–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L17-L36) `<module>`
 
@@ -253,10 +738,6 @@ The field definition for Landed Cost Purchase Receipt requires a value for `rece
 
 The field definition for Landed Cost Purchase Receipt marks these fields as read-only by default, `supplier`, `posting_date`, `grand_total`.
 
-**Conditions**
-
-- The field definition for Landed Cost Purchase Receipt marks these fields as read-only by default, `supplier`, `posting_date`, `grand_total`.
-
 **Evidence** [landed_cost_purchase_receipt.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.py#L8-L8) `<module>`; [landed_cost_purchase_receipt.json L37–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L37-L44) `<module>`; [landed_cost_purchase_receipt.json L50–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json#L50-L63) `<module>`
 
 ---
@@ -267,14 +748,9 @@ The field definition for Landed Cost Purchase Receipt marks these fields as read
 
 `data-model` · trigger `before_insert` · applies to Landed Cost Taxes and Charges · confidence high
 
-Landed Cost Taxes and Charges is a child table. It has no independent submission stage. The definition specifies no naming expression. The configured sort is `creation` in descending order.
+Landed Cost Taxes and Charges is a child table; its rows live only inside a parent document and it has no submission of its own. The definition gives no naming expression. Lists are ordered by `creation` descending.
 
-**Edge cases**
-
-- It has no independent submission stage.
-- The definition specifies no naming expression.
-
-**Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L5-L5) `<module>`; [landed_cost_taxes_and_charges.json L170–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L170-L170) `<module>`; [landed_cost_taxes_and_charges.json L175–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L175-L175) `<module>`; [landed_cost_taxes_and_charges.json L179–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L179-L180) `<module>`
+**Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L175–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L175-L175) `<module>`; [landed_cost_taxes_and_charges.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L5-L5) `<module>`; [landed_cost_taxes_and_charges.json L170–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L170-L170) `<module>`; [landed_cost_taxes_and_charges.json L179–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L179-L179) `<module>`; [landed_cost_taxes_and_charges.json L180–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L180-L180) `<module>`
 
 ---
 
@@ -298,11 +774,6 @@ The Landed Cost Taxes and Charges schema assigns the `Small Text` field type to 
 
 The Landed Cost Taxes and Charges schema assigns the `Currency` field type to `amount`, `base_amount`. For `amount`, the currency reference is `account_currency`. For `base_amount`, the currency reference is `Company:company:default_currency`.
 
-**Conditions**
-
-- For `amount`, the currency reference is `account_currency`.
-- For `base_amount`, the currency reference is `Company:company:default_currency`.
-
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L42–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L42-L50) `<module>`; [landed_cost_taxes_and_charges.json L73–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L73-L79) `<module>`
 
 ---
@@ -314,14 +785,6 @@ The Landed Cost Taxes and Charges schema assigns the `Currency` field type to `a
 `data-model` · trigger `validate` · applies to Landed Cost Taxes and Charges · confidence high
 
 The Landed Cost Taxes and Charges schema assigns the `Link` field type to `expense_account`, `account_currency`, `work_order`, `cost_center`, `project`. For `expense_account`, the linked document type is `Account`. For `account_currency`, the linked document type is `Currency`. For `work_order`, the linked document type is `Work Order`. For `cost_center`, the linked document type is `Cost Center`. For `project`, the linked document type is `Project`.
-
-**Conditions**
-
-- For `expense_account`, the linked document type is `Account`.
-- For `account_currency`, the linked document type is `Currency`.
-- For `work_order`, the linked document type is `Work Order`.
-- For `cost_center`, the linked document type is `Cost Center`.
-- For `project`, the linked document type is `Project`.
 
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L51–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L51-L66) `<module>`; [landed_cost_taxes_and_charges.json L128–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L128-L136) `<module>`; [landed_cost_taxes_and_charges.json L151–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L151-L156) `<module>`; [landed_cost_taxes_and_charges.json L161–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L161-L166) `<module>`
 
@@ -371,10 +834,6 @@ The Landed Cost Taxes and Charges schema assigns the `Data` field type to `opera
 
 The field definition for Landed Cost Taxes and Charges requires a value for `description`, `amount`.
 
-**Conditions**
-
-- The field definition for Landed Cost Taxes and Charges requires a value for `description`, `amount`.
-
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L30–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L30-L36) `<module>`; [landed_cost_taxes_and_charges.json L42–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L42-L50) `<module>`
 
 ---
@@ -386,14 +845,6 @@ The field definition for Landed Cost Taxes and Charges requires a value for `des
 `data-model` · trigger `validate` · applies to Landed Cost Taxes and Charges · confidence high
 
 The field definition for Landed Cost Taxes and Charges disallows negative input for `qty`.
-
-**Conditions**
-
-- The field definition for Landed Cost Taxes and Charges disallows negative input for `qty`.
-
-**Edge cases**
-
-- The field definition for Landed Cost Taxes and Charges disallows negative input for `qty`.
 
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L102–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L102-L110) `<module>`
 
@@ -407,10 +858,6 @@ The field definition for Landed Cost Taxes and Charges disallows negative input 
 
 The field definition for Landed Cost Taxes and Charges marks these fields as read-only by default, `account_currency`, `base_amount`, `has_corrective_cost`, `has_operating_cost`, `operation_id`, `qty`, `operating_component`, `item_row`, `work_order`, `subcontracting_order_cost`.
 
-**Conditions**
-
-- The field definition for Landed Cost Taxes and Charges marks these fields as read-only by default, `account_currency`, `base_amount`, `has_corrective_cost`, `has_operating_cost`, `operation_id`, `qty`, `operating_component`, `item_row`, `work_order`, `subcontracting_order_cost`.
-
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L60–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L60-L66) `<module>`; [landed_cost_taxes_and_charges.json L73–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L73-L145) `<module>`
 
 ---
@@ -422,10 +869,6 @@ The field definition for Landed Cost Taxes and Charges marks these fields as rea
 `data-model` · trigger `validate` · applies to Landed Cost Taxes and Charges · confidence high
 
 The field definition for Landed Cost Taxes and Charges excludes these fields from copying, `operation_id`, `qty`, `operating_component`, `item_row`.
-
-**Conditions**
-
-- The field definition for Landed Cost Taxes and Charges excludes these fields from copying, `operation_id`, `qty`, `operating_component`, `item_row`.
 
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L94–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L94-L127) `<module>`
 
@@ -439,10 +882,6 @@ The field definition for Landed Cost Taxes and Charges excludes these fields fro
 
 The field definition for Landed Cost Taxes and Charges hides these fields by default, `operation_id`, `qty`, `operating_component`, `item_row`, `work_order`, `subcontracting_order_cost`.
 
-**Conditions**
-
-- The field definition for Landed Cost Taxes and Charges hides these fields by default, `operation_id`, `qty`, `operating_component`, `item_row`, `work_order`, `subcontracting_order_cost`.
-
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L94–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L94-L145) `<module>`
 
 ---
@@ -453,11 +892,7 @@ The field definition for Landed Cost Taxes and Charges hides these fields by def
 
 `data-model` · trigger `client` · applies to Landed Cost Taxes and Charges · confidence high
 
-When constructing the Landed Cost Taxes and Charges form, use the declared decimal precision `9` for `exchange_rate`.
-
-**Conditions**
-
-- When constructing the Landed Cost Taxes and Charges form, use the declared decimal precision `9` for `exchange_rate`.
+The Landed Cost Taxes and Charges definition sets the declared decimal precision `9` for `exchange_rate`.
 
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L67-L72) `<module>`
 
@@ -469,11 +904,7 @@ When constructing the Landed Cost Taxes and Charges form, use the declared decim
 
 `defaulting` · trigger `client` · applies to Landed Cost Taxes and Charges · confidence high
 
-When constructing the Landed Cost Taxes and Charges form, use the initial default `0` for `has_corrective_cost`, `has_operating_cost`.
-
-**Conditions**
-
-- When constructing the Landed Cost Taxes and Charges form, use the initial default `0` for `has_corrective_cost`, `has_operating_cost`.
+The Landed Cost Taxes and Charges definition sets the initial default `0` for `has_corrective_cost`, `has_operating_cost`.
 
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L80–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L80-L93) `<module>`
 
@@ -485,18 +916,9 @@ When constructing the Landed Cost Taxes and Charges form, use the initial defaul
 
 `data-model` · trigger `client` · applies to Landed Cost Taxes and Charges · confidence high
 
-On the Landed Cost Taxes and Charges form, show `expense_account` when the parent company's perpetual inventory switch is enabled. Otherwise this condition does not apply.
+On the Landed Cost Taxes and Charges form, show `expense_account` when the parent company's perpetual inventory switch is enabled. Otherwise the condition is not met. The switch is the company's `enable_perpetual_inventory` as cached in the browser; when the company is missing or not cached the condition is false.
 
-**Conditions**
-
-- On the Landed Cost Taxes and Charges form, show `expense_account` when the parent company's perpetual inventory switch is enabled.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
-
-**Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L51–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L51-L59) `<module>`
+**Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L51–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L51-L59) `<module>`; [utils.js L135–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L135-L142) `<module>`
 
 ---
 
@@ -506,16 +928,7 @@ On the Landed Cost Taxes and Charges form, show `expense_account` when the paren
 
 `data-model` · trigger `client` · applies to Landed Cost Taxes and Charges · confidence high
 
-On the Landed Cost Taxes and Charges form, make read-only `amount` when the field `subcontracting_order_cost` is truthy. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Landed Cost Taxes and Charges form, make read-only `amount` when the field `subcontracting_order_cost` is truthy.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Landed Cost Taxes and Charges form, make read-only `amount` when the field `subcontracting_order_cost` is truthy. Otherwise the condition is not met.
 
 **Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L42–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L42-L50) `<module>`
 
@@ -527,18 +940,9 @@ On the Landed Cost Taxes and Charges form, make read-only `amount` when the fiel
 
 `data-model` · trigger `client` · applies to Landed Cost Taxes and Charges · confidence high
 
-On the Landed Cost Taxes and Charges form, require `expense_account` when the parent company's perpetual inventory switch is enabled. Otherwise this condition does not apply.
+On the Landed Cost Taxes and Charges form, require `expense_account` when the parent company's perpetual inventory switch is enabled. Otherwise the condition is not met. The switch is the company's `enable_perpetual_inventory` as cached in the browser; when the company is missing or not cached the condition is false.
 
-**Conditions**
-
-- On the Landed Cost Taxes and Charges form, require `expense_account` when the parent company's perpetual inventory switch is enabled.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
-
-**Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L51–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L51-L59) `<module>`
+**Evidence** [landed_cost_taxes_and_charges.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.py#L8-L8) `<module>`; [landed_cost_taxes_and_charges.json L51–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_taxes_and_charges/landed_cost_taxes_and_charges.json#L51-L59) `<module>`; [utils.js L135–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L135-L142) `<module>`
 
 ---
 
@@ -548,14 +952,9 @@ On the Landed Cost Taxes and Charges form, require `expense_account` when the pa
 
 `data-model` · trigger `before_insert` · applies to Landed Cost Vendor Invoice · confidence high
 
-Landed Cost Vendor Invoice is a child table. It has no independent submission stage. The definition specifies no naming expression. The schema permits renaming. The configured sort is `creation` in descending order.
+Landed Cost Vendor Invoice is a child table; its rows live only inside a parent document and it has no submission of its own. The definition gives no naming expression. Records may be renamed. Lists are ordered by `creation` descending.
 
-**Edge cases**
-
-- It has no independent submission stage.
-- The definition specifies no naming expression.
-
-**Evidence** [landed_cost_vendor_invoice.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.py#L8-L8) `<module>`; [landed_cost_vendor_invoice.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L3-L5) `<module>`; [landed_cost_vendor_invoice.json L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L32-L32) `<module>`; [landed_cost_vendor_invoice.json L37–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L37-L37) `<module>`; [landed_cost_vendor_invoice.json L41–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L41-L42) `<module>`
+**Evidence** [landed_cost_vendor_invoice.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.py#L8-L8) `<module>`; [landed_cost_vendor_invoice.json L37–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L37-L37) `<module>`; [landed_cost_vendor_invoice.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L5-L5) `<module>`; [landed_cost_vendor_invoice.json L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L32-L32) `<module>`; [landed_cost_vendor_invoice.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L3-L3) `<module>`; [landed_cost_vendor_invoice.json L41–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L41-L41) `<module>`; [landed_cost_vendor_invoice.json L42–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L42-L42) `<module>`
 
 ---
 
@@ -566,10 +965,6 @@ Landed Cost Vendor Invoice is a child table. It has no independent submission st
 `data-model` · trigger `validate` · applies to Landed Cost Vendor Invoice · confidence high
 
 The Landed Cost Vendor Invoice schema assigns the `Link` field type to `vendor_invoice`. For `vendor_invoice`, the linked document type is `Purchase Invoice`.
-
-**Conditions**
-
-- For `vendor_invoice`, the linked document type is `Purchase Invoice`.
 
 **Evidence** [landed_cost_vendor_invoice.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.py#L8-L8) `<module>`; [landed_cost_vendor_invoice.json L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L13-L20) `<module>`
 
@@ -583,10 +978,6 @@ The Landed Cost Vendor Invoice schema assigns the `Link` field type to `vendor_i
 
 The Landed Cost Vendor Invoice schema assigns the `Currency` field type to `amount`. For `amount`, the currency reference is `Company:company:default_currency`.
 
-**Conditions**
-
-- For `amount`, the currency reference is `Company:company:default_currency`.
-
 **Evidence** [landed_cost_vendor_invoice.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.py#L8-L8) `<module>`; [landed_cost_vendor_invoice.json L21–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L21-L28) `<module>`
 
 ---
@@ -599,10 +990,6 @@ The Landed Cost Vendor Invoice schema assigns the `Currency` field type to `amou
 
 The field definition for Landed Cost Vendor Invoice marks these fields as read-only by default, `amount`.
 
-**Conditions**
-
-- The field definition for Landed Cost Vendor Invoice marks these fields as read-only by default, `amount`.
-
 **Evidence** [landed_cost_vendor_invoice.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.py#L8-L8) `<module>`; [landed_cost_vendor_invoice.json L21–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L21-L28) `<module>`
 
 ---
@@ -613,9 +1000,9 @@ The field definition for Landed Cost Vendor Invoice marks these fields as read-o
 
 `naming` · trigger `before_insert` · applies to Landed Cost Voucher · confidence high
 
-Landed Cost Voucher is an independent document. It supports submission. Use the selected naming series. The configured sort is `creation` in descending order.
+Landed Cost Voucher is a standalone document that can be submitted. Its name comes from the series chosen in `naming_series`. Lists are ordered by `creation` descending.
 
-**Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L3-L3) `<module>`; [landed_cost_voucher.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L6-L6) `<module>`; [landed_cost_voucher.json L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L166-L166) `<module>`; [landed_cost_voucher.json L171–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L171-L172) `<module>`; [landed_cost_voucher.json L191–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L191-L192) `<module>`
+**Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L171–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L171-L171) `<module>`; [landed_cost_voucher.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L6-L6) `<module>`; [landed_cost_voucher.json L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L166-L166) `<module>`; [landed_cost_voucher.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L3-L3) `<module>`; [landed_cost_voucher.json L172–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L172-L172) `<module>`; [landed_cost_voucher.json L191–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L191-L191) `<module>`; [landed_cost_voucher.json L192–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L192-L192) `<module>`
 
 ---
 
@@ -639,10 +1026,6 @@ At permission level 0, the Landed Cost Voucher definition grants `amend`, `cance
 
 The Landed Cost Voucher form lists these choices for `naming_series` in order, `MAT-LCV-.YYYY.-`.
 
-**Conditions**
-
-- The Landed Cost Voucher form lists these choices for `naming_series` in order, `MAT-LCV-.YYYY.-`.
-
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L33–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L33-L42) `<module>`
 
 ---
@@ -654,10 +1037,6 @@ The Landed Cost Voucher form lists these choices for `naming_series` in order, `
 `data-model` · trigger `validate` · applies to Landed Cost Voucher · confidence high
 
 The Landed Cost Voucher form lists these choices for `distribute_charges_based_on` in order, `Qty`, `Amount`, `Distribute Manually`.
-
-**Conditions**
-
-- The Landed Cost Voucher form lists these choices for `distribute_charges_based_on` in order, `Qty`, `Amount`, `Distribute Manually`.
 
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L106-L112) `<module>`
 
@@ -671,11 +1050,6 @@ The Landed Cost Voucher form lists these choices for `distribute_charges_based_o
 
 The Landed Cost Voucher schema assigns the `Link` field type to `company`, `amended_from`. For `company`, the linked document type is `Company`. For `amended_from`, the linked document type is `Landed Cost Voucher`.
 
-**Conditions**
-
-- For `company`, the linked document type is `Company`.
-- For `amended_from`, the linked document type is `Landed Cost Voucher`.
-
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L43–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L43-L52) `<module>`; [landed_cost_voucher.json L113–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L113-L121) `<module>`
 
 ---
@@ -688,13 +1062,6 @@ The Landed Cost Voucher schema assigns the `Link` field type to `company`, `amen
 
 The Landed Cost Voucher schema assigns the `Table` field type to `purchase_receipts`, `items`, `taxes`, `vendor_invoices`. For `purchase_receipts`, the child document type is `Landed Cost Purchase Receipt`. For `items`, the child document type is `Landed Cost Item`. For `taxes`, the child document type is `Landed Cost Taxes and Charges`. For `vendor_invoices`, the child document type is `Landed Cost Vendor Invoice`.
 
-**Conditions**
-
-- For `purchase_receipts`, the child document type is `Landed Cost Purchase Receipt`.
-- For `items`, the child document type is `Landed Cost Item`.
-- For `taxes`, the child document type is `Landed Cost Taxes and Charges`.
-- For `vendor_invoices`, the child document type is `Landed Cost Vendor Invoice`.
-
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L53–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L53-L59) `<module>`; [landed_cost_voucher.json L70–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L70-L77) `<module>`; [landed_cost_voucher.json L83–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L83-L89) `<module>`; [landed_cost_voucher.json L147–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L147-L152) `<module>`
 
 ---
@@ -706,10 +1073,6 @@ The Landed Cost Voucher schema assigns the `Table` field type to `purchase_recei
 `data-model` · trigger `validate` · applies to Landed Cost Voucher · confidence high
 
 The Landed Cost Voucher schema assigns the `Currency` field type to `total_taxes_and_charges`, `total_vendor_invoices_cost`. For `total_taxes_and_charges`, `total_vendor_invoices_cost`, the currency reference is `Company:company:default_currency`.
-
-**Conditions**
-
-- For `total_taxes_and_charges`, `total_vendor_invoices_cost`, the currency reference is `Company:company:default_currency`.
 
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L94–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L94-L101) `<module>`; [landed_cost_voucher.json L153–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L153-L161) `<module>`
 
@@ -735,10 +1098,6 @@ The Landed Cost Voucher schema assigns the `Date` field type to `posting_date`.
 
 The field definition for Landed Cost Voucher requires a value for `naming_series`, `company`, `purchase_receipts`, `items`, `taxes`, `total_taxes_and_charges`, `distribute_charges_based_on`, `posting_date`.
 
-**Conditions**
-
-- The field definition for Landed Cost Voucher requires a value for `naming_series`, `company`, `purchase_receipts`, `items`, `taxes`, `total_taxes_and_charges`, `distribute_charges_based_on`, `posting_date`.
-
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L33–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L33-L59) `<module>`; [landed_cost_voucher.json L70–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L70-L77) `<module>`; [landed_cost_voucher.json L83–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L83-L89) `<module>`; [landed_cost_voucher.json L94–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L94-L101) `<module>`; [landed_cost_voucher.json L106–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L106-L112) `<module>`; [landed_cost_voucher.json L135–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L135-L141) `<module>`
 
 ---
@@ -750,10 +1109,6 @@ The field definition for Landed Cost Voucher requires a value for `naming_series
 `data-model` · trigger `client` · applies to Landed Cost Voucher · confidence high
 
 The field definition for Landed Cost Voucher marks these fields as read-only by default, `total_taxes_and_charges`, `amended_from`, `total_vendor_invoices_cost`.
-
-**Conditions**
-
-- The field definition for Landed Cost Voucher marks these fields as read-only by default, `total_taxes_and_charges`, `amended_from`, `total_vendor_invoices_cost`.
 
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L94–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L94-L101) `<module>`; [landed_cost_voucher.json L113–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L113-L121) `<module>`; [landed_cost_voucher.json L153–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L153-L161) `<module>`
 
@@ -767,10 +1122,6 @@ The field definition for Landed Cost Voucher marks these fields as read-only by 
 
 The field definition for Landed Cost Voucher excludes these fields from copying, `naming_series`, `items`, `amended_from`, `total_vendor_invoices_cost`.
 
-**Conditions**
-
-- The field definition for Landed Cost Voucher excludes these fields from copying, `naming_series`, `items`, `amended_from`, `total_vendor_invoices_cost`.
-
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L33–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L33-L42) `<module>`; [landed_cost_voucher.json L70–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L70-L77) `<module>`; [landed_cost_voucher.json L113–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L113-L121) `<module>`; [landed_cost_voucher.json L153–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L153-L161) `<module>`
 
 ---
@@ -782,10 +1133,6 @@ The field definition for Landed Cost Voucher excludes these fields from copying,
 `data-model` · trigger `validate` · applies to Landed Cost Voucher · confidence high
 
 The field definition for Landed Cost Voucher permits initial assignment only for `naming_series`.
-
-**Conditions**
-
-- The field definition for Landed Cost Voucher permits initial assignment only for `naming_series`.
 
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L33–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L33-L42) `<module>`
 
@@ -799,10 +1146,6 @@ The field definition for Landed Cost Voucher permits initial assignment only for
 
 The field definition for Landed Cost Voucher remembers the last selection for `company`.
 
-**Conditions**
-
-- The field definition for Landed Cost Voucher remembers the last selection for `company`.
-
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L43–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L43-L52) `<module>`
 
 ---
@@ -813,11 +1156,7 @@ The field definition for Landed Cost Voucher remembers the last selection for `c
 
 `defaulting` · trigger `client` · applies to Landed Cost Voucher · confidence high
 
-When constructing the Landed Cost Voucher form, use the initial default `Today` for `posting_date`.
-
-**Conditions**
-
-- When constructing the Landed Cost Voucher form, use the initial default `Today` for `posting_date`.
+The Landed Cost Voucher definition sets the initial default `Today` for `posting_date`.
 
 **Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L135–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L135-L141) `<module>`
 
@@ -829,14 +1168,9 @@ When constructing the Landed Cost Voucher form, use the initial default `Today` 
 
 `data-model` · trigger `before_insert` · applies to Packed Item · confidence high
 
-Packed Item is a child table. It has no independent submission stage. The definition specifies no naming expression. Track changes to these records. The configured sort is `creation` in descending order.
+Packed Item is a child table; its rows live only inside a parent document and it has no submission of its own. The definition gives no naming expression. Changes to records are tracked. Lists are ordered by `creation` descending.
 
-**Edge cases**
-
-- It has no independent submission stage.
-- The definition specifies no naming expression.
-
-**Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L4-L4) `<module>`; [packed_item.json L361–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L361-L361) `<module>`; [packed_item.json L366–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L366-L366) `<module>`; [packed_item.json L370–373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L370-L373) `<module>`
+**Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L366–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L366-L366) `<module>`; [packed_item.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L4-L4) `<module>`; [packed_item.json L361–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L361-L361) `<module>`; [packed_item.json L373–373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L373-L373) `<module>`; [packed_item.json L370–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L370-L370) `<module>`; [packed_item.json L371–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L371-L371) `<module>`
 
 ---
 
@@ -847,14 +1181,6 @@ Packed Item is a child table. It has no independent submission stage. The defini
 `data-model` · trigger `validate` · applies to Packed Item · confidence high
 
 The Packed Item schema assigns the `Link` field type to `parent_item`, `item_code`, `warehouse`, `target_warehouse`, `batch_no`, `uom`, `serial_and_batch_bundle`. For `parent_item`, `item_code`, the linked document type is `Item`. For `warehouse`, `target_warehouse`, the linked document type is `Warehouse`. For `batch_no`, the linked document type is `Batch`. For `uom`, the linked document type is `UOM`. For `serial_and_batch_bundle`, the linked document type is `Serial and Batch Bundle`.
-
-**Conditions**
-
-- For `parent_item`, `item_code`, the linked document type is `Item`.
-- For `warehouse`, `target_warehouse`, the linked document type is `Warehouse`.
-- For `batch_no`, the linked document type is `Batch`.
-- For `uom`, the linked document type is `UOM`.
-- For `serial_and_batch_bundle`, the linked document type is `Serial and Batch Bundle`.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L50–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L50-L69) `<module>`; [packed_item.json L96–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L96-L111) `<module>`; [packed_item.json L140–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L140-L145) `<module>`; [packed_item.json L174–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L174-L182) `<module>`; [packed_item.json L302–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L302-L310) `<module>`
 
@@ -928,10 +1254,6 @@ The Packed Item schema assigns the `Check` field type to `page_break`, `use_seri
 
 The Packed Item schema assigns the `Currency` field type to `incoming_rate`, `rate`. For `rate`, the currency reference is `currency`.
 
-**Conditions**
-
-- For `rate`, the currency reference is `currency`.
-
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L243–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L243-L250) `<module>`; [packed_item.json L257–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L257-L265) `<module>`
 
 ---
@@ -943,14 +1265,6 @@ The Packed Item schema assigns the `Currency` field type to `incoming_rate`, `ra
 `data-model` · trigger `validate` · applies to Packed Item · confidence high
 
 The field definition for Packed Item disallows negative input for `packed_qty`, `received_qty`, `requested_qty`.
-
-**Conditions**
-
-- The field definition for Packed Item disallows negative input for `packed_qty`, `received_qty`, `requested_qty`.
-
-**Edge cases**
-
-- The field definition for Packed Item disallows negative input for `packed_qty`, `received_qty`, `requested_qty`.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L281–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L281-L301) `<module>`; [packed_item.json L339–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L339-L347) `<module>`
 
@@ -964,10 +1278,6 @@ The field definition for Packed Item disallows negative input for `packed_qty`, 
 
 The field definition for Packed Item marks these fields as read-only by default, `parent_item`, `item_code`, `item_name`, `qty`, `actual_qty`, `projected_qty`, `uom`, `page_break`, `prevdoc_doctype`, `parent_detail_docname`, `sales_order_packed_item`, `return_against_packed_item`, `actual_batch_qty`, `incoming_rate`, `rate`, `ordered_qty`, `picked_qty`, `packed_qty`.
 
-**Conditions**
-
-- The field definition for Packed Item marks these fields as read-only by default, `parent_item`, `item_code`, `item_name`, `qty`, `actual_qty`, `projected_qty`, `uom`, `page_break`, `prevdoc_doctype`, `parent_detail_docname`, `sales_order_packed_item`, `return_against_packed_item`, `actual_batch_qty`, `incoming_rate`, `rate`, `ordered_qty`, `picked_qty`, `packed_qty`.
-
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L50–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L50-L77) `<module>`; [packed_item.json L116–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L116-L124) `<module>`; [packed_item.json L150–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L150-L169) `<module>`; [packed_item.json L174–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L174-L250) `<module>`; [packed_item.json L257–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L257-L290) `<module>`
 
 ---
@@ -979,10 +1289,6 @@ The field definition for Packed Item marks these fields as read-only by default,
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
 The field definition for Packed Item marks these fields as read-only by default, `received_qty`, `delivered_by_supplier`, `requested_qty`.
-
-**Conditions**
-
-- The field definition for Packed Item marks these fields as read-only by default, `received_qty`, `delivered_by_supplier`, `requested_qty`.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L291–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L291-L301) `<module>`; [packed_item.json L332–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L332-L347) `<module>`
 
@@ -996,10 +1302,6 @@ The field definition for Packed Item marks these fields as read-only by default,
 
 The field definition for Packed Item excludes these fields from copying, `actual_qty`, `projected_qty`, `parent_detail_docname`, `sales_order_packed_item`, `return_against_packed_item`, `actual_batch_qty`, `incoming_rate`, `ordered_qty`, `picked_qty`, `packed_qty`, `received_qty`, `serial_and_batch_bundle`, `reserve_stock`.
 
-**Conditions**
-
-- The field definition for Packed Item excludes these fields from copying, `actual_qty`, `projected_qty`, `parent_detail_docname`, `sales_order_packed_item`, `return_against_packed_item`, `actual_batch_qty`, `incoming_rate`, `ordered_qty`, `picked_qty`, `packed_qty`, `received_qty`, `serial_and_batch_bundle`, `reserve_stock`.
-
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L150–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L150-L169) `<module>`; [packed_item.json L203–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L203-L250) `<module>`; [packed_item.json L266–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L266-L310) `<module>`; [packed_item.json L348–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L348-L357) `<module>`
 
 ---
@@ -1011,10 +1313,6 @@ The field definition for Packed Item excludes these fields from copying, `actual
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
 The field definition for Packed Item hides these fields by default, `prevdoc_doctype`, `parent_detail_docname`, `sales_order_packed_item`, `return_against_packed_item`.
-
-**Conditions**
-
-- The field definition for Packed Item hides these fields by default, `prevdoc_doctype`, `parent_detail_docname`, `sales_order_packed_item`, `return_against_packed_item`.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L193–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L193-L233) `<module>`
 
@@ -1028,10 +1326,6 @@ The field definition for Packed Item hides these fields by default, `prevdoc_doc
 
 The field definition for Packed Item permits changes after submission to `actual_qty`, `projected_qty`, `page_break`, `ordered_qty`.
 
-**Conditions**
-
-- The field definition for Packed Item permits changes after submission to `actual_qty`, `projected_qty`, `page_break`, `ordered_qty`.
-
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L150–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L150-L169) `<module>`; [packed_item.json L183–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L183-L192) `<module>`; [packed_item.json L266–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L266-L273) `<module>`
 
 ---
@@ -1042,11 +1336,7 @@ The field definition for Packed Item permits changes after submission to `actual
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-When constructing the Packed Item form, use the declared decimal precision `9` for `conversion_factor`.
-
-**Conditions**
-
-- When constructing the Packed Item form, use the declared decimal precision `9` for `conversion_factor`.
+The Packed Item definition sets the declared decimal precision `9` for `conversion_factor`.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L251–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L251-L256) `<module>`
 
@@ -1058,11 +1348,7 @@ When constructing the Packed Item form, use the declared decimal precision `9` f
 
 `defaulting` · trigger `client` · applies to Packed Item · confidence high
 
-When constructing the Packed Item form, use the initial default `0` for `page_break`, `packed_qty`, `received_qty`, `use_serial_batch_fields`, `delivered_by_supplier`, `requested_qty`, `reserve_stock`.
-
-**Conditions**
-
-- When constructing the Packed Item form, use the initial default `0` for `page_break`, `packed_qty`, `received_qty`, `use_serial_batch_fields`, `delivered_by_supplier`, `requested_qty`, `reserve_stock`.
+The Packed Item definition sets the initial default `0` for `page_break`, `packed_qty`, `received_qty`, `use_serial_batch_fields`, `delivered_by_supplier`, `requested_qty`, `reserve_stock`.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L183–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L183-L192) `<module>`; [packed_item.json L281–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L281-L301) `<module>`; [packed_item.json L317–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L317-L322) `<module>`; [packed_item.json L332–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L332-L357) `<module>`
 
@@ -1074,16 +1360,7 @@ When constructing the Packed Item form, use the initial default `0` for `page_br
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `section_break_9` when the parent type is neither Sales Order nor Quotation. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `section_break_9` when the parent type is neither Sales Order nor Quotation.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `section_break_9` when the parent type is neither Sales Order nor Quotation. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L125–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L125-L129) `<module>`
 
@@ -1095,16 +1372,7 @@ On the Packed Item form, show `section_break_9` when the parent type is neither 
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `serial_no` when the field `use_serial_batch_fields` strictly equals `1`. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `serial_no` when the field `use_serial_batch_fields` strictly equals `1`.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `serial_no` when the field `use_serial_batch_fields` strictly equals `1`. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L130–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L130-L135) `<module>`
 
@@ -1116,16 +1384,7 @@ On the Packed Item form, show `serial_no` when the field `use_serial_batch_field
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `actual_batch_qty` when the field `batch_no` is truthy. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `actual_batch_qty` when the field `batch_no` is truthy.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `actual_batch_qty` when the field `batch_no` is truthy. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L234–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L234-L242) `<module>`
 
@@ -1137,16 +1396,7 @@ On the Packed Item form, show `actual_batch_qty` when the field `batch_no` is tr
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `packed_qty` when the field `packed_qty` is truthy. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `packed_qty` when the field `packed_qty` is truthy.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `packed_qty` when the field `packed_qty` is truthy. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L281–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L281-L290) `<module>`
 
@@ -1158,16 +1408,7 @@ On the Packed Item form, show `packed_qty` when the field `packed_qty` is truthy
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `received_qty` when the field `received_qty` is truthy. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `received_qty` when the field `received_qty` is truthy.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `received_qty` when the field `received_qty` is truthy. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L291–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L291-L301) `<module>`
 
@@ -1179,16 +1420,7 @@ On the Packed Item form, show `received_qty` when the field `received_qty` is tr
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `serial_and_batch_bundle`, `pick_serial_and_batch` when the field `use_serial_batch_fields` strictly equals `0` or the field `docstatus` strictly equals `1`. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `serial_and_batch_bundle`, `pick_serial_and_batch` when the field `use_serial_batch_fields` strictly equals `0` or the field `docstatus` strictly equals `1`.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `serial_and_batch_bundle`, `pick_serial_and_batch` when the field `use_serial_batch_fields` strictly equals `0` or the field `docstatus` strictly equals `1`. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L302–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L302-L316) `<module>`
 
@@ -1200,16 +1432,7 @@ On the Packed Item form, show `serial_and_batch_bundle`, `pick_serial_and_batch`
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `section_break_bgys` when the field `use_serial_batch_fields` strictly equals `1` and the parent type is neither Sales Order nor Quotation. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `section_break_bgys` when the field `use_serial_batch_fields` strictly equals `1` and the parent type is neither Sales Order nor Quotation.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `section_break_bgys` when the field `use_serial_batch_fields` strictly equals `1` and the parent type is neither Sales Order nor Quotation. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L323–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L323-L327) `<module>`
 
@@ -1221,743 +1444,8 @@ On the Packed Item form, show `section_break_bgys` when the field `use_serial_ba
 
 `data-model` · trigger `client` · applies to Packed Item · confidence high
 
-On the Packed Item form, show `reserve_stock` when the parent field `reserve_stock` is truthy. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, show `reserve_stock` when the parent field `reserve_stock` is truthy.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
+On the Packed Item form, show `reserve_stock` when the parent field `reserve_stock` is truthy. Otherwise the condition is not met.
 
 **Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L348–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L348-L357) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-667"></a>
-
-### E-STK-RCPT-DLV-667 · Packed Item · mandatory_depends_on for warehouse
-
-`data-model` · trigger `client` · applies to Packed Item · confidence high
-
-On the Packed Item form, require `warehouse` when the field `reserve_stock` is truthy. Otherwise this condition does not apply.
-
-**Conditions**
-
-- On the Packed Item form, require `warehouse` when the field `reserve_stock` is truthy.
-- Otherwise this condition does not apply.
-
-**Edge cases**
-
-- Otherwise this condition does not apply.
-
-**Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L96–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L96-L104) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-668"></a>
-
-### E-STK-RCPT-DLV-668 · Packing Slip · identity and lifecycle
-
-`naming` · trigger `before_insert` · applies to Packing Slip · confidence high
-
-Packing Slip is an independent document. It supports submission. Generate names with the pattern `MAT-PAC-.YYYY.-.#####`, using a five-digit counter and the year. The schema allows import. The configured sort is `creation` in descending order.
-
-**Conditions**
-
-- Generate names with the pattern `MAT-PAC-.YYYY.-.#####`, using a five-digit counter and the year.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L3-L4) `<module>`; [packing_slip.json L7–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L7-L7) `<module>`; [packing_slip.json L178–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L178-L178) `<module>`; [packing_slip.json L183–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L183-L184) `<module>`; [packing_slip.json L260–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L260-L261) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-669"></a>
-
-### E-STK-RCPT-DLV-669 · Packing Slip · role grants for Stock User, Sales User, Item Manager, Stock Manager, Sales Manager
-
-`permission` · trigger `called-by:has_permission` · applies to Packing Slip · confidence high
-
-At permission level 0, the Packing Slip definition grants `amend`, `cancel`, `create`, `delete`, `email`, `print`, `read`, `report`, `share`, `submit`, `write` to the following roles. The roles are Stock User, Sales User, Item Manager, Stock Manager, Sales Manager.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L186–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L186-L257) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-670"></a>
-
-### E-STK-RCPT-DLV-670 · Packing Slip · Link fields from delivery_note
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The Packing Slip schema assigns the `Link` field type to `delivery_note`, `net_weight_uom`, `gross_weight_uom`, `letter_head`, `amended_from`. For `delivery_note`, the linked document type is `Delivery Note`. For `net_weight_uom`, `gross_weight_uom`, the linked document type is `UOM`. For `letter_head`, the linked document type is `Letter Head`. For `amended_from`, the linked document type is `Packing Slip`.
-
-**Conditions**
-
-- For `delivery_note`, the linked document type is `Delivery Note`.
-- For `net_weight_uom`, `gross_weight_uom`, the linked document type is `UOM`.
-- For `letter_head`, the linked document type is `Letter Head`.
-- For `amended_from`, the linked document type is `Packing Slip`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L44–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L44-L53) `<module>`; [packing_slip.json L122–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L122-L129) `<module>`; [packing_slip.json L141–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L141-L147) `<module>`; [packing_slip.json L153–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L153-L160) `<module>`; [packing_slip.json L165–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L165-L174) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-671"></a>
-
-### E-STK-RCPT-DLV-671 · Packing Slip · choices for naming_series
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The Packing Slip form lists these choices for `naming_series` in order, `MAT-PAC-.YYYY.-`.
-
-**Conditions**
-
-- The Packing Slip form lists these choices for `naming_series` in order, `MAT-PAC-.YYYY.-`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L58–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L58-L66) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-672"></a>
-
-### E-STK-RCPT-DLV-672 · Packing Slip · Int fields from from_case_no
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The Packing Slip schema assigns the `Int` field type to `from_case_no`, `to_case_no`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L75–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L75-L84) `<module>`; [packing_slip.json L89–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L89-L97) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-673"></a>
-
-### E-STK-RCPT-DLV-673 · Packing Slip · Table fields from items
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The Packing Slip schema assigns the `Table` field type to `items`. For `items`, the child document type is `Packing Slip Item`.
-
-**Conditions**
-
-- For `items`, the child document type is `Packing Slip Item`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L102–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L102-L108) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-674"></a>
-
-### E-STK-RCPT-DLV-674 · Packing Slip · Float fields from net_weight_pkg
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The Packing Slip schema assigns the `Float` field type to `net_weight_pkg`, `gross_weight_pkg`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L114–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L114-L121) `<module>`; [packing_slip.json L134–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L134-L140) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-675"></a>
-
-### E-STK-RCPT-DLV-675 · Packing Slip · reqd from delivery_note
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The field definition for Packing Slip requires a value for `delivery_note`, `naming_series`, `from_case_no`, `items`.
-
-**Conditions**
-
-- The field definition for Packing Slip requires a value for `delivery_note`, `naming_series`, `from_case_no`, `items`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L44–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L44-L53) `<module>`; [packing_slip.json L58–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L58-L66) `<module>`; [packing_slip.json L75–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L75-L84) `<module>`; [packing_slip.json L102–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L102-L108) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-676"></a>
-
-### E-STK-RCPT-DLV-676 · Packing Slip · read_only from net_weight_pkg
-
-`data-model` · trigger `client` · applies to Packing Slip · confidence high
-
-The field definition for Packing Slip marks these fields as read-only by default, `net_weight_pkg`, `net_weight_uom`, `amended_from`.
-
-**Conditions**
-
-- The field definition for Packing Slip marks these fields as read-only by default, `net_weight_pkg`, `net_weight_uom`, `amended_from`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L114–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L114-L129) `<module>`; [packing_slip.json L165–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L165-L174) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-677"></a>
-
-### E-STK-RCPT-DLV-677 · Packing Slip · no_copy from from_case_no
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The field definition for Packing Slip excludes these fields from copying, `from_case_no`, `to_case_no`, `net_weight_pkg`, `net_weight_uom`, `gross_weight_pkg`, `gross_weight_uom`, `amended_from`.
-
-**Conditions**
-
-- The field definition for Packing Slip excludes these fields from copying, `from_case_no`, `to_case_no`, `net_weight_pkg`, `net_weight_uom`, `gross_weight_pkg`, `gross_weight_uom`, `amended_from`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L75–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L75-L84) `<module>`; [packing_slip.json L89–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L89-L97) `<module>`; [packing_slip.json L114–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L114-L129) `<module>`; [packing_slip.json L134–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L134-L147) `<module>`; [packing_slip.json L165–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L165-L174) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-678"></a>
-
-### E-STK-RCPT-DLV-678 · Packing Slip · allow_on_submit from letter_head
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The field definition for Packing Slip permits changes after submission to `letter_head`.
-
-**Conditions**
-
-- The field definition for Packing Slip permits changes after submission to `letter_head`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L153–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L153-L160) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-679"></a>
-
-### E-STK-RCPT-DLV-679 · Packing Slip · set_only_once from naming_series
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The field definition for Packing Slip permits initial assignment only for `naming_series`.
-
-**Conditions**
-
-- The field definition for Packing Slip permits initial assignment only for `naming_series`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L58–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L58-L66) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-680"></a>
-
-### E-STK-RCPT-DLV-680 · Packing Slip · ignore_user_permissions from amended_from
-
-`data-model` · trigger `validate` · applies to Packing Slip · confidence high
-
-The field definition for Packing Slip marks these fields to ignore user permission filtering, `amended_from`.
-
-**Conditions**
-
-- The field definition for Packing Slip marks these fields to ignore user permission filtering, `amended_from`.
-
-**Evidence** [packing_slip.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.py#L12-L12) `<module>`; [packing_slip.json L165–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.json#L165-L174) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-681"></a>
-
-### E-STK-RCPT-DLV-681 · Packing Slip Item · identity and lifecycle
-
-`naming` · trigger `before_insert` · applies to Packing Slip Item · confidence high
-
-Packing Slip Item is a child table. It has no independent submission stage. Generate a random hash for the name. Track changes to these records. The configured sort is `creation` in descending order.
-
-**Conditions**
-
-- Generate a random hash for the name.
-
-**Edge cases**
-
-- It has no independent submission stage.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L3-L5) `<module>`; [packing_slip_item.json L140–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L140-L140) `<module>`; [packing_slip_item.json L145–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L145-L146) `<module>`; [packing_slip_item.json L150–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L150-L153) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-682"></a>
-
-### E-STK-RCPT-DLV-682 · Packing Slip Item · Link fields from item_code
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The Packing Slip Item schema assigns the `Link` field type to `item_code`, `batch_no`, `stock_uom`, `weight_uom`. For `item_code`, the linked document type is `Item`. For `batch_no`, the linked document type is `Batch`. For `stock_uom`, `weight_uom`, the linked document type is `UOM`.
-
-**Conditions**
-
-- For `item_code`, the linked document type is `Item`.
-- For `batch_no`, the linked document type is `Batch`.
-- For `stock_uom`, `weight_uom`, the linked document type is `UOM`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L27–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L27-L37) `<module>`; [packing_slip_item.json L53–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L53-L58) `<module>`; [packing_slip_item.json L96–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L96-L112) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-683"></a>
-
-### E-STK-RCPT-DLV-683 · Packing Slip Item · Data fields from item_name
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The Packing Slip Item schema assigns the `Data` field type to `item_name`, `dn_detail`, `pi_detail`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L42–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L42-L52) `<module>`; [packing_slip_item.json L121–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L121-L137) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-684"></a>
-
-### E-STK-RCPT-DLV-684 · Packing Slip Item · Text Editor fields from description
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The Packing Slip Item schema assigns the `Text Editor` field type to `description`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L65–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L65-L69) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-685"></a>
-
-### E-STK-RCPT-DLV-685 · Packing Slip Item · Float fields from qty
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The Packing Slip Item schema assigns the `Float` field type to `qty`, `net_weight`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L75–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L75-L91) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-686"></a>
-
-### E-STK-RCPT-DLV-686 · Packing Slip Item · Check fields from page_break
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The Packing Slip Item schema assigns the `Check` field type to `page_break`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L113–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L113-L120) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-687"></a>
-
-### E-STK-RCPT-DLV-687 · Packing Slip Item · reqd from item_code
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The field definition for Packing Slip Item requires a value for `item_code`, `qty`.
-
-**Conditions**
-
-- The field definition for Packing Slip Item requires a value for `item_code`, `qty`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L27–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L27-L37) `<module>`; [packing_slip_item.json L75–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L75-L83) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-688"></a>
-
-### E-STK-RCPT-DLV-688 · Packing Slip Item · read_only from item_name
-
-`data-model` · trigger `client` · applies to Packing Slip Item · confidence high
-
-The field definition for Packing Slip Item marks these fields as read-only by default, `item_name`, `stock_uom`, `dn_detail`, `pi_detail`.
-
-**Conditions**
-
-- The field definition for Packing Slip Item marks these fields as read-only by default, `item_name`, `stock_uom`, `dn_detail`, `pi_detail`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L42–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L42-L52) `<module>`; [packing_slip_item.json L96–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L96-L104) `<module>`; [packing_slip_item.json L121–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L121-L137) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-689"></a>
-
-### E-STK-RCPT-DLV-689 · Packing Slip Item · no_copy from dn_detail
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The field definition for Packing Slip Item excludes these fields from copying, `dn_detail`, `pi_detail`.
-
-**Conditions**
-
-- The field definition for Packing Slip Item excludes these fields from copying, `dn_detail`, `pi_detail`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L121–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L121-L137) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-690"></a>
-
-### E-STK-RCPT-DLV-690 · Packing Slip Item · hidden from dn_detail
-
-`data-model` · trigger `client` · applies to Packing Slip Item · confidence high
-
-The field definition for Packing Slip Item hides these fields by default, `dn_detail`, `pi_detail`.
-
-**Conditions**
-
-- The field definition for Packing Slip Item hides these fields by default, `dn_detail`, `pi_detail`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L121–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L121-L137) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-691"></a>
-
-### E-STK-RCPT-DLV-691 · Packing Slip Item · allow_on_submit from page_break
-
-`data-model` · trigger `validate` · applies to Packing Slip Item · confidence high
-
-The field definition for Packing Slip Item permits changes after submission to `page_break`.
-
-**Conditions**
-
-- The field definition for Packing Slip Item permits changes after submission to `page_break`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L113–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L113-L120) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-692"></a>
-
-### E-STK-RCPT-DLV-692 · Packing Slip Item · initial default for page_break
-
-`defaulting` · trigger `client` · applies to Packing Slip Item · confidence high
-
-When constructing the Packing Slip Item form, use the initial default `0` for `page_break`.
-
-**Conditions**
-
-- When constructing the Packing Slip Item form, use the initial default `0` for `page_break`.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L113–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L113-L120) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-693"></a>
-
-### E-STK-RCPT-DLV-693 · Packing Slip Item · linked defaults for item_name
-
-`defaulting` · trigger `client` · applies to Packing Slip Item · confidence high
-
-When fetching linked values on Packing Slip Item, fill only empty destinations. Populate `item_name` from `item_code.item_name`.
-
-**Conditions**
-
-- When fetching linked values on Packing Slip Item, fill only empty destinations.
-
-**Steps**
-
-1. When fetching linked values on Packing Slip Item, fill only empty destinations.
-2. Populate `item_name` from `item_code.item_name`.
-
-**Edge cases**
-
-- When fetching linked values on Packing Slip Item, fill only empty destinations.
-
-**Evidence** [packing_slip_item.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.py#L10-L10) `<module>`; [packing_slip_item.json L42–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip_item/packing_slip_item.json#L42-L52) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-694"></a>
-
-### E-STK-RCPT-DLV-694 · Purchase Receipt · identity and lifecycle
-
-`naming` · trigger `before_insert` · applies to Purchase Receipt · confidence high
-
-Purchase Receipt is an independent document. It supports submission. Use the selected naming series. Track changes to these records. The schema allows import. The configured sort is `creation` in descending order.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L4–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L4-L5) `<module>`; [purchase_receipt.json L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L8-L8) `<module>`; [purchase_receipt.json L1317–1317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1317-L1317) `<module>`; [purchase_receipt.json L1323–1324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1323-L1324) `<module>`; [purchase_receipt.json L1396–1397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1396-L1397) `<module>`; [purchase_receipt.json L1401–1401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1401-L1401) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-695"></a>
-
-### E-STK-RCPT-DLV-695 · Purchase Receipt · role grants for Stock Manager, Stock User, Purchase User
-
-`permission` · trigger `called-by:has_permission` · applies to Purchase Receipt · confidence high
-
-At permission level 0, the Purchase Receipt definition grants `amend`, `cancel`, `create`, `delete`, `email`, `print`, `read`, `report`, `share`, `submit`, `write` to the following roles. The roles are Stock Manager, Stock User, Purchase User.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L1326–1392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1326-L1392) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-696"></a>
-
-### E-STK-RCPT-DLV-696 · Purchase Receipt · role grants for Accounts User
-
-`permission` · trigger `called-by:has_permission` · applies to Purchase Receipt · confidence high
-
-At permission level 0, the Purchase Receipt definition grants `read`, `report` to the following roles. The roles are Accounts User.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L1326–1392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1326-L1392) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-697"></a>
-
-### E-STK-RCPT-DLV-697 · Purchase Receipt · role grants for Stock Manager
-
-`permission` · trigger `called-by:has_permission` · applies to Purchase Receipt · confidence high
-
-At permission level 1, the Purchase Receipt definition grants `read`, `write` to the following roles. The roles are Stock Manager.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L1326–1392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1326-L1392) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-698"></a>
-
-### E-STK-RCPT-DLV-698 · Purchase Receipt · role grants for Delivery Manager, Delivery User, Quality Manager
-
-`permission` · trigger `called-by:has_permission` · applies to Purchase Receipt · confidence high
-
-At permission level 0, the Purchase Receipt definition grants `select` to the following roles. The roles are Delivery Manager, Delivery User, Quality Manager.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L1326–1392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1326-L1392) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-699"></a>
-
-### E-STK-RCPT-DLV-699 · Purchase Receipt · choices for naming_series
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt form lists these choices for `naming_series` in order, `MAT-PRE-.YYYY.-`, `MAT-PR-RET-.YYYY.-`.
-
-**Conditions**
-
-- The Purchase Receipt form lists these choices for `naming_series` in order, `MAT-PRE-.YYYY.-`, `MAT-PR-RET-.YYYY.-`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L178–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L178-L189) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-700"></a>
-
-### E-STK-RCPT-DLV-700 · Purchase Receipt · choices for apply_discount_on
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt form lists these choices for `apply_discount_on` in order, a blank choice, `Grand Total`, `Net Total`.
-
-**Conditions**
-
-- The Purchase Receipt form lists these choices for `apply_discount_on` in order, a blank choice, `Grand Total`, `Net Total`.
-
-**Edge cases**
-
-- The Purchase Receipt form lists these choices for `apply_discount_on` in order, a blank choice, `Grand Total`, `Net Total`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L749–756](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L749-L756) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-701"></a>
-
-### E-STK-RCPT-DLV-701 · Purchase Receipt · choices for status
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt form lists these choices for `status` in order, a blank choice, `Draft`, `Partly Billed`, `To Bill`, `Completed`, `Return`, `Return Issued`, `Cancelled`, `Closed`.
-
-**Conditions**
-
-- The Purchase Receipt form lists these choices for `status` in order, a blank choice, `Draft`, `Partly Billed`, `To Bill`, `Completed`, `Return`, `Return Issued`, `Cancelled`, `Closed`.
-
-**Edge cases**
-
-- The Purchase Receipt form lists these choices for `status` in order, a blank choice, `Draft`, `Partly Billed`, `To Bill`, `Completed`, `Return`, `Return Issued`, `Cancelled`, `Closed`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L888–904](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L888-L904) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-702"></a>
-
-### E-STK-RCPT-DLV-702 · Purchase Receipt · Link fields from supplier
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Link` field type to `supplier`, `company`, `return_against`, `supplier_address`, `contact_person`, `shipping_address`, `currency`, `buying_price_list`, `price_list_currency`, `set_warehouse`, `rejected_warehouse`, `supplier_warehouse`. For `supplier`, the linked document type is `Supplier`. For `company`, the linked document type is `Company`. For `return_against`, the linked document type is `Purchase Receipt`. For `supplier_address`, `shipping_address`, the linked document type is `Address`. For `contact_person`, the linked document type is `Contact`. For `currency`, `price_list_currency`, the linked document type is `Currency`. For `buying_price_list`, the linked document type is `Price List`. For `set_warehouse`, `rejected_warehouse`, `supplier_warehouse`, the linked document type is `Warehouse`.
-
-**Conditions**
-
-- For `supplier`, the linked document type is `Supplier`.
-- For `company`, the linked document type is `Company`.
-- For `return_against`, the linked document type is `Purchase Receipt`.
-- For `supplier_address`, `shipping_address`, the linked document type is `Address`.
-- For `contact_person`, the linked document type is `Contact`.
-- For `currency`, `price_list_currency`, the linked document type is `Currency`.
-- For `buying_price_list`, the linked document type is `Price List`.
-- For `set_warehouse`, `rejected_warehouse`, `supplier_warehouse`, the linked document type is `Warehouse`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L190–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L190-L203) `<module>`; [purchase_receipt.json L263–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L263-L276) `<module>`; [purchase_receipt.json L286–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L286-L296) `<module>`; [purchase_receipt.json L302–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L302-L315) `<module>`; [purchase_receipt.json L347–353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L347-L353) `<module>`; [purchase_receipt.json L369–379](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L369-L379) `<module>`; [purchase_receipt.json L406–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L406-L421) `<module>`; [purchase_receipt.json L444–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L444-L462) `<module>`; [purchase_receipt.json L477–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L477-L490) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-703"></a>
-
-### E-STK-RCPT-DLV-703 · Purchase Receipt · Link fields from tax_category
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Link` field type to `tax_category`, `shipping_rule`, `taxes_and_charges`, `tc_name`, `amended_from`, `project`, `auto_repeat`, `letter_head`, `select_print_heading`, `inter_company_reference`, `billing_address`, `set_from_warehouse`. For `tax_category`, the linked document type is `Tax Category`. For `shipping_rule`, the linked document type is `Shipping Rule`. For `taxes_and_charges`, the linked document type is `Purchase Taxes and Charges Template`. For `tc_name`, the linked document type is `Terms and Conditions`. For `amended_from`, the linked document type is `Purchase Receipt`. For `project`, the linked document type is `Project`. For `auto_repeat`, the linked document type is `Auto Repeat`. For `letter_head`, the linked document type is `Letter Head`. For `select_print_heading`, the linked document type is `Print Heading`. For `inter_company_reference`, the linked document type is `Delivery Note`. For `billing_address`, the linked document type is `Address`. For `set_from_warehouse`, the linked document type is `Warehouse`.
-
-**Conditions**
-
-- For `tax_category`, the linked document type is `Tax Category`.
-- For `shipping_rule`, the linked document type is `Shipping Rule`.
-- For `taxes_and_charges`, the linked document type is `Purchase Taxes and Charges Template`.
-- For `tc_name`, the linked document type is `Terms and Conditions`.
-- For `amended_from`, the linked document type is `Purchase Receipt`.
-- For `project`, the linked document type is `Project`.
-- For `auto_repeat`, the linked document type is `Auto Repeat`.
-- For `letter_head`, the linked document type is `Letter Head`.
-- For `select_print_heading`, the linked document type is `Print Heading`.
-- For `inter_company_reference`, the linked document type is `Delivery Note`.
-- For `billing_address`, the linked document type is `Address`.
-- For `set_from_warehouse`, the linked document type is `Warehouse`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L619–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L619-L625) `<module>`; [purchase_receipt.json L630–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L630-L635) `<module>`; [purchase_receipt.json L641–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L641-L649) `<module>`; [purchase_receipt.json L872–880](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L872-L880) `<module>`; [purchase_receipt.json L905–919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L905-L919) `<module>`; [purchase_receipt.json L937–942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L937-L942) `<module>`; [purchase_receipt.json L957–965](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L957-L965) `<module>`; [purchase_receipt.json L972–991](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L972-L991) `<module>`; [purchase_receipt.json L1083–1092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1083-L1092) `<module>`; [purchase_receipt.json L1099–1104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1099-L1104) `<module>`; [purchase_receipt.json L1127–1134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1127-L1134) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-704"></a>
-
-### E-STK-RCPT-DLV-704 · Purchase Receipt · Link fields from represents_company
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Link` field type to `represents_company`, `cost_center`, `incoterm`, `subcontracting_receipt`, `dispatch_address`. For `represents_company`, the linked document type is `Company`. For `cost_center`, the linked document type is `Cost Center`. For `incoterm`, the linked document type is `Incoterm`. For `subcontracting_receipt`, the linked document type is `Subcontracting Receipt`. For `dispatch_address`, the linked document type is `Address`.
-
-**Conditions**
-
-- For `represents_company`, the linked document type is `Company`.
-- For `cost_center`, the linked document type is `Cost Center`.
-- For `incoterm`, the linked document type is `Incoterm`.
-- For `subcontracting_receipt`, the linked document type is `Subcontracting Receipt`.
-- For `dispatch_address`, the linked document type is `Address`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L1135–1143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1135-L1143) `<module>`; [purchase_receipt.json L1150–1155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1150-L1155) `<module>`; [purchase_receipt.json L1240–1245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1240-L1245) `<module>`; [purchase_receipt.json L1252–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1252-L1267) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-705"></a>
-
-### E-STK-RCPT-DLV-705 · Purchase Receipt · Data fields from supplier_name
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Data` field type to `supplier_name`, `supplier_delivery_note`, `base_in_words`, `in_words`, `range`, `language`, `transporter_name`, `lr_no`, `scan_barcode`, `named_place`, `last_scanned_warehouse`, `title`. For `scan_barcode`, the field option is `Barcode`.
-
-**Conditions**
-
-- For `scan_barcode`, the field option is `Barcode`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L204–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L204-L219) `<module>`; [purchase_receipt.json L802–811](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L802-L811) `<module>`; [purchase_receipt.json L856–865](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L856-L865) `<module>`; [purchase_receipt.json L920–928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L920-L928) `<module>`; [purchase_receipt.json L992–997](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L992-L997) `<module>`; [purchase_receipt.json L1042–1048](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1042-L1048) `<module>`; [purchase_receipt.json L1055–1064](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1055-L1064) `<module>`; [purchase_receipt.json L1093–1098](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1093-L1098) `<module>`; [purchase_receipt.json L1246–1251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1246-L1251) `<module>`; [purchase_receipt.json L1275–1281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1275-L1281) `<module>`; [purchase_receipt.json L1305–1312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1305-L1312) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-706"></a>
-
-### E-STK-RCPT-DLV-706 · Purchase Receipt · Date fields from posting_date
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Date` field type to `posting_date`, `lr_date`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L227–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L227-L240) `<module>`; [purchase_receipt.json L1065–1074](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1065-L1074) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-707"></a>
-
-### E-STK-RCPT-DLV-707 · Purchase Receipt · Time fields from posting_time
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Time` field type to `posting_time`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L241–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L241-L253) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-708"></a>
-
-### E-STK-RCPT-DLV-708 · Purchase Receipt · Check fields from set_posting_time
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Check` field type to `set_posting_time`, `is_return`, `use_transaction_date_exchange_rate`, `ignore_pricing_rule`, `is_subcontracted`, `disable_rounded_total`, `group_same_items`, `is_internal_supplier`, `apply_putaway_rule`, `is_old_subcontracting_flow`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L254–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L254-L262) `<module>`; [purchase_receipt.json L277–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L277-L285) `<module>`; [purchase_receipt.json L391–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L391-L398) `<module>`; [purchase_receipt.json L430–437](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L430-L437) `<module>`; [purchase_receipt.json L467–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L467-L476) `<module>`; [purchase_receipt.json L866–871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L866-L871) `<module>`; [purchase_receipt.json L998–1005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L998-L1005) `<module>`; [purchase_receipt.json L1075–1082](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1075-L1082) `<module>`; [purchase_receipt.json L1111–1116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1111-L1116) `<module>`; [purchase_receipt.json L1160–1167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1160-L1167) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-709"></a>
-
-### E-STK-RCPT-DLV-709 · Purchase Receipt · Text Editor fields from address_display
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Text Editor` field type to `address_display`, `shipping_address_display`, `other_charges_calculation`, `terms`, `billing_address_display`, `dispatch_address_display`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L316–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L316-L321) `<module>`; [purchase_receipt.json L354–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L354-L360) `<module>`; [purchase_receipt.json L664–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L664-L672) `<module>`; [purchase_receipt.json L881–887](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L881-L887) `<module>`; [purchase_receipt.json L1105–1110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1105-L1110) `<module>`; [purchase_receipt.json L1268–1274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1268-L1274) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-710"></a>
-
-### E-STK-RCPT-DLV-710 · Purchase Receipt · Small Text fields from contact_display
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Small Text` field type to `contact_display`, `contact_mobile`, `contact_email`, `instructions`, `remarks`. For `contact_mobile`, the field option is `Phone`. For `contact_email`, the field option is `Email`.
-
-**Conditions**
-
-- For `contact_mobile`, the field option is `Phone`.
-- For `contact_email`, the field option is `Email`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L322–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L322-L342) `<module>`; [purchase_receipt.json L1021–1033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1021-L1033) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-711"></a>
-
-### E-STK-RCPT-DLV-711 · Purchase Receipt · Float fields from conversion_rate
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Float` field type to `conversion_rate`, `plc_conversion_rate`, `total_qty`, `total_net_weight`, `additional_discount_percentage`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L380–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L380-L390) `<module>`; [purchase_receipt.json L422–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L422-L429) `<module>`; [purchase_receipt.json L556–561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L556-L561) `<module>`; [purchase_receipt.json L604–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L604-L611) `<module>`; [purchase_receipt.json L769–774](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L769-L774) `<module>`
-
----
-
-<a id="e-stk-rcpt-dlv-712"></a>
-
-### E-STK-RCPT-DLV-712 · Purchase Receipt · Table fields from items
-
-`data-model` · trigger `validate` · applies to Purchase Receipt · confidence high
-
-The Purchase Receipt schema assigns the `Table` field type to `items`, `pricing_rules`, `supplied_items`, `taxes`, `item_wise_tax_details`. For `items`, the child document type is `Purchase Receipt Item`. For `pricing_rules`, the child document type is `Pricing Rule Detail`. For `supplied_items`, the child document type is `Purchase Receipt Item Supplied`. For `taxes`, the child document type is `Purchase Taxes and Charges`. For `item_wise_tax_details`, the child document type is `Item Wise Tax Detail`.
-
-**Conditions**
-
-- For `items`, the child document type is `Purchase Receipt Item`.
-- For `pricing_rules`, the child document type is `Pricing Rule Detail`.
-- For `supplied_items`, the child document type is `Purchase Receipt Item Supplied`.
-- For `taxes`, the child document type is `Purchase Taxes and Charges`.
-- For `item_wise_tax_details`, the child document type is `Item Wise Tax Detail`.
-
-**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L498–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L498-L507) `<module>`; [purchase_receipt.json L514–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L514-L520) `<module>`; [purchase_receipt.json L541–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L541-L550) `<module>`; [purchase_receipt.json L650–657](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L650-L657) `<module>`; [purchase_receipt.json L1282–1289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1282-L1289) `<module>`
 
 ---

@@ -62,11 +62,12 @@ def main():
             return {"n": len(rr), "faithful": sum(1 for r in rr if r.get("verdict") == "faithful"), "high": sum(1 for r in rr if r.get("verdict") != "faithful" and r.get("severity") == "high"),
                     "found": sum(int(f.get("behaviours_found") or 0) for f in ff), "missing": sum(len(f.get("behaviours_missing") or []) for f in ff), "by": {r["id"]: r for r in rr if r.get("id")}}
         a1, a2 = audit("audit"), audit("audit2")
+        reread = (jload(os.path.join(KB, "verification", "_reread.json"), {}) or {}).get(pid, "not recorded")
         corr = {c.get("ref"): c for c in jl(os.path.join(KB, "audits", pid + ".corrections.jsonl"))}
         ok = bool(ver) and not ver.get("errors") and not ver.get("defs_uncovered") and not ver.get("throws_uncovered")
         tot["rules"] += len(rules); tot["a1n"] += a1["n"]; tot["a1f"] += a1["faithful"]; tot["a2n"] += a2["n"]; tot["a2f"] += a2["faithful"]
         pct = lambda a: ("%d of %d" % (a["faithful"], a["n"])) if a["n"] else "not run"
-        status_rows.append("| [%s](/kb/%s/%s/) | %s | %d | %d | %s | %s | %s | %s |" % (pid, g[0], pid.lower(), cell(p["title"]), p["python_lines"], len(rules), "pass" if ok else ("not run" if not ver else "fail"), pct(a1), pct(a2), ("%d of %d" % (a2["missing"], a2["found"])) if a2["found"] else (("%d of %d" % (a1["missing"], a1["found"])) + " (round 1)" if a1["found"] else "not run")))
+        status_rows.append("| [%s](/kb/%s/%s/) | %s | %d | %d | %s | %s | %s | %s | %s |" % (pid, g[0], pid.lower(), cell(p["title"]), p["python_lines"], len(rules), "pass" if ok else ("not run" if not ver else "fail"), reread, pct(a1), pct(a2), ("%d of %d" % (a2["missing"], a2["found"])) if a2["found"] else (("%d of %d" % (a1["missing"], a1["found"])) + " (round 1)" if a1["found"] else "not run")))
         if not rules: continue
         # chapter
         chap = open(os.path.join(KB, "domains", pid + ".md")).read() if os.path.exists(os.path.join(KB, "domains", pid + ".md")) else "_Chapter not written._\n"
@@ -75,7 +76,7 @@ def main():
         src = lock[p["source"]]; npages = (len(rules) - 1) // PER_PAGE + 1
         head = fm(p["title"], "What the %s code does in this area: entities, flows, calculations, postings and settings, with links to every rule." % src["repo"], order=order[g[0]])
         box = [":::note[Where this comes from]", "Digested from `%s` at commit `%s` (%s lines of logic in %d files). **%d rules**, each citing the code it describes." % (src["repo"], src["commit"][:12], format(p["python_lines"], ","), p["python_files"], len(rules)),
-               "", "Mechanical check: **%s**. Independent audit after corrections: **%s** sampled rules judged fully faithful%s. Treat every rule as a claim to confirm against the linked code before relying on it." % ("pass" if ok else "not passed", pct(a2) if a2["n"] else "not yet run", (" (first audit, before corrections: %s)" % pct(a1)) if a1["n"] else ""), ":::", ""]
+               "", "Mechanical check: **%s**. Independent audit after corrections: **%s** sampled rules judged fully faithful%s. Line-by-line re-read after those audits: **%s**. Treat every rule as a claim to confirm against the linked code before relying on it." % ("pass" if ok else "not passed", pct(a2) if a2["n"] else "not yet run", (" (first audit, before corrections: %s)" % pct(a1)) if a1["n"] else "", reread), ":::", ""]
         cat = ["## Rule catalogue", "", "| Page | Rules |", "|---|---|"] + ["| [Part %d](/kb/rules/%s-%d/) | %s to %s |" % (i + 1, pid.lower(), i + 1, rules[i * PER_PAGE]["id"], rules[min(len(rules), (i + 1) * PER_PAGE) - 1]["id"]) for i in range(npages)]
         os.makedirs(os.path.join(OUT, g[0]), exist_ok=True)
         open(os.path.join(OUT, g[0], pid.lower() + ".md"), "w").write(head + "\n".join(box) + "\n" + chap.rstrip() + "\n\n" + "\n".join(cat) + "\n")
@@ -112,7 +113,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     st = [fm("Coverage and audit status", "Per-package results of the mechanical checks and the independent audits.", order=3),
           "Generated from the verification and audit files. Rules in total: **%s**. First audit: **%d of %d** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **%d of %d**.\n" % (format(tot["rules"], ","), tot["a1f"], tot["a1n"], tot["a2f"], tot["a2n"]),
-          "| Package | Area | Lines | Rules | Mechanical check | Audit 1 faithful | Audit 2 faithful | Behaviours missed in whole-function checks |", "|---|---|---:|---:|---|---|---|---|"] + status_rows
+          "The audits sampled the first-pass rules. Packages marked **done** under line-by-line re-read were afterwards re-read in full against the code and revised, so their audit figures describe the rules before that revision; no audit has been run since. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only.\n", "| Package | Area | Lines | Rules | Mechanical check | Line-by-line re-read | Audit 1 faithful | Audit 2 faithful | Behaviours missed in whole-function checks |", "|---|---|---:|---:|---|---|---|---|---|"] + status_rows
     open(os.path.join(OUT, "status.md"), "w").write("\n".join(st) + "\n")
     os.makedirs(os.path.join(OUT, "reference"), exist_ok=True)
     for name, title, desc in (("data-model", "Data model catalogue", "Every entity in the digested applications, by kind, with the most referenced ones."), ("event-wiring", "Event wiring", "Which handlers run on which document events and schedules.")):

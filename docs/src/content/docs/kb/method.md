@@ -67,6 +67,33 @@ So the honest reading is a range. By the lenient standard about 9 rules in 10 ar
 
 Per-package numbers are on the status page. A package that has not had the line-by-line pass should be read with the first-audit numbers in mind.
 
+## The line-by-line re-read
+
+The audits above showed that first-pass rules were often incomplete. The core packages were therefore re-read in full: each package was cut into chunks of about 1,300 lines, and for each chunk an agent compared every existing rule with the lines it cites, then read every function from first line to last and wrote rules for behaviour no rule stated. The chunks were merged, a final step consolidated duplicate rules and brought the chapter into line, and the script checks were run again.
+
+| | |
+|---|---:|
+| Packages re-read and finalised | 21 of 27 planned |
+| Chunks | 137 |
+| Existing rules checked | about 10,200 |
+| Left unchanged | about 5,300 |
+| Revised | about 4,800 |
+| Added | about 690 |
+| Dropped as duplicates or merged within a chunk | about 150 |
+| Removed in the final consolidation | 39 |
+
+The figures are approximate: a few chunks were re-read twice after a first attempt proved shallow, and for those the comparison is with the first attempt.
+
+What the re-read established, and what it did not:
+
+- **Every chunk passes the script checks** after revision, including full coverage of functions and refusals.
+- **Revisions add content.** Where a lane revised most of a chunk, the revised rules were measured against the old ones: unique text grew in every case checked and no rule lost a substantial part of its content.
+- **Agents report their own gaps.** Almost every lane said it had not re-opened the tests that rules cite, and many said helpers outside their chunk or framework internals were read only as far as a rule depended on them. Three times an agent reported a slip of its own; each was checked against the code and corrected by hand.
+- **Chunks overlap.** A pass sees only its own chunk, so it sometimes added a rule for behaviour another chunk's rule already stated. Later lanes were told to check the whole package first, and each final step now judges every candidate pair: of 203 pairs judged, 26 were the same behaviour and were folded together, 75 were a proper refinement and 102 were different behaviours. Ten packages finalised before this was noticed still await that consolidation.
+- **The orchestrating model hand-checked a small sample**: about twenty functions, each read whole and compared with every rule citing it. Those in re-read packages were accurate; one in a package that was not re-read was accurate but left out a rounding default and a returned value. The record is in `research/kb/audits/_orchestrator-spot-checks.md`.
+- **No independent audit has been run since the re-read.** The audit figures on the status page describe the rules before it.
+- **Suspected defects in the source are kept as open questions**, not smoothed over. Example: at quarter end the GSTR-1 code appears to set aside the invoices that were *not* filed in the two earlier months, the reverse of what its own naming implies.
+
 ## Limits
 
 - **AI wrote it and AI audited it.** No accountant, tax professional or ERPNext maintainer has reviewed any of it.

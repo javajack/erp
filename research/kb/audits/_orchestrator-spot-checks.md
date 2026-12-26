@@ -27,6 +27,9 @@ These are hand checks by the orchestrating model: for each entry the whole funct
 | 21 | E-ACC-PRICE-TAX | Applying a price or discount rule to a line (rules 290, 293, 294) | All branches covered and accurate, including the unit conversion on a rule rate, the discount-on-rate option and the zero-base fallback. The re-read added a true observation the first pass lacked: a flat discount amount is not converted when the rule currency differs. |
 | 22 | E-ACC-BANK | Allocating vouchers to a bank transaction (rules 147, 153, 154, 156) | All branches covered and accurate: over-allocation refusal, removal when nothing remains, partial allocation without clearance, reciprocal update of a linked bank transaction. |
 | 23 | I-GSTR3B-ISD | Verdicts on 15 overlap candidates in the final task | None judged a true duplicate. Read the verdict notes: the added rules state only what the older rule lacked and refer to it, as the revised instructions ask. |
+| 24 | E-STK-ENTRY | Materials read from a job card (rule 274) | The agent reported it had wrongly left this rule unchanged. Checked against the code: the material query selects none of the three account fields, so the replacement the rule called conditional always happens. Corrected by hand before the merge. |
+| 25 | E-STK-RCPT-DLV, E-STK-ITEM, E-ACC-STRUCT | Chunks where most rules were revised, some by script | Unique text grew (for example 106,000 to 114,000 characters over 545 rules) and no rule lost a substantial part. A rule that had combined two imports was split, and the split-out behaviour was found in a new rule. |
+| 26 | E-STK-ENTRY, E-STK-RCPT-DLV, E-ACC-STRUCT, E-ACC-PRICE-TAX, I-GSTR2-RECO | Consolidation in the final tasks | Same rebuild-and-compare check as entry 18. One kept rule had lost an exact field name; restored by hand. |
 
 ## What these checks do not show
 

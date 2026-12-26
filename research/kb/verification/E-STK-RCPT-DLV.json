@@ -1,37 +1,38 @@
 {
  "package": "E-STK-RCPT-DLV",
  "source": "erpnext",
- "rules": 1007,
+ "rules": 1053,
  "by_kind": {
-  "state": 49,
-  "validation": 95,
-  "calculation": 152,
-  "permission": 43,
-  "defaulting": 118,
-  "automation": 33,
-  "integration": 51,
+  "state": 56,
+  "validation": 100,
+  "calculation": 154,
+  "permission": 44,
+  "defaulting": 126,
+  "automation": 44,
+  "integration": 53,
   "posting": 26,
-  "data-model": 425,
-  "naming": 15
+  "data-model": 434,
+  "naming": 15,
+  "report": 1
  },
  "india_specific": 0,
  "confidence": {
-  "high": 999,
-  "medium": 8
+  "high": 1044,
+  "medium": 9
  },
  "dispositions": 1,
  "by_disposition": {
   "ui-formatting": 1
  },
  "must_cover_defs": 321,
- "defs_cited_by_rules": 320,
+ "defs_cited_by_rules": 321,
  "defs_uncovered": 0,
  "throw_sites": 112,
  "throws_uncovered": 0,
  "doctypes": 24,
  "doctypes_unmentioned": [],
- "disposition_share_pct": 0.3,
- "citations": 2962,
+ "disposition_share_pct": 0.0,
+ "citations": 3350,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

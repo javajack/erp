@@ -12,19 +12,25 @@ Part 2 of 3 for [Serial numbers, batches and serial-batch bundles](/kb/inventory
 
 <a id="e-stk-serial-121"></a>
 
-### E-STK-SERIAL-121 · Lock and change total batch stock
+### E-STK-SERIAL-121 · Lock and change total batch quantity
 
-`state` · trigger `called-by:StockController.make_sl_entries` · applies to Stock Ledger Entry, Serial and Batch Bundle, Batch · confidence high
+`state` · trigger `called-by:StockController.make_sl_entries, called-by:AdjustmentEntry.post` · applies to Stock Ledger Entry, Serial and Batch Bundle, Batch · confidence high
 
-After ledger creation and before reservation checks skip empty voucher totals. For each batch read `batch_qty` under update lock or use zero if absent. Add the delta rounded at Batch quantity precision, reversing its sign for cancellation. Unless `via_landed_cost_voucher` stop before writing a negative result. Otherwise persist the new balance.
+For every batch moved by the voucher the current `batch_qty` is read with a row lock (0 when the batch is not found), and the voucher's signed quantity, rounded to the precision of `batch_qty`, is added, or subtracted when the voucher's `docstatus` is 2. Unless the call is made for a landed cost voucher, a result below zero refuses the operation. The result is then written to the Batch without further rounding.
 
 **Conditions**
 
-- Deltas exist. docstatus equal to two reverses the sign. Negative validation is skipped for landed cost processing.
+- The voucher has batch entries; otherwise nothing is done.
 
 **Refused when**
 
-- A prohibited negative result identifies batch and balance and suggests recounting then receiving more stock if necessary.
+- A negative resulting quantity is refused: the user is told the batch and quantity and advised to recalculate the batch quantity or to make an inward entry.
+
+**Edge cases**
+
+- The amount added is the total of all the voucher's bundles, not only of the ledger entries of this call.
+- The comparison with zero is made on the unrounded result, so a tiny negative residue also refuses.
+- The negative stock permission passed to ledger posting does not switch this check off.
 
 **Formula**
 
@@ -36,7 +42,7 @@ New `batch_qty` = locked floating quantity + rounded delta × (negative one on c
 |---|---|---|---|---|
 | other | Positive batch movements increase the master balance. | Negative movements decrease the master balance. | Rounded quantity in batch units, with no monetary entry. | Subtract the signed rounded voucher delta on cancellation. |
 
-**Evidence** [serial_batch_bundle.py L1777–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1777-L1790) `update_batch_qty`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [serial_batch_bundle.py L1793–1798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1793-L1798) `get_batch_current_qty`; [serial_batch_bundle.py L1801–1808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1801-L1808) `throw_negative_batch_validation`
+**Evidence** [serial_batch_bundle.py L1777–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1777-L1790) `update_batch_qty`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [serial_batch_bundle.py L1793–1798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1793-L1798) `get_batch_current_qty`; [serial_batch_bundle.py L1801–1808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1801-L1808) `throw_negative_batch_validation`; [valuation_adjustment.py L467–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L467-L472) `AdjustmentEntry.post`; [serial_batch_bundle.py L1812–1826](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1812-L1826) `get_batchwise_qty`
 
 **Tests cited** `TestBatch.test_batch_negative_stock_error`, `TestBatch.test_total_batch_qty`
 
@@ -46,15 +52,15 @@ New `batch_qty` = locked floating quantity + rounded delta × (negative one on c
 
 ### E-STK-SERIAL-122 · Extract tracking identifiers from a voucher item
 
-`integration` · trigger `called-by:get_entered_serial_nos_and_batch` · applies to Stock Ledger Entry, Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:get_entered_serial_nos_and_batch, called-by:SubcontractingInwardController (serial and batch checks and reservation adjustment)` · applies to Stock Entry · confidence high
 
-With a bundle, collect distinct nonempty serials and batches separately in encountered order. Without one parse direct serial text when present and wrap the direct batch in a singleton list when present. Missing values yield empty lists.
+With a `serial_and_batch_bundle` on the row, the distinct non-empty serial numbers and batch numbers of its entries are returned as two lists, in the order the database returns them (no ordering is requested). Without a bundle, the row's `serial_no` text is split at commas and line breaks into trimmed non-empty values (a list is kept as it is), and `batch_no` becomes a one-element list. Missing values give empty lists.
 
 **Conditions**
 
-- A bundle takes precedence even if it has no rows.
+- The entered-values reader asks only for rows using `use_serial_batch_fields` and keeps only the first batch.
 
-**Evidence** [serial_batch_bundle.py L1834–1856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1834-L1856) `get_serial_batch_list_from_item`
+**Evidence** [serial_batch_bundle.py L1834–1856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1834-L1856) `get_serial_batch_list_from_item`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`; [stock_entry.py L6167–6173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6167-L6173) `get_entered_serial_nos_and_batch`
 
 ---
 
@@ -141,7 +147,7 @@ Bundle validation requires the global item tracking switch. An inactive switch p
 
 ### E-STK-SERIAL-126 · Check draft outward serial location
 
-`validation` · trigger `validate` · applies to Serial and Batch Bundle · confidence high
+`validation` · trigger `validate, and called-by the voucher check of E-STK-SERIAL-314` · applies to Serial and Batch Bundle · confidence high
 
 Collect populated serial names and query their masters for warehouse inequality. A returned mismatch blocks outward use. There is no direct status predicate.
 
@@ -152,6 +158,14 @@ Collect populated serial names and query their masters for warehouse inequality.
 **Refused when**
 
 - If any warehouse differs, list affected serials as unavailable, issued or elsewhere.
+
+**Edge cases**
+
+- A listed serial that has no master record is not reported by this query.
+
+**Open questions**
+
+- Whether the inequality filter of the framework also returns masters with an empty warehouse was not established from the query builder.
 
 **Evidence** [serial_and_batch_bundle.py L169–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L169-L186) `SerialandBatchBundle.validate_serial_no_status`; [serial_and_batch_bundle.py L142–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L142-L148) `SerialandBatchBundle.validate`
 
@@ -173,6 +187,10 @@ Skip directions other than Inward or Outward and skip Installation Note, Job Car
 
 - A missing POS item causes a bundle-to-voucher linkage error.
 - Without a ledger match or permitted packed row, reject the bundle as unlinked to its voucher.
+
+**Edge cases**
+
+- The ledger lookup matches any Stock Ledger Entry with that detail identifier, including a cancelled one or one of another voucher.
 
 **Evidence** [serial_and_batch_bundle.py L188–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L188-L215) `SerialandBatchBundle.validate_voucher_detail_no`; [serial_and_batch_bundle.py L124–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L124-L125) `SerialandBatchBundle.validate`
 
@@ -199,6 +217,10 @@ For populated serials inspect submitted negative entries joined to bundles. On d
 **Refused when**
 
 - For a prior issue outside the same-voucher exception, identify serial and bundle and explain the reuse setting.
+
+**Edge cases**
+
+- The search does not look at the cancellation marker of a bundle or entry, only at whether the entry has `docstatus` one.
 
 **Evidence** [serial_and_batch_bundle.py L217–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L217-L275) `SerialandBatchBundle.allow_existing_serial_nos`
 
@@ -250,7 +272,7 @@ For joint tracking with any missing batch, fetch the populated serials and their
 
 `validation` · trigger `on_submit` · applies to Serial and Batch Bundle · confidence high
 
-For serialized Outward use populated serials or the reconciliation validation subset. Query availability for item and warehouse in checking mode with voucher type, number and detail. POS Invoice ignores its own voucher and reconciliation passes voucher number and posting time. Map requested results to warehouses and check each serial. A missing or different warehouse prompts a reservation lookup.
+For serialized Outward use populated serials or the reconciliation validation subset. Query availability for item and warehouse in checking mode with voucher type, number and detail. POS Invoice ignores its own voucher and reconciliation passes voucher number and posting time. Map requested results to warehouses and check each serial. A missing or different warehouse prompts a reservation lookup. Except on Stock Reconciliation no posting time is passed, so availability is the present one. Serials reserved by other documents and by POS Invoices count as unavailable. The reservation lookup considers only submitted serial-and-batch based reservations for the item and warehouse that are not Delivered, Cancelled or Closed and still have undelivered quantity.
 
 **Conditions**
 
@@ -261,7 +283,7 @@ For serialized Outward use populated serials or the reconciliation validation su
 - If reserved, identify stock location, reserving document and reservation and suggest another serial or releasing it.
 - If unavailable without reservation, report the serial missing from the warehouse.
 
-**Evidence** [serial_and_batch_bundle.py L306–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L306-L370) `SerialandBatchBundle.validate_serial_nos_inventory`
+**Evidence** [serial_and_batch_bundle.py L306–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L306-L370) `SerialandBatchBundle.validate_serial_nos_inventory`; [serial_and_batch_bundle.py L1346–1357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1346-L1357) `SerialandBatchBundle.get_serial_nos_for_validate`; [serial_and_batch_bundle.py L3194–3206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3194-L3206) `get_available_serial_nos`; [serial_and_batch_bundle.py L3676–3685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3676-L3685) `get_serial_no_reservation`
 
 **Tests cited** `TestSerialandBatchBundleLogic.test_serial_validation_reads_only_requested_serial_nos`
 
@@ -282,6 +304,10 @@ Query serial availability at posting time for this item across warehouses in sto
 **Refused when**
 
 - If already present, identify the duplicate serial and warehouse.
+
+**Edge cases**
+
+- The only caller runs this check for a submitted bundle, so the branches for a draft state are not reached through it.
 
 **Evidence** [serial_and_batch_bundle.py L372–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L372-L408) `SerialandBatchBundle.validate_serial_nos_duplicate`; [serial_and_batch_bundle.py L137–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L137-L139) `SerialandBatchBundle.validate`; [serial_and_batch_bundle.py L463–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L463-L469) `SerialandBatchBundle.throw_duplicate_serial_no`
 
@@ -314,19 +340,21 @@ For an inward Manufacture or Repack stock entry, find the selected serial master
 
 ### E-STK-SERIAL-134 · Detect duplicates on a shared voucher row
 
-`validation` · trigger `validate` · applies to Serial and Batch Bundle · confidence high
+`validation` · trigger `on_submit: called-by:SerialandBatchBundle.validate_serial_nos_duplicate` · applies to Serial and Batch Bundle · confidence high
 
-Check other submitted uncancelled Inward bundles with the same voucher type, number and detail. Look for any requested serial on their children, stopping at one hit. Skip empty serial sets.
+After the stock-availability duplicate check, a submitting bundle also looks at the other bundles of the same voucher row, for example the accepted and rejected allocations, which the availability check leaves out. It selects entries of other bundles with the same `voucher_type`, `voucher_no` and `voucher_detail_no` whose direction is Inward, whose status is submitted and which are not cancelled, restricted to the requested serial numbers in any warehouse. The query is limited to one row. A hit refuses the submission and names that serial number and the warehouse of the other bundle. An empty serial list returns without querying.
 
 **Conditions**
 
-- The caller is submitting with selected serials and a different matching bundle exists.
+- The caller reaches this check only when `docstatus` equals 1.
+- The parent check has already returned for `voucher_type` POS Invoice or Pick List, for a bundle without `warehouse`, and for a bundle that is not both serial tracked (`has_serial_no`) and Inward.
+- The bundle itself is excluded by name.
 
 **Refused when**
 
-- A repeated serial on a sibling allocation is reported as present in its warehouse.
+- When another submitted Inward bundle of the same voucher row holds one of the serial numbers, the operation is refused with a duplicate serial number error (`SerialNoDuplicateError`) stating that the serial is already present in that bundle's warehouse.
 
-**Evidence** [serial_and_batch_bundle.py L434–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L434-L461) `SerialandBatchBundle.validate_serial_nos_in_same_row`; [serial_and_batch_bundle.py L463–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L463-L469) `SerialandBatchBundle.throw_duplicate_serial_no`; [serial_and_batch_bundle.py L407–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L407-L408) `SerialandBatchBundle.validate_serial_nos_duplicate`
+**Evidence** [serial_and_batch_bundle.py L434–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L434-L461) `SerialandBatchBundle.validate_serial_nos_in_same_row`; [serial_and_batch_bundle.py L463–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L463-L469) `SerialandBatchBundle.throw_duplicate_serial_no`; [serial_and_batch_bundle.py L372–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L372-L386) `SerialandBatchBundle.validate_serial_nos_duplicate`; [serial_and_batch_bundle.py L407–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L407-L408) `SerialandBatchBundle.validate_serial_nos_duplicate`
 
 ---
 
@@ -334,9 +362,9 @@ Check other submitted uncancelled Inward bundles with the same voucher type, num
 
 ### E-STK-SERIAL-135 · Propagate bundle validation errors
 
-`validation` · trigger `called-by:validate_voucher_no` · applies to Serial and Batch Bundle · confidence high
+`validation` · trigger `called-by: the bundle checks that refuse through SerialandBatchBundle.throw_error_message (voucher existence, quantity match, return membership, master ownership, duplicate serial and others)` · applies to Serial and Batch Bundle · confidence high
 
-When a bundle check invokes this common failure routine, raise the supplied exception with the caller's explanation and a generic error heading. Default to a validation exception.
+The bundle's common refusal routine stops the operation with the message supplied by the failing check, under a generic error heading. The exception class is the one the caller passes and is the general validation error when none is passed. The duplicate serial number check passes its own class, `SerialNoDuplicateError`.
 
 **Conditions**
 
@@ -346,7 +374,7 @@ When a bundle check invokes this common failure routine, raise the supplied exce
 
 - Stop the operation and present the specific explanation supplied by the failing check.
 
-**Evidence** [serial_and_batch_bundle.py L471–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L471-L472) `SerialandBatchBundle.throw_error_message`
+**Evidence** [serial_and_batch_bundle.py L471–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L471-L472) `SerialandBatchBundle.throw_error_message`; [serial_and_batch_bundle.py L463–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L463-L469) `SerialandBatchBundle.throw_duplicate_serial_no`
 
 ---
 
@@ -354,15 +382,22 @@ When a bundle check invokes this common failure routine, raise the supplied exce
 
 ### E-STK-SERIAL-136 · Dispatch rate calculation
 
-`integration` · trigger `called-by:SerialandBatchBundle.validate` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `validate; called-by:SerialandBatchBundle.set_serial_and_batch_values; called-by:update_entries_after.calculate_valuation_for_serial_batch_bundle; called-by: StockController bundle construction for a transfer` · applies to Serial and Batch Bundle · confidence high
 
-Price only Inward and Outward excluding Installation Note, Job Card, Maintenance Schedule and Pick List. Prefer a parent marked as return with a `return_against` link. Otherwise look up those flags on a named Delivery Note, Sales Invoice, Purchase Invoice, Purchase Receipt, POS Invoice or Subcontracting Receipt. A linked return uses return valuation. Otherwise dispatch by direction, forwarding negative permission outward and previous ledger inward.
+The bundle is priced only when its direction is Inward or Outward and its voucher type is not Installation Note, Job Card, Maintenance Schedule or Pick List; otherwise every rate is left as it is. A supplied parent marked `is_return` with a `return_against` value selects return pricing for any voucher type. Otherwise, for a named Delivery Note, Sales Invoice, Purchase Invoice, Purchase Receipt, POS Invoice or Subcontracting Receipt, the voucher's stored `is_return` and `return_against` are read and both must be set. A linked return is priced from the original voucher. Any other Outward bundle uses issue pricing with the caller's negative-stock permission, and any other Inward bundle uses receipt pricing with the previous ledger state.
 
 **Conditions**
 
-- A stock direction and nonexempt type are required. Return routing needs both `is_return` and `return_against`.
+- A priced direction and a non-exempt voucher type are required.
+- During bundle validation a draft Stock Entry bundle that already names a `voucher_no` is not priced; all other validations price it.
+- Validation passes no voucher row and no negative-stock permission.
 
-**Evidence** [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L989–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L989-L1014) `SerialandBatchBundle.get_return_against`
+**Edge cases**
+
+- The return pricing path does not receive `allow_negative_stock` and performs no negative batch check.
+- A Stock Entry is never treated as a return unless the supplied parent carries both return fields.
+
+**Evidence** [serial_and_batch_bundle.py L474–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L474-L490) `SerialandBatchBundle.set_incoming_rate`; [serial_and_batch_bundle.py L989–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L989-L1014) `SerialandBatchBundle.get_return_against`; [serial_and_batch_bundle.py L154–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L154-L155) `SerialandBatchBundle.validate`
 
 **Tests cited** `TestSerialandBatchBundle.test_return_valuation_for_legacy_batch_without_bundle`, `TestSerialandBatchBundle.test_return_valuation_for_legacy_serial_without_bundle`
 
@@ -374,17 +409,22 @@ Price only Inward and Outward excluding Installation Note, Job Card, Maintenance
 
 `state` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-If original valuation details exist validate each returned identifier first. Skip all rate updates when the cached serialized item has `use_serial_no_wise_valuation` off. Otherwise look up original rate by serial when present and batch otherwise. If no details exist run ordinary inward pricing for Inward only. Leave Outward unchanged.
+For a return, the original voucher's serial and batch prices are loaded first. When none are found, an Inward bundle is priced as an ordinary receipt with the passed row and previous ledger state, and an Outward bundle is left unchanged. When prices are found, every returned identifier is validated ([E-STK-SERIAL-142](/kb/rules/e-stk-serial-2/#e-stk-serial-142)). For a serialized item whose `use_serial_no_wise_valuation` flag is off, no entry rate, value or queue is then changed. Otherwise each entry takes the original rate of its serial number when it has one and of its batch number if not.
 
 **Conditions**
 
-- Original details control validation. Suppression requires a serialized item with the valuation flag off.
+- Non-empty original pricing controls both the identifier validation and the repricing.
+- The suppression applies only when the item has both `has_serial_no` set and `use_serial_no_wise_valuation` off.
 
 **Settings**
 
 - Item `use_serial_no_wise_valuation` controls serial-specific return updates.
 
-**Evidence** [serial_and_batch_bundle.py L492–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L492-L531) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L576–577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L576-L577) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`
+**Edge cases**
+
+- The current batch averages for an outward batch return are computed before the loop even when rate updates are suppressed, which also saves the bundle's normalized total quantity ([E-STK-SERIAL-151](/kb/rules/e-stk-serial-2/#e-stk-serial-151)).
+
+**Evidence** [serial_and_batch_bundle.py L492–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L492-L531) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L576–577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L576-L577) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`; [serial_and_batch_bundle.py L494–504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L494-L504) `SerialandBatchBundle.set_valuation_rate_for_return_entry`
 
 **Tests cited** `TestSerialandBatchBundle.test_purchase_return_uses_item_valuation_method_when_disabled`, `TestSerialandBatchBundle.test_purchase_return_uses_serial_rate_when_enabled`, `TestSerialandBatchBundle.test_repost_values_purchase_return_at_moving_average_when_disabled`
 
@@ -396,7 +436,7 @@ If original valuation details exist validate each returned identifier first. Ski
 
 `calculation` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-During repost only, replace a missing original rate using the entry's one-based index into sorted original keys of the same kind. Zero is retained. For a row without serial, a current batch average in the override map takes precedence even at zero. Convert the chosen rate to float and compute signed value. When save is set write rate, change and queue per row.
+Each returned entry without serial number whose batch has a current average ([E-STK-SERIAL-141](/kb/rules/e-stk-serial-2/#e-stk-serial-141)) takes that average, even when it is zero, in place of the original rate. During a repost only, a missing original rate is first replaced by the rate found at the entry's position (`idx` minus one) in the sorted list of original serial numbers, or of original batch numbers. The chosen rate is converted to a number, so a missing rate becomes zero, and the signed row value is quantity times rate without rounding. When saving is requested, each row's incoming rate, value difference and queue are written one row at a time; a row outside queue pricing keeps the queue value it already had. Header totals are not recomputed here.
 
 **Conditions**
 
@@ -404,7 +444,8 @@ During repost only, replace a missing original rate using the entry's one-based 
 
 **Edge cases**
 
-- The positional lookup has no explicit out-of-range guard.
+- The positional lookup has no range guard, so more returned entries than original keys raises an index error during a repost.
+- Outside a repost a missing original rate is priced at zero.
 
 **Formula**
 
@@ -422,13 +463,15 @@ During repost only, replace a missing original rate using the entry's one-based 
 
 `state` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-For nonserialized FIFO or LIFO look up selected batches without batchwise pricing. Start with an empty queue or parse the previous queue when those batches exist. For each such batch with a nonnull rate append positive quantity and rate, or remove absolute negative quantity using that rate in purchase-return mode. Store the cumulative JSON queue, unchanged for zero quantity.
+A queue is maintained on return only for an item without serial numbers valued by FIFO or LIFO, and only for batches whose `use_batchwise_valuation` flag is off. The queue starts empty and is loaded from the previous ledger entry's queue when such batches exist and that entry has one; bundle validation passes no previous entry, so it starts empty there. For each eligible row, a positive quantity appends a layer of that quantity at the row rate, and a negative quantity removes its absolute value in purchase-return mode using the row rate. The cumulative queue is stored as JSON on the row; a zero quantity stores it unchanged.
 
 **Conditions**
 
-- FIFO or LIFO applies without serials. The row belongs to the non-batchwise set and has a rate.
+- FIFO or LIFO valuation and no serial tracking are required.
+- The row's batch must be in the set without batchwise valuation.
+- Rows are processed only when rate updates are not suppressed ([E-STK-SERIAL-137](/kb/rules/e-stk-serial-2/#e-stk-serial-137)).
 
-**Evidence** [serial_and_batch_bundle.py L506–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L506-L519) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L551–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L551-L565) `SerialandBatchBundle.set_valuation_rate_for_return_entry`
+**Evidence** [serial_and_batch_bundle.py L506–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L506-L519) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L551–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L551-L565) `SerialandBatchBundle.set_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L525–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L525-L526) `SerialandBatchBundle.set_valuation_rate_for_return_entry`
 
 **Tests cited** `TestSerialandBatchBundle.test_stock_queue_for_return_entry_with_non_batchwise_valuation`, `TestSerialandBatchBundle.test_lifo_purchase_return_from_non_batchwise_batch`, `TestSerialandBatchBundle.test_stock_queue_for_return_entry_with_empty_fifo_queue`
 
@@ -440,7 +483,7 @@ For nonserialized FIFO or LIFO look up selected batches without batchwise pricin
 
 `calculation` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-For normal removal take the oldest FIFO or newest LIFO layer. On purchase returns prefer the first rate match in that traversal using Commercial Rounding to nine places, falling back to normal order. Seed an empty structure with zero quantity and rate here. Consume whole layers while demand covers them, otherwise reduce the selected layer and finish. If exhausted with demand remaining, keep a negative layer at the outgoing rate or the last consumed rate if falsy.
+A removal of stock from valuation layers takes the oldest layer under FIFO and the newest under LIFO. A purchase return takes the first layer whose rate matches the outgoing rate, searching oldest first under FIFO and newest first under LIFO, with both rates compared under Commercial Rounding to nine places, and falls back to the normal layer when none matches. FIFO also matches by rate whenever the supplied outgoing rate is above zero. An empty structure is first seeded with a layer of zero quantity and zero rate. Whole layers are consumed while the demand covers them, otherwise the chosen layer is reduced and removal ends. If the layers run out with demand left, a negative layer is kept at the outgoing rate, or at the last consumed rate when the outgoing rate is zero.
 
 **Conditions**
 
@@ -451,6 +494,10 @@ For normal removal take the oldest FIFO or newest LIFO layer. On purchase return
 1. Identify the appropriate layer, using return rate matching when applicable.
 2. Drain whole layers, rounding small remainders to zero.
 3. Reduce the partial layer or preserve an uncovered balance as negative stock.
+
+**Edge cases**
+
+- A layer that is already negative satisfies the whole-layer test, so consuming it adds its magnitude to the remaining demand and, when it was the only layer, leaves a larger negative layer.
 
 **Formula**
 
@@ -468,7 +515,7 @@ After subtraction replace remainders of magnitude strictly below ten to the nega
 
 `calculation` · trigger `called-by:SerialandBatchBundle.set_valuation_rate_for_return_entry` · applies to Serial and Batch Bundle · confidence high
 
-Return an empty map unless Outward without serial tracking and with batch identifiers. Skip pooled Moving Average. Select only `use_batchwise_valuation` lots, restrict the outward valuation input to those lots and explicitly classify them as batchwise. Return absolute average rates only where floating availability is nonzero.
+Outward returns of batch items can be priced at each batch's current average instead of the original receipt rate. The override is empty unless the bundle is Outward, has no serial tracking and names batches; it is also empty when the item is valued by Moving Average and Stock Settings `do_not_use_batchwise_valuation` is on. Only batches flagged `use_batchwise_valuation` are selected, the outward valuation input is restricted to them, and the batch valuation is run for the bundle's warehouse and posting time ([E-STK-SERIAL-095](/kb/rules/e-stk-serial-1/#e-stk-serial-095)). For each batch with a non-zero available quantity, negative included, the override is the absolute value of its average rate, without rounding.
 
 **Conditions**
 
@@ -477,6 +524,11 @@ Return an empty map unless Outward without serial tracking and with batch identi
 **Settings**
 
 - Stock Settings `do_not_use_batchwise_valuation` blocks this for Moving Average.
+
+**Edge cases**
+
+- A batch with zero available quantity gets no override and keeps the original rate.
+- Building the input rewrites entry signs in memory and saves the bundle's total quantity ([E-STK-SERIAL-151](/kb/rules/e-stk-serial-2/#e-stk-serial-151)).
 
 **Formula**
 
@@ -492,18 +544,19 @@ Override = absolute floating `batch_avg_rate` including zero.
 
 `validation` · trigger `called-by:SerialandBatchBundle.set_valuation_rate_for_return_entry` · applies to Serial and Batch Bundle · confidence high
 
-Check the serial and batch independently against original maps. Skip both checks during repost outside tests. Empty identifiers need no match.
+When original return pricing was found, every entry's serial number and batch number are each checked against the identifiers of the original voucher line's price maps. A serial or batch that is absent refuses the operation. Both checks are skipped during a repost outside automated tests. An empty identifier is not checked. The check runs even when rate updates are suppressed for the item.
 
 **Conditions**
 
-- Unless `through_repost_item_valuation` outside tests, each populated identifier must occur in its map.
+- Original pricing details are non-empty.
+- The `through_repost_item_valuation` flag is off, or tests are running.
 
 **Refused when**
 
-- Reject a serial absent from the original voucher and identify both.
-- Reject a batch absent from the original voucher and identify both.
+- The operation is refused when a returned serial number is not among the original serial numbers; the message names the serial, the voucher type and the original voucher.
+- The operation is refused when a returned batch number is not among the original batches; the message names the batch, the voucher type and the original voucher.
 
-**Evidence** [serial_and_batch_bundle.py L616–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L616-L632) `SerialandBatchBundle.validate_returned_serial_batch_no`
+**Evidence** [serial_and_batch_bundle.py L616–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L616-L632) `SerialandBatchBundle.validate_returned_serial_batch_no`; [serial_and_batch_bundle.py L521–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L521-L526) `SerialandBatchBundle.set_valuation_rate_for_return_entry`
 
 **Tests cited** `TestSerialandBatchBundle.test_repost_keeps_zero_rate_of_returned_serial`
 
@@ -524,8 +577,14 @@ Without `voucher_detail_no` return an empty map. Read `sales_invoice_item` for S
 **Edge cases**
 
 - For the unmapped POS Invoice detail, follow [E-STK-SERIAL-324](/kb/rules/e-stk-serial-3/#e-stk-serial-324).
+- For a voucher type other than Subcontracting Receipt, a reference still missing after the fallbacks does not stop the lookup: the search of original bundles continues with an empty detail filter.
+- A Packed Item without `parent_detail_docname` yields no original reference.
 
-**Evidence** [serial_and_batch_bundle.py L634–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L634-L659) `SerialandBatchBundle.get_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L989–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L989-L1014) `SerialandBatchBundle.get_return_against`; [serial_and_batch_bundle.py L782–790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L782-L790) `SerialandBatchBundle.get_return_against_packed_item`
+**Open questions**
+
+- The result of filtering original bundles on an empty detail reference depends on the database framework and was not established.
+
+**Evidence** [serial_and_batch_bundle.py L634–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L634-L659) `SerialandBatchBundle.get_valuation_rate_for_return_entry`; [serial_and_batch_bundle.py L989–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L989-L1014) `SerialandBatchBundle.get_return_against`; [serial_and_batch_bundle.py L782–790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L782-L790) `SerialandBatchBundle.get_return_against_packed_item`; [serial_and_batch_bundle.py L660–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L660-L666) `SerialandBatchBundle.get_valuation_rate_for_return_entry`
 
 **Tests cited** `TestSerialandBatchBundle.test_return_row_loads_the_returned_voucher_batches`
 
@@ -537,11 +596,15 @@ Without `voucher_detail_no` return an empty map. Read `sales_invoice_item` for S
 
 `integration` · trigger `called-by:SerialandBatchBundle.set_valuation_rate_for_return_entry` · applies to Serial and Batch Bundle · confidence high
 
-Read submitted children of noncancelled bundles for original voucher, original detail and item ordered by bundle creation then child index. For Purchase Receipt, Purchase Invoice and Subcontracting Receipt restrict child warehouse to the current warehouse only if it matches the submitted original item's ordinary or rejected location. Stably move delivered packed bundle rows last. When empty use direct ledger data under the same warehouse choice, then build valuation maps.
+Original prices are read from the submitted entries of non-cancelled bundles of the original voucher that match the item and the original detail, ordered by bundle creation and then entry index. No filter is applied on the original voucher type or on the bundle's direction. For Purchase Receipt, Purchase Invoice and Subcontracting Receipt the entry warehouse must equal the current warehouse, but only when that warehouse is the accepted or rejected warehouse of the submitted original line. Rows of the delivered packed bundle that this return reverses are moved to the end without changing the order otherwise. When the query is empty, prices are rebuilt from the stock ledger ([E-STK-SERIAL-148](/kb/rules/e-stk-serial-2/#e-stk-serial-148)) with the same warehouse choice. The result is turned into serial and batch price maps ([E-STK-SERIAL-146](/kb/rules/e-stk-serial-2/#e-stk-serial-146)).
 
 **Conditions**
 
 - Original references match. Warehouse restriction needs a matching original warehouse. Only an empty query activates legacy lookup.
+
+**Edge cases**
+
+- When the current warehouse is neither of the original line's warehouses, no warehouse restriction is applied.
 
 **Evidence** [serial_and_batch_bundle.py L660–697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L660-L697) `SerialandBatchBundle.get_valuation_rate_for_return_entry`; [sales_and_purchase_return.py L1453–1467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1453-L1467) `get_warehouses_for_return`
 
@@ -555,11 +618,15 @@ Read submitted children of noncancelled bundles for original voucher, original d
 
 `integration` · trigger `called-by:SerialandBatchBundle.get_valuation_rate_for_return_entry` · applies to Serial and Batch Bundle · confidence high
 
-Follow the returned supplied row to its receipt item then original item and the original voucher's consumed rows matching raw material. Join submitted allocation entries and order by consumed index then child index before forming rate maps. Exclude returns to the original rejected warehouse, treating a missing rejected location as empty.
+A supplied raw material row of a subcontracting receipt return is priced from what the original receipt consumed. The lookup follows the returned supplied row to its receipt item, then to the original receipt item, then to the supplied rows of the returned receipt that have the same raw material, and reads their submitted bundle entries ordered by supplied-row index and entry index. Returned items sitting in the original line's rejected warehouse are excluded, a missing rejected warehouse counting as empty. The entries form the serial and batch price maps ([E-STK-SERIAL-146](/kb/rules/e-stk-serial-2/#e-stk-serial-146)). No ledger fallback exists, so an empty result means no original pricing.
 
 **Conditions**
 
 - The returned detail matches, the consumed parent equals `return_against` and the return warehouse differs from the original rejection location.
+
+**Edge cases**
+
+- The query does not filter on cancelled entries or on the item code.
 
 **Evidence** [serial_and_batch_bundle.py L699–729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L699-L729) `SerialandBatchBundle.get_valuation_rate_for_returned_supplied_item`
 
@@ -615,6 +682,11 @@ For tracked stock select noncancelled unbundled ledger rows matching original vo
 
 - At least one tracking flag is set. The bundle field must be null. Negative `actual_qty` overrides the stored rate.
 
+**Edge cases**
+
+- The ledger query has no ordering, and these records carry no quantity, so when several records give the same batch or serial number the rate that wins is not fixed by the code.
+- The query does not filter on voucher type.
+
 **Formula**
 
 Issue return rate = absolute value of `stock_value_difference` / `actual_qty`.
@@ -629,19 +701,25 @@ Issue return rate = absolute value of `stock_value_difference` / `actual_qty`.
 
 ### E-STK-SERIAL-149 · Normalize quantities and signed value
 
-`calculation` · trigger `called-by:SerialandBatchBundle.validate` · applies to Serial and Batch Bundle · confidence high
+`calculation` · trigger `validate; called-by:SerialandBatchBundle.set_serial_and_batch_values; called-by:SerialandBatchBundle.get_sle_for_outward_transaction` · applies to Serial and Batch Bundle · confidence high
 
-Start the total at zero. Use absolute quantities and value changes with falsy values zero. Cap serialized magnitudes above one at one and keep fractional magnitudes. Negate both fields only for Outward. Save `total_qty` by default unless disabled.
+The total quantity starts at zero and each entry is normalized. A serialized entry whose magnitude exceeds one becomes one; any other non-empty quantity becomes its absolute value, fractions included, and an empty one becomes zero. The value difference becomes its absolute value, or zero when empty. For an Outward bundle both are then negated. The total is the sum of the signed quantities without rounding, and it is written to `total_qty` unless the caller turns saving off.
 
 **Conditions**
 
-- Serial capping requires `has_serial_no` and magnitude above one. Only Outward negates. Persistence requires save.
+- Capping at one applies only when `has_serial_no` is set.
+- Only the Outward direction negates.
+
+**Edge cases**
+
+- A serialized entry with zero quantity stays at zero rather than becoming one.
+- A serialized entry with no quantity value at all makes the magnitude comparison fail with a type error.
 
 **Formula**
 
 `total_qty` = sum of floating normalized signed qty.
 
-**Evidence** [serial_and_batch_bundle.py L840–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L840-L852) `SerialandBatchBundle.calculate_total_qty`
+**Evidence** [serial_and_batch_bundle.py L840–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L840-L852) `SerialandBatchBundle.calculate_total_qty`; [serial_and_batch_bundle.py L151–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L151-L151) `SerialandBatchBundle.validate`; [serial_and_batch_bundle.py L983–985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L983-L985) `SerialandBatchBundle.get_sle_for_outward_transaction`; [serial_and_batch_bundle.py L1160–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1160-L1160) `SerialandBatchBundle.set_serial_and_batch_values`
 
 **Tests cited** `TestSerialandBatchBundleLogic.test_calculate_total_qty_normalizes_and_signs`
 
@@ -653,11 +731,15 @@ Start the total at zero. Use absolute quantities and value changes with falsy va
 
 `calculation` · trigger `called-by:SerialandBatchBundle.update_valuation_rate` · applies to Serial and Batch Bundle · confidence high
 
-Set every entry's `incoming_rate` to the supplied rate, default null, and recalculate its signed value. Write both fields per child only when save is true.
+Every entry's incoming rate is set to the supplied rate, which is empty by default, and its signed value difference becomes quantity times the numeric rate, so an empty rate gives a zero value. Both fields are written row by row only when saving is requested, which is not the default. The header totals are not recomputed.
 
 **Conditions**
 
 - Every row is updated in memory. Database writes require `save`, which defaults to false.
+
+**Open questions**
+
+- No caller of this bundle method was found in the searched sources; the voucher documents have methods with the same name that are unrelated.
 
 **Formula**
 
@@ -673,13 +755,18 @@ Set every entry's `incoming_rate` to the supplied rate, default null, and recalc
 
 `defaulting` · trigger `called-by:SerialandBatchBundle.set_incoming_rate_for_outward_transaction` · applies to Serial and Batch Bundle · confidence high
 
-Pass posting timestamp, item, warehouse, bundle name, company, populated serials, rows keyed by populated batch, voucher type and detail and bundle creation. Only on submission add voucher number. As `actual_qty` starts absent, recalculate and save the total and use it as the movement quantity.
+The issue valuation input carries the posting time, item, warehouse, bundle name, company, the non-empty serial numbers, the entries keyed by batch number, the voucher type and detail and the bundle creation time. The voucher number is added only for a submitted bundle. The input has no movement quantity yet, so the bundle's entries are always normalized ([E-STK-SERIAL-149](/kb/rules/e-stk-serial-2/#e-stk-serial-149)), the total quantity is saved to the database, and that total becomes the movement quantity, negative for an issue.
 
 **Conditions**
 
 - Only docstatus one includes `voucher_no`. A falsy quantity triggers normalization.
 
-**Evidence** [serial_and_batch_bundle.py L964–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L964-L987) `SerialandBatchBundle.get_sle_for_outward_transaction`
+**Edge cases**
+
+- The total is saved even when the caller asked for no saving of rates.
+- When a batch appears on several entries, only the last one is kept under that batch key.
+
+**Evidence** [serial_and_batch_bundle.py L964–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L964-L987) `SerialandBatchBundle.get_sle_for_outward_transaction`; [serial_and_batch_bundle.py L845–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L845-L852) `SerialandBatchBundle.calculate_total_qty`
 
 **Tests cited** `TestSerialandBatchBundle.test_repost_values_serial_without_later_inward_on_same_posting_datetime`, `TestSerialandBatchBundle.test_inward_outward_batch_valuation`
 
@@ -717,7 +804,7 @@ Skip the entire outward update for a serialized item with serial-specific valuat
 
 `calculation` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-For a populated valuation queue with FIFO or LIFO on a non-batchwise lot, remove negative demand by magnitude and compare total layer values before and after. For nonnegative quantity append the quantity at the absolute batch average. Serialize each updated queue. Without all queue conditions use the absolute floating batch average alone.
+For an item without serial numbers valued by FIFO or LIFO, an entry whose batch is not batchwise valued is priced through the layer queue supplied by the batch valuation, provided that queue is non-empty when the entry is reached. A negative quantity removes its magnitude from the oldest (FIFO) or newest (LIFO) layer, and the rate is the absolute change in total layer value divided by the absolute quantity. A non-negative quantity takes the batch's absolute average rate and is appended as a layer. The updated queue is stored on the entry and carried to the next entry. Every other entry takes the batch's absolute average rate.
 
 **Conditions**
 
@@ -728,6 +815,11 @@ For a populated valuation queue with FIFO or LIFO on a non-batchwise lot, remove
 1. For each nonserialized row check the current queue, valuation method and batch membership.
 2. For a negative quantity, measure the queue value, remove the absolute quantity and measure it again. Use the resulting absolute cost per unit.
 3. For a nonnegative quantity, append a layer at the absolute batch average. Store the resulting queue for the row and carry it to the next row.
+
+**Edge cases**
+
+- If the queue becomes empty, the following entries are priced at the batch average and store no queue.
+- Removal beyond the available layers follows [E-STK-SERIAL-140](/kb/rules/e-stk-serial-2/#e-stk-serial-140).
 
 **Formula**
 
@@ -745,7 +837,7 @@ Layer value is sum of quantity × rate, zeroing magnitudes below ten to the nega
 
 `validation` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-Round available batch quantity at child quantity precision and on submission add signed row quantity separately rounded there. Unless negative stock is allowed refuse a negative result except for Outward Stock Reconciliation with a named detail whose absolute quantity equals the absolute deficit.
+While pricing an issue of an item without serial numbers, each entry's batch availability before the posting time is rounded at the entry's quantity precision. For a submitted bundle the entry's signed quantity, rounded the same way, is added. Unless negative stock is allowed, a negative result refuses the operation. The one exception is an Outward Stock Reconciliation whose named reconciliation row has an absolute counted quantity exactly equal to the absolute negative balance.
 
 **Conditions**
 
@@ -754,7 +846,15 @@ Round available batch quantity at child quantity precision and on submission add
 
 **Refused when**
 
-- When the adjusted balance is negative and neither permission nor the reconciliation exception applies, reject valuation and identify the batch, item, negative quantity and warehouse.
+- When the adjusted balance is negative and neither the negative-stock permission nor the reconciliation exception applies, a negative batch stock error names the batch, item, quantity and warehouse.
+
+**Edge cases**
+
+- On a draft bundle the entry's own quantity is not deducted, so a draft larger than the available batch passes this check.
+- Each entry is tested alone; two entries of one batch are not added together.
+- Serialized items and return pricing do not run this check.
+- The reconciliation comparison applies no rounding.
+- The same refusal is also used by the batch inventory check on ledger delinking ([E-STK-SERIAL-200](/kb/rules/e-stk-serial-2/#e-stk-serial-200)).
 
 **Formula**
 
@@ -772,11 +872,15 @@ Adjusted availability = separately rounded available quantity plus separately ro
 
 `defaulting` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-Start with the passed row's `valuation_rate` or zero without a row. Use `incoming_rate` instead for Sales Invoice, Delivery Note or Quotation and rate for POS Invoice. For Subcontracting Receipt stop without detail, otherwise choose rate on the supplied table if that detail exists there or the regular receipt item otherwise. For a falsy rate with both voucher and detail fetch from the selected table. A null sales or delivery item rate tries Packed Item by parent detail and item then by detail name and marks success as packed.
+The base rate of a receipt starts as the passed voucher row's `valuation_rate`, or `incoming_rate` for Sales Invoice, Delivery Note and Quotation, or `rate` for POS Invoice, and is zero when no row is passed. A Subcontracting Receipt bundle without a detail reference is not priced at all. With a detail it looks in the supplied-item table when the detail exists there, otherwise in the receipt item table, using `rate`; a non-zero rate already read from the passed row is kept. When the rate is empty or zero and both a detail and a voucher number exist, it is read from the selected table. A sales delivery or invoice rate that is still null is then looked up on Packed Item, first by parent detail and item and then by detail name, and a hit marks the line as packed.
 
 **Conditions**
 
 - A database fallback needs both references and a falsy rate. Only null triggers packed lookup.
+
+**Edge cases**
+
+- Without a row and without both references the base rate stays zero, and the selective write ([E-STK-SERIAL-157](/kb/rules/e-stk-serial-2/#e-stk-serial-157)) then replaces a manually entered entry rate with zero.
 
 **Evidence** [serial_and_batch_bundle.py L1016–1056](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1016-L1056) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`
 
@@ -811,11 +915,17 @@ Rejected Subcontracting Receipt has no priced rejection. Purchase Receipt or Pur
 
 `calculation` · trigger `called-by:SerialandBatchBundle.set_incoming_rate` · applies to Serial and Batch Bundle · confidence high
 
-Prefer a nonempty transfer rate map, else subcontract return rates. Look up each serial and batch pair with base rate fallback. Force zero for an unvalued reject. Otherwise skip when old and new rates match at entry `incoming_rate` precision, queue empty, row outside queue pricing and both quantity and value change truthy. A packed item's truthy existing rate then wins. Set the floating rate and refresh value only for nonzero quantity. Submit changed rows for bulk saving only when requested.
+For each receipt entry the rate is the one mapped to its serial and batch pair by the transfer rates ([E-STK-SERIAL-172](/kb/rules/e-stk-serial-2/#e-stk-serial-172)) or, when those are empty, by the subcontracting return rates ([E-STK-SERIAL-174](/kb/rules/e-stk-serial-2/#e-stk-serial-174)), and the base or transit rate otherwise. A rejected entry that is not to be valued takes zero. Any other entry is skipped when its current and new rates are equal at the precision of the entry's `incoming_rate`, the queue is empty, its batch is not queue valued and both its quantity and value difference are non-zero. A packed line's existing non-zero entry rate then replaces the new rate, including a forced zero. The rate is stored as a number without rounding, the value is refreshed only for a non-zero quantity, and changed entries are bulk saved only when saving is requested.
 
 **Conditions**
 
-- Map fallback requires no transfer rates. Unvalued rejects bypass the equality skip. Packed override requires an existing truthy rate.
+- The subcontracting map is consulted only when the transfer map is empty.
+- Unvalued rejected entries bypass the equality skip.
+- The packed override needs an existing non-zero entry rate.
+
+**Edge cases**
+
+- Unlike issue and return pricing, receipt pricing writes entry rates even for a serialized item whose serial-wise valuation is turned off; only the transfer rate map is suppressed for it.
 
 **Formula**
 
@@ -839,6 +949,11 @@ Only FIFO and LIFO batches flagged off for batchwise valuation participate. Star
 
 - The batch is eligible, its rate is nonnull and method is FIFO or LIFO. Starting history needs `prev_sle` with a populated queue.
 
+**Edge cases**
+
+- One queue is shared by all eligible entries of the bundle, whatever their batch.
+- Bundle validation passes no previous ledger entry, so the queue then holds only this bundle's layers.
+
 **Evidence** [serial_and_batch_bundle.py L1058–1070](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1058-L1070) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`; [serial_and_batch_bundle.py L1088–1090](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1088-L1090) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`; [serial_and_batch_bundle.py L1111–1114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1111-L1114) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`
 
 **Tests cited** `TestSerialandBatchBundle.test_stock_queue_for_return_entry_with_non_batchwise_valuation`, `TestSerialandBatchBundle.test_stock_queue_for_return_entry_with_empty_fifo_queue`
@@ -849,13 +964,21 @@ Only FIFO and LIFO batches flagged off for batchwise valuation participate. Star
 
 ### E-STK-SERIAL-159 · Bulk save rate changes
 
-`state` · trigger `called-by:SerialandBatchBundle.set_incoming_rate_for_inward_transaction` · applies to Serial and Batch Bundle · confidence high
+`state` · trigger `called-by:SerialandBatchBundle.set_incoming_rate_for_inward_transaction, set_incoming_rate_for_outward_transaction, update_entries_after.update_bundle_rate` · applies to Serial and Batch Bundle · confidence high
 
 Group named entries by identical `incoming_rate`, `stock_value_difference` and `stock_queue`. Write those fields, one shared timestamp and session modifier by name in chunks of 1000. Set modification metadata in memory on every supplied entry, including unnamed entries skipped by the database.
 
 **Conditions**
 
 - Only named entries generate database updates.
+
+**Edge cases**
+
+- All three value fields are written together, so an entry without a `stock_queue` value stores an empty queue.
+
+**Porting notes**
+
+- The update bypasses document validation and events.
 
 **Evidence** [serial_and_batch_bundle.py L4539–4556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4539-L4556) `save_entry_rates`; [serial_and_batch_bundle.py L4559–4565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4559-L4565) `group_by_rate`
 
@@ -881,6 +1004,15 @@ After checking draft ownership reset cancellation, update missing or differing v
 2. Write the parent including any return reference.
 3. Remove the return-only value and synchronize the children.
 
+**Edge cases**
+
+- No return reference is copied for other return voucher types.
+- A posting time whose value is falsy, as a zero time span would be, counts as missing and the bundle's posting time is left unchanged.
+
+**Open questions**
+
+- Whether a midnight `posting_time` arrives here as a falsy value depends on how the framework loads the parent and was not established.
+
 **Evidence** [serial_and_batch_bundle.py L1120–1158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1120-L1158) `SerialandBatchBundle.set_serial_and_batch_values`
 
 **Tests cited** `TestSerialandBatchBundle.test_voucher_detail_no`
@@ -898,6 +1030,11 @@ Save normalized total quantity. For draft Inward refresh and save pricing using 
 **Conditions**
 
 - Repricing needs draft Inward. Resizing needs draft plus new parent with `is_return`.
+
+**Edge cases**
+
+- Draft Outward bundles are not repriced here.
+- The quantity comparison runs for every voucher status, not only drafts.
 
 **Evidence** [serial_and_batch_bundle.py L1160–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1160-L1170) `SerialandBatchBundle.set_serial_and_batch_values`
 
@@ -954,7 +1091,7 @@ Skip without both type and number. At submission require an existing voucher eve
 
 ### E-STK-SERIAL-164 · Choose identifiers for later movement checks
 
-`validation` · trigger `validate` · applies to Serial and Batch Bundle · confidence high
+`validation` · trigger `on_submit (validate with docstatus 1); called-by:SerialandBatchBundle.validate_serial_and_batch_inventory with cancellation; called-by: StockController bundle construction for a transfer` · applies to Serial and Batch Bundle · confidence high
 
 Skip landed cost processing and named Stock Reconciliation with Adjustment Entry purpose. Other reconciliations use their validation difference sets with the cancellation argument. Else collect batches and add populated serials only for serial tracking without `ignore_validate_serial_batch`. Batch-only tracking with no batch exits.
 
@@ -962,7 +1099,11 @@ Skip landed cost processing and named Stock Reconciliation with Adjustment Entry
 
 - No `via_landed_cost_voucher` or adjustment exemption applies. Batch-only checking requires batches.
 
-**Evidence** [serial_and_batch_bundle.py L1243–1270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1243-L1270) `SerialandBatchBundle.check_future_entries_exists`; [valuation_adjustment.py L727–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L727-L732) `is_adjustment_voucher`; [expected_valuation.py L87–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L87-L87) `<module>`
+**Edge cases**
+
+- The cancellation path passes the cancellation argument, which changes both the reconciliation skip sets and the refusal message.
+
+**Evidence** [serial_and_batch_bundle.py L1243–1270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1243-L1270) `SerialandBatchBundle.check_future_entries_exists`; [valuation_adjustment.py L727–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/valuation_adjustment.py#L727-L732) `is_adjustment_voucher`; [expected_valuation.py L87–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/expected_valuation.py#L87-L87) `<module>`; [serial_and_batch_bundle.py L137–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L137-L141) `SerialandBatchBundle.validate`; [serial_and_batch_bundle.py L2101–2102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2101-L2102) `SerialandBatchBundle.validate_serial_and_batch_inventory`
 
 ---
 
@@ -978,7 +1119,13 @@ Select distinct identifiers and voucher references on other submitted live Inwar
 
 - The child belongs to a different parent and later timestamp. Extra reconciliation rows require linked nonnull bundles.
 
-**Evidence** [serial_and_batch_bundle.py L1272–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1272-L1309) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1218–1241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1218-L1241) `SerialandBatchBundle.get_future_reconciliation_entries`
+**Edge cases**
+
+- The added reconciliation rows are not filtered by serial number, so any later reconciliation bundle of this item and warehouse blocks a backdated serialized movement.
+- A batch-only item is not blocked by later movements other than Stock Reconciliation.
+- With the `ignore_validate_serial_batch` flag, a serialized non-reconciliation bundle is checked only against later reconciliations.
+
+**Evidence** [serial_and_batch_bundle.py L1272–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1272-L1309) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1218–1241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1218-L1241) `SerialandBatchBundle.get_future_reconciliation_entries`; [serial_and_batch_bundle.py L1262–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1262-L1267) `SerialandBatchBundle.check_future_entries_exists`
 
 **Tests cited** `TestSerialandBatchBundle.test_serial_availability_at_posting_cutoff`
 
@@ -990,7 +1137,7 @@ Select distinct identifiers and voucher references on other submitted live Inwar
 
 `validation` · trigger `called-by:SerialandBatchBundle.validate` · applies to Serial and Batch Bundle · confidence high
 
-Block any nonempty future result and list each serial or batch with its linked voucher. If all conflicts are reconciliations prioritize that explanation over the cancellation branch.
+Any row returned by the later-movement search refuses the operation with a future-transaction error (`SerialNoExistsInFutureTransactionError`). The heading speaks of serial numbers for a serialized item and of batches otherwise. The message lists each conflicting serial number, or batch number for an unserialized item, with a link to its voucher. When every conflict is a Stock Reconciliation that explanation takes priority over the cancellation wording.
 
 **Conditions**
 
@@ -998,7 +1145,9 @@ Block any nonempty future result and list each serial or batch with its linked v
 
 **Refused when**
 
-- Require later reconciliations to be cancelled first when all hits are reconciliations. For other cancellations require cancelling subsequent uses first. For backdated posts offer cancelling later uses or posting after them.
+- When all conflicts are Stock Reconciliations, the refusal asks to cancel the future reconciliation first, on submission and cancellation alike.
+- Otherwise, on cancellation, the refusal asks to cancel the later transactions that use the listed serial numbers or batches.
+- Otherwise, on a backdated posting, the refusal asks to cancel those later transactions or to post after them.
 
 **Evidence** [serial_and_batch_bundle.py L1311–1321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1311-L1321) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1323–1344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1323-L1344) `SerialandBatchBundle.get_future_entries_message`
 
@@ -1016,7 +1165,13 @@ Request-cache current and replacement direct serials, bundles, batch and quantit
 
 - Missing detail yields no skips. Direct serial text precedes the unchanged direct batch case.
 
-**Evidence** [serial_and_batch_bundle.py L1346–1357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1346-L1357) `SerialandBatchBundle.get_serial_nos_for_validate`; [serial_and_batch_bundle.py L1359–1381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1359-L1381) `SerialandBatchBundle.get_skip_serial_nos_for_stock_reconciliation`; [serial_and_batch_bundle.py L4508–4536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4508-L4536) `get_stock_reco_details`; [serial_and_batch_bundle.py L4507–4508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4507-L4508) `get_stock_reco_details`
+**Edge cases**
+
+- The batch comparison looks only at quantities, so a reconciliation that keeps the quantity and changes only the rate skips that batch.
+- When all batches of an unserialized batch item are skipped, no later-movement search runs.
+- When all serial numbers of a serialized item are skipped, only later reconciliations are still searched.
+
+**Evidence** [serial_and_batch_bundle.py L1346–1357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1346-L1357) `SerialandBatchBundle.get_serial_nos_for_validate`; [serial_and_batch_bundle.py L1359–1381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1359-L1381) `SerialandBatchBundle.get_skip_serial_nos_for_stock_reconciliation`; [serial_and_batch_bundle.py L4508–4536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4508-L4536) `get_stock_reco_details`; [serial_and_batch_bundle.py L4507–4508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4507-L4508) `get_stock_reco_details`; [serial_and_batch_bundle.py L1269–1270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1269-L1270) `SerialandBatchBundle.check_future_entries_exists`; [serial_and_batch_bundle.py L1298–1303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1298-L1303) `SerialandBatchBundle.check_future_entries_exists`
 
 ---
 
@@ -1026,11 +1181,15 @@ Request-cache current and replacement direct serials, bundles, batch and quantit
 
 `integration` · trigger `called-by:SerialandBatchBundle.get_serial_nos_for_validate` · applies to Serial and Batch Bundle · confidence high
 
-With a current bundle use its serial set for serial tracking or its batch keys otherwise. Skip serials shared with the replacement if present. On cancellation skip all current batch keys. Otherwise skip only shared batches for batch-only tracking with a replacement. Without current bundle return empty skip lists.
+When the earlier direct cases did not apply and the reconciliation row has a current bundle, the current serial numbers (serialized item) or current batch numbers (otherwise) are read from it. Serial numbers also present in the replacement bundle are skipped. On cancellation every current batch is skipped as well. On submission only batches present in both bundles are skipped, and only for a batch item without serial numbers that has a replacement bundle. Without a current bundle both skip lists are empty.
 
 **Conditions**
 
 - Earlier direct cases did not match. Current bundle, tracking flags, replacement and `is_cancelled` determine the sets.
+
+**Edge cases**
+
+- For a serialized item no batch is skipped by this branch.
 
 **Evidence** [serial_and_batch_bundle.py L1382–1401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1382-L1401) `SerialandBatchBundle.get_skip_serial_nos_for_stock_reconciliation`
 
@@ -1047,6 +1206,7 @@ Start with absolute row demand rounded at header total precision. While positive
 **Conditions**
 
 - Positive demand drives the loop. Removal requires a truthy stopping index below the number of entries.
+- The caller runs this only for a draft bundle whose parent voucher is new and marked `is_return`.
 
 **Steps**
 
@@ -1054,11 +1214,16 @@ Start with absolute row demand rounded at header total precision. While positive
 2. Walk allocations, consuming whole rows until the final required quantity fits.
 3. Resize that row and remove later entries if any.
 
+**Edge cases**
+
+- When the required quantity exceeds what the entries hold, the scan restarts with the remainder, so the first entry large enough for the remainder is cut to it and every later entry is removed; the quantity comparison that follows then refuses the voucher.
+- Removing entries saves the whole bundle, which runs its validation again; trimming the last entry only writes that quantity.
+
 **Porting notes**
 
 - Demand above capacity causes another scan. Empty or all-zero rows with positive demand can prevent termination.
 
-**Evidence** [serial_and_batch_bundle.py L1403–1430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1403-L1430) `SerialandBatchBundle.reset_qty`
+**Evidence** [serial_and_batch_bundle.py L1403–1430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1403-L1430) `SerialandBatchBundle.reset_qty`; [serial_and_batch_bundle.py L1166–1167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1166-L1167) `SerialandBatchBundle.set_serial_and_batch_values`
 
 ---
 
@@ -1074,11 +1239,15 @@ Default to qty unless a field was requested. Force `consumed_qty` on Subcontract
 
 - Row type overrides the caller as specified. Only `rejected_qty` is multiplied.
 
+**Edge cases**
+
+- A requested field such as `current_qty` or a row type not listed is used unconverted.
+
 **Formula**
 
 Rejected stock units = floating `rejected_qty` × floating `conversion_factor`, using one for a falsy factor.
 
-**Evidence** [serial_and_batch_bundle.py L1586–1597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1586-L1597) `SerialandBatchBundle.get_qty_field`; [serial_and_batch_bundle.py L1432–1440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1432-L1440) `SerialandBatchBundle.get_row_qty`
+**Evidence** [serial_and_batch_bundle.py L1586–1597](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1586-L1597) `SerialandBatchBundle.get_qty_field`; [serial_and_batch_bundle.py L1432–1440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1432-L1440) `SerialandBatchBundle.get_row_qty`; [stock_controller.py L1405–1415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1405-L1415) `StockController.set_serial_and_batch_bundle`
 
 ---
 
@@ -1088,7 +1257,7 @@ Rejected stock units = floating `rejected_qty` × floating `conversion_factor`, 
 
 `validation` · trigger `called-by:SerialandBatchBundle.set_serial_and_batch_values` · applies to Serial and Batch Bundle · confidence high
 
-Round `total_qty` and selected row quantity independently at the row field precision. Compare absolute magnitudes, accepting differences up to and including 0.01 regardless of direction.
+The bundle total and the voucher row quantity are each rounded at the row field's precision, their magnitudes are compared, and a gap greater than 0.01 refuses the operation. The gap itself is not rounded before the comparison.
 
 **Conditions**
 
@@ -1097,6 +1266,14 @@ Round `total_qty` and selected row quantity independently at the row field preci
 **Refused when**
 
 - Report the formatted allocated and requested quantities with item, bundle and voucher on a larger discrepancy.
+
+**Edge cases**
+
+- Because the gap is not rounded, binary floating point can make a gap of nominally 0.01 compare as slightly greater than 0.01, so the exact boundary is not reliably accepted.
+
+**Porting notes**
+
+- A decimal implementation must decide whether to reproduce the floating point behaviour at the boundary.
 
 **Evidence** [serial_and_batch_bundle.py L1442–1461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1442-L1461) `SerialandBatchBundle.validate_quantity`
 
@@ -1117,6 +1294,11 @@ Without detail or with serial-specific pricing disabled return no overrides. Fin
 **Settings**
 
 - Item `use_serial_no_wise_valuation` off blocks serialized overrides.
+
+**Edge cases**
+
+- The outward bundles are matched on voucher type and detail reference, not on voucher number.
+- The entries are read without ordering, weighting or rounding; duplicate serial and batch pairs keep whichever rate is read last.
 
 **Formula**
 
@@ -1178,11 +1360,15 @@ Use a supplied row with a truthy sales rate, else retrieve the rate and conversi
 
 - Fallback requires voucher number and detail when the row or its sales rate is absent.
 
+**Edge cases**
+
+- A zero result leaves the previously chosen base rate in place for rejected transit material.
+
 **Formula**
 
 Transit unit cost = floating `sales_incoming_rate` / (floating `conversion_factor` or one).
 
-**Evidence** [serial_and_batch_bundle.py L1567–1584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1567-L1584) `SerialandBatchBundle.get_transit_rate`
+**Evidence** [serial_and_batch_bundle.py L1567–1584](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1567-L1584) `SerialandBatchBundle.get_transit_rate`; [serial_and_batch_bundle.py L1078–1083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1078-L1083) `SerialandBatchBundle.set_incoming_rate_for_inward_transaction`
 
 ---
 
@@ -1208,15 +1394,15 @@ Negate positive quantities for Outward and negative quantities for Inward. Other
 
 ### E-STK-SERIAL-177 · Propagate warehouse edits
 
-`state` · trigger `api:erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle.SerialandBatchBundle.set_warehouse` · applies to Serial and Batch Bundle · confidence high
+`state` · trigger `validate; api:erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle.SerialandBatchBundle.set_warehouse; client (when the header warehouse is changed to a non-empty value)` · applies to Serial and Batch Bundle · confidence high
 
-For every entry whose warehouse differs from the header replace it with the header warehouse. Matching entries remain unchanged and this method performs no database write.
+Every entry whose warehouse differs from the bundle header warehouse takes the header warehouse; matching entries are untouched and the method itself writes nothing to the database. It runs during bundle validation and is also exposed to the form, which calls it when a non-empty header warehouse is chosen and then refreshes the entry grid.
 
 **Conditions**
 
 - Child and parent warehouses differ.
 
-**Evidence** [serial_and_batch_bundle.py L1609–1612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1609-L1612) `SerialandBatchBundle.set_warehouse`
+**Evidence** [serial_and_batch_bundle.py L1609–1612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1609-L1612) `SerialandBatchBundle.set_warehouse`; [serial_and_batch_bundle.py L152–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L152-L152) `SerialandBatchBundle.validate`; [serial_and_batch_bundle.js L28–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.js#L28-L37) `<module>`
 
 ---
 
@@ -1224,9 +1410,9 @@ For every entry whose warehouse differs from the header replace it with the head
 
 ### E-STK-SERIAL-178 · Recompute bundle totals
 
-`calculation` · trigger `called-by:SerialandBatchBundle.validate` · applies to Serial and Batch Bundle · confidence high
+`calculation` · trigger `validate; called-by:SerialandBatchBundle.set_serial_and_batch_values; called-by: stock ledger replay and bundle rate updates; called-by: Stock Reconciliation and transfer bundle construction` · applies to Serial and Batch Bundle · confidence high
 
-Reset all totals and average to zero. Recalculate each signed value at its floating rate and sum signed amounts and quantities. Divide only for nonzero total quantity. With save persist all three header fields without changing modification time.
+Total quantity, total amount and average rate are reset to zero. Each entry's value difference is recalculated as its quantity times its numeric incoming rate, and the signed quantities and values are summed without rounding. The average rate is total amount divided by total quantity and stays zero when the total quantity is zero. With saving, only the three header fields are written, without changing the modification time; the recalculated entry values are not saved by this method.
 
 **Conditions**
 
@@ -1246,13 +1432,21 @@ Reset all totals and average to zero. Recalculate each signed value at its float
 
 ### E-STK-SERIAL-179 · Determine outgoing rate eligibility
 
-`integration` · trigger `called-by:SerialandBatchBundle.calculate_outgoing_rate` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `no caller found in the searched sources` · applies to Serial and Batch Bundle · confidence high
 
 Without serial tracking or entries return no value and without voucher references return false. For purchase invoice or receipt return the voucher's return flag, for sales invoice or delivery its inverse. Stock Entry qualifies only for Material Receipt. Other types have no result.
 
 **Conditions**
 
 - Serials, entries and both voucher references are required for a type decision.
+
+**Edge cases**
+
+- A Stock Entry with purpose Material Receipt is reported as outgoing although it receives stock.
+
+**Open questions**
+
+- No caller of this method was found in the searched sources.
 
 **Evidence** [serial_and_batch_bundle.py L1640–1654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1640-L1654) `SerialandBatchBundle.calculate_outgoing_rate`
 
@@ -1284,7 +1478,7 @@ When `item_code` is present require at least one of `has_serial_no` and `has_bat
 
 `validation` · trigger `validate` · applies to Serial and Batch Bundle · confidence high
 
-A batch row without a serial cannot have a falsy quantity. Inward Stock Reconciliation instead skips the rest of that row's identifier checks.
+An entry with a batch number, no serial number and an empty or zero quantity refuses the bundle. The one exception is an Inward Stock Reconciliation bundle, where the entry is skipped entirely: it gets no mandatory identifier check and its batch is not included in the item ownership check.
 
 **Conditions**
 
@@ -1294,7 +1488,7 @@ A batch row without a serial cannot have a falsy quantity. Inward Stock Reconcil
 
 - For a nonexempt empty quantity identify the row and batch and request quantity.
 
-**Evidence** [serial_and_batch_bundle.py L1665–1674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1665-L1674) `SerialandBatchBundle.validate_serial_and_batch_no`
+**Evidence** [serial_and_batch_bundle.py L1665–1674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1665-L1674) `SerialandBatchBundle.validate_serial_and_batch_no`; [serial_and_batch_bundle.py L1692–1705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1692-L1705) `SerialandBatchBundle.validate_serial_and_batch_no`
 
 ---
 
@@ -1335,6 +1529,11 @@ Collect populated serials and distinct batches. For each nonempty collection que
 
 - List serials belonging to other items and identify the expected item.
 - List batches belonging to other items and identify the expected item.
+
+**Edge cases**
+
+- An entry skipped under [E-STK-SERIAL-181](/kb/rules/e-stk-serial-2/#e-stk-serial-181) contributes nothing to these checks.
+- The checks run during validation for every transaction direction.
 
 **Evidence** [serial_and_batch_bundle.py L1692–1708](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1692-L1708) `SerialandBatchBundle.validate_serial_and_batch_no`; [serial_and_batch_bundle.py L1726–1739](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1726-L1739) `SerialandBatchBundle.validate_incorrect_serial_nos`; [serial_and_batch_bundle.py L1741–1752](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1741-L1752) `SerialandBatchBundle.validate_incorrect_batch_nos`
 
@@ -1393,7 +1592,7 @@ Count every populated serial and separately count batches on rows without serial
 
 `validation` · trigger `before_submit` · applies to Serial and Batch Bundle · confidence high
 
-For Purchase Receipt, Purchase Invoice, Sales Invoice and Delivery Note load the item row named by `returned_against`. Under serial tracking use the original bundle or parsed direct serials. Only a populated original serial list triggers the subset check. Missing reference or original row skips it.
+Before submitting a bundle that carries a return reference (`returned_against`), a Purchase Receipt, Purchase Invoice, Sales Invoice or Delivery Note bundle of a serialized item is compared with the one original item row that the reference names. The original serial numbers are read from that row's bundle when it has one, otherwise parsed from the row's serial number text, whatever the sign of the original quantities. When that list is non-empty, every current serial number must belong to it. Items with both serial and batch tracking are checked on serial numbers only.
 
 **Conditions**
 
@@ -1401,19 +1600,24 @@ For Purchase Receipt, Purchase Invoice, Sales Invoice and Delivery Note load the
 
 **Refused when**
 
-- If current serials are outside the original set, report nonmembership, displaying the original serial list.
+- When a current serial number is not in the original row's set, the submission is refused; the message lists the original serial numbers, not the offending one.
 
-**Evidence** [serial_and_batch_bundle.py L1754–1779](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1754-L1779) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1877–1886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1877-L1886) `SerialandBatchBundle.get_orignal_document_data`; [serial_and_batch_bundle.py L1790–1794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1790-L1794) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`
+**Edge cases**
+
+- An original row without serial numbers skips the check.
+- The reference is filled from the returned row's link to the original row (`return_ref_field`), so a row without that link is not checked.
+
+**Evidence** [serial_and_batch_bundle.py L1754–1779](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1754-L1779) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1877–1886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1877-L1886) `SerialandBatchBundle.get_orignal_document_data`; [serial_and_batch_bundle.py L1790–1794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1790-L1794) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1141–1152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1141-L1152) `SerialandBatchBundle.set_serial_and_batch_values`
 
 ---
 
 <a id="e-stk-serial-187"></a>
 
-### E-STK-SERIAL-187 · Check returned batch subset
+### E-STK-SERIAL-187 · Check returned batch subset against positive original quantities
 
 `validation` · trigger `before_submit` · applies to Serial and Batch Bundle · confidence high
 
-For a Purchase Receipt, Purchase Invoice, Sales Invoice or Delivery Note return with `returned_against`, use original bundle batches or direct batch and stock quantity. Keep only positive quantities and check the current batch set only if that list is nonempty.
+Before submitting a return bundle of a batch item without serial numbers, the batches of the original item row named by `returned_against` are collected. They come from the row's bundle, as one quantity per batch where a later entry of the same batch replaces an earlier one and the sign is kept, or else from the row's direct batch and stock quantity. Only batches with a quantity above zero are kept, and the current batches must be a subset of them only when something is kept. A delivered bundle holds negative quantities, so for a Delivery Note or Sales Invoice return whose original row has a bundle nothing is kept and this check does not restrict the batches. A received bundle holds positive quantities, so purchase returns are restricted.
 
 **Conditions**
 
@@ -1421,9 +1625,18 @@ For a Purchase Receipt, Purchase Invoice, Sales Invoice or Delivery Note return 
 
 **Refused when**
 
-- If any current batch lies outside a nonempty eligible set, report nonmembership with the original eligible batches.
+- When a current batch is outside the non-empty set of original batches with positive quantity, the submission is refused and the message lists those batches.
 
-**Evidence** [serial_and_batch_bundle.py L1754–1773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1754-L1773) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1774–1775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1774-L1775) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1781–1788](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1781-L1788) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1796–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1796-L1800) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1877–1886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1877-L1886) `SerialandBatchBundle.get_orignal_document_data`
+**Edge cases**
+
+- An original row with neither a bundle nor a batch number but a positive stock quantity yields a set holding only an empty value, so a batch return fails while the message is being built, with a type error rather than the intended refusal.
+- The sales return quantity limit is enforced separately ([E-STK-SERIAL-189](/kb/rules/e-stk-serial-2/#e-stk-serial-189)).
+
+**Porting notes**
+
+- The skip for delivered originals follows from the sign filter; decide whether to reproduce it.
+
+**Evidence** [serial_and_batch_bundle.py L1754–1773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1754-L1773) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1774–1775](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1774-L1775) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1781–1788](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1781-L1788) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1796–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1796-L1800) `SerialandBatchBundle.validate_serial_and_batch_no_for_returned`; [serial_and_batch_bundle.py L1877–1886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1877-L1886) `SerialandBatchBundle.get_orignal_document_data`; [serial_batch_bundle.py L721–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L721-L738) `get_batches_from_bundle`
 
 **Tests cited** `TestSerialandBatchBundle.test_return_row_loads_the_returned_voucher_batches`
 
@@ -1441,11 +1654,18 @@ Read the original bundle's grouped quantities or fall back to the original direc
 
 - Other returns must be submitted with `is_return` equal to one. Exclude the current detail.
 
+**Edge cases**
+
+- Original quantities are summed per batch before the magnitude is taken.
+- A return made only with direct batch fields and no bundle is not counted, because the query joins entries through the row's bundle.
+- Other rows of the current return count once their entries and the voucher are submitted.
+- A batch returned but never delivered gets a negative allowance.
+
 **Formula**
 
 Remaining per batch = absolute delivered units − sum of absolute prior return quantities.
 
-**Evidence** [serial_and_batch_bundle.py L1837–1854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1837-L1854) `SerialandBatchBundle.get_batch_qty_left_to_return`; [serial_and_batch_bundle.py L1856–1875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1856-L1875) `SerialandBatchBundle.get_returned_batch_qty`
+**Evidence** [serial_and_batch_bundle.py L1837–1854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1837-L1854) `SerialandBatchBundle.get_batch_qty_left_to_return`; [serial_and_batch_bundle.py L1856–1875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1856-L1875) `SerialandBatchBundle.get_returned_batch_qty`; [serial_batch_bundle.py L1160–1175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1160-L1175) `get_batch_nos`
 
 ---
 
@@ -1465,7 +1685,13 @@ For Inward batch-only Delivery Note or Sales Invoice obtain the original row fro
 
 - If requested quantity exceeds allowance, identify row and batch and show the remaining allowance floored at zero.
 
-**Evidence** [serial_and_batch_bundle.py L1802–1835](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1802-L1835) `SerialandBatchBundle.validate_returned_batch_qty`
+**Edge cases**
+
+- The check depends only on the row's link to the original row, not on the parent being flagged as a return or on `returned_against`.
+- Each entry is compared on its own against the batch allowance.
+- When the original row yields no batch, nothing is checked.
+
+**Evidence** [serial_and_batch_bundle.py L1802–1835](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1802-L1835) `SerialandBatchBundle.validate_returned_batch_qty`; [serial_and_batch_bundle.py L1151–1152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1151-L1152) `SerialandBatchBundle.set_serial_and_batch_values`
 
 ---
 
@@ -1509,7 +1735,7 @@ Before cancelling the bundle set the link on every Stock Ledger Entry referencin
 
 ### E-STK-SERIAL-192 · Resolve bundle voucher table
 
-`integration` · trigger `called-by:SerialandBatchBundle.get_valuation_rate_for_return_entry` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by: the return price lookup, the receipt and transfer pricing and the voucher delink routine of the bundle` · applies to Serial and Batch Bundle · confidence high
 
 Job Card has no table here. Use Asset Capitalization Stock Item, Asset Repair Consumed Item, Packed Item and Stock Entry Detail for Asset Capitalization, Asset Repair, Quotation and Stock Entry respectively. Otherwise append Item to the voucher type.
 
@@ -1527,7 +1753,7 @@ Job Card has no table here. Use Asset Capitalization Stock Item, Asset Repair Co
 
 `state` · trigger `on_trash` · applies to Serial and Batch Bundle · confidence high
 
-Find drafts linking this bundle normally or through the reconciliation current field or Purchase Receipt rejected field. For a named subcontracting detail missing from regular receipt items switch voucher type to Subcontracting Receipt Supplied. Clear a populated current link or else rejected link and always the ordinary link on matched rows. If no delivery rows match, clear the Packed Item named by detail if present, else matching packed children by parent detail and bundle.
+When a bundle is trashed, draft voucher rows that link it are found through the ordinary link, and also through the current link for Stock Reconciliation and the rejected link for Purchase Receipt. For a Subcontracting Receipt whose detail is not a regular receipt item, the supplied item table is used. On each matched row the current link is cleared when populated, otherwise the rejected link when populated, and then the ordinary link is cleared in every case. When no Delivery Note row matches, the Packed Item named by the detail is cleared, or else the packed rows of that parent detail that hold this bundle.
 
 **Conditions**
 
@@ -1535,9 +1761,15 @@ Find drafts linking this bundle normally or through the reconciliation current f
 
 **Edge cases**
 
-- A matched alternate link can cause the ordinary link to be cleared too.
+- The clearing does not test which link matched: trashing the ordinary bundle of a row also clears its populated current or rejected link, and trashing the current or rejected bundle also clears the ordinary link, even though those links name other bundles.
+- Rejected links of Purchase Invoice and Subcontracting Receipt rows are not searched.
+- Sales Invoice has no packed-row fallback.
 
-**Evidence** [serial_and_batch_bundle.py L1942–1992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1942-L1992) `SerialandBatchBundle.delink_refernce_from_voucher`
+**Open questions**
+
+- For a Job Card bundle the table resolver returns nothing and the effect on this query was not established.
+
+**Evidence** [serial_and_batch_bundle.py L1942–1992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1942-L1992) `SerialandBatchBundle.delink_refernce_from_voucher`; [serial_and_batch_bundle.py L1925–1940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1925-L1940) `SerialandBatchBundle.child_table`
 
 **Tests cited** `TestSerialandBatchBundle.test_auto_delete_draft_serial_and_batch_bundle`
 
@@ -1637,15 +1869,15 @@ Check every child has submitted status before serial inventory and batch quantit
 
 ### E-STK-SERIAL-198 · Copy child posting data
 
-`state` · trigger `before_submit` · applies to Serial and Batch Bundle · confidence high
+`state` · trigger `validate; before_submit` · applies to Serial and Batch Bundle · confidence high
 
-For each child assign warehouse, `posting_datetime`, `voucher_type`, `voucher_no`, `voucher_detail_no`, `type_of_transaction` and `item_code` from the header when missing or unequal. Equal populated fields remain untouched.
+For each entry, the warehouse, `posting_datetime`, `voucher_type`, `voucher_no`, `voucher_detail_no`, `type_of_transaction` and `item_code` are copied from the bundle header whenever the entry's value is empty or different. Equal values are left untouched. This runs at the end of every validation that is not of Maintenance type, and again before submission.
 
 **Conditions**
 
 - Each assignment requires a missing or different child value.
 
-**Evidence** [serial_and_batch_bundle.py L2056–2068](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2056-L2068) `SerialandBatchBundle.set_child_details`
+**Evidence** [serial_and_batch_bundle.py L2056–2068](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2056-L2068) `SerialandBatchBundle.set_child_details`; [serial_and_batch_bundle.py L133–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L133-L134) `SerialandBatchBundle.validate`; [serial_and_batch_bundle.py L157–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L157-L158) `SerialandBatchBundle.validate`; [serial_and_batch_bundle.py L2008–2014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2008-L2014) `SerialandBatchBundle.before_submit`
 
 **Tests cited** `TestSerialandBatchBundle.test_bundle_submit_updates_entries_in_one_query`
 
@@ -1663,6 +1895,11 @@ Skip ignored tracking validation, untracked items and nonpositive total quantity
 
 - `ignore_validate_serial_batch` is off, `total_qty` is positive, the corresponding tracking flag is on and source name is null.
 
+**Edge cases**
+
+- The total is negative for an outgoing bundle, so only incoming stock establishes a master's source voucher.
+- The masters are updated directly, without their modification time changing.
+
 **Evidence** [serial_and_batch_bundle.py L2070–2099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2070-L2099) `SerialandBatchBundle.set_source_document_no`
 
 **Tests cited** `TestSerialandBatchBundle.test_reference_voucher_on_cancel`
@@ -1675,7 +1912,7 @@ Skip ignored tracking validation, untracked items and nonpositive total quantity
 
 `validation` · trigger `called-by:SerialBatchBundle.delink_serial_and_batch_bundle` · applies to Serial and Batch Bundle · confidence high
 
-When ledger processing removes bundle links, check future entries in cancellation mode and recheck current batch inventory. Sum the returned quantities by lot, including negative balances. A negative total always prevents completion, even if the reconciliation exception suppresses the first error. When current checks succeed, an Inward cancellation also runs the future batch balance check.
+When a stock ledger entry is cancelled and its bundle links are removed, the bundle checks later movements in cancellation mode and then the current batch stock of its item and warehouse. Current stock comes from the automatic batch availability routine with negative balances kept, so expired and disabled batches can be left out and reservations are deducted ([E-STK-SERIAL-255](/kb/rules/e-stk-serial-3/#e-stk-serial-255), [E-STK-SERIAL-260](/kb/rules/e-stk-serial-3/#e-stk-serial-260)). Quantities are summed per batch across the returned rows. A negative total for one of the bundle's batches refuses the cancellation. An Inward bundle then also runs the future batch balance check.
 
 **Conditions**
 
@@ -1695,7 +1932,12 @@ When ledger processing removes bundle links, check future entries in cancellatio
 - If the floating balance is negative, report the batch, item, deficit and warehouse unless an Outward Stock Reconciliation has a named detail whose absolute quantity equals the absolute deficit.
 - If any negative total reaches the next check, including a deficit exempted above, refuse cancellation and identify the unavailable batch and warehouse.
 
-**Evidence** [serial_and_batch_bundle.py L2101–2107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2101-L2107) `SerialandBatchBundle.validate_serial_and_batch_inventory`; [serial_and_batch_bundle.py L2109–2141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2109-L2141) `SerialandBatchBundle.validate_batch_inventory`; [serial_and_batch_bundle.py L941–948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L941-L948) `SerialandBatchBundle.validate_negative_batch`; [serial_and_batch_bundle.py L950–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L950-L962) `SerialandBatchBundle.is_stock_reco_for_valuation_adjustment`; [serial_and_batch_bundle.py L3132–3137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3132-L3137) `get_available_batches_qty`
+**Edge cases**
+
+- Neither the batch nor the Stock Settings negative-stock switches are consulted by the current-stock refusal.
+- A batch of the bundle that the availability result does not list is not checked.
+
+**Evidence** [serial_and_batch_bundle.py L2101–2107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2101-L2107) `SerialandBatchBundle.validate_serial_and_batch_inventory`; [serial_and_batch_bundle.py L2109–2141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2109-L2141) `SerialandBatchBundle.validate_batch_inventory`; [serial_and_batch_bundle.py L941–948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L941-L948) `SerialandBatchBundle.validate_negative_batch`; [serial_and_batch_bundle.py L950–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L950-L962) `SerialandBatchBundle.is_stock_reco_for_valuation_adjustment`; [serial_and_batch_bundle.py L3132–3137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3132-L3137) `get_available_batches_qty`; [serial_batch_bundle.py L504–516](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L504-L516) `SerialBatchBundle.delink_serial_and_batch_bundle`; [serial_and_batch_bundle.py L4062–4065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4062-L4065) `get_available_batches`; [serial_and_batch_bundle.py L3866–3876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3866-L3876) `get_auto_batch_nos`
 
 **Tests cited** `TestSerialandBatchBundle.test_cancelling_backdated_inward_cannot_make_future_batch_stock_negative`
 
@@ -1707,11 +1949,15 @@ When ledger processing removes bundle links, check future entries in cancellatio
 
 `state` · trigger `on_cancel` · applies to Serial and Batch Bundle · confidence high
 
-At cancellation validate voucher status, check batch quantity and then clear eligible source references. The quantity check used on submission and cancellation runs future balances only for Outward. Skip Stock Reconciliation and submitted Stock Entry because voucher processing handles them.
+On cancellation the bundle validates voucher status, checks batch quantity and then releases source references. The batch quantity check runs on submission and cancellation for Outward bundles only, and replays future batch balances. It is skipped for every Stock Reconciliation bundle and for a Stock Entry bundle while it is being submitted, because the voucher checks those after posting its ledger ([E-STK-SERIAL-334](/kb/rules/e-stk-serial-3/#e-stk-serial-334)). A Stock Entry bundle being cancelled is checked here.
 
 **Conditions**
 
 - Outward, outside Stock Reconciliation and outside Stock Entry with docstatus one.
+
+**Edge cases**
+
+- The Stock Entry exemption tests submitted status only, so it does not apply on cancellation.
 
 **Evidence** [serial_and_batch_bundle.py L2143–2146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2143-L2146) `SerialandBatchBundle.on_cancel`; [serial_and_batch_bundle.py L2148–2152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2148-L2152) `SerialandBatchBundle.validate_batch_quantity`; [serial_and_batch_bundle.py L2154–2159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2154-L2159) `SerialandBatchBundle.is_checked_by_voucher`
 
@@ -1741,7 +1987,7 @@ For positive total quantity clear matching master reference type and name for ea
 
 ### E-STK-SERIAL-203 · Enforce batch shortage policy
 
-`validation` · trigger `called-by:SerialandBatchBundle.on_cancel` · applies to Serial and Batch Bundle · confidence high
+`validation` · trigger `called-by:SerialandBatchBundle.validate_future_batch_quantity; called-by:SerialandBatchBundle.get_batchwise_available_qty` · applies to Serial and Batch Bundle · confidence high
 
 For tracked batches compare each final available balance, default zero, at entry quantity precision against zero. The shortage handler allows a batch override first and otherwise the global option. It includes the offending posting timestamp when provided by the running check.
 
@@ -1755,9 +2001,14 @@ For tracked batches compare each final available balance, default zero, at entry
 
 **Refused when**
 
-- If a rounded balance is negative with neither override enabled, identify the batch, item, warehouse, optional time and absolute rounded deficit. Suggest replenishing stock or permitting the deficit and warn about its effect on valuation.
+- If a balance rounded at the entry quantity precision is negative and neither the batch nor Stock Settings allows negative stock for batches, a negative stock error (`NegativeStockError`) names the batch, item, warehouse, the movement time when known and the absolute rounded shortfall, and warns that allowing negative stock can distort valuation.
 
-**Evidence** [serial_and_batch_bundle.py L2161–2171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2161-L2171) `SerialandBatchBundle.validate_future_batch_quantity`; [serial_and_batch_bundle.py L2210–2239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2210-L2239) `SerialandBatchBundle.throw_negative_batch`; [serial_and_batch_bundle.py L2964–2974](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2964-L2974) `allow_negative_stock_for_batch`
+**Edge cases**
+
+- The permission is tested only when a shortfall is found, and no other negative-stock setting is consulted.
+- The final check over the bundle's entries uses the balance after all movements and reports no time.
+
+**Evidence** [serial_and_batch_bundle.py L2161–2171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2161-L2171) `SerialandBatchBundle.validate_future_batch_quantity`; [serial_and_batch_bundle.py L2210–2239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2210-L2239) `SerialandBatchBundle.throw_negative_batch`; [serial_and_batch_bundle.py L2964–2974](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2964-L2974) `allow_negative_stock_for_batch`; [serial_and_batch_bundle.py L2256–2261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2256-L2261) `SerialandBatchBundle.get_batchwise_available_qty`
 
 **Tests cited** `TestSerialandBatchBundle.test_backdated_outward_cannot_make_future_batch_stock_negative`, `TestSerialandBatchBundle.test_cancelling_backdated_inward_cannot_make_future_batch_stock_negative`
 
@@ -1784,6 +2035,11 @@ Seed balances before the posting timestamp. Combine bundle then direct movements
 **Refused when**
 
 - When an intermediate deficit is prohibited under [E-STK-SERIAL-203](/kb/rules/e-stk-serial-2/#e-stk-serial-203), report the shortage at that movement's time even if later stock recovers.
+
+**Edge cases**
+
+- On submission the bundle's own submitted entries are part of the replay.
+- Movements are ordered by posting time and then creation time, using the ledger entry's creation time for bundle rows ([E-STK-SERIAL-208](/kb/rules/e-stk-serial-2/#e-stk-serial-208)).
 
 **Formula**
 
@@ -1875,7 +2131,7 @@ For nonempty results lock live ledger rows for their distinct parents. Replace c
 
 ### E-STK-SERIAL-209 · Prevent detaching an active submitted voucher
 
-`validation` · trigger `on_cancel` · applies to Serial and Batch Bundle · confidence high
+`validation` · trigger `on_cancel; on_trash` · applies to Serial and Batch Bundle · confidence high
 
 Skip already marked cancellations and POS Invoice. Resolve the usual voucher Item table except Asset Capitalization Stock Item, Asset Repair Consumed Item and Stock Entry Detail. Missing regular Delivery Note or Sales Invoice items use Packed Item and missing regular subcontracting receipt items use the supplied table. Require the linked voucher to be cancelled first only if submitted and its named detail exists.
 
@@ -1887,7 +2143,11 @@ Skip already marked cancellations and POS Invoice. Resolve the usual voucher Ite
 
 - For an existing linked row on a submitted voucher, request cancellation of that voucher first.
 
-**Evidence** [serial_and_batch_bundle.py L2371–2410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2371-L2410) `SerialandBatchBundle.validate_voucher_no_docstatus`
+**Edge cases**
+
+- A bundle whose voucher is submitted but which has no detail reference, or whose detail row no longer exists, is not refused.
+
+**Evidence** [serial_and_batch_bundle.py L2371–2410](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2371-L2410) `SerialandBatchBundle.validate_voucher_no_docstatus`; [serial_and_batch_bundle.py L2412–2415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2412-L2415) `SerialandBatchBundle.on_trash`; [serial_and_batch_bundle.py L2143–2146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2143-L2146) `SerialandBatchBundle.on_cancel`
 
 **Tests cited** `TestSerialandBatchBundle.test_auto_cancel_serial_and_batch`
 
@@ -1897,15 +2157,21 @@ Skip already marked cancellations and POS Invoice. Resolve the usual voucher Ite
 
 ### E-STK-SERIAL-210 · Replace entries from uploaded or entered data
 
-`state` · trigger `api:erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle.SerialandBatchBundle.add_serial_batch` · applies to Serial and Batch Bundle · confidence high
+`state` · trigger `api:erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle.SerialandBatchBundle.add_serial_batch; client (the form button that creates serial or batch numbers)` · applies to Serial and Batch Bundle · confidence high
 
-Parse a string payload. Prefer `csv_file` when supplied, otherwise process manual data. Replace entries with serial rows if any, else batch rows if any. With neither leave existing rows alone. This method does not save the bundle itself.
+The method parses a text payload and reads identifiers from the attached file (`csv_file`) when one is given, otherwise from the typed serial numbers. When serial rows result they replace all entries; otherwise batch rows replace them; when neither results, the entries are left alone. The method does not save the bundle. Typed input can produce serial rows only, so batch rows come from a file. The form offers this only on a draft Inward bundle that has an item.
 
 **Conditions**
 
-- A file takes precedence over manual data. Only a populated result replaces rows.
+- A file takes precedence over typed data.
+- The form requires a file when file import is ticked, and a serial item needs either a file or typed serial numbers.
 
-**Evidence** [serial_and_batch_bundle.py L2418–2434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2418-L2434) `SerialandBatchBundle.add_serial_batch`
+**Edge cases**
+
+- With both serial and batch columns in a file, the serial rows, which carry their batch and quantity, are the ones used.
+- Missing serial or batch records are created while the input is read, even though the bundle is not saved.
+
+**Evidence** [serial_and_batch_bundle.py L2418–2434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2418-L2434) `SerialandBatchBundle.add_serial_batch`; [serial_and_batch_bundle.js L48–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.js#L48-L60) `<module>`; [serial_and_batch_bundle.js L126–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.js#L126-L134) `<module>`; [serial_and_batch_bundle.py L2503–2507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2503-L2507) `get_serial_batch_from_csv`; [serial_and_batch_bundle.py L2559–2574](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2559-L2574) `get_serial_batch_from_data`
 
 ---
 
@@ -1913,13 +2179,17 @@ Parse a string payload. Prefer `csv_file` when supplied, otherwise process manua
 
 ### E-STK-SERIAL-211 · Delete bundle children directly
 
-`state` · trigger `called-by:SerialandBatchBundle.delete_serial_batch_entries` · applies to Serial and Batch Bundle · confidence high
+`state` · trigger `no caller found in the searched sources` · applies to Serial and Batch Bundle · confidence high
 
 Delete every stored entry whose parent is this bundle and empty the in-memory entries list. The deletion has no status or direction guard.
 
 **Conditions**
 
 - The parent name matches.
+
+**Open questions**
+
+- No caller of this method was found in the searched sources.
 
 **Evidence** [serial_and_batch_bundle.py L2436–2441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2436-L2441) `SerialandBatchBundle.delete_serial_batch_entries`
 
@@ -1947,7 +2217,7 @@ Parse string content as JSON. Send the supplied content as one CSV row followed 
 
 `permission` · trigger `api:erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle.upload_csv_file` · applies to Serial and Batch Bundle · confidence high
 
-Require Item selection before parsing the file for the requested item. Return the two resulting collections as `serial_nos` and `batch_nos`.
+Uploading a tracking file first requires permission to select Item. The file is then read for the requested item, which also creates any missing serial number and batch records, and the parsed serial and batch lists are returned as `serial_nos` and `batch_nos`. No bundle is changed.
 
 **Conditions**
 
@@ -1957,7 +2227,7 @@ Require Item selection before parsing the file for the requested item. Return th
 
 - Without selection permission refuse the upload.
 
-**Evidence** [serial_and_batch_bundle.py L2459–2468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2459-L2468) `upload_csv_file`
+**Evidence** [serial_and_batch_bundle.py L2459–2468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2459-L2468) `upload_csv_file`; [serial_and_batch_bundle.py L2503–2509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2503-L2509) `get_serial_batch_from_csv`
 
 ---
 
@@ -1965,7 +2235,7 @@ Require Item selection before parsing the file for the requested item. Return th
 
 ### E-STK-SERIAL-214 · Resolve a downloadable CSV and create masters
 
-`integration` · trigger `called-by:upload_csv_file` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:upload_csv_file; called-by:SerialandBatchBundle.add_serial_batch` · applies to Serial and Batch Bundle · confidence high
 
 No file path yields two empty lists. Otherwise find the first downloadable File for the URL across attachments and require CSV type. Parse its content then create missing serials before missing batches for nonempty groups. Return both parsed groups.
 
@@ -1984,7 +2254,7 @@ No file path yields two empty lists. Otherwise find the first downloadable File 
 - When no downloadable match exists, alert that the path was not found and raise a missing file error.
 - For a non-CSV file, identify the file and raise a validation error.
 
-**Evidence** [serial_and_batch_bundle.py L2471–2509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2471-L2509) `get_serial_batch_from_csv`; [utils.py L485–498](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/file/utils.py#L485-L498) `find_file_by_url`
+**Evidence** [serial_and_batch_bundle.py L2471–2509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2471-L2509) `get_serial_batch_from_csv`; [utils.py L485–498](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/file/utils.py#L485-L498) `find_file_by_url`; [serial_and_batch_bundle.py L2423–2424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2423-L2424) `SerialandBatchBundle.add_serial_batch`
 
 ---
 
@@ -2012,7 +2282,7 @@ Recognize Serial No only in the first header cell and Batch No in either of the 
 
 ### E-STK-SERIAL-216 · Parse manual serial input
 
-`integration` · trigger `called-by:create_serial_nos` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:SerialandBatchBundle.add_serial_batch; called-by:create_serial_nos` · applies to Serial and Batch Bundle · confidence high
 
 Pass lists through as given. For text split at commas and newlines, trim and omit blanks. Turn nonempty tokens into unit serial rows and request creation when input was supplied. Return just serial rows in serial-only response mode, otherwise pair them with an empty batch list.
 
@@ -2020,7 +2290,7 @@ Pass lists through as given. For text split at commas and newlines, trim and omi
 
 - The `serial_nos` field controls creation. The internal serial-only flag controls response shape.
 
-**Evidence** [serial_and_batch_bundle.py L2559–2574](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2559-L2574) `get_serial_batch_from_data`; [serial_and_batch_bundle.py L4500–4504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4500-L4504) `parse_serial_nos`
+**Evidence** [serial_and_batch_bundle.py L2559–2574](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2559-L2574) `get_serial_batch_from_data`; [serial_and_batch_bundle.py L4500–4504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4500-L4504) `parse_serial_nos`; [serial_and_batch_bundle.py L2425–2426](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2425-L2426) `SerialandBatchBundle.add_serial_batch`
 
 **Tests cited** `TestSerialandBatchBundleLogic.test_parse_serial_nos_splits_and_trims`
 
@@ -2050,7 +2320,7 @@ Require Item selection, invoke manual entry processing with serial-only response
 
 ### E-STK-SERIAL-218 · Insert inactive serial masters on import
 
-`state` · trigger `called-by:get_serial_batch_from_data` · applies to Serial and Batch Bundle, Serial No · confidence high
+`state` · trigger `called-by:get_serial_batch_from_data; called-by:get_serial_batch_from_csv` · applies to Serial and Batch Bundle, Serial No · confidence high
 
 Trim populated serial names, remove duplicates and existing masters, and return early when none remain. Require bundle creation rights before bulk inserting the remaining names as both identifier and name, with current timestamps, session owner and modifier, cached item code, name, description and warranty days or zero. Set Inactive and alert success. No warehouse or company is supplied here.
 
@@ -2062,11 +2332,15 @@ Trim populated serial names, remove duplicates and existing masters, and return 
 
 - If any new serial needs creation without bundle create access, refuse.
 
+**Edge cases**
+
+- The new serial record gets no batch link, even when the file names a batch for it.
+
 **Porting notes**
 
 - Direct insertion omits the required company field of the document form.
 
-**Evidence** [serial_and_batch_bundle.py L2592–2643](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2592-L2643) `make_serial_nos`
+**Evidence** [serial_and_batch_bundle.py L2592–2643](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2592-L2643) `make_serial_nos`; [serial_and_batch_bundle.py L2503–2504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2503-L2504) `get_serial_batch_from_csv`
 
 ---
 
@@ -2132,7 +2406,11 @@ Require bundle selection. Translate child parent restrictions to header name res
 
 - Refuse the entire request without bundle selection rights.
 
-**Evidence** [serial_and_batch_bundle.py L2721–2759](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2721-L2759) `get_serial_batch_ledgers`; [__init__.py L240–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L240-L258) `_is_within_user_permissions`
+**Edge cases**
+
+- The second read passes only the permitted names, so it is restricted to draft and submitted bundles; asking for cancelled status (2) therefore returns nothing.
+
+**Evidence** [serial_and_batch_bundle.py L2721–2759](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2721-L2759) `get_serial_batch_ledgers`; [__init__.py L240–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L240-L258) `_is_within_user_permissions`; [serial_and_batch_bundle.py L2804–2810](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2804-L2810) `get_filters_for_bundle`
 
 **Tests cited** `TestSerialandBatchBundleUserPermissions.test_get_serial_batch_ledgers_hides_entries_outside_batch_fence`, `TestSerialandBatchBundleUserPermissions.test_get_serial_batch_ledgers_skips_bundles_outside_company_fence`, `TestSerialandBatchBundleUserPermissions.test_get_serial_batch_ledgers_unfenced_stock_user_sees_every_entry`
 
@@ -2142,7 +2420,7 @@ Require bundle selection. Translate child parent restrictions to header name res
 
 ### E-STK-SERIAL-222 · Read allocation ledger columns
 
-`integration` · trigger `called-by:get_serial_batch_ledgers` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:get_serial_batch_ledgers; called-by: other availability helpers in the same module that read submitted bundle entries` · applies to Serial and Batch Bundle · confidence high
 
 Use the bundle filters to fetch header item, child qty, warehouse, batch, serial and entry name aliased as `child_row`. Include the header name only when no child row argument is supplied. Order by child index.
 
@@ -2160,7 +2438,7 @@ Use the bundle filters to fetch header item, child qty, warehouse, batch, serial
 
 ### E-STK-SERIAL-223 · Construct allocation lookup restrictions
 
-`integration` · trigger `called-by:get_serial_batch_ledgers` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:_get_serial_batch_ledgers; called-by:get_serial_batch_ledgers` · applies to Serial and Batch Bundle · confidence high
 
 Always exclude cancelled headers. Parse string child rows. Without explicit name, a resolved child reference fixes header name and removes the voucher-number filter. Add populated item and remaining voucher filters. Falsy docstatus including numeric zero selects drafts and submitted records. Use membership for status or parent lists and equality for scalars. A truthy name restricts child parent.
 
@@ -2209,6 +2487,12 @@ Decode child, entries and parent inputs. Under `do_not_save` convert child type 
 - Refuse a type that is not a child table or lacks the bundle field.
 - Deny an absent or unwritable stored parent.
 
+**Edge cases**
+
+- An empty child row name leaves no stored parent, and the write check on an empty name is refused.
+- Only the bundle links are taken from the stored row; item, warehouse and the other values of a new bundle still come from the request.
+- The selection dialog calls this method without `do_not_save`.
+
 **Evidence** [serial_and_batch_bundle.py L2845–2880](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2845-L2880) `add_serial_batch_ledgers`; [__init__.py L215–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L215-L233) `_is_permitted`
 
 **Tests cited** `TestSerialandBatchBundleUserPermissions.test_add_serial_batch_ledgers_non_string_bundle_never_touches_an_existing_bundle`, `TestSerialandBatchBundleUserPermissions.test_add_serial_batch_ledgers_filter_bundle_name_rewrites_nothing_as_administrator`, `TestSerialandBatchBundleUserPermissions.test_add_serial_batch_ledgers_do_not_save_refuses_the_stored_row_and_bundle`
@@ -2231,6 +2515,10 @@ Choose rejected link when the child is rejected and ordinary otherwise. Coerce i
 
 - Refuse existing bundle edits without write permission in either mode.
 
+**Edge cases**
+
+- The creation branch adds no explicit permission test of its own here; the framework's save rules apply.
+
 **Evidence** [serial_and_batch_bundle.py L2882–2898](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2882-L2898) `add_serial_batch_ledgers`
 
 **Tests cited** `TestSerialandBatchBundleUserPermissions.test_add_serial_batch_ledgers_refuses_bundle_outside_company_fence`, `TestSerialandBatchBundleUserPermissions.test_add_serial_batch_ledgers_non_string_bundle_never_touches_an_existing_bundle`, `TestSerialandBatchBundleUserPermissions.test_add_serial_batch_ledgers_filter_bundle_name_rewrites_nothing_as_administrator`, `TestSerialandBatchBundleUserPermissions.test_add_serial_batch_ledgers_do_not_save_refuses_the_stored_row_and_bundle`
@@ -2249,6 +2537,10 @@ Use explicit warehouse or the rejected or ordinary child warehouse as applicable
 
 - Stock Entry alone uses source and target fallback. Missing timestamp components use current values.
 
+**Edge cases**
+
+- The new bundle is given no voucher number or voucher detail by this routine.
+
 **Evidence** [serial_and_batch_bundle.py L2901–2925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2901-L2925) `create_serial_batch_no_ledgers`; [serial_and_batch_bundle.py L2958–2961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2958-L2961) `combine_datetime`; [utils.py L919–931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L919-L931) `get_combine_datetime`
 
 **Tests cited** `TestSerialandBatchBundle.test_serial_and_batch_bundle_company`
@@ -2261,7 +2553,7 @@ Use explicit warehouse or the rejected or ordinary child warehouse as applicable
 
 `state` · trigger `called-by:add_serial_batch_ledgers` · applies to Serial and Batch Bundle · confidence high
 
-If the first entry has a serial but no batch and Item tracks batches, create a default batch using only the item. Append each allocation using selected warehouse, supplied serial and row batch or default batch. Save, alert creation and return the bundle. Even in `do_not_save` mode it saves and in that mode directly writes the ordinary child link.
+When the first entry has a serial number but no batch and the item tracks batches, one new batch is created for the item, ignoring the caller's batch permissions, and is used for every entry without its own batch. Each entry is appended with the bundle's warehouse, the supplied serial number and a signed quantity. The bundle is saved, a confirmation is shown and the bundle is returned. In `do_not_save` mode it is still saved and its name is written to the child row's `serial_and_batch_bundle` field.
 
 **Conditions**
 
@@ -2270,12 +2562,13 @@ If the first entry has a serial but no batch and Item tracks batches, create a d
 **Edge cases**
 
 - An empty entry collection has no first-row guard.
+- In `do_not_save` mode a rejected row is also linked through the ordinary field, not the rejected one.
 
 **Formula**
 
 Initial qty = (floating row quantity or one) × positive one for Inward or negative one otherwise.
 
-**Evidence** [serial_and_batch_bundle.py L2927–2955](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2927-L2955) `create_serial_batch_no_ledgers`; [serial_and_batch_bundle.py L2977–2986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2977-L2986) `get_batch`
+**Evidence** [serial_and_batch_bundle.py L2927–2955](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2927-L2955) `create_serial_batch_no_ledgers`; [serial_and_batch_bundle.py L2977–2986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2977-L2986) `get_batch`; [batch.py L478–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/batch/batch.py#L478-L482) `make_batch`
 
 **Tests cited** `TestSerialandBatchBundle.test_serial_and_batch_bundle_company`, `TestSerialandBatchBundle.test_amended_material_receipt_rate_after_batch_selection`
 
@@ -2285,7 +2578,7 @@ Initial qty = (floating row quantity or one) × positive one for Inward or negat
 
 ### E-STK-SERIAL-229 · Derive selector transaction direction
 
-`defaulting` · trigger `called-by:create_serial_batch_no_ledgers` · applies to Serial and Batch Bundle · confidence high
+`defaulting` · trigger `called-by:create_serial_batch_no_ledgers; called-by: StockController when it builds bundles from voucher rows` · applies to Serial and Batch Bundle · confidence high
 
 Start from child direction. Stock Entry forces Outward with source warehouse and Inward otherwise. Without a direction default to Outward except Purchase Receipt and Purchase Invoice default Inward. Subcontracting Receipt forces Inward for its receipt item and Outward otherwise. Reconciliation forces Inward. Finally non-Stock Entry returns force Inward except purchase receipts, purchase invoices and subcontract receipt items force Outward.
 
@@ -2293,7 +2586,7 @@ Start from child direction. Stock Entry forces Outward with source warehouse and
 
 - Stock Entry ignores `is_return`. Other return overrides run last.
 
-**Evidence** [serial_and_batch_bundle.py L2989–3014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2989-L3014) `get_type_of_transaction`
+**Evidence** [serial_and_batch_bundle.py L2989–3014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L2989-L3014) `get_type_of_transaction`; [stock_controller.py L893–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L893-L893) `<module>`
 
 **Tests cited** `TestSerialandBatchBundleLogic.test_get_type_of_transaction_derives_direction`
 
@@ -2316,11 +2609,16 @@ Require bundle write and reject submitted targets. Set detail from child and com
 - Refuse missing bundle write rights.
 - If docstatus is one, explain submitted entries cannot be modified.
 
+**Edge cases**
+
+- The direction and item of the stored bundle are kept, and no default batch is created on update.
+- Validation during the save then sets every entry to the header warehouse.
+
 **Formula**
 
 Initial qty = (floating input qty or one) × positive one for Inward or negative one otherwise.
 
-**Evidence** [serial_and_batch_bundle.py L3017–3051](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3017-L3051) `update_serial_batch_no_ledgers`
+**Evidence** [serial_and_batch_bundle.py L3017–3051](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3017-L3051) `update_serial_batch_no_ledgers`; [serial_and_batch_bundle.py L152–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L152-L152) `SerialandBatchBundle.validate`
 
 **Tests cited** `TestSerialandBatchBundle.test_submitted_bundle_entries_cannot_be_mutated`
 
@@ -2330,13 +2628,17 @@ Initial qty = (floating input qty or one) × positive one for Inward or negative
 
 ### E-STK-SERIAL-231 · Join incoming allocation history
 
-`integration` · trigger `called-by:get_serial_and_batch_ledger` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `no caller found in the searched sources` · applies to Serial and Batch Bundle · confidence high
 
 Join stock ledgers to bundle entries by parent for the specified ledger item and warehouse, requiring `is_outward` zero. Restrict populated serial and batch subsets when supplied and require positive ledger movement only for `fetch_incoming_rate`. Return serial, location, batch, quantity, incoming rate and detail. No cancellation predicate is added.
 
 **Conditions**
 
 - The supplied subsets and incoming flag add optional conditions.
+
+**Open questions**
+
+- No caller of this function was found in the searched sources.
 
 **Evidence** [serial_and_batch_bundle.py L3054–3088](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3054-L3088) `get_serial_and_batch_ledger`
 
@@ -2369,7 +2671,7 @@ Require selection of the specified Item and of a supplied warehouse. List all vi
 
 ### E-STK-SERIAL-233 · Dispatch selector requests
 
-`integration` · trigger `called-by:get_auto_data` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:get_auto_data; called-by:get_auto_data_rows_in_warehouses` · applies to Serial and Batch Bundle · confidence high
 
 Integer serial tracking takes priority over batch tracking. For either use reservation-specific retrieval with `scio_detail`, otherwise use ordinary serial availability or automatic batch selection. Neither flag yields no result.
 
@@ -2377,7 +2679,7 @@ Integer serial tracking takes priority over batch tracking. For either use reser
 
 - Tracking flags are integer-converted and reservation routing requires `scio_detail`.
 
-**Evidence** [serial_and_batch_bundle.py L3105–3109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3105-L3109) `get_auto_data_rows`
+**Evidence** [serial_and_batch_bundle.py L3105–3109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3105-L3109) `get_auto_data_rows`; [serial_and_batch_bundle.py L3120–3122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3120-L3122) `get_auto_data_rows_in_warehouses`
 
 **Tests cited** `TestBatchPickerPermissions.test_get_auto_data_fills_quantity_from_allowed_warehouses`
 
@@ -2389,7 +2691,7 @@ Integer serial tracking takes priority over batch tracking. For either use reser
 
 `integration` · trigger `called-by:get_auto_data` · applies to Serial and Batch Bundle · confidence high
 
-Return empty with no allowed locations. For ordinary serial requests default missing warehouse to the allowed list and filter returned rows again. Otherwise remember floating demand, remove the quantity limit and filter by allowed warehouses before taking the first integer demand serials or allocating batches in order. Falsy demand returns all filtered rows.
+A user who cannot see every warehouse gets nothing when no warehouse is visible. For an ordinary serial request the warehouse defaults to the whole visible list, the availability query keeps the requested quantity, and rows outside visible warehouses are removed. For other requests the requested quantity is set aside and set to zero in the query, rows are restricted to visible warehouses, and then the first whole number of serial rows or a batch allocation in row order ([E-STK-SERIAL-259](/kb/rules/e-stk-serial-3/#e-stk-serial-259)) is taken. A zero or empty quantity returns all restricted rows.
 
 **Conditions**
 
@@ -2423,15 +2725,19 @@ Available per batch = sum of matching qty.
 
 ### E-STK-SERIAL-236 · Initialize serial availability
 
-`defaulting` · trigger `called-by:get_auto_data_rows` · applies to Serial and Batch Bundle · confidence high
+`defaulting` · trigger `called-by:get_auto_data_rows, get_auto_data_rows_in_warehouses, SerialandBatchBundle.validate_serial_nos_inventory, SerialandBatchBundle.validate_serial_nos_duplicate, get_serial_nos_for_outward, get_available_serial_nos_to_reserve, get_stock_balance, StockReconciliation and subcontracting auto-fill` · applies to Serial and Batch Bundle · confidence high
 
-Select serial name and warehouse and include batch for `has_batch_no`. Default sorting field to creation including LIFO, using contract expiry for Expiry. Combine posting date and time when no timestamp exists. Filter by item and unless `ignore_warehouse` require a nonnull warehouse, replacing that with supplied list membership or exact warehouse. Skip reservation entry lookup only for `ignore_reserved_stock`.
+Before serial numbers are picked, the lookup prepares what it will read and how it will sort. It selects the serial number (`name`, returned as `serial_no`) and `warehouse`, plus `batch_no` when the caller sets `has_batch_no`. The sort field is `creation`, also for LIFO, but it is `amc_expiry_date` when `based_on` is Expiry. When the caller gives a `posting_date` without a `posting_datetime`, the two date and time values are combined into `posting_datetime`. The candidates are Serial No records of the item. Unless `ignore_warehouse` is set, a candidate must have a non-empty warehouse, narrowed to the listed warehouses or the one warehouse when the caller supplies it. With `ignore_warehouse` the master records are not filtered by warehouse at all. Stock reservations are not looked up when `ignore_reserved_stock` is set.
 
 **Conditions**
 
 - Warehouse restrictions apply unless ignored. Timestamp synthesis requires `posting_date` without `posting_datetime`.
 
-**Evidence** [serial_and_batch_bundle.py L3140–3165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3140-L3165) `get_available_serial_nos`
+**Edge cases**
+
+- A caller that passes a `posting_date` without a `posting_time` passes an empty time to the combining helper, which does not supply a default for it.
+
+**Evidence** [serial_and_batch_bundle.py L3140–3165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3140-L3165) `get_available_serial_nos`; [utils.py L919–931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L919-L931) `get_combine_datetime`
 
 **Tests cited** `TestSerialandBatchBundle.test_expiry_picks_serials_of_the_batch_that_expires_first`
 
@@ -2441,9 +2747,9 @@ Select serial name and warehouse and include batch for `has_batch_no`. Default s
 
 ### E-STK-SERIAL-237 · Prioritize the voucher's reserved serials
 
-`integration` · trigger `called-by:get_auto_data_rows` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:get_auto_data_rows, get_auto_data_rows_in_warehouses, SerialandBatchBundle.validate_serial_nos_inventory, SerialandBatchBundle.validate_serial_nos_duplicate, get_serial_nos_for_outward, get_available_serial_nos_to_reserve, get_stock_balance, StockReconciliation and subcontracting auto-fill` · applies to Serial and Batch Bundle · confidence high
 
-When reservations exist prefer `sales_order_item` for Delivery Note or Sales Invoice if supplied, otherwise resolve voucher references. For own reserved serials remove caller exclusions, apply batch restrictions and select by master filters. Return immediately when integer demand is covered. Otherwise recurse for the shortfall with reserved picking disabled and all own reserved names excluded. Without priority names exclude other documents' reservations.
+When outstanding reservations exist for the item, the lookup first works out which of them belong to the current document. For a Delivery Note or Sales Invoice with a `sales_order_item`, that row is the only reference; otherwise the references are resolved from the voucher ([E-STK-SERIAL-245](/kb/rules/e-stk-serial-3/#e-stk-serial-245)). If the document owns reserved serials, the ones the caller has not excluded are returned first, filtered by the warehouse, item and batch filters and sorted and limited like any other pick. When they cover the integer requested quantity, the result ends there. Otherwise the lookup runs again for the shortfall, with `pick_reserved_items` turned off and with both the caller's exclusions and all own reserved serials excluded, and appends that result. When the document owns none (or priority picking is off), serials reserved by other documents are added to the exclusion list.
 
 **Conditions**
 
@@ -2455,11 +2761,16 @@ When reservations exist prefer `sales_order_item` for Delivery Note or Sales Inv
 2. Filter the priority candidates and calculate uncovered demand.
 3. Fill only the positive shortfall with priority turned off.
 
+**Edge cases**
+
+- The priority serials are not checked against stock history at `posting_datetime` and are not reduced by serials held in POS invoices; only the caller's `ignore_serial_nos` removes them before the master filters apply.
+- A requested quantity of zero or none makes the shortfall non-positive, so a document that owns reserved serials receives only those reserved serials.
+
 **Formula**
 
 `pending_qty` = integer requested qty − count selected.
 
-**Evidence** [serial_and_batch_bundle.py L3165–3197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3165-L3197) `get_available_serial_nos`; [serial_and_batch_bundle.py L3267–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3267-L3276) `get_reserved_serial_nos_in_stock`
+**Evidence** [serial_and_batch_bundle.py L3165–3197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3165-L3197) `get_available_serial_nos`; [serial_and_batch_bundle.py L3267–3276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3267-L3276) `get_reserved_serial_nos_in_stock`; [serial_and_batch_bundle.py L3151–3152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3151-L3152) `get_available_serial_nos`
 
 **Tests cited** `TestSerialandBatchBundleLogic.test_serial_validation_reads_only_requested_serial_nos`
 
@@ -2469,9 +2780,9 @@ When reservations exist prefer `sales_order_item` for Delivery Note or Sales Inv
 
 ### E-STK-SERIAL-238 · Resolve serial inclusion and exclusion
 
-`integration` · trigger `called-by:get_auto_data_rows` · applies to Serial and Batch Bundle · confidence high
+`integration` · trigger `called-by:get_auto_data_rows, get_auto_data_rows_in_warehouses, SerialandBatchBundle.validate_serial_nos_inventory, SerialandBatchBundle.validate_serial_nos_duplicate, get_serial_nos_for_outward, get_available_serial_nos_to_reserve, get_stock_balance, StockReconciliation and subcontracting auto-fill` · applies to Serial and Batch Bundle · confidence high
 
-Outside stock-level mode also exclude POS reservations. Merge explicit exclusions and deduplicate, then stop if batch filtering fails. With posting timestamp and nonzero integer demand but neither serial filter use paged historical selection. Other timestamped requests restrict to nonexcluded historical positives. Without timestamp, checking mode with an explicit list subtracts exclusions and stops if empty. Otherwise apply exclusions alone if any, else the serial list when present.
+After reservations, the lookup decides which names the Serial No query may return. Unless `for_stock_levels` is set, serials held by unconsolidated POS invoices are added to the exclusions, and the caller's `ignore_serial_nos` are added and the list deduplicated. If the batch filter leaves no eligible batch, nothing is returned. With a `posting_datetime`, a non-zero integer quantity and no `serial_nos` or `serial_no` filter, the paged historical selection is used ([E-STK-SERIAL-239](/kb/rules/e-stk-serial-2/#e-stk-serial-239)). Any other request with a `posting_datetime` is limited to the serials in stock at that time, minus the exclusions, and returns nothing when there are none. Without a timestamp, a request with `check_serial_nos` and a serial list is limited to that list minus the exclusions and returns nothing if none remain. Otherwise, if there are exclusions they are the only name filter and a supplied `serial_nos` list is ignored; only with no exclusions does the list restrict the query.
 
 **Conditions**
 
@@ -2489,7 +2800,7 @@ Outside stock-level mode also exclude POS reservations. Merge explicit exclusion
 
 `integration` · trigger `called-by:get_available_serial_nos` · applies to Serial and Batch Bundle · confidence high
 
-Load ledgers once and return empty without them. Scan ordered master pages from offset zero starting with the larger of integer demand and 500. For each page calculate historic positives for those names in checking mode, keeping page order. Advance by page size and double it until filled or no rows. Return only the requested prefix.
+For a timestamped request without a serial filter, the stock ledger movements are read once, and nothing is returned if there are none. The ordered Serial No records are then read in pages starting at offset zero, with a first page size equal to the larger of the integer quantity and 500. Each page is checked against the movements to see which of its serials were in stock, and those are kept in page order. The offset advances by the page size, the page size doubles, and this repeats until enough serials are found or a page is empty. Only the first requested number is returned, so fewer are returned when stock is short.
 
 **Conditions**
 
@@ -2501,7 +2812,15 @@ Load ledgers once and return empty without them. Scan ordered master pages from 
 2. Check each ordered page against the movement balances.
 3. Double the page size while demand remains and return the requested prefix.
 
-**Evidence** [serial_and_batch_bundle.py L3243–3264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3243-L3264) `get_serial_nos_in_stock_on`; [serial_and_batch_bundle.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L50-L50) `<module>`
+**Edge cases**
+
+- Candidates still have to pass the current master filters (warehouse unless ignored, batch), so a serial that was in stock at the posting time but has since left the warehouse is not offered unless `ignore_warehouse` is set.
+
+**Porting notes**
+
+- Every page is read through the query that locks its rows for update, so a long search locks all the scanned serial records and not only the returned ones.
+
+**Evidence** [serial_and_batch_bundle.py L3243–3264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3243-L3264) `get_serial_nos_in_stock_on`; [serial_and_batch_bundle.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L50-L50) `<module>`; [serial_and_batch_bundle.py L3154–3163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3154-L3163) `get_available_serial_nos`; [serial_and_batch_bundle.py L3302–3302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3302-L3302) `get_serial_nos_based_on_filters`
 
 **Tests cited** `TestSerialNo.test_backdated_auto_fetch_skips_serial_nos_out_of_stock_then`
 
@@ -2513,7 +2832,7 @@ Load ledgers once and return empty without them. Scan ordered master pages from 
 
 `integration` · trigger `called-by:get_available_serial_nos` · applies to Serial and Batch Bundle · confidence high
 
-No supplied batches leaves filters alone. Unless `include_expired_batches` is set, retain requested names with missing expiry or expiry on or after the date derived from `expiry_from` then `posting_datetime`, default today. Fail selection if none survive. Apply membership in the remaining names.
+A caller may restrict serial selection to certain batches through `batches`. When none are given, no batch filter is added. Unless `include_expired_batches` is set, only those Batch records are kept whose `expiry_date` is empty or on or after the reference date, which is `expiry_from`, else the date of `posting_datetime`, else today. If none survive, the selection returns nothing. Otherwise the serials are limited to the surviving batches. This check does not look at whether a batch is disabled.
 
 **Conditions**
 

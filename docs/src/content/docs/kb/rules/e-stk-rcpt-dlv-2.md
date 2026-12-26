@@ -1,5 +1,5 @@
 ---
-title: "E-STK-RCPT-DLV: rules 113 to 232"
+title: "E-STK-RCPT-DLV: rules 1019 to 185"
 description: "Rule catalogue for Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection, part 2 of 9."
 sidebar:
   hidden: true
@@ -9,6 +9,867 @@ pagefind: true
 
 
 Part 2 of 9 for [Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection](/kb/inventory/e-stk-rcpt-dlv/). Source: `frappe/erpnext` at `3eb2a9435466`.
+
+<a id="e-stk-rcpt-dlv-1019"></a>
+
+### E-STK-RCPT-DLV-1019 · Shipment · saved party names, form refresh and list colour
+
+`defaulting` · trigger `client` · applies to Shipment · confidence high
+
+Before saving, `delivery_to` is set from the party field matching `delivery_to_type` (company, customer or supplier), and `pickup` likewise from `pickup_from_type`. On refresh the form hides the extra controls of the four address and contact display fields. In the list only the status Booked gets an indicator, in green.
+
+**Evidence** [shipment.js L60–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L60-L71) `<module>`; [shipment_list.js L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment_list.js#L1-L8) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-102"></a>
+
+### E-STK-RCPT-DLV-102 · Packing Slip · choose the delivery note and map its items
+
+`defaulting` · trigger `client` · applies to Packing Slip · confidence high
+
+`delivery_note` offers only notes whose `docstatus` is 0. Changing it empties the item rows and, when a note is chosen, maps the note into the form with `make_packing_slip`. Row item codes are searched with `item_details` for the chosen note. The miscellaneous details section is shown only on amended slips (`amended_from` set).
+
+**Refused when**
+
+- Searching for an item before a delivery note is selected is refused; the user is asked to select one.
+
+**Evidence** [packing_slip.js L4–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packing_slip/packing_slip.js#L4-L46) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1020"></a>
+
+### E-STK-RCPT-DLV-1020 · Shipment · session user must have a reachable profile as company contact
+
+`validation` · trigger `client` · applies to Shipment · confidence high
+
+For a company side, the session user's `full_name`, `email` and either `phone` or `mobile_no` are required. The side's contact display is the full name followed by the email, the phone, and the mobile number only when there is no phone, and the email is copied to that side's contact email. `pickup_contact_person` is set to the session user even when the delivery side triggered this, and regardless of whether the profile check later passes.
+
+**Refused when**
+
+- The action is refused when the user lacks a full name, an email, or both telephone numbers; the side's company and contact display are cleared and the user is asked to complete the profile.
+
+**Evidence** [shipment.js L280–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L280-L325) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1021"></a>
+
+### E-STK-RCPT-DLV-1021 · Shipment · address text follows the chosen address
+
+`defaulting` · trigger `client` · applies to Shipment · confidence high
+
+Selecting a delivery or pickup address fills the matching address display field, passing the company-address flag as true when that side's type is Company and false otherwise.
+
+**Evidence** [shipment.js L159–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L159-L172) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1022"></a>
+
+### E-STK-RCPT-DLV-1022 · Delivery Trip · pull stops from delivery notes and view them
+
+`automation` · trigger `client` · applies to Delivery Trip · confidence high
+
+A draft trip can get stops from submitted Delivery Notes of the trip's company whose status is not Closed, searched by `posting_date` and optionally by customer, mapped with `make_delivery_trip`. A View button opens the delivery note list filtered to the notes named on the stops. A cascading cancel from the trip does not cancel Delivery Notes.
+
+**Evidence** [delivery_trip.js L43–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L43-L45) `<module>`; [delivery_trip.js L52–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.js#L52-L89) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1023"></a>
+
+### E-STK-RCPT-DLV-1023 · Landed Cost Voucher · currency labels and help notes
+
+`defaulting` · trigger `client` · applies to Landed Cost Voucher, Landed Cost Taxes and Charges · confidence high
+
+On refresh the voucher shows fixed help notes explaining proportional distribution and reposting, and, when a company is set, labels `total_taxes_and_charges` and `total_vendor_invoices_cost` with the company's default currency.
+
+**Evidence** [landed_cost_voucher.js L8–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L8-L45) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1024"></a>
+
+### E-STK-RCPT-DLV-1024 · Landed Cost charges · allowed expense accounts
+
+`defaulting` · trigger `client` · applies to Landed Cost Voucher, Landed Cost Taxes and Charges · confidence high
+
+The charge row `expense_account` offers accounts of the voucher's company whose `account_type` is one of Tax, Chargeable, Income Account, Expenses Included In Valuation, Expenses Included In Asset Valuation, Expense Account, Direct Expense, Indirect Expense or Stock Received But Not Billed.
+
+**Evidence** [landed_cost_voucher.js L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L6-L6) `<module>`; [landed_taxes_and_charges_common.js L1–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/landed_taxes_and_charges_common.js#L1-L27) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1025"></a>
+
+### E-STK-RCPT-DLV-1025 · Landed Cost charges · account currency, exchange rate and base amount
+
+`calculation` · trigger `client` · applies to Landed Cost Voucher, Landed Cost Taxes and Charges · confidence high
+
+Choosing a charge account copies its `account_currency` to the row and then sets the rate. When that currency equals the company's default currency, `exchange_rate` is set to 1 and hidden. Otherwise, only when the row has no rate or a rate of 1, the field is shown and the rate is fetched with `get_exchange_rate` for the posting date, account and company; any other existing rate is kept. Changing `amount` sets `base_amount` to `amount` times `exchange_rate`, rounded to the precision of `base_amount`.
+
+**Edge cases**
+
+- Changing the rate or the posting date does not by itself recompute `base_amount` in these handlers.
+
+**Formula**
+
+`base_amount` = round(`amount` * `exchange_rate`)
+
+**Evidence** [landed_cost_voucher.js L146–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L146-L154) `<module>`; [landed_taxes_and_charges_common.js L29–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/landed_taxes_and_charges_common.js#L29-L76) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1026"></a>
+
+### E-STK-RCPT-DLV-1026 · Delivery Note · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Delivery Note · confidence high
+
+The Delivery Note form has these fields that store no business value. `product_bundle_help` is an HTML block used only to show help about product bundles.
+
+**Evidence** [delivery_note.py L29–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L29-L29) `<module>`; [delivery_note.json L568–573](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.json#L568-L573) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1027"></a>
+
+### E-STK-RCPT-DLV-1027 · Delivery Note Item · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Delivery Note Item · confidence high
+
+The Delivery Note Item form has these fields that store no business value. `image_view` is a display of the picture held in `image`. `pick_serial_and_batch` is a button for choosing serial and batch numbers.
+
+**Evidence** [delivery_note_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note_item/delivery_note_item.py#L8-L8) `<module>`; [delivery_note_item.json L185–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note_item/delivery_note_item.json#L185-L191) `<module>`; [delivery_note_item.json L874–879](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note_item/delivery_note_item.json#L874-L879) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1028"></a>
+
+### E-STK-RCPT-DLV-1028 · Delivery Trip · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Delivery Trip · confidence high
+
+The Delivery Trip form has these fields that store no business value. `calculate_arrival_time` is a button that estimates arrival times with the Google Maps Direction API. `optimize_route` is a button that optimizes the route with the same API; the client rule [E-STK-RCPT-DLV-087](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-087) describes both.
+
+**Evidence** [delivery_trip.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.py#L14-L14) `<module>`; [delivery_trip.json L126–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L126-L132) `<module>`; [delivery_trip.json L133–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_trip/delivery_trip.json#L133-L139) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1029"></a>
+
+### E-STK-RCPT-DLV-1029 · Landed Cost Voucher · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Landed Cost Voucher · confidence high
+
+The Landed Cost Voucher form has these fields that store no business value. `get_items_from_purchase_receipts` is a button that fetches the items of the listed receipts. `landed_cost_help` is an HTML block that the form fills with help notes.
+
+**Evidence** [landed_cost_voucher.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L20-L20) `<module>`; [landed_cost_voucher.json L65–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L65-L69) `<module>`; [landed_cost_voucher.json L126–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json#L126-L130) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-103"></a>
+
+### E-STK-RCPT-DLV-103 · Reload cost items
+
+`defaulting` · trigger `api:erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher.LandedCostVoucher.get_items_from_purchase_receipts, validate, called-by:make_lcv, client` · applies to Landed Cost Voucher · confidence high
+
+Fetching receipt items clears the voucher's `items` and then processes, in table order, every receipt row that has both a type and a document name, after checking the type and the user's access to it. Each eligible line returned for the receipt is appended with its item code, description, quantity, base rate and base amount, the fixed-asset flag (supplied only for Purchase Receipt and Purchase Invoice lines), the receipt identity and the line's cost center, or else the company default cost center. The source line name is stored in `stock_entry_item` for a Stock Entry and in `purchase_receipt_item` otherwise. Which lines are eligible and how their values are read is stated in [E-STK-RCPT-DLV-134](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-134) and [E-STK-RCPT-DLV-135](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-135); no charges are allocated by this step.
+
+**Conditions**
+
+- Clear items and process complete receipt references in sequence after access checks.
+- Append eligible rows with code, description, quantity, base rate and amount, asset flag, receipt identity and row cost center or cached company center.
+
+**Steps**
+
+1. Clear items and process complete receipt references in sequence after access checks.
+2. Append eligible rows with code, description, quantity, base rate and amount, asset flag, receipt identity and row cost center or cached company center.
+3. Store Stock Entry row names separately from other receipt row names.
+
+**Refused when**
+
+- Creating a voucher from a source document (`make_lcv`) is refused with a permission error when the caller passes a document type other than Purchase Receipt or Purchase Invoice.
+- Creating it is also refused when the user has no permission on the named source document.
+- Fetching lines is refused when a receipt row names a document type that is not supported.
+- Fetching lines is refused when the user lacks `select` permission on a referenced receipt.
+
+**Edge cases**
+
+- The same receipt listed twice yields its lines twice.
+- This method does not check that the receipt is submitted or belongs to the company; voucher validation does that.
+- Creating a voucher from a Purchase Receipt or Purchase Invoice (`make_lcv`) calls this method; on the form, the charges are recomputed after the call returns.
+
+**Evidence** [landed_cost_voucher.py L61–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L61-L83) `LandedCostVoucher.get_items_from_purchase_receipts`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `get_default_cost_center`; [landed_cost_voucher.py L643–667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L643-L667) `get_pr_items`; [purchase_receipt.py L2139–2166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L2139-L2166) `make_lcv`; [landed_cost_voucher.js L52–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L52-L57) `<module>`; [landed_cost_voucher.py L608–612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L608-L612) `check_receipt_document_access`
+
+**Tests cited** `TestLandedCostVoucher.test_get_items_needs_receipt_access`, `TestLandedCostVoucher.test_stock_manager_gets_items_from_purchase_invoice`
+
+---
+
+<a id="e-stk-rcpt-dlv-1030"></a>
+
+### E-STK-RCPT-DLV-1030 · Packed Item · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Packed Item · confidence high
+
+The Packed Item form has these fields that store no business value. `pick_serial_and_batch` is a button for choosing serial and batch numbers.
+
+**Evidence** [packed_item.py L25–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L25-L25) `<module>`; [packed_item.json L311–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.json#L311-L316) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1031"></a>
+
+### E-STK-RCPT-DLV-1031 · Purchase Receipt · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Purchase Receipt · confidence high
+
+The Purchase Receipt form has these fields that store no business value. `get_current_stock` is a button wired to the method `get_current_stock`. `other_details` is a fixed HTML heading for other details.
+
+**Evidence** [purchase_receipt.py L43–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.py#L43-L43) `<module>`; [purchase_receipt.json L521–529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L521-L529) `<module>`; [purchase_receipt.json L1010–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1010-L1020) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1032"></a>
+
+### E-STK-RCPT-DLV-1032 · Purchase Receipt Item · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Purchase Receipt Item · confidence high
+
+The Purchase Receipt Item form has these fields that store no business value. `image_view` is a display of the picture held in `image`. `add_serial_batch_bundle` is a button for the accepted quantity's serial and batch numbers. `add_serial_batch_for_rejected_qty` is a button for the rejected quantity's serial and batch numbers.
+
+**Evidence** [purchase_receipt_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.py#L8-L8) `<module>`; [purchase_receipt_item.json L207–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json#L207-L213) `<module>`; [purchase_receipt_item.json L1064–1069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json#L1064-L1069) `<module>`; [purchase_receipt_item.json L1079–1084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json#L1079-L1084) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1033"></a>
+
+### E-STK-RCPT-DLV-1033 · Shipment · buttons and display-only fields
+
+`data-model` · trigger `client` · applies to Shipment · confidence high
+
+The Shipment form has these fields that store no business value. `heading_pickup_from` and `heading_delivery_to` are headings only. `add_template` is a button that adds a parcel from the chosen template, as described in rule [E-STK-RCPT-DLV-021](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-021).
+
+**Evidence** [shipment.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.py#L14-L14) `<module>`; [shipment.json L69–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.json#L69-L73) `<module>`; [shipment.json L147–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.json#L147-L151) `<module>`; [shipment.json L239–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.json#L239-L244) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-1034"></a>
+
+### E-STK-RCPT-DLV-1034 · Delivery Note · row quantity, rate and over-delivery checks
+
+`validation` · trigger `on_submit, on_cancel (through update_prevdoc_status)` · applies to Delivery Note · confidence high
+
+After the delivered and returned quantities are written to the linked rows, each row is checked. A return must not have a positive `qty`, a non-return must not have a negative one, and a negative `rate` is refused unless Selling Settings `allow_negative_rates_for_items` is on. For each progress configuration that has a reference field, the linked submitted rows whose reference quantity is below the accumulated quantity are tested, limited to stock items and active product bundle parents. Against a Sales Invoice row no allowance applies and an excess above 0.01 is refused. Otherwise the excess percentage over the reference quantity is compared with the allowance: the item's `over_delivery_receipt_allowance` when non-zero, else the Stock Settings value of the same name. An excess more than 0.01 percentage points above the allowance is refused unless the user holds the override role, in which case only a warning is shown.
+
+**Settings**
+
+- Stock Settings `over_delivery_receipt_allowance` and the Item field of the same name: permitted excess.
+- Stock Settings `role_allowed_to_over_deliver_receive`: role that may exceed it for delivery configurations.
+- Selling Settings `allow_negative_rates_for_items`: permits negative rates.
+
+**Refused when**
+
+- A positive quantity on a return is refused.
+- A negative quantity on a note that is not a return is refused.
+- A negative rate is refused when negative rates are not allowed.
+- Delivery beyond the allowed quantity of a Sales Order, Sales Invoice or other linked row is refused, naming the excess and item, unless the role override applies.
+
+**Edge cases**
+
+- A linked row with a zero reference quantity is not checked for delivery.
+- The override role is read only for configurations of the delivery or receipt kind, so the pick list and return configurations, which declare no kind here, cannot be overridden by it.
+
+**Porting notes**
+
+- These checks run after the linked rows were already updated and rely on the transaction rolling back on refusal.
+
+**Formula**
+
+`overflow_percent` = (accumulated - reference) / reference * 100; `max_allowed` = reference * (100 + allowance) / 100
+
+**Evidence** [status_updater.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L211-L213) `StatusUpdater.update_prevdoc_status`; [status_updater.py L283–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L283-L330) `StatusUpdater.validate_qty`; [status_updater.py L332–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L332-L425) `StatusUpdater.validate_qty`; [status_updater.py L454–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L454-L473) `StatusUpdater.fetch_items_with_pending_qty`; [status_updater.py L480–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L480-L520) `StatusUpdater.check_overflow_with_allowance`; [status_updater.py L943–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L943-L962) `get_allowance_for`; [delivery_note.py L171–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L171-L201) `DeliveryNote.__init__`
+
+---
+
+<a id="e-stk-rcpt-dlv-1035"></a>
+
+### E-STK-RCPT-DLV-1035 · Delivery Note · warehouse must match stock reserved for the sales order row
+
+`validation` · trigger `validate` · applies to Delivery Note · confidence high
+
+For a note that is not a return, rows with both `against_sales_order` and `so_detail` are compared with the warehouses of submitted Stock Reservation Entries for that order row whose `delivered_qty` is still below `reserved_qty`, ordered by the oldest reservation. A row without a warehouse takes the first reserved warehouse. A row whose warehouse is not among them is refused. Rows with no open reservation are unchanged.
+
+**Conditions**
+
+- `is_return` is not set.
+
+**Refused when**
+
+- A row in a warehouse other than the reserved ones is refused, naming the item and the reserved warehouses.
+
+**Evidence** [selling_controller.py L92–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L92-L118) `SellingController.validate_against_stock_reservation_entries`; [selling_controller.py L1687–1709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1687-L1709) `get_reserved_warehouses_by_order_row`; [delivery_note.py L336–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L336-L336) `DeliveryNote.validate`
+
+---
+
+<a id="e-stk-rcpt-dlv-1036"></a>
+
+### E-STK-RCPT-DLV-1036 · Delivery Note · consume sales order stock reservations
+
+`state` · trigger `on_submit` · applies to Delivery Note · confidence high
+
+On submission of a note that is not a return, each linked order row, and each bundle component paired with the order's packed row, finds open reservations for the same order row and warehouse, serial or batch based ones first and then by creation. The quantity to deliver is `stock_qty`, or `qty` if empty. A serial reservation marks each delivered, not yet delivered serial number as 1. A batch reservation takes the lesser of its pending quantity and the delivered batch quantity, closing the entry when short by less than one unit of batch precision. A quantity reservation takes the lesser of its open quantity and what remains. Each touched reservation updates its delivered quantity, status, reserved stock in the bin and the order's reserved quantity.
+
+**Conditions**
+
+- `is_return` is not set.
+- The row has `against_sales_order` and `so_detail`.
+
+**Edge cases**
+
+- Rows that are bundle parents are replaced by their components.
+- A serial number delivered again after a return is left for a quantity reservation.
+
+**Evidence** [selling_controller.py L1230–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1230-L1275) `SellingController.update_stock_reservation_entries`; [selling_controller.py L1276–1321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1276-L1321) `SellingController.update_stock_reservation_entries`; [packed_item.py L572–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L572-L590) `get_order_packed_item_pairs`; [stock_reservation_entry.py L1393–1397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1393-L1397) `get_qty_up_to_rounding`; [selling_controller.py L1659–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1659-L1684) `get_delivered_serial_batch_for_reservation`; [delivery_note.py L531–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L531-L531) `DeliveryNote.on_submit`
+
+---
+
+<a id="e-stk-rcpt-dlv-1037"></a>
+
+### E-STK-RCPT-DLV-1037 · Delivery Note · give delivered quantity back to stock reservations
+
+`state` · trigger `on_cancel` · applies to Delivery Note · confidence high
+
+On cancellation of a note that is not a return, rows are grouped by sales order, order row and warehouse. Reservations of that group with status Partially Delivered, Delivered, Partially Used or Closed are taken oldest first. Serial and batch quantity not held by other submitted deliveries of the order row (Delivery Notes, and Sales Invoices that update stock) is returned first, then quantity reservations, then the remaining serial and batch quantity. For rows that are not packed components, any delivered quantity still above what other deliveries delivered is also removed from quantity reservations. Only changed reservations are saved, with status, bin reserved stock and order reserved quantity updated.
+
+**Conditions**
+
+- `is_return` is not set.
+
+**Porting notes**
+
+- The excess is rounded to the reservation `delivered_qty` precision.
+
+**Evidence** [selling_controller.py L1323–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1323-L1334) `SellingController.update_stock_reservation_entries`; [selling_controller.py L1336–1378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1336-L1378) `SellingController.get_other_deliveries_of_order_rows`; [selling_controller.py L1537–1573](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1537-L1573) `give_back_stock_reservations`; [selling_controller.py L1576–1592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1576-L1592) `give_back_row_qty`; [selling_controller.py L1632–1638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1632-L1638) `give_back_qty`; [delivery_note.py L551–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L551-L551) `DeliveryNote.on_cancel`
+
+---
+
+<a id="e-stk-rcpt-dlv-1038"></a>
+
+### E-STK-RCPT-DLV-1038 · Delivery Note · row item must be the item picked on its pick list row
+
+`validation` · trigger `validate` · applies to Delivery Note · confidence high
+
+Every row with a `pick_list_item` is compared with the item code of that Pick List Item. A different item is refused. Rows without the link, or whose linked row is not found, are not checked.
+
+**Refused when**
+
+- A row whose item differs from the picked item is refused, naming both items and the pick list.
+
+**Evidence** [selling_controller.py L1380–1401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1380-L1401) `SellingController.validate_against_pick_list_items`; [delivery_note.py L327–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L327-L327) `DeliveryNote.validate`
+
+---
+
+<a id="e-stk-rcpt-dlv-1039"></a>
+
+### E-STK-RCPT-DLV-1039 · Delivery Note · copy the pick list serial and batch bundle
+
+`automation` · trigger `validate` · applies to Delivery Note · confidence high
+
+A row that does not use `use_serial_batch_fields`, has `against_pick_list` and `pick_list_item` and has no bundle yet looks for the bundle of that pick list row. When one exists, an outward copy for the row's warehouse is made, serial numbers and batch quantities already taken by earlier deliveries of the pick list row are removed, the copy is saved and linked to the row. Batch quantities left after the deduction are rounded to the entry's `qty` precision and empty entries are dropped.
+
+**Evidence** [selling_controller.py L1403–1434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1403-L1434) `SellingController.set_serial_and_batch_bundle_from_pick_list`; [selling_controller.py L1444–1465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1444-L1465) `remove_delivered_entries`; [delivery_note.py L328–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L328-L328) `DeliveryNote.validate`
+
+---
+
+<a id="e-stk-rcpt-dlv-104"></a>
+
+### E-STK-RCPT-DLV-104 · Voucher sequence
+
+`automation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+Check required references, receipts, existing items and accounts. Convert and sum charges before fetching items only if empty. Allocate charges, fill claims, total them, check limits and finally check dimensions.
+
+**Conditions**
+
+- Convert and sum charges before fetching items only if empty.
+
+**Steps**
+
+1. Check required references, receipts, existing items and accounts.
+2. Convert and sum charges before fetching items only if empty.
+3. Allocate charges, fill claims, total them, check limits and finally check dimensions.
+
+**Edge cases**
+
+- Convert and sum charges before fetching items only if empty.
+- Items are fetched only when the table is empty, and this happens after the receipt-document and line-item checks, so automatically fetched rows are not checked by those two steps in the same run.
+
+**Evidence** [landed_cost_voucher.py L85–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L85-L99) `LandedCostVoucher.validate`
+
+---
+
+<a id="e-stk-rcpt-dlv-1040"></a>
+
+### E-STK-RCPT-DLV-1040 · Delivery Note · refresh linked pick lists
+
+`state` · trigger `on_submit, on_cancel` · applies to Delivery Note · confidence high
+
+For every distinct `against_pick_list` on the rows, the Pick List is reloaded, the delivered quantity of its product bundle component locations is recalculated, its status is recomputed and stored, and, when it belongs to a work order, the work order's picked quantities are updated.
+
+**Evidence** [selling_controller.py L1436–1441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1436-L1441) `SellingController.update_pick_list_status`; [pick_list.py L1218–1223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1218-L1223) `update_pick_list_status`; [pick_list.py L546–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L546-L551) `PickList.update_status`; [pick_list.py L637–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L637-L641) `PickList.update_picked_qty_in_work_order`; [delivery_note.py L513–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L513-L513) `DeliveryNote.on_submit`; [delivery_note.py L558–558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L558-L558) `DeliveryNote.on_cancel`
+
+---
+
+<a id="e-stk-rcpt-dlv-1041"></a>
+
+### E-STK-RCPT-DLV-1041 · Delivery Note · standalone return of a serial number sold to another customer
+
+`validation` · trigger `on_submit` · applies to Delivery Note · confidence high
+
+For a return without `return_against`, the serial numbers in the item rows' bundles are read. If any of them has a `customer` recorded that differs from the note's customer, submission is refused. Notes that are not returns, returns against an original note, and rows without bundles or serial numbers are not checked.
+
+**Conditions**
+
+- `is_return` is set and `return_against` is empty.
+
+**Refused when**
+
+- A serial number already assigned to another customer is refused, naming it and that customer.
+
+**Evidence** [selling_controller.py L129–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L129-L159) `SellingController.validate_standalone_serial_nos_customer`; [delivery_note.py L528–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L528-L528) `DeliveryNote.on_submit`
+
+---
+
+<a id="e-stk-rcpt-dlv-1042"></a>
+
+### E-STK-RCPT-DLV-1042 · Delivery Note · create missing bundles for packed components
+
+`automation` · trigger `on_submit, before stock posting` · applies to Delivery Note · confidence high
+
+Packed rows of current item rows that still have no serial and batch bundle get one, excluding serial numbers and batches already used by other rows. It runs only from submission on, when quantities are final. The new bundles' outward batches are then checked for being disabled or expired unless batch checks do not apply.
+
+**Evidence** [selling_controller.py L507–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L507-L523) `SellingController.make_packed_item_bundles`; [delivery_note.py L529–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L529-L531) `DeliveryNote.on_submit`
+
+---
+
+<a id="e-stk-rcpt-dlv-1043"></a>
+
+### E-STK-RCPT-DLV-1043 · Delivery Note · deliver only serial numbers reserved for produced-serial order rows
+
+`validation` · trigger `on_submit` · applies to Delivery Note · confidence high
+
+When Stock Settings `enable_stock_reservation` is on and the note is not a return, rows whose Sales Order Item has `ensure_delivery_based_on_produced_serial_no` are checked. Such an order row must have reserved serial numbers, and every serial number delivered by the row, read from its bundle or else from its `serial_no` text, must be among them.
+
+**Conditions**
+
+- Stock reservation is enabled.
+- `is_return` is not set.
+
+**Settings**
+
+- Stock Settings `enable_stock_reservation`: switches this check on.
+
+**Refused when**
+
+- Refused when a flagged order row has no reserved serial number.
+- Refused when a delivered serial number is not reserved for the order row.
+
+**Evidence** [selling_controller.py L1151–1220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1151-L1220) `SellingController.validate_produced_serial_nos_against_reservation`; [delivery_note.py L536–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L536-L536) `DeliveryNote.on_submit`
+
+---
+
+<a id="e-stk-rcpt-dlv-1044"></a>
+
+### E-STK-RCPT-DLV-1044 · Delivery Note · inward bundles for returned serial and batch stock
+
+`automation` · trigger `on_submit` · applies to Delivery Note · confidence high
+
+For a return, each item row and packed row of a serial or batch item that has a quantity, a link to the original row (`dn_detail`, for packed rows matched by parent and item code), no bundle and no `use_serial_batch_fields` gets an inward bundle picked from the serial numbers and batches still available for return from the original delivery. The row stores the bundle, clears `batch_no` and `serial_no`, and takes the bundle's average rate as `incoming_rate`.
+
+**Conditions**
+
+- `is_return` is set.
+
+**Refused when**
+
+- Refused when rows need a bundle and no serial numbers or batches are available for return.
+
+**Edge cases**
+
+- Packed rows delivered before bundles existed, with serial or batch text, are left to the field-based bundle creation.
+
+**Evidence** [stock_controller.py L674–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L674-L684) `StockController.make_bundle_for_sales_purchase_return`; [stock_controller.py L739–777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L739-L777) `StockController.make_bundle_for_non_rejected_qty`; [stock_controller.py L804–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L804-L846) `StockController.get_reference_ids`; [sales_and_purchase_return.py L1563–1568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1563-L1568) `available_serial_batch_for_return`; [delivery_note.py L521–525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L521-L525) `DeliveryNote.on_submit`
+
+---
+
+<a id="e-stk-rcpt-dlv-1045"></a>
+
+### E-STK-RCPT-DLV-1045 · Delivery Note · release serial and batch links after cancellation
+
+`state` · trigger `on_cancel` · applies to Delivery Note · confidence high
+
+After cancellation, every item and packed row has its `batch_no` and `serial_and_batch_bundle` cleared, and each such bundle and its entries are marked `is_cancelled`. A rejected bundle on an item row is marked cancelled the same way.
+
+**Edge cases**
+
+- The function name suggests batch deletion, but it removes no Batch record.
+
+**Evidence** [stock_controller.py L1362–1394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1362-L1394) `StockController.delete_auto_created_batches`; [delivery_note.py L571–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L571-L571) `DeliveryNote.on_cancel`
+
+---
+
+<a id="e-stk-rcpt-dlv-1046"></a>
+
+### E-STK-RCPT-DLV-1046 · Delivery Note · bundles from serial number and batch text fields
+
+`automation` · trigger `on_submit` · applies to Delivery Note · confidence high
+
+Before stock posting, for item and packed rows of serial or batch items, a row that already has a bundle and also serial or batch text must agree with it. A row with serial or batch text is switched to `use_serial_batch_fields`, and if it has no bundle one is created for the note's posting time from those values. When Stock Settings `auto_create_serial_and_batch_bundle_for_outward` is on and the note is not a return, a row using the fields with positive quantity but no text also gets an automatically picked bundle that avoids serial numbers and batch quantity used by other rows.
+
+**Settings**
+
+- Stock Settings `auto_create_serial_and_batch_bundle_for_outward`: allows automatic picking for rows with no serial or batch text.
+
+**Refused when**
+
+- Refused when the typed serial numbers or batch differ from the row's existing bundle.
+
+**Edge cases**
+
+- Nothing happens during an update after submit.
+
+**Evidence** [stock_controller.py L507–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L507-L550) `StockController.make_bundle_using_old_serial_batch_fields`; [stock_controller.py L552–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L552-L582) `StockController.make_bundle_using_old_serial_batch_fields`; [stock_controller.py L640–657](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L640-L657) `StockController.create_auto_picked_bundle`; [stock_controller.py L659–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L659-L665) `StockController.auto_picks_outward_serial_batch`; [stock_controller.py L948–967](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L948-L967) `StockController.validate_serial_nos_and_batches_with_bundle`; [stock_controller.py L969–983](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L969-L983) `StockController.validate_serial_nos_and_batches_with_bundle`; [delivery_note.py L526–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L526-L526) `DeliveryNote.on_submit`
+
+---
+
+<a id="e-stk-rcpt-dlv-1047"></a>
+
+### E-STK-RCPT-DLV-1047 · Delivery Note · customer portal list settings
+
+`report` · trigger `called-by:get_list_context (portal list)` · applies to Delivery Note · confidence high
+
+The customer portal list of Delivery Notes starts from the shared website list settings and overrides them so that the sidebar and search are shown, breadcrumbs are hidden, the page title is Shipments and the generic list template is used.
+
+**Edge cases**
+
+- Which records the portal user sees is decided by the shared website list and permission code, not here.
+
+**Evidence** [delivery_note.py L1467–1480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1467-L1480) `get_list_context`
+
+---
+
+<a id="e-stk-rcpt-dlv-1048"></a>
+
+### E-STK-RCPT-DLV-1048 · Access required to create documents from a Delivery Note
+
+`permission` · trigger `called-by:get_mapped_doc` · applies to Delivery Note, Sales Invoice, Delivery Trip, Installation Note, Packing Slip, Shipment, Purchase Receipt · confidence high
+
+Every mapping action on a Delivery Note (invoice, trip stop, installation note, packing slip, shipment, return and internal receipt) goes through the framework mapper. The mapper requires the user to have `read` permission on the source document and `create` permission on the target document. With the system setting `apply_strict_user_permissions` off, the create check runs before mapping; with it on, it runs on the finished result. Where a mapping demands a document state and the source does not have it, mapping stops with a message naming the failed condition.
+
+**Refused when**
+
+- A user without read access to the source or create access to the target is refused.
+- A source in the wrong document state is refused with the failed condition.
+
+**Porting notes**
+
+- The mapper also copies same-named fields that are not marked as not to be copied, before the explicit field mapping of each action.
+
+**Evidence** [mapper.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L101) `get_mapped_doc`; [mapper.py L172–173](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L172-L173) `get_mapped_doc`; [mapper.py L179–184](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L179-L184) `map_doc`; [delivery_note.py L1608–1616](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1608-L1616) `make_sales_invoice`; [delivery_note.py L1765–1773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1765-L1773) `make_packing_slip`
+
+---
+
+<a id="e-stk-rcpt-dlv-1049"></a>
+
+### E-STK-RCPT-DLV-1049 · Bulk creation of invoices and packing slips from deliveries
+
+`automation` · trigger `called-by:task (bulk transaction)` · applies to Delivery Note, Sales Invoice, Packing Slip · confidence high
+
+The bulk action on the Delivery Note list creates a Sales Invoice or a Packing Slip for each selected note through the same mapping functions as the single actions. Each result is inserted as a draft with `ignore_validate` and `ignore_mandatory` set, so the document's validation rules do not run at that insert. A failure for one note rolls back to a savepoint for that note, is logged as Failed, and processing continues with the next; successes are logged as Success.
+
+**Evidence** [bulk_transaction.py L191–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L191-L194) `task`; [bulk_transaction.py L218–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L218-L227) `task`; [bulk_transaction.py L150–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/bulk_transaction.py#L150-L165) `job`; [delivery_note_list.js L66–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note_list.js#L66-L75) `<module>`
+
+---
+
+<a id="e-stk-rcpt-dlv-105"></a>
+
+### E-STK-RCPT-DLV-105 · Default vendor claim
+
+`defaulting` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+For each vendor invoice row with a `vendor_invoice`, when the amount converts to zero or is stale, the user must be able to read that Purchase Invoice, and the amount is replaced by what is still unclaimed on it. The amount is stale when the saved row of the same name referenced a different invoice and held the same numeric amount. The unclaimed value is the invoice's `base_total` less `claimed_landed_cost_amount`, taken only from a submitted, non-return, non-subcontracted invoice of the voucher's company that does not update stock and has a non-stock item line, and only when it is above zero; otherwise the amount becomes 0.0. All other amounts are left as entered.
+
+**Refused when**
+
+- An unreadable invoice prevents defaulting.
+
+**Edge cases**
+
+- Only if a vendor invoice is selected and the amount converts to zero or is stale, require read permission and replace the amount with the unclaimed value.
+
+**Formula**
+
+unclaimed = `base_total` - `claimed_landed_cost_amount`
+
+**Evidence** [landed_cost_voucher.py L101–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L101-L112) `LandedCostVoucher.set_vendor_invoice_amounts`; [landed_cost_voucher.py L722–724](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L722-L724) `get_unclaimed_amount`; [landed_cost_voucher.py L732–756](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L732-L756) `get_vendor_invoice_query`
+
+**Tests cited** `TestLandedCostVoucher.test_vendor_invoice_row_without_amount_claims_unclaimed_amount`, `TestLandedCostVoucher.test_vendor_invoice_change_refetches_amount_left_unchanged`
+
+---
+
+<a id="e-stk-rcpt-dlv-1050"></a>
+
+### E-STK-RCPT-DLV-1050 · Related documents shown on a Delivery Note
+
+`data-model` · trigger `client` · applies to Delivery Note · confidence high
+
+The Delivery Note's connections view groups related documents. Most link back through `delivery_note`; Stock Entry uses `delivery_note_no`, Quality Inspection `reference_name`, Auto Repeat `reference_document` and Purchase Receipt `inter_company_reference`. Sales Order, Material Request and Purchase Order are found from the item rows, and Sales Invoice through both the item field `against_sales_invoice` and links from the invoice.
+
+**Evidence** [delivery_note_dashboard.py L4–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note_dashboard.py#L4-L31) `get_data`
+
+---
+
+<a id="e-stk-rcpt-dlv-1051"></a>
+
+### E-STK-RCPT-DLV-1051 · Add bundle components from the form dialog
+
+`automation` · trigger `client` · applies to buying documents · confidence high
+
+The form dialog for getting items from a Product Bundle offers only enabled bundles and asks for a quantity, which defaults to 1. It sends the document's currency, buying price list and rates to `get_items_from_product_bundle`. When items come back, an empty first item row is dropped and one new row is added to `items` for each returned item, copying every non-empty value except `doctype`.
+
+**Edge cases**
+
+- Dismissing the dialog makes no request.
+
+**Evidence** [buying.js L636–678](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L636-L678) `<module>`; [buying.js L689–707](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L689-L707) `<module>`; [packed_item.py L813–829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L813-L829) `get_items_from_product_bundle`
+
+---
+
+<a id="e-stk-rcpt-dlv-1052"></a>
+
+### E-STK-RCPT-DLV-1052 · Receipt linked document panel
+
+`integration` · trigger `form-dashboard` · applies to Purchase Receipt · confidence high
+
+The receipt's connections panel lists related Purchase Invoice, Landed Cost Voucher, Asset and Stock Reservation Entry records; referenced Material Request, Purchase Order, Quality Inspection and Project records; returns (other Purchase Receipt records); and Auto Repeat. Linking fields are `purchase_receipt` for invoices and assets, `receipt_document` for landed cost vouchers, `return_against` for returns, `from_voucher_no` for reservations, `reference_name` for inspections and `reference_document` for auto repeat. Material Request, Purchase Order and Project are read from the receipt's item rows.
+
+**Evidence** [purchase_receipt_dashboard.py L4–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt_dashboard.py#L4-L36) `get_data`
+
+---
+
+<a id="e-stk-rcpt-dlv-1053"></a>
+
+### E-STK-RCPT-DLV-1053 · Touch and notify the inspected document
+
+`state` · trigger `called-by:update_qc_reference` · applies to Quality Inspection · confidence high
+
+After updating item rows of a named non-Job Card reference, the reference document's `modified` timestamp is set to the inspection's own modification time, whether or not any row matched. Then, for any reference type including Job Card, if the reference has both a type and a name and the record exists, a realtime update notice is published for it.
+
+**Edge cases**
+
+- A reference that no longer exists gets no notice.
+- A user who has the parent open sees it as changed, so an old copy of the parent is stale after an inspection is linked or unlinked.
+
+**Evidence** [quality_inspection.py L374–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L374-L386) `QualityInspection.update_qc_reference`
+
+**Tests cited** `TestQualityInspection.test_doc_update_published_for_reference_on_submit`
+
+---
+
+<a id="e-stk-rcpt-dlv-1055"></a>
+
+### E-STK-RCPT-DLV-1055 · Stored readings are re-read in the current user format
+
+`calculation` · trigger `validate` · applies to Quality Inspection · confidence high
+
+Readings are kept as typed text, and every validation that evaluates them parses the text with the number format of the user who is saving or submitting, not the format of the user who typed it. A stored entry that does not parse in that format is exempt from the refusal of [E-STK-RCPT-DLV-045](/kb/rules/e-stk-rcpt-dlv-1/#e-stk-rcpt-dlv-045) but counts as 0 in the limit test or formula. The same inspection can therefore change from Accepted to Rejected (or the reverse) when another user saves or submits it.
+
+**Conditions**
+
+- The reading row is numeric and not manual.
+
+**Edge cases**
+
+- A value typed with a comma as decimal mark fails the grouping test under a dot decimal format and is evaluated as 0.
+- The existing test of this situation only asserts that submission succeeds, not the resulting decision.
+
+**Porting notes**
+
+- Storing parsed numeric values would avoid the dependence on the reader's locale, but changes behaviour.
+
+**Evidence** [quality_inspection.py L431–432](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L431-L432) `QualityInspection.validate_reading_number_format`; [quality_inspection.py L731–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L731-L738) `parse_float`; [quality_inspection.py L709–713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L709-L713) `parse_reading`; [quality_inspection.py L466–470](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L466-L470) `QualityInspection.min_max_criteria_passed`
+
+**Tests cited** `TestQualityInspection.test_stored_reading_stays_submittable_in_another_number_format`
+
+---
+
+<a id="e-stk-rcpt-dlv-106"></a>
+
+### E-STK-RCPT-DLV-106 · Vendor total
+
+`calculation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+Reset `total_vendor_invoices_cost` and add every numeric vendor row amount without rounding.
+
+**Conditions**
+
+- Reset `total_vendor_invoices_cost` and add every numeric vendor row amount without rounding.
+
+**Formula**
+
+`total_vendor_invoices_cost` = sum of vendor amounts
+
+**Evidence** [landed_cost_voucher.py L114–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L114-L117) `LandedCostVoucher.set_total_vendor_invoices_cost`
+
+**Tests cited** `TestLandedCostVoucher.test_vendor_invoice_claims_add_up_and_are_capped`
+
+---
+
+<a id="e-stk-rcpt-dlv-107"></a>
+
+### E-STK-RCPT-DLV-107 · Draft item ownership
+
+`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+For each item row that is still a draft row and carries `purchase_receipt_item`, a row with that name and with the selected receipt as parent must exist in the item table of the receipt type. Other rows are not checked. Stock Entry lines record their source in another field, so they are not checked here.
+
+**Conditions**
+
+- The row's document status is 0 and `purchase_receipt_item` is filled.
+
+**Refused when**
+
+- Missing child or wrong parent reports the incorrect reference and row.
+
+**Edge cases**
+
+- The framework copies the parent's document status onto child rows before validation runs, so during submission the rows are no longer drafts and this check is skipped.
+
+**Evidence** [landed_cost_voucher.py L119–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L119-L137) `LandedCostVoucher.validate_line_items`; [landed_cost_voucher.py L80–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L80-L83) `LandedCostVoucher.get_items_from_purchase_receipts`; [document.py L1080–1085](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1080-L1085) `Document.set_docstatus`; [document.py L839–846](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L839-L846) `Document._save`
+
+---
+
+<a id="e-stk-rcpt-dlv-108"></a>
+
+### E-STK-RCPT-DLV-108 · Receipt presence
+
+`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+Require a nonempty list of receipt references before processing a voucher.
+
+**Conditions**
+
+- Require a nonempty list of receipt references before processing a voucher.
+
+**Refused when**
+
+- An empty list requires a receipt document.
+
+**Evidence** [landed_cost_voucher.py L139–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L139-L141) `LandedCostVoucher.check_mandatory`
+
+---
+
+<a id="e-stk-rcpt-dlv-109"></a>
+
+### E-STK-RCPT-DLV-109 · Receipt eligibility
+
+`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+Read cached status and company for each reference. Require submission and exact company match in that order.
+
+**Conditions**
+
+- Read cached status and company for each reference.
+- Require submission and exact company match in that order.
+
+**Refused when**
+
+- Unsubmitted references require submission.
+- Company mismatch identifies actual and required companies.
+
+**Evidence** [landed_cost_voucher.py L143–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L143-L167) `LandedCostVoucher.validate_receipt_documents`
+
+**Tests cited** `TestLandedCostVoucher.test_lcv_validates_company`
+
+---
+
+<a id="e-stk-rcpt-dlv-110"></a>
+
+### E-STK-RCPT-DLV-110 · Stock impact
+
+`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+Purchase Invoices require `update_stock`. Stock Entries must have Manufacture or Repack purpose. Other receipt types skip these additional checks.
+
+**Conditions**
+
+- Purchase Invoices require `update_stock`.
+- Stock Entries must have Manufacture or Repack purpose.
+- Other receipt types skip these additional checks.
+
+**Refused when**
+
+- A nonstock invoice requires stock updating.
+- Other entry purposes are identified and refused.
+
+**Edge cases**
+
+- Other receipt types skip these additional checks.
+
+**Evidence** [landed_cost_voucher.py L169–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L169-L192) `LandedCostVoucher.validate_receipt_documents`
+
+**Tests cited** `TestLandedCostVoucher.test_landed_cost_voucher_against_purchase_invoice`, `TestLandedCostVoucher.test_lcv_rejects_material_transfer_stock_entry`
+
+---
+
+<a id="e-stk-rcpt-dlv-111"></a>
+
+### E-STK-RCPT-DLV-111 · Existing cost lines
+
+`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+Require each existing item to carry a receipt name present in the header list and a cost center. Membership compares names alone.
+
+**Conditions**
+
+- Require each existing item to carry a receipt name present in the header list and a cost center.
+
+**Refused when**
+
+- Missing origin requests item retrieval.
+- An unlisted name identifies the offending item row.
+- Missing cost center identifies row and item.
+
+**Evidence** [landed_cost_voucher.py L194–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L194-L208) `LandedCostVoucher.validate_receipt_documents`
+
+---
+
+<a id="e-stk-rcpt-dlv-112"></a>
+
+### E-STK-RCPT-DLV-112 · Account company
+
+`validation` · trigger `validate` · applies to Landed Cost Voucher · confidence high
+
+After checking account type, compare every cached charge account company against voucher company only under perpetual inventory.
+
+**Conditions**
+
+- After checking account type, compare every cached charge account company against voucher company only under perpetual inventory.
+
+**Settings**
+
+- Company `enable_perpetual_inventory` defaults to off in the lookup for a missing flag. The schema defaults `enable_perpetual_inventory` to enabled.
+
+**Refused when**
+
+- Wrong company reports the account and required company.
+
+**Evidence** [landed_cost_voucher.py L210–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L210-L230) `LandedCostVoucher.validate_expense_accounts`; [__init__.py L79–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L91) `is_perpetual_inventory_enabled`; [company.json L494–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L494-L500) `<module>`
+
+---
 
 <a id="e-stk-rcpt-dlv-113"></a>
 
@@ -42,38 +903,32 @@ Skip empty accounts. Reject group accounts and Stock, Receivable or Payable acco
 
 `calculation` · trigger `validate` · applies to Landed Cost Voucher · confidence medium
 
-Fill absent account currency from account then company. Force company currency rate to one, otherwise retain a supplied rate or request a posting-date exchange rate for account, currency and company. Round each amount to its precision first, multiply by numeric exchange rate and round at base amount precision. Sum base amounts without another rounding.
+For each charge row, an empty `account_currency` is taken from the expense account, else from the company currency. A company-currency row gets `exchange_rate` 1; otherwise a supplied rate is kept, and a missing one is looked up for the posting date, account, currency and company. The `amount` is first rounded to its precision, multiplied by the rate, and rounded to the precision of `base_amount`. The voucher total is the sum of `base_amount` with no further rounding. The lookup takes the latest stored Currency Exchange rate on or before the date, else the inverse of the opposite pair, else an external source, and a lookup that finds nothing results in a rate of 1 rather than a refusal.
 
 **Conditions**
 
 - Force company currency rate to one, otherwise retain a supplied rate or request a posting-date exchange rate for account, currency and company.
 - Sum base amounts without another rounding.
 
-**Steps**
+**Settings**
 
-1. Fill absent account currency from account then company.
-2. Force company currency rate to one, otherwise retain a supplied rate or request a posting-date exchange rate for account, currency and company.
-3. Round each amount to its precision first, multiply by numeric exchange rate and round at base amount precision.
-4. Sum base amounts without another rounding.
+- Accounts Settings `allow_stale` and `stale_days` limit how old a stored rate may be; Currency Exchange Settings `disabled` turns off the external source.
 
 **Refused when**
 
-- A missing exchange rate after lookup is required for that row.
+- A row whose rate is still empty or zero after the lookup is refused and asks for an exchange rate; the lookup normally returns 1 instead of nothing, so this is rarely reached.
+- A lookup for a row whose account cannot be found is refused and asks for a correct account.
 
 **Edge cases**
 
-- Fill absent account currency from account then company.
-- Force company currency rate to one, otherwise retain a supplied rate or request a posting-date exchange rate for account, currency and company.
-
-**Open questions**
-
-- Which exchange source wins when the posting date lacks an exact rate?
+- Stale stored rates are ignored beyond `stale_days` when `allow_stale` is off.
+- When the external source is disabled or fails, the underlying rate function gives 0, which the account-level lookup turns into 1.
 
 **Formula**
 
 `total_taxes_and_charges` = sum of rounded `base_amount`
 
-**Evidence** [landed_cost_voucher.py L90–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L90-L91) `LandedCostVoucher.validate`; [landed_cost_voucher.py L334–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L334-L335) `LandedCostVoucher.set_total_taxes_and_charges`; [taxes_and_totals.py L1608–1614](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1608-L1614) `<module>`; [taxes_and_totals.py L1616–1621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1616-L1621) `init_landed_taxes_and_totals.set_account_currency`; [taxes_and_totals.py L1623–1637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1623-L1637) `init_landed_taxes_and_totals.set_exchange_rate`; [taxes_and_totals.py L1639–1642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1639-L1642) `init_landed_taxes_and_totals.set_amounts_in_company_currency`
+**Evidence** [landed_cost_voucher.py L90–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L90-L91) `LandedCostVoucher.validate`; [landed_cost_voucher.py L334–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L334-L335) `LandedCostVoucher.set_total_taxes_and_charges`; [taxes_and_totals.py L1608–1614](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1608-L1614) `<module>`; [taxes_and_totals.py L1616–1621](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1616-L1621) `init_landed_taxes_and_totals.set_account_currency`; [taxes_and_totals.py L1623–1637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1623-L1637) `init_landed_taxes_and_totals.set_exchange_rate`; [taxes_and_totals.py L1639–1642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1639-L1642) `init_landed_taxes_and_totals.set_amounts_in_company_currency`; [journal_entry.py L1794–1795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1794-L1795) `get_exchange_rate`; [journal_entry.py L1805–1817](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1805-L1817) `get_exchange_rate`; [utils.py L117–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L117-L137) `get_exchange_rate`; [utils.py L203–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L203-L210) `get_exchange_rate`; [utils.py L72–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L72-L98) `get_stored_exchange_rate`
 
 **Tests cited** `TestLandedCostVoucher.test_multi_currency_lcv`
 
@@ -98,8 +953,9 @@ Only for perpetual inventory, collect voucher-company mandatory dimensions and a
 
 - Skip if both sets are empty.
 - For each populated charge account use profit and loss requirements for that report type and balance sheet requirements otherwise.
+- Disabled accounting dimensions and disabled dimension filters are ignored. The account filter rules are read without a company restriction.
 
-**Evidence** [landed_cost_voucher.py L248–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L248-L289) `LandedCostVoucher.validate_mandatory_dimensions`
+**Evidence** [landed_cost_voucher.py L248–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L248-L289) `LandedCostVoucher.validate_mandatory_dimensions`; [accounting_dimension.py L326–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L326-L330) `get_checks_for_pl_and_bs_accounts`; [accounting_dimension_filter.py L72–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L72-L85) `get_dimension_filter_map`
 
 **Tests cited** `TestLandedCostVoucherAccountingDimensions.test_mandatory_pl_dimension_is_satisfied_by_charge_row`
 
@@ -220,7 +1076,7 @@ At submission sum numeric values under lowercased basis, using `applicable_charg
 
 `validation` · trigger `on_submit` · applies to Landed Cost Voucher · confidence high
 
-At applicable charge field precision for company default currency round total taxes less summed item charges. Absorb smaller discrepancies on basis-compatible rows then validate signs.
+On submission the system takes the total charges less the sum of the item charges and rounds it at the precision of `applicable_charges` in the company's default currency. A difference of at least two units of the last decimal place is refused. A smaller difference is pushed onto the rows that follow the basis total, and then the charge signs are checked. This adjustment changes only the rows held in memory: the submit hook does not write the voucher's item rows again, and the receipt recalculation that follows reads the stored rows.
 
 **Conditions**
 
@@ -230,7 +1086,11 @@ At applicable charge field precision for company default currency round total ta
 
 - An absolute rounded discrepancy at least two units of the last decimal place requires matching totals.
 
-**Evidence** [landed_cost_voucher.py L386–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L386-L406) `LandedCostVoucher.validate_applicable_charges_for_item`
+**Porting notes**
+
+- With manual distribution the stored shares, and so the amounts applied to the receipts, can keep a difference below the two-unit limit although the returned document shows it absorbed. Automatic distribution already balances the shares during validation ([E-STK-RCPT-DLV-118](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-118)).
+
+**Evidence** [landed_cost_voucher.py L386–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L386-L406) `LandedCostVoucher.validate_applicable_charges_for_item`; [landed_cost_voucher.py L458–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L458-L462) `LandedCostVoucher.on_submit`; [document.py L856–866](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L856-L866) `Document._save`; [stock_controller.py L1618–1623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1618-L1623) `StockController.get_landed_cost_by_receipt_row`
 
 **Tests cited** `TestLandedCostVoucher.test_manual_rounding_difference_keeps_shares_non_negative`
 
@@ -302,7 +1162,7 @@ Use negative direction only for negative total charges. Reverse it for row bases
 
 ### E-STK-RCPT-DLV-123 · Receipt summary
 
-`integration` · trigger `api:erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher.LandedCostVoucher.get_receipt_document_details` · applies to Landed Cost Voucher · confidence high
+`integration` · trigger `api:erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher.LandedCostVoucher.get_receipt_document_details, client` · applies to Landed Cost Voucher · confidence high
 
 After access check return supplier and posting date with base grand total for Purchase Invoice and Purchase Receipt or total for Subcontracting Receipt. Stock Entry returns only total incoming value as grand total.
 
@@ -316,7 +1176,11 @@ After access check return supplier and posting date with base grand total for Pu
 1. After access check return supplier and posting date with base grand total for Purchase Invoice and Purchase Receipt or total for Subcontracting Receipt.
 2. Stock Entry returns only total incoming value as grand total.
 
-**Evidence** [landed_cost_voucher.py L436–456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L436-L456) `LandedCostVoucher.get_receipt_document_details`
+**Edge cases**
+
+- The Landed Cost Voucher form calls this when a receipt document is chosen and copies the returned values into that receipt row.
+
+**Evidence** [landed_cost_voucher.py L436–456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L436-L456) `LandedCostVoucher.get_receipt_document_details`; [landed_cost_voucher.js L190–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L190-L208) `<module>`
 
 **Tests cited** `TestLandedCostVoucher.test_receipt_reads_need_document_access`
 
@@ -345,9 +1209,9 @@ Submission checks allocation first. Both submission and cancellation then rebuil
 
 ### E-STK-RCPT-DLV-125 · Project refresh
 
-`automation` · trigger `validate` · applies to Landed Cost Voucher · confidence medium
+`automation` · trigger `on_submit, on_cancel` · applies to Landed Cost Voucher · confidence medium
 
-Only when Buying Settings `project_update_frequency` is Each Transaction, collect distinct inherited project dimensions excluding null and empty and request purchase cost recomputation.
+Only when Buying Settings `project_update_frequency` is Each Transaction, the system collects the distinct `project` values of the voucher's items, taken from the item, else its receipt line, else the receipt header, leaving out empty ones. For each it locks the Project, recomputes `total_purchase_cost` from the purchase cost query and writes that figure to the database.
 
 **Conditions**
 
@@ -361,11 +1225,7 @@ Only when Buying Settings `project_update_frequency` is Each Transaction, collec
 
 - Only when Buying Settings `project_update_frequency` is Each Transaction, collect distinct inherited project dimensions excluding null and empty and request purchase cost recomputation.
 
-**Open questions**
-
-- Which other project cost components are recomputed externally?
-
-**Evidence** [landed_cost_voucher.py L469–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L469-L475) `LandedCostVoucher.update_project_purchase_cost`; [buying_settings.json L215–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L215-L221) `<module>`
+**Evidence** [landed_cost_voucher.py L469–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L469-L475) `LandedCostVoucher.update_project_purchase_cost`; [buying_settings.json L215–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L215-L221) `<module>`; [landed_cost_voucher.py L313–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L313-L332) `LandedCostVoucher.get_receipt_dimension`; [project.py L1057–1060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L1057-L1060) `update_purchase_cost`
 
 ---
 
@@ -387,7 +1247,11 @@ For each distinct vendor invoice write `claimed_landed_cost_amount` from summed 
 1. For each distinct vendor invoice write `claimed_landed_cost_amount` from summed numeric submitted claim rows for that invoice.
 2. The shared sum can exclude a specified parent and lock results, neither requested for this write.
 
-**Evidence** [landed_cost_voucher.py L477–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L477-L484) `LandedCostVoucher.update_claimed_landed_cost`; [landed_cost_voucher.py L706–719](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L706-L719) `get_claimed_landed_cost`
+**Edge cases**
+
+- A vendor invoice row without an invoice leads to a database write with no name, which does nothing for Purchase Invoice.
+
+**Evidence** [landed_cost_voucher.py L477–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L477-L484) `LandedCostVoucher.update_claimed_landed_cost`; [landed_cost_voucher.py L706–719](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L706-L719) `get_claimed_landed_cost`; [database.py L983–985](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L983-L985) `Database.set_value`
 
 **Tests cited** `TestLandedCostVoucher.test_vendor_invoice_claims_add_up_and_are_capped`
 
@@ -405,11 +1269,16 @@ Combine numeric claims per invoice. Lock invoice base total and submitted claims
 
 - Excess identifies invoice, attempted claim and available amount.
 
+**Edge cases**
+
+- The check reads only `base_total` and earlier claims; it does not test that the invoice is submitted, belongs to the company or is otherwise eligible.
+- A row with an amount but no `vendor_invoice` reads an empty invoice total, so a positive amount is refused.
+
 **Porting notes**
 
 - Maintain row locks until the surrounding transaction ends.
 
-**Evidence** [landed_cost_voucher.py L486–505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L486-L505) `LandedCostVoucher.validate_vendor_invoice_claims`
+**Evidence** [landed_cost_voucher.py L486–505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L486-L505) `LandedCostVoucher.validate_vendor_invoice_claims`; [database.py L687–729](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L687-L729) `Database.get_values`; [landed_cost_vendor_invoice.json L13–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json#L13-L18) `<module>`
 
 **Tests cited** `TestLandedCostVoucher.test_vendor_invoice_claims_add_up_and_are_capped`
 
@@ -505,6 +1374,7 @@ For each receipt while the voucher is not cancelled, check every fixed asset lin
 **Edge cases**
 
 - Find noncancelled Assets by item and purchase invoice for invoice origins or purchase receipt otherwise.
+- The asset quantity is compared with each voucher line's own `qty`, so two lines of the same item and receipt are not added together.
 
 **Evidence** [landed_cost_voucher.py L552–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L552-L588) `LandedCostVoucher.validate_asset_qty_and_status`
 
@@ -533,8 +1403,9 @@ For nonasset rows with serials retain list inputs or split comma and newline tex
 **Edge cases**
 
 - For nonempty lists overwrite matching Serial No purchase rates with row valuation rate.
+- The update covers every row of the receipt document, not only the rows on the voucher, and also runs on cancellation, writing the recalculated rate back.
 
-**Evidence** [landed_cost_voucher.py L590–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L590-L600) `LandedCostVoucher.update_rate_in_serial_no_for_non_asset_items`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`
+**Evidence** [landed_cost_voucher.py L590–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L590-L600) `LandedCostVoucher.update_rate_in_serial_no_for_non_asset_items`; [serial_no.py L163–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L163-L167) `get_serial_nos`; [landed_cost_voucher.py L529–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L529-L533) `LandedCostVoucher.update_landed_cost`
 
 **Tests cited** `TestLandedCostVoucher.test_landed_cost_voucher_for_serialized_item`, `TestLandedCostVoucher.test_serialized_lcv_delivered`
 
@@ -773,70 +1644,48 @@ For cost center, project and accounting dimensions choose charge value then vouc
 
 <a id="e-stk-rcpt-dlv-140"></a>
 
-### E-STK-RCPT-DLV-140 · Charge events
+### E-STK-RCPT-DLV-140 · Landed Cost Voucher · total charges and recalculation triggers
 
 `calculation` · trigger `client` · applies to Landed Cost Voucher · confidence high
 
-Use company currency labels when set. Request items only with references and redistribute on response, basis change or removal. Account and amount edits request account currency and base amount. The amount handler sums numeric base amounts then redistributes.
-
-**Conditions**
-
-- Use company currency labels when set.
-- Request items only with references and redistribute on response, basis change or removal.
-
-**Steps**
-
-1. Use company currency labels when set.
-2. Request items only with references and redistribute on response, basis change or removal.
-3. Account and amount edits request account currency and base amount.
-4. The amount handler sums numeric base amounts then redistributes.
+Changing a charge `amount` sets `total_taxes_and_charges` to the unrounded sum of all charge rows' `base_amount` and redistributes the charges over the items. Changing `distribute_charges_based_on` or removing an item row redistributes without recomputing the total. Fetching items from receipts also redistributes when the server call returns.
 
 **Refused when**
 
-- Without references prompt for receipts.
+- Fetching items is not started when no receipt row has been entered; the user is asked to enter one.
+
+**Open questions**
+
+- The voucher handler for `amount` and the row handler that refreshes `base_amount` react to the same change; their order is decided by the framework, so the total may be computed before the new base amount is written.
 
 **Formula**
 
-`total_taxes_and_charges` = sum of `base_amount`
+`total_taxes_and_charges` = sum(`base_amount`)
 
-**Evidence** [landed_cost_voucher.js L6–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L6-L8) `<module>`; [landed_cost_voucher.js L38–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L38-L74) `<module>`; [landed_cost_voucher.js L135–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L135-L154) `<module>`
+**Evidence** [landed_cost_voucher.js L47–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L47-L73) `<module>`; [landed_cost_voucher.js L135–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L135-L141) `<module>`
 
 ---
 
 <a id="e-stk-rcpt-dlv-141"></a>
 
-### E-STK-RCPT-DLV-141 · Browser allocation
+### E-STK-RCPT-DLV-141 · Landed Cost Voucher · browser allocation of charges to items
 
 `calculation` · trigger `client` · applies to Landed Cost Voucher · confidence high
 
-With taxes outside manual mode sum lowercase basis values and round at first row precision. On zero clear shares and alert only with rows. Otherwise multiply each basis by total before division, rounding at individual charge precision. Absorb rounded residual in reverse across all rows with signed reductions capped at signed shares, rounding changes and remainder at first charge precision.
+When there are charge rows and the basis is not Distribute Manually, the item field named by the lower-cased `distribute_charges_based_on` is summed and the sum rounded to that field's precision. Each item's `applicable_charges` is its basis times `total_taxes_and_charges` divided by that sum, rounded to the precision of `applicable_charges`. The rounding difference is then absorbed starting from the last row and moving backward: a difference in the same direction as the total goes entirely to the first row visited, and an opposite difference reduces each row by at most its own share.
 
 **Conditions**
 
-- With taxes outside manual mode sum lowercase basis values and round at first row precision.
-- On zero clear shares and alert only with rows.
-- Otherwise multiply each basis by total before division, rounding at individual charge precision.
-- Absorb rounded residual in reverse across all rows with signed reductions capped at signed shares, rounding changes and remainder at first charge precision.
-
-**Steps**
-
-1. With taxes outside manual mode sum lowercase basis values and round at first row precision.
-2. On zero clear shares and alert only with rows.
-3. Otherwise multiply each basis by total before division, rounding at individual charge precision.
-4. Absorb rounded residual in reverse across all rows with signed reductions capped at signed shares, rounding changes and remainder at first charge precision.
-
-**Refused when**
-
-- A zero basis with rows produces a warning.
+- The voucher has at least one charge row.
 
 **Edge cases**
 
-- On zero clear shares and alert only with rows.
-- Otherwise multiply each basis by total before division, rounding at individual charge precision.
+- When the basis sum is 0, every item's charges are set to 0 and, if there are items, a red alert says the charges cannot be distributed.
+- With Distribute Manually or with no charge rows nothing is changed.
 
 **Formula**
 
-share = rounded row basis × total charges divided by rounded basis sum
+`applicable_charges` = round(item basis value * `total_taxes_and_charges` / `total_item_cost`); `diff` = round(total - `total_charges`)
 
 **Evidence** [landed_cost_voucher.js L75–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L75-L134) `<module>`
 
@@ -844,21 +1693,11 @@ share = rounded row basis × total charges divided by rounded basis sum
 
 <a id="e-stk-rcpt-dlv-142"></a>
 
-### E-STK-RCPT-DLV-142 · Cost source controls
+### E-STK-RCPT-DLV-142 · Landed Cost Voucher · receipt and vendor invoice choices and fetches
 
 `defaulting` · trigger `client` · applies to Landed Cost Voucher · confidence high
 
-Offer submitted company receipts, limiting invoices to stock updating and Stock Entry to Manufacture or Repack. Search vendor invoices by company. For populated receipt or invoice selections merge returned receipt details or available amount into the child and refresh.
-
-**Conditions**
-
-- For populated receipt or invoice selections merge returned receipt details or available amount into the child and refresh.
-
-**Steps**
-
-1. Offer submitted company receipts, limiting invoices to stock updating and Stock Entry to Manufacture or Repack.
-2. Search vendor invoices by company.
-3. For populated receipt or invoice selections merge returned receipt details or available amount into the child and refresh.
+Receipt choices are submitted documents of the voucher's company of the chosen `receipt_document_type`; a Purchase Invoice must also have `update_stock` set and a Stock Entry must have purpose Manufacture or Repack. Vendor invoices are searched with `get_vendor_invoices` for the company. Choosing a receipt merges the result of `get_receipt_document_details` into its row, and choosing a vendor invoice merges the result of `get_vendor_invoice_amount`.
 
 **Evidence** [landed_cost_voucher.js L156–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js#L156-L233) `<module>`
 
@@ -885,6 +1724,10 @@ Use item and warehouse to read actual and projected Bin quantities. Missing bins
 
 - Missing bins give zero on the child and an empty mapping in the lookup helper, which otherwise takes the first match.
 
+**Porting notes**
+
+- No caller of `set_actual_and_projected_qty` was found in the application; packing reads the Bin through `get_packed_item_bin_qty` instead ([E-STK-RCPT-DLV-162](/kb/rules/e-stk-rcpt-dlv-2/#e-stk-rcpt-dlv-162)).
+
 **Evidence** [packed_item.py L69–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L69-L78) `PackedItem.set_actual_and_projected_qty`; [packed_item.py L764–772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L764-L772) `get_packed_item_bin_qty`
 
 **Tests cited** `TestDeliveryNote.test_bin_details_of_packed_item`
@@ -895,7 +1738,7 @@ Use item and warehouse to read actual and projected Bin quantities. Missing bins
 
 ### E-STK-RCPT-DLV-144 · Packing eligibility
 
-`automation` · trigger `validate` · applies to Packed Item · confidence high
+`automation` · trigger `validate, called-by:SalesOrder, Quotation, DeliveryNote and SalesInvoice validation, Update Items and order mapping` · applies to Packed Item · confidence high
 
 Skip subcontracted documents and `update_after_submit` actions. Enable child pricing only without `return_against` and with `editable_bundle_item_rates`. Index stale rows, fetch order rows unless supplied, retrieve past returns only on returns and decide reset. Process only enabled bundles matching `new_item_code`.
 
@@ -920,8 +1763,9 @@ Skip subcontracted documents and `update_after_submit` actions. Enable child pri
 **Edge cases**
 
 - Skip subcontracted documents and `update_after_submit` actions.
+- A Sales Invoice that does not update stock does not run this; its packed rows are cleared instead.
 
-**Evidence** [packed_item.py L81–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L81-L108) `make_packing_list`; [packed_item.py L184–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L184-L185) `is_product_bundle`; [selling_settings.json L205–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L205-L213) `<module>`
+**Evidence** [packed_item.py L81–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L81-L108) `make_packing_list`; [packed_item.py L184–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L184-L185) `is_product_bundle`; [selling_settings.json L205–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L205-L213) `<module>`; [sales_order.py L321–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L321-L321) `SalesOrder.validate`; [delivery_note.py L329–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L329-L329) `DeliveryNote.validate`; [quotation.py L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L166-L166) `Quotation.validate`; [sales_invoice.py L1653–1659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1653-L1659) `SalesInvoice.update_packing_list`; [accounts_controller.py L5385–5389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5385-L5389) `update_child_qty_rate`
 
 **Tests cited** `TestPackedItem.test_adding_bundle_item`, `TestPackedItem.test_return_keeps_bundle_rate_of_original`
 
@@ -947,6 +1791,10 @@ For every component occurrence use one row per pick location or one without loca
 2. Reuse or create, apply basic fields then split return override, stock and price, then location overrides.
 3. Accumulate eligible prices only for nonzero parent quantities.
 4. Remove unused picks only without reset and apply accumulated rates when present.
+
+**Edge cases**
+
+- When the table is not reset, earlier packed rows that no component consumes stay on the document unless they belong to a row linked to a Pick List (for example after the bundle definition changed).
 
 **Evidence** [packed_item.py L105–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L105-L144) `make_packing_list`
 
@@ -990,7 +1838,7 @@ Read component code, quantity, unit and description from enabled bundles joined 
 
 ### E-STK-RCPT-DLV-147 · Surviving components
 
-`integration` · trigger `called-by:get_kept_packed_items` · applies to Packed Item · confidence high
+`integration` · trigger `called-by:get_kept_packed_items, called-by:get_current_packed_items` · applies to Packed Item · confidence high
 
 For item codes represented as packed parents, pair components with order rows. Consume the first reusable packed row per occurrence, yielding that row, parent and stock quantity per unit in the retained unit. Skip unmatched occurrences.
 
@@ -1009,7 +1857,7 @@ For item codes represented as packed parents, pair components with order rows. C
 
 - Skip unmatched occurrences.
 
-**Evidence** [packed_item.py L156–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L156-L181) `get_kept_packed_items`
+**Evidence** [packed_item.py L156–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L156-L181) `get_kept_packed_items`; [get_item_details.py L479–485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L479-L485) `get_current_packed_items`
 
 **Tests cited** `TestDeliveryNote.test_auto_set_batch_counts_a_packed_item_at_its_bundle_row_qty_now`, `TestDeliveryNote.test_auto_set_batch_skips_a_packed_item_of_a_removed_bundle_row`
 
@@ -1161,7 +2009,7 @@ Prefer first stale row sharing any case-insensitive serial or matching warehouse
 
 ### E-STK-RCPT-DLV-153 · Picked rate
 
-`state` · trigger `called-by:set_incoming_rate_from_bundle` · applies to Packed Item · confidence high
+`state` · trigger `called-by:set_incoming_rate_from_bundle, called-by:get_serial_and_batch_bundle, called-by:StockController.create_auto_picked_bundle` · applies to Packed Item · confidence high
 
 Persist bundle average rounded at incoming rate precision unless cached Item has serial numbers with individual valuation disabled. In that case leave the rate unchanged.
 
@@ -1181,8 +2029,9 @@ Persist bundle average rounded at incoming rate precision unless cached Item has
 **Edge cases**
 
 - In that case leave the rate unchanged.
+- The outward bundle routine calls it for whatever row it made a bundle for, so ordinary item rows receive the rate too; the picking routine calls it only for packed rows.
 
-**Evidence** [packed_item.py L333–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L333-L337) `set_incoming_rate_from_bundle`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`; [item.json L547–555](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.json#L547-L555) `<module>`
+**Evidence** [packed_item.py L333–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L333-L337) `set_incoming_rate_from_bundle`; [utils.py L571–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L571-L576) `is_serial_no_wise_valuation_disabled`; [item.json L547–555](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.json#L547-L555) `<module>`; [selling_controller.py L1522–1524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1522-L1524) `get_serial_and_batch_bundle`; [stock_controller.py L648–652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L648-L652) `StockController.create_auto_picked_bundle`
 
 **Tests cited** `TestDeliveryNote.test_packed_item_incoming_rate_is_of_the_batch_picked_on_submit`, `TestDeliveryNote.test_packed_item_incoming_rate_of_serial_nos_valued_as_a_pool`
 
@@ -1192,7 +2041,7 @@ Persist bundle average rounded at incoming rate precision unless cached Item has
 
 ### E-STK-RCPT-DLV-154 · Location criteria
 
-`defaulting` · trigger `called-by:get_location_filters` · applies to Packed Item · confidence high
+`defaulting` · trigger `called-by:get_location_filters, called-by:get_returned_qty_by_delivered_packed_item, called-by:update_rate_on_delivery_and_sales_return` · applies to Packed Item · confidence high
 
 Identify rows by `serial_and_batch_bundle` alone when populated, otherwise by warehouse alone.
 
@@ -1204,7 +2053,7 @@ Identify rows by `serial_and_batch_bundle` alone when populated, otherwise by wa
 
 - Identify rows by `serial_and_batch_bundle` alone when populated, otherwise by warehouse alone.
 
-**Evidence** [packed_item.py L340–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L340-L344) `get_location_filters`
+**Evidence** [packed_item.py L340–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L340-L344) `get_location_filters`; [stock_ledger.py L2358–2363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2358-L2363) `update_entries_after.update_rate_on_delivery_and_sales_return`; [sales_and_purchase_return.py L1324–1328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1324-L1328) `get_returned_qty_by_delivered_packed_item`
 
 ---
 
@@ -1289,6 +2138,10 @@ Multiply numeric component quantity by its stock conversion then apply order rat
 1. Multiply numeric component quantity by its stock conversion then apply order ratio protection.
 2. Multiply that result by parent stock quantity and round once to Packed Item quantity precision.
 
+**Edge cases**
+
+- The same per-unit component quantity is also used for return validation, pick lists and the valuation rate shown for a bundle.
+
 **Porting notes**
 
 - Keep the shared behavior consistent across these local callers. They include `get_pick_list_locations`, `update_packed_item_basic_data`.
@@ -1297,7 +2150,7 @@ Multiply numeric component quantity by its stock conversion then apply order rat
 
 qty = rounded component stock per unit × parent `stock_qty`
 
-**Evidence** [packed_item.py L400–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L400-L406) `get_packed_qty`; [packed_item.py L409–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L409-L413) `get_component_stock_qty_per_unit`
+**Evidence** [packed_item.py L400–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L400-L406) `get_packed_qty`; [packed_item.py L409–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L409-L413) `get_component_stock_qty_per_unit`; [sales_and_purchase_return.py L376–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L376-L377) `validate_returned_bundle_components`; [pick_list.py L1084–1086](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1084-L1086) `PickList._get_product_bundle_qty_map`; [get_item_details.py L313–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L313-L319) `set_valuation_rate`
 
 **Tests cited** `TestPackedItem.test_component_uom_is_converted_to_stock_qty`, `TestPackedItem.test_update_items_packs_exact_component_qty_on_qty_increase`
 
@@ -1507,7 +2360,7 @@ Return empty without source rows. Join packed rows of specified parent type and 
 
 ### E-STK-RCPT-DLV-165 · Match duplicate components
 
-`integration` · trigger `called-by:get_component_order_rows` · applies to Packed Item · confidence high
+`integration` · trigger `called-by:get_component_order_rows, called-by:validate_returned_bundle_components` · applies to Packed Item · confidence high
 
 Consume the first matching parent and component per occurrence. On returns group deliveries by order packed link or own name, consume group leaders and expand each matched group to all locations. Retain one empty pairing for misses.
 
@@ -1529,7 +2382,7 @@ Consume the first matching parent and component per occurrence. On returns group
 
 - Keep the shared behavior consistent across these local callers. They include `get_component_order_rows`, `get_order_packed_item_pairs`.
 
-**Evidence** [packed_item.py L540–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L540-L544) `pop_order_packed_item`; [packed_item.py L547–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L547-L569) `get_component_order_rows`
+**Evidence** [packed_item.py L540–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L540-L544) `pop_order_packed_item`; [packed_item.py L547–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L547-L569) `get_component_order_rows`; [sales_and_purchase_return.py L365–367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L365-L367) `validate_returned_bundle_components`
 
 **Tests cited** `TestPackedItem.test_updating_bundle_with_a_repeated_component`, `TestPackedItem.test_returning_partial_bundles`
 
@@ -1539,7 +2392,7 @@ Consume the first matching parent and component per occurrence. On returns group
 
 ### E-STK-RCPT-DLV-166 · Pair existing rows
 
-`integration` · trigger `called-by:get_order_packed_item_pairs` · applies to Packed Item · confidence high
+`integration` · trigger `called-by:get_order_packed_item_pairs, called-by:set_serial_batch_for_bundle_reservation, called-by:SellingController reservation update` · applies to Packed Item · confidence high
 
 For each item match packed parent detail to name or index. Prefer source packed lookup by explicit link allowing reuse, otherwise consume next matching occurrence from the source list. Emit only matched pairs.
 
@@ -1559,7 +2412,7 @@ For each item match packed parent detail to name or index. Prefer source packed 
 
 - Prefer source packed lookup by explicit link allowing reuse, otherwise consume next matching occurrence from the source list.
 
-**Evidence** [packed_item.py L572–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L572-L590) `get_order_packed_item_pairs`
+**Evidence** [packed_item.py L572–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L572-L590) `get_order_packed_item_pairs`; [sales_order.py L1467–1467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1467-L1467) `set_serial_batch_for_bundle_reservation`; [selling_controller.py L1240–1243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1240-L1243) `SellingController.update_stock_reservation_entries`
 
 **Tests cited** `TestPackedItem.test_mapped_docs_keep_order_packed_item_warehouse`
 
@@ -1780,7 +2633,7 @@ Join packed rows by parent, type and detail to submitted Delivery Note and stock
 
 `defaulting` · trigger `called-by:make_packing_list` · applies to Packed Item · confidence medium
 
-Keep truthy rate. Otherwise use cached item and copied component context with parent company, selling list, currencies and conversion rates, filling missing transaction date from parent. Prefer price list result then item valuation then zero.
+A packed row that already has a nonzero `rate` keeps it. Otherwise the price list rate is looked up with the row's data plus the document's company, selling price list, currency and conversion rates, using the document's `transaction_date` when the row has none; a found price is converted by `plc_conversion_rate` divided by `conversion_rate`. When no price is found, the item's `valuation_rate` is used, else 0.
 
 **Conditions**
 
@@ -1796,12 +2649,13 @@ Keep truthy rate. Otherwise use cached item and copied component context with pa
 
 - Otherwise use cached item and copied component context with parent company, selling list, currencies and conversion rates, filling missing transaction date from parent.
 - Prefer price list result then item valuation then zero.
+- The fallback valuation rate is taken as it is, without converting it into the document currency.
 
 **Open questions**
 
 - Which price-list record wins competing external pricing rules?
 
-**Evidence** [packed_item.py L739–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L739-L761) `update_packed_item_price_data`
+**Evidence** [packed_item.py L739–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L739-L761) `update_packed_item_price_data`; [get_item_details.py L1320–1330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1320-L1330) `get_price_list_rate`
 
 **Tests cited** `TestPackedItem.test_bundle_item_cumulative_price`
 
@@ -1871,7 +2725,7 @@ amount = `bundle_rate` × qty
 
 ### E-STK-RCPT-DLV-177 · Expand bundle request
 
-`integration` · trigger `api:erpnext.stock.doctype.packed_item.packed_item.get_items_from_product_bundle` · applies to Packed Item · confidence medium
+`integration` · trigger `api:erpnext.stock.doctype.packed_item.packed_item.get_items_from_product_bundle, client` · applies to Packed Item · confidence medium
 
 Parse JSON context and fetch enabled components. For each overwrite code and quantity from requested quantity times component quantity times conversion to stock. Force exchange rate one and default currency. Return item detail results in component order.
 
@@ -1890,7 +2744,7 @@ Parse JSON context and fetch enabled components. For each overwrite code and qua
 
 - Which additional fields are populated by the shared item detail service?
 
-**Evidence** [packed_item.py L813–829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L813-L829) `get_items_from_product_bundle`
+**Evidence** [packed_item.py L813–829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L813-L829) `get_items_from_product_bundle`; [buying.js L636–678](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L636-L678) `<module>`
 
 **Tests cited** `TestPackedItem.test_get_items_from_product_bundle_converts_component_uom`
 
@@ -1900,7 +2754,7 @@ Parse JSON context and fetch enabled components. For each overwrite code and qua
 
 ### E-STK-RCPT-DLV-178 · Delivered component quantity
 
-`calculation` · trigger `called-by:get_delivered_qty_of_packed_items` · applies to Packed Item · confidence high
+`calculation` · trigger `called-by:get_delivered_qty_of_packed_items, called-by:StockReservationEntry, called-by:WorkOrder.set_packed_item_qty` · applies to Packed Item · confidence high
 
 Join requested packed names to Sales Order Item by parent detail. Multiply delivered transaction quantity by conversion factor and packed quantity then divide by stock quantity or one if zero. Return by packed name.
 
@@ -1922,7 +2776,7 @@ Join requested packed names to Sales Order Item by parent detail. Multiply deliv
 
 `delivered_qty` × `conversion_factor` × qty / (`stock_qty` or one)
 
-**Evidence** [packed_item.py L832–855](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L832-L855) `get_delivered_qty_of_packed_items`
+**Evidence** [packed_item.py L832–855](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L832-L855) `get_delivered_qty_of_packed_items`; [stock_reservation_entry.py L786–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L786-L789) `StockReservationEntry.get_sales_order_row_pending_qty`; [work_order.py L3148–3152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3148-L3152) `WorkOrder.set_packed_item_qty`
 
 ---
 
@@ -1933,15 +2787,6 @@ Join requested packed names to Sales Order Item by parent detail. Multiply deliv
 `calculation` · trigger `called-by:DeliveryNote.__init__` · applies to Delivery Note · confidence high
 
 Configure `delivered_qty` by `so_detail` against order quantity, combining delivery rows and stock-updating invoice rows in stock units then converting at order factor. Track `per_delivered` and `delivery_status` via `against_sales_order` with delivery overflow checks.
-
-**Conditions**
-
-- Track `per_delivered` and `delivery_status` via `against_sales_order` with delivery overflow checks.
-
-**Steps**
-
-1. Configure `delivered_qty` by `so_detail` against order quantity, combining delivery rows and stock-updating invoice rows in stock units then converting at order factor.
-2. Track `per_delivered` and `delivery_status` via `against_sales_order` with delivery overflow checks.
 
 **Formula**
 
@@ -1961,15 +2806,6 @@ source stock units = qty × `conversion_factor`
 
 Use `si_detail` to apply delivery quantity against invoice quantity without overflow allowance. Use `pick_list_item` to combine stock quantities from notes and stock-updating invoices against `picked_qty` and track pick delivery percentage and status via `against_pick_list`.
 
-**Conditions**
-
-- Use `si_detail` to apply delivery quantity against invoice quantity without overflow allowance.
-
-**Steps**
-
-1. Use `si_detail` to apply delivery quantity against invoice quantity without overflow allowance.
-2. Use `pick_list_item` to combine stock quantities from notes and stock-updating invoices against `picked_qty` and track pick delivery percentage and status via `against_pick_list`.
-
 **Evidence** [delivery_note.py L190–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L190-L220) `DeliveryNote.__init__`
 
 ---
@@ -1985,11 +2821,6 @@ On submit or cancellation only for integer return flag and once per object, mark
 **Conditions**
 
 - On submit or cancellation only for integer return flag and once per object, mark `return_updaters_added`.
-
-**Steps**
-
-1. On submit or cancellation only for integer return flag and once per object, mark `return_updaters_added`.
-2. Accumulate negated quantity times conversion factor from return notes and stock-updating return invoices by `so_detail` converted to order units.
 
 **Porting notes**
 
@@ -2016,20 +2847,10 @@ On submission or cancellation of a return, only when its return updaters have no
 **Conditions**
 
 - On submission or cancellation of a return, only when its return updaters have not already been added, join `dn_detail` to original delivery and track `per_returned` via `return_against`.
-- Compare negative converted quantity with stock quantity, requesting target rounding when enabled.
-
-**Steps**
-
-1. On submission or cancellation of a return, only when its return updaters have not already been added, join `dn_detail` to original delivery and track `per_returned` via `return_against`.
-2. Compare negative converted quantity with stock quantity, requesting target rounding when enabled.
 
 **Settings**
 
 - Stock Settings `allow_to_edit_stock_uom_qty_for_sales` requests target precision. The schema defaults `allow_to_edit_stock_uom_qty_for_sales` to disabled.
-
-**Edge cases**
-
-- Compare negative converted quantity with stock quantity, requesting target rounding when enabled.
 
 **Porting notes**
 
@@ -2056,17 +2877,6 @@ After inherited load, expose `has_unpacked_items` only on drafts. Look up enable
 **Conditions**
 
 - After inherited load, expose `has_unpacked_items` only on drafts.
-- Return true for any main or packed row outside those names with numeric packed quantity below quantity, otherwise false.
-
-**Steps**
-
-1. After inherited load, expose `has_unpacked_items` only on drafts.
-2. Look up enabled bundle names by main item codes.
-3. Return true for any main or packed row outside those names with numeric packed quantity below quantity, otherwise false.
-
-**Edge cases**
-
-- Return true for any main or packed row outside those names with numeric packed quantity below quantity, otherwise false.
 
 **Evidence** [delivery_note.py L264–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L264-L268) `DeliveryNote.onload`; [delivery_note.py L712–719](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L712-L719) `DeliveryNote.has_unpacked_items`; [delivery_note.py L721–727](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L721-L727) `DeliveryNote.get_product_bundle_list`
 
@@ -2085,16 +2895,6 @@ When `print_without_amount` is enabled hide header grand and rounded totals, wor
 **Conditions**
 
 - When `print_without_amount` is enabled hide header grand and rounded totals, words, currency, total and taxes plus row rate, amount, discount amount and percentage and price list rate.
-- Otherwise remove those print overrides before inherited processing.
-
-**Steps**
-
-1. When `print_without_amount` is enabled hide header grand and rounded totals, words, currency, total and taxes plus row rate, amount, discount amount and percentage and price list rate.
-2. Otherwise remove those print overrides before inherited processing.
-
-**Edge cases**
-
-- Otherwise remove those print overrides before inherited processing.
 
 **Evidence** [delivery_note.py L270–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L270-L288) `DeliveryNote.before_print`; [delivery_note.py L271–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L271-L276) `DeliveryNote.before_print.toggle_print_hide`
 
@@ -2104,1453 +2904,18 @@ When `print_without_amount` is enabled hide header grand and rounded totals, wor
 
 ### E-STK-RCPT-DLV-185 · Direct stock lookup
 
-`defaulting` · trigger `called-by:DeliveryNote.set_actual_qty` · applies to Delivery Note · confidence high
+`defaulting` · trigger `called-by:DeliveryNote.set_actual_qty` · applies to Delivery Note · confidence medium
 
 For items with code and warehouse use the first matching Bin actual quantity as a number or zero. Leave incomplete rows alone.
 
 **Conditions**
 
-- For items with code and warehouse use the first matching Bin actual quantity as a number or zero.
-
-**Steps**
-
-1. For items with code and warehouse use the first matching Bin actual quantity as a number or zero.
-2. Leave incomplete rows alone.
+- The row has both `item_code` and `warehouse`.
 
 **Edge cases**
 
-- For items with code and warehouse use the first matching Bin actual quantity as a number or zero.
+- This method is defined on Delivery Note; no server code in the note itself calls it.
 
 **Evidence** [delivery_note.py L290–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L290-L298) `DeliveryNote.set_actual_qty`
-
----
-
-<a id="e-stk-rcpt-dlv-186"></a>
-
-### E-STK-RCPT-DLV-186 · Amendment trip
-
-`state` · trigger `before_insert` · applies to Delivery Note · confidence high
-
-Before inserting an amendment clear the trip reference. Ordinary inserts retain the supplied value.
-
-**Conditions**
-
-- Before inserting an amendment clear the trip reference.
-
-**Steps**
-
-1. Before inserting an amendment clear the trip reference.
-2. Ordinary inserts retain the supplied value.
-
-**Evidence** [delivery_note.py L310–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L310-L312) `DeliveryNote.before_insert`
-
-**Tests cited** `TestDeliveryNote.test_trip_and_transport_details_are_not_copied`
-
----
-
-<a id="e-stk-rcpt-dlv-187"></a>
-
-### E-STK-RCPT-DLV-187 · Order requirement
-
-`validation` · trigger `validate` · applies to Delivery Note · confidence high
-
-Skip returns. When Selling Settings `so_required` equals Yes require `against_sales_order` on every item.
-
-**Conditions**
-
-- Skip returns.
-- When Selling Settings `so_required` equals Yes require `against_sales_order` on every item.
-
-**Settings**
-
-- Selling Settings `so_required` activates the order requirement. The schema declares no explicit default for `so_required`.
-
-**Refused when**
-
-- The first missing order identifies the item requiring it.
-
-**Edge cases**
-
-- Skip returns.
-
-**Evidence** [delivery_note.py L300–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L300-L308) `DeliveryNote.so_required`; [selling_settings.json L109–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L109-L114) `<module>`
-
-**Tests cited** `TestDeliveryNote.test_return_allowed_when_sales_order_required`
-
----
-
-<a id="e-stk-rcpt-dlv-188"></a>
-
-### E-STK-RCPT-DLV-188 · Delivery checks
-
-`automation` · trigger `validate` · applies to Delivery Note · confidence medium
-
-Check posting time and restore return destinations before inherited validation. Check paired references, compute status, enforce order and project rules, check held or closed orders and warehouses. Check whole stock and transaction quantities in their respective units. Compare references, verify pick rows, copy picking bundles, rebuild packing, check putaway and refresh stock.
-
-**Conditions**
-
-- Check posting time and restore return destinations before inherited validation.
-
-**Steps**
-
-1. Check posting time and restore return destinations before inherited validation.
-2. Check paired references, compute status, enforce order and project rules, check held or closed orders and warehouses.
-3. Check whole stock and transaction quantities in their respective units.
-4. Compare references, verify pick rows, copy picking bundles, rebuild packing, check putaway and refresh stock.
-
-**Open questions**
-
-- Which additional constraints do inherited selling, reservation and capacity handlers impose?
-
-**Evidence** [delivery_note.py L314–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L314-L331) `DeliveryNote.validate`
-
----
-
-<a id="e-stk-rcpt-dlv-189"></a>
-
-### E-STK-RCPT-DLV-189 · Default warehouses
-
-`defaulting` · trigger `validate` · applies to Delivery Note · confidence high
-
-Default missing installation status to Not Installed and check reservations. For changed nonempty saved warehouse defaults propagate to saved rows only when none of those row values changed, then recheck write access. Include packed rows only for source and skip supplier-delivered rows for source assignment. Clear a default when main rows have multiple values, ignoring supplier deliveries for source.
-
-**Conditions**
-
-- For changed nonempty saved warehouse defaults propagate to saved rows only when none of those row values changed, then recheck write access.
-- Include packed rows only for source and skip supplier-delivered rows for source assignment.
-- Clear a default when main rows have multiple values, ignoring supplier deliveries for source.
-
-**Steps**
-
-1. Default missing installation status to Not Installed and check reservations.
-2. For changed nonempty saved warehouse defaults propagate to saved rows only when none of those row values changed, then recheck write access.
-3. Include packed rows only for source and skip supplier-delivered rows for source assignment.
-4. Clear a default when main rows have multiple values, ignoring supplier deliveries for source.
-
-**Refused when**
-
-- Failed write access after propagation denies the change.
-
-**Edge cases**
-
-- Default missing installation status to Not Installed and check reservations.
-- Include packed rows only for source and skip supplier-delivered rows for source assignment.
-
-**Evidence** [delivery_note.py L333–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L333-L338) `DeliveryNote.validate`; [transaction_base.py L254–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L254-L276) `TransactionBase.reset_default_field_value`; [transaction_base.py L278–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L278-L300) `TransactionBase.copy_changed_default_field`
-
----
-
-<a id="e-stk-rcpt-dlv-190"></a>
-
-### E-STK-RCPT-DLV-190 · Internal return destination
-
-`defaulting` · trigger `validate` · applies to Delivery Note · confidence high
-
-For internal customer returns with original document and at least one `dn_detail` fetch targets by those row names. Skip missing targets. Fill empty row targets from originals and preserve equal ones.
-
-**Conditions**
-
-- For internal customer returns with original document and at least one `dn_detail` fetch targets by those row names.
-- Skip missing targets.
-
-**Steps**
-
-1. For internal customer returns with original document and at least one `dn_detail` fetch targets by those row names.
-2. Skip missing targets.
-3. Fill empty row targets from originals and preserve equal ones.
-
-**Refused when**
-
-- A conflicting destination identifies row, original and required warehouse.
-
-**Edge cases**
-
-- Skip missing targets.
-- Fill empty row targets from originals and preserve equal ones.
-
-**Evidence** [delivery_note.py L340–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L340-L366) `DeliveryNote.set_internal_return_target_warehouse`
-
-**Tests cited** `TestDeliveryNote.test_internal_return_keeps_target_warehouse`
-
----
-
-<a id="e-stk-rcpt-dlv-191"></a>
-
-### E-STK-RCPT-DLV-191 · Prior sales documents
-
-`validation` · trigger `validate` · applies to Delivery Note · confidence high
-
-Configure equality checks against referenced Sales Order and Sales Invoice for customer, company, project and currency. Allow repeated child links but compare code, unit and conversion factor on `so_detail` and `si_detail`. Only populated source values participate. Returns skip unit and conversion comparisons.
-
-**Conditions**
-
-- Configure equality checks against referenced Sales Order and Sales Invoice for customer, company, project and currency.
-- Only populated source values participate.
-- Returns skip unit and conversion comparisons.
-
-**Refused when**
-
-- A failed comparison requires matching the prior transaction.
-- If a referenced record cannot be found, the comparison stops and identifies the invalid document type and name.
-
-**Edge cases**
-
-- Returns skip unit and conversion comparisons.
-
-**Evidence** [delivery_note.py L368–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L368-L402) `DeliveryNote.validate_with_previous_doc`; [transaction_base.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L110) `TransactionBase.validate_with_previous_doc`; [transaction_base.py L149–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L149-L155) `TransactionBase.compare_prev_doc_values`
-
-**Tests cited** `TestDeliveryNote.test_sales_order_reference_validation`
-
----
-
-<a id="e-stk-rcpt-dlv-192"></a>
-
-### E-STK-RCPT-DLV-192 · Rate comparison
-
-`validation` · trigger `validate` · applies to Delivery Note · confidence high
-
-When Selling Settings `maintain_same_sales_rate` is enabled, compare rates against the linked order and invoice details unless this is a return or internal transfer. Apply the thresholds and permissions in [E-STK-RCPT-DLV-948](/kb/rules/e-stk-rcpt-dlv-8/#e-stk-rcpt-dlv-948).
-
-**Conditions**
-
-- When Selling Settings `maintain_same_sales_rate` is enabled, compare rates against the linked order and invoice details unless this is a return or internal transfer.
-
-**Settings**
-
-- Selling Settings `maintain_same_sales_rate` requests price checks. The schema defaults `maintain_same_sales_rate` to disabled.
-
-**Evidence** [delivery_note.py L404–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L404-L413) `DeliveryNote.validate_with_previous_doc`; [transaction_base.py L170–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L174) `TransactionBase.validate_rate_with_reference_doc`; [selling_settings.json L130–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L130-L137) `<module>`
-
-**Tests cited** `TestDeliveryNote.test_maintain_same_rate_for_inter_company_customer`
-
----
-
-<a id="e-stk-rcpt-dlv-193"></a>
-
-### E-STK-RCPT-DLV-193 · Paired links
-
-`validation` · trigger `validate` · applies to Delivery Note · confidence high
-
-Check `against_sales_order` with `so_detail` on all notes then `against_sales_invoice` with `si_detail` except returns. When exactly one side exists collect the missing field label unless empty or placeholder. Aggregate by reference type.
-
-**Conditions**
-
-- Check `against_sales_order` with `so_detail` on all notes then `against_sales_invoice` with `si_detail` except returns.
-- When exactly one side exists collect the missing field label unless empty or placeholder.
-
-**Refused when**
-
-- Any collected gaps reject with row and missing label for each.
-
-**Edge cases**
-
-- When exactly one side exists collect the missing field label unless empty or placeholder.
-
-**Evidence** [delivery_note.py L415–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L415-L417) `DeliveryNote.validate_references`; [delivery_note.py L419–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L419-L422) `DeliveryNote.validate_sales_order_references`; [delivery_note.py L424–430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L424-L430) `DeliveryNote.validate_sales_invoice_references`; [delivery_note.py L432–449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L432-L449) `DeliveryNote._validate_dependent_item_fields`
-
-**Tests cited** `TestDeliveryNote.test_sales_order_reference_validation`
-
----
-
-<a id="e-stk-rcpt-dlv-194"></a>
-
-### E-STK-RCPT-DLV-194 · Customer project
-
-`validation` · trigger `validate` · applies to Delivery Note · confidence high
-
-When both fields exist require a Project of that name assigned to this customer or having blank or null customer.
-
-**Conditions**
-
-- When both fields exist require a Project of that name assigned to this customer or having blank or null customer.
-
-**Refused when**
-
-- Absent or differently assigned project reports the mismatch.
-
-**Edge cases**
-
-- When both fields exist require a Project of that name assigned to this customer or having blank or null customer.
-
-**Evidence** [delivery_note.py L451–463](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L451-L463) `DeliveryNote.validate_proj_cust`
-
----
-
-<a id="e-stk-rcpt-dlv-195"></a>
-
-### E-STK-RCPT-DLV-195 · Stock warehouse
-
-`validation` · trigger `validate` · applies to Delivery Note · confidence high
-
-After inherited checks require warehouse on every expanded item whose cached stock flag equals one.
-
-**Conditions**
-
-- After inherited checks require warehouse on every expanded item whose cached stock flag equals one.
-
-**Refused when**
-
-- An empty warehouse identifies the stock item requiring it.
-
-**Evidence** [delivery_note.py L465–470](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L465-L470) `DeliveryNote.validate_warehouse`
-
----
-
-<a id="e-stk-rcpt-dlv-196"></a>
-
-### E-STK-RCPT-DLV-196 · Current inventory
-
-`defaulting` · trigger `validate` · applies to Delivery Note · confidence high
-
-Only for populated actions other than `update_after_submit` group main and packed codes by warehouse and query bins per group. Set main actual quantity to bin value or null. Set packed actual and projected numerically only for found bins. Empty groups do nothing.
-
-**Conditions**
-
-- Only for populated actions other than `update_after_submit` group main and packed codes by warehouse and query bins per group.
-- Set packed actual and projected numerically only for found bins.
-
-**Steps**
-
-1. Only for populated actions other than `update_after_submit` group main and packed codes by warehouse and query bins per group.
-2. Set main actual quantity to bin value or null.
-3. Set packed actual and projected numerically only for found bins.
-4. Empty groups do nothing.
-
-**Edge cases**
-
-- Set main actual quantity to bin value or null.
-- Empty groups do nothing.
-
-**Evidence** [delivery_note.py L472–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L472-L500) `DeliveryNote.update_current_stock`
-
-**Tests cited** `TestDeliveryNote.test_bin_details_of_packed_item`
-
----
-
-<a id="e-stk-rcpt-dlv-197"></a>
-
-### E-STK-RCPT-DLV-197 · Submission controls
-
-`automation` · trigger `on_submit` · applies to Delivery Note · confidence high
-
-Check packing then cached Authorization Control against type, company and base grand total. Configure returns and update prior documents, pick status and billing before checking customer credit for nonreturns or creating requested return credit.
-
-**Conditions**
-
-- Configure returns and update prior documents, pick status and billing before checking customer credit for nonreturns or creating requested return credit.
-
-**Steps**
-
-1. Check packing then cached Authorization Control against type, company and base grand total.
-2. Configure returns and update prior documents, pick status and billing before checking customer credit for nonreturns or creating requested return credit.
-
-**Evidence** [delivery_note.py L502–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L502-L519) `DeliveryNote.on_submit`
-
----
-
-<a id="e-stk-rcpt-dlv-198"></a>
-
-### E-STK-RCPT-DLV-198 · Delivery posting order
-
-`posting` · trigger `on_submit` · applies to Delivery Note · confidence medium
-
-For each nonempty main then packed table build return and legacy bundles. Check standalone serial customer, create packed bundles and update reservations before stock posting. Check produced serial reservations before general entries, future repost and project consumption refresh.
-
-**Conditions**
-
-- For each nonempty main then packed table build return and legacy bundles.
-- Check standalone serial customer, create packed bundles and update reservations before stock posting.
-- Check produced serial reservations before general entries, future repost and project consumption refresh.
-
-**Steps**
-
-1. For each nonempty main then packed table build return and legacy bundles.
-2. Check standalone serial customer, create packed bundles and update reservations before stock posting.
-3. Check produced serial reservations before general entries, future repost and project consumption refresh.
-
-**Open questions**
-
-- How do shared stock and selling controllers allocate valuation differences and negative stock?
-
-**Ledger effects**
-
-| Ledger | Debit | Credit | Amount | On reversal |
-|---|---|---|---|---|
-| stock | Receiving warehouse for transfers | Issuing warehouse | Stock movement including packed components | Reverse on cancellation |
-
-**Evidence** [delivery_note.py L521–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L521-L539) `DeliveryNote.on_submit`
-
-**Tests cited** `TestDeliveryNote.test_delivery_note_gl_entry_packing_item`, `TestDeliveryNote.test_delivery_of_bundled_items_to_target_warehouse`, `TestDeliveryNote.test_delivery_restricted_to_reserved_produced_serial_nos`
-
----
-
-<a id="e-stk-rcpt-dlv-199"></a>
-
-### E-STK-RCPT-DLV-199 · Packing equality
-
-`validation` · trigger `on_submit` · applies to Delivery Note · confidence high
-
-Only with a submitted slip check main and component rows excluding enabled bundle names selected by main codes. Zero packed quantity passes, but any nonzero numeric packed quantity must equal quantity.
-
-**Conditions**
-
-- Only with a submitted slip check main and component rows excluding enabled bundle names selected by main codes.
-- Zero packed quantity passes, but any nonzero numeric packed quantity must equal quantity.
-
-**Refused when**
-
-- Mismatch identifies the row and requires complete packing.
-
-**Edge cases**
-
-- Zero packed quantity passes, but any nonzero numeric packed quantity must equal quantity.
-
-**Evidence** [delivery_note.py L609–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L609-L624) `DeliveryNote.validate_packed_qty`; [delivery_note.py L721–727](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L721-L727) `DeliveryNote.get_product_bundle_list`
-
-**Tests cited** `TestPackingSlip.test_packing_slip`
-
----
-
-<a id="e-stk-rcpt-dlv-200"></a>
-
-### E-STK-RCPT-DLV-200 · Credit exposure
-
-`calculation` · trigger `on_submit` · applies to Delivery Note · confidence high
-
-Skip exactly 100 percent billed. Resolve company-specific customer limit then group then company on falsy limits, combining bypass flags from read rows. With order bypass require a check for any row without invoice and add proportional base gross exposure only on drafts, or entire gross if net total is zero and a check applies. Without bypass require at least one row with neither invoice nor order and add nothing. For a qualifying draft row the extra exposure is its base net amount divided by the base net total times the base grand total.
-
-**Conditions**
-
-- Skip exactly 100 percent billed.
-- With order bypass require a check for any row without invoice and add proportional base gross exposure only on drafts, or entire gross if net total is zero and a check applies.
-- Without bypass require at least one row with neither invoice nor order and add nothing.
-- For a qualifying draft row the extra exposure is its base net amount divided by the base net total times the base grand total.
-
-**Steps**
-
-1. Skip exactly 100 percent billed.
-2. Resolve company-specific customer limit then group then company on falsy limits, combining bypass flags from read rows.
-3. With order bypass require a check for any row without invoice and add proportional base gross exposure only on drafts, or entire gross if net total is zero and a check applies.
-4. Without bypass require at least one row with neither invoice nor order and add nothing.
-5. For a qualifying draft row the extra exposure is its base net amount divided by the base net total times the base grand total.
-
-**Settings**
-
-- Customer Credit Limit `bypass_credit_limit_check` moves order exposure checks to delivery. The schema defaults `bypass_credit_limit_check` to disabled.
-
-**Edge cases**
-
-- Skip exactly 100 percent billed.
-- With order bypass require a check for any row without invoice and add proportional base gross exposure only on drafts, or entire gross if net total is zero and a check applies.
-
-**Formula**
-
-`extra_amount` for nonzero draft net = sum of `base_net_amount` / `base_net_total` × `base_grand_total` for qualifying bypass rows
-
-**Evidence** [delivery_note.py L573–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L573-L607) `DeliveryNote.check_credit_limit`; [customer.py L1068–1069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1068-L1069) `is_sales_order_credit_check_bypassed`; [customer.py L1072–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1072-L1101) `get_credit_limit_settings`; [customer_credit_limit.json L43–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json#L43-L50) `<module>`
-
-**Tests cited** `TestDeliveryNote.test_credit_limit_with_sales_order_bypass`
-
----
-
-<a id="e-stk-rcpt-dlv-201"></a>
-
-### E-STK-RCPT-DLV-201 · Credit override
-
-`permission` · trigger `on_submit` · applies to Delivery Note · confidence high
-
-Skip absent limit. Compute customer outstanding including only the delivered but unbilled share of open orders when bypassed, add only positive extra and round at company currency credit-limit precision. Only a positive limit strictly exceeded requires the configured controller role to proceed.
-
-**Conditions**
-
-- Skip absent limit.
-- Compute customer outstanding including only the delivered but unbilled share of open orders when bypassed, add only positive extra and round at company currency credit-limit precision.
-- Only a positive limit strictly exceeded requires the configured controller role to proceed.
-
-**Settings**
-
-- Accounts Settings `credit_controller` authorizes excess. The schema declares no explicit default for `credit_controller`.
-
-**Refused when**
-
-- Without override or controller users direct the user to an administrator.
-- Otherwise unauthorized excess lists controllers and offers email only with customer email rights.
-
-**Edge cases**
-
-- Skip absent limit.
-
-**Evidence** [delivery_note.py L604–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L604-L607) `DeliveryNote.check_credit_limit`; [customer.py L715–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L715-L776) `check_credit_limit`; [customer.py L1022–1061](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1022-L1061) `get_sales_order_outstanding`; [accounts_settings.json L132–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L132-L138) `<module>`
-
-**Tests cited** `TestDeliveryNote.test_credit_limit_with_sales_order_bypass`, `TestDeliveryNote.test_customer_outstanding_uses_delivery_base_net_amount`
-
----
-
-<a id="e-stk-rcpt-dlv-202"></a>
-
-### E-STK-RCPT-DLV-202 · Automatic credit
-
-`state` · trigger `on_submit` · applies to Delivery Note · confidence high
-
-On requested return credit skip creation if all creditable quantities vanish. Otherwise map invoice, mark return, cap rows, save and submit and show a link.
-
-**Conditions**
-
-- On requested return credit skip creation if all creditable quantities vanish.
-- Otherwise map invoice, mark return, cap rows, save and submit and show a link.
-
-**Steps**
-
-1. On requested return credit skip creation if all creditable quantities vanish.
-2. Otherwise map invoice, mark return, cap rows, save and submit and show a link.
-
-**Refused when**
-
-- No invoiced returns give a notice only.
-- Successful creation reports the credit link.
-- Any creation failure requests retry without automatic credit.
-
-**Edge cases**
-
-- On requested return credit skip creation if all creditable quantities vanish.
-- Otherwise map invoice, mark return, cap rows, save and submit and show a link.
-
-**Evidence** [delivery_note.py L689–710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L689-L710) `DeliveryNote.make_return_invoice`
-
-**Tests cited** `TestDeliveryNote.test_credit_note_from_return_covers_only_billed_qty`
-
----
-
-<a id="e-stk-rcpt-dlv-203"></a>
-
-### E-STK-RCPT-DLV-203 · Delivery reversal
-
-`state` · trigger `on_cancel` · applies to Delivery Note · confidence high
-
-After inherited cancellation check order holds and downstream submissions. Configure returns, refresh prior quantities, billing and reservations before stock reversal. Cancel slips, refresh picks, undo accounting, repost future entries and refresh project consumption. Ignore general and stock entries, valuation reposts, serial bundles and inspections for linkage and delete auto-created batches.
-
-**Conditions**
-
-- After inherited cancellation check order holds and downstream submissions.
-- Configure returns, refresh prior quantities, billing and reservations before stock reversal.
-- Ignore general and stock entries, valuation reposts, serial bundles and inspections for linkage and delete auto-created batches.
-
-**Steps**
-
-1. After inherited cancellation check order holds and downstream submissions.
-2. Configure returns, refresh prior quantities, billing and reservations before stock reversal.
-3. Cancel slips, refresh picks, undo accounting, repost future entries and refresh project consumption.
-4. Ignore general and stock entries, valuation reposts, serial bundles and inspections for linkage and delete auto-created batches.
-
-**Evidence** [delivery_note.py L541–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L541-L571) `DeliveryNote.on_cancel`
-
-**Tests cited** `TestDeliveryNote.test_cancel_reverses_a_qty_posted_below_ledger_precision`
-
----
-
-<a id="e-stk-rcpt-dlv-204"></a>
-
-### E-STK-RCPT-DLV-204 · Downstream locks
-
-`validation` · trigger `on_cancel` · applies to Delivery Note · confidence high
-
-Search submitted invoice parents by child `delivery_note` then submitted installation parents by child `prevdoc_docname`. Use first match without ordering.
-
-**Conditions**
-
-- Use first match without ordering.
-
-**Refused when**
-
-- A submitted invoice blocks cancellation by name.
-- A submitted installation blocks cancellation by name.
-
-**Evidence** [delivery_note.py L626–643](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L626-L643) `DeliveryNote.check_next_docstatus`
-
----
-
-<a id="e-stk-rcpt-dlv-205"></a>
-
-### E-STK-RCPT-DLV-205 · Cascade slips
-
-`state` · trigger `on_cancel` · applies to Delivery Note · confidence high
-
-Cancel every submitted slip for this note after setting `cancelled_by_delivery_note`. Do nothing without matches.
-
-**Conditions**
-
-- Cancel every submitted slip for this note after setting `cancelled_by_delivery_note`.
-- Do nothing without matches.
-
-**Steps**
-
-1. Cancel every submitted slip for this note after setting `cancelled_by_delivery_note`.
-2. Do nothing without matches.
-
-**Refused when**
-
-- Successful cancellation displays a notice.
-
-**Evidence** [delivery_note.py L645–660](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L645-L660) `DeliveryNote.cancel_packing_slips`
-
-**Tests cited** `TestPackingSlip.test_packing_slip`
-
----
-
-<a id="e-stk-rcpt-dlv-206"></a>
-
-### E-STK-RCPT-DLV-206 · Delivery status
-
-`state` · trigger `called-by:update_delivery_note_status` · applies to Delivery Note · confidence high
-
-For new amendments use Draft and otherwise skip new records. For saved records use requested status if truthy before evaluating in priority order. Preserve Closed unless cancelled, then prefer Cancelled. For submitted notes choose Return for zero billed returns, Return Issued for exactly 100 percent returned, Completed for exactly 100 billed, Partially Billed strictly between zero and 100 or To Bill at zero. Default to Draft. Persist changes on explicit update with a label comment except cancellation, notify and clear notifications.
-
-**Conditions**
-
-- For new amendments use Draft and otherwise skip new records.
-- For saved records use requested status if truthy before evaluating in priority order.
-- Preserve Closed unless cancelled, then prefer Cancelled.
-- For submitted notes choose Return for zero billed returns, Return Issued for exactly 100 percent returned, Completed for exactly 100 billed, Partially Billed strictly between zero and 100 or To Bill at zero.
-- Persist changes on explicit update with a label comment except cancellation, notify and clear notifications.
-
-**Steps**
-
-1. For new amendments use Draft and otherwise skip new records.
-2. For saved records use requested status if truthy before evaluating in priority order.
-3. Preserve Closed unless cancelled, then prefer Cancelled.
-4. For submitted notes choose Return for zero billed returns, Return Issued for exactly 100 percent returned, Completed for exactly 100 billed, Partially Billed strictly between zero and 100 or To Bill at zero.
-5. Default to Draft.
-6. Persist changes on explicit update with a label comment except cancellation, notify and clear notifications.
-
-**Edge cases**
-
-- For new amendments use Draft and otherwise skip new records.
-- For submitted notes choose Return for zero billed returns, Return Issued for exactly 100 percent returned, Completed for exactly 100 billed, Partially Billed strictly between zero and 100 or To Bill at zero.
-
-**Evidence** [delivery_note.py L662–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L662-L665) `DeliveryNote.update_status`; [status_updater.py L110–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L110-L119) `<module>`; [status_updater.py L215–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L215-L234) `StatusUpdater.set_status`; [status_updater.py L236–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L236-L281) `StatusUpdater.get_status`
-
-**Tests cited** `TestDeliveryNote.test_closed_delivery_note`, `TestDeliveryNote.test_dn_is_completed_when_unbilled_item_is_returned`
-
----
-
-<a id="e-stk-rcpt-dlv-207"></a>
-
-### E-STK-RCPT-DLV-207 · Refresh billing
-
-`state` · trigger `called-by:DeliveryNote.on_cancel` · applies to Delivery Note · confidence high
-
-Include current and linked original for returns. Write full amount for invoice-only rows and redistribute every order-linked row adding affected parents. Recompute distinct percentages reusing lazy other documents and protecting original timestamp. Refresh further returns excluding handled notes and reload current note.
-
-**Conditions**
-
-- Include current and linked original for returns.
-- Write full amount for invoice-only rows and redistribute every order-linked row adding affected parents.
-
-**Steps**
-
-1. Include current and linked original for returns.
-2. Write full amount for invoice-only rows and redistribute every order-linked row adding affected parents.
-3. Recompute distinct percentages reusing lazy other documents and protecting original timestamp.
-4. Refresh further returns excluding handled notes and reload current note.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `DeliveryNote.on_cancel`, `DeliveryNote.on_submit`.
-
-**Evidence** [delivery_note.py L667–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L667-L687) `DeliveryNote.update_billing_status`
-
-**Tests cited** `TestDeliveryNote.test_dn_billing_status_case1`, `TestDeliveryNote.test_dn_billing_status_case2`, `TestDeliveryNote.test_delivery_note_per_billed_after_return`
-
----
-
-<a id="e-stk-rcpt-dlv-208"></a>
-
-### E-STK-RCPT-DLV-208 · Draft credit reservation
-
-`calculation` · trigger `called-by:DeliveryNote.make_return_invoice` · applies to Delivery Note · confidence high
-
-Parse string targets. Sum absolute negative target quantities times factor or one by nonblank `dn_detail` and reserve them during credit computation. Divide each resulting stock allowance or zero by return factor or one and round to row quantity precision.
-
-**Steps**
-
-1. Parse string targets.
-2. Sum absolute negative target quantities times factor or one by nonblank `dn_detail` and reserve them during credit computation.
-3. Divide each resulting stock allowance or zero by return factor or one and round to row quantity precision.
-
-**Edge cases**
-
-- Sum absolute negative target quantities times factor or one by nonblank `dn_detail` and reserve them during credit computation.
-- Divide each resulting stock allowance or zero by return factor or one and round to row quantity precision.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `DeliveryNote.make_return_invoice`, `make_sales_invoice`.
-
-**Formula**
-
-row allowance = rounded stock allowance / effective `conversion_factor`
-
-**Evidence** [delivery_note.py L730–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L730-L735) `get_creditable_qty`; [delivery_note.py L738–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L738-L749) `get_creditable_stock_qty`
-
-**Tests cited** `TestDeliveryNote.test_credit_note_for_a_return_in_another_unit`, `TestDeliveryNote.test_returns_share_invoiced_qty_on_one_credit_note`
-
----
-
-<a id="e-stk-rcpt-dlv-209"></a>
-
-### E-STK-RCPT-DLV-209 · Credit inventory
-
-`integration` · trigger `called-by:get_creditable_stock_qty` · applies to Delivery Note · confidence high
-
-Deduplicate originals and read delivery item names, parents, codes and indices by parent in index order. Without matching original item rows return empty. Load billed stock, consume earlier credits and read settlement and already credited quantities once.
-
-**Conditions**
-
-- Without matching original item rows return empty.
-
-**Steps**
-
-1. Deduplicate originals and read delivery item names, parents, codes and indices by parent in index order.
-2. Without matching original item rows return empty.
-3. Load billed stock, consume earlier credits and read settlement and already credited quantities once.
-
-**Edge cases**
-
-- Without matching original item rows return empty.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_stock_qty`, `validate_credit_of_returns`.
-
-**Evidence** [delivery_note.py L752–768](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L752-L768) `get_creditable_quantities`
-
-**Tests cited** `TestDeliveryNote.test_credit_validation_batches_returns`
-
----
-
-<a id="e-stk-rcpt-dlv-210"></a>
-
-### E-STK-RCPT-DLV-210 · Reserve draft demand
-
-`calculation` · trigger `called-by:get_creditable_stock_qty` · applies to Delivery Note · confidence high
-
-When draft allocations exist fetch those named rows on return notes against these originals in index order. Consume from explicit original or all original rows of matching code across selected deliveries. Add entire mapped amount to prior credited stock for that row.
-
-**Conditions**
-
-- When draft allocations exist fetch those named rows on return notes against these originals in index order.
-- Add entire mapped amount to prior credited stock for that row.
-
-**Steps**
-
-1. When draft allocations exist fetch those named rows on return notes against these originals in index order.
-2. Consume from explicit original or all original rows of matching code across selected deliveries.
-3. Add entire mapped amount to prior credited stock for that row.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_stock_qty`, `validate_credit_of_returns`.
-
-**Evidence** [delivery_note.py L769–791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L769-L791) `get_creditable_quantities`
-
-**Tests cited** `TestDeliveryNote.test_returns_share_invoiced_qty_on_one_credit_note`
-
----
-
-<a id="e-stk-rcpt-dlv-211"></a>
-
-### E-STK-RCPT-DLV-211 · New credit demand
-
-`calculation` · trigger `called-by:get_creditable_stock_qty` · applies to Delivery Note · confidence high
-
-Process linked rows first preserving relative order. Use explicit source or same-code rows on that return’s original. Use the absolute value of stored stock quantity or, if zero, the absolute value of quantity times the factor, which defaults to one. Subtract settlement converted to stock and existing credits, floor at zero and optionally cap at requested amount default zero. Consume available stock in source order.
-
-**Conditions**
-
-- Use the absolute value of stored stock quantity or, if zero, the absolute value of quantity times the factor, which defaults to one.
-
-**Steps**
-
-1. Process linked rows first preserving relative order.
-2. Use explicit source or same-code rows on that return’s original.
-3. Use the absolute value of stored stock quantity or, if zero, the absolute value of quantity times the factor, which defaults to one.
-4. Subtract settlement converted to stock and existing credits, floor at zero and optionally cap at requested amount default zero.
-5. Consume available stock in source order.
-
-**Edge cases**
-
-- Use the absolute value of stored stock quantity or, if zero, the absolute value of quantity times the factor, which defaults to one.
-- Subtract settlement converted to stock and existing credits, floor at zero and optionally cap at requested amount default zero.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_stock_qty`, `validate_credit_of_returns`.
-
-**Formula**
-
-needed = maximum of zero and returned − settled − credited stock
-
-**Evidence** [delivery_note.py L793–811](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L793-L811) `get_creditable_quantities`
-
-**Tests cited** `TestDeliveryNote.test_linked_return_row_keeps_its_credit_before_unlinked_rows`, `TestDeliveryNote.test_unlinked_returns_are_not_credited_twice`, `TestDeliveryNote.test_linked_and_unlinked_credits_stay_within_billed_qty`
-
----
-
-<a id="e-stk-rcpt-dlv-212"></a>
-
-### E-STK-RCPT-DLV-212 · Recheck candidates
-
-`integration` · trigger `before_submit` · applies to Delivery Note · confidence high
-
-Only negative credit rows with delivery detail participate. Find referenced return notes with original set, then read all their items by index including original links, units and quantities. Exit on empty candidates or originals.
-
-**Conditions**
-
-- The sales invoice must be a return undergoing submission.
-- Only negative credit rows with delivery detail participate.
-- Find referenced return notes with original set, then read all their items by index including original links, units and quantities.
-
-**Steps**
-
-1. Only negative credit rows with delivery detail participate.
-2. Find referenced return notes with original set, then read all their items by index including original links, units and quantities.
-3. Exit on empty candidates or originals.
-
-**Edge cases**
-
-- Only negative credit rows with delivery detail participate.
-- Exit on empty candidates or originals.
-
-**Evidence** [delivery_note.py L814–853](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L814-L853) `validate_credit_of_returns`; [sales_invoice.py L556–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L556-L559) `SalesInvoice.before_submit`
-
-**Tests cited** `TestDeliveryNote.test_credit_validation_batches_returns`, `TestDeliveryNote.test_draft_credit_note_is_rejected_after_invoice_deducts_the_return`
-
----
-
-<a id="e-stk-rcpt-dlv-213"></a>
-
-### E-STK-RCPT-DLV-213 · Recheck credit cap
-
-`validation` · trigger `before_submit` · applies to Delivery Note · confidence high
-
-Group absolute requested stock by delivery detail retaining first credit index. Recalculate available quantities with those caps. Refuse only a positive difference after rounding at Sales Invoice Item stock precision.
-
-**Conditions**
-
-- The sales invoice must be a return undergoing submission.
-- Recalculate available quantities with those caps.
-- Refuse only a positive difference after rounding at Sales Invoice Item stock precision.
-
-**Refused when**
-
-- Excess identifies first row, allowed quantity and unit, item, return and original already billed or credited.
-
-**Evidence** [delivery_note.py L854–876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L854-L876) `validate_credit_of_returns`; [sales_invoice.py L556–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L556-L559) `SalesInvoice.before_submit`
-
-**Tests cited** `TestDeliveryNote.test_draft_credit_note_is_rejected_after_invoice_deducts_the_return`, `TestDeliveryNote.test_return_after_credited_return_is_not_credited_again`
-
----
-
-<a id="e-stk-rcpt-dlv-214"></a>
-
-### E-STK-RCPT-DLV-214 · Consume credit
-
-`calculation` · trigger `called-by:apply_earlier_credits` · applies to Delivery Note · confidence high
-
-Visit sources in sequence taking the lesser of unmet need and nonnegative numeric balance. Decrease each balance in place and return total taken.
-
-**Steps**
-
-1. Visit sources in sequence taking the lesser of unmet need and nonnegative numeric balance.
-2. Decrease each balance in place and return total taken.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `apply_earlier_credits`, `get_creditable_quantities`.
-
-**Formula**
-
-take = minimum of needed − taken and positive available stock
-
-**Evidence** [delivery_note.py L879–886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L879-L886) `take_credit`
-
-**Tests cited** `TestDeliveryNote.test_returns_share_invoiced_qty_on_one_credit_note`
-
----
-
-<a id="e-stk-rcpt-dlv-215"></a>
-
-### E-STK-RCPT-DLV-215 · Prior credit priority
-
-`calculation` · trigger `called-by:get_creditable_quantities` · applies to Delivery Note · confidence high
-
-Consume prior credits with recognized explicit detail first. Then allocate only unlinked credits across same-item rows of the referenced original in input order.
-
-**Conditions**
-
-- Consume prior credits with recognized explicit detail first.
-- Then allocate only unlinked credits across same-item rows of the referenced original in input order.
-
-**Steps**
-
-1. Consume prior credits with recognized explicit detail first.
-2. Then allocate only unlinked credits across same-item rows of the referenced original in input order.
-
-**Evidence** [delivery_note.py L889–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L889-L902) `apply_earlier_credits`
-
-**Tests cited** `TestDeliveryNote.test_linked_return_row_keeps_its_credit_before_unlinked_rows`, `TestDeliveryNote.test_linked_and_unlinked_credits_stay_within_billed_qty`
-
----
-
-<a id="e-stk-rcpt-dlv-216"></a>
-
-### E-STK-RCPT-DLV-216 · Billed stock
-
-`calculation` · trigger `called-by:get_creditable_quantities` · applies to Delivery Note · confidence high
-
-Join submitted invoice items on requested delivery details to invoices, including returns only when updating delivery billing. Sum stock and amount per detail. Read original rows by name and multiply computed row billed quantity by numeric conversion factor or one.
-
-**Conditions**
-
-- Join submitted invoice items on requested delivery details to invoices, including returns only when updating delivery billing.
-
-**Steps**
-
-1. Join submitted invoice items on requested delivery details to invoices, including returns only when updating delivery billing.
-2. Sum stock and amount per detail.
-3. Read original rows by name and multiply computed row billed quantity by numeric conversion factor or one.
-
-**Formula**
-
-billed stock = billed row quantity × effective `conversion_factor`
-
-**Evidence** [delivery_note.py L905–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L905-L933) `get_billed_stock_qty`
-
-**Tests cited** `TestDeliveryNote.test_return_credit_keeps_billing_when_invoice_credit_does_not_update_it`, `TestDeliveryNote.test_invoice_credit_in_another_unit_counts_in_the_delivery_unit`
-
----
-
-<a id="e-stk-rcpt-dlv-217"></a>
-
-### E-STK-RCPT-DLV-217 · Infer order billing
-
-`calculation` · trigger `called-by:get_billed_stock_qty` · applies to Delivery Note · confidence high
-
-Divide direct stock by factor or one, using zero without invoice. With zero rate return direct quantity when invoiced else full quantity. Subtract direct amount from billed amount flooring at zero. If the original amount less direct invoicing is positive and no greater than the remaining order billing use larger of full and direct quantity. Otherwise add order amount divided by rate rounded to six places to direct quantity.
-
-**Conditions**
-
-- Divide direct stock by factor or one, using zero without invoice.
-- With zero rate return direct quantity when invoiced else full quantity.
-- If the original amount less direct invoicing is positive and no greater than the remaining order billing use larger of full and direct quantity.
-- Otherwise add order amount divided by rate rounded to six places to direct quantity.
-
-**Steps**
-
-1. Divide direct stock by factor or one, using zero without invoice.
-2. With zero rate return direct quantity when invoiced else full quantity.
-3. Subtract direct amount from billed amount flooring at zero.
-4. If the original amount less direct invoicing is positive and no greater than the remaining order billing use larger of full and direct quantity.
-5. Otherwise add order amount divided by rate rounded to six places to direct quantity.
-
-**Edge cases**
-
-- Divide direct stock by factor or one, using zero without invoice.
-- With zero rate return direct quantity when invoiced else full quantity.
-- Subtract direct amount from billed amount flooring at zero.
-- If the original amount less direct invoicing is positive and no greater than the remaining order billing use larger of full and direct quantity.
-- Otherwise add order amount divided by rate rounded to six places to direct quantity.
-
-**Formula**
-
-partial quantity = `direct_qty` + rounded `order_billed_amount` / rate
-
-**Evidence** [delivery_note.py L936–948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L936-L948) `get_row_billed_qty`
-
-**Tests cited** `TestDeliveryNote.test_credit_note_after_a_reduced_rate_invoice`, `TestDeliveryNote.test_credit_full_return_of_fractional_qty_billed_on_sales_order`
-
----
-
-<a id="e-stk-rcpt-dlv-218"></a>
-
-### E-STK-RCPT-DLV-218 · Earlier credits
-
-`integration` · trigger `called-by:apply_earlier_credits` · applies to Delivery Note · confidence high
-
-Join submitted negative invoice items through delivery detail to submitted returns. Group by original note, return row, original detail and item taking absolute summed stock. Union distinct matches by original row or original note.
-
-**Steps**
-
-1. Join submitted negative invoice items through delivery detail to submitted returns.
-2. Group by original note, return row, original detail and item taking absolute summed stock.
-3. Union distinct matches by original row or original note.
-
-**Edge cases**
-
-- Join submitted negative invoice items through delivery detail to submitted returns.
-
-**Evidence** [delivery_note.py L951–976](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L951-L976) `get_earlier_credits`
-
-**Tests cited** `TestDeliveryNote.test_unlinked_returns_are_not_credited_twice`, `TestDeliveryNote.test_return_after_credited_return_is_not_credited_again`
-
----
-
-<a id="e-stk-rcpt-dlv-219"></a>
-
-### E-STK-RCPT-DLV-219 · Settlement population
-
-`integration` · trigger `called-by:get_creditable_quantities` · applies to Delivery Note · confidence high
-
-Normalize one or multiple originals. Read submitted returns against them with populated original detail ordered by posting date, time and note name. Exit empty without rows. Read original children by parent and type, overlay order-based invoicing on direct quantities and collect invoice credits, overbilling and credited returns. There is no explicit tie break for multiple rows within the same return.
-
-**Conditions**
-
-- Read submitted returns against them with populated original detail ordered by posting date, time and note name.
-- Exit empty without rows.
-- There is no explicit tie break for multiple rows within the same return.
-
-**Steps**
-
-1. Normalize one or multiple originals.
-2. Read submitted returns against them with populated original detail ordered by posting date, time and note name.
-3. Exit empty without rows.
-4. Read original children by parent and type, overlay order-based invoicing on direct quantities and collect invoice credits, overbilling and credited returns.
-5. There is no explicit tie break for multiple rows within the same return.
-
-**Edge cases**
-
-- Exit empty without rows.
-- There is no explicit tie break for multiple rows within the same return.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_quantities`, `get_return_billing_percentage`, `update_billing_percentage_of_returns`.
-
-**Evidence** [delivery_note.py L979–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L979-L1020) `get_settled_return_qty`
-
-**Tests cited** `TestDeliveryNote.test_sibling_returns_share_settlement_reads`
-
----
-
-<a id="e-stk-rcpt-dlv-220"></a>
-
-### E-STK-RCPT-DLV-220 · Normalize returns
-
-`calculation` · trigger `called-by:get_creditable_quantities` · applies to Delivery Note · confidence high
-
-Convert each absolute returned quantity by return factor over original factor, each default one. Subtract credited stock divided by original factor, floor at zero and aggregate by original detail.
-
-**Steps**
-
-1. Convert each absolute returned quantity by return factor over original factor, each default one.
-2. Subtract credited stock divided by original factor, floor at zero and aggregate by original detail.
-
-**Edge cases**
-
-- Subtract credited stock divided by original factor, floor at zero and aggregate by original detail.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_quantities`, `get_return_billing_percentage`, `update_billing_percentage_of_returns`.
-
-**Formula**
-
-`original_qty` = maximum of zero and returned − credited
-
-**Evidence** [delivery_note.py L1021–1032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1021-L1032) `get_settled_return_qty`
-
-**Tests cited** `TestDeliveryNote.test_return_in_another_unit_deducted_on_original_invoice_is_billed`
-
----
-
-<a id="e-stk-rcpt-dlv-221"></a>
-
-### E-STK-RCPT-DLV-221 · Settlement ceiling
-
-`calculation` · trigger `called-by:get_creditable_quantities` · applies to Delivery Note · confidence high
-
-Round aggregate returned and original less invoiced separately at delivery quantity precision. Invoice-linked originals allow only invoice credit stock divided by factor or one rounded there. Otherwise require returned at least uninvoiced, cap at nonnegative lesser of both, subtract order overbilling and floor at zero.
-
-**Conditions**
-
-- Invoice-linked originals allow only invoice credit stock divided by factor or one rounded there.
-- Otherwise require returned at least uninvoiced, cap at nonnegative lesser of both, subtract order overbilling and floor at zero.
-
-**Steps**
-
-1. Round aggregate returned and original less invoiced separately at delivery quantity precision.
-2. Invoice-linked originals allow only invoice credit stock divided by factor or one rounded there.
-3. Otherwise require returned at least uninvoiced, cap at nonnegative lesser of both, subtract order overbilling and floor at zero.
-
-**Edge cases**
-
-- Otherwise require returned at least uninvoiced, cap at nonnegative lesser of both, subtract order overbilling and floor at zero.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_quantities`, `get_return_billing_percentage`, `update_billing_percentage_of_returns`.
-
-**Formula**
-
-ordinary capacity = maximum of zero and settleable − overbilled
-
-**Evidence** [delivery_note.py L1034–1050](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1034-L1050) `get_settled_return_qty`
-
-**Tests cited** `TestDeliveryNote.test_full_return_of_unbilled_delivery_is_settled`, `TestDeliveryNote.test_full_return_of_delivery_made_from_invoice_is_not_settled`, `TestDeliveryNote.test_full_return_of_delivery_billed_through_sales_order_is_not_settled`, `TestDeliveryNote.test_return_after_mixed_dn_and_so_billing_is_not_settled`
-
----
-
-<a id="e-stk-rcpt-dlv-222"></a>
-
-### E-STK-RCPT-DLV-222 · Allocate settlement
-
-`calculation` · trigger `called-by:get_creditable_quantities` · applies to Delivery Note · confidence high
-
-In return order consume the lesser of row original-unit demand and remaining original capacity. Deduct before converting back and rounding at quantity precision.
-
-**Conditions**
-
-- Deduct before converting back and rounding at quantity precision.
-
-**Steps**
-
-1. In return order consume the lesser of row original-unit demand and remaining original capacity.
-2. Deduct before converting back and rounding at quantity precision.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_quantities`, `get_return_billing_percentage`, `update_billing_percentage_of_returns`.
-
-**Formula**
-
-settled row quantity = rounded settled / `to_original_uom`
-
-**Evidence** [delivery_note.py L1052–1058](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1052-L1058) `get_settled_return_qty`
-
-**Tests cited** `TestDeliveryNote.test_fractional_return_deducted_on_original_invoice_is_billed`, `TestDeliveryNote.test_return_in_another_unit_settled_when_sales_order_billing_goes_to_next_delivery`
-
----
-
-<a id="e-stk-rcpt-dlv-223"></a>
-
-### E-STK-RCPT-DLV-223 · Excess billing candidates
-
-`integration` · trigger `called-by:get_settled_return_qty` · applies to Delivery Note · confidence high
-
-Skip when all order excesses vanish. Read submitted nonreturn deliveries for order rows by date, time, name and index. Read submitted children linking those deliveries, sum positive excess of absolute returned stock over credits per original, and load direct invoicing.
-
-**Conditions**
-
-- Skip when all order excesses vanish.
-- Read submitted nonreturn deliveries for order rows by date, time, name and index.
-
-**Steps**
-
-1. Skip when all order excesses vanish.
-2. Read submitted nonreturn deliveries for order rows by date, time, name and index.
-3. Read submitted children linking those deliveries, sum positive excess of absolute returned stock over credits per original, and load direct invoicing.
-
-**Edge cases**
-
-- Skip when all order excesses vanish.
-
-**Evidence** [delivery_note.py L1061–1095](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1061-L1095) `get_overbilled_qty_of_delivery_rows`
-
-**Tests cited** `TestDeliveryNote.test_overbilled_qty_is_shared_between_returns_of_sibling_deliveries`
-
----
-
-<a id="e-stk-rcpt-dlv-224"></a>
-
-### E-STK-RCPT-DLV-224 · Share order excess
-
-`calculation` · trigger `called-by:get_settled_return_qty` · applies to Delivery Note · confidence high
-
-In delivery order cap uncredited returns at uninvoiced row quantity times factor or one, flooring at zero. Take up to remaining order excess and decrease it. Divide share by factor and round to delivery quantity precision.
-
-**Steps**
-
-1. In delivery order cap uncredited returns at uninvoiced row quantity times factor or one, flooring at zero.
-2. Take up to remaining order excess and decrease it.
-3. Divide share by factor and round to delivery quantity precision.
-
-**Edge cases**
-
-- In delivery order cap uncredited returns at uninvoiced row quantity times factor or one, flooring at zero.
-
-**Formula**
-
-share = minimum of `uninvoiced_returned` and remaining order excess
-
-**Evidence** [delivery_note.py L1096–1108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1096-L1108) `get_overbilled_qty_of_delivery_rows`
-
-**Tests cited** `TestDeliveryNote.test_overbilled_qty_is_shared_between_returns_of_sibling_deliveries`
-
----
-
-<a id="e-stk-rcpt-dlv-225"></a>
-
-### E-STK-RCPT-DLV-225 · Order overbilling
-
-`calculation` · trigger `called-by:get_overbilled_qty_of_delivery_rows` · applies to Delivery Note · confidence high
-
-Without order rows return empty. Sum submitted nonstock-updating invoice stock by requested order detail including returns only when updating order billing, separately summing rows without delivery detail. Subtract submitted delivery stock including returns, round to delivery stock precision, cap by direct order sum and floor at zero.
-
-**Conditions**
-
-- Without order rows return empty.
-- Sum submitted nonstock-updating invoice stock by requested order detail including returns only when updating order billing, separately summing rows without delivery detail.
-
-**Steps**
-
-1. Without order rows return empty.
-2. Sum submitted nonstock-updating invoice stock by requested order detail including returns only when updating order billing, separately summing rows without delivery detail.
-3. Subtract submitted delivery stock including returns, round to delivery stock precision, cap by direct order sum and floor at zero.
-
-**Edge cases**
-
-- Without order rows return empty.
-- Subtract submitted delivery stock including returns, round to delivery stock precision, cap by direct order sum and floor at zero.
-
-**Formula**
-
-excess = nonnegative lesser of rounded billed less delivered and direct order billing
-
-**Evidence** [delivery_note.py L1111–1158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1111-L1158) `get_so_overbilled_stock_qty`
-
-**Tests cited** `TestDeliveryNote.test_return_settled_when_sales_order_is_also_billed_with_update_stock`, `TestDeliveryNote.test_overbilled_qty_is_shared_between_returns_of_sibling_deliveries`
-
----
-
-<a id="e-stk-rcpt-dlv-226"></a>
-
-### E-STK-RCPT-DLV-226 · Credited returns
-
-`calculation` · trigger `called-by:get_creditable_quantities` · applies to Delivery Note · confidence high
-
-For requested return details sum all submitted invoice item stock per delivery detail and take absolute value afterwards. Empty input yields empty mapping.
-
-**Conditions**
-
-- For requested return details sum all submitted invoice item stock per delivery detail and take absolute value afterwards.
-
-**Steps**
-
-1. For requested return details sum all submitted invoice item stock per delivery detail and take absolute value afterwards.
-2. Empty input yields empty mapping.
-
-**Edge cases**
-
-- Empty input yields empty mapping.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_creditable_quantities`, `get_overbilled_qty_of_delivery_rows`, `get_settled_return_qty`.
-
-**Formula**
-
-credited stock = absolute net `stock_qty`
-
-**Evidence** [delivery_note.py L1161–1174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1161-L1174) `get_credited_stock_qty`
-
-**Tests cited** `TestDeliveryNote.test_return_credit_leaves_out_credits_made_from_the_invoice`
-
----
-
-<a id="e-stk-rcpt-dlv-227"></a>
-
-### E-STK-RCPT-DLV-227 · Sibling refresh
-
-`state` · trigger `called-by:DeliveryNote.update_billing_status` · applies to Delivery Note · confidence high
-
-Find submitted returns against supplied deliveries excluding already refreshed names. Skip empty inputs or results. Compute settlement once across distinct originals and refresh each lazy return with reuse enabled and modification timestamps preserved.
-
-**Conditions**
-
-- Skip empty inputs or results.
-- Compute settlement once across distinct originals and refresh each lazy return with reuse enabled and modification timestamps preserved.
-
-**Steps**
-
-1. Find submitted returns against supplied deliveries excluding already refreshed names.
-2. Skip empty inputs or results.
-3. Compute settlement once across distinct originals and refresh each lazy return with reuse enabled and modification timestamps preserved.
-
-**Edge cases**
-
-- Skip empty inputs or results.
-
-**Evidence** [delivery_note.py L1177–1201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1177-L1201) `update_billing_percentage_of_returns`
-
-**Tests cited** `TestDeliveryNote.test_return_stays_settled_when_sibling_delivery_has_unsettled_return`, `TestDeliveryNote.test_return_settled_again_when_sibling_delivery_is_submitted`, `TestDeliveryNote.test_sibling_returns_share_settlement_reads`
-
----
-
-<a id="e-stk-rcpt-dlv-228"></a>
-
-### E-STK-RCPT-DLV-228 · Return billing percentage
-
-`calculation` · trigger `called-by:get_return_billing_percentage` · applies to Delivery Note · confidence high
-
-Fetch settlement only if omitted and reread children by parent and type. If all amounts are zero substitute quantities and direct invoiced quantities. Add absolute billed value plus absolute amount times settlement divided by absolute quantity, using zero settlement value for zero quantity. Cap per line at absolute value. Divide by summed absolute values and multiply by 100, nearest-even rounding to six places or zero for empty denominator.
-
-**Conditions**
-
-- Fetch settlement only if omitted and reread children by parent and type.
-- If all amounts are zero substitute quantities and direct invoiced quantities.
-- Add absolute billed value plus absolute amount times settlement divided by absolute quantity, using zero settlement value for zero quantity.
-- Divide by summed absolute values and multiply by 100, nearest-even rounding to six places or zero for empty denominator.
-
-**Steps**
-
-1. Fetch settlement only if omitted and reread children by parent and type.
-2. If all amounts are zero substitute quantities and direct invoiced quantities.
-3. Add absolute billed value plus absolute amount times settlement divided by absolute quantity, using zero settlement value for zero quantity.
-4. Cap per line at absolute value.
-5. Divide by summed absolute values and multiply by 100, nearest-even rounding to six places or zero for empty denominator.
-
-**Edge cases**
-
-- If all amounts are zero substitute quantities and direct invoiced quantities.
-- Add absolute billed value plus absolute amount times settlement divided by absolute quantity, using zero settlement value for zero quantity.
-- Divide by summed absolute values and multiply by 100, nearest-even rounding to six places or zero for empty denominator.
-
-**Formula**
-
-percentage = round(`total_billed` / `total_amount` × 100, 6)
-
-**Evidence** [delivery_note.py L1204–1228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1204-L1228) `get_return_billing_percentage`
-
-**Tests cited** `TestDeliveryNote.test_return_deducted_on_original_invoice_is_billed`, `TestDeliveryNote.test_settled_return_of_free_items_leaves_billing_selector`
-
----
-
-<a id="e-stk-rcpt-dlv-229"></a>
-
-### E-STK-RCPT-DLV-229 · Trim credit invoice
-
-`calculation` · trigger `called-by:DeliveryNote.make_return_invoice` · applies to Delivery Note · confidence high
-
-Keep only rows with truthy allowance by delivery detail. Replace quantity by negative lesser of absolute current quantity and allowance.
-
-**Conditions**
-
-- Keep only rows with truthy allowance by delivery detail.
-
-**Steps**
-
-1. Keep only rows with truthy allowance by delivery detail.
-2. Replace quantity by negative lesser of absolute current quantity and allowance.
-
-**Edge cases**
-
-- Replace quantity by negative lesser of absolute current quantity and allowance.
-
-**Formula**
-
-qty = negative minimum of absolute qty and allowance
-
-**Evidence** [delivery_note.py L1231–1239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1231-L1239) `limit_to_creditable_qty`
-
-**Tests cited** `TestDeliveryNote.test_credit_note_from_return_covers_only_billed_qty`
-
----
-
-<a id="e-stk-rcpt-dlv-230"></a>
-
-### E-STK-RCPT-DLV-230 · Allocate order amounts
-
-`calculation` · trigger `called-by:DeliveryNote.update_billing_status` · applies to Delivery Note · confidence high
-
-In delivery order start invoice-linked rows at amount less assigned credits, others at direct billing or zero. Only unlinked rows below amount absorb positive order pool up to shortfall. Decrease pool and persist each billed amount at delivery billed precision respecting timestamp flag. Return affected parents. The affected parent list can contain repetitions.
-
-**Conditions**
-
-- Only unlinked rows below amount absorb positive order pool up to shortfall.
-
-**Steps**
-
-1. In delivery order start invoice-linked rows at amount less assigned credits, others at direct billing or zero.
-2. Only unlinked rows below amount absorb positive order pool up to shortfall.
-3. Decrease pool and persist each billed amount at delivery billed precision respecting timestamp flag.
-4. Return affected parents.
-5. The affected parent list can contain repetitions.
-
-**Edge cases**
-
-- In delivery order start invoice-linked rows at amount less assigned credits, others at direct billing or zero.
-
-**Formula**
-
-unlinked billed = direct amount + available share of shortfall
-
-**Evidence** [delivery_note.py L1242–1281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1242-L1281) `update_billed_amount_based_on_so`
-
-**Tests cited** `TestDeliveryNote.test_dn_billing_status_case3`, `TestDeliveryNote.test_dn_billing_status_case4`, `TestDeliveryNote.test_dn_billing_status_case5`
-
----
-
-<a id="e-stk-rcpt-dlv-231"></a>
-
-### E-STK-RCPT-DLV-231 · Invoice credit pool
-
-`calculation` · trigger `called-by:get_billed_against_so_for_fifo` · applies to Delivery Note · confidence high
-
-Group requested field by source invoice item for submitted returns that do not update stock updating both delivery and order billing without delivery detail. Restrict through optional posting date inclusive. Negate sums and allocate positive balances once in input order capped by row field, reducing each pool. Skip absent invoice links.
-
-**Conditions**
-
-- Group requested field by source invoice item for submitted returns that do not update stock updating both delivery and order billing without delivery detail.
-- Skip absent invoice links.
-
-**Steps**
-
-1. Group requested field by source invoice item for submitted returns that do not update stock updating both delivery and order billing without delivery detail.
-2. Restrict through optional posting date inclusive.
-3. Negate sums and allocate positive balances once in input order capped by row field, reducing each pool.
-4. Skip absent invoice links.
-
-**Edge cases**
-
-- Skip absent invoice links.
-
-**Formula**
-
-credit = minimum of row value and remaining negated sum
-
-**Evidence** [delivery_note.py L1284–1318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1284-L1318) `get_invoice_credits`
-
-**Tests cited** `TestDeliveryNote.test_invoice_credit_stays_with_its_delivery`, `TestDeliveryNote.test_return_of_delivery_from_invoice_stays_with_its_invoice`
-
----
-
-<a id="e-stk-rcpt-dlv-232"></a>
-
-### E-STK-RCPT-DLV-232 · Reserve linked billing
-
-`calculation` · trigger `called-by:get_invoiced_qty_based_on_so` · applies to Delivery Note · confidence high
-
-From each order pool subtract every invoice-linked delivery field net of assigned credits. Floor final balances at zero and return them alongside credits.
-
-**Steps**
-
-1. From each order pool subtract every invoice-linked delivery field net of assigned credits.
-2. Floor final balances at zero and return them alongside credits.
-
-**Edge cases**
-
-- Floor final balances at zero and return them alongside credits.
-
-**Porting notes**
-
-- Keep the shared behavior consistent across these local callers. They include `get_invoiced_qty_based_on_so`, `update_billed_amount_based_on_so`.
-
-**Formula**
-
-available = maximum of zero and billed less linked net values
-
-**Evidence** [delivery_note.py L1321–1330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1321-L1330) `get_billed_against_so_for_fifo`
-
-**Tests cited** `TestDeliveryNote.test_sales_order_invoice_covers_delivery_from_invoice_and_from_order`
 
 ---
