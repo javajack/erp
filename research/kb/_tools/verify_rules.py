@@ -57,7 +57,7 @@ def load(source, path):
     key = (source, path)
     if key not in _cache:
         full = os.path.join(SRC, source, path)
-        if not os.path.isfile(full) or os.path.realpath(full).find(os.path.realpath(SRC)) != 0:
+        if os.path.isabs(path) or ".." in path.split("/") or not os.path.isfile(full) or os.path.realpath(full).find(os.path.realpath(os.path.join(SRC, source))) != 0:
             _cache[key] = None
         else:
             txt = open(full, encoding="utf-8", errors="replace").read(); lines = txt.split("\n"); syms = {}

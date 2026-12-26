@@ -7,9 +7,9 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `resilient-tech/india-compliance` at commit `e5fa88154747` (7,260 lines of logic in 28 files). **369 rules**, each citing the code it describes.
+Digested from `resilient-tech/india-compliance` at commit `e5fa88154747` (7,260 lines of logic in 28 files). **393 rules**, each citing the code it describes.
 
-Mechanical check: **pass**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful. Treat every rule as a claim to confirm against the linked code before relying on it.
+Mechanical check: **not passed**. Independent audit after corrections: **not yet run** sampled rules judged fully faithful. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
 
 
@@ -141,7 +141,7 @@ The ledger allocates cost centers and merges similar customs entries. ISD preven
 | GST Settings `distribute_expense_with_isd_credit` | Enable expense heads, allocation, limits, visibility and the expense route for reversals | [I-GSTR3B-ISD-077](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-077), [I-GSTR3B-ISD-083](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-083), [I-GSTR3B-ISD-094](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-094)–[I-GSTR3B-ISD-097](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-097), [I-GSTR3B-ISD-103](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-103), [I-GSTR3B-ISD-146](/kb/rules/i-gstr3b-isd-2/#i-gstr3b-isd-146), [I-GSTR3B-ISD-154](/kb/rules/i-gstr3b-isd-2/#i-gstr3b-isd-154), [I-GSTR3B-ISD-172](/kb/rules/i-gstr3b-isd-2/#i-gstr3b-isd-172) |
 | GST Settings `auto_create_isd_recipient_invoice` | Insert and submit a receipt for a submitted distribution outside party mode | [I-GSTR3B-ISD-129](/kb/rules/i-gstr3b-isd-2/#i-gstr3b-isd-129) |
 | GST Settings `validate_gstin_status`, `gstin_status_refresh_interval` and `sandbox_mode` | Enable date and status checks, set maximum cache age and suppress remote refresh in sandbox | [I-GSTR3B-ISD-066](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-066), [I-GSTR3B-ISD-351](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-351)–[I-GSTR3B-ISD-352](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-352) |
-| GST Settings `enable_api` and `api_secret` or site `ic_api_secret` | Control API availability. Browser checks the corresponding boot flag for a site secret | [I-GSTR3B-ISD-351](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-351), [I-GSTR3B-ISD-359](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-359) |
+| GST Settings `enable_api` and `api_secret` or site `ic_api_secret` | Control API availability. Browser checks the corresponding boot flag for a site secret | [I-GSTR3B-ISD-351](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-351), [I-GSTR3B-ISD-331](/kb/rules/i-gstr3b-isd-3/#i-gstr3b-isd-331) |
 | GST Settings `gst_uom_map` | Prefer mapped units before standard codes and descriptions in inward reporting | [I-GSTR3B-ISD-234](/kb/rules/i-gstr3b-isd-2/#i-gstr3b-isd-234) |
 | Company `default_customs_expense_account` and `default_customs_payable_account` | Fill missing bill accounts. The form refreshes them on company change | [I-GSTR3B-ISD-023](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-023), [I-GSTR3B-ISD-052](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-052) |
 | Company `default_bank_account` and `default_cash_account` | Select payment credit account, bank first | [I-GSTR3B-ISD-042](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-042) |
@@ -465,5 +465,5 @@ The following tables follow form order and omit layout breaks. A dash indicates 
 |---|---|
 | [Part 1](/kb/rules/i-gstr3b-isd-1/) | I-GSTR3B-ISD-001 to I-GSTR3B-ISD-120 |
 | [Part 2](/kb/rules/i-gstr3b-isd-2/) | I-GSTR3B-ISD-121 to I-GSTR3B-ISD-240 |
-| [Part 3](/kb/rules/i-gstr3b-isd-3/) | I-GSTR3B-ISD-241 to I-GSTR3B-ISD-360 |
-| [Part 4](/kb/rules/i-gstr3b-isd-4/) | I-GSTR3B-ISD-361 to I-GSTR3B-ISD-369 |
+| [Part 3](/kb/rules/i-gstr3b-isd-3/) | I-GSTR3B-ISD-241 to I-GSTR3B-ISD-361 |
+| [Part 4](/kb/rules/i-gstr3b-isd-4/) | I-GSTR3B-ISD-362 to I-GSTR3B-ISD-394 |

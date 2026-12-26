@@ -1,23 +1,23 @@
 {
  "package": "I-GSTR3B-ISD",
  "source": "india-compliance",
- "rules": 369,
+ "rules": 393,
  "by_kind": {
-  "state": 28,
-  "calculation": 66,
-  "defaulting": 45,
-  "validation": 76,
-  "permission": 20,
-  "integration": 26,
-  "report": 64,
-  "posting": 17,
+  "state": 29,
+  "calculation": 69,
+  "defaulting": 48,
+  "validation": 77,
+  "permission": 23,
+  "integration": 29,
+  "report": 69,
+  "posting": 18,
   "automation": 12,
   "naming": 4,
-  "data-model": 11
+  "data-model": 15
  },
- "india_specific": 369,
+ "india_specific": 376,
  "confidence": {
-  "high": 366,
+  "high": 390,
   "medium": 3
  },
  "dispositions": 2,
@@ -25,18 +25,20 @@
   "report-layout": 2
  },
  "must_cover_defs": 264,
- "defs_cited_by_rules": 262,
+ "defs_cited_by_rules": 264,
  "defs_uncovered": 0,
  "throw_sites": 90,
  "throws_uncovered": 0,
  "doctypes": 8,
  "doctypes_unmentioned": [],
- "disposition_share_pct": 0.8,
- "citations": 1052,
+ "disposition_share_pct": 0.0,
+ "citations": 1240,
  "verifier_version": 2,
- "errors": 0,
+ "errors": 1,
  "warnings": [],
- "error_list": [],
+ "error_list": [
+  "I-GSTR3B-ISD-129: its cited lines contain 1 refusal sites but 'errors' lists 0; list each refusal, or split the rule"
+ ],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

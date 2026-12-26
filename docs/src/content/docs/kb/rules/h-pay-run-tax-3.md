@@ -1,5 +1,5 @@
 ---
-title: "H-PAY-RUN-TAX: rules 241 to 360"
+title: "H-PAY-RUN-TAX: rules 253 to 372"
 description: "Rule catalogue for Payroll runs, income tax, benefits, gratuity and payroll reports, part 3 of 6."
 sidebar:
   hidden: true
@@ -9,170 +9,6 @@ pagefind: true
 
 
 Part 3 of 6 for [Payroll runs, income tax, benefits, gratuity and payroll reports](/kb/payroll/h-pay-run-tax/). Source: `frappe/hrms` at `e1cfb4c16c63`.
-
-<a id="h-pay-run-tax-241"></a>
-
-### H-PAY-RUN-TAX-241 · Bulk Salary Structure Assignment · department
-
-`data-model` · trigger `metadata` · applies to Bulk Salary Structure Assignment · confidence high
-
-On Bulk Salary Structure Assignment, the link field `department` is optional. It refers to `Department`.
-
-**Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L74–79](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L74-L79) `<module>`
-
----
-
-<a id="h-pay-run-tax-242"></a>
-
-### H-PAY-RUN-TAX-242 · Bulk Salary Structure Assignment · designation
-
-`data-model` · trigger `metadata` · applies to Bulk Salary Structure Assignment · confidence high
-
-On Bulk Salary Structure Assignment, the link field `designation` is optional. It refers to `Designation`.
-
-**Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L84–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L84-L89) `<module>`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
-<a id="h-pay-run-tax-243"></a>
-
-### H-PAY-RUN-TAX-243 · Bulk Salary Structure Assignment · company
-
-`data-model` · trigger `metadata` · applies to Bulk Salary Structure Assignment · confidence high
-
-On Bulk Salary Structure Assignment, the link field `company` is required. It refers to `Company`. Fetch its value from `salary_structure.company`. It is read only.
-
-**Refused when**
-
-- The document requires a value for `company` and rejects a missing value.
-
-**Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L111–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L111-L119) `<module>`
-
----
-
-<a id="h-pay-run-tax-244"></a>
-
-### H-PAY-RUN-TAX-244 · Bulk Salary Structure Assignment · employment type
-
-`data-model` · trigger `metadata` · applies to Bulk Salary Structure Assignment · confidence high
-
-On Bulk Salary Structure Assignment, the link field `employment_type` is optional. It refers to `Employment Type`.
-
-**Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L120–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L120-L125) `<module>`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
-<a id="h-pay-run-tax-245"></a>
-
-### H-PAY-RUN-TAX-245 · Bulk Salary Structure Assignment · grade
-
-`data-model` · trigger `metadata` · applies to Bulk Salary Structure Assignment · confidence high
-
-On Bulk Salary Structure Assignment, the link field `grade` is optional. It refers to `Employee Grade`.
-
-**Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L126–131](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L126-L131) `<module>`
-
----
-
-<a id="h-pay-run-tax-246"></a>
-
-### H-PAY-RUN-TAX-246 · Bulk Salary Structure Assignment · currency
-
-`data-model` · trigger `metadata` · applies to Bulk Salary Structure Assignment · confidence high
-
-On Bulk Salary Structure Assignment, the link field `currency` is optional. It refers to `Currency`. Fetch its value from `salary_structure.currency`. Show it when `salary_structure` is set. It is read only.
-
-**Conditions**
-
-- The display condition is met when `salary_structure` is set.
-
-**Evidence** [bulk_salary_structure_assignment.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L18-L18) `<module>`; [bulk_salary_structure_assignment.json L138–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.json#L138-L146) `<module>`
-
----
-
-<a id="h-pay-run-tax-247"></a>
-
-### H-PAY-RUN-TAX-247 · Employee Benefit Application lifecycle
-
-`naming` · trigger `metadata` · applies to Employee Benefit Application · confidence high
-
-Employee Benefit Application is a submittable document. The default naming expression is `HR-BEN-APP-.YY.-.MM.-.#####`. The definition enables import. The definition enables renaming. The definition enables change tracking. During normal insertion naming follows the before-insert event. A retained import name, an amendment name, a document naming rule or the controller can supply the name before the expression is used. Quick entry is enabled. The row layout is dynamic.
-
-**Conditions**
-
-- Use the expression only when no earlier step has assigned a name.
-
-**Evidence** [employee_benefit_application.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L16-L16) `<module>`; [employee_benefit_application.json L1–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json#L1-L32) `<module>`; [employee_benefit_application.json L152–232](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json#L152-L232) `<module>`; [document.py L730–734](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L730-L734) `Document.insert`; [naming.py L154–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L154-L161) `set_new_name`; [naming.py L178–193](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L178-L193) `set_new_name`
-
----
-
-<a id="h-pay-run-tax-248"></a>
-
-### H-PAY-RUN-TAX-248 · Employee Benefit Application roles
-
-`permission` · trigger `permission` · applies to Employee Benefit Application · confidence high
-
-The Employee Benefit Application definition grants System Manager, HR Manager and HR User these rights at the base permission level. They may amend, cancel, create, delete, email, export, print, read, report, share, submit and write. The Employee Benefit Application definition grants Employee these rights at the base permission level. They may create, delete, email, export, print, read, report, share and write.
-
-**Evidence** [employee_benefit_application.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L16-L16) `<module>`; [employee_benefit_application.json L165–232](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json#L165-L232) `<module>`
-
----
-
-<a id="h-pay-run-tax-249"></a>
-
-### H-PAY-RUN-TAX-249 · Employee Benefit Application · employee
-
-`data-model` · trigger `metadata` · applies to Employee Benefit Application · confidence high
-
-On Employee Benefit Application, the link field `employee` is required. It refers to `Employee`.
-
-**Refused when**
-
-- The document requires a value for `employee` and rejects a missing value.
-
-**Evidence** [employee_benefit_application.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L16-L16) `<module>`; [employee_benefit_application.json L33–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json#L33-L40) `<module>`
-
----
-
-<a id="h-pay-run-tax-250"></a>
-
-### H-PAY-RUN-TAX-250 · Employee Benefit Application · employee name
-
-`data-model` · trigger `metadata` · applies to Employee Benefit Application · confidence high
-
-On Employee Benefit Application, the data field `employee_name` is optional. Fetch its value from `employee.employee_name`. It is read only.
-
-**Evidence** [employee_benefit_application.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L16-L16) `<module>`; [employee_benefit_application.json L41–47](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json#L41-L47) `<module>`
-
----
-
-<a id="h-pay-run-tax-251"></a>
-
-### H-PAY-RUN-TAX-251 · Employee Benefit Application · max benefits
-
-`data-model` · trigger `metadata` · applies to Employee Benefit Application · confidence high
-
-On Employee Benefit Application, the currency field `max_benefits` is optional. It uses `currency` as its currency source. It is read only.
-
-**Evidence** [employee_benefit_application.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L16-L16) `<module>`; [employee_benefit_application.json L48–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json#L48-L54) `<module>`
-
----
-
-<a id="h-pay-run-tax-252"></a>
-
-### H-PAY-RUN-TAX-252 · Employee Benefit Application · remaining benefit
-
-`data-model` · trigger `metadata` · applies to Employee Benefit Application · confidence high
-
-On Employee Benefit Application, the currency field `remaining_benefit` is optional. It uses `currency` as its currency source. It is read only.
-
-**Evidence** [employee_benefit_application.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.py#L16-L16) `<module>`; [employee_benefit_application.json L55–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_application/employee_benefit_application.json#L55-L61) `<module>`
-
----
 
 <a id="h-pay-run-tax-253"></a>
 
@@ -401,13 +237,17 @@ On Employee Benefit Claim, the link field `employee` is required. It refers to `
 
 **Conditions**
 
-- Each linked record must satisfy the selector restrictions.
+- The `link_filters` restriction is applied by the browser record picker; the server link check looks only for missing or cancelled targets.
 
 **Refused when**
 
 - The document requires a value for `employee` and rejects a missing value.
 
-**Evidence** [employee_benefit_claim.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py#L16-L16) `<module>`; [employee_benefit_claim.json L29–37](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.json#L29-L37) `<module>`
+**Porting notes**
+
+- A value set through the API or an import is not tested against this restriction by the framework link check.
+
+**Evidence** [employee_benefit_claim.py L16–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py#L16-L16) `<module>`; [employee_benefit_claim.json L29–37](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.json#L29-L37) `<module>`; [link.js L865–883](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/controls/link.js#L865-L883) `<module>`; [document.py L1509–1528](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1509-L1528) `Document._validate_links`
 
 ---
 
@@ -590,13 +430,17 @@ On Employee Benefit Detail, the link field `salary_component` is required. It re
 
 **Conditions**
 
-- Each linked record must satisfy the selector restrictions.
+- The `link_filters` restriction is applied by the browser record picker; the server link check looks only for missing or cancelled targets.
 
 **Refused when**
 
 - The document requires a value for `salary_component` and rejects a missing value.
 
-**Evidence** [employee_benefit_detail.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_detail/employee_benefit_detail.py#L8-L8) `<module>`; [employee_benefit_detail.json L14–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_detail/employee_benefit_detail.json#L14-L22) `<module>`
+**Porting notes**
+
+- A value set through the API or an import is not tested against this restriction by the framework link check.
+
+**Evidence** [employee_benefit_detail.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_detail/employee_benefit_detail.py#L8-L8) `<module>`; [employee_benefit_detail.json L14–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_detail/employee_benefit_detail.json#L14-L22) `<module>`; [link.js L865–883](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/controls/link.js#L865-L883) `<module>`; [document.py L1509–1528](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1509-L1528) `Document._validate_links`
 
 ---
 
@@ -769,9 +613,13 @@ On Employee Benefit Ledger, the link field `salary_component` is optional. It re
 
 **Conditions**
 
-- Each linked record must satisfy the selector restrictions.
+- The `link_filters` restriction is applied by the browser record picker; the server link check looks only for missing or cancelled targets.
 
-**Evidence** [employee_benefit_ledger.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L10-L10) `<module>`; [employee_benefit_ledger.json L101–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.json#L101-L110) `<module>`
+**Porting notes**
+
+- A value set through the API or an import is not tested against this restriction by the framework link check.
+
+**Evidence** [employee_benefit_ledger.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L10-L10) `<module>`; [employee_benefit_ledger.json L101–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.json#L101-L110) `<module>`; [link.js L865–883](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/controls/link.js#L865-L883) `<module>`; [document.py L1509–1528](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1509-L1528) `Document._validate_links`
 
 ---
 
@@ -1744,5 +1592,183 @@ On Employee Tax Exemption Proof Submission Detail, the currency field `max_amoun
 - The document requires a value for `max_amount` and rejects a missing value.
 
 **Evidence** [employee_tax_exemption_proof_submission_detail.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.py#L9-L9) `<module>`; [employee_tax_exemption_proof_submission_detail.json L34–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.json#L34-L44) `<module>`
+
+---
+
+<a id="h-pay-run-tax-361"></a>
+
+### H-PAY-RUN-TAX-361 · Employee Tax Exemption Proof Submission Detail · type of proof
+
+`data-model` · trigger `metadata` · applies to Employee Tax Exemption Proof Submission Detail · confidence high
+
+On Employee Tax Exemption Proof Submission Detail, the data field `type_of_proof` is required.
+
+**Refused when**
+
+- The document requires a value for `type_of_proof` and rejects a missing value.
+
+**Evidence** [employee_tax_exemption_proof_submission_detail.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.py#L9-L9) `<module>`; [employee_tax_exemption_proof_submission_detail.json L45–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.json#L45-L52) `<module>`
+
+---
+
+<a id="h-pay-run-tax-362"></a>
+
+### H-PAY-RUN-TAX-362 · Employee Tax Exemption Proof Submission Detail · amount
+
+`data-model` · trigger `metadata` · applies to Employee Tax Exemption Proof Submission Detail · confidence high
+
+On Employee Tax Exemption Proof Submission Detail, the currency field `amount` is optional. It uses `currency` as its currency source. It cannot be negative.
+
+**Refused when**
+
+- A value below zero violates the field’s nonnegative constraint.
+
+**Evidence** [employee_tax_exemption_proof_submission_detail.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.py#L9-L9) `<module>`; [employee_tax_exemption_proof_submission_detail.json L53–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.json#L53-L61) `<module>`
+
+---
+
+<a id="h-pay-run-tax-363"></a>
+
+### H-PAY-RUN-TAX-363 · Employee Tax Exemption Proof Submission Detail · attach proof
+
+`data-model` · trigger `metadata` · applies to Employee Tax Exemption Proof Submission Detail · confidence high
+
+On Employee Tax Exemption Proof Submission Detail, the attach field `attach_proof` is optional.
+
+**Evidence** [employee_tax_exemption_proof_submission_detail.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.py#L9-L9) `<module>`; [employee_tax_exemption_proof_submission_detail.json L62–68](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission_detail/employee_tax_exemption_proof_submission_detail.json#L62-L68) `<module>`
+
+---
+
+<a id="h-pay-run-tax-364"></a>
+
+### H-PAY-RUN-TAX-364 · Employee Tax Exemption Sub Category lifecycle
+
+`naming` · trigger `metadata` · applies to Employee Tax Exemption Sub Category · confidence high
+
+Employee Tax Exemption Sub Category is a standalone record without submission. The user supplies its name. The definition enables import. The definition enables renaming.
+
+**Evidence** [employee_tax_exemption_sub_category.py L11–11](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.py#L11-L11) `<module>`; [employee_tax_exemption_sub_category.json L1–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.json#L1-L17) `<module>`; [employee_tax_exemption_sub_category.json L43–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.json#L43-L96) `<module>`
+
+---
+
+<a id="h-pay-run-tax-365"></a>
+
+### H-PAY-RUN-TAX-365 · Employee Tax Exemption Sub Category roles
+
+`permission` · trigger `permission` · applies to Employee Tax Exemption Sub Category · confidence high
+
+The Employee Tax Exemption Sub Category definition grants System Manager, HR Manager and HR User these rights at the base permission level. They may create, delete, email, export, print, read, report, share and write.
+
+**Evidence** [employee_tax_exemption_sub_category.py L11–11](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.py#L11-L11) `<module>`; [employee_tax_exemption_sub_category.json L55–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.json#L55-L96) `<module>`
+
+---
+
+<a id="h-pay-run-tax-366"></a>
+
+### H-PAY-RUN-TAX-366 · Employee Tax Exemption Sub Category · exemption category
+
+`data-model` · trigger `metadata` · applies to Employee Tax Exemption Sub Category · confidence high
+
+On Employee Tax Exemption Sub Category, the link field `exemption_category` is required. It refers to `Employee Tax Exemption Category`.
+
+**Refused when**
+
+- The document requires a value for `exemption_category` and rejects a missing value.
+
+**Evidence** [employee_tax_exemption_sub_category.py L11–11](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.py#L11-L11) `<module>`; [employee_tax_exemption_sub_category.json L18–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.json#L18-L26) `<module>`
+
+**Audit** round 1: faithful, then none-needed
+
+---
+
+<a id="h-pay-run-tax-367"></a>
+
+### H-PAY-RUN-TAX-367 · Employee Tax Exemption Sub Category · max amount
+
+`data-model` · trigger `metadata` · applies to Employee Tax Exemption Sub Category · confidence high
+
+On Employee Tax Exemption Sub Category, the currency field `max_amount` is optional. Fetch its value from `exemption_category.max_amount` only when empty. It cannot be negative.
+
+**Conditions**
+
+- The destination must be empty for the lookup.
+
+**Refused when**
+
+- A value below zero violates the field’s nonnegative constraint.
+
+**Evidence** [employee_tax_exemption_sub_category.py L11–11](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.py#L11-L11) `<module>`; [employee_tax_exemption_sub_category.json L27–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.json#L27-L35) `<module>`
+
+---
+
+<a id="h-pay-run-tax-368"></a>
+
+### H-PAY-RUN-TAX-368 · Employee Tax Exemption Sub Category · is active
+
+`data-model` · trigger `metadata` · applies to Employee Tax Exemption Sub Category · confidence high
+
+On Employee Tax Exemption Sub Category, the check field `is_active` is optional. Its default is `1`.
+
+**Evidence** [employee_tax_exemption_sub_category.py L11–11](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.py#L11-L11) `<module>`; [employee_tax_exemption_sub_category.json L36–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.json#L36-L41) `<module>`
+
+---
+
+<a id="h-pay-run-tax-369"></a>
+
+### H-PAY-RUN-TAX-369 · Employee Tax Exemption Sub Category · description
+
+`data-model` · trigger `metadata` · applies to Employee Tax Exemption Sub Category · confidence high
+
+On Employee Tax Exemption Sub Category, the small text field `description` is optional.
+
+**Evidence** [employee_tax_exemption_sub_category.py L11–11](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.py#L11-L11) `<module>`; [employee_tax_exemption_sub_category.json L42–46](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_sub_category/employee_tax_exemption_sub_category.json#L42-L46) `<module>`
+
+---
+
+<a id="h-pay-run-tax-370"></a>
+
+### H-PAY-RUN-TAX-370 · Gratuity lifecycle
+
+`naming` · trigger `metadata` · applies to Gratuity · confidence high
+
+Gratuity is a submittable document. The default naming expression is `HR-GRA-PAY-.#####`. During normal insertion naming follows the before-insert event. A retained import name, an amendment name, a document naming rule or the controller can supply the name before the expression is used. The row layout is dynamic.
+
+**Conditions**
+
+- Use the expression only when no earlier step has assigned a name.
+
+**Evidence** [gratuity.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.py#L13-L13) `<module>`; [gratuity.json L1–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.json#L1-L34) `<module>`; [gratuity.json L196–243](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.json#L196-L243) `<module>`; [document.py L730–734](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L730-L734) `Document.insert`; [naming.py L154–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L154-L161) `set_new_name`; [naming.py L178–193](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L178-L193) `set_new_name`
+
+---
+
+<a id="h-pay-run-tax-371"></a>
+
+### H-PAY-RUN-TAX-371 · Gratuity roles
+
+`permission` · trigger `permission` · applies to Gratuity · confidence medium
+
+The Gratuity definition grants HR Manager and HR User these rights at the base permission level. They may create, delete, email, export, print, read, report, share and write.
+
+**Open questions**
+
+- Which deployment permissions allow submission and cancellation when the shipped HR role grants omit both?
+
+**Evidence** [gratuity.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.py#L13-L13) `<module>`; [gratuity.json L211–243](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.json#L211-L243) `<module>`
+
+---
+
+<a id="h-pay-run-tax-372"></a>
+
+### H-PAY-RUN-TAX-372 · Gratuity · employee
+
+`data-model` · trigger `metadata` · applies to Gratuity · confidence high
+
+On Gratuity, the link field `employee` is required. It refers to `Employee`.
+
+**Refused when**
+
+- The document requires a value for `employee` and rejects a missing value.
+
+**Evidence** [gratuity.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.py#L13-L13) `<module>`; [gratuity.json L35–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/gratuity/gratuity.json#L35-L44) `<module>`
 
 ---

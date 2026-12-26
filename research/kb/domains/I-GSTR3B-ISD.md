@@ -128,7 +128,7 @@ The ledger allocates cost centers and merges similar customs entries. ISD preven
 | GST Settings `distribute_expense_with_isd_credit` | Enable expense heads, allocation, limits, visibility and the expense route for reversals | I-GSTR3B-ISD-077, I-GSTR3B-ISD-083, I-GSTR3B-ISD-094–I-GSTR3B-ISD-097, I-GSTR3B-ISD-103, I-GSTR3B-ISD-146, I-GSTR3B-ISD-154, I-GSTR3B-ISD-172 |
 | GST Settings `auto_create_isd_recipient_invoice` | Insert and submit a receipt for a submitted distribution outside party mode | I-GSTR3B-ISD-129 |
 | GST Settings `validate_gstin_status`, `gstin_status_refresh_interval` and `sandbox_mode` | Enable date and status checks, set maximum cache age and suppress remote refresh in sandbox | I-GSTR3B-ISD-066, I-GSTR3B-ISD-351–I-GSTR3B-ISD-352 |
-| GST Settings `enable_api` and `api_secret` or site `ic_api_secret` | Control API availability. Browser checks the corresponding boot flag for a site secret | I-GSTR3B-ISD-351, I-GSTR3B-ISD-359 |
+| GST Settings `enable_api` and `api_secret` or site `ic_api_secret` | Control API availability. Browser checks the corresponding boot flag for a site secret | I-GSTR3B-ISD-351, I-GSTR3B-ISD-331 |
 | GST Settings `gst_uom_map` | Prefer mapped units before standard codes and descriptions in inward reporting | I-GSTR3B-ISD-234 |
 | Company `default_customs_expense_account` and `default_customs_payable_account` | Fill missing bill accounts. The form refreshes them on company change | I-GSTR3B-ISD-023, I-GSTR3B-ISD-052 |
 | Company `default_bank_account` and `default_cash_account` | Select payment credit account, bank first | I-GSTR3B-ISD-042 |

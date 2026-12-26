@@ -1,24 +1,24 @@
 {
  "package": "H-PAY-SLIP",
  "source": "hrms",
- "rules": 382,
+ "rules": 381,
  "by_kind": {
   "naming": 11,
   "permission": 16,
-  "data-model": 51,
+  "data-model": 52,
   "defaulting": 58,
   "validation": 57,
-  "integration": 36,
+  "integration": 31,
   "state": 28,
-  "calculation": 85,
-  "automation": 30,
+  "calculation": 83,
+  "automation": 31,
   "posting": 7,
-  "report": 3
+  "report": 7
  },
- "india_specific": 1,
+ "india_specific": 2,
  "confidence": {
   "high": 374,
-  "medium": 8
+  "medium": 7
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -30,7 +30,7 @@
  "doctypes": 15,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1016,
+ "citations": 1265,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

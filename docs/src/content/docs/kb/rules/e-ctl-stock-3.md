@@ -1108,6 +1108,10 @@ Sum all additional cost amounts numerically. Exclude secondary and valuation-mar
 2. Round and distribute any residual over primary outputs.
 3. Convert total assigned cost into a unit amount for each output.
 
+**Refused when**
+
+- A row of the additional costs whose `expense_account` has an account currency other than the company currency (`company_currency`) is refused by `validate_additional_cost_accounts`; the user is told the row and account and asked to choose a company-currency account.
+
 **Edge cases**
 
 - The total is built from the `amount` of each additional cost row, not from a base amount; the additional cost accounts must be in company currency.

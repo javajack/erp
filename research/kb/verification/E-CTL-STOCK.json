@@ -31,12 +31,9 @@
  "disposition_share_pct": 0.0,
  "citations": 1429,
  "verifier_version": 2,
- "errors": 2,
+ "errors": 0,
  "warnings": [],
- "error_list": [
-  "E-CTL-STOCK-293: its cited lines contain 1 refusal sites but 'errors' lists 0; list each refusal, or split the rule",
-  "E-CTL-STOCK-444: its cited lines contain 1 refusal sites but 'errors' lists 0; list each refusal, or split the rule"
- ],
+ "error_list": [],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

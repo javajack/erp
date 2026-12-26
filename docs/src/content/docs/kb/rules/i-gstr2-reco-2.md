@@ -1,5 +1,5 @@
 ---
-title: "I-GSTR2-RECO: rules 121 to 240"
+title: "I-GSTR2-RECO: rules 121 to 243"
 description: "Rule catalogue for Inward supplies, GSTR-2A and 2B, purchase reconciliation and invoice management, part 2 of 3."
 sidebar:
   hidden: true
@@ -14,7 +14,7 @@ Part 2 of 3 for [Inward supplies, GSTR-2A and 2B, purchase reconciliation and in
 
 ### I-GSTR2-RECO-121 · Choose whether to allow rematching
 
-`state` · trigger `called-by:PurchaseReconciliationTool.unlink_documents` · applies to GST Invoice Management System, Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
+`state` · trigger `called-by:unlink_documents, link_documents` · applies to GST Invoice Management System, Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
 
 For nonempty inward names clear both link fields. Set Unlinked when exclusion is true, otherwise blank the match status. Reset the local action to No Action except for Ignore or Pending and reset only an Accepted IMS decision to No Action.
 
@@ -26,8 +26,13 @@ For nonempty inward names clear both link fields. Set Unlinked when exclusion is
 **Edge cases**
 
 - The local exclusion uses a database not-in comparison, which may leave null unchanged.
+- A rematch-allowing release is always used when a new manual link displaces an older one, because that caller passes no exclusion flag.
 
-**Evidence** [purchase_reconciliation_utils.py L96–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L96-L129) `_unlink_documents`
+**Porting notes**
+
+- The three updates are direct table updates, so no document events, validations or change history run for the inward rows.
+
+**Evidence** [purchase_reconciliation_utils.py L96–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L96-L129) `_unlink_documents`; [purchase_reconciliation_utils.py L30–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L30-L41) `link_documents`
 
 **Tests cited** `TestGSTInvoiceManagementSystem.test_unlink_documents`, `TestPurchaseReconciliationTool.test_unlink_documents_skips_rows_with_nothing_to_unlink`, `TestPurchaseReconciliationTool.test_isd_invoice_manual_link_and_unlink`
 
@@ -50,10 +55,11 @@ Parse a string field selection first. Require a nonempty list containing only `b
 - A different data type is refused with a list requirement.
 - An empty selection is refused because a field must be chosen.
 - Disallowed names are identified in sorted order.
+- An omitted field selection is refused by the same list requirement, because no value is not a list.
 
 **Evidence** [purchase_reconciliation_utils.py L139–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L139-L142) `copy_details`; [purchase_reconciliation_utils.py L180–190](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L180-L190) `_validate_copy_fields`; [purchase_reconciliation_utils.py L14–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L14-L19) `<module>`
 
-**Tests cited** `TestPurchaseReconciliationTool.test_copy_details_for_purchase_invoice`, `TestPurchaseReconciliationTool.test_copy_details_for_a_single_field`
+**Tests cited** `TestPurchaseReconciliationTool.test_copy_details_for_a_single_field`
 
 ---
 
@@ -75,9 +81,15 @@ Keep distinct inward names from rows containing both names. Join each to its sto
 - An empty matched selection gives a selection notice and stops.
 - No actual corrections gives a no-change notice and stops.
 
+**Edge cases**
+
+- A matched pair whose stored link is an ISD Recipient Invoice is never corrected, so a selection made only of such pairs ends with the no-change notice.
+- The comparison is plain inequality of the stored values, with no trimming or case folding of bill numbers.
+- Missing row data is treated as an empty list and ends with the selection notice.
+
 **Evidence** [purchase_reconciliation_utils.py L143–159](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L143-L159) `copy_details`; [purchase_reconciliation_utils.py L193–221](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L193-L221) `_get_changes_to_copy`; [purchase_reconciliation_utils.py L224–244](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L224-L244) `_get_linked_details`; [purchase_reconciliation_utils.py L14–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L14-L19) `<module>`
 
-**Tests cited** `TestPurchaseReconciliationTool.test_copy_details_for_purchase_invoice`, `TestPurchaseReconciliationTool.test_copy_details_for_a_single_field`, `TestPurchaseReconciliationTool.test_copy_details_for_bill_of_entry`, `TestPurchaseReconciliationTool.test_copy_details_uses_the_stored_link_doctype`
+**Tests cited** `TestPurchaseReconciliationTool.test_copy_details_uses_the_stored_link_doctype`
 
 ---
 
@@ -165,10 +177,11 @@ Catch validation errors per change, clear their immediate messages and collect l
 **Porting notes**
 
 - The returned list reflects validation successes even if the write found no difference.
+- The bulk write runs no document events or validations on the books, including submitted ones, so a port must decide which checks and derived values the correction should trigger.
 
-**Evidence** [purchase_reconciliation_utils.py L247–281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L247-L281) `_apply_changes`; [purchase_reconciliation_utils.py L169–177](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L169-L177) `copy_details`; [change_log_utils.py L115–173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L115-L173) `update_docs`; [change_log_utils.py L31–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L31-L62) `add_versions_in_bulk`
+**Evidence** [purchase_reconciliation_utils.py L247–281](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L247-L281) `_apply_changes`; [purchase_reconciliation_utils.py L169–177](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L169-L177) `copy_details`; [change_log_utils.py L115–173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L115-L173) `update_docs`; [change_log_utils.py L31–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L31-L62) `add_versions_in_bulk`; [change_log_utils.py L89–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L89-L129) `update_docs`
 
-**Tests cited** `TestPurchaseReconciliationTool.test_copy_details_bulk`, `TestGSTInvoiceManagementSystem.test_copy_details`
+**Tests cited** `TestPurchaseReconciliationTool.test_copy_details_bulk`
 
 ---
 
@@ -176,7 +189,7 @@ Catch validation errors per change, clear their immediate messages and collect l
 
 ### I-GSTR2-RECO-127 · Format candidates for manual pairing
 
-`report` · trigger `called-by:PurchaseReconciliationTool.get_link_options` · applies to GST Invoice Management System, Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
+`report` · trigger `called-by:PurchaseReconciliationTool.get_link_options, GSTInvoiceManagementSystem.get_link_options` · applies to GST Invoice Management System, Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
 
 Use each candidate name for both value and label. Infer classification if missing. Include bill number and date, taxable amount, computed total tax and classification in the description and return the enriched rows.
 
@@ -184,11 +197,15 @@ Use each candidate name for both value and label. Infer classification if missin
 
 - Classification inference runs only for an empty classification.
 
+**Edge cases**
+
+- A missing bill number or date appears as the text None in the description.
+
 **Formula**
 
 Total tax = sum of all projected GST components including non-ad-valorem cess, with absent keys counted as zero.
 
-**Evidence** [purchase_reconciliation_utils.py L298–307](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L298-L307) `get_formatted_options`; [__init__.py L1504–1510](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1504-L1510) `BaseUtil.get_total_tax`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`
+**Evidence** [purchase_reconciliation_utils.py L298–307](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L298-L307) `get_formatted_options`; [__init__.py L1504–1510](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1504-L1510) `BaseUtil.get_total_tax`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [gst_invoice_management_system.py L268–289](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.py#L268-L289) `GSTInvoiceManagementSystem.get_link_options`
 
 ---
 
@@ -284,7 +301,7 @@ Comparison amount = negative stored amount for credits, stored amount otherwise.
 
 ### I-GSTR2-RECO-132 · Select Purchase Invoice lines
 
-`report` · trigger `called-by:BaseReconciliation.get_all_purchase_invoice` · applies to Purchase Reconciliation Tool, Purchase Invoice · India-specific · confidence high
+`report` · trigger `called-by:BaseReconciliation.query_purchase_invoice and the purchase fetch helpers` · applies to Purchase Reconciliation Tool, Purchase Invoice · India-specific · confidence high
 
 Join invoice items to their parent and retain submitted, GST in-scope invoices whose reconciliation status is not Not Applicable, allowing null status. Require the Purchase Invoice parent type and Taxable or Zero-Rated treatment on joined items before grouping by invoice name. Apply the common company, ignored and registration filters.
 
@@ -314,7 +331,13 @@ For B2B, CDNR, ISD and ECOM allow Registered Regular, Tax Deductor, Tax Collecto
 
 - The GST category, return flag, date and status predicates must all hold.
 
-**Evidence** [__init__.py L407–432](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L407-L432) `PurchaseInvoice.get_unmatched`
+**Edge cases**
+
+- The base query also applies the company filter, excludes status Ignored when ignored rows are off, and filters the company GSTIN (all populated ones for All).
+- Status Ignored counts as a candidate when ignored rows are included.
+- Reverse charge invoices are candidates here, unlike in IMS matching.
+
+**Evidence** [__init__.py L407–432](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L407-L432) `PurchaseInvoice.get_unmatched`; [__init__.py L1570–1579](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1570-L1579) `BaseUtil._apply_filters`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_cdnr_debit_note_matches_regular_purchase_invoice`, `TestPurchaseReconciliationTool.test_cdnr_credit_note_is_signed_on_both_sides`, `TestPurchaseReconciliationTool.test_purchase_posted_after_period_is_not_matched`, `TestPurchaseReconciliationTool.test_legacy_isd_credit_booked_as_a_purchase_invoice_still_matches`, `TestPurchaseReconciliationTool.test_legacy_isd_credit_note_matches_the_return_invoice_only`
 
@@ -332,11 +355,16 @@ Sum taxable value and each item tax amount separately, retaining the sign and no
 
 - The caller specifies return mode, defaulting off.
 
+**Edge cases**
+
+- The sums cover only the items that pass the Taxable or Zero-Rated treatment filter of the base query.
+- The fetch of all or named purchases leaves return mode off, so a return shows its bill date, falling back to posting date, whereas matching candidates of returns use the posting date.
+
 **Formula**
 
 Each projected amount is the sum of that item column for the invoice without explicit rounding.
 
-**Evidence** [__init__.py L455–488](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L455-L488) `PurchaseInvoice.get_fields`; [__init__.py L490–491](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L490-L491) `PurchaseInvoice.query_tax_amount`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`
+**Evidence** [__init__.py L455–488](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L455-L488) `PurchaseInvoice.get_fields`; [__init__.py L490–491](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L490-L491) `PurchaseInvoice.query_tax_amount`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [__init__.py L445–445](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L445-L445) `PurchaseInvoice.get_query`; [__init__.py L1551–1554](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1551-L1554) `BaseUtil._get_all`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_cdnr_credit_note_is_signed_on_both_sides`, `TestPurchaseReconciliationTool.test_credit_note_nets_off_the_invoice_in_books`
 
@@ -355,7 +383,13 @@ Require a submitted Bill of Entry with status other than Not Applicable, joining
 - The item must have a purchase join.
 - Unmatched queries additionally test purchase category, posting dates and reconciliation status.
 
-**Evidence** [__init__.py L513–518](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L513-L518) `BillOfEntry.__init__`; [__init__.py L520–521](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L520-L521) `BillOfEntry.get_all`; [__init__.py L523–538](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L523-L538) `BillOfEntry.get_unmatched`; [__init__.py L540–557](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L540-L557) `BillOfEntry.get_query`; [__init__.py L91–91](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L91-L91) `<module>`
+**Edge cases**
+
+- The candidate and full queries also filter the entry company, exclude status Ignored when `include_ignored` equals zero, and filter the entry company GSTIN unless the caller bypasses that filter.
+- Supplier GSTIN is null for entries whose purchase category is not SEZ, so such candidates group under a null key.
+- Bill of Entry candidates for automatic matching are not filtered by existing inward links; only their reconciliation status excludes matched ones. The separate linked-entry subquery (`query_matched_bill_of_entry`) selects inward `link_name` values for type Bill of Entry, limited by posting date only when both bounds are given ([I-GSTR2-RECO-139](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-139)).
+
+**Evidence** [__init__.py L513–518](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L513-L518) `BillOfEntry.__init__`; [__init__.py L520–521](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L520-L521) `BillOfEntry.get_all`; [__init__.py L523–538](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L523-L538) `BillOfEntry.get_unmatched`; [__init__.py L540–557](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L540-L557) `BillOfEntry.get_query`; [__init__.py L91–91](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L91-L91) `<module>`; [__init__.py L1570–1579](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1570-L1579) `BaseUtil._apply_filters`; [__init__.py L576–581](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L576-L581) `BillOfEntry.get_fields`; [__init__.py L596–611](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L596-L611) `BillOfEntry.query_matched_bill_of_entry`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_bill_of_entry_over_multiple_invoices_is_one_row`, `TestPurchaseReconciliationTool.test_linked_bill_of_entry_on_another_company_gstin_is_shown`
 
@@ -374,6 +408,11 @@ Use the entry number, date, header taxable total, posting date and company GSTIN
 - Only SEZ exposes supplier registration and place.
 - Extra columns must exist.
 
+**Edge cases**
+
+- The taxable value is the entry header total (`total_taxable_value`), so it is not limited to the Taxable and Zero-Rated items that the tax sums cover.
+- Because the sums are passed through an absolute value, the tax heads of an entry are never negative.
+
 **Porting notes**
 
 - Several joined purchases can contribute different unaggregated supplier fields.
@@ -382,7 +421,7 @@ Use the entry number, date, header taxable total, posting date and company GSTIN
 
 Tax per head = absolute value of the signed item sum for the entry.
 
-**Evidence** [__init__.py L559–590](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L559-L590) `BillOfEntry.get_fields`; [__init__.py L592–593](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L592-L593) `BillOfEntry.query_tax_amount`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`
+**Evidence** [__init__.py L559–590](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L559-L590) `BillOfEntry.get_fields`; [__init__.py L592–593](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L592-L593) `BillOfEntry.query_tax_amount`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [__init__.py L549–554](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L549-L554) `BillOfEntry.get_query`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_bill_of_entry_over_multiple_invoices_is_one_row`
 
@@ -404,8 +443,10 @@ Read submitted ISD Recipient Invoices except Not Applicable, with a left join to
 **Edge cases**
 
 - The link exclusion does not require an inward statement period.
+- Unlike Purchase Invoice and Bill of Entry candidates, a distributor invoice marked Reconciled or Match Found is not excluded by status; only an existing inward link inside the posting window excludes it.
+- The company filter, the Ignored exclusion when `include_ignored` equals zero and the company GSTIN filter apply as for other books.
 
-**Evidence** [__init__.py L615–619](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L615-L619) `ISDInvoice.__init__`; [__init__.py L621–622](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L621-L622) `ISDInvoice.get_all`; [__init__.py L624–637](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L624-L637) `ISDInvoice.get_unmatched`; [__init__.py L639–655](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L639-L655) `ISDInvoice.get_query`; [__init__.py L695–710](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L695-L710) `ISDInvoice.query_match_isd_invoices`
+**Evidence** [__init__.py L615–619](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L615-L619) `ISDInvoice.__init__`; [__init__.py L621–622](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L621-L622) `ISDInvoice.get_all`; [__init__.py L624–637](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L624-L637) `ISDInvoice.get_unmatched`; [__init__.py L639–655](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L639-L655) `ISDInvoice.get_query`; [__init__.py L695–710](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L695-L710) `ISDInvoice.query_match_isd_invoices`; [__init__.py L1570–1579](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1570-L1579) `BaseUtil._apply_filters`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_unmatched_isd_invoice_is_reported_as_missing_in_2b`, `TestPurchaseReconciliationTool.test_isd_invoice_matched_against_2b_isd_row`, `TestPurchaseReconciliationTool.test_isd_credit_note_matching`
 
@@ -437,7 +478,7 @@ Each tax equals the sum of its distributed source-item column grouped by recipie
 
 ### I-GSTR2-RECO-139 · List linked books by type
 
-`report` · trigger `called-by:PurchaseReconciliationTool.get_link_options` · applies to Purchase Reconciliation Tool, Purchase Invoice, Bill of Entry, ISD Recipient Invoice · India-specific · confidence high
+`report` · trigger `called-by:PurchaseReconciliationTool.get_purchase_invoice_options and the matching helpers for the other two book types` · applies to Purchase Reconciliation Tool, Purchase Invoice, Bill of Entry, ISD Recipient Invoice · India-specific · confidence high
 
 For each of Purchase Invoice, Bill of Entry and ISD Recipient Invoice select inward link names joined to existing books of exactly that type. Apply a posting-date interval on the book only if both bounds were supplied. These subqueries do not filter by match status.
 
@@ -446,7 +487,11 @@ For each of Purchase Invoice, Bill of Entry and ISD Recipient Invoice select inw
 - A stored type and name match is required.
 - A single date does not narrow results.
 
-**Evidence** [__init__.py L494–509](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L494-L509) `PurchaseInvoice.query_matched_purchase_invoice`; [__init__.py L596–611](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L596-L611) `BillOfEntry.query_matched_bill_of_entry`; [__init__.py L695–710](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L695-L710) `ISDInvoice.query_match_isd_invoices`
+**Edge cases**
+
+- The Purchase Invoice link search calls it without dates, to hide invoices already linked to any inward record unless matched rows are requested.
+
+**Evidence** [__init__.py L494–509](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L494-L509) `PurchaseInvoice.query_matched_purchase_invoice`; [__init__.py L596–611](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L596-L611) `BillOfEntry.query_matched_bill_of_entry`; [__init__.py L695–710](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L695-L710) `ISDInvoice.query_match_isd_invoices`; [purchase_reconciliation_tool.py L404–405](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L404-L405) `PurchaseReconciliationTool.get_purchase_invoice_options`
 
 ---
 
@@ -466,8 +511,9 @@ Filter by company when set and exclude Ignored when `include_ignored` equals zer
 **Edge cases**
 
 - An explicit link can bring in a different posting period or recipient GSTIN.
+- A named book must still satisfy the base query of its type, such as being submitted and not Not Applicable, so naming it does not bring back a cancelled document.
 
-**Evidence** [__init__.py L1569–1579](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1569-L1579) `BaseUtil._apply_filters`; [__init__.py L1582–1586](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1582-L1586) `BaseUtil.get_company_gstin_criterion`; [__init__.py L1547–1566](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1547-L1566) `BaseUtil._get_all`
+**Evidence** [__init__.py L1569–1579](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1569-L1579) `BaseUtil._apply_filters`; [__init__.py L1582–1586](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1582-L1586) `BaseUtil.get_company_gstin_criterion`; [__init__.py L1547–1566](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1547-L1566) `BaseUtil._get_all`; [__init__.py L441–445](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L441-L445) `PurchaseInvoice.get_query`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`, `TestPurchaseReconciliationTool.test_linked_purchase_invoice_on_another_company_gstin_is_shown`, `TestPurchaseReconciliationTool.test_linked_bill_of_entry_on_another_company_gstin_is_shown`, `TestPurchaseReconciliationTool.test_linked_isd_recipient_invoice_on_another_company_gstin_is_shown`
 
@@ -499,7 +545,7 @@ Lower bound = GST fiscal start for the date obtained by subtracting one year fro
 
 ### I-GSTR2-RECO-142 · Select match passes by category
 
-`automation` · trigger `called-by:PurchaseReconciliationTool.reconcile` · applies to Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
+`automation` · trigger `called-by:PurchaseReconciliationTool.reconcile (the manual reconcile request and the automatic reconciliation job)` · applies to Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
 
 For CDNR run debit against nonreturns then credit against returns. For ISD categories run ISD Invoice then ISD Credit Note with the same return split. Other categories use no type restriction and nonreturns. Skip passes without inward candidates. Group distributor recipient documents followed by legacy purchases for ISD, entries alone for imports and purchase invoices otherwise, by supplier GSTIN then name. Run registration rules first and PAN rules on survivors except IMPG and ISD categories.
 
@@ -511,8 +557,11 @@ For CDNR run debit against nonreturns then credit against returns. For ISD categ
 **Edge cases**
 
 - Repeated document names within a key replace earlier rows.
+- The categories run one after another and each pass re-reads candidates, so a purchase matched in the B2B pass is no longer available to the later ISD or ECOM passes.
+- Categories with no amendment class pass no amended category to the inward query.
+- The automatic job runs with company GSTIN All, both statement types and ignored rows excluded.
 
-**Evidence** [__init__.py L823–836](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L823-L836) `BaseReconciliation.get_unmatched_purchase_or_bill_of_entry`; [__init__.py L840–864](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L840-L864) `Reconciler.reconcile`; [__init__.py L89–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L89-L96) `<module>`; [__init__.py L70–72](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L70-L72) `<module>`; [__init__.py L1496–1501](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1496-L1501) `BaseUtil.get_dict_for_key`
+**Evidence** [__init__.py L823–836](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L823-L836) `BaseReconciliation.get_unmatched_purchase_or_bill_of_entry`; [__init__.py L840–864](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L840-L864) `Reconciler.reconcile`; [__init__.py L89–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L89-L96) `<module>`; [__init__.py L70–72](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L70-L72) `<module>`; [__init__.py L1496–1501](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1496-L1501) `BaseUtil.get_dict_for_key`; [purchase_reconciliation_tool.py L117–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L117-L120) `PurchaseReconciliationTool.reconcile`; [purchase_reconciliation_tool.py L757–767](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L757-L767) `AutoReconcile.reconcile_purchases_for_company`; [__init__.py L421–421](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L421-L421) `PurchaseInvoice.get_unmatched`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_cdnr_debit_note_matches_regular_purchase_invoice`, `TestPurchaseReconciliationTool.test_cdnr_credit_note_is_signed_on_both_sides`, `TestPurchaseReconciliationTool.test_isd_invoice_matched_against_2b_isd_row`, `TestPurchaseReconciliationTool.test_legacy_isd_credit_booked_as_a_purchase_invoice_still_matches`, `TestPurchaseReconciliationTool.test_legacy_isd_credit_note_matches_the_return_invoice_only`, `TestPurchaseReconciliationTool.test_isd_credit_note_matching`
 
@@ -538,7 +587,11 @@ With both populations present, within a supplier registration require identical 
 3. Relax amounts only.
 4. Relax both.
 
-**Evidence** [__init__.py L866–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L866-L876) `Reconciler.reconcile_for_rules`; [__init__.py L878–904](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L878-L904) `Reconciler.reconcile_for_rule`; [__init__.py L102–166](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L102-L166) `<module>`; [__init__.py L34–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L34-L63) `<module>`
+**Edge cases**
+
+- The exact amount comparisons compare the raw summed floating point values with no rounding or tolerance, so a difference of a fraction of a paisa moves the pair to a later rounding pass.
+
+**Evidence** [__init__.py L866–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L866-L876) `Reconciler.reconcile_for_rules`; [__init__.py L878–904](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L878-L904) `Reconciler.reconcile_for_rule`; [__init__.py L102–166](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L102-L166) `<module>`; [__init__.py L34–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L34-L63) `<module>`; [__init__.py L950–952](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L950-L952) `Reconciler.is_field_matching`
 
 **Tests cited** `TestGSTInvoiceManagementSystem.test_auto_reconciliation`, `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`, `TestPurchaseReconciliationTool.test_one_2b_isd_row_against_an_eligible_and_an_ineligible_book_invoice`
 
@@ -557,7 +610,12 @@ After suggested passes, assign Mismatch first for equal fiscal year, supplier GS
 - Earlier passes left the pair available.
 - The date guard for an omitted number excludes CDNR.
 
-**Evidence** [__init__.py L167–215](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L167-L215) `<module>`; [__init__.py L866–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L866-L876) `Reconciler.reconcile_for_rules`; [__init__.py L878–904](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L878-L904) `Reconciler.reconcile_for_rule`; [__init__.py L34–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L34-L63) `<module>`
+**Edge cases**
+
+- The first two mismatch passes do not compare recipient GSTIN, place of supply, reverse charge or amounts, so under company GSTIN All they can pair a book of one registration with a statement row of another.
+- Two blank bill numbers count as equal in the exact-number pass.
+
+**Evidence** [__init__.py L167–215](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L167-L215) `<module>`; [__init__.py L866–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L866-L876) `Reconciler.reconcile_for_rules`; [__init__.py L878–904](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L878-L904) `Reconciler.reconcile_for_rule`; [__init__.py L34–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L34-L63) `<module>`; [__init__.py L950–952](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L950-L952) `Reconciler.is_field_matching`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`
 
@@ -573,12 +631,13 @@ Drop empty GSTIN groups and merge remaining name maps under the registration str
 
 **Conditions**
 
-- PAN matching is enabled and the supplier key is populated.
-- Only residual pairs participate.
+- The category is not IMPG, ISD or ISDA and the supplier GSTIN key is populated.
+- Only pairs left over from the registration passes take part.
 
 **Edge cases**
 
 - No explicit inequality check excludes equal supplier GSTINs.
+- The fuzzy-number-only pass requires neither the same recipient GSTIN nor any amount agreement.
 
 **Evidence** [__init__.py L218–277](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L218-L277) `<module>`; [__init__.py L858–864](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L858-L864) `Reconciler.reconcile`; [__init__.py L866–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L866-L876) `Reconciler.reconcile_for_rules`; [__init__.py L1029–1039](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1029-L1039) `Reconciler.get_pan_level_data`; [__init__.py L894–901](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L894-L901) `Reconciler.reconcile_for_rule`; [__init__.py L34–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L34-L63) `<module>`
 
@@ -602,6 +661,11 @@ Stop on an empty side. For each rule in order, walk purchase groups with matchin
 2. Record the first match and remove both original entries.
 3. Flush statuses and credit periods.
 
+**Edge cases**
+
+- Pairs are grouped by the raw supplier GSTIN value, without the treatment of null as blank that field comparison applies, so a null key and an empty key never meet.
+- A later rule that needs a candidate already consumed does not see it, because both entries are removed from the shared groups.
+
 **Porting notes**
 
 - Candidate iteration has no explicit tie-break order or row lock.
@@ -609,8 +673,9 @@ Stop on an empty side. For each rule in order, walk purchase groups with matchin
 **Open questions**
 
 - Which candidate wins when the database returns more than one valid match in an unspecified order?
+- Whether a statement row without supplier GSTIN is stored as null or as empty text, which decides if it can meet a Bill of Entry candidate, is not established from the code.
 
-**Evidence** [__init__.py L866–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L866-L876) `Reconciler.reconcile_for_rules`; [__init__.py L878–923](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L878-L923) `Reconciler.reconcile_for_rule`; [itc_claim.py L32–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_claim.py#L32-L32) `<module>`
+**Evidence** [__init__.py L866–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L866-L876) `Reconciler.reconcile_for_rules`; [__init__.py L878–923](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L878-L923) `Reconciler.reconcile_for_rule`; [itc_claim.py L32–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_claim.py#L32-L32) `<module>`; [__init__.py L1496–1501](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1496-L1501) `BaseUtil.get_dict_for_key`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`, `TestPurchaseReconciliationTool.test_one_2b_isd_row_against_an_eligible_and_an_ineligible_book_invoice`
 
@@ -642,7 +707,7 @@ Check fields in the rule in order and stop at the first failure. Exact equality 
 
 ### I-GSTR2-RECO-148 · Label a matching fiscal year
 
-`calculation` · trigger `called-by:InwardSupply.get_unmatched` · applies to Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
+`calculation` · trigger `called-by:the get_unmatched methods of InwardSupply, PurchaseInvoice, BillOfEntry and ISDInvoice` · applies to Purchase Reconciliation Tool, GST Inward Supply · India-specific · confidence high
 
 For dates before April label the previous and current years separated by a hyphen. Otherwise use the current and next years. An absent date gives no fiscal year.
 
@@ -650,11 +715,15 @@ For dates before April label the previous and current years separated by a hyphe
 
 - A date is needed for a label.
 
+**Edge cases**
+
+- Book candidates use the bill date and fall back to the posting date; statement rows use only the bill date.
+
 **Formula**
 
 Start year = calendar year less one when month is below four, otherwise calendar year. End year = start year plus one.
 
-**Evidence** [__init__.py L1457–1465](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1457-L1465) `BaseUtil.get_fy`
+**Evidence** [__init__.py L1457–1465](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1457-L1465) `BaseUtil.get_fy`; [__init__.py L429–430](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L429-L430) `PurchaseInvoice.get_unmatched`; [__init__.py L308–309](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L308-L309) `InwardSupply.get_unmatched`
 
 ---
 
@@ -679,6 +748,7 @@ Split the fiscal year into start and end. Replace every occurrence of both full 
 **Edge cases**
 
 - Leading zeros are stripped after whitespace normalization, without another trim.
+- The year patterns are replaced wherever they occur inside the number, including inside a longer run of digits, not only as a separate year token.
 
 **Formula**
 
@@ -700,6 +770,10 @@ Reject absent numbers or dates separated by more than 10 days. Cache each cleane
 
 - Both numbers exist and absolute date distance is at most 10 days.
 - Only a nonperfect partial comparison needs the second score.
+
+**Edge cases**
+
+- The date distance is computed before any check for a missing bill date, so a statement row that has a bill number but no bill date raises a runtime error during comparison.
 
 **Open questions**
 
@@ -776,8 +850,11 @@ Initialize empty supplier and registration caches and accounting dimensions plus
 **Edge cases**
 
 - Without retained documents the extracted side objects default to empty maps.
+- With neither name collection given the comparison rows have already lost their source documents, so no purchase or inward prefixed fields are added.
+- For a supplier without GSTIN the comparison step puts the supplier name into the GSTIN field, so the derived PAN is then a slice of that name.
+- The prefix is applied as given; a missing prefix is written literally into the field names.
 
-**Evidence** [__init__.py L1043–1047](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1043-L1047) `ReconciledData.__init__`; [__init__.py L1049–1068](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1049-L1068) `ReconciledData.get_consolidated_data`
+**Evidence** [__init__.py L1043–1047](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1043-L1047) `ReconciledData.__init__`; [__init__.py L1049–1068](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1049-L1068) `ReconciledData.get_consolidated_data`; [__init__.py L1102–1104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1102-L1104) `ReconciledData.get`; [__init__.py L1307–1307](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1307-L1307) `ReconciledData.update_fields`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`
 
@@ -795,7 +872,12 @@ Use names-only queries with singleton lists for supplied names and no names othe
 
 - Either name may be absent.
 
-**Evidence** [__init__.py L1070–1090](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1070-L1090) `ReconciledData.get_manually_matched_data`
+**Edge cases**
+
+- The named inward record is still subject to the tool period filter, the recipient GSTIN filter, the Amended and download-only exclusions and, with ignored rows off, the Ignore exclusion; if it fails one, the inward side is empty.
+- The named purchase is subject to the company filter and the Ignored exclusion but not to the date or recipient GSTIN filters.
+
+**Evidence** [__init__.py L1070–1090](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1070-L1090) `ReconciledData.get_manually_matched_data`; [__init__.py L287–292](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L287-L292) `InwardSupply.get_all`; [__init__.py L346–363](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L346-L363) `InwardSupply.get_query`; [__init__.py L1551–1554](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1551-L1554) `BaseUtil._get_all`; [__init__.py L1570–1574](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1570-L1574) `BaseUtil._apply_filters`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_get_invoice_details_with_none_inward_supply_name`, `TestPurchaseReconciliationTool.test_get_invoice_details_with_none_purchase_name`
 
@@ -805,7 +887,7 @@ Use names-only queries with singleton lists for supplied names and no names othe
 
 ### I-GSTR2-RECO-155 · Assemble reconciliation rows
 
-`report` · trigger `called-by:PurchaseReconciliationTool.reconcile_and_generate_data` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`report` · trigger `called-by:PurchaseReconciliationTool.reconcile_and_generate_data, link_documents, unlink_documents, copy_details and ReconciledData.get_consolidated_data` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
 When either name collection is nonempty, restrict both queries to names and retain underlying documents. Otherwise use the full view. For each inward row consume the book keyed by its link name once. Omit a missing-statement row when its purchase was not loaded. Add every remaining purchase as book-only and process all rows.
 
@@ -817,8 +899,10 @@ When either name collection is nonempty, restrict both queries to names and reta
 **Edge cases**
 
 - An ignored or cancelled linked book may leave no row for a missing statement.
+- When a link or unlink request yields two empty name collections, the refresh is treated as a full view and returns every row.
+- In named mode a purchase linked to a returned inward row is loaded only if its name is in the purchase collection, otherwise the inward row appears without it.
 
-**Evidence** [__init__.py L1092–1126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1092-L1126) `ReconciledData.get`
+**Evidence** [__init__.py L1092–1126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1092-L1126) `ReconciledData.get`; [purchase_reconciliation_tool.py L302–304](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L302-L304) `PurchaseReconciliationTool.link_documents`; [purchase_reconciliation_tool.py L310–312](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L310-L312) `PurchaseReconciliationTool.unlink_documents`; [purchase_reconciliation_utils.py L26–27](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L26-L27) `link_documents`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`, `TestPurchaseReconciliationTool.test_matched_invoice_missing_from_2b_is_shown`, `TestPurchaseReconciliationTool.test_match_missing_from_2b_shows_in_the_month_the_supplier_reported_it`, `TestPurchaseReconciliationTool.test_matched_bill_of_entry_and_isd_invoice_missing_from_2b_are_shown`
 
@@ -928,6 +1012,10 @@ Collect distinct nonblank GSTINs preferring purchases and load registration stat
 
 - Missing Supplier read permission can block party lookup.
 
+**Edge cases**
+
+- When neither side has a supplier GSTIN, the GSTIN field of the row is filled with the resolved supplier name.
+
 **Evidence** [__init__.py L1296–1308](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1296-L1308) `ReconciledData.update_fields`; [__init__.py L1340–1355](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1340-L1355) `ReconciledData.get_gstin_status_map`; [__init__.py L1398–1407](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1398-L1407) `ReconciledData.guess_supplier`; [__init__.py L77–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L77-L79) `get_gstin_name`; [__init__.py L272–296](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L272-L296) `get_party_for_gstin`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_supplier_name_of_unbooked_invoice_is_the_supplier_title`
@@ -978,7 +1066,7 @@ A missing purchase sets Only in 2A/2B. Otherwise a missing inward document sets 
 
 ### I-GSTR2-RECO-163 · Infer classification from a book
 
-`defaulting` · trigger `called-by:ReconciledData.update_fields` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`defaulting` · trigger `called-by:ReconciledData.update_fields and get_formatted_options` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
 Map Registered Regular, UIN Holders, Tax Deductor, Tax Collector and Input Service Distributor to B2B, SEZ to IMPGSEZ and Overseas to IMPG. Change a B2B return to CDNR. For unresolved categories default Bill of Entry to IMPG and ISD Recipient Invoice to ISD. An Input Service Distributor ITC classification overrides every preceding choice with ISD. Other unresolved cases remain unset.
 
@@ -988,7 +1076,7 @@ Map Registered Regular, UIN Holders, Tax Deductor, Tax Collector and Input Servi
 - Type defaults require no existing classification.
 - The ITC override has final precedence.
 
-**Evidence** [__init__.py L1410–1434](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1410-L1434) `ReconciledData.guess_classification`
+**Evidence** [__init__.py L1410–1434](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1410-L1434) `ReconciledData.guess_classification`; [purchase_reconciliation_utils.py L301–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L301-L302) `get_formatted_options`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_unmatched_isd_invoice_is_reported_as_missing_in_2b`, `TestPurchaseReconciliationTool.test_legacy_isd_credit_booked_as_a_purchase_invoice_still_matches`, `TestPurchaseReconciliationTool.test_legacy_isd_credit_note_matches_the_return_invoice_only`
 
@@ -1001,6 +1089,10 @@ Map Registered Regular, UIN Holders, Tax Deductor, Tax Collector and Input Servi
 `calculation` · trigger `called-by:ReconciledData.process_data` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
 On each side add CGST, SGST, IGST, cess and non-ad-valorem cess, using zero for missing keys. Subtract the purchase from the inward amount separately for taxable value and total tax. Round each resulting difference to two places using system rounding. No conversion between currencies occurs.
+
+**Edge cases**
+
+- A one-sided row uses zero for the absent side, so its difference is the whole inward amount, or the negated whole book amount.
 
 **Formula**
 
@@ -1073,7 +1165,11 @@ Only Exact Match, Suggested Match, Mismatch and Manual Match receive labels. For
 - Only paired statuses qualify.
 - The rounding label requires an exact or suggested status and a strict threshold breach.
 
-**Evidence** [__init__.py L1383–1396](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1383-L1396) `ReconciledData.update_differences`; [__init__.py L1436–1441](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1436-L1441) `ReconciledData.is_exact_or_suggested_match`; [__init__.py L1444–1448](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1444-L1448) `ReconciledData.is_mismatch_or_manual_match`; [__init__.py L1451–1452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1451-L1452) `ReconciledData.has_rounding_difference`; [__init__.py L34–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L34-L63) `<module>`
+**Edge cases**
+
+- The comparison runs before extra cess is folded into the purchase, so a purchase with non-ad-valorem cess is labelled with a cess difference even when the two totals agree.
+
+**Evidence** [__init__.py L1383–1396](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1383-L1396) `ReconciledData.update_differences`; [__init__.py L1436–1441](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1436-L1441) `ReconciledData.is_exact_or_suggested_match`; [__init__.py L1444–1448](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1444-L1448) `ReconciledData.is_mismatch_or_manual_match`; [__init__.py L1451–1452](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1451-L1452) `ReconciledData.has_rounding_difference`; [__init__.py L34–63](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L34-L63) `<module>`; [__init__.py L1262–1271](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1262-L1271) `ReconciledData.process_data`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`
 
@@ -1083,7 +1179,7 @@ Only Exact Match, Suggested Match, Mismatch and Manual Match receive labels. For
 
 ### I-GSTR2-RECO-168 · Bound available download periods
 
-`calculation` · trigger `called-by:PurchaseReconciliationTool.get_import_history` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`calculation` · trigger `called-by:PurchaseReconciliationTool.get_import_history, download_gstr and has_missing_2b_documents` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
 No date range yields no periods. Limit the end to today for 2A. For 2B limit it to today shifted back one month from day 14 onward or two months earlier in the month. Return no periods when the first day of the starting month exceeds that end. Generate inclusive MMYYYY months, reversing only when requested, then apply filing preference.
 
@@ -1097,7 +1193,7 @@ No date range yields no periods. Limit the end to today for 2A. For 2B limit it 
 
 Effective end = earlier of requested end and the return-specific availability date.
 
-**Evidence** [__init__.py L1524–1544](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1524-L1544) `BaseUtil.get_periods`; [__init__.py L1589–1591](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1589-L1591) `BaseUtil._get_periods`; [__init__.py L1594–1597](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1594-L1597) `BaseUtil._reversed`; [__init__.py L1600–1608](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1600-L1608) `BaseUtil._getdate`; [__init__.py L1467–1479](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1467-L1479) `get_periods_between_dates`
+**Evidence** [__init__.py L1524–1544](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1524-L1544) `BaseUtil.get_periods`; [__init__.py L1589–1591](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1589-L1591) `BaseUtil._get_periods`; [__init__.py L1594–1597](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1594-L1597) `BaseUtil._reversed`; [__init__.py L1600–1608](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1600-L1608) `BaseUtil._getdate`; [__init__.py L1467–1479](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1467-L1479) `get_periods_between_dates`; [purchase_reconciliation_tool.py L233–234](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L233-L234) `PurchaseReconciliationTool.get_import_history`; [purchase_reconciliation_tool.py L471–471](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L471-L471) `download_gstr`; [purchase_reconciliation_tool.py L616–616](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L616-L616) `has_missing_2b_documents`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_import_history_lists_only_generated_2b_months`, `TestPurchaseReconciliationTool.test_missing_2b_alert_follows_custom_dates`
 
@@ -1116,6 +1212,11 @@ Return all requested 2A periods unchanged. For other returns query GSTR3B logs f
 - Only non-2A with at least one matching log is restricted.
 - Quarterly requires a quarter end.
 
+**Edge cases**
+
+- When at least one log exists, a requested month with no GSTR3B log is dropped.
+- The result lists months in the order the log query returns them, so the requested newest-first or oldest-first order is not preserved in this case.
+
 **Porting notes**
 
 - Several GSTINs for the same period collapse to one preference and the database query has no ordering.
@@ -1130,9 +1231,13 @@ Return all requested 2A periods unchanged. For other returns query GSTR3B logs f
 
 ### I-GSTR2-RECO-170 · Initialize reconciliation context
 
-`defaulting` · trigger `called-by:PurchaseReconciliationTool.onload` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`defaulting` · trigger `called-by:PurchaseReconciliationTool.__init__ and onload` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
 Construct the comparison service from company, registration, return choice, start date, end date and ignored toggle. On form load evaluate missing 2B documents for the stored dates, company and registration and expose the result as `has_missing_2b_documents`.
+
+**Edge cases**
+
+- The comparison service is built from the document values each time the document object is constructed, so a whitelisted call uses the values sent with the form, not a saved record.
 
 **Evidence** [purchase_reconciliation_tool.py L81–83](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L81-L83) `PurchaseReconciliationTool.__init__`; [purchase_reconciliation_tool.py L85–94](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L85-L94) `PurchaseReconciliationTool.get_reco_doc`; [purchase_reconciliation_tool.py L96–102](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L96-L102) `PurchaseReconciliationTool.onload`
 
@@ -1155,6 +1260,11 @@ Require write permission and skip execution during install or migration. Otherwi
 **Refused when**
 
 - Without write access generation is denied.
+
+**Edge cases**
+
+- The method checks only tool write permission; it makes no separate check that the user may access the company or GSTIN in the form values.
+- Matching writes links, statuses and credit periods before the rows are returned ([I-GSTR2-RECO-152](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-152)).
 
 **Evidence** [purchase_reconciliation_tool.py L104–115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L104-L115) `PurchaseReconciliationTool.reconcile_and_generate_data`; [purchase_reconciliation_tool.py L117–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L117-L120) `PurchaseReconciliationTool.reconcile`; [__init__.py L1500–1525](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1500-L1525) `<module>`
 
@@ -1282,6 +1392,7 @@ Require registration access and tool write permission and return nothing without
 **Edge cases**
 
 - Multiple category logs at one key collapse to the last row encountered.
+- A log marked as having no data or still awaiting a queued request counts as present, so its month is not listed as pending.
 
 **Evidence** [purchase_reconciliation_tool.py L210–255](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L210-L255) `PurchaseReconciliationTool.get_import_history`; [purchase_reconciliation_tool.py L249–250](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L249-L250) `PurchaseReconciliationTool.get_import_history.get_map`
 
@@ -1430,28 +1541,11 @@ For surviving rows, store the requested action on populated inward names. Group 
 **Edge cases**
 
 - The book grouping depends on supplied type and does not independently require a populated book name.
+- The action text is written to the inward `action` field by a direct database update without checking it against the field options.
+- The server does not repeat the browser restriction that keeps Pending off Only in Books rows.
+- No ITC claim period is recalculated and no permission on the individual book or inward records is checked.
 
-**Evidence** [purchase_reconciliation_tool.py L349–367](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L349-L367) `PurchaseReconciliationTool.apply_action`; [purchase_reconciliation_tool.py L73–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L73-L77) `<module>`; [purchase_reconciliation_tool.py L331–337](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L331-L337) `PurchaseReconciliationTool.apply_action`; [purchase_reconciliation_utils.py L310–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L310-L314) `set_reconciliation_status`; [purchase_reconciliation_tool.py L339–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L339-L348) `PurchaseReconciliationTool.apply_action`
-
----
-
-<a id="i-gstr2-reco-184"></a>
-
-### I-GSTR2-RECO-184 · Resolve candidate search dates
-
-`report` · trigger `api:india_compliance.gst_india.doctype.purchase_reconciliation_tool.purchase_reconciliation_tool.PurchaseReconciliationTool.get_link_options` · applies to Purchase Reconciliation Tool · India-specific · confidence high
-
-Require tool write access. Fill missing lower and upper dates independently from the unmatched purchase start and form end. Dispatch Purchase Invoice, GST Inward Supply, Bill of Entry or ISD Recipient Invoice to its own lookup. Return the effective filters with formatted options, empty for unsupported types.
-
-**Conditions**
-
-- Only missing bounds receive defaults.
-
-**Refused when**
-
-- Missing tool write permission denies candidate search.
-
-**Evidence** [purchase_reconciliation_tool.py L369–394](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L369-L394) `PurchaseReconciliationTool.get_link_options`
+**Evidence** [purchase_reconciliation_tool.py L349–367](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L349-L367) `PurchaseReconciliationTool.apply_action`; [purchase_reconciliation_tool.py L73–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L73-L77) `<module>`; [purchase_reconciliation_tool.py L331–337](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L331-L337) `PurchaseReconciliationTool.apply_action`; [purchase_reconciliation_utils.py L310–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L310-L314) `set_reconciliation_status`; [purchase_reconciliation_tool.py L339–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L339-L348) `PurchaseReconciliationTool.apply_action`; [purchase_reconciliation_tool.py L362–363](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L362-L363) `PurchaseReconciliationTool.apply_action`
 
 ---
 
@@ -1472,6 +1566,12 @@ Filter the corresponding base query by posting range. Purchase Invoice also matc
 
 - Tool write access is required before searching for targets.
 
+**Edge cases**
+
+- The supplier filter is built by placing the filter value between wildcards, so a filter value that is absent becomes the literal text None and normally matches no Purchase Invoice or ISD Recipient Invoice.
+- A Purchase Invoice with no supplier GSTIN never passes the substring filter.
+- The reconciliation status is not filtered here beyond what the base queries do (see [I-GSTR2-RECO-132](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-132), [I-GSTR2-RECO-135](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-135) and [I-GSTR2-RECO-137](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-137)), so an accepted but unlinked book is still offered.
+
 **Evidence** [purchase_reconciliation_tool.py L396–407](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L396-L407) `PurchaseReconciliationTool.get_purchase_invoice_options`; [purchase_reconciliation_tool.py L434–443](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L434-L443) `PurchaseReconciliationTool.get_bill_of_entry_options`; [purchase_reconciliation_tool.py L445–456](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L445-L456) `PurchaseReconciliationTool.get_isd_recipient_invoice_options`; [__init__.py L766–771](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L766-L771) `BaseReconciliation.query_purchase_invoice`; [__init__.py L791–796](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L791-L796) `BaseReconciliation.query_bill_of_entry`; [__init__.py L816–821](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L816-L821) `BaseReconciliation.query_isd_invoice`; [purchase_reconciliation_tool.py L369–394](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L369-L394) `PurchaseReconciliationTool.get_link_options`
 
 ---
@@ -1482,7 +1582,7 @@ Filter the corresponding base query by posting range. Purchase Invoice also matc
 
 `report` · trigger `called-by:PurchaseReconciliationTool.get_link_options` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-Use the base inward query with a supplier GSTIN substring treating null as blank, and bill date within the search range. In GSTR 2B mode additionally require a statement month in the form date range. Exclude IMPG and IMPGSEZ for Purchase Invoice, permit only those for Bill of Entry and only ISD or ISDA for distributor invoices. Unless matched results are requested, require an empty or null link name.
+The search for inward candidates starts from the base inward query (see [I-GSTR2-RECO-128](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-128)). It requires the supplier GSTIN to contain the filter text, treating a missing GSTIN as blank, and the bill date to lie in the dialog's search range. When the tool's return choice is GSTR 2B it also requires a 2B statement month within the form's own from and to dates, not the dialog range. The filter value `purchase_doctype`, which names the type of the book being linked, decides the classification: Purchase Invoice excludes the import categories IMPG and IMPGSEZ, Bill of Entry allows only those, and ISD Recipient Invoice allows only ISD and ISDA. Unless `show_matched` is set, only rows with an empty or missing link name are offered.
 
 **Conditions**
 
@@ -1490,7 +1590,15 @@ Use the base inward query with a supplier GSTIN substring treating null as blank
 - Only statement-only mode filters the statement period.
 - A populated link requires showing matched rows.
 
+**Edge cases**
+
+- With no `purchase_doctype` in the filters no classification restriction applies.
+- An absent supplier filter value becomes the literal text None and normally matches nothing.
+- A row marked Unlinked has no link name, so it is offered for manual linking.
+
 **Evidence** [purchase_reconciliation_tool.py L409–432](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L409-L432) `PurchaseReconciliationTool.get_inward_supply_options`; [__init__.py L70–72](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/__init__.py#L70-L72) `<module>`; [__init__.py L737–742](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L737-L742) `BaseReconciliation.query_inward_supply`
+
+**Tests cited** `TestPurchaseReconciliationTool.test_linking_a_2b_invoice_replaces_the_match_missing_from_2b`
 
 ---
 
@@ -1498,9 +1606,9 @@ Use the base inward query with a supplier GSTIN substring treating null as blank
 
 ### I-GSTR2-RECO-187 · Execute a download job
 
-`integration` · trigger `called-by:PurchaseReconciliationTool.download_gstr` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`integration` · trigger `called-by:PurchaseReconciliationTool.download_gstr, AutoReconcile.download_gst_returns` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-A supplied period becomes the entire list, bypassing date and history selection. Otherwise derive available periods and filter them using the force choice. Stop on an empty list. Check filing freshness for the chronologically latest period before dispatching the list to the 2A or 2B downloader. Catch downloader exceptions, log the failure and publish its explanation in red to the session user without rethrowing here.
+The download job converts the return type to its enumeration value. A supplied return period becomes the whole list and bypasses date and history selection. Otherwise the job derives the available months for the date range and registration and narrows them by import history, where `force` keeps already imported months. It does nothing when the list is empty. It then checks the freshness of the 3B filing data for the chronologically latest month and passes the list to the 2A or the 2B downloader. Any exception raised by the downloader is logged and shown in red to the session user as a real-time message, and the job returns normally.
 
 **Conditions**
 
@@ -1517,11 +1625,17 @@ A supplied period becomes the entire list, bypassing date and history selection.
 
 - A downloader exception interrupts the job’s return processing and displays its error text.
 
+**Edge cases**
+
+- An empty month list ends the job silently, with no message.
+- The filing-data check runs outside the exception handler, so a failure there that it does not catch itself stops the job without the red message.
+- The automatic caller invokes this job function directly, so no sign-in check and no duplicate-job check of the screen method apply to it.
+
 **Porting notes**
 
-- There is no explicit rollback in this catch.
+- There is no explicit rollback in the exception handler, so writes made before the failure are kept if the surrounding job commits.
 
-**Evidence** [purchase_reconciliation_tool.py L459–497](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L459-L497) `download_gstr`
+**Evidence** [purchase_reconciliation_tool.py L459–497](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L459-L497) `download_gstr`; [purchase_reconciliation_tool.py L700–717](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L700-L717) `AutoReconcile.download_gst_returns`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_auto_download_downloads_2a_again_until_3b_is_filed`
 
@@ -1533,7 +1647,7 @@ A supplied period becomes the entire list, bypassing date and history selection.
 
 `automation` · trigger `called-by:download_gstr` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-Require a GSTIN and period, resolve the company and compare the latest local filing to the preceding month. Skip refresh if already at least that recent or live lookup is unavailable. Otherwise refresh for the preceding month’s fiscal year, logging exceptions without stopping download. Before April use previous full year and last two digits of current year, otherwise current year and the numeric last two digits plus one, separated by a hyphen.
+Before downloading, the system requires a registration and a month. It finds the company of the registration and the latest month for which a local GST Return Log of type GSTR3B has filing status Filed. If that month is the month before the one being downloaded, or later, nothing more is done. Otherwise, and only when live GSTIN lookup is allowed, it asks the portal for the returns filed in the fiscal year of the preceding month. An error from that request is logged and does not stop the download. For a month before April the fiscal year is written as the previous year, a hyphen and the last two digits of the month's year; otherwise as the year, a hyphen and its two-digit suffix plus one.
 
 **Conditions**
 
@@ -1541,9 +1655,15 @@ Require a GSTIN and period, resolve the company and compare the latest local fil
 
 **Settings**
 
-- GST Settings `sandbox_mode` prevents the enabled API lookup.
+- Live lookup needs GST Settings `enable_api` with an `api_secret` (or site `ic_api_secret`) and is disabled by GST Settings `sandbox_mode`.
 
-**Evidence** [purchase_reconciliation_tool.py L500–525](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L500-L525) `_check_gstr3b_status`; [gstin_info.py L507–513](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L507-L513) `get_fy`; [setup_wizard.py L123–124](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L123-L124) `can_fetch_gstin_info`
+**Edge cases**
+
+- The portal answer updates the local return logs in a background job queued after commit, so the current download does not wait for them.
+- The number added for the second half of the fiscal year is not zero-padded.
+- A registration with no filed 3B log always triggers the refresh when lookup is allowed.
+
+**Evidence** [purchase_reconciliation_tool.py L500–525](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L500-L525) `_check_gstr3b_status`; [gstin_info.py L507–513](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L507-L513) `get_fy`; [setup_wizard.py L123–124](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L123-L124) `can_fetch_gstin_info`; [gstin_info.py L394–422](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L394-L422) `get_latest_3b_filed_period`; [gstin_info.py L355–391](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstin_info.py#L355-L391) `update_gstr_returns_info`; [__init__.py L999–1008](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L999-L1008) `is_api_enabled`; [__init__.py L1016–1017](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1016-L1017) `can_enable_api`
 
 ---
 
@@ -1551,9 +1671,9 @@ Require a GSTIN and period, resolve the company and compare the latest local fil
 
 ### I-GSTR2-RECO-189 · Suppress unnecessary repeat requests
 
-`report` · trigger `called-by:download_gstr` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`report` · trigger `called-by:download_gstr, gst_return_export sync (with download_all forced on)` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-For 2B remove periods having any history row marked `dont_redownload` first, even for a forced range. If downloading all return the remaining list. Otherwise exclude any period present in import history, preserving input order.
+For 2B, months that have any import log row marked `dont_redownload` are removed first, even when the caller forces a download. When `download_all` is true the remaining list is returned. Otherwise every month that has any import log row for the registration and return type is removed, and the input order is kept.
 
 **Conditions**
 
@@ -1562,9 +1682,11 @@ For 2B remove periods having any history row marked `dont_redownload` first, eve
 
 **Edge cases**
 
-- A category log can suppress a whole period.
+- A log row of any kind counts as already imported, including a no-data row and a row still waiting on a queued request, so such months are requested again only by a forced download.
+- One category log row suppresses the whole month, so a 2A month with only some categories logged is not fetched by the unforced path.
+- Months marked `dont_redownload` are written by the 2B download (see [I-GSTR2-RECO-038](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-038) and [I-GSTR2-RECO-040](/kb/rules/i-gstr2-reco-1/#i-gstr2-reco-040)).
 
-**Evidence** [purchase_reconciliation_tool.py L528–538](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L528-L538) `get_periods_to_download`; [purchase_reconciliation_tool.py L541–548](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L541-L548) `filter_redownload_periods`
+**Evidence** [purchase_reconciliation_tool.py L528–538](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L528-L538) `get_periods_to_download`; [purchase_reconciliation_tool.py L541–548](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L541-L548) `filter_redownload_periods`; [gst_return_export.py L80–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gst_return_export.py#L80-L84) `<module>`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_auto_download_downloads_2a_again_until_3b_is_filed`
 
@@ -1574,7 +1696,7 @@ For 2B remove periods having any history row marked `dont_redownload` first, eve
 
 ### I-GSTR2-RECO-190 · Read import log entries
 
-`report` · trigger `called-by:PurchaseReconciliationTool.get_import_history` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`report` · trigger `called-by:PurchaseReconciliationTool.get_import_history, get_periods_to_download, filter_redownload_periods, has_missing_2b_documents` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
 Wrap a single registration string in a list. Select GSTR Import Log rows by included GSTIN, exact return enum value and included periods. Allow a field selection or single-column extraction, defaulting to return period, classification, no-data flag, last update time, request ID and registration.
 
@@ -1582,6 +1704,10 @@ Wrap a single registration string in a list. Select GSTR Import Log rows by incl
 
 - All three query predicates must pass.
 - The default projection requires neither fields nor a requested single column.
+
+**Edge cases**
+
+- The query sets no ordering of its own; callers that key the rows by month and registration keep whichever row comes last.
 
 **Evidence** [purchase_reconciliation_tool.py L551–581](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L551-L581) `get_import_history`
 
@@ -1615,9 +1741,9 @@ Check registration access and tool read permission. Custom uses the two explicit
 
 ### I-GSTR2-RECO-192 · Detect missing 2B documents
 
-`validation` · trigger `called-by:get_date_range_and_check_missing_documents` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`validation` · trigger `called-by:get_date_range_and_check_missing_documents, PurchaseReconciliationTool.onload` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-Expand All to company registrations or use the single selected GSTIN. For each, obtain applicable periods in reverse order and skip an empty list. Return true on absent history or any missing, no-data or request-pending month. Return false if all applicable months for every registration pass, including when none apply.
+The completeness check expands the selection All to the company's registrations, or takes the single selected GSTIN. For each registration it lists the applicable months of the date range, newest first, and skips a registration with none. It answers true as soon as a registration has no import history for those months, or has a month with no log, a log marked as data not found, or a log that still carries a request ID. It answers false when every month of every registration passes, including when no month applies.
 
 **Conditions**
 
@@ -1625,55 +1751,14 @@ Expand All to company registrations or use the single selected GSTIN. For each, 
 
 **Edge cases**
 
-- History is collapsed by period and registration before evaluation.
+- A month the portal reported as having no data still counts as missing, even when its log also stops it from being downloaded again (see [I-GSTR2-RECO-189](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-189)), so the warning persists.
+- Rows are collapsed to one per month and registration before the test.
+- Which months are applicable for 2B depends on the generation date and the filing preference (see [I-GSTR2-RECO-168](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-168) and [I-GSTR2-RECO-169](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-169)).
+- Expanding All requires Company read permission and includes input service distributor registrations.
 
-**Evidence** [purchase_reconciliation_tool.py L612–632](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L612-L632) `has_missing_2b_documents`
+**Evidence** [purchase_reconciliation_tool.py L612–632](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L612-L632) `has_missing_2b_documents`; [__init__.py L237–252](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L237-L252) `get_gstin_list`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_missing_2b_alert_follows_custom_dates`
-
----
-
-<a id="i-gstr2-reco-193"></a>
-
-### I-GSTR2-RECO-193 · Generate a supplier email attachment
-
-`integration` · trigger `api:india_compliance.gst_india.doctype.purchase_reconciliation_tool.purchase_reconciliation_tool.generate_excel_attachment` · applies to Purchase Reconciliation Tool · India-specific · confidence high
-
-Require tool email permission and generate a supplier-specific workbook in email mode. Save its bytes as a nonprivate File attached to the tool singleton, using the generated XLSX name, supplied folder or Home and supplied file URL or empty text. Bypass file permissions and return a list containing the saved file.
-
-**Conditions**
-
-- Tool email permission is required.
-
-**Refused when**
-
-- Without email access attachment creation is denied.
-
-**Porting notes**
-
-- This endpoint creates a file and does not itself send a message.
-
-**Evidence** [purchase_reconciliation_tool.py L635–661](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L635-L661) `generate_excel_attachment`
-
----
-
-<a id="i-gstr2-reco-194"></a>
-
-### I-GSTR2-RECO-194 · Download the purchase workbook
-
-`report` · trigger `api:india_compliance.gst_india.doctype.purchase_reconciliation_tool.purchase_reconciliation_tool.download_excel_report` · applies to Purchase Reconciliation Tool · India-specific · confidence high
-
-Require tool export permission. Build and export the supplied document and report selection, using the general workbook unless the caller requests supplier-specific output.
-
-**Conditions**
-
-- The caller has export rights.
-
-**Refused when**
-
-- Missing export permission denies workbook download.
-
-**Evidence** [purchase_reconciliation_tool.py L664–671](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L664-L671) `download_excel_report`
 
 ---
 
@@ -1697,7 +1782,7 @@ At two in the morning daily enqueue the automatic download worker on the long qu
 
 ### I-GSTR2-RECO-196 · Choose automatic company and date scope
 
-`calculation` · trigger `called-by:download_gst_returns` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`calculation` · trigger `called-by:download_gst_returns, auto_reconcile` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
 Read cached GST Settings and today. Start on the first day of the current month shifted back by the integer value of the configured month count less one. Use distinct companies with at least one Returns service credential, without checking session expiry in this step.
 
@@ -1708,6 +1793,14 @@ Read cached GST Settings and today. Start on the first day of the current month 
 **Settings**
 
 - GST Settings `inward_supply_period` defaults to two months including this month. The `credentials` table supplies companies.
+
+**Edge cases**
+
+- A configured value of zero or less moves the start into a later month, because the code subtracts one from the setting and then steps back by that count; no validation here prevents it.
+
+**Open questions**
+
+- Whether the settings form validates the month count elsewhere was not found in the lines cited.
 
 **Formula**
 
@@ -1783,7 +1876,13 @@ When automatic work is enabled, for each qualifying GSTIN force 2A from the late
 
 - A missing or incorrectly sized period passed for date conversion is refused as invalid MMYYYY.
 
-**Evidence** [purchase_reconciliation_tool.py L694–717](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L694-L717) `AutoReconcile.download_gst_returns`; [purchase_reconciliation_tool.py L719–727](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L719-L727) `AutoReconcile.get_first_day_without_3b_filed`; [__init__.py L1482–1488](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1482-L1488) `period_to_date`
+**Edge cases**
+
+- The forced 2A request ignores import history, while the two normal requests skip months that already have a log, so a filed month never downloaded before is fetched once.
+- Each request runs the download job function directly, so a downloader error for one registration is reported and the loop goes on (see [I-GSTR2-RECO-187](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-187)).
+- If the day after the latest filed month lies after today, the forced request has no months and does nothing.
+
+**Evidence** [purchase_reconciliation_tool.py L694–717](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L694-L717) `AutoReconcile.download_gst_returns`; [purchase_reconciliation_tool.py L719–727](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L719-L727) `AutoReconcile.get_first_day_without_3b_filed`; [__init__.py L1482–1488](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1482-L1488) `period_to_date`; [purchase_reconciliation_tool.py L528–538](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L528-L538) `get_periods_to_download`; [purchase_reconciliation_tool.py L468–497](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L468-L497) `download_gstr`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_auto_download_downloads_2a_again_until_3b_is_filed`
 
@@ -1801,6 +1900,15 @@ At four in the morning daily invoke automatic purchase reconciliation. If the da
 
 - The automatic gate passes and at least one company qualifies.
 
+**Edge cases**
+
+- The call goes to the reconcile routine itself, not the screen method, so no permission check applies and nothing is returned or stored on the tool.
+- There is no error handling around the company loop, so a failure for one company stops the remaining ones.
+
+**Porting notes**
+
+- The reconciliation runs inside the scheduled job itself and does not wait for or check the outcome of the earlier download job.
+
 **Evidence** [purchase_reconciliation_tool.py L807–809](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L807-L809) `auto_reconcile`; [purchase_reconciliation_tool.py L748–754](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L748-L754) `AutoReconcile.reconcile_purchases`; [purchase_reconciliation_tool.py L756–767](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L756-L767) `AutoReconcile.reconcile_purchases_for_company`; [hooks.py L504–505](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L504-L505) `<module>`; [hooks.py L516–518](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L516-L518) `<module>`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_auto_reconcile_matches_without_storing_the_company`
@@ -1811,16 +1919,16 @@ At four in the morning daily invoke automatic purchase reconciliation. If the da
 
 ### I-GSTR2-RECO-201 · Construct purchase workbook sheets
 
-`report` · trigger `called-by:download_excel_report` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+`report` · trigger `called-by:download_excel_report, generate_excel_attachment` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-Initialize the workbook from the supplied document and data, defaulting supplier-specific and email modes off. Prepare headers and filters for company, GSTIN and the start-to-end range labelled for 2B or combined statements. Write match summary, then supplier data unless supplier-specific, then invoice details, removing the default sheet. Email mode returns saved workbook data and name while ordinary mode exports directly.
+Building a purchase workbook first parses each argument from JSON text where needed, with supplier-specific and email modes off by default. It prepares the column headers and a header filter block showing Company Name, GSTIN and the period as start date to end date, labelled 2B when the return choice is GSTR 2B and 2A/2B otherwise. It writes the match summary sheet, then the supplier sheet unless the workbook is supplier-specific, then the invoice sheet, and removes the default sheet. In email mode it returns the saved workbook and the file name; otherwise it sends the file as a download.
 
 **Conditions**
 
 - The supplier sheet is included only for general workbooks.
 - Email mode returns the workbook and generated name without a direct download.
 
-**Evidence** [purchase_reconciliation_tool.py L815–828](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L815-L828) `BuildExcel.__init__`; [purchase_reconciliation_tool.py L830–869](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L830-L869) `BuildExcel.export_data`; [purchase_reconciliation_tool.py L871–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L871-L876) `BuildExcel.set_headers`; [purchase_reconciliation_tool.py L878–890](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L878-L890) `BuildExcel.set_filters`
+**Evidence** [purchase_reconciliation_tool.py L815–828](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L815-L828) `BuildExcel.__init__`; [purchase_reconciliation_tool.py L830–869](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L830-L869) `BuildExcel.export_data`; [purchase_reconciliation_tool.py L871–876](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L871-L876) `BuildExcel.set_headers`; [purchase_reconciliation_tool.py L878–890](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L878-L890) `BuildExcel.set_filters`; [purchase_reconciliation_tool.py L674–680](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L674-L680) `parse_params`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`
 
@@ -1832,9 +1940,18 @@ Initialize the workbook from the supplied document and data, defaulting supplier
 
 `report` · trigger `called-by:BuildExcel.export_data` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-Take status rows from `match_summary` and supplier rows from `supplier_summary`. Key the first sheet by match status and the second by supplier name and GSTIN. Both show inward and purchase counts as integers, taxable and tax differences to two places and action share as a two-place percentage. The server projects values supplied by the caller.
+The first workbook sheet takes its rows from the `match_summary` list that the caller sends, and the supplier sheet from `supplier_summary`. Both show inward and purchase document counts in integer format, taxable and tax differences in a two-decimal format and an action column in a percentage format. The server copies the values as received and neither recomputes nor rounds them. The browser supplies the action column as `action_taken_count`, which is the number of rows whose action differs from No Action and is not divided by the number of rows, so the exported percentage shows that count multiplied by one hundred.
 
-**Evidence** [purchase_reconciliation_tool.py L901–905](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L901-L905) `BuildExcel.get_match_summary_data`; [purchase_reconciliation_tool.py L907–908](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L907-L908) `BuildExcel.get_supplier_data`; [purchase_reconciliation_tool.py L968–1027](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L968-L1027) `BuildExcel.get_match_summary_columns`; [purchase_reconciliation_tool.py L1029–1087](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L1029-L1087) `BuildExcel.get_supplier_columns`
+**Edge cases**
+
+- Three acted rows in a group therefore appear as three hundred percent, while the screen shows the true ratio of acted rows to all rows.
+- An absent or empty summary list produces a sheet with headers and no data rows.
+
+**Open questions**
+
+- This follows from the server copying the browser count into a percentage-formatted cell; it was not run.
+
+**Evidence** [purchase_reconciliation_tool.py L901–905](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L901-L905) `BuildExcel.get_match_summary_data`; [purchase_reconciliation_tool.py L907–908](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L907-L908) `BuildExcel.get_supplier_data`; [purchase_reconciliation_tool.py L968–1027](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L968-L1027) `BuildExcel.get_match_summary_columns`; [purchase_reconciliation_tool.py L1029–1087](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L1029-L1087) `BuildExcel.get_supplier_columns`; [purchase_reconciliation_tool.js L379–407](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L379-L407) `<module>`; [purchase_reconciliation_tool.js L457–480](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L457-L480) `<module>`; [purchase_reconciliation_tool.py L926–943](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L926-L943) `BuildExcel.process_data`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`
 
@@ -1846,14 +1963,18 @@ Take status rows from `match_summary` and supplier rows from `supplier_summary`.
 
 `report` · trigger `called-by:BuildExcel.export_data` · applies to Purchase Reconciliation Tool · India-specific · confidence high
 
-Requery consolidated rows for requested purchases and inward names with the inward supply prefix. For each populated dataset project only header fields, assigning null to absent or null values. Translate nonnull reverse-charge fields and the two supplier filing flags to Yes or No by truth value. Preserve other values and return nothing for empty input to the projection.
+The invoice sheet is filled by querying the comparison rows again for the requested purchase names and inward names, with inward fields prefixed `inward_supply` and book fields prefixed `purchase` (see [I-GSTR2-RECO-153](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-153)). Each row is then reduced to the header fields, with empty cells for absent or null values. A non-null value in a reverse-charge column or in `gstr_1_filled` or `gstr_3b_filled` is written as Yes when truthy and No otherwise. Other values are copied, and an empty data set produces no rows.
 
 **Conditions**
 
 - The formatter converts only nonnull switch fields.
 - The row loop requires data.
 
-**Evidence** [purchase_reconciliation_tool.py L910–924](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L910-L924) `BuildExcel.get_invoice_data`; [purchase_reconciliation_tool.py L926–943](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L926-L943) `BuildExcel.process_data`; [purchase_reconciliation_tool.py L945–958](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L945-L958) `BuildExcel.assign_value`
+**Edge cases**
+
+- When both name lists are empty the retrieval is not restricted to names and returns the whole view of the tool filters (see [I-GSTR2-RECO-155](/kb/rules/i-gstr2-reco-2/#i-gstr2-reco-155)).
+
+**Evidence** [purchase_reconciliation_tool.py L910–924](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L910-L924) `BuildExcel.get_invoice_data`; [purchase_reconciliation_tool.py L926–943](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L926-L943) `BuildExcel.process_data`; [purchase_reconciliation_tool.py L945–958](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L945-L958) `BuildExcel.assign_value`; [__init__.py L1103–1110](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1103-L1110) `ReconciledData.get`
 
 **Tests cited** `TestPurchaseReconciliationTool.test_purchase_reconciliation_tool`
 
@@ -1874,6 +1995,7 @@ Choose the first supplied supplier summary row or fall back to the first consoli
 **Edge cases**
 
 - The first row is accessed even before general file naming, so two empty inputs have no fallback.
+- The general file name keeps the spaces around the word between the two dates, and characters such as a slash are not removed from a supplier name.
 
 **Evidence** [purchase_reconciliation_tool.py L917–924](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L917-L924) `BuildExcel.get_invoice_data`; [purchase_reconciliation_tool.py L960–966](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L960-L966) `BuildExcel.get_file_name`; [purchase_reconciliation_tool.py L881–889](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L881-L889) `BuildExcel.set_filters`
 
@@ -1938,14 +2060,18 @@ Order match groups as Exact Match, Suggested Match, Mismatch, Manual Match, Matc
 
 `report` · trigger `client` · applies to GST Invoice Management System, Purchase Reconciliation Tool · India-specific · confidence high
 
-Display a Cancelled registration as Active only if both dates exist and the bill strictly predates cancellation. Retain the current cancellation date note in details and suppress a missing registration or one equal to the name there. Show supplier filing status only on populated inward links. An Unknown supplier with a registration can expose a refresh button. A successful forced lookup updates status and cancellation date for all rows of that registration and fills Unknown names with legal then trade name.
+Display a Cancelled registration as Active only if both dates exist and the bill strictly predates cancellation. Retain the current cancellation date note in details and suppress a missing registration or one equal to the name there. Show supplier filing status only on populated inward links. An Unknown supplier with a registration can expose a refresh button. A successful forced lookup updates status and cancellation date for all rows of that registration and fills Unknown names with legal then trade name. The registration dot is green for Active, red for Cancelled, orange for Suspended and grey otherwise. The supplier-return dot on the inward link is green with a filed tooltip when `is_supplier_return_filed` is set and red with a not-filed tooltip otherwise. The refresh button exists only when the API is enabled, `sandbox_mode` is off and at least one of `autofill_party_info` or `validate_gstin_status` is on.
 
 **Conditions**
 
 - Both dates and strict chronological precedence are needed to override cancellation.
 - Refresh requires returned data and a matching GSTIN.
 
-**Evidence** [gst_invoice_management_system.js L410–424](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L410-L424) `<module>`; [purchase_reconciliation_tool.js L564–571](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L564-L571) `<module>`; [tabs.js L19–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L19-L36) `<module>`; [tabs.js L182–204](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L182-L204) `<module>`; [tabs.js L240–270](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L240-L270) `<module>`; [tabs.js L361–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L361-L386) `<module>`
+**Settings**
+
+- GST Settings `sandbox_mode`, `autofill_party_info` and `validate_gstin_status`, together with API enablement, control the refresh button.
+
+**Evidence** [gst_invoice_management_system.js L410–424](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L410-L424) `<module>`; [purchase_reconciliation_tool.js L564–571](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L564-L571) `<module>`; [tabs.js L19–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L19-L36) `<module>`; [tabs.js L182–204](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L182-L204) `<module>`; [tabs.js L240–270](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L240-L270) `<module>`; [tabs.js L361–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L361-L386) `<module>`; [utils.js L311–320](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L311-L320) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [purchase_reconciliation_tool.js L610–625](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L610-L625) `<module>`; [gst_invoice_management_system.js L354–362](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L354-L362) `<module>`; [__init__.py L1316–1316](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/__init__.py#L1316-L1316) `<module>`
 
 ---
 
@@ -1971,14 +2097,14 @@ Use checked invoice rows directly. On summary tabs select only filtered rows mat
 
 `report` · trigger `client` · applies to GST Invoice Management System, Purchase Reconciliation Tool · India-specific · confidence high
 
-Load the selected names and translate defined reverse-charge flags to Yes or No. For a missing side default its type and supplier registration, lock a single type choice and reload options on type, dates, supplier or matched-toggle changes. Send blank bounds when unset and include the current purchase type. Enable linking only with a chosen name, substitute it on the missing side and refresh the comparison. Show difference cards only for complete pairs using system currency and zero as the success criterion.
+Load the selected names and translate defined reverse-charge flags to Yes or No. For a missing side default its type and supplier registration, lock a single type choice and reload options on type, dates, supplier or matched-toggle changes. Send blank bounds when unset and include the current purchase type. Enable linking only with a chosen name, substitute it on the missing side and refresh the comparison. Show difference cards only for complete pairs using system currency and zero as the success criterion. Under the document picker a note states All or Unmatched, according to the matched toggle, and the date range the server applied when both ends exist, prefixed with a no-documents notice when the list is empty.
 
 **Conditions**
 
 - Missing-side controls require an inferred type.
 - Both names are required for difference cards.
 
-**Evidence** [gst_invoice_management_system.js L232–235](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L232-L235) `<module>`; [purchase_reconciliation_tool.js L313–316](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L313-L316) `<module>`; [tabs.js L283–331](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L283-L331) `<module>`; [tabs.js L388–472](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L388-L472) `<module>`; [tabs.js L540–584](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L540-L584) `<module>`
+**Evidence** [gst_invoice_management_system.js L232–235](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L232-L235) `<module>`; [purchase_reconciliation_tool.js L313–316](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L313-L316) `<module>`; [tabs.js L283–331](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L283-L331) `<module>`; [tabs.js L388–472](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L388-L472) `<module>`; [tabs.js L540–584](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L540-L584) `<module>`; [tabs.js L449–481](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L449-L481) `<module>`
 
 ---
 
@@ -2025,7 +2151,7 @@ Take explicit rows or the active selection and retain complete pairs. Show the c
 
 `state` · trigger `client` · applies to GST Invoice Management System, Purchase Reconciliation Tool · India-specific · confidence high
 
-In paired details compare numbers at two-place float precision if either side is numeric, otherwise use browser equality. Permit selecting only marked differences with populated portal values when Copy is offered and enable submission only for a nonempty selection. Bulk copy keeps complete pairs and prompts for bill number and date, both checked initially, unless fields are supplied. Cancel or no server result leaves rows untouched. Replace rows by returned inward names and show the fields and returned count against selected pairs.
+In paired details compare numbers at two-place float precision if either side is numeric, otherwise use browser equality. Permit selecting only marked differences with populated portal values when Copy is offered and enable submission only for a nonempty selection. Bulk copy keeps complete pairs and prompts for bill number and date, both checked initially, unless fields are supplied. Cancel or no server result leaves rows untouched. Replace rows by returned inward names and show the fields and returned count against selected pairs. Only `bill_no` and `bill_date` can be copied. The detail copy button stays hidden when no row is copyable. After a detail Copy the dialog stays open and reloads the comparison, while every other detail action closes it.
 
 **Conditions**
 
@@ -2037,7 +2163,7 @@ In paired details compare numbers at two-place float precision if either side is
 - No complete pair prompts selection of matched documents.
 - An empty confirmed field list prompts selection of at least one value.
 
-**Evidence** [gst_invoice_management_system.js L879–882](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L879-L882) `<module>`; [purchase_reconciliation_tool.js L822–824](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L822-L824) `<module>`; [tabs.js L601–660](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L601-L660) `<module>`; [actions.js L3–4](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L3-L4) `<module>`; [actions.js L68–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L68-L145) `<module>`
+**Evidence** [gst_invoice_management_system.js L879–882](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L879-L882) `<module>`; [purchase_reconciliation_tool.js L822–824](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L822-L824) `<module>`; [tabs.js L601–660](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L601-L660) `<module>`; [actions.js L3–4](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L3-L4) `<module>`; [actions.js L68–145](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/actions.js#L68-L145) `<module>`; [tabs.js L485–501](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L485-L501) `<module>`; [tabs.js L618–660](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L618-L660) `<module>`
 
 ---
 
@@ -2218,7 +2344,11 @@ Use Show Invoices before any data state and Upload Invoices after either result 
 
 - GST Settings `enable_api` plus `api_secret` or boot `ic_api_enabled_from_conf` exposes the empty-state link.
 
-**Evidence** [gst_invoice_management_system.js L36–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L36-L51) `<module>`; [gst_invoice_management_system.js L616–633](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L616-L633) `<module>`; [gst_invoice_management_system.js L672–707](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L672-L707) `<module>`; [gst_invoice_management_system.js L1188–1200](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L1188-L1200) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`
+**Porting notes**
+
+- The download link handler is bound again on each render of the empty state, so repeated refreshes may attach duplicate click handlers.
+
+**Evidence** [gst_invoice_management_system.js L36–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L36-L51) `<module>`; [gst_invoice_management_system.js L616–633](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L616-L633) `<module>`; [gst_invoice_management_system.js L672–707](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L672-L707) `<module>`; [gst_invoice_management_system.js L1188–1200](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L1188-L1200) `<module>`; [utils.js L378–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L378-L385) `<module>`; [gst_invoice_management_system.js L70–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L70-L78) `<module>`
 
 ---
 
@@ -2228,9 +2358,9 @@ Use Show Invoices before any data state and Upload Invoices after either result 
 
 `report` · trigger `client` · applies to GST Invoice Management System · India-specific · confidence high
 
-Start on Match Summary with Actions Summary and Document View also available. Offer supplier name and registration, match status including the pending suggestion, IMS action, document type, pending upload, pending eligibility, classification and supplier filing filters. Clicking registration, status, action, category or classification toggles the corresponding equality filter. List supplier and bill identity, match, decision, inward and linked book, posting date, tax and taxable differences and classification. Index details by inward name.
+Start on Match Summary with Actions Summary and Document View also available. Offer supplier name and registration, match status including the pending suggestion, IMS action, document type, pending upload, pending eligibility, classification and supplier filing filters. Clicking registration, status, action, category or classification toggles the corresponding equality filter. List supplier and bill identity, match, decision, inward and linked book, posting date, tax and taxable differences and classification. Index details by inward name. Selectable match statuses are Exact Match, Suggested Match, Mismatch, Manual Match, Only in 2A/2B and Suggested Mark as Pending; decisions are No Action, Accepted, Rejected and Pending; document types are Invoice, Credit Note and Debit Note; classifications are B2B, B2BA, CDNR and CDNRA.
 
-**Evidence** [gst_invoice_management_system.js L99–200](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L99-L200) `<module>`; [gst_invoice_management_system.js L203–243](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L203-L243) `<module>`; [gst_invoice_management_system.js L319–429](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L319-L429) `<module>`
+**Evidence** [gst_invoice_management_system.js L99–200](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L99-L200) `<module>`; [gst_invoice_management_system.js L203–243](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L203-L243) `<module>`; [gst_invoice_management_system.js L319–429](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L319-L429) `<module>`; [gst_invoice_management_system.js L151–197](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L151-L197) `<module>`
 
 ---
 
@@ -2301,7 +2431,7 @@ Each action card equals the sum of that action’s counts over categories in the
 
 `state` · trigger `client` · applies to GST Invoice Management System · India-specific · confidence high
 
-With rows present offer bulk reset, acceptance, pending and rejection, adding unlink and copy on the invoice tab. In detail omit the current reset or rejection, allow acceptance only for a non-portal-only row not already accepted and allow pending only when permitted and not already pending. A portal-only row offers creation or linking of a Purchase Invoice only. Other rows offer unlink and copy.
+With rows present offer bulk reset, acceptance, pending and rejection, adding unlink and copy on the invoice tab. In detail omit whichever of reset or rejection is already current, allow acceptance only for a row that is not portal-only and not already Accepted, and allow pending only when permitted and not already Pending. A portal-only row additionally offers Create, which makes a Purchase Invoice, and Link. Every other row additionally offers Unlink and Copy.
 
 **Conditions**
 
@@ -2342,7 +2472,7 @@ Require affected invoices. For Pending remove rows whose pending permission is o
 
 `validation` · trigger `client` · applies to GST Invoice Management System · India-specific · confidence high
 
-Only when accepting, review a linked credit note or any amended linked record with reduction enabled if at least one signed IGST, CGST, SGST or cess difference exceeds one in absolute value. Treat missing amounts as zero. If any such row exists defer the whole action for confirmation, otherwise submit without overrides.
+Only when accepting, review a linked credit note or any amended linked record whose inward record is not flagged `is_itc_reduction_blocked` if at least one signed IGST, CGST, SGST or cess difference exceeds one in absolute value. Treat missing amounts as zero. If any such row exists defer the whole action for confirmation, otherwise submit without overrides.
 
 **Conditions**
 
@@ -2352,7 +2482,7 @@ Only when accepting, review a linked credit note or any amended linked record wi
 
 Review when any absolute book-minus-inward head exceeds 1.
 
-**Evidence** [gst_invoice_management_system.js L974–987](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L974-L987) `<module>`; [gst_invoice_management_system.js L1019–1037](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L1019-L1037) `<module>`
+**Evidence** [gst_invoice_management_system.js L974–987](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L974-L987) `<module>`; [gst_invoice_management_system.js L1019–1037](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L1019-L1037) `<module>`; [gst_invoice_management_system.js L1022–1037](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L1022-L1037) `<module>`
 
 ---
 
@@ -2466,9 +2596,9 @@ Delay successive status calls by 2000, 3000, 15000, 30000, 60000, 120000, 300000
 
 **Edge cases**
 
-- The last defined index can schedule another call with undefined delay. A final IP is outside the failure set.
+- The last defined index can schedule another call with undefined delay, so up to ten status calls can be made. A final IP is not in the failure set, so it is treated as success and success handling clears the pending markers.
 
-**Evidence** [gst_invoice_management_system.js L591–591](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L591-L591) `<module>`; [gst_invoice_management_system.js L738–775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L738-L775) `<module>`
+**Evidence** [gst_invoice_management_system.js L591–591](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L591-L591) `<module>`; [gst_invoice_management_system.js L738–775](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L738-L775) `<module>`; [gst_invoice_management_system.js L738–748](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_invoice_management_system/gst_invoice_management_system.js#L738-L748) `<module>`
 
 ---
 
@@ -2587,5 +2717,49 @@ Require at least one of company or company GSTIN, a return selection and both da
 - A missing date adds the period field to the refusal.
 
 **Evidence** [purchase_reconciliation_tool.js L685–717](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L685-L717) `<module>`; [purchase_reconciliation_tool.js L767–777](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L767-L777) `<module>`
+
+---
+
+<a id="i-gstr2-reco-241"></a>
+
+### I-GSTR2-RECO-241 · Navigate reconciliation tabs
+
+`report` · trigger `client` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+
+Open the match summary first, with supplier and document views. Offer supplier name and registration, all seven reconciliation display statuses, the four local actions, classification covering both invoice, note, ISD, import and marketplace classes, reverse charge and the three purchase types as filters. Clicked status, action, registration or classification toggles an equality filter using trimmed text. Supplier controls select that registration’s export or email and the eye opens the chosen comparison. The match statuses are Exact Match, Suggested Match, Mismatch, Manual Match, Matched but Not in 2B, Only in 2A/2B and Only in Books; local actions are No Action, Accept, Ignore and Pending; classifications are B2B, B2BA, CDNR, CDNRA, ISD, ISDA, IMPG, IMPGSEZ, ECOM and ECOMA.
+
+**Evidence** [purchase_reconciliation_tool.js L210–309](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L210-L309) `<module>`; [purchase_reconciliation_tool.js L311–359](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L311-L359) `<module>`; [purchase_reconciliation_tool.js L253–309](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L253-L309) `<module>`
+
+---
+
+<a id="i-gstr2-reco-242"></a>
+
+### I-GSTR2-RECO-242 · Summarize filtered reconciliation rows
+
+`calculation` · trigger `client` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+
+Group by displayed match status and order by match rank. Count populated inward and book names independently and accumulate signed taxable and tax differences with missing treated as zero. Count every row whose local action differs from No Action as acted on. Display the ratio as a percentage rounded to two places.
+
+**Formula**
+
+Coverage percent = round(100 × acted rows divided by group rows, 2).
+
+**Evidence** [purchase_reconciliation_tool.js L386–455](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L386-L455) `<module>`
+
+---
+
+<a id="i-gstr2-reco-243"></a>
+
+### I-GSTR2-RECO-243 · Summarize suppliers and select a title
+
+`calculation` · trigger `client` · applies to Purchase Reconciliation Tool · India-specific · confidence high
+
+Group the filtered rows by supplier GSTIN. Count populated names per side and all actions except No Action, count every row and sum both signed differences with zero fallbacks. Choose the first row with both purchase name and supplier, then the first with a supplier, then the first title other than Unknown, then the first row. Use that identity in the registration-sorted list with download and email options.
+
+**Formula**
+
+Supplier coverage percent = round(100 × acted rows divided by all rows for the registration, 2).
+
+**Evidence** [purchase_reconciliation_tool.js L457–502](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L457-L502) `<module>`; [purchase_reconciliation_tool.js L504–562](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.js#L504-L562) `<module>`; [tabs.js L221–231](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/reconciliation_components/tabs.js#L221-L231) `<module>`
 
 ---

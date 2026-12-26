@@ -1,5 +1,5 @@
 ---
-title: "H-PAY-SLIP: rules 241 to 360"
+title: "H-PAY-SLIP: rules 251 to 373"
 description: "Rule catalogue for Salary structures, components and salary slip calculation, part 3 of 4."
 sidebar:
   hidden: true
@@ -9,304 +9,6 @@ pagefind: true
 
 
 Part 3 of 4 for [Salary structures, components and salary slip calculation](/kb/payroll/h-pay-slip/). Source: `frappe/hrms` at `e1cfb4c16c63`.
-
-<a id="h-pay-slip-241"></a>
-
-### H-PAY-SLIP-241 · Outside employment
-
-`calculation` · trigger `called-by:SalarySlip.get_unmarked_days` · applies to Salary Slip · confidence high
-
-Outside preview, the slip reaches this count only in Attendance mode when preliminary days exceed unpaid leave and unmarked time counts as Absent. If service starts late count slip start through the day before joining. If service ends early count the day after relief through slip end. With holidays included count all days. Otherwise weight half holidays 0.5 before testing full holidays, which contribute zero, and count remaining days in full.
-
-**Conditions**
-
-- Outside preview, the slip reaches this count only in Attendance mode when preliminary days exceed unpaid leave and unmarked time counts as Absent.
-- Actual dates clip the slip to joining and relief when those dates fall inside it.
-
-**Settings**
-
-- Payroll Settings `payroll_based_on` selects the calculation.
-- Payroll Settings `daily_wages_fraction_for_half_day` supplies the paid share. Both `include_holidays_in_total_working_days` and `consider_marked_attendance_on_holidays` gate holiday attendance.
-- Payroll Settings `consider_unmarked_attendance_as` defaults to Present.
-- Payroll Settings `daily_wages_fraction_for_half_day` supplies the paid share. Both `include_holidays_in_total_working_days` and `consider_marked_attendance_on_holidays` gate holiday attendance.
-- Payroll Settings `payroll_based_on` selects the calculation.
-
-**Formula**
-
-outside days = weighted leading days + weighted trailing days
-
-**Evidence** [salary_slip.py L623–631](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L623-L631) `SalarySlip._get_days_outside_period`; [salary_slip.py L632–646](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L632-L646) `SalarySlip._get_days_outside_period._get_days`; [salary_slip.py L648–655](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L648-L655) `SalarySlip._get_days_outside_period`; [salary_slip.py L75–75](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L75-L75) `<module>`; [salary_slip.py L480–500](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L480-L500) `SalarySlip.get_working_days_details`; [salary_slip.py L501–505](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L501-L505) `SalarySlip.get_working_days_details`; [salary_slip.py L553–579](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L553-L579) `SalarySlip.get_working_days_details`; [salary_slip.py L122–126](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L122-L126) `SalarySlip.actual_start_date`; [salary_slip.py L129–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L129-L133) `SalarySlip.actual_end_date`; [salary_slip.py L585–603](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L585-L603) `SalarySlip.get_unmarked_days`
-
-**Tests cited** `TestSalarySlip.test_payment_days_for_mid_joinee_including_holidays`, `TestSalarySlip.test_payment_days_for_mid_joinee_including_holidays_and_unmarked_days`, `TestSalarySlip.test_payment_days_for_mid_joinee_excluding_holidays`
-
-**Audit** round 1: faithful, then none-needed
-
----
-
-<a id="h-pay-slip-242"></a>
-
-### H-PAY-SLIP-242 · Marked days
-
-`calculation` · trigger `called-by:SalarySlip.get_unmarked_days` · applies to Salary Slip · confidence high
-
-Outside preview, the slip reaches this count only in Attendance mode when preliminary days exceed unpaid leave and unmarked time counts as Absent. Count all submitted employee attendance records in the actual inclusive interval excluding supplied full holidays regardless of attendance status. When half holidays exist subtract 0.5 for each counted record on such dates.
-
-**Conditions**
-
-- Outside preview, the slip reaches this count only in Attendance mode when preliminary days exceed unpaid leave and unmarked time counts as Absent.
-- Actual dates clip the slip to joining and relief when those dates fall inside it.
-
-**Settings**
-
-- Payroll Settings `payroll_based_on` selects the calculation.
-- Payroll Settings `daily_wages_fraction_for_half_day` supplies the paid share. Both `include_holidays_in_total_working_days` and `consider_marked_attendance_on_holidays` gate holiday attendance.
-- Payroll Settings `consider_unmarked_attendance_as` defaults to Present.
-- Payroll Settings `daily_wages_fraction_for_half_day` supplies the paid share. Both `include_holidays_in_total_working_days` and `consider_marked_attendance_on_holidays` gate holiday attendance.
-- Payroll Settings `payroll_based_on` selects the calculation.
-
-**Formula**
-
-marked = row count − 0.5 × matching half holiday count
-
-**Evidence** [salary_slip.py L668–693](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L668-L693) `SalarySlip._get_marked_attendance_days`; [salary_slip.py L75–75](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L75-L75) `<module>`; [salary_slip.py L480–500](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L480-L500) `SalarySlip.get_working_days_details`; [salary_slip.py L501–505](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L501-L505) `SalarySlip.get_working_days_details`; [salary_slip.py L553–579](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L553-L579) `SalarySlip.get_working_days_details`; [salary_slip.py L122–126](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L122-L126) `SalarySlip.actual_start_date`; [salary_slip.py L129–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L129-L133) `SalarySlip.actual_end_date`; [salary_slip.py L585–603](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L585-L603) `SalarySlip.get_unmarked_days`
-
-**Tests cited** `TestSalarySlip.test_marked_attendance_on_half_day_holiday_with_unmarked_days_as_absent`, `TestSalarySlip.test_consider_marked_attendance_on_holidays_with_unmarked_attendance`
-
----
-
-<a id="h-pay-slip-243"></a>
-
-### H-PAY-SLIP-243 · Preliminary payment days
-
-`calculation` · trigger `called-by:SalarySlip.get_working_days_details` · applies to Salary Slip · confidence high
-
-Outside preview the helper returns zero for joining after slip end. It requires Left status for relief before slip start. Normally validation rejects either disjoint interval before this helper runs. Count actual dates inclusively, moving start forward to joining and end back to relief only if those dates fall inside the slip. If holidays are excluded, subtract all holidays in this interval and restore 0.5 per half holiday.
-
-**Conditions**
-
-- The direct helper checks employment before counting days.
-- Holiday adjustment requires exclusion mode.
-
-**Settings**
-
-- Payroll Settings `include_holidays_in_total_working_days` selects the unreduced count.
-
-**Refused when**
-
-- Relief before start requires Left status when this helper runs.
-- Missing joining date requires employee setup.
-- Joining after the slip end prevents payment.
-- Relief before the slip start prevents payment.
-
-**Formula**
-
-days = actual end − actual start + 1 − excluded holiday count + half holiday restoration
-
-**Evidence** [salary_slip.py L695–719](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L695-L719) `SalarySlip.get_payment_days`; [salary_slip.py L75–75](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L75-L75) `<module>`; [salary_slip.py L122–126](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L122-L126) `SalarySlip.actual_start_date`; [salary_slip.py L129–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L129-L133) `SalarySlip.actual_end_date`; [salary_slip.py L501–505](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L501-L505) `SalarySlip.get_working_days_details`; [salary_slip.py L480–500](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L480-L500) `SalarySlip.get_working_days_details`; [salary_slip.py L553–553](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L553-L553) `SalarySlip.get_working_days_details`; [salary_slip.py L301–313](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L301-L313) `SalarySlip.validate_dates`; [salary_slip.py L139–143](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L139-L143) `SalarySlip.validate`
-
-**Tests cited** `TestSalarySlip.test_payment_days_for_mid_joinee_including_holidays`, `TestSalarySlip.test_payment_days_for_mid_joinee_excluding_holidays`, `TestSalarySlip.test_salary_slip_with_half_day_holiday`, `TestSalarySlip.test_lwp_calculation_based_on_relieving_date`
-
----
-
-<a id="h-pay-slip-244"></a>
-
-### H-PAY-SLIP-244 · Effective holiday calendars
-
-`integration` · trigger `validate` · applies to Salary Slip · confidence high
-
-Use submitted employee and company holiday assignments ordered by effective start. Clip each to the requested range ending before the next assignment. Prefer employee coverage then fill gaps from company. For remaining gaps choose latest applicable employee then company or earliest employee then company if neither yet applies. Merge adjacent identical calendars.
-
-**Conditions**
-
-- Clip each to the requested range ending before the next assignment.
-- For remaining gaps choose latest applicable employee then company or earliest employee then company if neither yet applies.
-
-**Steps**
-
-1. Use submitted employee and company holiday assignments ordered by effective start.
-2. Clip each to the requested range ending before the next assignment.
-3. Prefer employee coverage then fill gaps from company.
-4. For remaining gaps choose latest applicable employee then company or earliest employee then company if neither yet applies.
-5. Merge adjacent identical calendars.
-
-**Refused when**
-
-- Absence of a resolvable calendar requires a holiday assignment for employee or company.
-
-**Evidence** [salary_slip.py L721–725](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L721-L725) `SalarySlip.get_holidays_for_employee`; [holiday_list.py L120–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L120-L176) `get_holiday_list_ranges_for_employees`; [holiday_list.py L179–257](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L179-L257) `fill_uncovered_dates_with_assigned_holiday_list`; [holiday_list.py L309–393](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L309-L393) `fill_employee_holiday_list_date_gaps_with_company_holiday_list`; [holiday_list.py L281–292](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L281-L292) `throw_no_holiday_list_assigned`
-
-**Tests cited** `TestSalarySlip.test_holidays_resolved_from_holiday_list_assigned_during_slip_period`
-
----
-
-<a id="h-pay-slip-245"></a>
-
-### H-PAY-SLIP-245 · Holiday cache
-
-`integration` · trigger `validate` · applies to Salary Slip · confidence high
-
-Key each employee calendar range by list and boundaries. Batch-fetch falsy cache entries by list and inclusive dates ordered by holiday date including weekly offs. Restrict each result to its range, cache date lists and concatenate without deduplication.
-
-**Conditions**
-
-- Key each employee calendar range by list and boundaries.
-- Batch-fetch falsy cache entries by list and inclusive dates ordered by holiday date including weekly offs.
-- Restrict each result to its range, cache date lists and concatenate without deduplication.
-
-**Steps**
-
-1. Key each employee calendar range by list and boundaries.
-2. Batch-fetch falsy cache entries by list and inclusive dates ordered by holiday date including weekly offs.
-3. Restrict each result to its range, cache date lists and concatenate without deduplication.
-
-**Porting notes**
-
-- Empty lists are fetched again.
-
-**Evidence** [salary_slip.py L721–736](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L721-L736) `SalarySlip.get_holidays_for_employee`; [holiday_list.py L67–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L67-L117) `get_holidays_in_ranges_map`
-
-**Tests cited** `TestSalarySlip.test_holidays_resolved_from_holiday_list_assigned_during_slip_period`
-
----
-
-<a id="h-pay-slip-246"></a>
-
-### H-PAY-SLIP-246 · Half holiday cache
-
-`integration` · trigger `validate` · applies to Salary Slip · confidence high
-
-For each assigned range use a separate half-day key. Only null cache entries require a lookup of flagged half holidays in the inclusive range including weekly offs. Cache even empty results and concatenate.
-
-**Conditions**
-
-- For each assigned range use a separate half-day key.
-- Only null cache entries require a lookup of flagged half holidays in the inclusive range including weekly offs.
-- Cache even empty results and concatenate.
-
-**Steps**
-
-1. For each assigned range use a separate half-day key.
-2. Only null cache entries require a lookup of flagged half holidays in the inclusive range including weekly offs.
-3. Cache even empty results and concatenate.
-
-**Evidence** [salary_slip.py L738–756](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L738-L756) `SalarySlip.get_half_day_holidays_for_employee`; [holiday_list.py L8–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L8-L36) `get_holiday_dates_between`
-
-**Tests cited** `TestSalarySlip.test_salary_slip_with_half_day_holiday`
-
----
-
-<a id="h-pay-slip-247"></a>
-
-### H-PAY-SLIP-247 · Leave by date
-
-`integration` · trigger `validate` · applies to Salary Slip · confidence high
-
-Select submitted Approved applications for the employee overlapping the interval inclusively with null or empty slip link and a leave type marked unpaid or partially paid. Map every inclusive application date even outside the interval to its record and type attributes. Later results overwrite earlier dates without an explicit sort.
-
-**Conditions**
-
-- Select submitted Approved applications for the employee overlapping the interval inclusively with null or empty slip link and a leave type marked unpaid or partially paid.
-- Later results overwrite earlier dates without an explicit sort.
-
-**Steps**
-
-1. Select submitted Approved applications for the employee overlapping the interval inclusively with null or empty slip link and a leave type marked unpaid or partially paid.
-2. Map every inclusive application date even outside the interval to its record and type attributes.
-3. Later results overwrite earlier dates without an explicit sort.
-
-**Evidence** [salary_slip.py L2667–2705](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2667-L2705) `get_lwp_or_ppl_for_date_range`
-
-**Tests cited** `TestSalarySlip.test_payment_days_based_on_leave_application`, `TestSalarySlip.test_payment_days_calculation_for_lwp_on_month_boundaries`
-
-**Audit** round 2: incomplete
-
----
-
-<a id="h-pay-slip-248"></a>
-
-### H-PAY-SLIP-248 · Application-based loss
-
-`calculation` · trigger `validate` · applies to Salary Slip · confidence high
-
-For a configured non-attendance basis outside preview, start at zero and map this employee’s submitted, approved unpaid or partially paid applications overlapping the full slip, with null or empty slip links. Later results replace earlier ones per date. Walk supplied working dates until the first after relief, skipping missing leave and full holidays excluded by the type. Convert half-day and partial-pay flags to integers and the paid fraction to float, defaulting failed conversions to zero. A flagged half day on its designated date or a flagged single-date application costs one minus the half-day wage share, otherwise one. For partial pay multiply by one minus the paid fraction, or by one if it is falsy. Halve the result on half holidays excluded by the leave type and sum without rounding.
-
-**Conditions**
-
-- Preview bypasses leave processing.
-- A configured payroll basis other than Attendance selects applications.
-- Only mapped dates through relief contribute, subject to the leave type’s holiday choice.
-- The paid half-day share falls back to 0.5 when its numeric setting is falsy.
-
-**Steps**
-
-1. Build the date map once and initialize the total to zero.
-2. Stop after relief and skip missing or excluded dates.
-3. Apply half-day, partial-pay and half-holiday weights in order, then add the result.
-
-**Settings**
-
-- Payroll Settings `payroll_based_on` selects the calculation.
-- Payroll Settings `daily_wages_fraction_for_half_day` supplies the paid share. Both `include_holidays_in_total_working_days` and `consider_marked_attendance_on_holidays` gate holiday attendance.
-- Payroll Settings `include_holidays_in_total_working_days` selects the unreduced count.
-
-**Formula**
-
-unpaid days = sum of leave weight × unpaid share × holiday weight
-
-**Evidence** [salary_slip.py L758–800](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L758-L800) `SalarySlip.calculate_lwp_or_ppl_based_on_leave_application`; [salary_slip.py L75–75](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L75-L75) `<module>`; [salary_slip.py L501–505](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L501-L505) `SalarySlip.get_working_days_details`; [salary_slip.py L528–539](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L528-L539) `SalarySlip.get_working_days_details`; [salary_slip.py L480–500](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L480-L500) `SalarySlip.get_working_days_details`; [salary_slip.py L507–520](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L507-L520) `SalarySlip.get_working_days_details`; [salary_slip.py L2667–2705](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2667-L2705) `get_lwp_or_ppl_for_date_range`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
-
-**Tests cited** `TestSalarySlip.test_payment_days_based_on_leave_application`, `TestSalarySlip.test_partially_paid_leave_lwp_is_consistent_across_payroll_based_on`, `TestSalarySlip.test_payment_days_calculation_for_lwp_on_month_boundaries`, `TestSalarySlip.test_lwp_on_half_day_holiday`
-
-**Audit** round 1: incomplete, then corrected
-
----
-
-<a id="h-pay-slip-249"></a>
-
-### H-PAY-SLIP-249 · Attendance input
-
-`integration` · trigger `validate` · applies to Salary Slip · confidence high
-
-Cache a name map for unpaid or partially paid leave types with flags, paid share and holiday treatment. Read submitted employee Absent, Half Day and On Leave rows from slip start through actual end inclusive with date, status, leave type and secondary status.
-
-**Conditions**
-
-- Cache a name map for unpaid or partially paid leave types with flags, paid share and holiday treatment.
-- Read submitted employee Absent, Half Day and On Leave rows from slip start through actual end inclusive with date, status, leave type and secondary status.
-
-**Steps**
-
-1. Cache a name map for unpaid or partially paid leave types with flags, paid share and holiday treatment.
-2. Read submitted employee Absent, Half Day and On Leave rows from slip start through actual end inclusive with date, status, leave type and secondary status.
-
-**Evidence** [salary_slip.py L802–813](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L802-L813) `SalarySlip.get_leave_type_map`; [salary_slip.py L815–834](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L815-L834) `SalarySlip.get_employee_attendance`; [salary_slip.py L846–849](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L846-L849) `SalarySlip.calculate_lwp_ppl_and_absent_days_based_on_attendance`; [salary_slip.py L805–811](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L805-L811) `SalarySlip.get_leave_type_map._get_leave_type_map`
-
-**Tests cited** `TestSalarySlip.test_payment_days_based_on_attendance`
-
----
-
-<a id="h-pay-slip-250"></a>
-
-### H-PAY-SLIP-250 · Attendance exclusions
-
-`validation` · trigger `validate` · applies to Salary Slip · confidence high
-
-Ignore Half Day and On Leave records with a supplied type outside the unpaid map. When holiday marks do not count, skip Absent and Half Day on full holidays and any mapped leave excluding holidays there. Remaining named types are indexed directly.
-
-**Conditions**
-
-- Ignore Half Day and On Leave records with a supplied type outside the unpaid map.
-- When holiday marks do not count, skip Absent and Half Day on full holidays and any mapped leave excluding holidays there.
-
-**Edge cases**
-
-- An Absent row with an unmapped leave type can reach the direct lookup.
-
-**Evidence** [salary_slip.py L836–871](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L836-L871) `SalarySlip.calculate_lwp_ppl_and_absent_days_based_on_attendance`
-
-**Tests cited** `TestSalarySlip.test_consider_marked_attendance_on_holidays`, `TestSalarySlip.test_consider_marked_attendance_on_holidays_with_half_day_on_holiday`
-
----
 
 <a id="h-pay-slip-251"></a>
 
@@ -331,6 +33,12 @@ Outside preview, Attendance mode reads submitted employee absences, half days an
 
 - A surviving absence with a nonempty unmapped leave type fails the direct type lookup.
 
+**Edge cases**
+
+- A Half Day record without a leave type adds nothing here; absent half days are counted separately ([H-PAY-SLIP-240](/kb/rules/h-pay-slip-2/#h-pay-slip-240)).
+- A half day of leave is not reduced further on a half holiday.
+- On a full holiday, leave of a type that includes holidays still counts even when marked holiday attendance is ignored.
+
 **Formula**
 
 unpaid = sum of weighted leave. Absent = sum of day fractions on absence rows.
@@ -347,25 +55,29 @@ unpaid = sum of weighted leave. Absent = sum of day fractions on absence rows.
 
 `state` · trigger `on_submit` · applies to Salary Slip · confidence high
 
-Before any submission side effect reject negative net. Otherwise set slip status, update linked statuses passing the slip name and request loan repayments. Zero net is allowed.
+On submission, a slip with `net_pay` below zero is refused before anything else; zero is allowed. Otherwise the slip writes its current status to the database, sets the `salary_slip` link of every timesheet on the slip to this slip (recomputing each timesheet’s status and saving it) and requests the loan repayment entries.
 
 **Conditions**
 
-- Before any submission side effect reject negative net.
-- Otherwise set slip status, update linked statuses passing the slip name and request loan repayments.
-- Zero net is allowed.
+- The slip is being submitted.
 
 **Steps**
 
-1. Before any submission side effect reject negative net.
-2. Otherwise set slip status, update linked statuses passing the slip name and request loan repayments.
-3. Zero net is allowed.
+1. Refuse negative net pay.
+2. Store the slip status.
+3. Link the timesheets to the slip.
+4. Create the loan repayment entries.
+5. Handle email delivery, award status and benefit ledger entries ([H-PAY-SLIP-253](/kb/rules/h-pay-slip-3/#h-pay-slip-253), [H-PAY-SLIP-254](/kb/rules/h-pay-slip-3/#h-pay-slip-254), [H-PAY-SLIP-255](/kb/rules/h-pay-slip-3/#h-pay-slip-255)).
 
 **Refused when**
 
 - A negative net must be corrected before submission.
 
-**Evidence** [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`
+**Edge cases**
+
+- The stored status is Withheld when a salary withholding is linked, otherwise Submitted.
+
+**Evidence** [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`; [salary_slip.py L2355–2368](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2355-L2368) `SalarySlip.update_status`; [salary_slip.py L290–299](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L290-L299) `SalarySlip.get_status`
 
 **Tests cited** `TestSalarySlip.test_salary_slip_from_timesheet`
 
@@ -377,39 +89,20 @@ Before any submission side effect reject negative net. Otherwise set slip status
 
 `automation` · trigger `on_submit` · applies to Salary Slip · confidence high
 
-After nonnegative net pay passes submission checks and loan processing runs, the slip requests email only outside payroll-entry and patch runs when the integer delivery setting is nonzero. Payroll Entry separately requests delivery for newly submitted slips if its delivery setting is truthy. Independently of the slip email gate, mark Gratuity or Leave Encashment Paid only through submitted Additional Salary for this employee dated within the inclusive slip interval and linked from earnings. Insert one Employee Benefit Ledger row per staged component with its transaction type, amount and slip reference. No matching award or no staged components leaves the corresponding records unchanged.
+On submission, after the net pay check and the loan processing, the slip emails itself to the employee only when the run is neither a payroll entry run (`via_payroll_entry`) nor a patch (`in_patch`) and the integer value of the Payroll Settings field `email_salary_slip_to_employee` is nonzero. Payroll Entry handles delivery for the slips it submits, gated by its own reading of the setting.
 
 **Conditions**
 
-- Net must be nonnegative.
-- Both run flags must be off and the delivery setting enabled for direct email.
-- Award updates require a matching submitted earning link.
-- Posting requires staged components and reads the payroll period name.
-
-**Steps**
-
-1. After the net check and repayment call, evaluate the direct email gate.
-2. Update qualifying award references and then post the staged benefit movements.
+- Net pay is not negative.
+- Both run flags are off and the delivery setting is on.
 
 **Settings**
 
 - Payroll Settings `email_salary_slip_to_employee` enables automatic delivery.
 
-**Refused when**
+**Evidence** [salary_slip.py L202–210](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L202-L210) `SalarySlip.on_submit`; [payroll_entry.py L358–361](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L358-L361) `PayrollEntry.email_salary_slip`; [payroll_entry.py L1840–1842](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1840-L1842) `submit_salary_slips_for_employees`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`
 
-- A negative net must be corrected before submission.
-- A ledger component other than Earning is refused.
-- Staged entries without a payroll period fail when reading its name.
-
-**Ledger effects**
-
-| Ledger | Debit | Credit | Amount | On reversal |
-|---|---|---|---|---|
-| other | Payout records consumption. | Accrual records entitlement. | Use each staged amount unchanged. | Delete rows by slip. |
-
-**Evidence** [salary_slip.py L202–210](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L202-L210) `SalarySlip.on_submit`; [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`; [salary_slip.py L212–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L212-L234) `SalarySlip.update_payment_status_for_gratuity_and_leave_encashment`; [salary_slip.py L236–244](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L236-L244) `SalarySlip.create_benefits_ledger_entry`; [employee_benefit_ledger.py L11–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L11-L18) `EmployeeBenefitLedger.validate`; [employee_benefit_ledger.py L21–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L21-L73) `create_employee_benefit_ledger_entry`; [salary_slip.py L246–250](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L246-L250) `SalarySlip.on_cancel`; [employee_benefit_ledger.py L76–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_ledger/employee_benefit_ledger.py#L76-L81) `delete_employee_benefit_ledger_entry`; [payroll_entry.py L358–361](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L358-L361) `PayrollEntry.email_salary_slip`; [payroll_entry.py L1840–1842](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1840-L1842) `submit_salary_slips_for_employees`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [salary_slip.py L1488–1516](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1488-L1516) `SalarySlip.add_current_period_employee_benefits`; [salary_slip.py L1700–1709](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1700-L1709) `SalarySlip.add_additional_salary_components`
-
-**Tests cited** `TestSalarySlip.test_email_salary_slip`, `TestSalarySlip.test_email_salary_slip_with_email_template`, `TestPayrollEntry.test_employee_benefits_accruals_in_salary_slip`
+**Tests cited** `TestSalarySlip.test_email_salary_slip`, `TestSalarySlip.test_email_salary_slip_with_email_template`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -435,6 +128,11 @@ Find submitted Additional Salary for this employee dated inclusively within the 
 2. Update referenced status only for names linked by an earning.
 3. Use Paid for a submitted slip and Unpaid otherwise.
 4. No matches do nothing.
+
+**Edge cases**
+
+- A recurring Additional Salary has no payroll date and is therefore not found by this search.
+- The status is written directly to the database; cancelling the slip sets Unpaid without checking other payments of the award.
 
 **Evidence** [salary_slip.py L212–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L212-L234) `SalarySlip.update_payment_status_for_gratuity_and_leave_encashment`
 
@@ -484,13 +182,17 @@ Only for staged components insert one Employee Benefit Ledger record each with e
 
 `state` · trigger `on_cancel` · applies to Salary Slip · confidence high
 
-Refresh status and linked statuses, update award payments, delete benefit rows for this slip, cancel linked repayments, remove pending emails and publish the update in that order.
+Cancelling a salary slip stores the Cancelled status, clears the `salary_slip` link of its timesheets (recomputing their status), sets related award statuses, deletes this slip’s benefit ledger rows, cancels linked loan repayment entries, removes unsent emails and publishes the update, in that order. The framework then refuses the cancellation if a submitted document still links to the slip, which rolls these changes back.
 
 **Conditions**
 
-- Refresh status and linked statuses, update award payments, delete benefit rows for this slip, cancel linked repayments, remove pending emails and publish the update in that order.
+- The slip is being cancelled.
 
-**Evidence** [salary_slip.py L246–254](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L246-L254) `SalarySlip.on_cancel`
+**Edge cases**
+
+- A submitted Payroll Correction that references the slip in `salary_slip_reference` is such a link.
+
+**Evidence** [salary_slip.py L246–254](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L246-L254) `SalarySlip.on_cancel`; [salary_slip.py L290–292](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L290-L292) `SalarySlip.get_status`; [salary_slip.py L2355–2362](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2355-L2362) `SalarySlip.update_status`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [payroll_correction.json L108–113](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.json#L108-L113) `<module>`
 
 **Tests cited** `TestSalarySlip.test_cancel_salary_slip_deletes_unsent_email`, `TestSalarySlip.test_cancel_salary_slip_keeps_sent_email`
 
@@ -527,23 +229,11 @@ Select only Not Sent email queue records referencing this type and name. If any 
 
 ### H-PAY-SLIP-258 · Employee notification
 
-`automation` · trigger `on_update, on_cancel` · applies to Salary Slip · confidence high
+`automation` · trigger `on_update (insert, save and submit), on_cancel` · applies to Salary Slip · confidence high
 
-On update and cancellation look up the cached employee user. If present publish the salary slip update event with employee identifier to that user after commit. Otherwise send nothing.
+After a slip is inserted, saved or submitted, and when it is cancelled, the system looks up the employee’s user. If there is one, it publishes the realtime event for salary slip updates, carrying the employee identifier, to that user only, after the database commit. Without a user nothing is sent.
 
-**Conditions**
-
-- On update and cancellation look up the cached employee user.
-- If present publish the salary slip update event with employee identifier to that user after commit.
-- Otherwise send nothing.
-
-**Steps**
-
-1. On update and cancellation look up the cached employee user.
-2. If present publish the salary slip update event with employee identifier to that user after commit.
-3. Otherwise send nothing.
-
-**Evidence** [salary_slip.py L190–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L190-L191) `SalarySlip.on_update`; [salary_slip.py L269–279](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L269-L279) `SalarySlip.publish_update`; [salary_slip.py L254–254](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L254-L254) `SalarySlip.on_cancel`
+**Evidence** [salary_slip.py L190–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L190-L191) `SalarySlip.on_update`; [salary_slip.py L269–279](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L269-L279) `SalarySlip.publish_update`; [salary_slip.py L254–254](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L254-L254) `SalarySlip.on_cancel`; [document.py L1795–1799](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1795-L1799) `Document.run_post_save_methods`
 
 ---
 
@@ -576,27 +266,21 @@ Without custom naming request reversal of the default series if the deleted name
 
 ### H-PAY-SLIP-260 · Initialize from timesheet
 
-`integration` · trigger `api:hrms.payroll.doctype.salary_slip.salary_slip.make_salary_slip_from_timesheet` · applies to Salary Slip · confidence high
+`integration` · trigger `api:hrms.payroll.doctype.salary_slip.salary_slip.make_salary_slip_from_timesheet, client` · applies to Salary Slip · confidence high
 
-Require read permission on the source. Ignore the optional target and make a fresh slip with employee identity, timesheet mode, dates, modification time as posting date, total hours and one timesheet row. Run active structure selection.
+From a Timesheet, a new unsaved Salary Slip is prepared after checking read permission on that sheet; the optional target argument is ignored. The slip takes the sheet's employee and name, timesheet mode 1, the sheet's start and end dates, its last modification time as posting date, its total hours, and one timesheet row (the later loading step replaces the timesheet rows, rule [H-PAY-SLIP-261](/kb/rules/h-pay-slip-3/#h-pay-slip-261)). The system then looks for the latest-dated assignment of an active submitted structure; without one it refuses. The client offers the action on a submitted Timesheet that has an employee and no slip link, to users who may create slips; the server method itself checks neither the sheet's document state nor an existing link.
 
 **Conditions**
 
 - Require read permission on the source.
 - Ignore the optional target and make a fresh slip with employee identity, timesheet mode, dates, modification time as posting date, total hours and one timesheet row.
 
-**Steps**
-
-1. Require read permission on the source.
-2. Ignore the optional target and make a fresh slip with employee identity, timesheet mode, dates, modification time as posting date, total hours and one timesheet row.
-3. Run active structure selection.
-
 **Refused when**
 
-- Read denial prevents use of this timesheet.
-- No active assignment blocks generation.
+- Missing read permission on the Timesheet is refused.
+- No active assigned salary structure for the employee is refused.
 
-**Evidence** [salary_slip.py L2708–2718](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2708-L2718) `make_salary_slip_from_timesheet`; [salary_slip.py L2743–2752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2743-L2752) `set_missing_values`
+**Evidence** [salary_slip.py L2708–2718](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2708-L2718) `make_salary_slip_from_timesheet`; [salary_slip.py L2743–2752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2743-L2752) `set_missing_values`; [timesheet.js L5–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/erpnext/timesheet.js#L5-L20) `<module>`; [salary_slip.py L415–442](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L415-L442) `SalarySlip.check_sal_struct`
 
 **Tests cited** `TestSalarySlip.test_salary_slip_from_timesheet`
 
@@ -608,18 +292,28 @@ Require read permission on the source. Ignore the optional target and make a fre
 
 `validation` · trigger `api:hrms.payroll.doctype.salary_slip.salary_slip.make_salary_slip_from_timesheet` · applies to Salary Slip · confidence high
 
-Check the cached selected structure’s timesheet mode and wage component. Only after both checks load employee and working day details and return the populated slip.
+The selected structure must be configured for timesheet-based slips and name a wage `salary_component`. Then the slip runs the full employee loading routine and is returned unsaved. That routine clears the component tables and, since the structure is timesheet-based, replaces the single mapped timesheet row with all of the employee's sheets whose start date falls within the slip dates and whose status is Submitted, Billed or Partially Billed.
 
 **Conditions**
 
-- Only after both checks load employee and working day details and return the populated slip.
+- Runs after a structure has been found.
+
+**Steps**
+
+1. Check the structure's timesheet mode.
+2. Check its wage component.
+3. Load employee, working day, timesheet and structure data.
 
 **Refused when**
 
-- Absent settings or disabled timesheet mode require a timesheet structure.
-- No wage component requires configuring one.
+- A structure whose settings cannot be read or that is not timesheet-based is refused.
+- A timesheet structure without a wage component is refused.
 
-**Evidence** [salary_slip.py L2709–2712](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2709-L2712) `make_salary_slip_from_timesheet`; [salary_slip.py L2720–2740](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2720-L2740) `make_salary_slip_from_timesheet`
+**Edge cases**
+
+- The source sheet itself drops out if its status is no longer one of the three, for example once it is already paid by another slip.
+
+**Evidence** [salary_slip.py L2709–2712](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2709-L2712) `make_salary_slip_from_timesheet`; [salary_slip.py L2720–2740](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2720-L2740) `make_salary_slip_from_timesheet`; [salary_slip.py L358–385](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L358-L385) `SalarySlip.get_emp_and_working_day_details`; [salary_slip.py L389–409](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L389-L409) `SalarySlip.set_time_sheet`
 
 **Tests cited** `TestSalarySlip.test_salary_slip_from_timesheet`
 
@@ -641,52 +335,13 @@ On document type update add a composite slip index ordered by employee, start an
 
 ---
 
-<a id="h-pay-slip-263"></a>
-
-### H-PAY-SLIP-263 · Bulk email admission
-
-`automation` · trigger `api:hrms.payroll.doctype.salary_slip.salary_slip.enqueue_email_salary_slips` · applies to Salary Slip · confidence high
-
-Accept POST with a list or decode JSON text. Deduplicate in first occurrence order before checking the limit. Verify read permission on every slip before queuing one email task and linking queue status. No submission check is made here.
-
-**Conditions**
-
-- Accept POST with a list or decode JSON text.
-- Deduplicate in first occurrence order before checking the limit.
-- Verify read permission on every slip before queuing one email task and linking queue status.
-
-**Steps**
-
-1. Accept POST with a list or decode JSON text.
-2. Deduplicate in first occurrence order before checking the limit.
-3. Verify read permission on every slip before queuing one email task and linking queue status.
-4. No submission check is made here.
-
-**Refused when**
-
-- More than 2500 distinct slips requires a smaller batch.
-- Any unreadable slip blocks the whole request.
-
-**Evidence** [salary_slip.py L2790–2813](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2790-L2813) `enqueue_email_salary_slips`
-
----
-
 <a id="h-pay-slip-264"></a>
 
 ### H-PAY-SLIP-264 · Email worker
 
 `automation` · trigger `called-by:enqueue_email_salary_slips` · applies to Salary Slip · confidence high
 
-Load each named slip in input order and invoke individual delivery. The loop has no per-slip exception handling.
-
-**Conditions**
-
-- Load each named slip in input order and invoke individual delivery.
-
-**Steps**
-
-1. Load each named slip in input order and invoke individual delivery.
-2. The loop has no per-slip exception handling.
+The bulk email job loads each named slip in the given order and sends it through the single-slip email routine. It checks neither the slip's document state nor the automatic-email setting. There is no per-slip error handling, so a failure on one slip stops the remaining ones.
 
 **Evidence** [salary_slip.py L2816–2819](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2816-L2819) `email_salary_slips`
 
@@ -698,7 +353,7 @@ Load each named slip in input order and invoke individual delivery. The loop has
 
 `integration` · trigger `called-by:SalarySlip.get_emp_and_working_day_details, called-by:SalarySlip.calculate_net_pay, on_submit, on_cancel` · applies to Salary Slip · confidence high
 
-The Lending installation check wraps four separate operations. Employee detail loading requests loan accrual and demand, net calculation requests repayment totals, successful nonnegative submission requests repayment creation and cancellation requests repayment cancellation. Each helper returns without changing the slip when Lending is absent.
+Four slip operations run only when the `lending` application is installed; without it each returns nothing and leaves the slip unchanged. Loading employee details calls the loan interest accrual and demand processing for the employee's loans (rule [H-PAY-SLIP-269](/kb/rules/h-pay-slip-3/#h-pay-slip-269)), even before the slip is saved. Net pay calculation computes loan repayments. Submission of a slip with non-negative net creates repayment entries, and cancellation cancels them. Payroll Entry uses the same guard when it deducts repayments from a bank entry.
 
 **Conditions**
 
@@ -708,7 +363,7 @@ The Lending installation check wraps four separate operations. Employee detail l
 
 - A negative net must be corrected before submission.
 
-**Evidence** [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L16–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L16-L19) `if_lending_app_installed.wrapper`; [salary_slip_loan_utils.py L24–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L24-L25) `set_loan_repayment`; [salary_slip_loan_utils.py L89–90](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L89-L90) `process_loan_interest_accrual_and_demand`; [salary_slip_loan_utils.py L119–120](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L119-L120) `make_loan_repayment_entry`; [salary_slip_loan_utils.py L161–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L161-L162) `cancel_loan_repayment_entry`; [salary_slip.py L947–947](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L947-L947) `SalarySlip.calculate_net_pay`; [salary_slip.py L387–387](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L387-L387) `SalarySlip.get_emp_and_working_day_details`; [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`; [salary_slip.py L252–252](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L252-L252) `SalarySlip.on_cancel`
+**Evidence** [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L16–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L16-L19) `if_lending_app_installed.wrapper`; [salary_slip_loan_utils.py L24–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L24-L25) `set_loan_repayment`; [salary_slip_loan_utils.py L89–90](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L89-L90) `process_loan_interest_accrual_and_demand`; [salary_slip_loan_utils.py L119–120](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L119-L120) `make_loan_repayment_entry`; [salary_slip_loan_utils.py L161–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L161-L162) `cancel_loan_repayment_entry`; [salary_slip.py L947–947](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L947-L947) `SalarySlip.calculate_net_pay`; [salary_slip.py L387–387](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L387-L387) `SalarySlip.get_emp_and_working_day_details`; [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`; [salary_slip.py L252–252](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L252-L252) `SalarySlip.on_cancel`; [payroll_entry.py L1152–1154](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1152-L1154) `PayrollEntry.process_loan_repayments_for_bank_entry`
 
 ---
 
@@ -718,17 +373,16 @@ The Lending installation check wraps four separate operations. Employee detail l
 
 `integration` · trigger `called-by:set_loan_repayment` · applies to Salary Slip · confidence high
 
-Read submitted loans for the employee applicant and company flagged for repayment through payroll with status other than Closed. Include account, interest income account, product and term flag.
+Loans serviced through payroll are all submitted Loan records whose applicant is the slip's employee, whose company is the slip's company, which are flagged `repay_from_salary` and whose status is not Closed. The name, loan account, interest income account, product and term-loan flag are read without permission filtering.
 
 **Conditions**
 
 - Read submitted loans for the employee applicant and company flagged for repayment through payroll with status other than Closed.
 - Include account, interest income account, product and term flag.
 
-**Steps**
+**Edge cases**
 
-1. Read submitted loans for the employee applicant and company flagged for repayment through payroll with status other than Closed.
-2. Include account, interest income account, product and term flag.
+- The applicant type is not filtered, and no posting or disbursement date limits the selection.
 
 **Evidence** [salary_slip_loan_utils.py L74–86](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L74-L86) `_get_loan_details`
 
@@ -740,7 +394,7 @@ Read submitted loans for the employee applicant and company flagged for repaymen
 
 `defaulting` · trigger `called-by:SalarySlip.calculate_net_pay` · applies to Salary Slip, Salary Slip Loan · confidence medium
 
-With lending enabled zero repayment, interest and principal totals. If there are no supplied rows, calculate each eligible loan’s dues at slip end. Append only nonzero payable amounts with loan, interest, payable principal and loan and interest accounts. Normalize missing rows to an empty list.
+With lending enabled zero repayment, interest and principal totals. If there are no supplied rows, calculate each eligible loan’s dues at slip end. Append only nonzero payable amounts with loan, interest, payable principal and loan and interest accounts. Normalize missing rows to an empty list. Eligible loans are submitted Loan records (`docstatus` 1) of the employee and company with `repay_from_salary` set to 1 and a status other than Closed.
 
 **Conditions**
 
@@ -765,17 +419,17 @@ With lending enabled zero repayment, interest and principal totals. If there are
 
 - How does the external lending engine allocate arrears, charges and interest across demands?
 
-**Evidence** [salary_slip_loan_utils.py L24–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L24-L51) `set_loan_repayment`; [loan_repayment.py L3232–3267](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L3232-L3267) `calculate_amounts`
+**Evidence** [salary_slip_loan_utils.py L24–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L24-L51) `set_loan_repayment`; [loan_repayment.py L3232–3267](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L3232-L3267) `calculate_amounts`; [salary_slip_loan_utils.py L74–86](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L74-L86) `_get_loan_details`
 
 ---
 
 <a id="h-pay-slip-268"></a>
 
-### H-PAY-SLIP-268 · Check loan totals
+### H-PAY-SLIP-268 · Check and total loan rows
 
 `calculation` · trigger `called-by:SalarySlip.calculate_net_pay` · applies to Salary Slip, Salary Slip Loan · confidence high
 
-With Lending installed, reset repayment, principal and interest totals to zero. For each generated or supplied row recalculate dues at slip end under Loan read permission. Accept payment up to and including the payable amount. Add the row’s interest, principal and total independently without checking that the first two sum to the third. An empty list leaves the reset totals at zero.
+With Lending installed, each net pay calculation resets the slip's total repayment, interest and principal to zero; rows are generated when the slip has none (rule [H-PAY-SLIP-267](/kb/rules/h-pay-slip-3/#h-pay-slip-267)). For every row, dues are recalculated at slip end, which requires read permission on the loan. A row whose `total_payment` exceeds the payable amount is refused; no rounding precedes the comparison. The row's interest, principal and total are then added to the slip totals independently, without checking that interest plus principal equals the total.
 
 **Conditions**
 
@@ -786,6 +440,11 @@ With Lending installed, reset repayment, principal and interest totals to zero. 
 
 - A payment above dues identifies the row, loan and permitted amount.
 - Loan read denial blocks recalculation.
+
+**Edge cases**
+
+- Existing rows are kept as they are on recalculation: their amounts are only checked, not refreshed, and a loan that appears later is not added while any row exists.
+- A user can lower a row's total while its interest and principal stay unchanged.
 
 **Formula**
 
@@ -829,7 +488,7 @@ When lending is installed and eligible loans exist, process only term loans. If 
 
 `defaulting` · trigger `called-by:make_loan_repayment_entry` · applies to Salary Slip · confidence high
 
-With a payroll entry take its payable account even if empty. Only without an entry take the company default. The slip helper uses cached reads and the lending helper uses ordinary reads.
+The payroll payable account for a slip is the `payroll_payable_account` of its Payroll Entry when the slip is linked to a run, even if that value is empty; only without a run is it the company's `default_payroll_payable_account`. Loan repayment creation uses the lending helper's version, with uncached reads; a second version in the slip module has the same precedence with cached reads.
 
 **Conditions**
 
@@ -846,6 +505,10 @@ With a payroll entry take its payable account even if empty. Only without an ent
 
 - Company `default_payroll_payable_account` supplies the standalone account.
 
+**Edge cases**
+
+- The slip module's own helper with cached reads has no caller in the cited code; repayment creation uses the lending helper.
+
 **Evidence** [salary_slip_loan_utils.py L172–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L172-L180) `get_payroll_payable_account`; [salary_slip.py L2654–2664](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2654-L2664) `get_payroll_payable_account`
 
 ---
@@ -856,7 +519,7 @@ With a payroll entry take its payable account even if empty. Only without an ent
 
 `posting` · trigger `on_submit, on_cancel` · applies to Salary Slip, Salary Slip Loan · confidence medium
 
-With Lending installed and net pay nonnegative, submission normalizes missing loan rows to an empty list and skips falsy payments. For each remaining row, insert then save a Normal Repayment using the loan, employee, company, product, slip posting date, slip end as value date or today if missing, interest, principal and total. Use the payroll run payable if a run exists, otherwise the company default. Pass the employee accounting setting and enable the party waiver only when that setting is off. After successful submission reset the waiver to false and store the repayment name on the child row. On cancellation with Lending installed, cancel each linked repayment regardless of payment amount.
+On submission of a slip with non-negative net pay and Lending installed, each loan row with a nonzero `total_payment` creates a Normal Repayment: it is inserted, saved and submitted with the loan, employee, company, product, the row's interest, principal and total (no conversion), the slip posting date, the slip end date as value date (today if missing), the payroll payable account and the employee-wise accounting setting. Lending's validation then replaces the posting date with the current time, recalculates dues at the value date and allocates the payment, so the slip's posting date does not become the ledger date. When employee-wise accounting is off the party requirement is waived around submission and reset to false afterwards. The repayment name is stored on the loan row. Cancelling the slip cancels every linked repayment, whatever its amount.
 
 **Conditions**
 
@@ -871,15 +534,23 @@ With Lending installed and net pay nonnegative, submission normalizes missing lo
 
 **Refused when**
 
-- A negative net must be corrected before submission.
+- A negative net pay is refused before any repayment is created.
+- Lending refuses a repayment whose paid amount is zero.
+- Lending refuses a normal repayment above the payable amount when the loan product validates normal repayments.
+- Lending refuses a waiver above the overdue amount (not reached for Normal Repayment).
+
+**Edge cases**
+
+- The link on the loan row is not cleared on cancellation.
 
 **Porting notes**
 
-- A failed submission can bypass the subsequent waiver reset.
+- A failure during submission can bypass the reset of the party waiver flag.
+- The repayment is validated more than once (insert, save and submit).
 
 **Open questions**
 
-- Which downstream general ledger splits apply for each lending product and repayment allocation?
+- Which further general ledger splits apply for penalty or charge allocations of a lending product?
 
 **Ledger effects**
 
@@ -887,7 +558,7 @@ With Lending installed and net pay nonnegative, submission normalizes missing lo
 |---|---|---|---|---|
 | loan | Supply the payroll payable account to Lending. | Lending allocates the loan settlement. | Pass total payment, interest and principal without conversion. | Cancel each linked Loan Repayment. |
 
-**Evidence** [salary_slip_loan_utils.py L119–158](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L119-L158) `make_loan_repayment_entry`; [salary_slip_loan_utils.py L161–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L161-L169) `cancel_loan_repayment_entry`; [loan_repayment.py L2750–2786](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2750-L2786) `create_repayment_entry`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L16–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L16-L19) `if_lending_app_installed.wrapper`; [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`; [salary_slip.py L252–252](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L252-L252) `SalarySlip.on_cancel`; [salary_slip_loan_utils.py L172–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L172-L180) `get_payroll_payable_account`
+**Evidence** [salary_slip_loan_utils.py L119–158](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L119-L158) `make_loan_repayment_entry`; [salary_slip_loan_utils.py L161–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L161-L169) `cancel_loan_repayment_entry`; [loan_repayment.py L2750–2786](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2750-L2786) `create_repayment_entry`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L16–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L16-L19) `if_lending_app_installed.wrapper`; [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`; [salary_slip.py L252–252](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L252-L252) `SalarySlip.on_cancel`; [salary_slip_loan_utils.py L172–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L172-L180) `get_payroll_payable_account`; [salary_slip.py L193–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L193-L200) `SalarySlip.on_submit`; [loan_repayment.py L119–126](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L119-L126) `LoanRepayment.validate`; [loan_repayment.py L152–164](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L152-L164) `LoanRepayment.validate`; [loan_repayment.py L1105–1133](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L1105-L1133) `LoanRepayment.validate_amount`
 
 **Tests cited** `TestPayrollEntry.test_loan_repayment_from_salary`, `TestPayrollEntry.test_loan_repayment_value_date_for_future_payroll`
 
@@ -919,7 +590,7 @@ With a payroll period, net calculation passes the employee, slip dates, frequenc
 
 Months equal 12 times the year difference plus the month difference, plus one when the ending day is at least the starting day. The day factor equals inclusive interval days divided by inclusive slip days.
 
-**Evidence** [salary_slip.py L928–937](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L928-L937) `SalarySlip.calculate_net_pay`; [payroll_period.py L99–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L137) `get_period_factor`; [utils.py L1083–1094](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1083-L1094) `get_exact_month_diff`; [salary_slip.py L102–107](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L102-L107) `SalarySlip.joining_date`; [salary_slip.py L110–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L110-L115) `SalarySlip.relieving_date`
+**Evidence** [salary_slip.py L928–937](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L928-L937) `SalarySlip.calculate_net_pay`; [payroll_period.py L99–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L137) `get_period_factor`; [utils.py L1083–1094](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1083-L1094) `get_exact_month_diff`; [salary_slip.py L102–107](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L102-L107) `SalarySlip.joining_date`; [salary_slip.py L110–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L110-L115) `SalarySlip.relieving_date`; [payroll_period.py L99–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L115) `get_period_factor`; [payroll_period.py L137–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L137-L137) `get_period_factor`
 
 **Tests cited** `TestSalarySlip.test_tax_period_for_mid_month_payroll_period`, `TestSalarySlip.test_tax_in_relieving_month_when_tax_depends_on_payment_days`
 
@@ -933,7 +604,7 @@ Months equal 12 times the year difference plus the month difference, plus one wh
 
 `automation` · trigger `called-by:SalarySlip.validate, called-by:SalarySlip.process_salary_structure, called-by:SalarySlip.process_salary_based_on_working_days, called-by:SalarySlip.get_future_period_non_taxable_earnings` · applies to Salary Slip · confidence high
 
-After the period step, calculate earnings only with a structure. Always total day-adjusted earnings and round numeric gross times the numeric exchange rate at base gross precision. Calculate deductions only with a structure, then request loan processing gated by installed Lending and regional deductions. Calculate structure employer contributions if a structure exists and then invoke regional employer contributions regardless. These contributions are separate from gross, deductions and net. Normalize row precision, set net and compute the tax breakdown unless explicitly skipped. Regional hooks default to no action without a matching override.
+After the period step, calculate earnings only with a structure. Always total day-adjusted earnings and round numeric gross times the numeric exchange rate at base gross precision. Calculate deductions only with a structure, then request loan processing gated by installed Lending and regional deductions. Calculate structure employer contributions if a structure exists and then invoke regional employer contributions regardless. These contributions are separate from gross, deductions and net, so employer contribution rows never change net pay. Normalize row precision, set net and compute the tax breakdown unless explicitly skipped. Regional hooks default to no action without a matching override. Gross pay and total deduction skip rows marked `do_not_include_in_total`.
 
 **Conditions**
 
@@ -950,10 +621,11 @@ After the period step, calculate earnings only with a structure. Always total da
 **Porting notes**
 
 - Gross is computed before the final row precision pass. The interactive total endpoint follows different inclusion rules.
+- The pinned sources register no regional override for either of the two slip hooks.
 
-**Evidence** [salary_slip.py L920–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L920-L925) `SalarySlip.calculate_net_pay`; [salary_slip.py L939–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L939-L963) `SalarySlip.calculate_net_pay`; [salary_slip.py L966–968](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L966-L968) `SalarySlip.apply_regional_deductions`; [salary_slip.py L971–973](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L971-L973) `SalarySlip.apply_regional_employer_contributions`; [__init__.py L18–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/__init__.py#L18-L54) `allow_regional`; [salary_slip.py L921–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L921-L925) `SalarySlip.calculate_net_pay.set_gross_pay_and_base_gross_pay`; [salary_slip.py L928–937](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L928-L937) `SalarySlip.calculate_net_pay`; [salary_slip.py L975–982](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L975-L982) `SalarySlip.set_net_pay`; [salary_slip.py L1065–1067](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1067) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1925–1928](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1925-L1928) `SalarySlip.set_precision_for_component_amounts`; [utils.py L48–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L48-L48) `<module>`; [salary_slip.py L151–152](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L151-L152) `SalarySlip.validate`; [salary_slip.py L2375–2376](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2375-L2376) `SalarySlip.process_salary_structure`; [salary_slip.py L2389–2390](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2389-L2390) `SalarySlip.process_salary_based_on_working_days`; [salary_slip.py L1150–1154](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1150-L1154) `SalarySlip.get_future_period_non_taxable_earnings`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L24–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L24-L26) `<module>`
+**Evidence** [salary_slip.py L920–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L920-L925) `SalarySlip.calculate_net_pay`; [salary_slip.py L939–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L939-L963) `SalarySlip.calculate_net_pay`; [salary_slip.py L966–968](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L966-L968) `SalarySlip.apply_regional_deductions`; [salary_slip.py L971–973](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L971-L973) `SalarySlip.apply_regional_employer_contributions`; [__init__.py L18–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/__init__.py#L18-L54) `allow_regional`; [salary_slip.py L921–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L921-L925) `SalarySlip.calculate_net_pay.set_gross_pay_and_base_gross_pay`; [salary_slip.py L928–937](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L928-L937) `SalarySlip.calculate_net_pay`; [salary_slip.py L975–982](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L975-L982) `SalarySlip.set_net_pay`; [salary_slip.py L1065–1067](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1067) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1925–1928](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1925-L1928) `SalarySlip.set_precision_for_component_amounts`; [utils.py L48–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L48-L48) `<module>`; [salary_slip.py L151–152](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L151-L152) `SalarySlip.validate`; [salary_slip.py L2375–2376](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2375-L2376) `SalarySlip.process_salary_structure`; [salary_slip.py L2389–2390](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2389-L2390) `SalarySlip.process_salary_based_on_working_days`; [salary_slip.py L1150–1154](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1150-L1154) `SalarySlip.get_future_period_non_taxable_earnings`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L24–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L24-L26) `<module>`; [salary_slip.py L2301–2303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2301-L2303) `SalarySlip.get_component_totals`; [salary_slip.py L2297–2312](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2297-L2312) `SalarySlip.get_component_totals`
 
-**Tests cited** `TestSalarySlip.test_multi_currency_salary_slip`, `TestSalarySlipEmployerContributions.test_employer_contributions_populated_on_slip`, `TestSalarySlipEmployerContributions.test_employer_contributions_excluded_from_totals`, `TestSalarySlipEmployerContributions.test_employer_contribution_not_in_taxable_ctc`
+**Tests cited** `TestSalarySlip.test_multi_currency_salary_slip`, `TestSalarySlipEmployerContributions.test_employer_contributions_populated_on_slip`, `TestSalarySlipEmployerContributions.test_employer_contribution_not_in_taxable_ctc`, `TestSalarySlipEmployerContributions.test_employer_contributions_excluded_from_totals`
 
 ---
 
@@ -970,6 +642,11 @@ The slip sums each requested table from zero, skipping rows excluded from totals
 - The row must participate in totals.
 - Only the gross call requests day adjustment.
 
+**Edge cases**
+
+- Gross re-runs the payment-day calculation on every included earning, including arrear, payroll correction, benefit claim and accrual rows whose stored amount was not adjusted, so gross can differ from the sum of the stored row amounts.
+- The flag that excludes a row from accounts plays no part in these totals.
+
 **Porting notes**
 
 - Gross calculation can reapply the payment-day helper even to rows whose update initially skipped it.
@@ -978,7 +655,7 @@ The slip sums each requested table from zero, skipping rows excluded from totals
 
 total = sum of included adjusted or precision-rounded amounts
 
-**Evidence** [salary_slip.py L2297–2312](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2297-L2312) `SalarySlip.get_component_totals`; [salary_slip.py L921–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L921-L925) `SalarySlip.calculate_net_pay`; [salary_slip.py L975–982](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L975-L982) `SalarySlip.set_net_pay`
+**Evidence** [salary_slip.py L2297–2312](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2297-L2312) `SalarySlip.get_component_totals`; [salary_slip.py L921–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L921-L925) `SalarySlip.calculate_net_pay`; [salary_slip.py L975–982](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L975-L982) `SalarySlip.set_net_pay`; [salary_slip.py L1904–1913](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1904-L1913) `SalarySlip.update_component_row`
 
 **Tests cited** `TestSalarySlipEmployerContributions.test_employer_contributions_excluded_from_totals`, `TestSalaryStructure.test_amount_totals`
 
@@ -1003,6 +680,12 @@ The slip sums included deductions at individual row precisions and rounds their 
 
 - Payroll Settings `disable_rounded_total` selects unrounded amounts for wording.
 
+**Edge cases**
+
+- The `net_pay` value itself is not rounded to any precision here.
+- Rounded totals are computed whether or not rounded totals are disabled.
+- A negative net is allowed at this step and refused only at submission.
+
 **Formula**
 
 net = gross − deductions − loan repayment. Base net = round(net × exchange rate, base net precision).
@@ -1017,25 +700,15 @@ net = gross − deductions − loan repayment. Base net = round(net × exchange 
 
 ### H-PAY-SLIP-276 · Written pay
 
-`defaulting` · trigger `called-by:SalarySlip.set_net_pay` · applies to Salary Slip · confidence high
+`defaulting` · trigger `called-by:SalarySlip.set_net_pay, SalarySlip.set_base_totals` · applies to Salary Slip · confidence high
 
-Convert both totals to words using slip and company currencies respectively. Use net and base net when rounded totals are disabled, otherwise the respective rounded values.
-
-**Conditions**
-
-- Convert both totals to words using slip and company currencies respectively.
-- Use net and base net when rounded totals are disabled, otherwise the respective rounded values.
-
-**Steps**
-
-1. Convert both totals to words using slip and company currencies respectively.
-2. Use net and base net when rounded totals are disabled, otherwise the respective rounded values.
+Whenever totals are set, the slip writes the amount in words in two currencies: `total_in_words` in the slip currency and `base_total_in_words` in the company currency. It uses `net_pay` and `base_net_pay` when rounded totals are disabled, and `rounded_total` and `base_rounded_total` otherwise.
 
 **Settings**
 
 - Payroll Settings `disable_rounded_total` selects unrounded amounts for wording.
 
-**Evidence** [salary_slip.py L182–188](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L182-L188) `SalarySlip.set_net_total_in_words`; [salary_slip.py L315–316](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L315-L316) `SalarySlip.is_rounding_total_disabled`
+**Evidence** [salary_slip.py L182–188](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L182-L188) `SalarySlip.set_net_total_in_words`; [salary_slip.py L315–316](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L315-L316) `SalarySlip.is_rounding_total_disabled`; [salary_slip.py L315–316](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L315-L316) `SalarySlip.is_rounding_total_disabled`; [salary_slip.py L2410–2416](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2410-L2416) `SalarySlip.set_base_totals`; [salary_slip.py L990–990](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L990-L990) `SalarySlip.set_net_pay`
 
 ---
 
@@ -1125,6 +798,11 @@ Reset accrued benefits and staged ledger items on the earnings pass. Lazily reso
 4. Employer contributions stop there.
 5. Otherwise add extra pay, then benefits for earnings or tax for deductions.
 
+**Porting notes**
+
+- The assignment document and evaluated rows stay cached on the slip object, so repeated calculations on one object reuse them even if the assignment changed in between.
+- Only the earnings pass resets the accrued benefit and staging lists.
+
 **Evidence** [salary_slip.py L1258–1276](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1258-L1276) `SalarySlip.calculate_component_amounts`; [salary_slip.py L1278–1283](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1278-L1283) `SalarySlip._set_evaluated_components`; [salary_slip.py L1285–1292](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1285-L1292) `SalarySlip._get_ssa_doc`
 
 **Tests cited** `TestSalarySlipEmployerContributions.test_employer_contributions_populated_on_slip`, `TestSalarySlipEmployerContributions.test_no_additional_salary_leaks_into_employer_contributions`, `TestSalarySlipEmployerContributions.test_employer_contributions_reset_on_reload`
@@ -1135,24 +813,11 @@ Reset accrued benefits and staged ledger items on the earnings pass. Lazily reso
 
 ### H-PAY-SLIP-280 · Slip expression scopes
 
-`defaulting` · trigger `called-by:SalarySlip.calculate_component_amounts` · applies to Salary Slip · confidence high
+`defaulting` · trigger `called-by:SalarySlip.add_structure_components, SalarySlip.calculate_variable_tax` · applies to Salary Slip · confidence high
 
-For each table create a fresh employee and assignment context, resolving assignment if missing. Overlay slip fields except ctc. Shallow-copy for defaults, then seed abbreviations from earnings, deductions and employer contributions using actual and default amounts separately or zero. Process evaluated rows in order.
+The evaluation context is rebuilt for each table pass. It starts from zero for every component abbreviation, then new-document defaults of Salary Slip, then the assignment fields, then the employee fields, each overriding the earlier. The slip’s own fields except `ctc` are laid over these. A shallow copy becomes the default-amount context. Finally, for existing earnings, deductions and employer contribution rows, each abbreviation is set to the default amount in the default context and to the amount in the actual context, or zero.
 
-**Conditions**
-
-- For each table create a fresh employee and assignment context, resolving assignment if missing.
-- Overlay slip fields except ctc.
-- Shallow-copy for defaults, then seed abbreviations from earnings, deductions and employer contributions using actual and default amounts separately or zero.
-
-**Steps**
-
-1. For each table create a fresh employee and assignment context, resolving assignment if missing.
-2. Overlay slip fields except ctc.
-3. Shallow-copy for defaults, then seed abbreviations from earnings, deductions and employer contributions using actual and default amounts separately or zero.
-4. Process evaluated rows in order.
-
-**Evidence** [salary_slip.py L1294–1298](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1294-L1298) `SalarySlip.add_structure_components`; [salary_slip.py L1381–1404](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1381-L1404) `SalarySlip.get_data_for_eval`; [utils.py L48–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L48-L48) `<module>`
+**Evidence** [salary_slip.py L1294–1298](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1294-L1298) `SalarySlip.add_structure_components`; [salary_slip.py L1381–1404](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1381-L1404) `SalarySlip.get_data_for_eval`; [utils.py L48–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L48-L48) `<module>`; [utils.py L99–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L99-L115) `get_component_eval_context`
 
 **Tests cited** `TestSalarySlip.test_component_amount_dependent_on_another_payment_days_based_component`, `TestSalarySlip.test_component_default_amount_against_statistical_component`, `TestSalarySlip.test_ctc_in_statistical_component_formula`
 
@@ -1162,27 +827,31 @@ For each table create a fresh employee and assignment context, resolving assignm
 
 ### H-PAY-SLIP-281 · Slip expression result
 
-`calculation` · trigger `called-by:SalarySlip.add_structure_component` · applies to Salary Slip · confidence high
+`calculation` · trigger `called-by:SalarySlip.add_structure_component, SalarySlip.get_amount_from_formula and the default amount calculation` · applies to Salary Slip · confidence high
 
-Use a per-slip copy of the allowed globals. A false supplied condition returns no amount. Otherwise use the fixed amount unless formula mode and text are both present, then evaluate at carried precision. Write a truthy result to the abbreviation and return even a zero result.
+The slip evaluates a component row with its own copy of the allowed functions. If the row has a condition that evaluates false, no amount is returned. Otherwise the fixed `amount` is used unless `amount_based_on_formula` is set and a formula is present; then the formula result is converted to a number rounded to the row’s `precision` with the system rounding method (legacy banker’s rounding when unset). An empty or unconvertible result becomes zero. A nonzero result is stored under the row abbreviation for later rows, while zero is returned without being stored.
 
 **Conditions**
 
 - Otherwise use the fixed amount unless formula mode and text are both present, then evaluate at carried precision.
 - Write a truthy result to the abbreviation and return even a zero result.
 
-**Steps**
+**Refused when**
 
-1. Use a per-slip copy of the allowed globals.
-2. A false supplied condition returns no amount.
-3. Otherwise use the fixed amount unless formula mode and text are both present, then evaluate at carried precision.
-4. Write a truthy result to the abbreviation and return even a zero result.
+- A name in the condition or formula cannot be resolved.
+- The condition or formula has a syntax error.
+- Any other evaluation failure; each message names the parent document, the row number and the error.
+
+**Edge cases**
+
+- A row without a carried precision is not rounded.
+- Projection of future exempted deductions also uses this evaluation, with shifted dates.
 
 **Formula**
 
-amount = rounded expression when enabled and present, fixed amount otherwise
+amount = round(formula result, row precision) when formula mode applies, else the fixed amount
 
-**Evidence** [salary_slip.py L79–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L79-L81) `SalarySlip.__init__`; [salary_slip.py L1406–1417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1406-L1417) `SalarySlip.eval_condition_and_formula`
+**Evidence** [salary_slip.py L79–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L79-L81) `SalarySlip.__init__`; [salary_slip.py L1406–1417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1406-L1417) `SalarySlip.eval_condition_and_formula`; [salary_slip.py L1418–1440](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1418-L1440) `SalarySlip.eval_condition_and_formula`; [salary_slip.py L1211–1217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1211-L1217) `SalarySlip.compute_annual_deductions_before_tax_calculation`; [salary_slip.py L1244–1247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1244-L1247) `SalarySlip.get_amount_from_formula`; [salary_slip.py L1370–1370](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1370-L1370) `SalarySlip.add_structure_component`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1259](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1259) `rounded`; [utils.py L161–178](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L161-L178) `throw_error_message`
 
 **Tests cited** `TestSalarySlip.test_component_condition_based_on_leave_without_pay`, `TestSalarySlip.test_component_amount_dependent_on_another_payment_days_based_component`, `TestSalarySlipSafeEval.test_safe_eval_for_salary_slip`
 
@@ -1194,9 +863,9 @@ amount = rounded expression when enabled and present, fixed amount otherwise
 
 ### H-PAY-SLIP-282 · Slip evaluation errors
 
-`validation` · trigger `called-by:SalarySlip.eval_condition_and_formula` · applies to Salary Slip · confidence high
+`validation` · trigger `called-by:SalarySlip.eval_condition_and_formula (structure rows, default amounts and projections)` · applies to Salary Slip · confidence high
 
-Route expression errors to row diagnostics and stop. Distinguish unresolved names, invalid syntax and other failures.
+When evaluating a row’s condition or formula fails, the slip stops with a message that names the parent document, its row number and the underlying error. Unresolved names, syntax errors and all other failures carry different titles and hints.
 
 **Conditions**
 
@@ -1204,11 +873,11 @@ Route expression errors to row diagnostics and stop. Distinguish unresolved name
 
 **Refused when**
 
-- An unknown name suggests a missing field.
-- A syntax failure requires a valid expression.
-- Other evaluation failures require checking formula or condition.
+- A name used in the condition or formula is unknown.
+- The condition or formula has a syntax error.
+- Any other evaluation failure occurs.
 
-**Evidence** [salary_slip.py L1419–1440](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1419-L1440) `SalarySlip.eval_condition_and_formula`
+**Evidence** [salary_slip.py L1419–1440](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1419-L1440) `SalarySlip.eval_condition_and_formula`; [utils.py L161–178](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L161-L178) `throw_error_message`
 
 ---
 
@@ -1293,7 +962,12 @@ Outside statistical and accrual handling, accept a truthy result, a non-null for
 
 - Salary Component `remove_if_zero_valued` controls retention.
 
-**Evidence** [salary_slip.py L1352–1379](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1352-L1379) `SalarySlip.add_structure_component`; [salary_slip.py L1313–1316](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1313-L1316) `SalarySlip.add_structure_component`
+**Edge cases**
+
+- When a result is not admitted, for example because the condition became false, a row already on the slip is left unchanged; only employee detail loading empties the tables.
+- An admitted row with zero amount and zero default is still not appended when zero removal is on.
+
+**Evidence** [salary_slip.py L1352–1379](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1352-L1379) `SalarySlip.add_structure_component`; [salary_slip.py L1313–1316](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1313-L1316) `SalarySlip.add_structure_component`; [salary_slip.py L1861–1862](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1861-L1862) `SalarySlip.update_component_row`; [salary_slip.py L361–365](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L361-L365) `SalarySlip.get_emp_and_working_day_details`
 
 **Tests cited** `TestSalarySlip.test_default_amount`, `TestSalarySlip.test_zero_value_component`, `TestSalarySlip.test_salary_component_for_payment_days_zero`
 
@@ -1301,23 +975,17 @@ Outside statistical and accrual handling, accept a truthy result, a non-null for
 
 <a id="h-pay-slip-286"></a>
 
-### H-PAY-SLIP-286 · Component metadata
+### H-PAY-SLIP-286 · Component master flags for a slip row
 
-`integration` · trigger `called-by:SalarySlip.add_additional_salary_components` · applies to Salary Slip · confidence high
+`integration` · trigger `called-by:SalarySlip.add_additional_salary_components, SalarySlip.add_tax_components, SalarySlip.calculate_variable_tax, SalarySlip.add_current_period_employee_benefits, SalarySlip.add_earning_for_hourly_wages` · applies to Salary Slip · confidence high
 
-Read cached master data aliasing name to `salary_component` and abbreviation to abbr. Retrieve payment-day dependence, both exclusion flags, taxable, flexible, variable tax, accrual and exemption flags. This lookup does not project the full-tax choice.
+When the slip has to build a row for a component that did not come from the structure (additional pay, calculated tax, flexible benefit payout or the timesheet wage), it reads the Salary Component through a cached query. It returns the name as `salary_component`, the abbreviation as `abbr`, and the payment-day dependence, both exclusion flags, taxable, flexible benefit, variable tax, accrual and tax exemption flags. The lookup returns neither `deduct_full_tax_on_selected_payroll_date`, `statistical_component` nor `remove_if_zero_valued`, so rows built from it carry no immediate-tax choice of their own.
 
 **Conditions**
 
-- Retrieve payment-day dependence, both exclusion flags, taxable, flexible, variable tax, accrual and exemption flags.
+- The query is cached per component.
 
-**Steps**
-
-1. Read cached master data aliasing name to `salary_component` and abbreviation to abbr.
-2. Retrieve payment-day dependence, both exclusion flags, taxable, flexible, variable tax, accrual and exemption flags.
-3. This lookup does not project the full-tax choice.
-
-**Evidence** [salary_slip.py L2632–2651](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2632-L2651) `get_salary_component_data`
+**Evidence** [salary_slip.py L2632–2651](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2632-L2651) `get_salary_component_data`; [salary_slip.py L469–477](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L469-L477) `SalarySlip.add_earning_for_hourly_wages`; [salary_slip.py L1484–1502](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1484-L1502) `SalarySlip.add_current_period_employee_benefits`; [salary_slip.py L1750–1752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1750-L1752) `SalarySlip.add_tax_components`; [salary_slip.py L1957–1965](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1957-L1965) `SalarySlip.calculate_variable_tax`; [salary_slip.py L1897–1899](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1897-L1899) `SalarySlip.update_component_row`; [salary_slip.py L1661–1667](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1661-L1667) `SalarySlip.add_additional_salary_components`; [salary_slip.py L1316–1320](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1316-L1320) `SalarySlip.add_structure_component`
 
 ---
 
@@ -1325,7 +993,7 @@ Read cached master data aliasing name to `salary_component` and abbreviation to 
 
 ### H-PAY-SLIP-287 · Match a row
 
-`integration` · trigger `called-by:SalarySlip.add_structure_component, called-by:SalarySlip.add_additional_salary_components` · applies to Salary Slip · confidence high
+`integration` · trigger `called-by:SalarySlip.update_component_row (from structure rows, additional pay, tax, flexible benefit payouts and the timesheet wage)` · applies to Salary Slip · confidence high
 
 For a structure update the first unlinked row for the same component in the target table wins. With Additional Salary, choose the first same-component row linked to that document or, only for overwrite, an unlinked row. Neither kind of match has priority over an earlier eligible row. Leave the selection empty if none qualifies.
 
@@ -1333,6 +1001,10 @@ For a structure update the first unlinked row for the same component in the targ
 
 - The component must match in the target group.
 - Only the additional pay caller supplies a linked record on these paths.
+
+**Edge cases**
+
+- Additive additional pay only matches a row already linked to the same record, so it otherwise gets its own row beside the structure row.
 
 **Evidence** [salary_slip.py L1825–1845](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1825-L1845) `SalarySlip.update_component_row`; [salary_slip.py L1372–1379](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1372-L1379) `SalarySlip.add_structure_component`; [salary_slip.py L1653–1681](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1653-L1681) `SalarySlip.add_additional_salary_components`
 
@@ -1365,7 +1037,7 @@ When an Additional Salary overwrite reaches the row updater, select the first sa
 
 ### H-PAY-SLIP-289 · New detail fields
 
-`defaulting` · trigger `called-by:SalarySlip.add_structure_component, called-by:SalarySlip.add_additional_salary_components` · applies to Salary Slip · confidence high
+`defaulting` · trigger `called-by:SalarySlip.add_structure_component, SalarySlip.add_additional_salary_components, SalarySlip.add_tax_components, SalarySlip.add_current_period_employee_benefits, SalarySlip.add_earning_for_hourly_wages` · applies to Salary Slip · confidence high
 
 When no match exists, skip insertion only if amount and default are both falsy and zero removal is requested. Otherwise append and copy payment-day dependence, component, abbreviation, both exclusions, accrual, taxable, flexible, variable tax and exemption flags. Existing rows retain their flags.
 
@@ -1390,7 +1062,7 @@ When no match exists, skip insertion only if amount and default are both falsy a
 
 ### H-PAY-SLIP-290 · Separate incremental pay
 
-`calculation` · trigger `called-by:SalarySlip.add_structure_component, called-by:SalarySlip.add_additional_salary_components` · applies to Salary Slip, Salary Detail · confidence high
+`calculation` · trigger `called-by:SalarySlip.add_structure_component, SalarySlip.add_additional_salary_components, SalarySlip.add_tax_components, SalarySlip.add_current_period_employee_benefits, SalarySlip.add_earning_for_hourly_wages` · applies to Salary Slip, Salary Detail · confidence high
 
 For Additional Salary overwrite, keep the prior default and round the numeric incoming amount less the numeric default at additional amount precision. For additive pay set the default to zero and use the incoming amount as the increment. Both paths copy recurrence, link and immediate-tax choice from Additional Salary. A structure call supplies no additional record, so use its supplied default or, if falsy, the amount, clear the increment and copy the component’s immediate-tax choice. Store the incoming amount before any day adjustment.
 
@@ -1399,11 +1071,16 @@ For Additional Salary overwrite, keep the prior default and round the numeric in
 - Only Additional Salary supplies overwrite and recurrence.
 - A falsy ordinary default falls back to the incoming amount.
 
+**Edge cases**
+
+- Tax, flexible benefit payout and timesheet wage calls take the non-additional branch, so on an existing unlinked row of the same component they replace both amount and default rather than add to them.
+- An overwrite on a newly appended row has no prior default, so the whole amount becomes the increment.
+
 **Formula**
 
 overwrite increment = round(amount − prior default, additional precision)
 
-**Evidence** [salary_slip.py L1879–1901](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1879-L1901) `SalarySlip.update_component_row`; [salary_slip.py L1825–1835](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1825-L1835) `SalarySlip.update_component_row`; [salary_slip.py L1372–1379](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1372-L1379) `SalarySlip.add_structure_component`; [salary_slip.py L1653–1681](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1653-L1681) `SalarySlip.add_additional_salary_components`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
+**Evidence** [salary_slip.py L1879–1901](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1879-L1901) `SalarySlip.update_component_row`; [salary_slip.py L1825–1835](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1825-L1835) `SalarySlip.update_component_row`; [salary_slip.py L1372–1379](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1372-L1379) `SalarySlip.add_structure_component`; [salary_slip.py L1653–1681](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1653-L1681) `SalarySlip.add_additional_salary_components`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [salary_slip.py L1750–1752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1750-L1752) `SalarySlip.add_tax_components`; [salary_slip.py L1497–1502](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1497-L1502) `SalarySlip.add_current_period_employee_benefits`; [salary_slip.py L469–477](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L469-L477) `SalarySlip.add_earning_for_hourly_wages`
 
 **Tests cited** `TestAdditionalSalary.test_overwrite_salary_structure_amount`, `TestAdditionalSalary.test_zero_overwrite_sets_structure_amount_to_zero`, `TestSalarySlip.test_default_amount`
 
@@ -1452,12 +1129,13 @@ For an unlinked row with a falsy default, preserve both stored amounts before fi
 **Edge cases**
 
 - A default of zero does not identify a linked payment as an overwrite in the ratio guard.
+- `total_working_days` can be fractional when half-day holidays are excluded, but it is truncated here while payment days are not, so the ratio can exceed one and the prorated amount can exceed the default.
 
 **Formula**
 
 ratio = payment days ÷ integer working days. Adjusted increment = round(increment × ratio). Amount = round(default × ratio) + adjusted increment.
 
-**Evidence** [salary_slip.py L2203–2232](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2203-L2232) `SalarySlip.get_amount_based_on_payment_days`; [salary_slip.py L1903–1916](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1903-L1916) `SalarySlip.update_component_row`; [salary_slip.py L1918–1923](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1918-L1923) `SalarySlip.update_component_amount_based_on_payment_days`; [salary_slip.py L2297–2312](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2297-L2312) `SalarySlip.get_component_totals`; [salary_slip.py L921–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L921-L925) `SalarySlip.calculate_net_pay`; [salary_slip.py L2118–2121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2118-L2121) `SalarySlip.get_taxable_earnings`; [salary_slip.py L2140–2146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2140-L2146) `SalarySlip.get_taxable_earnings`
+**Evidence** [salary_slip.py L2203–2232](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2203-L2232) `SalarySlip.get_amount_based_on_payment_days`; [salary_slip.py L1903–1916](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1903-L1916) `SalarySlip.update_component_row`; [salary_slip.py L1918–1923](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1918-L1923) `SalarySlip.update_component_amount_based_on_payment_days`; [salary_slip.py L2297–2312](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2297-L2312) `SalarySlip.get_component_totals`; [salary_slip.py L921–925](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L921-L925) `SalarySlip.calculate_net_pay`; [salary_slip.py L2118–2121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2118-L2121) `SalarySlip.get_taxable_earnings`; [salary_slip.py L2140–2146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2140-L2146) `SalarySlip.get_taxable_earnings`; [salary_slip.py L518–522](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L518-L522) `SalarySlip.get_working_days_details`; [salary_slip.py L551–551](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L551-L551) `SalarySlip.get_working_days_details`
 
 **Tests cited** `TestSalarySlip.test_payment_days_in_salary_slip_based_on_timesheet`, `TestSalarySlip.test_component_amount_dependent_on_another_payment_days_based_component`, `TestSalarySlip.test_default_amount`, `TestSalarySlip.test_tax_in_joining_month_when_tax_depends_on_payment_days`, `TestSalarySlip.test_tax_in_relieving_month_when_tax_depends_on_payment_days`
 
@@ -1481,11 +1159,16 @@ After the preserve and proration branches, a dependent non-wage row with falsy p
 
 - Salary Component `round_to_the_nearest_integer` selects whole units.
 
+**Edge cases**
+
+- An overwritten linked row (nonzero default) is not prorated, but is still zeroed when payment days are zero and the component depends on them.
+- Whole-unit rounding follows the system `rounding_method`, which defaults to the legacy banker's method.
+
 **Formula**
 
 result pair = adjusted amount and increment, each optionally rounded to integer
 
-**Evidence** [salary_slip.py L2203–2221](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2203-L2221) `SalarySlip.get_amount_based_on_payment_days`; [salary_slip.py L2234–2253](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2234-L2253) `SalarySlip.get_amount_based_on_payment_days`; [salary_slip.py L1918–1923](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1918-L1923) `SalarySlip.update_component_amount_based_on_payment_days`
+**Evidence** [salary_slip.py L2203–2221](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2203-L2221) `SalarySlip.get_amount_based_on_payment_days`; [salary_slip.py L2234–2253](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2234-L2253) `SalarySlip.get_amount_based_on_payment_days`; [salary_slip.py L1918–1923](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1918-L1923) `SalarySlip.update_component_amount_based_on_payment_days`; [data.py L1242–1254](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1254) `rounded`
 
 **Tests cited** `TestAdditionalSalary.test_zero_overwrite_sets_structure_amount_to_zero`, `TestSalarySlip.test_salary_component_for_payment_days_zero`, `TestSalarySlip.test_salary_component_for_additional_salary_zero`
 
@@ -1521,7 +1204,7 @@ stored amount = round(amount, row precision)
 
 `state` · trigger `called-by:SalarySlip.calculate_component_amounts` · applies to Salary Slip · confidence high
 
-For earnings or deductions, select enabled submitted Additional Salary for this employee and type. Recurring records must cover slip end inclusively, while single payments must fall within the inclusive slip range. Load each component and apply its zero-removal policy except for variable tax. Skip numeric zero only when removal applies and overwrite is off. Pass the stored amount, additional record, recurrence and removal policy to the updater.
+For the earnings pass and the deductions pass the slip merges submitted, enabled Additional Salary records of this employee whose type is Earning or Deduction respectively. A recurring record qualifies when `from_date` is on or before slip end and `to_date` is on or after slip end; a one-off record qualifies when `payroll_date` lies within the slip dates, both ends included. No company or currency filter and no ordering are applied. For each record the slip reads the component's flags and treats the component's zero-removal option as off for a variable tax component. A record with numeric amount zero is skipped only when zero removal applies and the record does not overwrite. Every other record is handed to the row updater with its stored amount, unconverted, its recurrence flag and the zero-removal choice.
 
 **Conditions**
 
@@ -1535,6 +1218,11 @@ For earnings or deductions, select enabled submitted Additional Salary for this 
 **Refused when**
 
 - A second overwrite for the same component blocks the period and identifies its boundaries.
+
+**Edge cases**
+
+- A recurring record that ends before slip end is not paid on that slip at all, even if it covers part of the period.
+- A zero amount with overwrite still reaches the row updater, so it can remove the structure amount.
 
 **Evidence** [salary_slip.py L1653–1681](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1653-L1681) `SalarySlip.add_additional_salary_components`; [additional_salary.py L302–349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L302-L349) `get_additional_salaries`; [additional_salary.py L351–368](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L351-L368) `get_additional_salaries`; [salary_slip.py L1268–1272](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1268-L1272) `SalarySlip.calculate_component_amounts`
 
@@ -1550,7 +1238,7 @@ For earnings or deductions, select enabled submitted Additional Salary for this 
 
 `state` · trigger `called-by:SalarySlip.calculate_component_amounts` · applies to Salary Slip · confidence high
 
-For nonzero extra earnings with ledger staging available, record a Payout when a benefit claim references a flexible component or when the component accrues. Set the flexible flag for claim references only. Zero and deduction rows stage nothing.
+After an earnings row from Additional Salary is applied, the slip stages an Employee Benefit Ledger payout when the record's amount is numerically nonzero, the slip has a benefit staging list, and either the record references an Employee Benefit Claim on a flexible benefit component or the component is an accrual component. The staged amount is the Additional Salary amount as stored, not the slip row amount after payment-day adjustment. A claim reference stages it as a flexible benefit with a claim remark (even for a non-flexible accrual component); otherwise it is staged as a non-flexible accrual component payout. Deduction records and zero amounts stage nothing; rule [H-PAY-SLIP-253](/kb/rules/h-pay-slip-3/#h-pay-slip-253) covers writing the staged entries on submission.
 
 **Conditions**
 
@@ -1566,7 +1254,7 @@ For nonzero extra earnings with ledger staging available, record a Payout when a
 
 **Edge cases**
 
-- The claim remark reads `ref_docname` although selection only projects `ref_doctype` among reference fields.
+- The claim remark reads `ref_docname`, but the selection query returns only `ref_doctype` among the reference fields, so the claim name in the remark is empty.
 
 **Evidence** [salary_slip.py L1683–1709](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1683-L1709) `SalarySlip.add_additional_salary_components`; [additional_salary.py L311–322](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L311-L322) `get_additional_salaries`
 
@@ -1578,28 +1266,24 @@ For nonzero extra earnings with ledger staging available, record a Payout when a
 
 ### H-PAY-SLIP-297 · Benefit source
 
-`defaulting` · trigger `called-by:SalarySlip.add_employee_benefits` · applies to Salary Slip · confidence high
+`defaulting` · trigger `called-by:SalarySlip.add_employee_benefits, EmployeeBenefitClaim.get_component_details, api:hrms.payroll.doctype.employee_benefit_claim.employee_benefit_claim.get_benefit_components` · applies to Salary Slip · confidence high
 
-Find a submitted employee benefit application for the period. Prefer its application details. If none exists and applications are optional use the assignment and Employee Benefit Detail. If mandatory and missing return no parent or type.
+To find an employee's flexible benefit lines for a payroll period, the system looks for a submitted Employee Benefit Application of that employee and period. If one exists it is the source, read from Employee Benefit Application Detail. If none exists and `mandatory_benefit_application` is off, the passed Salary Structure Assignment is the source, read from Employee Benefit Detail. If none exists and the setting is on, both returned values are empty.
 
 **Conditions**
 
-- Find a submitted employee benefit application for the period.
-- If none exists and applications are optional use the assignment and Employee Benefit Detail.
-- If mandatory and missing return no parent or type.
-
-**Steps**
-
-1. Find a submitted employee benefit application for the period.
-2. Prefer its application details.
-3. If none exists and applications are optional use the assignment and Employee Benefit Detail.
-4. If mandatory and missing return no parent or type.
+- The application must be submitted.
 
 **Settings**
 
 - Payroll Settings `mandatory_benefit_application` prevents assignment fallback.
 
-**Evidence** [salary_slip.py L2547–2578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2547-L2578) `get_benefits_details_parent`
+**Edge cases**
+
+- If several submitted applications match, the query states no ordering.
+- The assignment fallback is returned without checking that it has any benefit lines.
+
+**Evidence** [salary_slip.py L2547–2578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2547-L2578) `get_benefits_details_parent`; [salary_slip.py L1447–1452](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1447-L1452) `SalarySlip.add_employee_benefits`; [employee_benefit_claim.py L124–131](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py#L124-L131) `EmployeeBenefitClaim.get_component_details`; [employee_benefit_claim.py L174–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_benefit_claim/employee_benefit_claim.py#L174-L193) `get_benefit_components`
 
 ---
 
@@ -1609,22 +1293,21 @@ Find a submitted employee benefit application for the period. Prefer its applica
 
 `integration` · trigger `called-by:SalarySlip.calculate_component_amounts` · applies to Salary Slip · confidence high
 
-Skip without a period or benefit parent. Join the chosen parent’s detail table to components requiring both flexible and accrual flags. Retrieve annual amount, payout method, day and integer choices and final-cycle option. Calculate and add benefits only for a nonempty selection.
+In the earnings pass the slip selects flexible benefits only when it has a payroll period. It takes the benefit details from the employee’s submitted Employee Benefit Application for that period. When there is none and the Payroll Settings field `mandatory_benefit_application` is off, it falls back to the Employee Benefit Detail rows of the salary structure assignment. Without a parent it stops. Otherwise it selects the rows whose component is both a flexible benefit and an accrual component, with annual amount, payout method, payment-day, rounding and final-cycle options, and prices and adds them when any exist.
 
 **Conditions**
 
-- Skip without a period or benefit parent.
-- Join the chosen parent’s detail table to components requiring both flexible and accrual flags.
-- Calculate and add benefits only for a nonempty selection.
+- The slip has a payroll period.
 
-**Steps**
+**Settings**
 
-1. Skip without a period or benefit parent.
-2. Join the chosen parent’s detail table to components requiring both flexible and accrual flags.
-3. Retrieve annual amount, payout method, day and integer choices and final-cycle option.
-4. Calculate and add benefits only for a nonempty selection.
+- Payroll Settings `mandatory_benefit_application` disables the assignment fallback.
 
-**Evidence** [salary_slip.py L1442–1476](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1442-L1476) `SalarySlip.add_employee_benefits`
+**Edge cases**
+
+- Flexible components without the accrual flag are not selected here.
+
+**Evidence** [salary_slip.py L1442–1476](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1442-L1476) `SalarySlip.add_employee_benefits`; [salary_slip.py L2547–2578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2547-L2578) `get_benefits_details_parent`
 
 ---
 
@@ -1649,7 +1332,7 @@ For the employee, payroll period and requested components sum all Employee Benef
 
 balance by type = sum of matching amounts
 
-**Evidence** [salary_slip.py L1561–1578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1561-L1578) `SalarySlip._get_benefit_ledger_entries`
+**Evidence** [salary_slip.py L1561–1578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1561-L1578) `SalarySlip._get_benefit_ledger_entries`; [salary_slip.py L1442–1476](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1442-L1476) `SalarySlip.add_employee_benefits`; [salary_slip.py L1534–1535](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1534-L1535) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1546–1551](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1546-L1551) `SalarySlip.get_current_period_employee_benefit_amounts`
 
 **Tests cited** `TestPayrollEntry.test_employee_benefits_accruals_in_salary_slip`
 
@@ -1683,6 +1366,11 @@ For eligible flexible accrual benefits, use the total period factor for this emp
 
 - For a day-dependent benefit a working-day count converting to zero causes division by zero.
 
+**Edge cases**
+
+- The period factor is taken without joining or relieving dates from the caller, so for Monthly it counts the months of the whole payroll period.
+- Zero or negative results are still written back and are skipped only at staging ([H-PAY-SLIP-304](/kb/rules/h-pay-slip-3/#h-pay-slip-304)).
+
 **Porting notes**
 
 - Dependent benefits have no denominator guard.
@@ -1691,7 +1379,7 @@ For eligible flexible accrual benefits, use the total period factor for this emp
 
 initial share = yearly amount ÷ total periods × applicable day ratio
 
-**Evidence** [salary_slip.py L1518–1559](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1518-L1559) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1442–1476](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1442-L1476) `SalarySlip.add_employee_benefits`; [salary_slip.py L1561–1578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1561-L1578) `SalarySlip._get_benefit_ledger_entries`; [payroll_period.py L99–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L137) `get_period_factor`; [utils.py L1083–1094](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1083-L1094) `get_exact_month_diff`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [salary_slip.py L1580–1594](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1580-L1594) `SalarySlip._get_benefit_amount_and_transaction_type`
+**Evidence** [salary_slip.py L1518–1559](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1518-L1559) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1442–1476](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1442-L1476) `SalarySlip.add_employee_benefits`; [salary_slip.py L1561–1578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1561-L1578) `SalarySlip._get_benefit_ledger_entries`; [payroll_period.py L99–137](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L99-L137) `get_period_factor`; [utils.py L1083–1094](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1083-L1094) `get_exact_month_diff`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [salary_slip.py L1580–1594](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1580-L1594) `SalarySlip._get_benefit_amount_and_transaction_type`; [salary_slip.py L1535–1539](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1535-L1539) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1549–1559](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1549-L1559) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1538–1539](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1538-L1539) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1478–1486](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1478-L1486) `SalarySlip.add_current_period_employee_benefits`
 
 **Tests cited** `TestPayrollCorrection.test_payroll_correction`, `TestPayrollEntry.test_employee_benefits_accruals_in_salary_slip`
 
@@ -1738,6 +1426,11 @@ For period-end settlement, use ledger accruals and payouts for this employee, co
 
 - The component payout method selects period-end settlement.
 
+**Edge cases**
+
+- When the yearly amount is already reached or exceeded, the remainder is not positive and no cap applies, so the full share is still accrued.
+- On the final cycle only a Payout is produced; the share of that cycle is not recorded separately as an accrual.
+
 **Formula**
 
 last payout = max(accrued + capped share − ledger paid − current claims, 0)
@@ -1754,25 +1447,29 @@ last payout = max(accrued + capped share − ledger paid − current claims, 0)
 
 `calculation` · trigger `called-by:SalarySlip._get_benefit_amount_and_transaction_type` · applies to Salary Slip · confidence high
 
-For accrual per cycle with payment on claim, use ledger accruals and payouts for this employee, component and period, with zero for missing totals. Count the cycle as final when slip end reaches or passes period end. Add matching additional earning amounts to paid. If paid exceeds accrued reduce the cycle share by that excess. Cap only for a strictly positive remaining yearly entitlement below the reduced share. Keep accrual unless this is the last cycle and final payout is enabled. Then pay the nonnegative balance using the reduced share and updated paid total.
+For a flexible benefit whose payout method is to accrue every cycle and pay only on claim, the current cycle starts from its calculated share. Amounts already paid are the ledger payouts for this employee, component and payroll period plus the current amounts of this slip's earnings for the component that are linked to an Additional Salary. If paid exceeds accrued, the share is reduced by the excess. If the yearly amount minus accrued is strictly positive and smaller than that reduced share, the share is cut to that remainder. The cycle stays an accrual unless slip end reaches or passes the period end and `final_cycle_accrual_payout` is set, in which case it becomes a payout of accrued plus share minus paid, floored at zero.
 
 **Conditions**
 
-- The payout method specifies accrual per cycle with payment on claim.
-- Only linked earnings for this component count as current claims.
-- The cap requires a strictly positive remainder less than the calculated share.
-- Settlement requires both a final cycle and the final payout option.
+- The payout method is the accrue-per-cycle, pay-on-claim option.
+- Only earnings rows with a truthy `additional_salary` and the same component count as current claims.
+- Settlement needs both the last cycle and the final payout option.
 
 **Settings**
 
 - Benefit `final_cycle_accrual_payout` enables settlement on the last cycle.
 - The component payout method selects accrual per cycle with payment on claim.
 
+**Edge cases**
+
+- When the yearly amount is already fully accrued (remainder zero or negative) no yearly cap is applied, so the full share is still returned.
+- The reduction for over-payment can make the share zero or negative in a non-final cycle; the caller adds nothing for an amount that is not above zero.
+
 **Formula**
 
 last payout = max(accrued + adjusted share − updated paid, 0)
 
-**Evidence** [salary_slip.py L1620–1651](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1620-L1651) `SalarySlip._get_claim_based_benefit_payout`; [salary_slip.py L1522–1532](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1522-L1532) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1546–1551](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1546-L1551) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1561–1578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1561-L1578) `SalarySlip._get_benefit_ledger_entries`; [salary_slip.py L1580–1594](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1580-L1594) `SalarySlip._get_benefit_amount_and_transaction_type`
+**Evidence** [salary_slip.py L1620–1651](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1620-L1651) `SalarySlip._get_claim_based_benefit_payout`; [salary_slip.py L1522–1532](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1522-L1532) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1546–1551](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1546-L1551) `SalarySlip.get_current_period_employee_benefit_amounts`; [salary_slip.py L1561–1578](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1561-L1578) `SalarySlip._get_benefit_ledger_entries`; [salary_slip.py L1580–1594](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1580-L1594) `SalarySlip._get_benefit_amount_and_transaction_type`; [salary_slip.py L1479–1482](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1479-L1482) `SalarySlip.add_current_period_employee_benefits`
 
 **Tests cited** `TestPayrollEntry.test_employee_benefits_accruals_in_salary_slip`
 
@@ -1798,7 +1495,11 @@ Skip amounts at or below zero and masters no longer flexible. Append accruals to
 2. Append accruals to accrued benefits or update the earnings row for a payout.
 3. Stage each accepted transaction with component, accrual flag, floating amount, corresponding type, flexible flag on, yearly value default zero and type-specific remarks.
 
-**Evidence** [salary_slip.py L1478–1516](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1478-L1516) `SalarySlip.add_current_period_employee_benefits`
+**Edge cases**
+
+- A payout row is not prorated again by payment days, because the selected component is an accrual component.
+
+**Evidence** [salary_slip.py L1478–1516](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1478-L1516) `SalarySlip.add_current_period_employee_benefits`; [salary_slip.py L1901–1913](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1901-L1913) `SalarySlip.update_component_row`; [salary_slip.py L2635–2648](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2635-L2648) `get_salary_component_data`
 
 **Tests cited** `TestPayrollCorrection.test_payroll_correction`, `TestPayrollEntry.test_employee_benefits_accruals_in_salary_slip`
 
@@ -1810,22 +1511,19 @@ Skip amounts at or below zero and masters no longer flexible. Append accruals to
 
 `integration` · trigger `called-by:SalarySlip.calculate_component_amounts` · applies to Salary Slip · confidence high
 
-Collect evaluated deductions with variable flag equal to one and neither formula nor nonzero floating amount. Record all other names separately. If empty use variable rows already on the slip. Only for a new slip still lacking candidates request master defaults and alert even if that yields none.
+In the deductions pass the slip collects tax candidates from the evaluated structure deductions: rows flagged variable on taxable salary that have no formula and a numerically zero fixed amount. The structure condition of the row is not tested here, so a candidate whose condition is false is still calculated. All other structure deductions are only recorded as other components. If there is no candidate, every deduction already on the slip that is flagged variable is used (so two such rows of one component list it twice). Only for an unsaved slip that still has none, the master components of the company are used and a non-blocking notice is shown, even if that list is empty.
 
 **Conditions**
 
-- Collect evaluated deductions with variable flag equal to one and neither formula nor nonzero floating amount.
-- If empty use variable rows already on the slip.
-- Only for a new slip still lacking candidates request master defaults and alert even if that yields none.
+- Candidate test: variable flag equal to 1, empty formula, zero amount.
 
 **Steps**
 
-1. Collect evaluated deductions with variable flag equal to one and neither formula nor nonzero floating amount.
-2. Record all other names separately.
-3. If empty use variable rows already on the slip.
-4. Only for a new slip still lacking candidates request master defaults and alert even if that yields none.
+1. Take qualifying structure rows.
+2. Else take variable rows on the slip.
+3. Else, for a new slip, take master components and notify.
 
-**Evidence** [salary_slip.py L1711–1734](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1711-L1734) `SalarySlip.add_tax_components`
+**Evidence** [salary_slip.py L1711–1734](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1711-L1734) `SalarySlip.add_tax_components`; [salary_structure_assignment.py L485–536](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L485-L536) `SalaryStructureAssignment._evaluate_component_table`
 
 **Tests cited** `TestSalarySlip.test_variable_tax_component`
 
@@ -1837,7 +1535,7 @@ Collect evaluated deductions with variable flag equal to one and neither formula
 
 `integration` · trigger `called-by:SalarySlip.add_tax_components` · applies to Salary Slip · confidence high
 
-Cache enabled variable tax masters left joined to accounts, grouped by account company or a default bucket for missing company. Return the company list if present, else the default list or empty. Do not merge buckets or deduplicate.
+The fallback tax components come from a cached map of all enabled Salary Components flagged variable on taxable salary, grouped by the company of each account row; a component with no company account goes to the `default` group. The slip returns the list of its company if the map has one, otherwise the `default` list, otherwise an empty list. The two lists are never merged, so once a company has its own group, components without accounts are ignored for it. The cache is cleared when a Salary Component's cache is cleared.
 
 **Conditions**
 
@@ -1854,7 +1552,7 @@ Cache enabled variable tax masters left joined to accounts, grouped by account c
 
 - Multiple account rows can repeat a component in the same bucket.
 
-**Evidence** [salary_slip.py L1754–1766](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1754-L1766) `SalarySlip.get_tax_components`; [salary_slip.py L1768–1798](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1768-L1798) `SalarySlip._fetch_tax_components_by_company`
+**Evidence** [salary_slip.py L1754–1766](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1754-L1766) `SalarySlip.get_tax_components`; [salary_slip.py L1768–1798](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1768-L1798) `SalarySlip._fetch_tax_components_by_company`; [salary_component.py L31–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_component/salary_component.py#L31-L40) `SalaryComponent.clear_cache`
 
 **Tests cited** `TestSalarySlip.test_variable_tax_component`
 
@@ -1901,7 +1599,7 @@ Clear the tax map. Only with candidates, a period and a structure, require an as
 
 `state` · trigger `called-by:SalarySlip.add_tax_components` · applies to Salary Slip · confidence high
 
-Find the first variable deduction linked to additional pay. Without one return false. Otherwise retain the linked amount and component. Return true for overwrite, else remove that deduction and return false.
+Before ordinary tax calculation, the slip takes the first deduction row that is flagged variable on taxable salary and linked to an Additional Salary. Without one, ordinary calculation proceeds. Otherwise it reads that record's amount and overwrite flag and remembers the amount and component. If the record overwrites the structure amount, the caller calculates only this component and stops. If it does not overwrite, that row is removed from the slip, so the additional amount is not deducted as entered, and ordinary calculation proceeds.
 
 **Conditions**
 
@@ -1909,12 +1607,9 @@ Find the first variable deduction linked to additional pay. Without one return f
 - Otherwise retain the linked amount and component.
 - Return true for overwrite, else remove that deduction and return false.
 
-**Steps**
+**Edge cases**
 
-1. Find the first variable deduction linked to additional pay.
-2. Without one return false.
-3. Otherwise retain the linked amount and component.
-4. Return true for overwrite, else remove that deduction and return false.
+- Only the first linked variable deduction row is examined; further ones stay as they are.
 
 **Evidence** [salary_slip.py L1800–1823](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1800-L1823) `SalarySlip.handle_additional_salary_tax_component`
 
@@ -1963,6 +1658,10 @@ Read the slab named on the effective assignment and use its cached document. It 
 - A disabled slab cannot be used.
 - A later effective date requires a slab valid by period start.
 
+**Edge cases**
+
+- This routine tests neither the slab's company, its currency nor its document status.
+
 **Evidence** [salary_slip.py L2009–2031](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2009-L2031) `SalarySlip.get_income_tax_slabs`
 
 ---
@@ -1971,7 +1670,7 @@ Read the slab named on the effective assignment and use its cached document. It 
 
 ### H-PAY-SLIP-311 · Historical detail query
 
-`calculation` · trigger `called-by:SalarySlip.get_taxable_earnings_for_prev_period` · applies to Salary Slip · confidence high
+`calculation` · trigger `called-by:SalarySlip.get_taxable_earnings_for_prev_period, SalarySlip.get_tax_paid_in_period, SalarySlip.compute_non_taxable_earnings, SalarySlip.get_non_taxable_earnings_for_current_period, SalarySlip.compute_annual_deductions_before_tax_calculation` · applies to Salary Slip · confidence high
 
 Sum details joined by parent to submitted slips of the employee with both start and end inside the inclusive supplied window. Require matching parent table and flexible flag default zero. Apply taxable flag even for zero when supplied, but exemption, variable tax and component only for truthy filters. Select amount by default or `additional_amount` for any other selector. Return floating zero for no sum.
 
@@ -1991,11 +1690,16 @@ Sum details joined by parent to submitted slips of the employee with both start 
 4. Select amount by default or `additional_amount` for any other selector.
 5. Return floating zero for no sum.
 
+**Edge cases**
+
+- No company or currency filter is applied and stored amounts are summed without exchange conversion.
+- The current slip is not excluded by name; only submitted slips are summed.
+
 **Formula**
 
 history = sum of selected field over matching details
 
-**Evidence** [salary_slip.py L2053–2096](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2053-L2096) `SalarySlip.get_salary_slip_details`
+**Evidence** [salary_slip.py L2053–2096](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2053-L2096) `SalarySlip.get_salary_slip_details`; [salary_slip.py L1128–1132](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1128-L1132) `SalarySlip.compute_non_taxable_earnings`; [salary_slip.py L1166–1172](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1166-L1172) `SalarySlip.get_non_taxable_earnings_for_current_period`; [salary_slip.py L1198–1203](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1198-L1203) `SalarySlip.compute_annual_deductions_before_tax_calculation`; [salary_slip.py L2033–2042](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2033-L2042) `SalarySlip.get_taxable_earnings_for_prev_period`; [salary_slip.py L2098–2106](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2098-L2106) `SalarySlip.get_tax_paid_in_period`
 
 **Tests cited** `TestSalarySlip.test_tax_for_payroll_period`, `TestSalarySlip.test_income_tax_unchanged_on_submit_with_exempted_additional_deduction`
 
@@ -2005,9 +1709,9 @@ history = sum of selected field over matching details
 
 ### H-PAY-SLIP-312 · Assignment openings
 
-`defaulting` · trigger `called-by:SalarySlip.get_taxable_earnings_for_prev_period` · applies to Salary Slip · confidence high
+`defaulting` · trigger `called-by:SalarySlip.get_taxable_earnings_for_prev_period, SalarySlip.get_tax_paid_in_period` · applies to Salary Slip · confidence high
 
-If assignment start predates payroll period start return zero. Otherwise return the requested assignment field or zero. The supplied query dates do not further constrain this lookup.
+Opening figures for tax (`taxable_earnings_till_date` and `tax_deducted_till_date`) come from the slip's Salary Structure Assignment. If the assignment's `from_date` is earlier than the payroll period start the opening is zero; otherwise it is the requested assignment field, or zero when empty. The date window passed to this routine does not further limit the opening.
 
 **Conditions**
 
@@ -2020,7 +1724,7 @@ If assignment start predates payroll period start return zero. Otherwise return 
 2. Otherwise return the requested assignment field or zero.
 3. The supplied query dates do not further constrain this lookup.
 
-**Evidence** [salary_slip.py L2048–2051](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2048-L2051) `SalarySlip.get_opening_for`
+**Evidence** [salary_slip.py L2048–2051](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2048-L2051) `SalarySlip.get_opening_for`; [salary_slip.py L2044–2046](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2044-L2046) `SalarySlip.get_taxable_earnings_for_prev_period`; [salary_slip.py L2108–2110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2108-L2110) `SalarySlip.get_tax_paid_in_period`
 
 **Tests cited** `TestSalarySlip.test_salary_slip_generation_against_opening_entries_in_ssa`, `TestSalarySlip.test_opening_balances_excluded_from_tax_calculation`
 
@@ -2105,6 +1809,12 @@ In payment-day mode use the adjusted amount pair. Otherwise use stored amount fo
 4. For a nonzero recurring increment also project future additions using the stored increment.
 5. Count only the current increment toward immediate tax if flagged.
 
+**Edge cases**
+
+- Rows excluded from the slip total are still counted here if they are taxable; only the taxable flag is tested.
+- An overwrite that lowers a structure amount gives a negative increment, which lowers additional income, and a recurring one projects that negative amount too.
+- An immediate-tax flag acts only on the current increment, never on projected months.
+
 **Formula**
 
 structured contribution = amount − increment. Extra contribution = increment + applicable future recurrence.
@@ -2138,11 +1848,16 @@ Only if allowed, process exempt deductions using stored amount pairs or adjusted
 3. Subtract the increment from extra income and, for a nonzero recurring increment, subtract its future amount using the original increment.
 4. Leave the immediate-tax accumulator unchanged.
 
+**Edge cases**
+
+- Unlike earnings, a deduction without an increment contributes its stored current `amount`, not `default_amount`, so an amount already reduced for payment days is what gets projected.
+- The taxable flag of the deduction row is not tested; only `exempted_from_income_tax`.
+
 **Formula**
 
 exempt structured share = deduction amount − incremental deduction
 
-**Evidence** [salary_slip.py L2140–2163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2140-L2163) `SalarySlip.get_taxable_earnings`
+**Evidence** [salary_slip.py L2140–2163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2140-L2163) `SalarySlip.get_taxable_earnings`; [salary_slip.py L2118–2125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2118-L2125) `SalarySlip.get_taxable_earnings`
 
 **Tests cited** `TestSalarySlip.test_income_tax_unchanged_on_submit_with_exempted_additional_deduction`
 
@@ -2156,30 +1871,23 @@ exempt structured share = deduction amount − incremental deduction
 
 `calculation` · trigger `called-by:SalarySlip.get_taxable_earnings` · applies to Salary Slip · confidence high
 
-Use relief date whenever present, otherwise the cached additional salary end. Cap at period end. Count calendar month difference from slip start, subtracting one when positive and month numbers match. Multiply the stored monthly increment only by a positive resulting count, otherwise return zero.
+To project a recurring increment, the slip takes the employee's relieving date if any, otherwise the Additional Salary's `to_date`, and caps it at the payroll period end. It counts calendar months from the slip start date to that date as twelve times the year difference plus the month difference, then subtracts one if the count is positive and both dates fall in the same month number. The projected amount is the full monthly increment (not reduced for payment days) times that count when it is positive, otherwise zero.
 
 **Conditions**
 
-- Use relief date whenever present, otherwise the cached additional salary end.
-- Count calendar month difference from slip start, subtracting one when positive and month numbers match.
-- Multiply the stored monthly increment only by a positive resulting count, otherwise return zero.
-
-**Steps**
-
-1. Use relief date whenever present, otherwise the cached additional salary end.
-2. Cap at period end.
-3. Count calendar month difference from slip start, subtracting one when positive and month numbers match.
-4. Multiply the stored monthly increment only by a positive resulting count, otherwise return zero.
+- Used only for rows with a nonzero increment that are marked recurring.
 
 **Edge cases**
 
-- A relief date replaces the recurrence end even when relief is later.
+- The count is in calendar months whatever the payroll frequency is.
+- A relieving date replaces the recurrence end even when it is later than the recurrence end.
+- A relieving date before the slip start month yields no projection.
 
 **Formula**
 
 months = 12 × year difference + month difference − same-month positive adjustment
 
-**Evidence** [salary_slip.py L2165–2190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2165-L2190) `SalarySlip.get_future_recurring_period`; [salary_slip.py L2192–2201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2192-L2201) `SalarySlip.get_future_recurring_additional_amount`
+**Evidence** [salary_slip.py L2165–2190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2165-L2190) `SalarySlip.get_future_recurring_period`; [salary_slip.py L2192–2201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2192-L2201) `SalarySlip.get_future_recurring_additional_amount`; [salary_slip.py L2129–2135](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2129-L2135) `SalarySlip.get_taxable_earnings`
 
 **Tests cited** `TestSalarySlip.test_tax_for_recurring_additional_salary`
 
@@ -2191,23 +1899,15 @@ months = 12 × year difference + month difference − same-month positive adjust
 
 `calculation` · trigger `called-by:SalarySlip.compute_taxable_earnings_for_year` · applies to Salary Slip · confidence high
 
-Compute the full cycle under the slab exemption switch. Multiply taxable income and its pre-exemption counterpart by ordinary rounded remaining periods less one, with no zero floor. Recompute on payment days for current structured earnings, add back exempt amount for current pre-exemption earnings and take extra and immediate-tax earnings from this second pass.
+The slip first computes taxable earnings for a full cycle, with exempt deductions applied only if the slab allows exemptions, and keeps the whole result as `current_taxable_earnings`. Future structured earnings are that taxable figure times the remaining periods rounded to the nearest integer (ties to even) minus one. The future pre-exemption figure first adds back the exempt amount of the same result, then uses the same factor. A second computation on payment days is kept as `current_taxable_earnings_for_payment_days`; it supplies current structured earnings, their pre-exemption value, current additional income and the full-tax subset.
 
-**Conditions**
+**Edge cases**
 
-- Compute the full cycle under the slab exemption switch.
-- Multiply taxable income and its pre-exemption counterpart by ordinary rounded remaining periods less one, with no zero floor.
-- Recompute on payment days for current structured earnings, add back exempt amount for current pre-exemption earnings and take extra and immediate-tax earnings from this second pass.
-
-**Steps**
-
-1. Compute the full cycle under the slab exemption switch.
-2. Multiply taxable income and its pre-exemption counterpart by ordinary rounded remaining periods less one, with no zero floor.
-3. Recompute on payment days for current structured earnings, add back exempt amount for current pre-exemption earnings and take extra and immediate-tax earnings from this second pass.
+- The factor has no floor at zero.
 
 **Formula**
 
-future income = full cycle income × (round(remaining periods) − 1)
+future = full-cycle taxable × (round(remaining periods) − 1)
 
 **Evidence** [salary_slip.py L1031–1063](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1031-L1063) `SalarySlip.compute_current_and_future_taxable_earnings`
 
@@ -2249,7 +1949,7 @@ Compute prior taxable income from period start through slip start, restore its e
 
 `calculation` · trigger `called-by:SalarySlip.compute_taxable_earnings_for_year, called-by:SalarySlip.compute_income_tax_breakup` · applies to Salary Slip · confidence high
 
-When the slab permits exemptions, select a submitted proof for the employee and period if proof-based taxation is enabled, otherwise a submitted declaration. Use the proof exemption or the declaration total, taking zero for a missing or falsy result without switching sources. When the slab disallows exemptions, skip both lookups. In either case add the numeric standard exemption if configured, even when no submission amount was used.
+Total tax exemption is built as follows. When the slab allows exemptions, the slip reads one submitted proof submission of this employee and payroll period if `deduct_tax_for_unsubmitted_tax_exemption_proof` is set, otherwise one submitted declaration, and takes its exemption total, or zero if none or zero; it never falls back from one source to the other. The slab's `standard_tax_exemption_amount`, if set, is then added whether or not exemptions are allowed. The proof flag is forced on by the slip itself when the payroll period ends on or before the slip end date.
 
 **Conditions**
 
@@ -2263,11 +1963,15 @@ When the slab permits exemptions, select a submitted proof for the employee and 
 - Slip `deduct_tax_for_unsubmitted_tax_exemption_proof` selects proof over declaration.
 - Income Tax Slab `standard_tax_exemption_amount` applies independently.
 
+**Edge cases**
+
+- In the last cycle of a period a declaration is ignored: without a submitted proof only the standard amount is deducted.
+
 **Formula**
 
 Total exemption = selected submission amount or zero, plus the numeric standard amount or zero.
 
-**Evidence** [salary_slip.py L2255–2280](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2255-L2280) `SalarySlip.get_total_exemption_amount`
+**Evidence** [salary_slip.py L2255–2280](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2255-L2280) `SalarySlip.get_total_exemption_amount`; [salary_slip.py L1002–1010](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1002-L1010) `SalarySlip.compute_taxable_earnings_for_year`
 
 **Tests cited** `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary`
 
@@ -2277,25 +1981,20 @@ Total exemption = selected submission amount or zero, plus the numeric standard 
 
 ### H-PAY-SLIP-321 · Outside income
 
-`calculation` · trigger `called-by:SalarySlip.compute_taxable_earnings_for_year` · applies to Salary Slip · confidence high
+`calculation` · trigger `called-by:SalarySlip.compute_taxable_earnings_for_year, SalarySlip.compute_income_tax_breakup` · applies to Salary Slip · confidence high
 
-Sum submitted Employee Other Income amounts for the employee, payroll period and company. A null aggregate becomes zero.
+Income from other sources is the sum of `amount` over submitted Employee Other Income records of this employee for the slip's payroll period and company; no matching record gives zero. The same figure feeds annual taxable income and the income shown in the tax breakdown.
 
 **Conditions**
 
 - Sum submitted Employee Other Income amounts for the employee, payroll period and company.
 - A null aggregate becomes zero.
 
-**Steps**
-
-1. Sum submitted Employee Other Income amounts for the employee, payroll period and company.
-2. A null aggregate becomes zero.
-
 **Formula**
 
 outside income = sum of qualifying amounts
 
-**Evidence** [salary_slip.py L2282–2295](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2282-L2295) `SalarySlip.get_income_form_other_sources`
+**Evidence** [salary_slip.py L2282–2295](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2282-L2295) `SalarySlip.get_income_form_other_sources`; [salary_slip.py L1012–1013](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1012-L1013) `SalarySlip.compute_taxable_earnings_for_year`; [salary_slip.py L1077–1079](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1077-L1079) `SalarySlip.compute_income_tax_breakup`
 
 **Tests cited** `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary`
 
@@ -2388,6 +2087,11 @@ Expose `annual_taxable_earning` in the local context. Sort bands by floating low
 3. If a lower limit is one above the previous accepted upper limit, use that upper limit as start.
 4. A falsy upper limit ends at income and an absent upper value clears the previous boundary.
 5. Accumulate only where income exceeds adjusted start.
+
+**Edge cases**
+
+- A band skipped by its condition does not update the previous upper limit used for the one-unit continuity test.
+- No rounding is applied to band contributions or to their sum.
 
 **Formula**
 
@@ -2495,7 +2199,7 @@ charge = running tax × percent ÷ 100
 
 `calculation` · trigger `called-by:SalarySlip.calculate_variable_tax` · applies to Salary Slip · confidence high
 
-Default current share to one. Without override take the first unlinked matching deduction or its master. If day-dependent and integer working days are nonzero, use payment days divided by integer working days. Replace the current whole period in remaining periods with this share. Use the additional amount directly in override mode, otherwise divide outstanding tax only for a positive adjusted divisor and use zero for a nonpositive divisor.
+To spread annual tax, the slip first sets the current period's share to one. Unless a tax overwrite applies, it takes the first deduction row of the component that is not linked to Additional Salary, or the component master if there is none; if that depends on payment days and integer working days are nonzero, the share is payment days divided by integer working days. The divisor is remaining periods minus one plus the share. In overwrite mode the current structured tax is the Additional Salary amount. Otherwise it is annual structured tax minus tax already paid, divided by the divisor if the divisor is strictly positive, else zero. No rounding happens here, and the value is negative when more tax was already paid than is due.
 
 **Conditions**
 
@@ -2508,13 +2212,18 @@ Default current share to one. Without override take the first unlinked matching 
 1. Resolve the current share and replace the current whole period with it.
 2. Use the override or calculate the ordinary structured share.
 
+**Edge cases**
+
+- With remaining periods of zero the structured share does not raise a division error.
+- In the joining month with payment-day dependent tax the current period counts as a fraction of a period.
+
 **Formula**
 
 ordinary current structured tax = (annual structured tax − previous paid) ÷ (remaining periods − 1 + share) for positive divisor
 
 **Evidence** [salary_slip.py L1955–1978](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1955-L1978) `SalarySlip.calculate_variable_tax`; [salary_slip.py L1736–1752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1736-L1752) `SalarySlip.add_tax_components`; [salary_slip.py L1930–1939](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1930-L1939) `SalarySlip.calculate_variable_based_on_taxable_salary`; [salary_slip.py L1800–1823](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1800-L1823) `SalarySlip.handle_additional_salary_tax_component`
 
-**Tests cited** `TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary`, `TestSalarySlip.test_variable_tax_with_zero_remaining_sub_periods`, `TestSalarySlip.test_tax_in_joining_month_when_tax_depends_on_payment_days`, `TestSalarySlip.test_tax_in_relieving_month_when_tax_depends_on_payment_days`
+**Tests cited** `TestSalarySlip.test_variable_tax_with_zero_remaining_sub_periods`, `TestSalarySlip.test_tax_in_joining_month_when_tax_depends_on_payment_days`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -2533,13 +2242,19 @@ Start immediate tax at zero. For nonzero immediate-tax additions in either mode,
 - The second annual calculation requires nonzero immediate-tax earnings.
 - Only ordinary components may use a fractional share or include immediate tax.
 
+**Edge cases**
+
+- The immediate-tax difference is also scaled by the payment-day share, so a partial month deducts only that share of it when the row is later adjusted.
+- A negative structured share can absorb part or all of the immediate tax before the zero floor.
+- `current_tax_amount` is the value written to the deduction row; the day-scaled value is only kept for the breakdown.
+
 **Formula**
 
 current adjusted tax = max(0, current structured + applicable immediate tax) × share
 
 **Evidence** [salary_slip.py L1980–2007](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1980-L2007) `SalarySlip.calculate_variable_tax`; [salary_slip.py L1736–1752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1736-L1752) `SalarySlip.add_tax_components`; [salary_slip.py L1930–1939](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1930-L1939) `SalarySlip.calculate_variable_based_on_taxable_salary`; [salary_slip.py L1800–1823](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1800-L1823) `SalarySlip.handle_additional_salary_tax_component`; [salary_slip.py L1955–1978](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1955-L1978) `SalarySlip.calculate_variable_tax`
 
-**Tests cited** `TestSalarySlip.test_tax_for_recurring_additional_salary`, `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary`, `TestSalarySlip.test_tax_in_joining_month_when_tax_depends_on_payment_days`
+**Tests cited** `TestSalarySlip.test_tax_in_joining_month_when_tax_depends_on_payment_days`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -2547,34 +2262,26 @@ current adjusted tax = max(0, current structured + applicable immediate tax) × 
 
 <a id="h-pay-slip-330"></a>
 
-### H-PAY-SLIP-330 · Slip cost for tax display
+### H-PAY-SLIP-330 · Slip cost and total earnings for the tax display
 
 `calculation` · trigger `called-by:SalarySlip.calculate_net_pay` · applies to Salary Slip · confidence high
 
-Skip breakdown without a payroll period. Reset standard exemption, declaration and pre-tax deductions to zero. Compute nontaxable earnings. If prior taxable earnings attribute exists sum pre-exemption past, current and future structured earnings, current extras, unclaimed benefits and nontaxable earnings for slip cost. Otherwise use zero. Add outside income for total earnings.
+The breakdown is skipped without a payroll period. Otherwise it first resets `standard_tax_exemption_amount`, `tax_exemption_declaration` and `deductions_before_tax_calculation` to zero, computes `non_taxable_earnings` and then `ctc`. When prior taxable earnings were computed, `ctc` is the sum of the pre-exemption past, current and future structured earnings, current additional earnings, unclaimed benefits and nontaxable earnings; otherwise it is zero. It stores the other income of the employee in `income_from_other_sources` and sets `total_earnings` to `ctc` plus that income.
 
 **Conditions**
 
-- Skip breakdown without a payroll period.
-- Reset standard exemption, declaration and pre-tax deductions to zero.
-- If prior taxable earnings attribute exists sum pre-exemption past, current and future structured earnings, current extras, unclaimed benefits and nontaxable earnings for slip cost.
-- Otherwise use zero.
-- Add outside income for total earnings.
+- The breakdown was not skipped by the caller and a payroll period exists.
 
-**Steps**
+**Edge cases**
 
-1. Skip breakdown without a payroll period.
-2. Reset standard exemption, declaration and pre-tax deductions to zero.
-3. Compute nontaxable earnings.
-4. If prior taxable earnings attribute exists sum pre-exemption past, current and future structured earnings, current extras, unclaimed benefits and nontaxable earnings for slip cost.
-5. Otherwise use zero.
-6. Add outside income for total earnings.
+- Without tax calculation in this run, `ctc` is zero even when nontaxable earnings exist.
+- Other income is the sum of submitted Employee Other Income for this employee, payroll period and company, or zero.
 
 **Formula**
 
-total earnings = slip cost + other income
+total earnings = ctc + income from other sources
 
-**Evidence** [salary_slip.py L1065–1079](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1079) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1115–1126](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1115-L1126) `SalarySlip.compute_ctc`
+**Evidence** [salary_slip.py L1065–1079](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1079) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1115–1126](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1115-L1126) `SalarySlip.compute_ctc`; [salary_slip.py L2282–2295](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2282-L2295) `SalarySlip.get_income_form_other_sources`; [salary_slip.py L962–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L962-L963) `SalarySlip.calculate_net_pay`; [salary_slip.py L2282–2295](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2282-L2295) `SalarySlip.get_income_form_other_sources`; [salary_slip.py L962–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L962-L963) `SalarySlip.calculate_net_pay`
 
 **Tests cited** `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary`, `TestSalarySlipEmployerContributions.test_employer_contribution_not_in_taxable_ctc`
 
@@ -2593,6 +2300,12 @@ Sum prior nontaxable earning amounts and separately their additional amounts. In
 - The breakdown requires a payroll period.
 - Include only non-flexible details on this employee’s submitted slips with both dates from payroll period start through current slip start inclusive.
 - Only linked recurring increments receive the additional projection.
+
+**Edge cases**
+
+- A current row with an increment contributes only the increment; the rest of its amount is not added here.
+- The projected increment of a recurring extra is the increment times the future month count of [H-PAY-SLIP-317](/kb/rules/h-pay-slip-3/#h-pay-slip-317).
+- The future ordinary projection ([H-PAY-SLIP-332](/kb/rules/h-pay-slip-3/#h-pay-slip-332)) is not floored at zero.
 
 **Formula**
 
@@ -2625,11 +2338,16 @@ Copy the slip and set payment days equal to working days. Recalculate net with b
 2. Recalculate net with breakdown disabled to prevent recursion.
 3. Sum nontaxable earnings without additional links and multiply by ceiling remaining periods less one.
 
+**Edge cases**
+
+- With less than one remaining period the factor is negative, and no floor applies.
+- The projection filter does not exclude flexible benefit rows, whereas the historical sum does.
+
 **Formula**
 
 future ordinary = full-day ordinary nontaxable amount × (ceil(remaining) − 1)
 
-**Evidence** [salary_slip.py L1150–1161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1150-L1161) `SalarySlip.get_future_period_non_taxable_earnings`
+**Evidence** [salary_slip.py L1150–1161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1150-L1161) `SalarySlip.get_future_period_non_taxable_earnings`; [salary_slip.py L2076–2076](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2076-L2076) `SalarySlip.get_salary_slip_details`
 
 **Tests cited** `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_consistent_future_earnings_irrespective_of_payment_days`
 
@@ -2653,11 +2371,16 @@ With a payroll period and an exemption-enabled slab, sum historical exempt deduc
 
 - Income Tax Slab `allow_tax_exemption` enables pre-tax deductions.
 
+**Edge cases**
+
+- A fixed future amount comes from the evaluated assignment row without testing its condition or applying payment days.
+- Formula projections use the context left by the last structure pass.
+
 **Formula**
 
 annual deductible = historical + current + projected
 
-**Evidence** [salary_slip.py L1192–1221](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1192-L1221) `SalarySlip.compute_annual_deductions_before_tax_calculation`; [salary_slip.py L2053–2096](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2053-L2096) `SalarySlip.get_salary_slip_details`; [salary_slip.py L1065–1099](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1099) `SalarySlip.compute_income_tax_breakup`
+**Evidence** [salary_slip.py L1192–1221](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1192-L1221) `SalarySlip.compute_annual_deductions_before_tax_calculation`; [salary_slip.py L2053–2096](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2053-L2096) `SalarySlip.get_salary_slip_details`; [salary_slip.py L1065–1099](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1099) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1294–1298](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1294-L1298) `SalarySlip.add_structure_components`
 
 **Tests cited** `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_income_tax_unchanged_on_submit_with_exempted_additional_deduction`
 
@@ -2667,44 +2390,32 @@ annual deductible = historical + current + projected
 
 ### H-PAY-SLIP-334 · Future deduction context
 
-`calculation` · trigger `called-by:SalarySlip.compute_annual_deductions_before_tax_calculation` · applies to Salary Slip · confidence medium
+`calculation` · trigger `called-by:SalarySlip.compute_annual_deductions_before_tax_calculation` · applies to Salary Slip · confidence high
 
-Default offset to one. Monthly shifts start, end and posting independently by offset months. For other frequencies move both boundaries by 6 days per Weekly offset, 13 per Fortnightly or zero for unhandled frequencies and use shifted start as posting. Daily reads an unassigned local start and can fail. Overlay these dates on a copy of current context and float-convert the evaluated result.
+To project a formula deduction, dates are shifted by a sub-period offset (default one). Monthly adds that many months to start, end and posting dates. Weekly shifts start and end by 6 days per offset and Fortnightly by 13, and the posting date becomes the shifted start. Any other non-Daily frequency, including Bimonthly, is not shifted. The Daily branch reads a local start date before it is assigned and so fails. The shifted dates are laid over a copy of the current context, the row is evaluated and the result is converted to a number, zero when its condition is false.
 
 **Conditions**
 
 - For other frequencies move both boundaries by 6 days per Weekly offset, 13 per Fortnightly or zero for unhandled frequencies and use shifted start as posting.
 - Overlay these dates on a copy of current context and float-convert the evaluated result.
 
-**Steps**
-
-1. Default offset to one.
-2. Monthly shifts start, end and posting independently by offset months.
-3. For other frequencies move both boundaries by 6 days per Weekly offset, 13 per Fortnightly or zero for unhandled frequencies and use shifted start as posting.
-4. Daily reads an unassigned local start and can fail.
-5. Overlay these dates on a copy of current context and float-convert the evaluated result.
-
 **Refused when**
 
-- The Daily branch can raise an unbound local error before evaluation.
+- A Daily slip that needs this projection fails with an unbound local variable error.
 
 **Edge cases**
 
-- Bimonthly has no distinct shift branch.
+- The Daily failure occurs only when an exempt formula deduction has more than one remaining period.
 
 **Porting notes**
 
 - The Weekly and Fortnightly offsets differ from inclusive pay-cycle lengths. Preserve this difference when reproducing projections.
 
-**Open questions**
-
-- What result should replace the unbound local failure for a Daily projection?
-
 **Formula**
 
 projection = floating formula result in shifted context
 
-**Evidence** [salary_slip.py L1223–1247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1223-L1247) `SalarySlip.get_amount_from_formula`
+**Evidence** [salary_slip.py L1223–1247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1223-L1247) `SalarySlip.get_amount_from_formula`; [salary_slip.py L1214–1215](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1214-L1215) `SalarySlip.compute_annual_deductions_before_tax_calculation`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -2716,29 +2427,26 @@ projection = floating formula result in shifted context
 
 `calculation` · trigger `called-by:SalarySlip.calculate_net_pay` · applies to Salary Slip · confidence high
 
-Skip the display calculation without a payroll period. Otherwise reset standard exemption, declaration and pre-tax deductions to zero. With a slab allowing exemptions, show its standard amount and compute annual exempt deductions. With any slab, declaration equals total exemptions less the displayed standard amount, so a configured standard amount appears in declaration when the exemption switch is off. Subtract nontaxable earnings, pre-tax deductions, declaration and displayed standard from total earnings. Starting at zero, sum prior paid and current payment-day-adjusted tax across all entries in the component map for tax deducted to date.
+After the earnings totals ([H-PAY-SLIP-330](/kb/rules/h-pay-slip-3/#h-pay-slip-330)), if a tax slab was loaded and it allows exemptions, the slip shows the slab’s standard exemption and computes the annual exempt deductions. With any loaded slab, `tax_exemption_declaration` is total exemptions less the displayed standard amount, so a configured standard amount appears there when the exemption switch is off. `annual_taxable_amount` is total earnings minus nontaxable earnings, pre-tax deductions, declaration and displayed standard, with no floor.
 
 **Conditions**
 
 - The breakdown must be requested and a payroll period must exist.
-- Only a present slab supplies a declaration.
-- Only an exemption-enabled slab populates the separate standard and deduction fields.
 
 **Settings**
 
-- Income Tax Slab `allow_tax_exemption` gates submission lookup only.
-- Slip `deduct_tax_for_unsubmitted_tax_exemption_proof` selects proof over declaration.
-- Income Tax Slab `standard_tax_exemption_amount` applies independently.
+- Income Tax Slab `allow_tax_exemption` gates the standard amount display and pre-tax deductions.
+- Income Tax Slab `standard_tax_exemption_amount` is part of total exemptions regardless of that switch.
 
-**Refused when**
+**Edge cases**
 
-- A component entry missing either required tax value fails the direct lookup.
+- Without a slab the three figures stay zero.
 
 **Formula**
 
 annual taxable = total earnings − nontaxable − deductions − declaration − standard
 
-**Evidence** [salary_slip.py L1065–1099](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1099) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1249–1256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1249-L1256) `SalarySlip.get_income_tax_deducted_till_date`; [salary_slip.py L2255–2280](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2255-L2280) `SalarySlip.get_total_exemption_amount`; [salary_slip.py L962–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L962-L963) `SalarySlip.calculate_net_pay`
+**Evidence** [salary_slip.py L1065–1099](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1099) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L2255–2280](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2255-L2280) `SalarySlip.get_total_exemption_amount`; [salary_slip.py L962–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L962-L963) `SalarySlip.calculate_net_pay`
 
 **Tests cited** `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary`, `TestSalarySlip.test_income_tax_unchanged_on_submit_with_exempted_additional_deduction`
 
@@ -2752,7 +2460,7 @@ annual taxable = total earnings − nontaxable − deductions − declaration �
 
 `calculation` · trigger `called-by:SalarySlip.calculate_net_pay` · applies to Salary Slip · confidence high
 
-When the breakdown runs with a period, sum prior paid and current day-adjusted tax across the component map, starting at zero. With both annual and current structured tax attributes, future deductions equal annual structured tax plus immediate tax less that cumulative amount. Display current adjusted tax separately and add only cumulative and future amounts for total tax. Missing immediate and current adjusted amounts default to zero. The scalar amounts come from the last component calculated, while the cumulative sum spans the map. Without both structured attributes leave the three outputs unchanged.
+The breakdown sets `income_tax_deducted_till_date` to the sum, over all entries of the tax component map and starting at zero, of tax paid earlier and the current payment-day tax. Only when both the annual and the current structured tax amounts exist on the slip, `future_income_tax_deductions` is annual structured tax plus `full_tax_on_additional_earnings` minus tax to date, `current_month_income_tax` is `current_tax_amount_for_payment_days`, and `total_income_tax` is tax to date plus future deductions. Otherwise these three are left unchanged.
 
 **Conditions**
 
@@ -2763,11 +2471,17 @@ When the breakdown runs with a period, sum prior paid and current day-adjusted t
 
 - A component entry missing either required tax value fails the direct lookup.
 
+**Edge cases**
+
+- Future deductions may be negative.
+- The two lookups pass zero in the filter position of the getter, so zero is not used as a fallback; an absent value would be empty and the addition would fail. The tax calculation normally sets both.
+- The scalar tax amounts come from the last component calculated, while tax to date covers the whole map.
+
 **Formula**
 
-total tax = tax through current slip + remaining deductions
+total tax = tax to date + future deductions
 
-**Evidence** [salary_slip.py L1249–1256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1249-L1256) `SalarySlip.get_income_tax_deducted_till_date`; [salary_slip.py L1101–1113](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1101-L1113) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1065–1067](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1067) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L962–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L962-L963) `SalarySlip.calculate_net_pay`; [salary_slip.py L1736–1752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1736-L1752) `SalarySlip.add_tax_components`; [salary_slip.py L1947–1953](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1947-L1953) `SalarySlip.calculate_variable_tax`; [salary_slip.py L1955–1997](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1955-L1997) `SalarySlip.calculate_variable_tax`; [salary_slip.py L1099–1099](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1099-L1099) `SalarySlip.compute_income_tax_breakup`
+**Evidence** [salary_slip.py L1249–1256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1249-L1256) `SalarySlip.get_income_tax_deducted_till_date`; [salary_slip.py L1101–1113](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1101-L1113) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L1065–1067](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1065-L1067) `SalarySlip.compute_income_tax_breakup`; [salary_slip.py L962–963](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L962-L963) `SalarySlip.calculate_net_pay`; [salary_slip.py L1736–1752](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1736-L1752) `SalarySlip.add_tax_components`; [salary_slip.py L1947–1953](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1947-L1953) `SalarySlip.calculate_variable_tax`; [salary_slip.py L1955–1997](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1955-L1997) `SalarySlip.calculate_variable_tax`; [salary_slip.py L1099–1099](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1099-L1099) `SalarySlip.compute_income_tax_breakup`; [document.py L2448–2463](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2448-L2463) `Document.get`
 
 **Tests cited** `TestSalarySlip.test_income_tax_breakup_fields`, `TestSalarySlip.test_income_tax_breakup_when_tax_added_via_additional_salary`, `TestSalarySlip.test_tax_in_joining_month_when_tax_depends_on_payment_days`, `TestSalarySlip.test_opening_balances_excluded_from_tax_calculation`
 
@@ -2777,29 +2491,26 @@ total tax = tax through current slip + remaining deductions
 
 ### H-PAY-SLIP-337 · Email content
 
-`defaulting` · trigger `called-by:SalarySlip.on_submit` · applies to Salary Slip · confidence high
+`defaulting` · trigger `called-by:SalarySlip.on_submit, PayrollEntry.email_salary_slip, email_salary_slips` · applies to Salary Slip · confidence high
 
-Read cached employee `prefered_email` and payroll settings. Default to a period-based subject and attachment notice. If a template is configured render subject and response using the slip dictionary. Encryption generates a password and adds policy instructions only without a template.
+To email a slip, the system reads the employee's `prefered_email`. The default subject names the slip's start and end dates and the default body is a short note to see the attachment. If `email_template` is configured, subject and body are both rendered from that template with all slip fields as context. If `encrypt_salary_slips_in_emails` is on, a password is generated from `password_policy`, and only when no template is configured a line stating the password format is appended to the body.
 
 **Conditions**
 
 - If a template is configured render subject and response using the slip dictionary.
 - Encryption generates a password and adds policy instructions only without a template.
 
-**Steps**
-
-1. Read cached employee `prefered_email` and payroll settings.
-2. Default to a period-based subject and attachment notice.
-3. If a template is configured render subject and response using the slip dictionary.
-4. Encryption generates a password and adds policy instructions only without a template.
-
 **Settings**
 
 - Payroll Settings `email_template` replaces both defaults and `encrypt_salary_slips_in_emails` enables `password_policy`.
 
-**Evidence** [salary_slip.py L2314–2333](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2314-L2333) `SalarySlip.email_salary_slip`
+**Edge cases**
 
-**Tests cited** `TestSalarySlip.test_email_salary_slip`, `TestSalarySlip.test_email_salary_slip_with_email_template`, `TestSalarySlip.test_pdf_password_uses_system_date_format`
+- The password is generated before the recipient is checked, so a faulty policy fails even for an employee without email.
+
+**Evidence** [salary_slip.py L2314–2333](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2314-L2333) `SalarySlip.email_salary_slip`; [salary_slip.py L202–207](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L202-L207) `SalarySlip.on_submit`; [payroll_entry.py L358–361](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L358-L361) `PayrollEntry.email_salary_slip`; [salary_slip.py L2816–2819](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2816-L2819) `email_salary_slips`
+
+**Tests cited** `TestSalarySlip.test_email_salary_slip`, `TestSalarySlip.test_email_salary_slip_with_email_template`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -2811,20 +2522,21 @@ Read cached employee `prefered_email` and payroll settings. Default to a period-
 
 `defaulting` · trigger `called-by:SalarySlip.email_salary_slip` · applies to Salary Slip · confidence high
 
-Use cached employee fields as named policy inputs. Wrap datetimes before dates preserving through microseconds and use system date or datetime rendering for ordinary text conversion. Leave other values alone. Interpolate the policy against the resulting map.
+The PDF password is the `password_policy` text with named placeholders filled from all fields of the employee record. Date and datetime values are wrapped so that a plain placeholder prints them in the system date or datetime format, while attribute access and explicit format specifiers on the placeholder still work on the underlying value. Other values are used as they are. A placeholder that names no employee field makes generation fail.
 
 **Conditions**
 
 - Wrap datetimes before dates preserving through microseconds and use system date or datetime rendering for ordinary text conversion.
 
-**Steps**
+**Refused when**
 
-1. Use cached employee fields as named policy inputs.
-2. Wrap datetimes before dates preserving through microseconds and use system date or datetime rendering for ordinary text conversion.
-3. Leave other values alone.
-4. Interpolate the policy against the resulting map.
+- Saving Payroll Settings with emailing and encryption enabled but no password policy is refused.
 
-**Evidence** [salary_slip.py L2615–2623](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2615-L2623) `format_dates_in_system_format`; [salary_slip.py L2600–2601](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2600-L2601) `SystemFormattedDate.__str__`; [salary_slip.py L2607–2612](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2607-L2612) `SystemFormattedDatetime.__str__`; [salary_slip.py L2626–2629](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2626-L2629) `generate_password_for_pdf`
+**Edge cases**
+
+- Payroll Settings refuses to be saved with slip emailing and encryption both on and no policy (cited for information).
+
+**Evidence** [salary_slip.py L2615–2623](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2615-L2623) `format_dates_in_system_format`; [salary_slip.py L2600–2601](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2600-L2601) `SystemFormattedDate.__str__`; [salary_slip.py L2607–2612](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2607-L2612) `SystemFormattedDatetime.__str__`; [salary_slip.py L2626–2629](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2626-L2629) `generate_password_for_pdf`; [payroll_settings.py L19–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_settings/payroll_settings.py#L19-L22) `PayrollSettings.validate_password_policy`
 
 **Tests cited** `TestSalarySlip.test_pdf_password_uses_system_date_format`
 
@@ -2834,9 +2546,9 @@ Use cached employee fields as named policy inputs. Wrap datetimes before dates p
 
 ### H-PAY-SLIP-339 · Queue slip print
 
-`automation` · trigger `called-by:email_salary_slips` · applies to Salary Slip · confidence high
+`automation` · trigger `called-by:SalarySlip.on_submit, PayrollEntry.email_salary_slip, email_salary_slips` · applies to Salary Slip · confidence high
 
-For a receiver attach the named slip print with the chosen password. Set sender, sole recipient, subject, body and slip reference. Schedule after posting date only when it is future. Outside tests enqueue asynchronously on the short queue with timeout 300, otherwise send directly. Without a receiver notify and skip sending.
+When the employee has a preferred email, the slip is printed to an attachment named after the slip, protected with the password if one was generated, and mailed to that single address with `sender_email` as sender and a reference back to the slip. If the posting date is after today the mail is scheduled to be sent then, otherwise it has no delay. Outside tests the send call is queued as a background job on the short queue with a 300 second timeout; in tests it is called directly. Without an address a message naming the employee is shown and nothing is sent.
 
 **Conditions**
 
@@ -2845,19 +2557,15 @@ For a receiver attach the named slip print with the chosen password. Set sender,
 - Outside tests enqueue asynchronously on the short queue with timeout 300, otherwise send directly.
 - Without a receiver notify and skip sending.
 
-**Steps**
-
-1. For a receiver attach the named slip print with the chosen password.
-2. Set sender, sole recipient, subject, body and slip reference.
-3. Schedule after posting date only when it is future.
-4. Outside tests enqueue asynchronously on the short queue with timeout 300, otherwise send directly.
-5. Without a receiver notify and skip sending.
-
 **Settings**
 
 - Payroll Settings `sender_email` supplies the sender.
 
-**Evidence** [salary_slip.py L2334–2353](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2334-L2353) `SalarySlip.email_salary_slip`
+**Porting notes**
+
+- The attachment is rendered in the calling request; only the send call is deferred.
+
+**Evidence** [salary_slip.py L2334–2353](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2334-L2353) `SalarySlip.email_salary_slip`; [salary_slip.py L202–207](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L202-L207) `SalarySlip.on_submit`; [salary_slip.py L2816–2819](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2816-L2819) `email_salary_slips`
 
 **Tests cited** `TestSalarySlip.test_email_salary_slip`, `TestSalarySlip.test_email_salary_slip_with_email_template`, `TestSalarySlip.test_cancel_salary_slip_deletes_unsent_email`
 
@@ -2869,21 +2577,16 @@ For a receiver attach the named slip print with the chosen password. Set sender,
 
 `state` · trigger `on_submit, on_cancel` · applies to Salary Slip · confidence high
 
-For each named sheet set the slip link on submission and clear on cancellation. Bypass submitted edit validation, recompute status and save. Begin from document state. Rounded billing percentage at least 100 gives Billed, strictly between zero and 100 gives Partially Billed. A slip link supersedes with Payslip and both invoice and slip give Completed.
+On submission (after the non-negative net check) each timesheet row with a sheet gets its `salary_slip` set to this slip; on cancellation it is cleared, without checking which slip it pointed to. The sheet is saved with submitted-edit validation bypassed after its status is recomputed: Draft, Submitted or Cancelled from the document state (a missing state counts as Draft); Billed when `per_billed`, rounded at that field's precision, is at least 100; Partially Billed when it is above 0 and below 100. A slip link overrides these with Payslip, and a slip link together with a sales invoice gives Completed.
 
 **Conditions**
 
-- For each named sheet set the slip link on submission and clear on cancellation.
-- Rounded billing percentage at least 100 gives Billed, strictly between zero and 100 gives Partially Billed.
-- A slip link supersedes with Payslip and both invoice and slip give Completed.
+- Rows without `time_sheet` are skipped.
+- The status logic is the HRMS override of Timesheet.
 
-**Steps**
+**Edge cases**
 
-1. For each named sheet set the slip link on submission and clear on cancellation.
-2. Bypass submitted edit validation, recompute status and save.
-3. Begin from document state.
-4. Rounded billing percentage at least 100 gives Billed, strictly between zero and 100 gives Partially Billed.
-5. A slip link supersedes with Payslip and both invoice and slip give Completed.
+- A sales invoice without a slip link does not itself produce Completed.
 
 **Evidence** [salary_slip.py L2355–2362](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2355-L2362) `SalarySlip.update_status`; [salary_slip.py L197–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L197-L198) `SalarySlip.on_submit`; [salary_slip.py L247–248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L247-L248) `SalarySlip.on_cancel`; [hooks.py L169–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L169-L169) `<module>`; [employee_timesheet.py L9–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_timesheet.py#L9-L23) `EmployeeTimesheet.set_status`
 
@@ -2899,18 +2602,13 @@ For each named sheet set the slip link on submission and clear on cancellation. 
 
 `state` · trigger `on_submit, on_cancel, on_discard` · applies to Salary Slip · confidence high
 
-Write an explicit truthy status directly or compute it if omitted. Discard writes Cancelled directly.
+The slip status is written straight to the database without running validation. On submission and cancellation the status is computed from the slip's current state by the status routine and stored; a caller can instead pass a non-empty status to be stored as is. Discarding a draft slip stores Cancelled.
 
 **Conditions**
 
-- Write an explicit truthy status directly or compute it if omitted.
+- An empty status argument means compute it.
 
-**Steps**
-
-1. Write an explicit truthy status directly or compute it if omitted.
-2. Discard writes Cancelled directly.
-
-**Evidence** [salary_slip.py L2364–2368](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2364-L2368) `SalarySlip.set_status`; [salary_slip.py L2543–2544](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2543-L2544) `SalarySlip.on_discard`
+**Evidence** [salary_slip.py L2364–2368](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2364-L2368) `SalarySlip.set_status`; [salary_slip.py L2543–2544](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2543-L2544) `SalarySlip.on_discard`; [salary_slip.py L196–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L196-L197) `SalarySlip.on_submit`; [salary_slip.py L246–247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L246-L247) `SalarySlip.on_cancel`
 
 **Tests cited** `TestSalarySlip.test_status_on_discard`
 
@@ -2918,25 +2616,17 @@ Write an explicit truthy status directly or compute it if omitted. Discard write
 
 <a id="h-pay-slip-342"></a>
 
-### H-PAY-SLIP-342 · Mapped slip processing
+### H-PAY-SLIP-342 · Fill a mapped or report-built slip
 
-`automation` · trigger `called-by:_make_salary_slip.postprocess` · applies to Salary Slip · confidence high
+`automation` · trigger `called-by:_make_salary_slip.postprocess, report:Income Tax Computation` · applies to Salary Slip · confidence high
 
-If frequency is present resolve dates. Pull cached employee bank, account number and salary mode into slip payment fields when available. Calculate working days with preview and reversal arguments before net pay.
+When a slip is built from a Salary Structure or by the Income Tax Computation report, one routine completes it: if a payroll frequency is set it derives the slip dates, then copies the employee's payment details, then calculates working days (passing the preview flag and any reversed unpaid days), then calculates net pay. The copy takes `salary_mode`, `bank_name` and `bank_ac_no` from the cached employee into `mode_of_payment`, `bank_name` and `bank_account_no`, overwriting existing values even with blanks whenever the employee record is found.
 
 **Conditions**
 
-- If frequency is present resolve dates.
-- Pull cached employee bank, account number and salary mode into slip payment fields when available.
-- Calculate working days with preview and reversal arguments before net pay.
+- The report calls it for projected future slips in preview mode and for a sample slip without preview mode.
 
-**Steps**
-
-1. If frequency is present resolve dates.
-2. Pull cached employee bank, account number and salary mode into slip payment fields when available.
-3. Calculate working days with preview and reversal arguments before net pay.
-
-**Evidence** [salary_slip.py L2370–2376](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2370-L2376) `SalarySlip.process_salary_structure`; [salary_slip.py L2378–2385](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2378-L2385) `SalarySlip.pull_emp_details`
+**Evidence** [salary_slip.py L2370–2376](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2370-L2376) `SalarySlip.process_salary_structure`; [salary_slip.py L2378–2385](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2378-L2385) `SalarySlip.pull_emp_details`; [income_tax_computation.py L166–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/income_tax_computation/income_tax_computation.py#L166-L176) `IncomeTaxComputationReport.get_future_salary_slips`; [income_tax_computation.py L535–550](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/income_tax_computation/income_tax_computation.py#L535-L550) `IncomeTaxComputationReport.get_data_for_eval`
 
 **Tests cited** `TestSalaryStructure.test_amount_totals`
 
@@ -2973,7 +2663,7 @@ Recompute working days using current unpaid leave as the override. Then recalcul
 
 `calculation` · trigger `api:hrms.payroll.doctype.salary_slip.salary_slip.SalarySlip.set_totals` · applies to Salary Slip · confidence high
 
-Reset gross. In timesheet mode equal to one invoke hourly totals. Otherwise reset deductions, sum all present earning and deduction amounts at individual precision without exclusion checks and subtract deductions and loan repayment from gross. In both modes refresh base totals.
+Reset gross. In timesheet mode equal to one invoke hourly totals. Otherwise reset deductions, sum all present earning and deduction amounts at individual precision without exclusion checks and subtract deductions and loan repayment from gross. In both modes refresh base totals. The base totals step multiplies gross pay, total deduction and net pay by `exchange_rate`, sets `rounded_total` and `base_rounded_total` by rounding net pay and base net pay, and rewrites the amounts in words. Unlike the full recalculation, these base figures are not rounded to field precision.
 
 **Conditions**
 
@@ -2991,7 +2681,7 @@ Reset gross. In timesheet mode equal to one invoke hourly totals. Otherwise rese
 
 regular interactive net = sum of earnings − sum of deductions − loan payments
 
-**Evidence** [salary_slip.py L2392–2408](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2392-L2408) `SalarySlip.set_totals`
+**Evidence** [salary_slip.py L2392–2408](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2392-L2408) `SalarySlip.set_totals`; [salary_slip.py L2410–2416](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2410-L2416) `SalarySlip.set_base_totals`
 
 ---
 
@@ -3008,11 +2698,17 @@ When timesheet mode equals one the interactive totals call resets gross but pres
 - Timesheet mode must equal one.
 - Only a nonempty list replaces stored hours.
 
+**Edge cases**
+
+- If no earning row matches the wage component, none is added.
+- Every earning row is added to gross, including rows marked excluded from the total; hours times rate is not adjusted for payment days.
+- The wage row's `default_amount` is not updated.
+
 **Formula**
 
 hourly interactive net = accumulated gross − stored deductions
 
-**Evidence** [salary_slip.py L2419–2436](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2419-L2436) `SalarySlip.calculate_total_for_salary_slip_based_on_timesheet`; [salary_slip.py L2393–2398](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2393-L2398) `SalarySlip.set_totals`
+**Evidence** [salary_slip.py L2419–2436](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2419-L2436) `SalarySlip.calculate_total_for_salary_slip_based_on_timesheet`; [salary_slip.py L2393–2398](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2393-L2398) `SalarySlip.set_totals`; [salary_slip.py L469–477](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L469-L477) `SalarySlip.add_earning_for_hourly_wages`
 
 **Tests cited** `TestSalarySlip.test_salary_slip_from_timesheet`
 
@@ -3022,7 +2718,7 @@ hourly interactive net = accumulated gross − stored deductions
 
 ### H-PAY-SLIP-346 · Interactive base amounts
 
-`calculation` · trigger `called-by:SalarySlip.set_totals` · applies to Salary Slip · confidence high
+`calculation` · trigger `called-by:SalarySlip.set_totals, client` · applies to Salary Slip · confidence high
 
 Multiply gross, total deduction and net by the floating exchange rate without explicit field rounding. Round net and base net independently to whole units using zero for empty amounts, then refresh wording.
 
@@ -3036,11 +2732,16 @@ Multiply gross, total deduction and net by the floating exchange rate without ex
 1. Multiply gross, total deduction and net by the floating exchange rate without explicit field rounding.
 2. Round net and base net independently to whole units using zero for empty amounts, then refresh wording.
 
+**Edge cases**
+
+- Whole-unit rounding follows the system `rounding_method`, legacy banker's rounding by default.
+- The client requests this refresh for a draft slip with earnings or deductions when the exchange rate, a row amount, a timesheet link or a row removal changes.
+
 **Formula**
 
 base amount = original × exchange rate
 
-**Evidence** [salary_slip.py L2410–2416](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2410-L2416) `SalarySlip.set_base_totals`
+**Evidence** [salary_slip.py L2410–2416](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2410-L2416) `SalarySlip.set_base_totals`; [salary_slip.js L320–345](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.js#L320-L345) `<module>`; [salary_slip.js L136–138](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.js#L136-L138) `<module>`; [data.py L1242–1254](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1254) `rounded`
 
 **Tests cited** `TestSalarySlip.test_multi_currency_salary_slip`
 
@@ -3052,19 +2753,18 @@ base amount = original × exchange rate
 
 `defaulting` · trigger `called-by:SalarySlip.compute_year_to_date` · applies to Salary Slip · confidence high
 
-Prefer payroll period boundaries when available. Otherwise use fiscal year start and end for the slip start date and company.
+Year-to-date bounds are the start and end of the payroll period that contains both slip dates for the company. Without such a period, they are the start and end of the company's fiscal year containing the slip start date.
 
 **Conditions**
 
 - Prefer payroll period boundaries when available.
 - Otherwise use fiscal year start and end for the slip start date and company.
 
-**Steps**
+**Refused when**
 
-1. Prefer payroll period boundaries when available.
-2. Otherwise use fiscal year start and end for the slip start date and company.
+- When there is no payroll period and no active fiscal year covers the slip start date, the fiscal year lookup refuses.
 
-**Evidence** [salary_slip.py L2510–2520](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2510-L2520) `SalarySlip.get_year_to_date_period`
+**Evidence** [salary_slip.py L2510–2520](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2510-L2520) `SalarySlip.get_year_to_date_period`; [utils.py L133–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L133-L143) `get_fiscal_years`; [salary_slip.py L116–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L116-L119) `SalarySlip.payroll_period`
 
 **Tests cited** `TestSalarySlip.test_year_to_date_computation`, `TestSalarySlip.test_component_wise_year_to_date_computation`
 
@@ -3089,13 +2789,15 @@ Use the containing payroll period or the company fiscal year covering slip start
 
 **Edge cases**
 
-- A later submitted slip can enter the sum for an earlier slip.
+- A later submitted slip inside the bounds can enter the sum of an earlier slip that is recalculated.
+- The end bound is strict, so another slip ending exactly on the period end date is never included.
+- The company-currency fields `base_year_to_date` and `base_month_to_date`, labelled by the client, are not assigned here.
 
 **Formula**
 
 year-to-date net or gross = qualifying sum + current value
 
-**Evidence** [salary_slip.py L2438–2460](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2438-L2460) `SalarySlip.compute_year_to_date`; [salary_slip.py L2510–2520](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2510-L2520) `SalarySlip.get_year_to_date_period`; [__init__.py L1384–1404](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1384-L1404) `get_list`; [qb_query.py L40–40](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L40-L40) `DatabaseQuery.execute`; [qb_query.py L195–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L195-L213) `DatabaseQuery.execute`; [query.py L1684–1699](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1684-L1699) `Engine.add_permission_conditions`; [query.py L1718–1740](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1718-L1740) `Engine.get_permission_conditions`; [salary_slip.py L118–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L118-L119) `SalarySlip.payroll_period`; [payroll_period.py L83–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L83-L96) `get_payroll_period`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
+**Evidence** [salary_slip.py L2438–2460](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2438-L2460) `SalarySlip.compute_year_to_date`; [salary_slip.py L2510–2520](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2510-L2520) `SalarySlip.get_year_to_date_period`; [__init__.py L1384–1404](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1384-L1404) `get_list`; [qb_query.py L40–40](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L40-L40) `DatabaseQuery.execute`; [qb_query.py L195–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/qb_query.py#L195-L213) `DatabaseQuery.execute`; [query.py L1684–1699](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1684-L1699) `Engine.add_permission_conditions`; [query.py L1718–1740](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L1718-L1740) `Engine.get_permission_conditions`; [salary_slip.py L118–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L118-L119) `SalarySlip.payroll_period`; [payroll_period.py L83–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L83-L96) `get_payroll_period`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [salary_slip.js L150–192](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.js#L150-L192) `<module>`
 
 **Tests cited** `TestSalarySlip.test_year_to_date_computation`
 
@@ -3143,6 +2845,12 @@ Use the containing payroll period or the company fiscal year covering slip start
 - The payroll period takes priority over fiscal year.
 - Only other submitted employee slips inside the stated bounds contribute.
 
+**Edge cases**
+
+- Unlike the slip-level totals, this query applies no list permission restriction.
+- Two current rows of one component each get the history plus only their own amount.
+- Rows excluded from totals and employer contribution rows are accumulated too; no exchange conversion is applied.
+
 **Porting notes**
 
 - One aggregate query runs per row.
@@ -3161,9 +2869,9 @@ row cumulative = matching history + current row
 
 ### H-PAY-SLIP-351 · Leave snapshot
 
-`calculation` · trigger `called-by:SalarySlip.validate` · applies to Salary Slip · confidence medium
+`calculation` · trigger `called-by:SalarySlip.validate` · applies to Salary Slip · confidence high
 
-Always clear existing leave details. If display is enabled, request employee allocations as of slip end in salary mode after checking access. For each type, store allocated days, the available display balance, usage as the negated movement from allocation start through slip end, pending days and positive expiry. Pending days sum full durations of open applications for that employee and type with at least one endpoint in the inclusive interval, or zero if absent. Compute expiry before rounding and floor it at zero. Round each quantity at integer system float precision or 2 if falsy.
+On each validation the slip first empties its leave details. If `show_leave_balances_in_salary_slip` is on, it asks for the employee's leave types with allocations as of slip end. For each it stores the allocated days, the days used (negated ledger movement from allocation start to slip end), the days pending approval, the expired days and the available balance. Available is allocated plus the negative days taken and manually expired days; where unused carried-forward leave has an expiry date, carried days count only up to that date. Expired is allocated minus available minus used, kept only if positive. Pending is the sum of total days of Open applications with either end inside the interval. Values are rounded at `float_precision`, or 2 if unset.
 
 **Conditions**
 
@@ -3179,17 +2887,16 @@ Always clear existing leave details. If display is enabled, request employee all
 
 - With no leave application supplied, access requires the employee user, leave approver or employee read permission.
 
-**Open questions**
+**Edge cases**
 
-- How do allocation-specific expiry and carry-forward rules affect the external leave balance returned?
+- Types without an allocation get no row.
+- The access check can make slip validation fail for a user who is neither the employee, the leave approver nor able to read the employee.
 
 **Formula**
 
 expired = max(allocated − remaining − taken, 0)
 
-**Evidence** [salary_slip.py L2522–2541](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2522-L2541) `SalarySlip.add_leave_balances`; [leave_application.py L1009–1043](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1009-L1043) `get_leave_details`; [leave_application.py L1601–1614](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1601-L1614) `validate_leave_access`; [leave_application.py L1186–1199](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1186-L1199) `get_leaves_pending_approval_for_period`; [leave_application.py L1080–1104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1080-L1104) `get_leave_balance_on`
-
-**Tests cited** `TestSalarySlip.test_leave_details`
+**Evidence** [salary_slip.py L2522–2541](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2522-L2541) `SalarySlip.add_leave_balances`; [leave_application.py L1009–1043](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1009-L1043) `get_leave_details`; [leave_application.py L1601–1614](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1601-L1614) `validate_leave_access`; [leave_application.py L1186–1199](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1186-L1199) `get_leaves_pending_approval_for_period`; [leave_application.py L1080–1104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1080-L1104) `get_leave_balance_on`; [leave_application.py L1218–1248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1218-L1248) `get_remaining_leaves`
 
 ---
 
@@ -3276,6 +2983,10 @@ A company change fills a blank letterhead if the company has a default. Currency
 
 - Exchange updates require draft status and a currency.
 - Only differing currencies trigger external rate retrieval.
+
+**Edge cases**
+
+- The script asks to hide `section_break_43`; the loan fields that the application adds to Salary Slip use other field names ([H-PAY-SLIP-383](/kb/rules/h-pay-slip-4/#h-pay-slip-383)), and no definition of `section_break_43` was found in the application sources.
 
 **Porting notes**
 
@@ -3372,6 +3083,10 @@ Request server totals and refresh fields after exchange rate or detail amount ch
 1. Request server totals and refresh fields after exchange rate or detail amount changes, sheet selection or removal, or earning or deduction removal.
 2. Require a draft Salary Slip and a truthy earnings or deductions table.
 
+**Edge cases**
+
+- Removing an employer contribution row does not request new totals.
+
 **Evidence** [salary_slip.js L311–345](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.js#L311-L345) `<module>`; [salary_slip.js L136–138](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.js#L136-L138) `<module>`
 
 ---
@@ -3382,7 +3097,7 @@ Request server totals and refresh fields after exchange rate or detail amount ch
 
 `defaulting` · trigger `client` · applies to Salary Slip · confidence high
 
-After successful retrieval of a selected component copy condition, formula mode, statistical, payment-day, both exclusion, variable tax, taxable and flexible flags. Copy formula when formula-based and amount otherwise. Refresh all three groups. Switching formula mode on clears amount and switching off clears formula.
+After successful retrieval of a selected component copy condition, formula mode, statistical, payment-day, both exclusion, variable tax, taxable and flexible flags. Copy formula when formula-based and amount otherwise. Refresh all three groups. Switching formula mode on clears amount and switching off clears formula. On this form the switch counts as on only when its value is strictly the number 1.
 
 **Conditions**
 
@@ -3398,5 +3113,368 @@ After successful retrieval of a selected component copy condition, formula mode,
 4. Switching formula mode on clears amount and switching off clears formula.
 
 **Evidence** [salary_slip.js L347–390](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.js#L347-L390) `<module>`
+
+---
+
+<a id="h-pay-slip-362"></a>
+
+### H-PAY-SLIP-362 · Amendment precedence
+
+`naming` · trigger `called-by:set_new_name` · applies to Additional Salary, Arrear, Payroll Correction, Salary Slip, Salary Structure, Salary Structure Assignment, Salary Withholding · confidence high
+
+The naming routine runs the pre-naming hook and clears the name except for prompt naming, UUID naming or import. Automatic sequence and UUID handling return before the amendment check. For an `amended_from` link, use the document-specific action or global default. Default Naming assigns nothing at this step. Otherwise append a hyphen and one to a first predecessor, or replace an amended predecessor’s final hyphen segment with its integer value plus one, using zero if conversion fails. If the document now has a name, return before naming rules, controller naming, metadata, hash fallback and final name validation. Otherwise ordinary naming continues.
+
+**Conditions**
+
+- An amendment requires a predecessor and must reach the amendment branch.
+- Only a non-default action generates a suffix.
+- A name present after amendment handling causes early return.
+
+**Settings**
+
+- Amended Document Naming Settings action overrides Document Naming Settings `default_amend_naming`.
+
+**Refused when**
+
+- A supplied invalid UUID string is refused in the earlier UUID branch.
+
+**Evidence** [salary_slip.py L87–89](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L87-L89) `SalarySlip.autoname`; [naming.py L178–199](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L178-L199) `set_new_name`; [naming.py L564–581](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L564-L581) `_set_amended_name`; [additional_salary.json L125–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L125-L134) `<module>`; [arrear.json L31–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/arrear/arrear.json#L31-L39) `<module>`; [payroll_correction.json L36–46](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_correction/payroll_correction.json#L36-L46) `<module>`; [salary_slip.json L366–378](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.json#L366-L378) `<module>`; [salary_structure.json L228–239](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure/salary_structure.json#L228-L239) `<module>`; [salary_structure_assignment.json L146–157](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.json#L146-L157) `<module>`; [salary_withholding.json L143–154](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.json#L143-L154) `<module>`; [naming.py L142–177](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/naming.py#L142-L177) `set_new_name`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`
+
+**Audit** round 1: inaccurate, then corrected
+
+---
+
+<a id="h-pay-slip-363"></a>
+
+### H-PAY-SLIP-363 · Field precision
+
+`defaulting` · trigger `called-by:SalarySlip.set_precision_for_component_amounts` · applies to Salary Slip · confidence high
+
+Cache precision by parent table or main document and field. For Currency, Float and Percent honor truthy explicit precision converted to integer. Otherwise use configured currency precision even zero for currency fields. If absent take number format precision, preferring the currency format when enabled and present. Other numeric types handled here use integer float precision or 3. Missing or unsupported fields return null.
+
+**Conditions**
+
+- For Currency, Float and Percent honor truthy explicit precision converted to integer.
+- Otherwise use configured currency precision even zero for currency fields.
+- If absent take number format precision, preferring the currency format when enabled and present.
+- Missing or unsupported fields return null.
+
+**Steps**
+
+1. Cache precision by parent table or main document and field.
+2. For Currency, Float and Percent honor truthy explicit precision converted to integer.
+3. Otherwise use configured currency precision even zero for currency fields.
+4. If absent take number format precision, preferring the currency format when enabled and present.
+5. Other numeric types handled here use integer float precision or 3.
+6. Missing or unsupported fields return null.
+
+**Settings**
+
+- System defaults `currency_precision` and `float_precision` set decimal places. System Settings `use_number_format_from_currency` enables a per-currency override of format.
+
+**Evidence** [salary_slip.py L1925–1928](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1925-L1928) `SalarySlip.set_precision_for_component_amounts`; [document.py L3551–3578](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3551-L3578) `Document.precision`; [meta.py L940–967](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L940-L967) `get_field_precision`; [data.py L1410–1413](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1410-L1413) `get_currency_precision`
+
+---
+
+<a id="h-pay-slip-364"></a>
+
+### H-PAY-SLIP-364 · Integer denominator
+
+`defaulting` · trigger `called-by:SalarySlip.get_amount_based_on_payment_days` · applies to Salary Slip · confidence high
+
+An integer conversion first tries direct conversion, then conversion through a floating number. Both truncate fractions toward zero. Null or failed conversion returns the supplied fallback, zero by default. Thus ordinary proration tests the truncated working count.
+
+**Conditions**
+
+- Both truncate fractions toward zero.
+- Null or failed conversion returns the supplied fallback, zero by default.
+
+**Steps**
+
+1. An integer conversion first tries direct conversion, then conversion through a floating number.
+2. Both truncate fractions toward zero.
+3. Null or failed conversion returns the supplied fallback, zero by default.
+4. Thus ordinary proration tests the truncated working count.
+
+**Evidence** [salary_slip.py L2210–2225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2210-L2225) `SalarySlip.get_amount_based_on_payment_days`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`
+
+---
+
+<a id="h-pay-slip-365"></a>
+
+### H-PAY-SLIP-365 · Lending payment source
+
+`validation` · trigger `on_submit` · applies to Salary Slip, Salary Slip Loan · confidence high
+
+For the default Normal Repayment type, a supplied payroll payable turns on salary repayment when the payroll fields exist. A new salary repayment reads employee accounting policy. Use payroll payable for salary repayment and the ordinary payment account otherwise.
+
+**Conditions**
+
+- For the default Normal Repayment type, a supplied payroll payable turns on salary repayment when the payroll fields exist.
+- Use payroll payable for salary repayment and the ordinary payment account otherwise.
+
+**Settings**
+
+- Payroll Settings `process_payroll_accounting_entry_based_on_employee` is reread on new salary repayments.
+
+**Refused when**
+
+- A salary repayment without payroll payable requires that account.
+- Failure to resolve a payment account prevents posting.
+
+**Evidence** [salary_slip_loan_utils.py L135–155](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L135-L155) `make_loan_repayment_entry`; [loan_repayment.py L885–894](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L885-L894) `LoanRepayment.set_missing_values`; [loan_repayment.py L2606–2630](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2606-L2630) `LoanRepayment.get_payment_account`; [loan_repayment.json L366–375](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.json#L366-L375) `<module>`; [loan_repayment.py L2750–2785](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2750-L2785) `create_repayment_entry`
+
+---
+
+<a id="h-pay-slip-366"></a>
+
+### H-PAY-SLIP-366 · Lending principal and interest
+
+`posting` · trigger `on_submit, on_cancel` · applies to Salary Slip, Salary Slip Loan · confidence high
+
+For normal salary repayment with loan accounting enabled, test allocated principal and interest separately for positivity after currency precision rounding, default 2. Debit payroll payable and credit loan for principal and interest receivable for interest using the paid amounts in both account and ledger currency fields. Use the repayment cost center, loan reference and posting date or current date on repost. Keep the applicant on credits and omit debit party for customer or disabled employee accounting. On cancellation reverse by repayment voucher at current date.
+
+**Conditions**
+
+- For normal salary repayment with loan accounting enabled, test allocated principal and interest separately for positivity after currency precision rounding, default 2.
+- Debit payroll payable and credit loan for principal and interest receivable for interest using the paid amounts in both account and ledger currency fields.
+- Use the repayment cost center, loan reference and posting date or current date on repost.
+- Keep the applicant on credits and omit debit party for customer or disabled employee accounting.
+- On cancellation reverse by repayment voucher at current date.
+
+**Steps**
+
+1. For normal salary repayment with loan accounting enabled, test allocated principal and interest separately for positivity after currency precision rounding, default 2.
+2. Debit payroll payable and credit loan for principal and interest receivable for interest using the paid amounts in both account and ledger currency fields.
+3. Use the repayment cost center, loan reference and posting date or current date on repost.
+4. Keep the applicant on credits and omit debit party for customer or disabled employee accounting.
+5. On cancellation reverse by repayment voucher at current date.
+
+**Settings**
+
+- The integer currency precision (`currency_precision`) defaults to 2 when falsy.
+- The employee accounting flag controls party handling on salary-funded debits.
+
+**Refused when**
+
+- For the separate write-off interest branch a missing loan account is refused.
+- Ordinary positive interest needs an interest receivable account.
+- If payroll payable cannot be resolved for a salary repayment, posting requires a payment account.
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | Payroll payable | Loan account for principal and product interest receivable for interest | Use the respective positive allocations without local conversion. | Reverse the Loan Repayment voucher on the current date. |
+
+**Evidence** [salary_slip_loan_utils.py L135–155](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L135-L155) `make_loan_repayment_entry`; [salary_slip_loan_utils.py L162–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L162-L169) `cancel_loan_repayment_entry`; [loan_repayment.py L293–296](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L293-L296) `LoanRepayment.on_submit`; [loan_repayment.py L790–791](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L790-L791) `LoanRepayment.on_cancel`; [loan_repayment.py L2252–2278](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2252-L2278) `LoanRepayment.make_gl_entries`; [loan_repayment.py L2300–2312](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2300-L2312) `LoanRepayment.get_gl_map`; [loan_repayment.py L2530–2585](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2530-L2585) `LoanRepayment.add_gl_entry`; [loan_repayment.py L2618–2621](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2618-L2621) `LoanRepayment.get_payment_account`; [loan_repayment.py L2279–2298](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2279-L2298) `LoanRepayment.get_gl_map`; [loan_repayment.py L2606–2629](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.py#L2606-L2629) `LoanRepayment.get_payment_account`; [loan_repayment.json L366–375](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/doctype/loan_repayment/loan_repayment.json#L366-L375) `<module>`
+
+**Tests cited** `TestPayrollEntry.test_loan_repayment_from_salary`, `TestPayrollEntry.test_loan_repayment_from_salary_with_employee_tagging`
+
+---
+
+<a id="h-pay-slip-367"></a>
+
+### H-PAY-SLIP-367 · Payment-mode report: mode columns and which slips are counted
+
+`report` · trigger `report:Salary Payments Based On Payment Mode` · applies to Salary Slip · confidence high
+
+The report first collects the distinct payment modes of all submitted Salary Slips, ignoring the report filters and the user permissions; if there is none it returns no columns and no rows. The columns are Branch, one currency column per payment mode and a Total column. Figures come only from submitted slips that the running user is permitted to see and that satisfy the filters ([H-PAY-SLIP-126](/kb/rules/h-pay-slip-2/#h-pay-slip-126)).
+
+**Conditions**
+
+- Slip status is submitted (`docstatus` 1).
+
+**Edge cases**
+
+- A payment mode used only on slips outside the filters or outside the user permissions still gets a column.
+
+**Evidence** [salary_payments_based_on_payment_mode.py L14–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L14-L24) `execute`; [salary_payments_based_on_payment_mode.py L46–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L46-L55) `get_payment_modes`; [salary_payments_based_on_payment_mode.py L27–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L27-L43) `get_columns`; [salary_payments_based_on_payment_mode.py L76–87](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/salary_payments_based_on_payment_mode/salary_payments_based_on_payment_mode.py#L76-L87) `get_data`; [utils.py L327–344](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L327-L344) `get_conditions`
+
+---
+
+<a id="h-pay-slip-368"></a>
+
+### H-PAY-SLIP-368 · Employee cost presentation
+
+`report` · trigger `report:Employee CTC Break-up` · applies to Salary Structure Assignment · confidence high
+
+Show component, type, formula or amount, cycle amount labelled by frequency, annual amount and cost percentage with hidden currency. Display earnings, deductions, tax, employer contributions, net then gross. Outside tax add abbreviation and show formula or fixed cycle amount with a dash for missing values. Include employee profile, structure, assignment date, slab and monetary summaries in assignment currency to 2 places. For earning, deduction and employer contribution rows the dash appears for any falsy value, so a fixed amount of zero also shows as a dash. Each of the four groups starts with a bold total row (Earnings, Deductions, Tax Deductions, Employer Contributions), even when the group is empty, and component rows are indented.
+
+**Conditions**
+
+- Show component, type, formula or amount, cycle amount labelled by frequency, annual amount and cost percentage with hidden currency.
+- Outside tax add abbreviation and show formula or fixed cycle amount with a dash for missing values.
+- Include employee profile, structure, assignment date, slab and monetary summaries in assignment currency to 2 places.
+
+**Formula**
+
+cycle cost = round(annual cost ÷ multiplier, 2)
+
+**Evidence** [salary_structure_assignment.js L76–91](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.js#L76-L91) `<module>`; [employee_ctc_break_up.py L66–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py#L66-L83) `SalaryBreakupReport.get_data`; [employee_ctc_break_up.py L162–173](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py#L162-L173) `SalaryBreakupReport.set_abbr_type_and_formula`; [employee_ctc_break_up.py L229–321](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py#L229-L321) `SalaryBreakupReport.get_columns`; [employee_ctc_break_up.py L181–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py#L181-L200) `SalaryBreakupReport.set_totals_row_for_component_types`; [employee_ctc_break_up.py L232–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/report/employee_ctc_break_up/employee_ctc_break_up.py#L232-L234) `SalaryBreakupReport.indent_salary_components`
+
+**Audit** round 2: incomplete
+
+---
+
+<a id="h-pay-slip-369"></a>
+
+### H-PAY-SLIP-369 · Employee cost visibility
+
+`permission` · trigger `after_install, patch:hrms.patches.v16_0.restrict_employee_ctc` · applies to Employee, Salary Structure Assignment · confidence high
+
+During installation HRMS sets the employee cost field (`ctc`) to permission level one. For HR Manager, HR User and Employee it requests creation of a missing custom permission at that level. Creation defaults to read access. HRMS explicitly enables write for both HR roles, leaving any existing Employee permission unchanged. Employee fields enter the assignment evaluation context.
+
+**Conditions**
+
+- The creation check uses document type, role and level.
+- Only the two HR roles receive the explicit write update.
+
+**Edge cases**
+
+- Sites that upgrade receive the same restriction through a patch.
+- Formula evaluation loads the whole employee document, so the field permission level does not keep the value out of the context.
+
+**Evidence** [salary_structure_assignment.py L438–440](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L438-L440) `SalaryStructureAssignment._get_component_eval_context`; [utils.py L109–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L109-L115) `get_component_eval_context`; [setup.py L16–31](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L16-L31) `after_install`; [setup.py L147–168](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L147-L168) `restrict_employee_ctc`; [setup.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L9-L9) `<module>`; [permissions.py L721–758](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L721-L758) `add_permission`; [restrict_employee_ctc.py L4–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/patches/v16_0/restrict_employee_ctc.py#L4-L5) `execute`
+
+**Tests cited** `TestEmployeeCTC.test_ctc_is_on_permission_level_1`
+
+---
+
+<a id="h-pay-slip-371"></a>
+
+### H-PAY-SLIP-371 · Salary repayment flags
+
+`data-model` · trigger `schema` · applies to Loan, Loan Repayment, Salary Slip · confidence high
+
+The Loan salary collection flag defaults off and is displayed for employee applicants. Loan Repayment also defaults the flag off. Enabling it displays and requires the payroll payable account. The hidden employee accounting flag defaults off and has an employee applicant display condition.
+
+**Conditions**
+
+- The Loan salary collection flag defaults off and is displayed for employee applicants.
+- Enabling it displays and requires the payroll payable account.
+
+**Evidence** [salary_slip_loan_utils.py L119–148](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L119-L148) `make_loan_repayment_entry`; [setup.py L1017–1054](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/setup.py#L1017-L1054) `get_salary_slip_loan_fields`
+
+---
+
+<a id="h-pay-slip-372"></a>
+
+### H-PAY-SLIP-372 · Withheld payment basis
+
+`calculation` · trigger `called-by:PayrollEntry.make_bank_entry` · applies to Payroll Entry, Salary Withholding, Journal Entry · confidence high
+
+After checking run write access and payment account, clear employee totals and read the employee accounting setting. Select submitted slips linked to this run and fully inside its dates, taking only Withheld slips for release and excluding them otherwise. Include details counted in totals or excluded from totals but included in accounts. For nonstatistical components add earnings and subtract deductions, also accumulating each category by employee when enabled. With Lending, subtract the last selected row’s repayment once per employee and record nonzero repayments by employee if the map is populated. Only a positive run balance creates a draft crediting the payment account and debiting payroll payable, split by employee when the map has entries. Only release writes the saved journal name to all selected cycles.
+
+**Conditions**
+
+- Payroll Entry write access and a payment account are required.
+- Release selects Withheld slips only. Ordinary payment excludes them.
+- Only a positive run balance after loans creates a draft.
+- Only a populated employee map produces employee debits.
+- The master statistical flag excludes a component from category sums.
+- Lending must be installed for repayment processing.
+
+**Steps**
+
+1. Check permission and payment account before resetting employee totals.
+2. Select the slip details and compute the run balance and optional employee balances.
+3. Deduct loan repayments once per employee when Lending is installed.
+4. Save a draft only for a positive balance, linking selected cycles only for release.
+
+**Settings**
+
+- Payroll Settings `process_payroll_accounting_entry_based_on_employee` enables per-employee accumulation and requires parties on the journal.
+
+**Refused when**
+
+- Lack of payroll write rights prevents payment creation.
+- Missing payment account requires setting one on the payroll run.
+
+**Edge cases**
+
+- Employer contribution rows never enter the amount.
+- Rows excluded from the slip total but included in accounts do enter it, so the payment can differ from the sum of net pay.
+- Nothing here checks for an earlier bank entry of the run, so calling again creates another draft.
+- Amounts are added without rounding until journal lines are built.
+- A run balance of zero or below returns nothing.
+
+**Porting notes**
+
+- The detail query has no explicit ordering. Multiple slips for one employee can make the selected repayment order-dependent.
+
+**Formula**
+
+bank amount = eligible earnings − eligible deductions − loan repayments
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | The draft debits payroll payable in total or by employee and cost center. | The draft credits the payment account once. | Use the payment account for the credit and employee debit conversions and the payable account for a combined debit. Round each account-currency line at journal debit precision. | The payment call only saves a draft. Cancellation of a submitted release clears the linked cycle journal and release flag and recomputes withholding status. |
+
+**Evidence** [payroll_entry.py L1058–1109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1058-L1109) `PayrollEntry.make_bank_entry`; [payroll_entry.py L1111–1150](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1111-L1150) `PayrollEntry.get_salary_slip_details`; [payroll_entry.py L1152–1167](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1152-L1167) `PayrollEntry.process_loan_repayments_for_bank_entry`; [payroll_entry.py L32–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L32-L32) `<module>`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L16–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L16-L19) `if_lending_app_installed.wrapper`; [payroll_entry.py L516–525](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L516-L525) `PayrollEntry.set_employee_based_payroll_payable_entries`; [payroll_entry.py L527–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L527-L571) `PayrollEntry.get_payroll_cost_centers_for_employee`; [payroll_entry.py L1169–1260](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1169-L1260) `PayrollEntry.set_accounting_entries_for_bank_entry`; [payroll_entry.py L1014–1031](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1014-L1031) `PayrollEntry.get_amount_and_exchange_rate_for_journal_entry`; [payroll_entry.py L1008–1012](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1008-L1012) `PayrollEntry.update_accounting_dimensions`; [payroll_entry.py L782–827](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L782-L827) `PayrollEntry.make_journal_entry`; [salary_withholding.py L137–145](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L137-L145) `link_bank_entry_in_salary_withholdings`; [salary_withholding.py L148–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L148-L169) `update_salary_withholding_payment_status`; [hooks.py L204–217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L204-L217) `<module>`; [salary_withholding.py L196–208](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L196-L208) `_update_salary_withholdings`; [salary_withholding.py L172–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L172-L193) `_update_payment_status_in_payroll`
+
+**Tests cited** `TestSalaryWithholding.test_release_withheld_salaries`, `TestSalaryWithholding.test_release_withheld_salaries.test_run_payroll_for_cycle`, `TestPayrollEntry.test_bank_entry_without_payment_account`, `TestPayrollEntry.test_employee_wise_bank_entry_with_cost_centers`, `TestPayrollEntry.test_loan_repayment_from_salary_with_employee_tagging`
+
+**Audit** round 1: incomplete, then corrected
+
+---
+
+<a id="h-pay-slip-373"></a>
+
+### H-PAY-SLIP-373 · Employee payment allocation
+
+`posting` · trigger `called-by:PayrollEntry.make_bank_entry` · applies to Payroll Entry, Salary Withholding, Journal Entry · confidence high
+
+With employee accounting enabled, accumulate nonstatistical earnings and deductions separately by employee and keep the first truthy structure. Subtract deductions and applicable loan repayments from earnings, defaulting missing amounts to zero. For a positive run skip zero employee balances but retain negative ones. Convert each balance using the payment account, multiplying by the run rate and using unit journal rate for company currency, otherwise retaining the amount and run rate. Cache allocations by employee from the newest submitted matching structure assignment effective by run end, indexing percentages by center. If empty, allocate 100 percent to the employee payroll center, then department center if available, then run center in order of preference. Debit payroll payable for each converted percentage share rounded at journal debit precision with employee party, run reference, dimensions, center and exchange rate. Save the draft against a single payment credit and link all selected cycles only for withheld release.
+
+**Conditions**
+
+- Payroll Entry write access and a payment account are required.
+- Release selects Withheld slips only. Ordinary payment excludes them.
+- Only a positive run balance after loans creates a draft.
+- Only a populated employee map produces employee debits.
+- The accounting option must be enabled for category accumulation.
+- Only installed Lending contributes the last selected repayment per employee.
+- A matching assignment must be submitted and effective by run end.
+- Fallback applies only without an allocation.
+
+**Steps**
+
+1. Accumulate amounts by employee and category.
+2. Calculate the net and convert each nonzero amount using payment account currency.
+3. Resolve percentages and round each center debit independently.
+4. Save the draft and update cycle references only for withheld release.
+
+**Settings**
+
+- Payroll Settings `process_payroll_accounting_entry_based_on_employee` enables per-employee accumulation and requires parties on the journal.
+
+**Refused when**
+
+- Lack of payroll write rights prevents payment creation.
+- Missing payment account requires setting one on the payroll run.
+
+**Edge cases**
+
+- Center percentages are not normalised and each line is rounded on its own, with no adjustment for a rounding remainder.
+- The assignment used for centers matches only the employee's first recorded structure.
+
+**Formula**
+
+Employee net = earnings − deductions − loan repayment. Center debit = round(converted employee net × percentage ÷ 100, journal debit precision).
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | The draft debits payroll payable in total or by employee and cost center. | The draft credits the payment account once. | Use the payment account for the credit and employee debit conversions and the payable account for a combined debit. Round each account-currency line at journal debit precision. | The payment call only saves a draft. Cancellation of a submitted release clears the linked cycle journal and release flag and recomputes withholding status. |
+
+**Evidence** [payroll_entry.py L1058–1109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1058-L1109) `PayrollEntry.make_bank_entry`; [payroll_entry.py L1111–1150](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1111-L1150) `PayrollEntry.get_salary_slip_details`; [payroll_entry.py L1152–1167](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1152-L1167) `PayrollEntry.process_loan_repayments_for_bank_entry`; [payroll_entry.py L32–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L32-L32) `<module>`; [salary_slip_loan_utils.py L13–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L13-L21) `if_lending_app_installed`; [salary_slip_loan_utils.py L16–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip_loan_utils.py#L16-L19) `if_lending_app_installed.wrapper`; [payroll_entry.py L516–525](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L516-L525) `PayrollEntry.set_employee_based_payroll_payable_entries`; [payroll_entry.py L527–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L527-L571) `PayrollEntry.get_payroll_cost_centers_for_employee`; [payroll_entry.py L1169–1260](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1169-L1260) `PayrollEntry.set_accounting_entries_for_bank_entry`; [payroll_entry.py L1014–1031](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1014-L1031) `PayrollEntry.get_amount_and_exchange_rate_for_journal_entry`; [payroll_entry.py L1008–1012](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1008-L1012) `PayrollEntry.update_accounting_dimensions`; [payroll_entry.py L782–827](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L782-L827) `PayrollEntry.make_journal_entry`; [salary_withholding.py L137–145](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L137-L145) `link_bank_entry_in_salary_withholdings`; [salary_withholding.py L148–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L148-L169) `update_salary_withholding_payment_status`; [hooks.py L204–217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L204-L217) `<module>`; [salary_withholding.py L196–208](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L196-L208) `_update_salary_withholdings`; [salary_withholding.py L172–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_withholding/salary_withholding.py#L172-L193) `_update_payment_status_in_payroll`
+
+**Tests cited** `TestSalaryWithholding.test_release_withheld_salaries`, `TestPayrollEntry.test_employee_wise_bank_entry_with_cost_centers`, `TestPayrollEntry.test_skip_bank_entry_for_employees_with_zero_amount`
+
+**Audit** round 1: incomplete, then corrected
 
 ---

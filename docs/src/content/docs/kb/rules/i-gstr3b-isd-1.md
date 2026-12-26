@@ -93,6 +93,10 @@ Each row adds duty to assessable value without multiplying by quantity. The bill
 
 - The calculation visits every bill item.
 
+**Edge cases**
+
+- The duty and taxable totals are not rounded here, and this step does not default a missing `assessable_value` or `customs_duty` to zero.
+
 **Formula**
 
 `taxable_value` = `assessable_value` + `customs_duty`. Each header total is the sum of the corresponding row values.
@@ -121,11 +125,15 @@ The bill supplies current taxable value as both net rates, together with tax cat
 2. Validate that list against the bill date, company, category and current taxable value.
 3. Retain a qualifying selection. If alternatives exist and the selection fails, replace it with the first candidate and notify the user.
 
+**Edge cases**
+
+- The template check runs before this pass recomputes `taxable_value`, so the value compared with the template's rate range is the one the row held beforehand, not assessable value plus duty as just edited.
+
 **Porting notes**
 
 - The lookup precedes recomputation of row taxable values.
 
-**Evidence** [bill_of_entry.py L281–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L281-L318) `BillofEntry.validate_item_tax_template`
+**Evidence** [bill_of_entry.py L281–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L281-L318) `BillofEntry.validate_item_tax_template`; [bill_of_entry.py L131–136](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L131-L136) `BillofEntry.set_taxes_and_totals`
 
 ---
 
@@ -548,11 +556,15 @@ Defaults apply to the target or to the source itself when no target is supplied.
 1. For a missing IGST row, look up a rate by account on a Purchase Taxes and Charges Template, falling back to zero.
 2. Clear placeholder charges only if none has an account. Append an On Net Total charge typed `igst` and recalculate.
 
+**Refused when**
+
+- If GST Settings has no Input account row at all for the company, the account lookup raises an error naming the account type and company, so the items are not fetched or mapped.
+
 **Edge cases**
 
 - There is no explicit template ordering or company filter on the rate query.
 
-**Evidence** [bill_of_entry.py L472–512](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L472-L512) `set_missing_values`
+**Evidence** [bill_of_entry.py L472–512](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L472-L512) `set_missing_values`; [__init__.py L796–815](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L796-L815) `<module>`
 
 **Tests cited** `TestBillofEntry.test_get_items_keeps_existing_rows`
 
@@ -576,6 +588,10 @@ The item endpoint checks draft status first. An empty purchase selection then pr
 - An empty selection stops retrieval with a notice that no purchase invoices were chosen.
 - Missing bill write access denies the operation.
 - Missing purchase read access denies the operation.
+
+**Edge cases**
+
+- Both permission checks are for the document type as a whole. The endpoint does not check access to each selected Purchase Invoice.
 
 **Evidence** [bill_of_entry.py L405–416](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L405-L416) `BillofEntry.get_items_from_purchase_invoice`
 
@@ -659,6 +675,10 @@ The mapper omits the posting date and keeps only positive pending rows. It maps 
 
 - The source is a submitted Overseas or SEZ Purchase Invoice and passes mapper permissions.
 
+**Steps**
+
+1. On a submitted purchase that needs a Bill of Entry and still has a line with positive pending quantity, the form offers a Create action for the customs draft.
+
 **Refused when**
 
 - The mapper rejects a source outside the submitted import categories or lacking required access.
@@ -666,8 +686,9 @@ The mapper omits the posting date and keeps only positive pending rows. It maps 
 **Edge cases**
 
 - The mapping condition itself does not prorate assessable value for a partial quantity.
+- The pending-quantity flag that shows the action is computed when the purchase form is loaded.
 
-**Evidence** [bill_of_entry.py L515–520](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L515-L520) `make_bill_of_entry`; [bill_of_entry.py L526–552](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L526-L552) `make_bill_of_entry`; [bill_of_entry.py L521–524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L521-L524) `make_bill_of_entry.update_item_qty`; [__init__.py L92–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L92-L92) `<module>`
+**Evidence** [bill_of_entry.py L515–520](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L515-L520) `make_bill_of_entry`; [bill_of_entry.py L526–552](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L526-L552) `make_bill_of_entry`; [bill_of_entry.py L521–524](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L521-L524) `make_bill_of_entry.update_item_qty`; [__init__.py L92–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L92-L92) `<module>`; [purchase_invoice.js L71–81](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/purchase_invoice.js#L71-L81) `<module>`; [purchase_invoice.py L42–46](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/purchase_invoice.py#L42-L46) `<module>`
 
 **Tests cited** `TestBillofEntry.test_create_bill_of_entry`, `TestBillofEntry.test_project_in_gl_entries`, `TestBillofEntry.test_create_bill_of_entry_for_sez_goods_only`, `TestBillofEntry.test_sez_pending_boe_qty`
 
@@ -688,6 +709,10 @@ The bill reads pending quantities by purchase detail and compares each row indep
 **Refused when**
 
 - An excess identifies the item whose quantity exceeds its pending amount.
+
+**Edge cases**
+
+- Two rows of the same bill that reference one purchase line are each compared with the full pending quantity and are not added together, so their combined quantity can exceed it and leave the pending quantity negative after submission.
 
 **Porting notes**
 
@@ -784,12 +809,13 @@ The bill marks asset codes and copies purchase line expense accounts by detail. 
 **Edge cases**
 
 - A zero amount leaves valuation unchanged.
+- The Bill of Entry item has no stored `valuation_rate` field among its fields, so this value lives only on the in-memory row and is recomputed when the landed cost voucher is prepared.
 
 **Formula**
 
 Ineligible amount = sum of absolute CGST, SGST, IGST and both cess amounts.
 
-**Evidence** [bill_of_entry.py L79–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L79-L79) `BillofEntry.validate`; [ineligible_itc.py L490–502](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L490-L502) `<module>`; [ineligible_itc.py L424–450](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L424-L450) `<module>`; [ineligible_itc.py L42–64](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L42-L64) `<module>`; [ineligible_itc.py L87–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L87-L111) `<module>`; [ineligible_itc.py L298–326](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L298-L326) `<module>`; [ineligible_itc.py L486–487](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L486-L487) `<module>`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [ineligible_itc.py L21–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L21-L30) `<module>`; [transaction.py L195–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L195-L202) `<module>`
+**Evidence** [bill_of_entry.py L79–79](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L79-L79) `BillofEntry.validate`; [ineligible_itc.py L490–502](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L490-L502) `<module>`; [ineligible_itc.py L424–450](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L424-L450) `<module>`; [ineligible_itc.py L42–64](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L42-L64) `<module>`; [ineligible_itc.py L87–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L87-L111) `<module>`; [ineligible_itc.py L298–326](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L298-L326) `<module>`; [ineligible_itc.py L486–487](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L486-L487) `<module>`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [ineligible_itc.py L21–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L21-L30) `<module>`; [transaction.py L195–202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L195-L202) `<module>`; [bill_of_entry_item.json L9–42](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry_item/bill_of_entry_item.json#L9-L42) `<module>`
 
 ---
 
@@ -900,7 +926,7 @@ The final row credits the customs payable account for the entire amount payable 
 
 `posting` · trigger `on_submit` · applies to Bill of Entry, Bill of Entry Item · India-specific · confidence high
 
-For each affected item, debit company GST expense and credit each input account. For nonstock, nonasset items first credit GST expense and debit the item expense account if found. Use bill or company cost center, preferring item center on the item debit. Returns exchange sides. Account currency takes the same amounts and transaction currency divides by conversion rate or unity.
+On submission, for each item with a nonzero ineligible tax amount the bill debits the company's default GST expense account with that amount and credits each input tax account with its component. For an item that is neither a fixed asset nor flagged as a stock item, it first also credits GST expense and debits the item's expense account, taken from the purchase line, when one is found. The stock flag is set only under perpetual inventory, so with perpetual inventory off a stock item follows this expense path too. Rows use the bill cost center or else the company cost center, and the item's cost center is preferred on the expense debit. Company and account currency take the same amounts and the transaction currency amount divides by the conversion rate, or by 1 when the bill has none.
 
 **Conditions**
 
@@ -920,7 +946,7 @@ For each affected item, debit company GST expense and credit each input account.
 |---|---|---|---|---|
 | general | GST expense, then applicable item expense | Input tax accounts, with GST expense credited for the transfer | Ineligible item components at account value | Cancellation reverses the voucher entries. |
 
-**Evidence** [bill_of_entry.py L84–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L84-L84) `BillofEntry.on_submit`; [bill_of_entry.py L91–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L91-L93) `BillofEntry.on_cancel`; [ineligible_itc.py L505–512](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L505-L512) `<module>`; [ineligible_itc.py L66–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L66-L85) `<module>`; [ineligible_itc.py L452–456](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L452-L456) `<module>`; [ineligible_itc.py L21–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L21-L30) `<module>`; [ineligible_itc.py L126–152](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L126-L152) `<module>`; [ineligible_itc.py L163–203](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L163-L203) `<module>`; [ineligible_itc.py L281–296](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L281-L296) `<module>`; [ineligible_itc.py L332–333](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L332-L333) `<module>`
+**Evidence** [bill_of_entry.py L84–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L84-L84) `BillofEntry.on_submit`; [bill_of_entry.py L91–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L91-L93) `BillofEntry.on_cancel`; [ineligible_itc.py L505–512](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L505-L512) `<module>`; [ineligible_itc.py L66–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L66-L85) `<module>`; [ineligible_itc.py L452–456](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L452-L456) `<module>`; [ineligible_itc.py L21–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L21-L30) `<module>`; [ineligible_itc.py L126–152](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L126-L152) `<module>`; [ineligible_itc.py L163–203](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L163-L203) `<module>`; [ineligible_itc.py L281–296](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L281-L296) `<module>`; [ineligible_itc.py L332–333](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L332-L333) `<module>`; [ineligible_itc.py L110–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L110-L111) `<module>`; [ineligible_itc.py L24–27](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L24-L27) `<module>`
 
 ---
 
@@ -994,6 +1020,7 @@ The returned Bank Entry dates both posting and cheque today and identifies the b
 **Edge cases**
 
 - The server does not require a positive balance here.
+- Neither journal row's amount is re-checked, so a fully paid bill produces rows of zero. When the company has neither a default bank nor a default cash account the credit row is added without an account.
 
 **Evidence** [bill_of_entry.py L555–560](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L555-L560) `make_journal_entry_for_payment`; [bill_of_entry.py L588–603](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L588-L603) `make_journal_entry_for_payment`; [bill_of_entry.py L561–586](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L561-L586) `make_journal_entry_for_payment.set_missing_values`
 
@@ -1045,7 +1072,7 @@ For stock-updating invoices the helper uses the selected purchase rows. Otherwis
 
 `calculation` · trigger `called-by:make_landed_cost_voucher` · applies to Bill of Entry, Bill of Entry Item · India-specific · confidence medium
 
-The helper fetches all submitted receipt rows referencing that invoice. It links each to the bill through its purchase line and apportions duty in proportion to received quantity, without rounding.
+When a purchase did not update stock and its first billed line has no purchase receipt, the helper fetches every submitted Purchase Receipt row that references that invoice. Each receipt row gets the duty of the invoice line it points to, multiplied by the receipt quantity and divided by the invoice line quantity, without rounding, and it is linked to the matching bill row.
 
 **Conditions**
 
@@ -1053,11 +1080,8 @@ The helper fetches all submitted receipt rows referencing that invoice. It links
 
 **Edge cases**
 
-- Missing detail mappings or zero invoice quantities have no protective fallback.
-
-**Open questions**
-
-- Does the caller guarantee complete coverage of receipt lines when a bill covers only part of the purchase?
+- The fetch is by invoice, not by billed line. A receipt row for an invoice line that is not on the bill has no duty and no quantity in the lookups, so the multiplication fails and the landed cost voucher cannot be created.
+- A zero invoice quantity has no protective fallback.
 
 **Formula**
 
@@ -1095,21 +1119,27 @@ The mapper returns a Landed Cost Voucher without a local source status predicate
 
 `calculation` · trigger `called-by:make_landed_cost_voucher` · applies to Bill of Entry, Bill of Entry Item · India-specific · confidence high
 
-Each target row receives duty and bill detail by purchase receipt item key. A customs expense charge takes the summed duty. A mismatch with source duty produces a manual review warning and processing continues with the GST expense adjustment.
+The voucher first loads every stock-item and fixed-asset line of each referenced document, not only the billed ones, and the user must be allowed to select that document. Each loaded line then takes its duty and bill row from the duty map by its receipt line key, and one charge on the customs expense account takes the summed duty. When that sum is not exactly equal to the bill's `total_customs_duty`, a warning asks for a manual check and processing continues with the GST expense adjustment.
 
 **Conditions**
 
 - The target has loaded movement rows.
 
+**Refused when**
+
+- A user without select permission on a referenced document is refused.
+
 **Edge cases**
 
-- A missing movement key has no fallback at assignment.
+- A loaded line that is absent from the duty map, such as a stock line of the same receipt or stock-updating invoice that the bill does not include, has no fallback and the preparation fails.
+- Billed lines of items that are neither stock nor fixed assets are not loaded, so their duty is left out and the warning appears.
+- The equality test uses no rounding tolerance, so apportioned fractions can trigger the warning.
 
 **Formula**
 
 Customs charge = sum of assigned applicable charges.
 
-**Evidence** [bill_of_entry.py L634–654](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L634-L654) `make_landed_cost_voucher.set_missing_values`
+**Evidence** [bill_of_entry.py L634–654](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L634-L654) `make_landed_cost_voucher.set_missing_values`; [landed_cost_voucher.py L61–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L61-L83) `<module>`; [landed_cost_voucher.py L608–641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py#L608-L641) `<module>`
 
 **Tests cited** `TestBillofEntry.test_create_bill_of_entry`, `TestBillofEntry.test_non_gst_charge_in_boe`
 
@@ -1130,12 +1160,13 @@ The helper reruns bill valuation and adds the full matching valuation rate to ea
 **Edge cases**
 
 - Split receipts can repeat the full rate for one bill item.
+- This path calls the Bill of Entry valuation directly, so the exclusions for opening entries and for companies outside India or unregistered that apply during validation and posting are not tested here.
 
 **Formula**
 
 Added charge = sum of linked nonzero valuation rates across target rows.
 
-**Evidence** [bill_of_entry.py L654–654](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L654-L654) `make_landed_cost_voucher.set_missing_values`; [ineligible_itc.py L458–484](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L458-L484) `<module>`; [ineligible_itc.py L515–516](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L515-L516) `<module>`
+**Evidence** [bill_of_entry.py L654–654](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.py#L654-L654) `make_landed_cost_voucher.set_missing_values`; [ineligible_itc.py L458–484](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L458-L484) `<module>`; [ineligible_itc.py L515–516](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L515-L516) `<module>`; [ineligible_itc.py L497–499](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/ineligible_itc.py#L497-L499) `<module>`
 
 ---
 
@@ -1199,6 +1230,10 @@ Clearing company clears just its GSTIN in this handler. Otherwise the form choos
 
 - The company changes.
 
+**Edge cases**
+
+- The two account fields are overwritten with the company's current defaults even when the user had already chosen accounts, and a company without a default leaves that field empty.
+
 **Evidence** [bill_of_entry.js L69–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/bill_of_entry/bill_of_entry.js#L69-L84) `<module>`
 
 ---
@@ -1235,6 +1270,11 @@ Editing either base field updates taxable value and its document sum. Duty edits
 **Conditions**
 
 - The user edits assessable value, duty or header totals, or removes an item.
+
+**Edge cases**
+
+- Removing a row refreshes only `total_taxable_value`. The handler does not recompute `total_customs_duty`, so the header keeps the removed row's duty until another duty edit or a server-side recalculation.
+- None of these client sums applies a rounding step of its own.
 
 **Formula**
 
@@ -1375,7 +1415,16 @@ A company-only invoice clears populated party type and party and leaves the inte
 
 - The controller initializes party fields.
 
-**Evidence** [isd_controller.py L66–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L66-L77) `ISDController.setup_party_fields`
+**Refused when**
+
+- The party account lookup refuses a user who may not read the account it resolves.
+
+**Edge cases**
+
+- The party account is looked up only when `isd_provisional_account` is empty, so an account left over from an earlier party is kept and validated instead of the new party's account.
+- With a party type of Customer or Supplier but no party, the lookup returns the company's default receivable or payable account.
+
+**Evidence** [isd_controller.py L66–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L66-L77) `ISDController.setup_party_fields`; [party.py L511–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L511-L513) `get_party_account`; [party.py L534–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L534-L539) `find_party_account`; [party.py L570–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L570-L576) `check_account_permission`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_party_account_validations`, `IntegrationTestISDDistributionInvoice.test_against_party_gl_entries`
 
@@ -1544,6 +1593,10 @@ The server overwrites both supply locations from their respective addresses and 
 **Conditions**
 
 - The address checks have passed.
+
+**Edge cases**
+
+- The hyphenated value is built whenever the state name is present, even if the state number is missing, in which case the number part is the text form of an empty value.
 
 **Evidence** [isd_controller.py L185–187](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L185-L187) `ISDController.set_pos_from_address`; [isd_controller.py L189–191](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L189-L191) `ISDController.set_address_display`; [isd.py L237–243](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L237-L243) `get_place_of_supply_for_address`
 
@@ -1740,6 +1793,10 @@ Start each of IGST, CGST, SGST and the two cess heads at zero. The distributor s
 
 - Source rows are available for aggregation.
 
+**Edge cases**
+
+- On the distributing side the head balances stay split by the source head even for an inter-state distribution. The row-level merger into integrated tax is not applied to these balances, so CGST and SGST input accounts are still the ones credited.
+
 **Formula**
 
 Head balance = sum of rounded row contributions for that side.
@@ -1771,8 +1828,13 @@ After precision setup, existing rows take their type from the account map. The c
 
 - Accounts outside the input set stop validation with a list of rows and accounts.
 - Denied company permission prevents input account retrieval.
+- The input account lookup is refused when GST Settings holds no Input account row for the company, even if the invoice has no tax rows.
 
-**Evidence** [isd_controller.py L309–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L309-L314) `ISDController.set_taxes_and_totals`; [isd_controller.py L327–333](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L327-L333) `ISDController.set_gst_tax_type`; [isd_controller.py L335–343](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L335-L343) `ISDController.validate_gst_tax_rows`; [isd.py L252–255](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L252-L255) `get_input_gst_accounts`
+**Edge cases**
+
+- The input accounts are fetched on every run of this step, including for an empty tax table.
+
+**Evidence** [isd_controller.py L309–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L309-L314) `ISDController.set_taxes_and_totals`; [isd_controller.py L327–333](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L327-L333) `ISDController.set_gst_tax_type`; [isd_controller.py L335–343](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L335-L343) `ISDController.validate_gst_tax_rows`; [isd.py L252–255](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L252-L255) `get_input_gst_accounts`; [__init__.py L799–813](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L799-L813) `get_gst_accounts_by_type`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_tax_row_validations`, `IntegrationTestISDRecipientInvoice.test_gst_account_type_validations`
 
@@ -1784,11 +1846,15 @@ After precision setup, existing rows take their type from the account map. The c
 
 `state` · trigger `validate` · applies to ISD Distribution Invoice, ISD Recipient Invoice, ISD Source Item, ISD Tax Item · India-specific · confidence high
 
-The controller empties taxes, sets totals and provisional values and returns before checking missing accounts, building tax rows or checking interstate types. Distributors always follow the regular path. With GSTIN present and address absent the recipient also follows that path.
+On an ISD Recipient Invoice whose recipient counts as unregistered, the controller empties the tax table, computes the header totals and provisional values, and stops. It does not check for missing input accounts, build tax rows or check the inter-state heads. The recipient counts as unregistered when the company GSTIN is empty, or when a company address is set and its GST category is Unregistered. A distribution invoice, and a recipient with a GSTIN but no company address, follow the regular path.
 
 **Conditions**
 
 - This is a receipt with no company GSTIN or a company address categorized Unregistered.
+
+**Edge cases**
+
+- Distributed CGST and SGST on an inter-state receipt are accepted for an unregistered recipient, because the head check is never reached.
 
 **Evidence** [isd_controller.py L49–60](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L49-L60) `ISDController.is_recipient_side_and_unregistered`; [isd_controller.py L315–325](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L315-L325) `ISDController.set_taxes_and_totals`
 
@@ -1834,6 +1900,10 @@ Without source items the taxes table is cleared. Otherwise each configured head 
 
 - The regular tax path runs.
 
+**Edge cases**
+
+- A row of the same tax type that appears twice is not merged. Only the last such row has its account overwritten here.
+
 **Evidence** [isd_controller.py L365–382](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L365-L382) `ISDController.set_tax_accounts`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_tax_row_validations`
@@ -1846,7 +1916,7 @@ Without source items the taxes table is cleared. Otherwise each configured head 
 
 `calculation` · trigger `called-by:set_tax_totals` · applies to ISD Distribution Invoice, ISD Recipient Invoice, ISD Source Item, ISD Tax Item · India-specific · confidence high
 
-When expense distribution is disabled every distributed expense is zeroed. The header sums distributed tax components across source rows at total tax precision. Expense uses the precision requested for `distributed_expense`, even though the result goes to `total_expense`.
+When the controller refreshes header totals with expense sharing disabled, it first sets every row's distributed expense to zero. It sums the five distributed tax components of all source rows into `total_tax` and rounds that sum at the `total_tax` precision. It sums distributed expense into `total_expense` but asks the invoice header for the precision of `distributed_expense`. That field belongs to the source rows, not the header, so the lookup returns no precision and `total_expense` is left unrounded by this step.
 
 **Conditions**
 
@@ -1858,9 +1928,9 @@ When expense distribution is disabled every distributed expense is zeroed. The h
 
 **Formula**
 
-Tax = rounded sum of all five distributed components across all rows. Expense = rounded sum of distributed expense.
+`total_tax` = rounded sum of the five distributed components over all rows. `total_expense` = unrounded sum of distributed expense over all rows.
 
-**Evidence** [isd_controller.py L384–396](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L384-L396) `ISDController.set_tax_totals`; [isd_controller.py L412–416](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L412-L416) `ISDController.set_tax_totals`; [isd.py L33–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L33-L35) `sum_row_tax_by_type`; [isd.py L107–108](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L107-L108) `distribute_expense_with_isd_credit`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`
+**Evidence** [isd_controller.py L384–396](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L384-L396) `ISDController.set_tax_totals`; [isd_controller.py L412–416](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L412-L416) `ISDController.set_tax_totals`; [isd.py L33–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L33-L35) `sum_row_tax_by_type`; [isd.py L107–108](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L107-L108) `distribute_expense_with_isd_credit`; [__init__.py L15–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L15-L23) `<module>`; [document.py L3570–3579](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3570-L3579) `Document.precision`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_grand_total_is_served_by_the_controller`, `IntegrationTestISDRecipientInvoice.test_expense_not_distributed_gl_entries`
 
@@ -1882,7 +1952,11 @@ At source precision a nonzero entered amount is forbidden for a calculated zero 
 
 - An unsupported nonzero amount identifies the invalid tax component.
 
-**Evidence** [isd_controller.py L397–410](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L397-L410) `ISDController.set_tax_totals`
+**Edge cases**
+
+- This step runs a second time after a distribution is clamped to the purchase invoice limits. If clamping brings a head to zero while its tax row still holds the earlier nonzero amount, the invalid tax entry refusal fires.
+
+**Evidence** [isd_controller.py L397–410](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L397-L410) `ISDController.set_tax_totals`; [isd_distribution_invoice.py L308–314](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py#L308-L314) `ISDDistributionInvoice.clamp_to_distribution_limits`; [isd_distribution_invoice.py L386–390](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.py#L386-L390) `ISDDistributionInvoice.clamp_itc_surplus`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_tax_row_validations`
 
@@ -1926,11 +2000,17 @@ Keep a supplied provisional account. If absent use the resolved party account in
 
 - Company `default_isd_provisional_account` supplies the company-only fallback.
 
+**Refused when**
+
+- The selected clearing account is blank.
+- The selected clearing account belongs to a different company.
+- The selected clearing account is a group account.
+
 **Formula**
 
 `isd_provisional_amount` = rounded(`total_tax` + `total_expense`).
 
-**Evidence** [isd_controller.py L440–449](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L440-L449) `ISDController.set_provisional_values`
+**Evidence** [isd_controller.py L440–449](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L440-L449) `ISDController.set_provisional_values`; [isd_controller.py L263–278](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L263-L278) `ISDController._validate_account`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_grand_total_is_served_by_the_controller`, `IntegrationTestISDDistributionInvoice.test_against_party_gl_entries`
 
@@ -1960,7 +2040,7 @@ The controller exempts GL Entry and Payment Ledger Entry links, then requests re
 
 `state` · trigger `on_trash` · applies to ISD Distribution Invoice, ISD Recipient Invoice, ISD Source Item, ISD Tax Item · India-specific · confidence high
 
-Remove repost and unreconcile references first. Only when linked-ledger deletion is enabled does the controller delete both general and payment ledger entries matching voucher type and number.
+When an ISD invoice is deleted, the controller first cleans up repost references and unreconcile references to it. It then reads Accounts Settings `delete_linked_ledger_entries`. Only when that switch is on does it delete the GL Entry and Payment Ledger Entry records whose voucher type and number match the invoice. When the switch is off, those ledger records are left in place.
 
 **Conditions**
 
@@ -1970,7 +2050,11 @@ Remove repost and unreconcile references first. Only when linked-ledger deletion
 
 - Accounts Settings `delete_linked_ledger_entries` enables physical deletion.
 
-**Evidence** [isd_controller.py L457–465](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L457-L465) `ISDController.on_trash`
+**Porting notes**
+
+- Removal of the repost and unreconcile references edits other documents with permission checks bypassed.
+
+**Evidence** [isd_controller.py L457–465](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd_controller.py#L457-L465) `ISDController.on_trash`; [accounts_controller.py L540–545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L540-L545) `AccountsController._remove_references_in_unreconcile`; [accounts_controller.py L585–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L585-L596) `AccountsController._remove_references_in_repost_doctypes`
 
 ---
 
@@ -2066,6 +2150,11 @@ The recipient uses the GST expense default for the entire numeric header tax and
 
 - The receiving side is unregistered.
 
+**Edge cases**
+
+- The GST expense default is demanded before the amount is examined, so a missing default refuses submission even when `total_tax` is zero and no tax entry would be written.
+- Distributed expense is still posted separately when expense sharing is enabled.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
@@ -2142,6 +2231,12 @@ Round distributed components to source precision. For an interstate distributor 
 
 - The invoice is ineligible, has source rows and is not an unregistered receipt.
 
+**Edge cases**
+
+- The halving applies to the whole distributed integrated amount of the row, including any share that came from integrated tax on the source line.
+- The halves are computed per row, while the tax table amounts were aggregated per source head, so the reversal can differ from the original credit by a rounding unit.
+- A nonzero adjusted component whose tax type has no row in the tax table makes the later account lookup fail.
+
 **Formula**
 
 CGST = rounded(IGST ÷ 2). SGST = rounded(IGST − CGST).
@@ -2201,6 +2296,10 @@ Offset each row reversal on GST expense on the credit side for distributions or 
 **Settings**
 
 - GST Settings `distribute_expense_with_isd_credit` enables the transfer.
+
+**Edge cases**
+
+- The net effect on a distribution is a debit to the input tax accounts and a credit to the row expense head. On a receipt it is a credit to the input tax accounts and a debit to the row expense head.
 
 **Ledger effects**
 
@@ -2312,7 +2411,7 @@ Interstate = import category or unequal places of supply.
 
 `calculation` · trigger `called-by:calculate_distribution` · applies to ISD Distribution Invoice, ISD Recipient Invoice, ISD Source Item · India-specific · confidence high
 
-Compute each absolute tax component times signed turnover fraction separately and round at distributed IGST precision. Interstate rows add the three rounded GST shares into rounded integrated credit and clear both local heads. Local rows preserve all three types. Each cess always stays separate.
+Compute each absolute tax component times signed turnover fraction separately and round at distributed IGST precision. Interstate rows add the three rounded GST shares into rounded integrated credit and clear both local heads. Local rows preserve all three types. Each cess always stays separate. The signed fraction is branch turnover over total turnover, negated for a credit note, and zero when total turnover is zero ([I-GSTR3B-ISD-072](/kb/rules/i-gstr3b-isd-1/#i-gstr3b-isd-072)). Only the distributing side derives shares from the original totals; the receiving side reads the stored distributed amounts, rounded to the precision passed in.
 
 **Conditions**
 
@@ -2322,7 +2421,7 @@ Compute each absolute tax component times signed turnover fraction separately an
 
 Interstate `distributed_igst` = rounded(sum of rounded IGST, CGST and SGST shares).
 
-**Evidence** [isd.py L127–152](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L127-L152) `calculate_distribution`; [isd.py L111–124](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L111-L124) `get_row_itc`
+**Evidence** [isd.py L127–152](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L127-L152) `calculate_distribution`; [isd.py L111–124](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L111-L124) `get_row_itc`; [isd.py L95–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L95-L104) `get_distribution_ratio`
 
 **Tests cited** `IntegrationTestISDDistributionInvoice.test_igst_pi_same_state_distribution_stays_igst`, `IntegrationTestISDDistributionInvoice.test_intra_state_pi_same_state_distribution_keeps_cgst_sgst`, `IntegrationTestISDDistributionInvoice.test_intra_state_pi_inter_state_distribution_recipient_igst_only`, `IntegrationTestISDDistributionInvoice.test_return_purchase_invoice_is_distributed_as_a_credit_note`
 
@@ -2386,7 +2485,11 @@ Read purchase lines in index order. Map name to purchase line key, expense accou
 
 - The parent purchase matches and any supplied eligibility value matches after integer conversion.
 
-**Evidence** [isd.py L167–194](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L167-L194) `_get_source_items_from_purchase_invoice`
+**Edge cases**
+
+- The reader filters only on the parent purchase and the optional eligibility value; it does not itself check the status of the purchase or skip any line.
+
+**Evidence** [isd.py L167–194](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L167-L194) `_get_source_items_from_purchase_invoice`; [isd.py L159–164](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L159-L164) `get_source_items_from_purchase_invoice`
 
 **Tests cited** `IntegrationTestISDBulkDistribution.test_one_draft_per_row_carrying_its_own_source_items`
 
@@ -2554,6 +2657,10 @@ Recompute only downstream type and party fields. Party mode defaults the type to
 
 - The changed field is company, party mode, party type or party, in that order.
 
+**Edge cases**
+
+- Any party type other than Customer is searched with the internal supplier flag.
+
 **Evidence** [isd.py L263–267](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L263-L267) `_resolve_isd_party_type`; [isd.py L270–282](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L270-L282) `_resolve_isd_party`; [isd.py L368–375](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L368-L375) `get_isd_autofill_values`
 
 ---
@@ -2590,7 +2697,15 @@ With no company return null. Use the company default outside party mode. In part
 
 - Company `default_isd_provisional_account` supplies the internal transfer account.
 
-**Evidence** [isd.py L305–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L305-L318) `_resolve_isd_provisional_account`; [isd.py L375–375](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L375-L375) `get_isd_autofill_values`
+**Refused when**
+
+- The lookup refuses a user who may not read the party account it resolves.
+
+**Edge cases**
+
+- In party mode with a party type of Customer or Supplier but no party, the result is the company's default receivable or payable account, not an empty value.
+
+**Evidence** [isd.py L305–318](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L305-L318) `_resolve_isd_provisional_account`; [isd.py L375–375](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L375-L375) `get_isd_autofill_values`; [party.py L511–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L511-L513) `get_party_account`; [party.py L534–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L534-L539) `find_party_account`; [party.py L570–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L570-L576) `check_account_permission`
 
 ---
 
@@ -2605,6 +2720,11 @@ Without party address or company retain the supplied branch turnover. Otherwise 
 **Conditions**
 
 - The requested type is a distribution invoice.
+
+**Edge cases**
+
+- The looked-up value is returned on every distribution-side autofill, so a state with no matching Turnover Record replaces a typed branch turnover with an empty value.
+- No ordering is specified when several records overlap the period.
 
 **Evidence** [isd.py L341–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L341-L348) `_resolve_recipient_branch_turnover`; [isd.py L383–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L383-L386) `get_isd_autofill_values`; [turnover_record.py L56–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L75) `<module>`
 
@@ -2631,7 +2751,11 @@ The address endpoint checks read access to the specific party and general read a
 - Missing Address read access blocks lookup.
 - Missing Turnover Record read access blocks lookup.
 
-**Evidence** [isd.py L390–403](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L390-L403) `get_distribution_addresses`
+**Edge cases**
+
+- The `company` argument, which selects whose Turnover Record amounts are joined, is not itself permission-checked here; only the party is.
+
+**Evidence** [isd.py L390–403](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L390-L403) `get_distribution_addresses`; [isd.py L409–437](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L409-L437) `get_distribution_addresses`
 
 ---
 
@@ -2650,8 +2774,10 @@ The query optionally restricts address by name. It left joins company turnover b
 **Edge cases**
 
 - No disabled-address filter or distinct projection appears here.
+- The join adds no overlap de-duplication, so an address with two Turnover Record rows overlapping the period is returned twice.
+- The dialog sends its distribution posting date as `pi_posting_date`, so the period is the year before the distribution date, not before the purchase invoice date.
 
-**Evidence** [isd.py L403–437](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L403-L437) `get_distribution_addresses`; [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `<module>`
+**Evidence** [isd.py L403–437](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L403-L437) `get_distribution_addresses`; [turnover_record.py L56–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L62) `<module>`; [isd.js L314–323](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L314-L323) `<module>`
 
 ---
 

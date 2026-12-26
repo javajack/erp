@@ -1873,6 +1873,10 @@ The expense account `expenses_added_to_stock_account` and its contra account `ex
 2. If the main account is blank use the item group row, and if still blank use the brand row.
 3. Fill each blank field from the Company.
 
+**Refused when**
+
+- The caller refuses the posting when either `expenses_added_to_stock_account` or `expenses_added_to_stock_contra_account` is still blank; the user is told to set the named field in the Company or in the Item Defaults of the item.
+
 **Edge cases**
 
 - The function itself raises nothing. Its caller books nothing for a zero amount or a non-stock item and refuses posting when either account stays blank.
