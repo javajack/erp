@@ -1,0 +1,1406 @@
+---
+title: "E-ACC-RPT-CORE-2: rules 121 to 216"
+description: "Rule catalogue for Financial statements, ledgers and receivable or payable reports (part 2), part 2 of 2."
+sidebar:
+  hidden: true
+tableOfContents: false
+pagefind: true
+---
+
+
+Part 2 of 2 for [Financial statements, ledgers and receivable or payable reports (part 2)](/kb/accounting/e-acc-rpt-core-2/). Source: `frappe/erpnext` at `3eb2a9435466`.
+
+<a id="e-acc-rpt-core-2-121"></a>
+
+### E-ACC-RPT-CORE-2-121 · General Ledger: ledger columns read and remarks
+
+`report` · trigger `report:General Ledger, called-by:general_ledger.execute, execute_snapshot_report, called-by:cogs_by_item_group` · applies to General Ledger · confidence high
+
+The report reads General Ledger entries of the company that satisfy the report conditions: identifier, posting date, account, party, voucher, voucher subtype, cost centre, project, against voucher, account currency, against accounts, opening flag, creation time and the debit and credit in company and account currency. Accounting dimension fields are added when requested, and the transaction currency fields when `add_values_in_transaction_currency` is set. With `show_remarks`, remarks are read, cut to Accounts Settings `general_ledger_remarks_length` characters when that is set.
+
+**Settings**
+
+- Accounts Settings `general_ledger_remarks_length` limits the remarks text.
+
+**Evidence** [general_ledger.py L168–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L168-L177) `get_gl_entries`; [general_ledger.py L194–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L194-L219) `get_gl_entries`
+
+---
+
+<a id="e-acc-rpt-core-2-122"></a>
+
+### E-ACC-RPT-CORE-2-122 · General Ledger: ordering of entries
+
+`report` · trigger `report:General Ledger, called-by:general_ledger.execute, execute_snapshot_report` · applies to General Ledger · confidence high
+
+Entries are ordered by posting date, account and creation time; by posting date and creation time when dimensions are included. Grouping by voucher (unconsolidated) orders by posting date, voucher type and voucher number, and grouping by account orders by account, posting date and creation time. The grouping choice overrides the dimension ordering.
+
+**Evidence** [general_ledger.py L179–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L179-L187) `get_gl_entries`
+
+---
+
+<a id="e-acc-rpt-core-2-123"></a>
+
+### E-ACC-RPT-CORE-2-123 · General Ledger: party names and presentation currency conversion
+
+`calculation` · trigger `report:General Ledger, called-by:general_ledger.execute, execute_snapshot_report` · applies to General Ledger · confidence high
+
+The company default finance book is noted when `include_default_book_entries` is set. Entries with a party get the party name of the Customer, Supplier or Employee with that identifier, read from all records without record-level filtering. When a presentation currency is set the amounts are converted before totalling, keeping account currency amounts where allowed unless `convert_at_reporting_date_rate` is set.
+
+**Porting notes**
+
+- The column builder runs before the entries are read and fills in the company currency as presentation currency when none was chosen, so the conversion step is always entered.
+
+**Evidence** [general_ledger.py L189–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L189-L192) `get_gl_entries`; [general_ledger.py L221–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L221-L239) `convert_gl_entries_currency`; [general_ledger.py L374–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L374-L385) `get_party_name_map`; [general_ledger.py L683–688](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L683-L688) `get_columns`; [general_ledger.py L55–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L55-L57) `execute`
+
+---
+
+<a id="e-acc-rpt-core-2-124"></a>
+
+### E-ACC-RPT-CORE-2-124 · General Ledger: how amounts are converted to the presentation currency
+
+`calculation` · trigger `called-by:convert_gl_entries_currency` · applies to General Ledger · confidence high
+
+If all entries are on accounts of one currency equal to the presentation currency, no single exchange gain or loss account is filtered and `show_amount_in_company_currency` is not set, debit and credit are replaced by the account currency amounts. This shortcut is off when converting at the reporting date rate. Otherwise a non-zero debit or credit is divided by the rate from the presentation currency to the company currency at the report date, which is the to date.
+
+**Evidence** [utils.py L153–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L153-L188) `convert_to_presentation_currency`; [utils.py L66–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L66-L66) `get_currency`; [utils.py L91–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L91-L93) `convert`; [general_ledger.py L230–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L230-L239) `convert_gl_entries_currency`
+
+**Tests cited** `TestGeneralLedger.test_presentation_currency_without_exchange_rate`, `TestGeneralLedger.test_convert_at_reporting_date_rate_for_foreign_currency_account`
+
+---
+
+<a id="e-acc-rpt-core-2-125"></a>
+
+### E-ACC-RPT-CORE-2-125 · General Ledger: account, cost centre, voucher and project conditions
+
+`report` · trigger `called-by:get_gl_entries` · applies to General Ledger · confidence high
+
+Chosen accounts include all accounts inside their tree ranges, and chosen cost centres all cost centres inside theirs; an unknown cost centre is refused by the helper. A voucher number and an against voucher number match exactly. Chosen projects match exactly.
+
+**Evidence** [general_ledger.py L247–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L247-L260) `get_conditions`; [general_ledger.py L327–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L327-L328) `get_conditions`; [financial_statements.py L841–854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L841-L854) `get_cost_centers_with_children`
+
+---
+
+<a id="e-acc-rpt-core-2-126"></a>
+
+### E-ACC-RPT-CORE-2-126 · General Ledger: accounts including descendants
+
+`calculation` · trigger `called-by:get_conditions, trial_balance_for_party` · applies to General Ledger, Trial Balance for Party · confidence high
+
+A comma separated text is split into names. An empty list gives nothing, so no account condition is applied. Otherwise the result is every account lying within the tree range of any chosen account, the chosen ones included.
+
+**Evidence** [general_ledger.py L388–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L388-L407) `get_accounts_with_children`
+
+---
+
+<a id="e-acc-rpt-core-2-127"></a>
+
+### E-ACC-RPT-CORE-2-127 · General Ledger: leaving out revaluation and system generated note journals
+
+`report` · trigger `called-by:get_conditions` · applies to General Ledger · confidence high
+
+With `ignore_err`, all submitted Journal Entries of the company of type Exchange Rate Revaluation or Exchange Gain Or Loss are excluded. With `ignore_cr_dr_notes`, all submitted system generated Journal Entries of type Credit Note or Debit Note are excluded as well. Neither selection is limited by date.
+
+**Evidence** [general_ledger.py L262–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L262-L293) `get_conditions`
+
+**Tests cited** `TestGeneralLedger.test_ignore_exchange_rate_journals_filter`, `TestGeneralLedger.test_ignore_cr_dr_notes_filter`
+
+---
+
+<a id="e-acc-rpt-core-2-128"></a>
+
+### E-ACC-RPT-CORE-2-128 · General Ledger: party conditions
+
+`report` · trigger `called-by:get_conditions` · applies to General Ledger · confidence high
+
+Grouping by party without a party type limits entries to party types Customer and Supplier. A chosen party type and chosen parties restrict the entries to them.
+
+**Evidence** [general_ledger.py L295–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L295-L302) `get_conditions`
+
+**Tests cited** `TestGeneralLedger.test_categorize_by_party_separates_party_types`
+
+---
+
+<a id="e-acc-rpt-core-2-129"></a>
+
+### E-ACC-RPT-CORE-2-129 · General Ledger: date range and when earlier entries are read
+
+`report` · trigger `called-by:get_conditions` · applies to General Ledger · confidence high
+
+Entries are limited to posting dates up to the to date. A lower limit of the from date applies when opening balance calculation is disabled, or when no account and no party is chosen and the grouping is neither by account nor by party. Otherwise all earlier entries are read for the opening balance. Entries flagged as opening pass both date limits unless Accounts Settings `ignore_is_opening_check_for_reporting` is set.
+
+**Settings**
+
+- Accounts Settings `ignore_is_opening_check_for_reporting`.
+
+**Evidence** [general_ledger.py L245–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L245-L245) `get_conditions`; [general_ledger.py L304–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L304-L325) `get_conditions`
+
+---
+
+<a id="e-acc-rpt-core-2-130"></a>
+
+### E-ACC-RPT-CORE-2-130 · General Ledger: finance book conditions
+
+`report` · trigger `called-by:get_conditions` · applies to General Ledger · confidence high
+
+With `include_default_book_entries`: a chosen finance book that differs from the company default book is refused when the company has one; otherwise entries of the chosen book, or of the default book when none is chosen, are read together with entries without a book. Without that option, only the chosen book plus entries without a book are read, or only entries without a book.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen; the user is told to untick the option.
+
+**Evidence** [general_ledger.py L330–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L330-L346) `get_conditions`
+
+---
+
+<a id="e-acc-rpt-core-2-131"></a>
+
+### E-ACC-RPT-CORE-2-131 · General Ledger: cancelled entries, permissions and dimensions
+
+`permission` · trigger `called-by:get_conditions` · applies to General Ledger · confidence high
+
+Cancelled entries are excluded unless `show_cancelled_entries` is set. The record-level access conditions of the current user on GL Entry are applied. Each enabled accounting dimension with a filter value restricts the entries to it, widened to descendants for a tree-shaped dimension; a dimension on Finance Book is ignored here.
+
+**Evidence** [general_ledger.py L348–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L348-L371) `get_conditions`; [accounting_dimension.py L335–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L335-L346) `get_dimension_with_children`
+
+---
+
+<a id="e-acc-rpt-core-2-132"></a>
+
+### E-ACC-RPT-CORE-2-132 · General Ledger: supplier invoice number of rows
+
+`defaulting` · trigger `called-by:get_data_with_opening_closing` · applies to General Ledger · confidence high
+
+Every entry gets the supplier invoice number (`bill_no`) of the submitted Purchase Invoice named as its against voucher, or empty text when there is none or the number is blank.
+
+**Evidence** [general_ledger.py L410–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L410-L413) `set_bill_no`; [general_ledger.py L665–674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L665-L674) `get_supplier_invoice_details`
+
+---
+
+<a id="e-acc-rpt-core-2-133"></a>
+
+### E-ACC-RPT-CORE-2-133 · General Ledger: opening, total and closing labels
+
+`report` · trigger `called-by:get_data_with_opening_closing` · applies to General Ledger · confidence high
+
+The summary rows carry translated labels Opening, Total and Closing (Opening + Total) in the account column, wrapped in single quotes.
+
+**Evidence** [general_ledger.py L416–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L416-L431) `get_translated_labels_for_totals`; [general_ledger.py L428–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L428-L431) `get_data_with_opening_closing.add_total_to_data`
+
+---
+
+<a id="e-acc-rpt-core-2-134"></a>
+
+### E-ACC-RPT-CORE-2-134 · General Ledger: grouping key
+
+`data-model` · trigger `called-by:initialize_gle_map, get_accountwise_gle` · applies to General Ledger · confidence high
+
+Entries are grouped by party type and party when categorising by party, by account for the consolidated voucher and account choices, and otherwise by voucher type and voucher number. Each group gets its own zero opening, total and closing figures and entry list, in the order the groups first appear.
+
+**Evidence** [general_ledger.py L498–504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L498-L504) `get_group_by_fields`; [general_ledger.py L511–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L511-L522) `initialize_gle_map`
+
+**Tests cited** `TestGeneralLedger.test_categorize_by_voucher_separates_voucher_types`
+
+---
+
+<a id="e-acc-rpt-core-2-135"></a>
+
+### E-ACC-RPT-CORE-2-135 · General Ledger: layout of the result rows
+
+`report` · trigger `called-by:get_result` · applies to General Ledger · confidence high
+
+The overall Opening row comes first and the overall Total and Closing rows last. In between: with no grouping, the entries of all groups; with consolidated voucher grouping, the consolidated rows; with any other grouping, for every group that has entries an empty row, the group opening, its entries, its total and its closing, followed by one final empty row. Group opening and closing rows are left out when grouping by voucher; group totals are always shown.
+
+**Porting notes**
+
+- The empty separator rows carry only the two transaction currency fields with no value.
+
+**Evidence** [general_ledger.py L427–463](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L427-L463) `get_data_with_opening_closing`; [general_ledger.py L464–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L464-L487) `get_data_with_opening_closing`
+
+---
+
+<a id="e-acc-rpt-core-2-136"></a>
+
+### E-ACC-RPT-CORE-2-136 · General Ledger: which amounts are opening, period and closing
+
+`calculation` · trigger `called-by:get_data_with_opening_closing` · applies to General Ledger · confidence high
+
+An entry dated before the from date, or flagged as opening while neither `show_opening_entries` nor `disable_opening_balance_calculation` is set, adds to opening and closing. Else an entry dated up to the to date, or flagged opening with `show_opening_entries`, adds to total and closing and is listed. Other entries are ignored. Unless grouping is consolidated, both the group figures and the overall figures are updated.
+
+**Evidence** [general_ledger.py L575–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L575-L605) `get_accountwise_gle`
+
+---
+
+<a id="e-acc-rpt-core-2-137"></a>
+
+### E-ACC-RPT-CORE-2-137 · General Ledger: consolidation by voucher
+
+`calculation` · trigger `called-by:get_data_with_opening_closing` · applies to General Ledger · confidence high
+
+With consolidated voucher grouping, period entries are merged when they share posting date, voucher type and number, account, party type and party; also creation time when Accounts Settings `enable_immutable_ledger` is set, and also the dimensions, cost centre and project when dimensions are included. After merging, each merged row is added to the overall total and closing.
+
+**Settings**
+
+- Accounts Settings `enable_immutable_ledger` keeps separately created entries apart.
+
+**Evidence** [general_ledger.py L534–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L534-L534) `get_accountwise_gle`; [general_ledger.py L606–636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L606-L636) `get_accountwise_gle`
+
+---
+
+<a id="e-acc-rpt-core-2-138"></a>
+
+### E-ACC-RPT-CORE-2-138 · General Ledger: adding and netting amounts
+
+`calculation` · trigger `called-by:get_accountwise_gle` · applies to General Ledger · confidence high
+
+Adding an entry to a figure sums debit, credit and the account currency debit and credit; transaction currency amounts are summed only into merged entry rows. The figure is netted when it is an opening or closing updated by an opening entry, or when `show_net_values_in_party_account` is set and its account type is Receivable or Payable: debit minus credit is placed as an absolute value on the debit side, or on the credit side when negative, and the other side is zero, in both currencies. Against voucher texts of merged entries are joined by a comma.
+
+**Edge cases**
+
+- A consolidated row made of a single entry is never netted, because netting happens only when a second entry is added.
+- Totals rows without an account are not netted by the party account option.
+
+**Evidence** [general_ledger.py L531–573](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L531-L573) `get_accountwise_gle.update_value_in_dict`; [general_ledger.py L590–603](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L590-L603) `get_accountwise_gle`
+
+---
+
+<a id="e-acc-rpt-core-2-139"></a>
+
+### E-ACC-RPT-CORE-2-139 · General Ledger: translated texts and account types
+
+`data-model` · trigger `called-by:get_accountwise_gle` · applies to General Ledger · confidence high
+
+Voucher subtype, remarks and party type of every entry are translated before the entry is totalled or listed. The account types used for netting are those of all accounts of the company.
+
+**Evidence** [general_ledger.py L579–583](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L579-L583) `get_accountwise_gle`; [general_ledger.py L639–644](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L639-L644) `get_account_type_map`
+
+---
+
+<a id="e-acc-rpt-core-2-140"></a>
+
+### E-ACC-RPT-CORE-2-140 · General Ledger: running balance and row currencies
+
+`calculation` · trigger `called-by:get_result` · applies to General Ledger · confidence high
+
+The balance column is a running sum of debit minus credit that restarts at zero at every row without a posting date, such as summary and separator rows. Every row is stamped with the account currency and the presentation currency of the report.
+
+**Formula**
+
+balance = previous balance + debit - credit
+
+**Evidence** [general_ledger.py L647–662](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L647-L662) `get_result_as_list`; [general_ledger.py L677–680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L677-L680) `get_balance`
+
+---
+
+<a id="e-acc-rpt-core-2-141"></a>
+
+### E-ACC-RPT-CORE-2-141 · General Ledger: currency restriction when showing company currency
+
+`validation` · trigger `called-by:general_ledger.execute, repost preview, stock ledger preview` · applies to General Ledger · confidence high
+
+The column labels use the chosen presentation currency, or the company currency (of the given or default company), which is then written back into the filters. The report is refused when `show_amount_in_company_currency` is set and the presentation currency differs from the company currency.
+
+**Refused when**
+
+- Company currency display is requested while another presentation currency is chosen.
+
+**Evidence** [general_ledger.py L683–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L683-L700) `get_columns`
+
+**Tests cited** `TestGeneralLedger.test_company_currency_amounts_for_foreign_currency_account`
+
+---
+
+<a id="e-acc-rpt-core-2-142"></a>
+
+### E-ACC-RPT-CORE-2-142 · General Ledger: columns
+
+`report` · trigger `called-by:general_ledger.execute, repost preview, stock ledger preview` · applies to General Ledger · confidence high
+
+Columns are a hidden entry id, posting date, account, debit, credit and balance in the presentation currency; transaction currency debit, credit and currency when requested; voucher type, subtype and number, against account, party type and party; party name unless both the Buying Settings supplier naming is Supplier Name and the Selling Settings customer naming is Customer Name; project, dimensions and cost centre when dimensions are included; against voucher type and number, supplier invoice number, and remarks when requested.
+
+**Evidence** [general_ledger.py L702–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L702-L771) `get_columns`; [general_ledger.py L773–810](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L773-L810) `get_columns`; [general_ledger.py L812–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L812-L866) `get_columns`
+
+**Tests cited** `TestGeneralLedger.test_dimension_columns_link_to_their_doctype`
+
+---
+
+<a id="e-acc-rpt-core-2-143"></a>
+
+### E-ACC-RPT-CORE-2-143 · General Ledger: snapshot variant and its fallback
+
+`report` · trigger `api:execute_snapshot_report` · applies to General Ledger · confidence high
+
+The snapshot variant reads a synchronised analytical copy of GL Entry. When the user has record-level restrictions on GL Entry, the live report is run instead. If no synchronised copy exists, the request is refused. The copy run applies the same filter checks, currency choice, columns, totalling and running balance as the live report.
+
+**Refused when**
+
+- No synchronised copy of GL Entry is available.
+- Printing in account currency is asked for without an account.
+
+**Evidence** [general_ledger.py L869–878](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L869-L878) `execute_snapshot_report`; [general_ledger.py L881–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L881-L911) `_execute_with_duckdb_conn`; [general_ledger.py L904–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L904-L911) `get_result_duckdb`; [utils.py L520–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L520-L524) `has_gl_entry_restrictions`
+
+**Tests cited** `TestGeneralLedger.test_snapshot_reports_use_live_data_for_restricted_users`
+
+---
+
+<a id="e-acc-rpt-core-2-144"></a>
+
+### E-ACC-RPT-CORE-2-144 · General Ledger: entries read from the snapshot
+
+`report` · trigger `called-by:get_result_duckdb` · applies to General Ledger · confidence high
+
+The snapshot read returns the same fields, optional remarks, transaction currency and dimension fields, the same ordering choices, party names and presentation currency conversion as the live read.
+
+**Evidence** [general_ledger.py L914–985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L914-L985) `get_gl_entries_duckdb`; [general_ledger.py L986–1011](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L986-L1011) `get_gl_entries_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-145"></a>
+
+### E-ACC-RPT-CORE-2-145 · General Ledger: snapshot account, voucher, journal and party conditions
+
+`report` · trigger `called-by:get_gl_entries_duckdb` · applies to General Ledger · confidence high
+
+The snapshot conditions mirror the live ones: company; chosen accounts and cost centres with descendants; voucher and against voucher; exclusion of revaluation and exchange gain or loss journals (`ignore_err`) and of system generated credit and debit notes (`ignore_cr_dr_notes`); Customer and Supplier only when grouping by party without a party type; chosen party type and parties.
+
+**Evidence** [general_ledger.py L1014–1050](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L1014-L1050) `_build_gl_conditions_duckdb`; [general_ledger.py L1052–1081](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L1052-L1081) `_build_gl_conditions_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-146"></a>
+
+### E-ACC-RPT-CORE-2-146 · General Ledger: snapshot date and project conditions
+
+`report` · trigger `called-by:get_gl_entries_duckdb` · applies to General Ledger · confidence high
+
+Date limits of the snapshot read follow the same rules as the live report: the from date lower limit when opening calculation is disabled or neither account, party nor an account or party grouping is chosen, the to date upper limit always, and opening entries passing both unless the ignore setting is on. Chosen projects must match.
+
+**Evidence** [general_ledger.py L1083–1109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L1083-L1109) `_build_gl_conditions_duckdb`; [general_ledger.py L1015–1015](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L1015-L1015) `_build_gl_conditions_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-147"></a>
+
+### E-ACC-RPT-CORE-2-147 · Payment Ledger: entry and date check
+
+`validation` · trigger `report:Payment Ledger` · applies to Payment Ledger · confidence high
+
+The report refuses a start date later than the end date, then builds the columns, reads the entries, groups them and adds balance rows.
+
+**Refused when**
+
+- The start date is later than the end date.
+
+**Evidence** [payment_ledger.py L16–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L16-L21) `PaymentLedger.__init__`; [payment_ledger.py L263–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L263-L273) `PaymentLedger.run`; [payment_ledger.py L276–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L276-L279) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`
+
+---
+
+<a id="e-acc-rpt-core-2-148"></a>
+
+### E-ACC-RPT-CORE-2-148 · Payment Ledger: filters on the entries
+
+`report` · trigger `called-by:PaymentLedger.get_data` · applies to Payment Ledger · confidence high
+
+Entries are restricted by company, chosen accounts, posting date from the start date and up to the end date inclusive, voucher number, against voucher number, party type and chosen parties, each only when given.
+
+**Evidence** [payment_ledger.py L102–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L102-L127) `PaymentLedger.build_conditions`
+
+---
+
+<a id="e-acc-rpt-core-2-149"></a>
+
+### E-ACC-RPT-CORE-2-149 · Payment Ledger: party user permissions
+
+`permission` · trigger `called-by:PaymentLedger.get_data` · applies to Payment Ledger · confidence high
+
+When the user has user permissions, for every party type that has some with an allowed list for Payment Ledger Entry, entries of that party type are kept only for allowed parties; other party types pass. Without the system setting `apply_strict_user_permissions`, entries with an empty party also pass.
+
+**Evidence** [payment_ledger.py L129–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L129-L152) `PaymentLedger.build_conditions`
+
+---
+
+<a id="e-acc-rpt-core-2-150"></a>
+
+### E-ACC-RPT-CORE-2-150 · Payment Ledger: entries read
+
+`report` · trigger `called-by:PaymentLedger.run` · applies to Payment Ledger · confidence high
+
+All fields of Payment Ledger entries that are not delinked and meet the conditions are read, further limited by the record-level access conditions on Payment Ledger Entry. No ordering is specified.
+
+**Porting notes**
+
+- The row order depends on the database.
+
+**Evidence** [payment_ledger.py L154–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L154-L167) `PaymentLedger.get_data`
+
+---
+
+<a id="e-acc-rpt-core-2-151"></a>
+
+### E-ACC-RPT-CORE-2-151 · Payment Ledger: grouping into increases and decreases
+
+`calculation` · trigger `called-by:PaymentLedger.run` · applies to Payment Ledger · confidence high
+
+Entries are grouped by against voucher type, against voucher number and party, or by party type and party when `group_party` is set. Within a group an entry with a positive amount is an increase and any other amount a decrease. Account currency amounts are carried only when `include_account_currency` is set.
+
+**Evidence** [payment_ledger.py L23–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L23-L59) `PaymentLedger.init_voucher_dict`
+
+---
+
+<a id="e-acc-rpt-core-2-152"></a>
+
+### E-ACC-RPT-CORE-2-152 · Payment Ledger: outstanding row per group
+
+`calculation` · trigger `called-by:PaymentLedger.run` · applies to Payment Ledger · confidence high
+
+Each group lists its increases then its decreases, followed by a row labelled as outstanding with the sum of the amounts, and in account currency when requested, using the currency and company of the first entry, and then an empty row.
+
+**Formula**
+
+outstanding = sum(amount) of the group
+
+**Evidence** [payment_ledger.py L61–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L61-L100) `PaymentLedger.build_data`
+
+---
+
+<a id="e-acc-rpt-core-2-153"></a>
+
+### E-ACC-RPT-CORE-2-153 · Payment Ledger: columns
+
+`report` · trigger `report:Payment Ledger` · applies to Payment Ledger · confidence high
+
+Columns are posting date, account, party type and party, voucher type and number, against voucher type and number, amount in company currency, the amount in account currency when requested, and a hidden account currency.
+
+**Evidence** [payment_ledger.py L169–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L169-L247) `PaymentLedger.get_columns`; [payment_ledger.py L249–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/payment_ledger/payment_ledger.py#L249-L261) `PaymentLedger.get_columns`
+
+---
+
+<a id="e-acc-rpt-core-2-154"></a>
+
+### E-ACC-RPT-CORE-2-154 · Profit and Loss: template reports and period list
+
+`report` · trigger `report:Profit and Loss Statement` · applies to Profit and Loss Statement · confidence high
+
+With a `report_template` the financial report engine produces the report and nothing else here runs. Otherwise the period list is built, grouped by dimension when `group_by_dimension` is set and plain time periods otherwise; with no periods the report returns nothing.
+
+**Evidence** [profit_and_loss_statement.py L33–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L33-L40) `execute`; [financial_statements.py L151–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L151-L164) `build_period_list`
+
+---
+
+<a id="e-acc-rpt-core-2-155"></a>
+
+### E-ACC-RPT-CORE-2-155 · Profit and Loss: income and expense data and result parts
+
+`report` · trigger `report:Profit and Loss Statement` · applies to Profit and Loss Statement · confidence high
+
+Income accounts (normal side Credit) and expense accounts (normal side Debit) are loaded for the periods with period closing entries ignored, accumulated only when `accumulated_values` is set. The rows are income, then expense, then the net profit row when it exists. The currency is the presentation currency, else the company default. The report returns columns, rows, chart and summary.
+
+**Evidence** [profit_and_loss_statement.py L42–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L42-L92) `execute`; [profit_and_loss_statement.py L100–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L100-L100) `execute`
+
+---
+
+<a id="e-acc-rpt-core-2-156"></a>
+
+### E-ACC-RPT-CORE-2-156 · Profit and Loss: net profit row
+
+`calculation` · trigger `called-by:execute, execute_snapshot_report` · applies to Profit and Loss Statement · confidence high
+
+For each period the net profit is the income total minus the expense total, each first rounded to 3 decimals and taken as 0 when that side has no data. The row total sums the periods that count for totals: only the last period with accumulated values, all periods otherwise (per dimension when grouped). The row is flagged to warn when negative and is produced only if some period is non-zero.
+
+**Formula**
+
+net profit = round(total income, 3) - round(total expense, 3)
+
+**Evidence** [profit_and_loss_statement.py L153–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L153-L186) `get_net_profit_loss`; [financial_statements.py L198–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L198-L206) `get_period_keys_for_total`
+
+---
+
+<a id="e-acc-rpt-core-2-157"></a>
+
+### E-ACC-RPT-CORE-2-157 · Profit and Loss: summary cards
+
+`calculation` · trigger `called-by:execute, execute_snapshot_report` · applies to Profit and Loss Statement · confidence high
+
+Total income, total expense and net profit are summed over the periods that count for totals from the total rows. With `accumulated_in_group_company` the consolidated period list is used. A single Yearly period labels the cards as this year. The profit indicator is Green when above zero and Red otherwise, including zero and a missing profit row.
+
+**Evidence** [profit_and_loss_statement.py L103–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L103-L150) `get_report_summary`
+
+---
+
+<a id="e-acc-rpt-core-2-158"></a>
+
+### E-ACC-RPT-CORE-2-158 · Profit and Loss: chart
+
+`report` · trigger `called-by:execute, execute_snapshot_report` · applies to Profit and Loss Statement · confidence high
+
+The chart has one label per period and up to three series, income, expense and net profit, each only when it has data. It is a bar chart, or a line chart with accumulated values.
+
+**Evidence** [profit_and_loss_statement.py L189–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L189-L222) `get_chart_data`
+
+---
+
+<a id="e-acc-rpt-core-2-159"></a>
+
+### E-ACC-RPT-CORE-2-159 · Profit and Loss: growth view
+
+`calculation` · trigger `called-by:execute, execute_snapshot_report` · applies to Profit and Loss Statement · confidence high
+
+In the Growth view each period after the first is replaced by the percentage change from the period before it: 100 when the previous value is 0 and the current one is positive, the relative change when the previous value is positive, and 0 in every other case, rounded to 2 decimals. Columns of different dimension values are not compared and missing values stay blank. The chart and summary keep the amounts.
+
+**Edge cases**
+
+- A negative previous value yields 0 growth.
+
+**Evidence** [profit_and_loss_statement.py L94–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L94-L95) `execute`; [financial_statements.py L955–982](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L955-L982) `compute_growth_view_data`
+
+---
+
+<a id="e-acc-rpt-core-2-160"></a>
+
+### E-ACC-RPT-CORE-2-160 · Profit and Loss: margin view
+
+`calculation` · trigger `called-by:execute, execute_snapshot_report` · applies to Profit and Loss Statement · confidence high
+
+In the Margin view each value is expressed as a percentage of the total income of the same period, rounded to 2 decimals. With zero total income the value is 0 when it is zero and blank otherwise; missing values are blank. Without income data the rows stay as amounts.
+
+**Evidence** [profit_and_loss_statement.py L97–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L97-L98) `execute`; [financial_statements.py L987–1018](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L987-L1018) `compute_margin_view_data`
+
+---
+
+<a id="e-acc-rpt-core-2-161"></a>
+
+### E-ACC-RPT-CORE-2-161 · Profit and Loss: snapshot variant
+
+`report` · trigger `api:execute_snapshot_report` · applies to Profit and Loss Statement · confidence high
+
+The snapshot variant runs the live report when a report template is chosen or the user has record-level GL Entry restrictions, and refuses when GL Entry has no synchronised copy. Otherwise it assembles periods, rows, net profit, columns, chart, summary and views as the live report does, reading amounts from the copy.
+
+**Refused when**
+
+- No synchronised copy of GL Entry is available.
+
+**Evidence** [profit_and_loss_statement.py L225–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L225-L279) `execute_snapshot_report`
+
+---
+
+<a id="e-acc-rpt-core-2-162"></a>
+
+### E-ACC-RPT-CORE-2-162 · Profit and Loss: snapshot account figures
+
+`calculation` · trigger `called-by:execute_snapshot_report` · applies to Profit and Loss Statement · confidence medium
+
+For each root type the company accounts are loaded and arranged as a tree. For every period, debit and credit of non-cancelled, non period closing entries of the leaf accounts are summed per account and account currency inside the period, with the shared cost centre, project, finance book and dimension conditions, converted to the presentation currency if chosen and dated at the period end. Values are then rolled into parents, zero rows removed unless `show_zero_values`, and a total row added.
+
+**Porting notes**
+
+- The summed rows carry no dimension field, so grouping by dimension has nothing to match in this variant.
+
+**Evidence** [profit_and_loss_statement.py L282–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L282-L314) `_get_data_duckdb`; [profit_and_loss_statement.py L317–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L317-L350) `_load_gl_entries_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-163"></a>
+
+### E-ACC-RPT-CORE-2-163 · Shared ledger conditions of snapshot reports
+
+`report` · trigger `called-by:_load_gl_entries_duckdb` · applies to Profit and Loss Statement · confidence high
+
+The shared conditions restrict to chosen cost centres with descendants and to chosen projects. When any Finance Book exists they keep entries of the chosen book, plus the company default book if default entries are included, plus entries without a book, refusing a chosen book that differs from the default. Accounting dimension filters are applied with descendants for tree dimensions.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen.
+
+**Evidence** [trial_balance.py L673–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L673-L712) `_extra_gl_conditions`; [profit_and_loss_statement.py L329–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L329-L329) `_load_gl_entries_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-164"></a>
+
+### E-ACC-RPT-CORE-2-164 · Profitability: dimension requirement and date checks
+
+`validation` · trigger `report:Profitability Analysis` · applies to Profitability Analysis · confidence high
+
+With the basis Accounting Dimension an accounting dimension must be chosen, and that dimension type becomes the basis. The fiscal year and date checks of the trial balance are then applied.
+
+**Refused when**
+
+- The basis is Accounting Dimension and none is chosen.
+
+**Evidence** [profitability_analysis.py L23–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L23-L34) `execute`
+
+---
+
+<a id="e-acc-rpt-core-2-165"></a>
+
+### E-ACC-RPT-CORE-2-165 · Profitability: rows by cost centre or project
+
+`report` · trigger `called-by:execute` · applies to Profitability Analysis · confidence high
+
+For Cost Center the company cost centres the user may list are read, ordered by name, as a tree; a cost centre whose parent is not visible becomes a root. For Project the listable company projects are read as a flat list ordered by name.
+
+**Evidence** [profitability_analysis.py L42–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L42-L63) `get_accounts_data`
+
+---
+
+<a id="e-acc-rpt-core-2-166"></a>
+
+### E-ACC-RPT-CORE-2-166 · Profitability: rows of another dimension and company permission
+
+`permission` · trigger `called-by:get_accounts_data` · applies to Profitability Analysis · confidence high
+
+For any other dimension type the user must have read permission on the company, else the report is refused. The records the user may list are read ordered by name, limited to the company when the type has a company column.
+
+**Refused when**
+
+- The user may not read the company.
+
+**Edge cases**
+
+- This company check is not applied to the cost centre and project bases.
+
+**Evidence** [profitability_analysis.py L64–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L64-L73) `get_accounts_data`; [profitability_analysis.py L37–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L37-L39) `validate_company_permission`
+
+---
+
+<a id="e-acc-rpt-core-2-167"></a>
+
+### E-ACC-RPT-CORE-2-167 · Profitability: assembling the data
+
+`report` · trigger `called-by:execute` · applies to Profitability Analysis · confidence high
+
+Without rows the result is empty. Otherwise the rows are arranged as a tree, the ledger field of the basis is looked up among the accounting dimensions including cost centre and project, entries are read, period closing entries being ignored unless `with_period_closing_entry` is set, amounts are computed and rolled up, and zero rows are removed unless `show_zero_values` is set.
+
+**Porting notes**
+
+- The screen offers no filter for `with_period_closing_entry`, so closing entries are normally left out.
+
+**Evidence** [profitability_analysis.py L76–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L76-L108) `get_data`; [accounting_dimension.py L369–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L369-L375) `get_dimensions`
+
+---
+
+<a id="e-acc-rpt-core-2-168"></a>
+
+### E-ACC-RPT-CORE-2-168 · Profitability: ledger entries counted
+
+`report` · trigger `called-by:get_data` · applies to Profitability Analysis · confidence high
+
+Entries of the company that have a value in the basis field and are not cancelled are read within the from and to dates (either bound optional), with period closing vouchers excluded when requested, finance book blank or among the selected ones, and the GL Entry access conditions applied. Each entry is classed by the root type of its account.
+
+**Evidence** [profitability_analysis.py L237–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L237-L258) `set_gl_entries_by_account`; [profitability_analysis.py L260–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L260-L279) `set_gl_entries_by_account`
+
+---
+
+<a id="e-acc-rpt-core-2-169"></a>
+
+### E-ACC-RPT-CORE-2-169 · Profitability: finance books
+
+`validation` · trigger `called-by:get_data` · applies to Profitability Analysis · confidence high
+
+The chosen finance book is included. With `include_default_book_entries` the company default book is added, and a chosen book different from it is refused when the company has one.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen.
+
+**Evidence** [profitability_analysis.py L282–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L282-L294) `get_finance_books`
+
+---
+
+<a id="e-acc-rpt-core-2-170"></a>
+
+### E-ACC-RPT-CORE-2-170 · Profitability: income, expense and gross result
+
+`calculation` · trigger `called-by:get_data` · applies to Profitability Analysis · confidence high
+
+Opening entries are skipped. For each row, income is the sum of credit minus debit of Income entries and expense the sum of debit minus credit of Expense entries, and gross profit or loss is income minus expense. The total row is summed from each row own amounts before any roll-up, so nothing is counted twice; it always counts as having a value and warns when negative.
+
+**Formula**
+
+gross = income - expense
+
+**Evidence** [profitability_analysis.py L111–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L111-L146) `calculate_values`
+
+---
+
+<a id="e-acc-rpt-core-2-171"></a>
+
+### E-ACC-RPT-CORE-2-171 · Profitability: roll-up to parents
+
+`calculation` · trigger `called-by:get_data` · applies to Profitability Analysis · confidence high
+
+Rows are processed from last to first and each adds its income, expense and gross result (`value_fields`) to its parent.
+
+**Evidence** [profitability_analysis.py L149–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L149-L153) `accumulate_values_into_parents`; [profitability_analysis.py L20–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L20-L20) `<module>`
+
+---
+
+<a id="e-acc-rpt-core-2-172"></a>
+
+### E-ACC-RPT-CORE-2-172 · Profitability: output rows and columns
+
+`report` · trigger `report:Profitability Analysis` · applies to Profitability Analysis · confidence high
+
+Each amount is rounded to 3 decimals, and a row has a value when any amount reaches the zero cutoff of the company currency. Rows carry the name, tree position, fiscal year, company currency and basis. An empty row and the total row follow. Columns are the basis record, a hidden currency, income, expense and gross profit or loss.
+
+**Evidence** [profitability_analysis.py L156–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L156-L184) `prepare_data`; [profitability_analysis.py L187–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profitability_analysis/profitability_analysis.py#L187-L224) `get_columns`
+
+---
+
+<a id="e-acc-rpt-core-2-173"></a>
+
+### E-ACC-RPT-CORE-2-173 · Share Balance: date required and per share type rows
+
+`report` · trigger `report:Share Balance` · applies to Share Balance · confidence high
+
+A date is required. Without a shareholder the report is empty. The blocks held are summed per share type into number of shares and amount. The average rate of a combined row is amount divided by shares, or 0 when the count is zero; a type with a single block shows that block rate.
+
+**Refused when**
+
+- No date is given.
+
+**Formula**
+
+average rate = total amount / total shares
+
+**Evidence** [share_balance.py L11–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L11-L52) `execute`; [share_balance.py L55–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L55-L63) `get_columns`
+
+---
+
+<a id="e-acc-rpt-core-2-174"></a>
+
+### E-ACC-RPT-CORE-2-174 · Share Balance: blocks held on the date
+
+`calculation` · trigger `called-by:execute` · applies to Share Balance · confidence high
+
+An unknown shareholder holds nothing. The holder transfers up to the date are split into received and sent: for a company shareholder every Issue counts as received, and otherwise a transfer is received when the holder is the receiving shareholder. Each share number range still held is shown as one block taken from the latest receipt covering it.
+
+**Evidence** [share_balance.py L66–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L66-L82) `get_all_shares`; [share_balance.py L118–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L118-L122) `is_received`
+
+---
+
+<a id="e-acc-rpt-core-2-175"></a>
+
+### E-ACC-RPT-CORE-2-175 · Share Balance: transfers considered
+
+`report` · trigger `called-by:get_all_shares` · applies to Share Balance · confidence high
+
+Submitted Share Transfers dated up to the report date in which the holder is the giver or receiver are read; for a company shareholder also Issue and Purchase transfers of its company. A company filter narrows them. They are ordered by date and creation time.
+
+**Evidence** [share_balance.py L85–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L85-L115) `get_transfers`
+
+---
+
+<a id="e-acc-rpt-core-2-176"></a>
+
+### E-ACC-RPT-CORE-2-176 · Share Balance: share number ranges still held
+
+`calculation` · trigger `called-by:get_all_shares` · applies to Share Balance · confidence high
+
+Each received range adds one and each sent range subtracts one over its share numbers, per share type. Ranges are split at every transfer boundary, and a segment is held when its running count is above zero. The result does not depend on the order in which the transfers were entered.
+
+**Evidence** [share_balance.py L125–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L125-L140) `get_held_ranges`
+
+---
+
+<a id="e-acc-rpt-core-2-177"></a>
+
+### E-ACC-RPT-CORE-2-177 · Share Balance: value of a block
+
+`calculation` · trigger `called-by:get_all_shares` · applies to Share Balance · confidence high
+
+The receipt used for a block is the last received transfer of the share type whose range contains it. The block has to number minus from number plus one shares, the rate of that receipt, and an amount of shares times rate.
+
+**Formula**
+
+shares = to_no - from_no + 1; amount = shares x rate
+
+**Evidence** [share_balance.py L143–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L143-L148) `get_last_receipt`; [share_balance.py L151–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_balance/share_balance.py#L151-L160) `get_block`
+
+---
+
+<a id="e-acc-rpt-core-2-178"></a>
+
+### E-ACC-RPT-CORE-2-178 · Share Ledger: transfers listed
+
+`report` · trigger `report:Share Ledger` · applies to Share Ledger · confidence high
+
+A date is required, and without a shareholder the report is empty. All submitted Share Transfers dated up to that date in which the shareholder gives or receives are listed, ordered by date. For the type Transfer the other party is appended with to or from. The company is not filtered.
+
+**Refused when**
+
+- No date is given.
+
+**Edge cases**
+
+- Issue transfers of a company shareholder that do not name it as giver or receiver are not listed, unlike in the balance report.
+
+**Evidence** [share_ledger.py L9–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_ledger/share_ledger.py#L9-L46) `execute`; [share_ledger.py L49–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_ledger/share_ledger.py#L49-L61) `get_columns`; [share_ledger.py L64–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/share_ledger/share_ledger.py#L64-L76) `get_all_transfers`
+
+---
+
+<a id="e-acc-rpt-core-2-179"></a>
+
+### E-ACC-RPT-CORE-2-179 · Trial Balance: entry sequence
+
+`report` · trigger `report:Trial Balance` · applies to Trial Balance · confidence high
+
+The report first checks the company permission, then the fiscal year and date filters, then builds the data and the columns.
+
+**Evidence** [trial_balance.py L43–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L43-L48) `execute`
+
+---
+
+<a id="e-acc-rpt-core-2-180"></a>
+
+### E-ACC-RPT-CORE-2-180 · Trial Balance: company permission
+
+`permission` · trigger `called-by:execute` · applies to Trial Balance · confidence high
+
+An empty company is not checked. Otherwise the report is refused when the user lacks select permission on Company, or has user permissions on Company that do not include this one. User permissions on records linked from the company are not considered.
+
+**Refused when**
+
+- The user is not permitted to view the company.
+
+**Evidence** [trial_balance.py L51–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L51-L66) `validate_company_permission`
+
+---
+
+<a id="e-acc-rpt-core-2-181"></a>
+
+### E-ACC-RPT-CORE-2-181 · General Ledger: snapshot finance book, status and dimension conditions
+
+`report` · trigger `called-by:get_gl_entries_duckdb` · applies to General Ledger · confidence high
+
+The company default finance book is looked up when not yet known. With default book entries included, a different chosen book is refused when a default exists, and otherwise the chosen or default book plus blank entries are read; without that option only the chosen book plus blank, or blank only. Cancelled entries are excluded unless requested, and enabled dimensions other than Finance Book restrict the rows, with descendants for tree dimensions.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen.
+
+**Evidence** [general_ledger.py L1111–1152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/general_ledger/general_ledger.py#L1111-L1152) `_build_gl_conditions_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-182"></a>
+
+### E-ACC-RPT-CORE-2-182 · Trial Balance: fiscal year and date filters
+
+`validation` · trigger `called-by:validate_filters` · applies to Trial Balance, Trial Balance for Party, Profitability Analysis · confidence high
+
+A fiscal year is required and must exist. A missing from date becomes the fiscal year start and a missing to date its end. The from date may not be later than the to date. A from date or to date outside the fiscal year is then replaced by the year start or year end respectively, with a message to the user.
+
+**Refused when**
+
+- No fiscal year is given.
+- The fiscal year does not exist.
+
+**Edge cases**
+
+- The order check runs before the clamping, so clamping can produce a range that was not checked again.
+
+**Evidence** [trial_balance.py L69–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L69-L91) `validate_filters`; [trial_balance.py L93–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L93-L108) `validate_filters`
+
+---
+
+<a id="e-acc-rpt-core-2-183"></a>
+
+### E-ACC-RPT-CORE-2-183 · Trial Balance: assembling the report
+
+`report` · trigger `called-by:trial_balance.execute` · applies to Trial Balance · confidence high
+
+All accounts of the company are read in tree order; with none the report has no data. Opening balances are computed separately, and period entries are summed per account from the from date to the to date, excluding opening entries (unless the ignore setting is on). Period closing vouchers are excluded unless `with_period_closing_entry_for_current_period` is set. Amounts are computed, rolled up, laid out and zero rows removed unless `show_zero_values` is set. The currency is the presentation currency, else the company currency.
+
+**Settings**
+
+- Accounts Settings `ignore_is_opening_check_for_reporting`.
+
+**Evidence** [trial_balance.py L111–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L111-L159) `get_data`; [financial_statements.py L743–750](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L743-L750) `get_accounting_entries`
+
+---
+
+<a id="e-acc-rpt-core-2-184"></a>
+
+### E-ACC-RPT-CORE-2-184 · Trial Balance: filters applied to period entries
+
+`report` · trigger `called-by:get_data` · applies to Trial Balance · confidence high
+
+Period entries exclude cancelled ones and are limited to the chosen projects and cost centres (with descendants), to the finance book rule and accounting dimensions, and to the record-level access conditions of the user. With a presentation currency the sums are converted.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen.
+
+**Evidence** [financial_statements.py L786–838](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L786-L838) `apply_additional_conditions`; [financial_statements.py L686–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L686-L687) `set_gl_entries_by_account`; [financial_statements.py L766–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L766-L767) `get_accounting_entries`; [trial_balance.py L132–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L132-L143) `get_data`
+
+---
+
+<a id="e-acc-rpt-core-2-185"></a>
+
+### E-ACC-RPT-CORE-2-185 · Trial Balance: opening balances by root report type
+
+`calculation` · trigger `called-by:get_data` · applies to Trial Balance · confidence high
+
+Opening balances are computed separately for Balance Sheet accounts and for Profit and Loss accounts and merged by account. Each gives opening debit and opening credit totals per account.
+
+**Evidence** [trial_balance.py L162–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L162-L171) `get_opening_balances`; [trial_balance.py L227–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L227-L250) `get_rootwise_opening_balances`
+
+---
+
+<a id="e-acc-rpt-core-2-186"></a>
+
+### E-ACC-RPT-CORE-2-186 · Trial Balance: starting opening balances from a period closing
+
+`calculation` · trigger `called-by:get_opening_balances` · applies to Trial Balance · confidence high
+
+Unless Accounts Settings `ignore_account_closing_balance` is set or the user has record-level GL Entry restrictions, the latest submitted Period Closing Voucher of the company ending before the from date is used: its Account Closing Balance records, plus ledger entries from the day after its end up to the day before the from date when there is such a gap. Without such a voucher, all earlier ledger entries are summed.
+
+**Settings**
+
+- Accounts Settings `ignore_account_closing_balance`.
+
+**Evidence** [trial_balance.py L179–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L179-L216) `get_rootwise_opening_balances`; [trial_balance.py L217–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L217-L225) `get_rootwise_opening_balances`
+
+**Tests cited** `TestTrialBalance.test_opening_balances_follow_user_permissions`
+
+---
+
+<a id="e-acc-rpt-core-2-187"></a>
+
+### E-ACC-RPT-CORE-2-187 · Trial Balance: translation of openings to the reporting currency
+
+`calculation` · trigger `called-by:get_rootwise_opening_balances` · applies to Trial Balance, Consolidated Trial Balance · confidence high
+
+When reporting currency amounts are requested by a caller, Balance Sheet openings of non equity accounts are the company currency amounts times the given exchange rate, while equity accounts (by root type or account type) and Profit and Loss openings use the stored reporting currency amounts.
+
+**Formula**
+
+opening = company currency amount x exchange rate, or the reporting currency amount
+
+**Evidence** [trial_balance.py L238–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L238-L248) `get_rootwise_opening_balances`; [trial_balance.py L253–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L253-L264) `get_equity_accounts`; [trial_balance.py L294–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L294-L298) `get_opening_balance`
+
+---
+
+<a id="e-acc-rpt-core-2-188"></a>
+
+### E-ACC-RPT-CORE-2-188 · Trial Balance: which entries form an opening balance
+
+`calculation` · trigger `called-by:get_rootwise_opening_balances` · applies to Trial Balance · confidence high
+
+Amounts are summed per account of the report type. From a closing voucher they are the records of that voucher. Ledger entries in a gap after a closing are dated from the gap start to before the from date, excluding opening entries unless the ignore setting is on. Without a closing, entries before the from date plus, unless the ignore setting is on, opening entries of any date count. Cancelled ledger entries never count.
+
+**Edge cases**
+
+- Without a period closing, an opening entry dated after the to date is still included in the opening balance.
+
+**Evidence** [trial_balance.py L277–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L277-L292) `get_opening_balance`; [trial_balance.py L300–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L300-L322) `get_opening_balance`
+
+---
+
+<a id="e-acc-rpt-core-2-189"></a>
+
+### E-ACC-RPT-CORE-2-189 · Trial Balance: unclosed profit and loss and closing entries in openings
+
+`calculation` · trigger `called-by:get_rootwise_opening_balances` · applies to Trial Balance · confidence high
+
+Unless `show_unclosed_fy_pl_balances` is set, Profit and Loss openings from ledger entries only start at the fiscal year start. Unless `with_period_closing_entry_for_opening` is set, period closing entries are excluded from openings, both in closing balance records and in ledger entries.
+
+**Settings**
+
+- The screen defaults `with_period_closing_entry_for_opening` to on.
+
+**Evidence** [trial_balance.py L324–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L324-L335) `get_opening_balance`
+
+---
+
+<a id="e-acc-rpt-core-2-190"></a>
+
+### E-ACC-RPT-CORE-2-190 · Trial Balance: cost centre, project, finance book and dimension limits on openings
+
+`report` · trigger `called-by:get_rootwise_opening_balances` · applies to Trial Balance · confidence high
+
+Openings are limited to chosen cost centres with descendants and chosen projects. When any Finance Book exists: with default book entries included a different chosen book is refused and the chosen book, default book or blank are kept; otherwise the chosen book or blank. Accounting dimension filters apply with descendants for tree dimensions.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen.
+
+**Evidence** [trial_balance.py L337–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L337-L362) `get_opening_balance`; [trial_balance.py L364–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L364-L377) `get_opening_balance`
+
+---
+
+<a id="e-acc-rpt-core-2-191"></a>
+
+### E-ACC-RPT-CORE-2-191 · Trial Balance: permissions and currency of openings
+
+`permission` · trigger `called-by:get_rootwise_opening_balances` · applies to Trial Balance · confidence high
+
+The record-level access conditions of the source doctype restrict the opening rows. With a presentation currency and no reporting currency translation they are converted to it.
+
+**Evidence** [trial_balance.py L379–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L379-L387) `get_opening_balance`
+
+**Tests cited** `TestTrialBalance.test_opening_balances_follow_user_permissions`
+
+---
+
+<a id="e-acc-rpt-core-2-192"></a>
+
+### E-ACC-RPT-CORE-2-192 · Trial Balance: account amounts
+
+`calculation` · trigger `called-by:get_data, get_data_duckdb` · applies to Trial Balance · confidence high
+
+Each account takes its opening debit and credit, adds its period entries (skipping opening entries unless the ignore setting is on), and has closing debit and closing credit equal to opening plus period on each side. With `show_net_values` the opening and closing pairs are then netted. A caller using the reporting currency translates non equity Balance Sheet entries at the exchange rate and others at their stored reporting amounts.
+
+**Settings**
+
+- The screen defaults `show_net_values` to on.
+
+**Formula**
+
+closing = opening + period, per side
+
+**Evidence** [trial_balance.py L399–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L399-L434) `calculate_values`
+
+---
+
+<a id="e-acc-rpt-core-2-193"></a>
+
+### E-ACC-RPT-CORE-2-193 · Trial Balance: netting opening and closing to one side
+
+`calculation` · trigger `called-by:calculate_values, prepare_data` · applies to Trial Balance · confidence high
+
+For the opening pair and the closing pair, the difference of the two sides is placed on whichever side is larger and the other side becomes zero. The account root type only decides which side is subtracted first and does not change the result. The period debit and credit are not netted.
+
+**Evidence** [trial_balance.py L596–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L596-L608) `prepare_opening_closing`
+
+---
+
+<a id="e-acc-rpt-core-2-194"></a>
+
+### E-ACC-RPT-CORE-2-194 · Trial Balance: roll-up and netting of group accounts
+
+`calculation` · trigger `called-by:get_data` · applies to Trial Balance · confidence high
+
+Accounts are processed from last to first, each adding its six amounts to its parent. With `show_net_values` every account with children is netted again after the roll-up.
+
+**Evidence** [trial_balance.py L468–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L468-L472) `accumulate_values_into_parents`; [trial_balance.py L480–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L480-L481) `prepare_data`; [trial_balance.py L33–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L33-L40) `<module>`
+
+---
+
+<a id="e-acc-rpt-core-2-195"></a>
+
+### E-ACC-RPT-CORE-2-195 · Trial Balance: rows and zero detection
+
+`report` · trigger `called-by:get_data` · applies to Trial Balance · confidence high
+
+Each row carries the account, parent, indent, dates, currency, group flag, account name (prefixed by the account number when set) and the six amounts. A row has a value when any amount reaches the zero cutoff of the currency. An empty row and the total row are appended.
+
+**Evidence** [trial_balance.py L483–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L483-L507) `prepare_data`; [trial_balance.py L512–518](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L512-L518) `prepare_data`
+
+---
+
+<a id="e-acc-rpt-core-2-196"></a>
+
+### E-ACC-RPT-CORE-2-196 · Trial Balance: hiding group accounts
+
+`report` · trigger `called-by:prepare_data` · applies to Trial Balance · confidence high
+
+Without `show_group_accounts` only non group accounts are listed, all at indent zero.
+
+**Settings**
+
+- The screen defaults `show_group_accounts` to on.
+
+**Evidence** [trial_balance.py L611–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L611-L617) `hide_group_accounts`; [trial_balance.py L509–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L509-L510) `prepare_data`
+
+---
+
+<a id="e-acc-rpt-core-2-197"></a>
+
+### E-ACC-RPT-CORE-2-197 · Trial Balance: total row
+
+`calculation` · trigger `called-by:prepare_data` · applies to Trial Balance · confidence high
+
+The total row, which warns when negative, sums the six amounts of the top level accounts when group accounts are shown, and of all listed accounts when they are hidden.
+
+**Evidence** [trial_balance.py L437–465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L437-L465) `calculate_total_row`
+
+---
+
+<a id="e-acc-rpt-core-2-198"></a>
+
+### E-ACC-RPT-CORE-2-198 · Trial Balance: snapshot variant
+
+`report` · trigger `api:execute_snapshot_report` · applies to Trial Balance · confidence high
+
+With record-level GL Entry restrictions the live report runs. Otherwise a synchronised copy of GL Entry is required, or the request is refused; company permission and date filters are checked before the data is built from the copy.
+
+**Refused when**
+
+- No synchronised copy of GL Entry is available.
+
+**Evidence** [trial_balance.py L620–633](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L620-L633) `execute_snapshot_report`
+
+---
+
+<a id="e-acc-rpt-core-2-199"></a>
+
+### E-ACC-RPT-CORE-2-199 · Trial Balance: snapshot assembly
+
+`report` · trigger `called-by:execute_snapshot_report` · applies to Trial Balance · confidence high
+
+Accounts and settings come from the database and ledger amounts from the copy: period sums and openings are computed, amounts netted, rolled up, laid out and zero rows filtered exactly as in the live report. With no accounts there is no data.
+
+**Evidence** [trial_balance.py L636–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L636-L666) `get_data_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-200"></a>
+
+### E-ACC-RPT-CORE-2-200 · Trial Balance: snapshot period entries
+
+`calculation` · trigger `called-by:get_data_duckdb` · applies to Trial Balance · confidence high
+
+Company entries that are not cancelled and dated from the from date to the to date are summed by account and account currency. Opening entries are excluded unless the ignore setting is on, and period closing vouchers unless `with_period_closing_entry_for_current_period` is set. The shared conditions apply and a presentation currency converts the sums.
+
+**Evidence** [trial_balance.py L729–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L729-L749) `get_period_gl_entries_duckdb`; [trial_balance.py L713–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L713-L726) `_fetch_gl_rows_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-201"></a>
+
+### E-ACC-RPT-CORE-2-201 · Trial Balance: snapshot opening balances
+
+`calculation` · trigger `called-by:get_data_duckdb` · applies to Trial Balance · confidence high
+
+Openings are taken separately for Balance Sheet and Profit and Loss accounts and merged. Unless closing balances are ignored by setting, the latest earlier Period Closing Voucher supplies Account Closing Balance records (read from the database), and ledger entries after it up to the from date come from the copy; without one all earlier entries come from the copy. Debit and credit are totalled per account.
+
+**Evidence** [trial_balance.py L752–756](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L752-L756) `get_opening_balances_duckdb`; [trial_balance.py L759–796](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L759-L796) `_get_rootwise_opening_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-202"></a>
+
+### E-ACC-RPT-CORE-2-202 · Trial Balance: snapshot ledger part of openings
+
+`calculation` · trigger `called-by:_get_rootwise_opening_duckdb` · applies to Trial Balance · confidence high
+
+Non cancelled company entries of accounts of the report type are used, none if there are no accounts. The date and opening flag rules, the fiscal year limit for Profit and Loss without `show_unclosed_fy_pl_balances`, the period closing exclusion without `with_period_closing_entry_for_opening`, the shared conditions and currency conversion follow the live report.
+
+**Evidence** [trial_balance.py L799–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L799-L821) `_get_gl_entry_opening_duckdb`; [trial_balance.py L823–833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L823-L833) `_get_gl_entry_opening_duckdb`
+
+---
+
+<a id="e-acc-rpt-core-2-203"></a>
+
+### E-ACC-RPT-CORE-2-203 · Trial Balance: snapshot shared conditions
+
+`report` · trigger `called-by:get_period_gl_entries_duckdb, _get_gl_entry_opening_duckdb` · applies to Trial Balance · confidence high
+
+Cost centres include descendants and projects match the chosen ones. When a Finance Book exists, the default book rule and refusal match the live report and blank books are kept. Accounting dimension values apply, expanded for tree dimensions. No record-level access conditions are added, since restricted users are served by the live report.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen.
+
+**Evidence** [trial_balance.py L669–694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L669-L694) `_extra_gl_conditions`; [trial_balance.py L696–710](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance/trial_balance.py#L696-L710) `_extra_gl_conditions`
+
+---
+
+<a id="e-acc-rpt-core-2-204"></a>
+
+### E-ACC-RPT-CORE-2-204 · Party Trial Balance: entry checks and columns
+
+`report` · trigger `report:Trial Balance for Party` · applies to Trial Balance for Party · confidence high
+
+The fiscal year and date checks of the trial balance are applied, then party name visibility, columns and data are determined.
+
+**Evidence** [trial_balance_for_party.py L16–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L16-L24) `execute`
+
+---
+
+<a id="e-acc-rpt-core-2-205"></a>
+
+### E-ACC-RPT-CORE-2-205 · Party Trial Balance: parties listed
+
+`permission` · trigger `called-by:get_data` · applies to Trial Balance for Party · confidence high
+
+The parties are those of the chosen type the user may list, ordered by name, limited to the chosen party if given and to the parties allowed by company restriction of masters. The shown name is the party name field for Customer, Supplier, Employee and Member, the title for Shareholder and the identifier otherwise.
+
+**Evidence** [trial_balance_for_party.py L28–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L28-L45) `get_data`; [company_restriction.py L83–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L83-L97) `get_allowed_masters_condition`
+
+**Tests cited** `TestTrialBalanceForParty.test_totals_cover_only_permitted_parties`
+
+---
+
+<a id="e-acc-rpt-core-2-206"></a>
+
+### E-ACC-RPT-CORE-2-206 · Party Trial Balance: rows and closing balance
+
+`calculation` · trigger `called-by:get_data` · applies to Trial Balance for Party · confidence high
+
+Each party has its opening and period debit and credit rounded to the currency precision. Closing is opening plus period on each side, netted onto the larger side. An account filter includes descendant accounts. Amounts are in the company default currency.
+
+**Formula**
+
+closing = net(opening + period)
+
+**Evidence** [trial_balance_for_party.py L47–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L47-L54) `get_data`; [trial_balance_for_party.py L68–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L68-L88) `get_data`
+
+**Tests cited** `TestTrialBalanceForParty.test_receipt_nets_invoice_in_closing`
+
+---
+
+<a id="e-acc-rpt-core-2-207"></a>
+
+### E-ACC-RPT-CORE-2-207 · Party Trial Balance: which rows appear and totals
+
+`calculation` · trigger `called-by:get_data` · applies to Trial Balance for Party · confidence high
+
+With `exclude_zero_balance_parties` a party with zero closing on both sides is dropped. Otherwise a party appears when any amount is non-zero or `show_zero_values` is set. The six amounts of the listed rows are summed into a final Totals row that is always added.
+
+**Settings**
+
+- The screen defaults `exclude_zero_balance_parties` to on.
+
+**Evidence** [trial_balance_for_party.py L90–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L90-L106) `get_data`
+
+**Tests cited** `TestTrialBalanceForParty.test_exclude_zero_balance_parties`, `TestTrialBalanceForParty.test_totals_row_sums_party_rows`
+
+---
+
+<a id="e-acc-rpt-core-2-208"></a>
+
+### E-ACC-RPT-CORE-2-208 · Party Trial Balance: opening per party
+
+`calculation` · trigger `called-by:get_data` · applies to Trial Balance for Party · confidence high
+
+Opening is the sum of non cancelled company entries of the party type with a party that are dated before the from date, or flagged as opening and dated up to the to date, then netted onto the larger side. Account and finance book limits apply.
+
+**Edge cases**
+
+- The ignore opening check setting and record-level GL Entry conditions are not applied.
+
+**Evidence** [trial_balance_for_party.py L110–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L110-L145) `get_opening_balances`
+
+**Tests cited** `TestTrialBalanceForParty.test_prior_period_invoice_shown_as_opening`
+
+---
+
+<a id="e-acc-rpt-core-2-209"></a>
+
+### E-ACC-RPT-CORE-2-209 · Party Trial Balance: movement per party
+
+`calculation` · trigger `called-by:get_data` · applies to Trial Balance for Party · confidence high
+
+Period debit and credit are the sums of non cancelled, non opening entries of the party type with a party, dated from the from date to the to date, with account and finance book limits. They are not netted.
+
+**Evidence** [trial_balance_for_party.py L149–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L149-L182) `get_balances_within_period`
+
+**Tests cited** `TestTrialBalanceForParty.test_sales_invoice_shown_as_period_debit`, `TestTrialBalanceForParty.test_purchase_invoice_shown_as_supplier_credit`
+
+---
+
+<a id="e-acc-rpt-core-2-210"></a>
+
+### E-ACC-RPT-CORE-2-210 · Party Trial Balance: finance book limit
+
+`validation` · trigger `called-by:get_opening_balances, get_balances_within_period` · applies to Trial Balance for Party · confidence high
+
+With no Finance Book defined nothing is limited. Otherwise entries of the chosen book or without a book are kept, plus the company default book with `include_default_book_entries`, where a different chosen book is refused.
+
+**Refused when**
+
+- Default book entries are included and a finance book different from the company default is chosen.
+
+**Evidence** [trial_balance_for_party.py L185–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L185-L197) `get_finance_book_condition`
+
+**Tests cited** `TestTrialBalanceForParty.test_alternative_finance_book_entries_excluded`
+
+---
+
+<a id="e-acc-rpt-core-2-211"></a>
+
+### E-ACC-RPT-CORE-2-211 · Party Trial Balance: netting a debit and credit pair
+
+`calculation` · trigger `called-by:get_data, get_opening_balances` · applies to Trial Balance for Party · confidence high
+
+When debit exceeds credit the difference goes to debit and credit is zero; otherwise the difference goes to credit and debit is zero.
+
+**Evidence** [trial_balance_for_party.py L200–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L200-L208) `toggle_debit_credit`
+
+---
+
+<a id="e-acc-rpt-core-2-212"></a>
+
+### E-ACC-RPT-CORE-2-212 · Party Trial Balance: columns
+
+`report` · trigger `report:Trial Balance for Party` · applies to Trial Balance for Party · confidence high
+
+Columns are the party, optionally its name, opening, period and closing debit and credit, and a hidden currency.
+
+**Evidence** [trial_balance_for_party.py L211–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L211-L282) `get_columns`
+
+---
+
+<a id="e-acc-rpt-core-2-213"></a>
+
+### E-ACC-RPT-CORE-2-213 · Party Trial Balance: when the party name column shows
+
+`report` · trigger `report:Trial Balance for Party` · applies to Trial Balance for Party · confidence high
+
+For Customer and Supplier the name column shows only when the Selling or Buying Settings naming is Naming Series; for every other party type it always shows.
+
+**Evidence** [trial_balance_for_party.py L285–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py#L285-L299) `is_party_name_visible`
+
+---
+
+<a id="e-acc-rpt-core-2-214"></a>
+
+### E-ACC-RPT-CORE-2-214 · Voucher-wise Balance: date, company and permission checks
+
+`validation` · trigger `report:Voucher-wise Balance` · applies to Voucher-wise Balance · confidence high
+
+The date range is validated, a company is required, and the user must be permitted to view that company.
+
+**Refused when**
+
+- No company is given.
+- The user is not permitted to view the company.
+- The from date is later than the to date.
+
+**Evidence** [voucher_wise_balance.py L12–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py#L12-L21) `execute`
+
+**Tests cited** `TestVoucherWiseBalance.test_company_is_mandatory`
+
+---
+
+<a id="e-acc-rpt-core-2-215"></a>
+
+### E-ACC-RPT-CORE-2-215 · Voucher-wise Balance: unbalanced vouchers
+
+`report` · trigger `called-by:voucher_wise_balance.execute` · applies to Voucher-wise Balance · confidence high
+
+Non cancelled ledger entries are summed per voucher type and voucher number, and only vouchers whose total debit differs from total credit are returned.
+
+**Porting notes**
+
+- The comparison has no rounding tolerance and no record-level access conditions are applied.
+
+**Evidence** [voucher_wise_balance.py L57–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py#L57-L71) `get_data`
+
+**Tests cited** `TestVoucherWiseBalance.test_same_named_vouchers_of_different_types_reported_separately`
+
+---
+
+<a id="e-acc-rpt-core-2-216"></a>
+
+### E-ACC-RPT-CORE-2-216 · Voucher-wise Balance: filters
+
+`report` · trigger `called-by:get_data` · applies to Voucher-wise Balance · confidence high
+
+Entries are limited to the company and, when given, the voucher type, posting dates from the from date and up to the to date inclusive. The columns are voucher type, voucher number, debit and credit.
+
+**Evidence** [voucher_wise_balance.py L74–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py#L74-L82) `apply_filters`; [voucher_wise_balance.py L24–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py#L24-L54) `get_columns`
+
+---

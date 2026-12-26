@@ -1,0 +1,38 @@
+{
+ "package": "P-GATEWAYS",
+ "source": "payments",
+ "rules": 260,
+ "by_kind": {
+  "data-model": 16,
+  "permission": 20,
+  "validation": 48,
+  "automation": 18,
+  "integration": 107,
+  "report": 1,
+  "state": 23,
+  "defaulting": 13,
+  "calculation": 14
+ },
+ "india_specific": 14,
+ "confidence": {
+  "high": 257,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 149,
+ "defs_cited_by_rules": 149,
+ "defs_uncovered": 0,
+ "throw_sites": 49,
+ "throws_uncovered": 0,
+ "doctypes": 10,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 346,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

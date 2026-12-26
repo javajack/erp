@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-REST: rules 001 to 098"
+title: "E-ACC-REST: rules 001 to 118"
 description: "Rule catalogue for Remaining accounting documents and helpers, part 1 of 1."
 sidebar:
   hidden: true
@@ -218,6 +218,10 @@ Remove `link_doctype` and `link_name` from the remaining filters. If either valu
 - A negative page size is rejected because the limit must be nonnegative.
 - A negative starting position is rejected because the offset must be nonnegative.
 
+**Edge cases**
+
+- The browser callers of this search are described in [E-ACC-REST-108](/kb/rules/e-acc-rest-1/#e-acc-rest-108).
+
 **Porting notes**
 
 - The inner link query uses the permission-bypassing default. The outer query explicitly enables permission checks.
@@ -259,9 +263,9 @@ Require select permission on the named Company. Retrieve all fields of company-o
 
 `defaulting` · trigger `client` · applies to Account Balance Timeline · confidence high
 
-The Account Balance Timeline client registers the chart source method and requires Company and Account links. It initializes `company` from the user's Company default. It supplies no default or company-based link filter for `account`.
+The Account Balance Timeline client registers the chart source method and requires Company and Account links. It initializes `company` from the user's Company default. It supplies no default or company-based link filter for `account`. The Dashboard Chart Source record named Account Balance Timeline marks the source as a time series.
 
-**Evidence** [account_balance_timeline.js L1–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.js#L1-L22) `<module>`
+**Evidence** [account_balance_timeline.js L1–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.js#L1-L22) `<module>`; [account_balance_timeline.json L4–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.json#L4-L12) `<module>`
 
 ---
 
@@ -615,7 +619,7 @@ On normal save or submission compare `from_time` directly with `time`. Only a st
 
 `calculation` · trigger `before_save` · applies to Cashier Closing · confidence high
 
-Before saving, overwrite `outstanding_amount` with the sum from Sales Invoice for the selected `date` as `posting_date`, `posting_time` between `from_time` and `time` inclusive, and `owner` equal to `user`. Take the first aggregate cell or zero without rows. Strip string commas and convert to floating point without rounding, treating null or conversion failure as zero. This runs before net calculation.
+Before saving, overwrite `outstanding_amount` with the sum from Sales Invoice for the selected `date` as `posting_date`, `posting_time` between `from_time` and `time` inclusive, and `owner` equal to `user`. Take the first aggregate cell or zero without rows. Strip string commas and convert to floating point without rounding, treating null or conversion failure as zero. This runs before net calculation. The query has no filter on document status or company, so draft and cancelled invoices that match are included.
 
 **Conditions**
 
@@ -813,9 +817,9 @@ Look up all Party Link rows whose `secondary_party` equals the proposed `primary
 
 ### E-ACC-REST-039 · Create a complementary party link
 
-`integration` · trigger `api:erpnext.accounts.doctype.party_link.party_link.create_party_link` · applies to Party Link · confidence high
+`integration` · trigger `api:erpnext.accounts.doctype.party_link.party_link.create_party_link; client: party linking dialog on the Customer and Supplier forms` · applies to Party Link · confidence high
 
-The authenticated method creates a new Party Link from `primary_role`, `primary_party` and `secondary_party`. Set `secondary_role` to Customer when the primary role is Supplier and to Supplier in every other case. Save normally and return the saved document. The fallback does not bypass validation.
+The authenticated method creates a new Party Link from `primary_role`, `primary_party` and `secondary_party`. Set `secondary_role` to Customer when the primary role is Supplier and to Supplier in every other case. Save normally and return the saved document. The fallback does not bypass validation. The Customer form calls it with role Customer and a chosen Supplier, and the Supplier form with role Supplier and a chosen Customer. Each form offers the button only when the default `enable_common_party_accounting` is on and the user may create Party Link records; the dialog requires the other party.
 
 **Conditions**
 
@@ -825,7 +829,7 @@ The authenticated method creates a new Party Link from `primary_role`, `primary_
 
 - The API does not accept a separate secondary role.
 
-**Evidence** [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`; [__init__.py L438–445](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L438-L445) `whitelist`
+**Evidence** [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`; [__init__.py L438–445](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L438-L445) `whitelist`; [customer.js L205–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L205-L216) `<module>`; [customer.js L292–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L292-L311) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`; [supplier.js L260–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L279) `<module>`
 
 ---
 
@@ -1545,7 +1549,7 @@ Use a populated `sales_tax_template` for Sales Invoice or `purchase_tax_template
 
 `data-model` · trigger `called-by:frappe.new_doc` · applies to Process Deferred Accounting · confidence high
 
-The submittable run requires a Company link (`company`), `posting_date` defaulted to today, service bounds (`start_date`, `end_date`) and `type`, a selection with an initial blank choice followed by Income and Expense. Show the optional Account link (`account`) when a type is set. The read-only self-link `amended_from` is hidden on print and excluded from copies. Standard naming uses `ACC-PDA-` and a counter starting at one padded to at least five digits.
+A deferred accounting run is a submittable document that requires a Company link (`company`), a `type`, a `posting_date` that defaults to today, and both service bounds (`start_date`, `end_date`). The type is a selection of Income or Expense after an initial blank choice. The optional Account link (`account`) is shown only when a type is set. The read-only self-link `amended_from` is hidden on print and excluded from copies. Standard naming uses the prefix `ACC-PDA-` and a counter starting at one, padded to at least five digits.
 
 **Conditions**
 
@@ -1637,7 +1641,7 @@ During form validation read `automatically_process_deferred_accounting_entry` as
 
 `validation` · trigger `client` · applies to Process Deferred Accounting · confidence high
 
-When `end_date` changes, the browser compares the populated value directly to `start_date`. An empty end or equality passes this handler.
+When `end_date` changes on the form, the browser refuses the change with an end-before-start message if the new value is filled in and compares as earlier than `start_date`. An empty end date or one equal to the start date is accepted. The server repeats the comparison on validation.
 
 **Conditions**
 
@@ -1647,7 +1651,7 @@ When `end_date` changes, the browser compares the populated value directly to `s
 
 - If the entered end precedes the start, the browser requires a later or equal end.
 
-**Evidence** [process_deferred_accounting.js L40–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.js#L40-L44) `<module>`
+**Evidence** [process_deferred_accounting.js L40–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.js#L40-L44) `<module>`; [process_deferred_accounting.py L38–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L38-L39) `ProcessDeferredAccounting.validate`
 
 ---
 
@@ -1759,13 +1763,22 @@ The monthly long job exits if the integer automatic-processing setting is zero. 
 
 `integration` · trigger `on_submit` · applies to Process Deferred Accounting · confidence high
 
-On submission route Income to Sales Invoice revenue recognition and every other value to Purchase Invoice expense recognition. Pass the run name, service start and end and combined filters. If `company` is present require it on the invoice. Independently, if `account` is present require the item's `deferred_revenue_account` for Income or `deferred_expense_account` otherwise. Escape both filter values. Pass the run end as the booking cutoff, irrespective of the run posting date.
+On submission route Income to Sales Invoice revenue recognition and every other value to Purchase Invoice expense recognition. Pass the run name, service start and end and combined filters. If `company` is present require it on the invoice. Independently, if `account` is present require the item's `deferred_revenue_account` for Income or `deferred_expense_account` otherwise. Escape both filter values. Pass the run end as the booking cutoff, irrespective of the run posting date. After every selected invoice has been processed, system managers are emailed about the run if any posting in the current job or request has set the failure flag `deferred_accounting_error`.
 
 **Conditions**
 
 - The run is submitted. Each optional filter requires its own truthy value. Income is an exact comparison.
 
-**Evidence** [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [deferred_revenue.py L62–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L62-L73) `build_conditions`; [deferred_revenue.py L98–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L98-L100) `convert_deferred_expense_to_expense`; [deferred_revenue.py L127–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L127-L129) `convert_deferred_revenue_to_income`
+**Edge cases**
+
+- The flag is not cleared between runs, so in the monthly job a later run for another company or type can send the failure notice although its own postings succeeded.
+- A type other than Income, including an empty one, is processed as an expense.
+
+**Porting notes**
+
+- A failed single posting is rolled back to its savepoint, logged on the invoice and flagged; it does not fail the submission of the run.
+
+**Evidence** [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [deferred_revenue.py L62–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L62-L73) `build_conditions`; [deferred_revenue.py L98–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L98-L100) `convert_deferred_expense_to_expense`; [deferred_revenue.py L127–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L127-L129) `convert_deferred_revenue_to_income`; [deferred_revenue.py L97–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L97-L103) `convert_deferred_expense_to_expense`; [deferred_revenue.py L127–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L127-L132) `convert_deferred_revenue_to_income`; [deferred_revenue.py L746–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L746-L757) `post_deferred_entry`; [deferred_revenue.py L673–680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L673-L680) `send_mail`
 
 **Tests cited** `TestProcessDeferredAccounting.test_creation_of_ledger_entry_on_submit`, `TestProcessDeferredAccounting.test_revenue_account_filter_books_only_invoices_of_the_company`, `TestProcessDeferredAccounting.test_expense_account_filter_books_only_invoices_of_the_company`
 
@@ -2115,5 +2128,400 @@ Final slice by currency = round(net amount − already booked amount, correspond
 **Evidence** [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [deferred_revenue.py L434–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L434-L440) `book_deferred_income_or_expense`; [deferred_revenue.py L449–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L449-L480) `book_deferred_income_or_expense._book_deferred_revenue_or_expense`; [deferred_revenue.py L238–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L238-L250) `calculate_monthly_amount`; [deferred_revenue.py L263–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L263-L276) `calculate_amount`
 
 **Tests cited** `TestProcessDeferredAccounting.test_period_with_base_amount_rounding_to_zero_is_skipped`, `TestProcessDeferredAccounting.test_creation_of_ledger_entry_on_submit`
+
+---
+
+<a id="e-acc-rest-099"></a>
+
+### E-ACC-REST-099 · Notify accounting roles of an automatically created fiscal year
+
+`automation` · trigger `after_insert: Fiscal Year (standard Notification, event New)` · applies to Fiscal Year · confidence high
+
+An enabled standard notification sends an email when a new Fiscal Year is created with `auto_created` equal to 1. It goes to the holders of the roles Accounts User and Accounts Manager, with a subject asking to review the named year. The message shows the year name, start and end dates and the linked companies, notes when the year was created disabled, and links to the record. No system notification or print attachment is added. Fiscal years created by hand do not match the condition. The notification's own context hook adds nothing to the message data.
+
+**Evidence** [notification_for_new_fiscal_year.json L2–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/notification/notification_for_new_fiscal_year/notification_for_new_fiscal_year.json#L2-L14) `<module>`; [notification_for_new_fiscal_year.json L15–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/notification/notification_for_new_fiscal_year/notification_for_new_fiscal_year.json#L15-L34) `<module>`; [fiscal_year.py L146–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L146-L148) `auto_create_fiscal_year`; [notification_for_new_fiscal_year.json L15–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/notification/notification_for_new_fiscal_year/notification_for_new_fiscal_year.json#L15-L16) `<module>`; [notification_for_new_fiscal_year.py L1–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/notification/notification_for_new_fiscal_year/notification_for_new_fiscal_year.py#L1-L3) `get_context`
+
+---
+
+<a id="e-acc-rest-100"></a>
+
+### E-ACC-REST-100 · Restrict subscription runs by the company of their subscription
+
+`permission` · trigger `permission query and permission check (hooks permission_query_conditions and has_permission)` · applies to Process Subscription · confidence high
+
+Process Subscription has no Company field, so company user permissions are applied through its `subscription` link. For a user restricted to certain companies, lists show runs without a subscription and runs whose subscription does not belong to another company. A single record is refused when its subscription has a company outside the allowed ones; for write, submit and cancel the stored subscription link is checked as well as the new one. Users without company restrictions are not limited, and a subscription with no company does not restrict.
+
+**Refused when**
+
+- A record whose subscription belongs to a company the user may not access is denied.
+
+**Evidence** [hooks.py L366–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L366-L366) `<module>`; [hooks.py L387–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L387-L387) `<module>`; [linked_company_permission.py L42–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/linked_company_permission.py#L42-L47) `<module>`; [linked_company_permission.py L50–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/linked_company_permission.py#L50-L60) `get_permission_query_conditions`; [linked_company_permission.py L63–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/linked_company_permission.py#L63-L75) `has_permission`; [linked_company_permission.py L78–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/linked_company_permission.py#L78-L97) `get_linked_documents`; [linked_company_permission.py L100–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/linked_company_permission.py#L100-L110) `get_link_criterion`; [company_restriction.py L63–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L63-L69) `get_allowed_companies`; [process_subscription.py L20–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L20-L22) `ProcessSubscription`
+
+---
+
+<a id="e-acc-rest-101"></a>
+
+### E-ACC-REST-101 · Block deferred accounting runs in a closed accounting period
+
+`validation` · trigger `validate` · applies to Process Deferred Accounting · confidence high
+
+Process Deferred Accounting is one of the document types guarded against closed periods. On validation, its `posting_date` is compared, both ends included, with enabled Accounting Period records of the same company that mark this document type as closed. If one matches, saving is refused unless the user holds the period's `exempted_role`.
+
+**Refused when**
+
+- A run dated inside a closed period is refused and the period named, unless the user has the exempted role.
+
+**Evidence** [hooks.py L406–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L406-L416) `<module>`; [hooks.py L437–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L437-L439) `<module>`; [accounting_period.py L121–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L121-L153) `validate_accounting_period_on_doc_save`; [process_deferred_accounting.py L28–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L28-L34) `ProcessDeferredAccounting`
+
+---
+
+<a id="e-acc-rest-102"></a>
+
+### E-ACC-REST-102 · Delete deferred accounting runs with an unused company
+
+`state` · trigger `on_trash: Company` · applies to Process Deferred Accounting, Company · confidence high
+
+When a Company is deleted and it has no GL Entry at all, all Process Deferred Accounting records of that company are deleted directly from the table, whatever their document status. If the company has any GL Entry, this cleanup is skipped.
+
+**Evidence** [company.py L939–941](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L939-L941) `Company.on_trash`; [process_deferred_accounting.py L30–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L30-L30) `ProcessDeferredAccounting`
+
+---
+
+<a id="e-acc-rest-103"></a>
+
+### E-ACC-REST-103 · Choose and render the company shipping address
+
+`integration` · trigger `api:erpnext.accounts.custom.address.get_shipping_address` · applies to Address, Company · confidence high
+
+The server method takes a company and an optional current address name. It first requires the `select` permission on that specific Company, and then searches addresses that have a Dynamic Link to that Company and have `is_your_company_address` equal to 1, reading all fields without checking the caller's permissions on Address. When no address name is given, the address must also have `is_shipping_address` equal to 1. When a name is given and a Dynamic Link row exists whose parent is that name and whose `link_name` is the company, the search is narrowed to that name and the shipping flag is not required. The first result is rendered with its address template using restricted template globals, and the method returns its name together with the rendered text.
+
+**Conditions**
+
+- The caller holds `select` permission on the named Company.
+
+**Refused when**
+
+- A caller without `select` permission on the named company is refused with a permission error.
+
+**Edge cases**
+
+- When no address matches, the method returns no value.
+- When a name is given but no Dynamic Link joins it to the company, neither the name nor the shipping flag restricts the search, so some other company address can be returned.
+- The preliminary link lookup does not check the link type or the parent type, and the search does not exclude disabled addresses.
+- The search states no ordering of its own, so the framework default ordering of Address decides which match is first.
+
+**Porting notes**
+
+- This rule covers the same function as [E-ACC-REST-010](/kb/rules/e-acc-rest-1/#e-acc-rest-010), which also cites the template helpers.
+
+**Evidence** [address.py L127–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L127-L150) `get_shipping_address`
+
+---
+
+<a id="e-acc-rest-104"></a>
+
+### E-ACC-REST-104 · Fill the shipping address on buying forms
+
+`defaulting` · trigger `client` · applies to Purchase Order, Purchase Receipt, Purchase Invoice · confidence high
+
+When the buying transaction form runs its party and pricing setup on a Purchase Order, Purchase Receipt or Purchase Invoice that has a `shipping_address` field with no value, and no item row is marked `delivered_by_supplier`, the browser asks the server for the company shipping address. It passes the company and the current `shipping_address`, then writes the returned name to `shipping_address` and the returned text to `shipping_address_display`. Without a company the form only asks the user to select one. A drop-shipment document skips both the lookup and, in that branch, the follow-up party account and pricing step.
+
+**Conditions**
+
+- The document type is one of the three listed, the field exists and is empty.
+- For a document with `inter_company_order_reference`, `internal_invoice_reference` or `internal_order_reference` and a follow-up step supplied, the follow-up runs and the server is not asked.
+
+**Refused when**
+
+- With no company selected the user is told to select a company first and nothing is looked up.
+
+**Edge cases**
+
+- An empty server answer leaves both fields unchanged but the follow-up step still runs.
+
+**Evidence** [party.js L392–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L392-L424) `<module>`; [transaction.js L1399–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1399-L1413) `<module>`; [address.py L127–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L127-L129) `get_shipping_address`
+
+---
+
+<a id="e-acc-rest-105"></a>
+
+### E-ACC-REST-105 · Create a party link with the complementary role
+
+`integration` · trigger `api:erpnext.accounts.doctype.party_link.party_link.create_party_link` · applies to Party Link, Customer, Supplier · confidence high
+
+The server method takes a primary role, a primary party and a secondary party and creates a new Party Link from them. The secondary role is not an argument: it is set to Customer when the primary role is Supplier, and to Supplier for any other primary role value. The record is saved through the normal save, so the permission checks of a save and the checks in [E-ACC-REST-035](/kb/rules/e-acc-rest-1/#e-acc-rest-035) to [E-ACC-REST-038](/kb/rules/e-acc-rest-1/#e-acc-rest-038) still apply, and the saved record is returned.
+
+**Edge cases**
+
+- An unsupported primary role produces a Supplier secondary role and is then rejected by the primary role check on save.
+
+**Porting notes**
+
+- This rule covers the same function as [E-ACC-REST-039](/kb/rules/e-acc-rest-1/#e-acc-rest-039).
+
+**Evidence** [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`
+
+---
+
+<a id="e-acc-rest-106"></a>
+
+### E-ACC-REST-106 · Offer party linking from the customer and supplier forms
+
+`integration` · trigger `client` · applies to Customer, Supplier, Party Link · confidence high
+
+The Customer and Supplier forms offer a button that opens a one-field dialog only when the default `enable_common_party_accounting` is on and the user may create a Party Link. From a Customer the dialog asks for a Supplier and calls the create method with the Customer as primary party. From a Supplier it asks for a Customer and calls it with the Supplier as primary party. The dialog closes and reports success or failure.
+
+**Conditions**
+
+- `enable_common_party_accounting` converts to a non-zero integer and the user has create permission for Party Link.
+
+**Settings**
+
+- `enable_common_party_accounting` controls whether the button is shown.
+
+**Evidence** [customer.js L205–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L205-L215) `<module>`; [customer.js L292–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L292-L330) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`; [supplier.js L260–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L295) `<module>`; [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`
+
+---
+
+<a id="e-acc-rest-107"></a>
+
+### E-ACC-REST-107 · Reject an invalid company-address selector in the search
+
+`validation` · trigger `api:erpnext.accounts.custom.address.address_query` · applies to Address · confidence high
+
+The address search returns an empty list for any document type other than Address. For Address it parses the optional filters, takes `is_your_company_address` out of them and accepts it only when it is absent or null, or equals 0 or 1 as a number or as a one-character string. Any other value stops the search before any query is run.
+
+**Refused when**
+
+- A company selector outside the accepted values is refused as an invalid company address filter.
+
+**Porting notes**
+
+- This rule covers the same lines as [E-ACC-REST-008](/kb/rules/e-acc-rest-1/#e-acc-rest-008), which also describes the input sanitising done by the decorators.
+
+**Evidence** [address.py L85–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L85-L94) `address_query`
+
+**Tests cited** `TestERPNextAddress.test_address_lookup_preserves_filters_and_permissions`
+
+---
+
+<a id="e-acc-rest-108"></a>
+
+### E-ACC-REST-108 · Restrict address pickers on driver and shipment forms
+
+`defaulting` · trigger `client` · applies to Driver, Shipment · confidence high
+
+The Driver form searches `address` with the address search, asking for company addresses when no `transporter` is set and for non-company addresses when one is set. The Shipment form searches its delivery and pickup address fields with the link type and name of the selected party, and sets the company selector to 1 only when the party type is Company and to 0 otherwise. When a company address is filled in automatically, the Shipment form also filters by `address_title` equal to the company, requests one row from position 0 and writes that address name, or an empty value when nothing matches. It writes the result only if the selected company has not changed in the meantime.
+
+**Conditions**
+
+- The filters are those of [E-ACC-REST-009](/kb/rules/e-acc-rest-1/#e-acc-rest-009); the form supplies them.
+
+**Evidence** [driver.js L16–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/driver/driver.js#L16-L23) `<module>`; [shipment.js L5–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L5-L42) `<module>`; [shipment.js L72–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/shipment/shipment.js#L72-L120) `<module>`; [address.py L83–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L83-L86) `address_query`
+
+---
+
+<a id="e-acc-rest-109"></a>
+
+### E-ACC-REST-109 · Preset the company link when an address is marked as company owned
+
+`defaulting` · trigger `client` · applies to Address · confidence high
+
+On the Address form, changing `is_your_company_address` first removes every row of the `links` table. When the flag is now set, the form adds one Company row naming the user's default company, limits the link type picker to Company and refreshes the table. When the flag is cleared, the form only re-runs its refresh handling, so the removed rows are not restored.
+
+**Edge cases**
+
+- A user without a default company gets a Company row with no name.
+
+**Evidence** [address.js L4–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/address.js#L4-L24) `<module>`; [address.py L54–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L54-L63) `ERPNextAddress.validate_reference`
+
+---
+
+<a id="e-acc-rest-110"></a>
+
+### E-ACC-REST-110 · Reverse the ledger entries of a cancelled deferred accounting run
+
+`posting` · trigger `on_cancel` · applies to Process Deferred Accounting · confidence high
+
+On cancellation the run collects every GL Entry whose `against_voucher_type` is this document type and whose `against_voucher` is this run, with all fields and no filter on the cancelled flag, and passes them to the ledger routine in cancel mode. That routine books a mirror entry for each row by swapping debit and credit in company, account and transaction currency, marks the mirror as cancelled and, unless the immutable ledger is enabled, marks the listed originals as cancelled. When no entry matches, nothing is posted. Under the immutable ledger the mirrors are not marked cancelled, the originals keep their state and the mirrors are dated on the day of cancellation.
+
+**Conditions**
+
+- The run is being cancelled and at least one matching GL Entry exists for any posting to happen.
+
+**Steps**
+
+1. Create the payment ledger reversal and check the accounting period for the collected entries.
+2. Check the company frozen date and the period closing date using the posting date and company of the first collected entry, or the cancellation date under the immutable ledger.
+3. Mark the originals and insert one mirror entry for each row that has a non-zero debit or credit.
+
+**Settings**
+
+- Company `accounts_frozen_till_date` and `role_allowed_for_frozen_entries` can block the reversal. The immutable ledger setting changes dating and flags.
+
+**Refused when**
+
+- The reversal is refused when the checked date is on or before the company frozen date and the user lacks the allowed role or is Administrator.
+- The reversal is refused when the checked date is on or before the end of the last submitted Period Closing Voucher.
+
+**Edge cases**
+
+- Only the first collected entry supplies the date and company for the frozen and closed period checks, although the entries can span many invoices and dates.
+- Rows already cancelled by an earlier invoice cancellation are also collected and mirrored again.
+- Recognition booked through Journal Entries is not collected unless its ledger rows name this run as the against voucher; see [E-ACC-REST-111](/kb/rules/e-acc-rest-1/#e-acc-rest-111).
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | the account credited by the recognition entry | the account debited by the recognition entry | the original company and account currency amounts | this is the reversal itself |
+
+**Evidence** [process_deferred_accounting.py L74–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L74-L82) `ProcessDeferredAccounting.on_cancel`; [general_ledger.py L30–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L30-L39) `make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [general_ledger.py L742–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L742-L776) `make_reverse_gl_entries`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `make_reverse_gl_entries`; [general_ledger.py L857–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L857-L870) `check_freezing_date`; [general_ledger.py L887–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L887-L899) `validate_against_pcv`
+
+**Tests cited** `TestProcessDeferredAccounting.test_pda_submission_and_cancellation`
+
+---
+
+<a id="e-acc-rest-111"></a>
+
+### E-ACC-REST-111 · Block cancellation while submitted journals still point at the run
+
+`validation` · trigger `on_cancel` · applies to Process Deferred Accounting, Journal Entry · confidence high
+
+Cancellation of a deferred accounting run ignores links from GL Entry only. After the cancel handler, the framework looks for other linked records and refuses the cancellation if a submitted one is found. A recognition Journal Entry stores the run in its `process_deferred_accounting` link field, so a submitted journal created by the run has to be cancelled first. Draft and cancelled journals do not block it.
+
+**Refused when**
+
+- The cancellation is refused when a submitted document, such as a recognition Journal Entry, still links to the run; the message names the linked record.
+
+**Porting notes**
+
+- The check runs after the cancel handler, so it depends on the surrounding transaction to undo the ledger reversal when it refuses.
+
+**Evidence** [process_deferred_accounting.py L75–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L75-L75) `ProcessDeferredAccounting.on_cancel`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [delete_doc.py L339–397](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L339-L397) `<module>`; [journal_entry.json L541–547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L541-L547) `<module>`; [deferred_revenue.py L704–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L704-L704) `book_revenue_via_journal_entry`
+
+---
+
+<a id="e-acc-rest-112"></a>
+
+### E-ACC-REST-112 · Test fixture: ensure a test customer
+
+`data-model` · trigger `called-by:AccountsTestMixin` · applies to Customer · confidence high
+
+This test-support helper looks up a Customer by the given name, by default _Test Customer. A missing one is created with type Individual, with `default_currency` set when a currency is given and with one company and receivable account row only when both a company and a default account are given. An existing customer is left unchanged unless both are given, in which case all its `accounts` rows are replaced by that single row and it is saved. The helper records the customer name on the test object.
+
+**Edge cases**
+
+- A currency passed for an existing customer is ignored.
+
+**Porting notes**
+
+- It is used only by automated tests and is not part of the running product.
+
+**Evidence** [accounts_mixin.py L8–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L8-L40) `AccountsTestMixin.create_customer`
+
+---
+
+<a id="e-acc-rest-113"></a>
+
+### E-ACC-REST-113 · Test fixture: ensure a test supplier
+
+`data-model` · trigger `called-by:AccountsTestMixin` · applies to Supplier · confidence high
+
+This test-support helper looks up a Supplier by name, by default _Test Supplier. A missing one is created with supplier type Individual and supplier group Local, with `default_currency` set when a currency is given. An existing supplier is not changed. In both cases the supplier name is recorded on the test object.
+
+**Porting notes**
+
+- Used only by automated tests.
+
+**Evidence** [accounts_mixin.py L42–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L42-L54) `AccountsTestMixin.create_supplier`
+
+---
+
+<a id="e-acc-rest-114"></a>
+
+### E-ACC-REST-114 · Test fixture: ensure a test company and derive its names
+
+`data-model` · trigger `called-by:AccountsTestMixin` · applies to Company, Warehouse · confidence high
+
+This test-support helper uses an existing Company with the given name, by default _Test Company with abbreviation _TC, or saves a new one with country India, currency INR and the Standard chart of accounts template. It records the company cost center and builds the expected names of the stores and finished goods warehouses and of the income, cost of goods sold, receivable, cash, payable and retained earnings accounts by appending the abbreviation. These names are not checked for existence. It then records one attribute per Warehouse of the company, named `warehouse_` followed by the lower-cased, trimmed warehouse name with spaces turned into underscores.
+
+**Edge cases**
+
+- The abbreviation is not applied to the Company being saved; it only builds the names.
+
+**Porting notes**
+
+- Used only by automated tests.
+
+**Evidence** [accounts_mixin.py L66–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L66-L93) `AccountsTestMixin.create_company`; [accounts_mixin.py L152–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L152-L152) `AccountsTestMixin.create_company`; [accounts_mixin.py L167–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L167-L171) `AccountsTestMixin.identify_default_warehouses`
+
+---
+
+<a id="e-acc-rest-115"></a>
+
+### E-ACC-REST-115 · Test fixture: ensure deferral, bank and advance accounts
+
+`data-model` · trigger `called-by:AccountsTestMixin` · applies to Account · confidence high
+
+As part of preparing a test company, the helper ensures five accounts named with the company abbreviation: Deferred Revenue under Current Liabilities, Deferred Expense under Current Assets, a Bank account called HDFC under Bank Accounts, Advance Received under Current Liabilities with type Receivable, and Advance Paid under Current Assets with type Payable. An account that already exists by that name is reused as it is; a missing one is created under its parent with the listed type, or no type for the two deferral accounts.
+
+**Porting notes**
+
+- Used only by automated tests.
+
+**Evidence** [accounts_mixin.py L94–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L94-L150) `AccountsTestMixin.create_company`
+
+---
+
+<a id="e-acc-rest-116"></a>
+
+### E-ACC-REST-116 · Test fixture: switch advance-as-liability booking
+
+`data-model` · trigger `called-by:AccountsTestMixin` · applies to Company · confidence high
+
+One test-support helper turns on `book_advance_payments_in_separate_party_account` on the test company and sets `default_advance_received_account` and `default_advance_paid_account` to the prepared advance accounts. The other turns the switch off and clears both default accounts. Each saves the Company.
+
+**Porting notes**
+
+- Used only by automated tests.
+
+**Evidence** [accounts_mixin.py L154–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L154-L159) `AccountsTestMixin.enable_advance_as_liability`; [accounts_mixin.py L161–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L161-L165) `AccountsTestMixin.disable_advance_as_liability`
+
+---
+
+<a id="e-acc-rest-117"></a>
+
+### E-ACC-REST-117 · Test fixture: ensure foreign-currency party accounts
+
+`data-model` · trigger `called-by:AccountsTestMixin` · applies to Account · confidence high
+
+Two test-support helpers ensure an account in USD for the test company. One creates Debtors USD of type Receivable under Accounts Receivable, the other Creditors USD of type Payable under Accounts Payable, both parent names carrying the company abbreviation. An account with the same account name and company is reused without changes. The account identifier is recorded on the test object.
+
+**Porting notes**
+
+- Used only by automated tests.
+
+**Evidence** [accounts_mixin.py L173–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L173-L193) `AccountsTestMixin.create_usd_receivable_account`; [accounts_mixin.py L195–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L195-L215) `AccountsTestMixin.create_usd_payable_account`
+
+---
+
+<a id="e-acc-rest-118"></a>
+
+### E-ACC-REST-118 · Test fixture: delete the company's test records
+
+`data-model` · trigger `called-by:AccountsTestMixin` · applies to GL Entry, Payment Ledger Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry, Sales Order, Exchange Rate Revaluation, Bank Account, Bank Transaction · confidence high
+
+This test-support helper deletes, directly in the database, every row of the test company in GL Entry, Payment Ledger Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry, Sales Order, Exchange Rate Revaluation, Bank Account and Bank Transaction, in that order. No document status is considered and no cancellation or deletion hooks run.
+
+**Edge cases**
+
+- Child table rows are not deleted by this statement.
+
+**Porting notes**
+
+- Destructive and used only by automated tests; it must never be exposed in a running product.
+
+**Evidence** [accounts_mixin.py L217–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L217-L231) `AccountsTestMixin.clear_old_entries`
 
 ---

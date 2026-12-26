@@ -1,0 +1,40 @@
+{
+ "package": "E-MFG-BOM-PLAN",
+ "source": "erpnext",
+ "rules": 653,
+ "by_kind": {
+  "naming": 9,
+  "permission": 24,
+  "data-model": 96,
+  "defaulting": 69,
+  "validation": 103,
+  "report": 25,
+  "automation": 56,
+  "calculation": 196,
+  "integration": 22,
+  "state": 37,
+  "posting": 16
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 644,
+  "medium": 9
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 446,
+ "defs_cited_by_rules": 446,
+ "defs_uncovered": 0,
+ "throw_sites": 144,
+ "throws_uncovered": 0,
+ "doctypes": 19,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1285,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

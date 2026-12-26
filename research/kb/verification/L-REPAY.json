@@ -1,0 +1,40 @@
+{
+ "package": "L-REPAY",
+ "source": "lending",
+ "rules": 315,
+ "by_kind": {
+  "naming": 4,
+  "data-model": 33,
+  "permission": 13,
+  "state": 36,
+  "report": 3,
+  "integration": 7,
+  "validation": 37,
+  "automation": 32,
+  "defaulting": 17,
+  "calculation": 108,
+  "posting": 25
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 310,
+  "medium": 5
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 176,
+ "defs_cited_by_rules": 176,
+ "defs_uncovered": 0,
+ "throw_sites": 92,
+ "throws_uncovered": 0,
+ "doctypes": 9,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 547,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

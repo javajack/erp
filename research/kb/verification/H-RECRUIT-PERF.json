@@ -1,0 +1,39 @@
+{
+ "package": "H-RECRUIT-PERF",
+ "source": "hrms",
+ "rules": 461,
+ "by_kind": {
+  "naming": 45,
+  "data-model": 79,
+  "permission": 50,
+  "defaulting": 50,
+  "calculation": 43,
+  "report": 30,
+  "integration": 14,
+  "state": 53,
+  "validation": 61,
+  "automation": 36
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 454,
+  "medium": 7
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 161,
+ "defs_cited_by_rules": 161,
+ "defs_uncovered": 0,
+ "throw_sites": 65,
+ "throws_uncovered": 0,
+ "doctypes": 57,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 827,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

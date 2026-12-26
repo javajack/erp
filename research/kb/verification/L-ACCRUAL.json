@@ -1,0 +1,40 @@
+{
+ "package": "L-ACCRUAL",
+ "source": "lending",
+ "rules": 396,
+ "by_kind": {
+  "data-model": 72,
+  "permission": 22,
+  "naming": 4,
+  "state": 44,
+  "report": 11,
+  "validation": 25,
+  "defaulting": 35,
+  "calculation": 72,
+  "integration": 14,
+  "automation": 45,
+  "posting": 52
+ },
+ "india_specific": 1,
+ "confidence": {
+  "high": 389,
+  "medium": 7
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 181,
+ "defs_cited_by_rules": 181,
+ "defs_uncovered": 0,
+ "throw_sites": 38,
+ "throws_uncovered": 0,
+ "doctypes": 27,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 830,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

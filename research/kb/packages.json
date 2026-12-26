@@ -762,9 +762,9 @@
   "python_files": 21,
   "python_lines": 11398,
   "client_lines": 0,
-  "defs": 521,
-  "must_cover_defs": 408,
-  "throw_sites": 109,
+  "defs": 538,
+  "must_cover_defs": 422,
+  "throw_sites": 122,
   "doctypes": 0,
   "tests": 0,
   "reports": 0

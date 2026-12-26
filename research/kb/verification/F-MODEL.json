@@ -1,0 +1,39 @@
+{
+ "package": "F-MODEL",
+ "source": "frappe",
+ "rules": 502,
+ "by_kind": {
+  "data-model": 157,
+  "defaulting": 35,
+  "validation": 70,
+  "report": 21,
+  "permission": 61,
+  "automation": 55,
+  "calculation": 20,
+  "state": 41,
+  "naming": 25,
+  "integration": 17
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 499,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 422,
+ "defs_cited_by_rules": 422,
+ "defs_uncovered": 0,
+ "throw_sites": 122,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 864,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

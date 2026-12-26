@@ -1,6 +1,6 @@
 ---
 title: "E-ACC-BUDGET: rules 001 to 120"
-description: "Rule catalogue for Budgets, subscriptions, dunning, statements and report templates, part 1 of 3."
+description: "Rule catalogue for Budgets, subscriptions, dunning, statements and report templates, part 1 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 3 for [Budgets, subscriptions, dunning, statements and report templates](/kb/accounting/e-acc-budget/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 4 for [Budgets, subscriptions, dunning, statements and report templates](/kb/accounting/e-acc-budget/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-acc-budget-001"></a>
 
@@ -963,7 +963,7 @@ A POST to rebuild starts by deleting all Bisect Nodes. The controller infers a f
 
 `calculation` · trigger `called-by:build_tree` · applies to Bisect Accounting Statements · confidence high
 
-Both builders insert a parentless node for the input range. A queue visits oldest first and a stack visits newest first. For each node with nonzero elapsed whole days, insert and enqueue the left child first, then the right, both ungenerated with `root` pointing to their immediate parent. Link both from the parent and save it. A zero-day difference ends this branch.
+Both builders insert a parentless node for the input range. A queue visits oldest first and a stack visits newest first. For each node with nonzero elapsed whole days, insert and enqueue the left child first, then the right, both ungenerated with `root` pointing to their immediate parent. Link both from the parent and save it. A zero-day difference ends this branch. The split is by whole days: with d the elapsed whole days and h equal to d divided by 2 and rounded down, the left child runs from the node start to start plus h days, and the right child from start plus h plus 1 days to the node end.
 
 **Conditions**
 
@@ -975,7 +975,7 @@ Both builders insert a parentless node for the input range. A queue visits oldes
 
 **Formula**
 
-Left ends at start plus floor(elapsed days / 2) days. Right starts one day later and ends at the original end.
+h = floor(d / 2); left = [start, start + h]; right = [start + h + 1, end]
 
 **Evidence** [bisect_accounting_statements.py L48–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L48-L84) `BisectAccountingStatements.bfs`; [bisect_accounting_statements.py L86–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L86-L122) `BisectAccountingStatements.dfs`
 
@@ -1547,7 +1547,7 @@ Amount = round(budget amount × raw percent / 100, 3).
 
 `validation` · trigger `on_update` · applies to Budget · confidence high
 
-On update skip the totals checks if the regeneration decision is true. Otherwise sum floating amounts and percentages separately. Round the absolute amount discrepancy to two places with system rounding before comparing strictly against 0.10.
+On update skip the totals checks if the regeneration decision is true. Otherwise sum floating amounts and percentages separately. Round the absolute amount discrepancy to two places with system rounding before comparing strictly against 0.10. Because regeneration is always decided as true for a new document, when a fiscal year, the amount or the frequency changed, or when equal distribution is on, these tolerance checks only run on later saves of a manual distribution where none of those changed.
 
 **Conditions**
 
@@ -1557,7 +1557,7 @@ On update skip the totals checks if the regeneration decision is true. Otherwise
 
 - A larger difference rejects the update and compares the rounded distributed total with the budget.
 
-**Evidence** [budget.py L273–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L273-L274) `Budget.on_update`; [budget.py L391–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L391-L403) `Budget.validate_distribution_totals`
+**Evidence** [budget.py L273–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L273-L274) `Budget.on_update`; [budget.py L391–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L391-L403) `Budget.validate_distribution_totals`; [budget.py L315–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L315-L332) `Budget.should_regenerate_budget_distribution`
 
 **Tests cited** `TestBudget.test_manual_budget_amount_total`, `TestBudget.test_manual_distribution_total_equals_budget_amount`
 
@@ -1627,15 +1627,19 @@ The revision POST loads the named budget and cancels it only if submitted. Copy 
 
 `defaulting` · trigger `client` · applies to Budget · confidence high
 
-On load the browser filters monthly distributions by fiscal year and accounts by company, leaf status and Income or Expense root. It installs accounting dimension filters and hides cumulative action controls when Accounts Settings `use_legacy_budget_controller` is enabled.
+When the Budget form loads, the browser sets a filter on a `monthly_distribution` picker by `fiscal_year` and limits the `account` picker to non-group accounts of the budget company whose root type is Income or Expense. It installs the accounting dimension filters. It hides the cumulative expense control section when the Accounts Settings value `use_legacy_budget_controller` is set. These are picker and display rules only.
 
 **Conditions**
 
-- On load the browser filters monthly distributions by fiscal year and accounts by company, leaf status and Income or Expense root.
+- The form is loading in the browser.
 
 **Settings**
 
 - Accounts Settings `use_legacy_budget_controller` hides cumulative controls.
+
+**Edge cases**
+
+- The Budget definition read for this pass has no `monthly_distribution` field, so that filter appears to have no effect.
 
 **Open questions**
 
@@ -1651,11 +1655,11 @@ On load the browser filters monthly distributions by fiscal year and accounts by
 
 `state` · trigger `client` · applies to Budget · confidence high
 
-Refresh and dimension changes require cost center only for Cost Center and project only for Project. Changing dimension clears project for Cost Center and cost center otherwise. Refresh and equal-distribution changes prohibit adding or deleting rows and make amounts and percentages read-only exactly when equal distribution is on.
+On refresh and when `budget_against` changes, the form makes `cost_center` mandatory only for Cost Center and `project` mandatory only for Project. Changing the dimension clears `project` when Cost Center is chosen and clears `cost_center` otherwise. On refresh and when `distribute_equally` changes, the distribution grid always forbids adding and deleting rows, whatever the switch says. The row `amount` and `percent` fields are read-only exactly when `distribute_equally` is on.
 
 **Conditions**
 
-- Refresh and dimension changes require cost center only for Cost Center and project only for Project.
+- The user is working on the Budget form.
 
 **Evidence** [budget.js L33–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.js#L33-L52) `<module>`; [budget.js L64–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.js#L64-L79) `<module>`; [budget.js L136–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.js#L136-L147) `<module>`
 
@@ -1929,17 +1933,21 @@ Start with the annual and accumulated monthly actual expense actions. Replace bo
 
 `automation` · trigger `called-by:validate_budget_records` · applies to Budget · confidence high
 
-First claim every returned budget with Stop in either selected action, then process only nonzero floating limits. Copy request and order switches, years and boundaries to the shared parameters. Compare the full budget for annual Stop or Warn, then fetch accumulated allocation and set the posting month's last day for monthly Stop or Warn. Other actions skip their comparisons.
+First claim every returned budget with Stop in either selected action, then process only nonzero floating limits. Copy request and order switches, years and boundaries to the shared parameters. Compare the full budget for annual Stop or Warn, then fetch accumulated allocation and set the posting month's last day for monthly Stop or Warn. Other actions skip their comparisons. The comparison parameters are one shared set: once a monthly check has set `month_end_date`, it is not cleared, so later annual comparisons in the same run, for further budgets or dimensions, count actual spending only up to that month end.
 
 **Conditions**
 
 - First claim every returned budget with Stop in either selected action, then process only nonzero floating limits.
 
+**Edge cases**
+
+- An annual check that runs after a monthly check ignores actual entries dated after the posting month.
+
 **Porting notes**
 
 - The month cutoff is not removed before subsequent annual checks.
 
-**Evidence** [budget.py L529–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L529-L567) `validate_budget_records`
+**Evidence** [budget.py L529–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L529-L567) `validate_budget_records`; [budget.py L832–832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L832-L832) `get_actual_expense`
 
 **Tests cited** `TestBudget.test_concurrent_purchase_orders_respect_stop_budget_legacy_controller`, `TestBudget.test_warn_only_budget_is_not_claimed`
 

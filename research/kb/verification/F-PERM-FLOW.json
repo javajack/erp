@@ -1,0 +1,40 @@
+{
+ "package": "F-PERM-FLOW",
+ "source": "frappe",
+ "rules": 554,
+ "by_kind": {
+  "data-model": 105,
+  "permission": 68,
+  "validation": 60,
+  "defaulting": 26,
+  "automation": 60,
+  "report": 65,
+  "integration": 36,
+  "state": 37,
+  "calculation": 92,
+  "naming": 3,
+  "posting": 2
+ },
+ "india_specific": 4,
+ "confidence": {
+  "high": 552,
+  "medium": 2
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 364,
+ "defs_cited_by_rules": 364,
+ "defs_uncovered": 0,
+ "throw_sites": 81,
+ "throws_uncovered": 0,
+ "doctypes": 27,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1035,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

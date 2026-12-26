@@ -1,0 +1,40 @@
+{
+ "package": "E-MFG-WO",
+ "source": "erpnext",
+ "rules": 475,
+ "by_kind": {
+  "data-model": 68,
+  "naming": 3,
+  "permission": 6,
+  "report": 25,
+  "validation": 72,
+  "calculation": 146,
+  "defaulting": 42,
+  "state": 38,
+  "integration": 23,
+  "posting": 16,
+  "automation": 36
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 465,
+  "medium": 10
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 351,
+ "defs_cited_by_rules": 351,
+ "defs_uncovered": 0,
+ "throw_sites": 107,
+ "throws_uncovered": 0,
+ "doctypes": 10,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 908,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

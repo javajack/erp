@@ -1,0 +1,39 @@
+{
+ "package": "L-REST-2",
+ "source": "lending",
+ "rules": 236,
+ "by_kind": {
+  "data-model": 38,
+  "permission": 18,
+  "report": 44,
+  "defaulting": 21,
+  "automation": 16,
+  "integration": 12,
+  "calculation": 43,
+  "validation": 33,
+  "state": 7,
+  "posting": 4
+ },
+ "india_specific": 5,
+ "confidence": {
+  "high": 235,
+  "medium": 1
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 166,
+ "defs_cited_by_rules": 166,
+ "defs_uncovered": 0,
+ "throw_sites": 53,
+ "throws_uncovered": 0,
+ "doctypes": 15,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 505,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

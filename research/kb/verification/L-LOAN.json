@@ -1,0 +1,40 @@
+{
+ "package": "L-LOAN",
+ "source": "lending",
+ "rules": 348,
+ "by_kind": {
+  "permission": 10,
+  "data-model": 64,
+  "naming": 4,
+  "automation": 42,
+  "defaulting": 35,
+  "validation": 44,
+  "report": 11,
+  "calculation": 50,
+  "integration": 16,
+  "state": 50,
+  "posting": 22
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 346,
+  "medium": 2
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 193,
+ "defs_cited_by_rules": 193,
+ "defs_uncovered": 0,
+ "throw_sites": 75,
+ "throws_uncovered": 0,
+ "doctypes": 16,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 706,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

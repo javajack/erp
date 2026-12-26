@@ -1,0 +1,41 @@
+{
+ "package": "E-CRM",
+ "source": "erpnext",
+ "rules": 441,
+ "by_kind": {
+  "data-model": 56,
+  "naming": 4,
+  "validation": 64,
+  "automation": 54,
+  "defaulting": 41,
+  "report": 49,
+  "integration": 37,
+  "permission": 27,
+  "state": 25,
+  "calculation": 84
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 437,
+  "medium": 4
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 255,
+ "defs_cited_by_rules": 255,
+ "defs_uncovered": 0,
+ "throw_sites": 66,
+ "throws_uncovered": 0,
+ "doctypes": 28,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 729,
+ "verifier_version": 2,
+ "errors": 1,
+ "warnings": [],
+ "error_list": [
+  "E-CRM: narrative file missing"
+ ],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

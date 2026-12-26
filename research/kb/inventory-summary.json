@@ -979,10 +979,10 @@
     "js_lines": 111
    },
    "model": {
-    "defs_logic": 545,
+    "defs_logic": 562,
     "logic_files": 24,
     "logic_lines": 12076,
-    "throws": 116
+    "throws": 129
    },
    "modules": {
     "defs_logic": 60,
@@ -1136,7 +1136,7 @@
   },
   "child_tables": 122,
   "commit": "1e59ebb8121933131de8bea83d58e8e6c80ac43b",
-  "defs_logic": 11128,
+  "defs_logic": 11145,
   "defs_patch": 452,
   "defs_setup": 0,
   "doctypes": 336,
@@ -1219,12 +1219,7 @@
   ],
   "js_lines": 384176,
   "logic_lines": 219012,
-  "parse_errors": [
-   {
-    "error": "syntax: multiple exception types must be parenthesized (<unknown>, line 158)",
-    "path": "frappe/model/delete_doc.py"
-   }
-  ],
+  "parse_errors": [],
   "python_files": 2156,
   "python_lines": 370404,
   "reports": 11,
@@ -1233,7 +1228,7 @@
   "submittable": 1,
   "test_functions": 6081,
   "test_lines": 142661,
-  "throw_sites": 2539,
+  "throw_sites": 2552,
   "whitelisted": 727
  },
  {

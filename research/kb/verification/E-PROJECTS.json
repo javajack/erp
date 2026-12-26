@@ -1,0 +1,41 @@
+{
+ "package": "E-PROJECTS",
+ "source": "erpnext",
+ "rules": 332,
+ "by_kind": {
+  "data-model": 33,
+  "permission": 29,
+  "report": 71,
+  "defaulting": 26,
+  "calculation": 64,
+  "validation": 38,
+  "automation": 38,
+  "state": 24,
+  "naming": 3,
+  "integration": 4,
+  "posting": 2
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 327,
+  "medium": 3,
+  "low": 2
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 304,
+ "defs_cited_by_rules": 304,
+ "defs_uncovered": 0,
+ "throw_sites": 50,
+ "throws_uncovered": 0,
+ "doctypes": 15,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 647,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

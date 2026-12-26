@@ -1,0 +1,35 @@
+{
+ "package": "E-ACC-RPT-OTHER",
+ "source": "erpnext",
+ "rules": 272,
+ "by_kind": {
+  "defaulting": 1,
+  "report": 137,
+  "data-model": 10,
+  "validation": 13,
+  "calculation": 103,
+  "permission": 8
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 267,
+  "medium": 5
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 214,
+ "defs_cited_by_rules": 214,
+ "defs_uncovered": 0,
+ "throw_sites": 18,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 418,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

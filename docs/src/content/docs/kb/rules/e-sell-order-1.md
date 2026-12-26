@@ -1,6 +1,6 @@
 ---
-title: "E-SELL-ORDER: rules 001 to 094"
-description: "Rule catalogue for Sales orders, quotations and related selling documents, part 1 of 1."
+title: "E-SELL-ORDER: rules 001 to 120"
+description: "Rule catalogue for Sales orders, quotations and related selling documents, part 1 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 1 for [Sales orders, quotations and related selling documents](/kb/trade/e-sell-order/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 4 for [Sales orders, quotations and related selling documents](/kb/trade/e-sell-order/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-sell-order-001"></a>
 
@@ -131,28 +131,11 @@ Use the customer name procedure for Customer Name mode and the series allocator 
 
 `naming` · trigger `autoname` · applies to Customer · confidence high
 
-In customer name mode trim the string and store it back as `customer_name`. Unless a matching customer key exists outside import, return it as is. For a collision find the maximum suffix among keys matching the name followed by space, hyphen, space and a wildcard. PostgreSQL extracts terminal digits as integers, other databases cast the last space-separated part to unsigned. Default the maximum to zero, increment it and append with the same separator. Alert the user and return the new key.
-
-**Conditions**
-
-- Unless a matching customer key exists outside import, return it as is.
-- For a collision find the maximum suffix among keys matching the name followed by space, hyphen, space and a wildcard.
-- Default the maximum to zero, increment it and append with the same separator.
-
-**Steps**
-
-1. In customer name mode trim the string and store it back as `customer_name`. Unless a matching customer key exists outside import, return it as is.
-2. For a collision find the maximum suffix among keys matching the name followed by space, hyphen, space and a wildcard. PostgreSQL extracts terminal digits as integers, other databases cast the last space-separated part to unsigned. Default the maximum to zero, increment it and append with the same separator. Alert the user and return the new key.
+When customers are named by customer name, the name is trimmed and stored back in `customer_name`. If no customer with that key exists, or the record is being imported, the trimmed name is the key. On a collision the highest number among keys of the form name, space, hyphen, space, suffix is found (PostgreSQL reads trailing digits, other databases cast the last space-separated part to an unsigned integer; no match counts as 0), one is added, and the key becomes the name with that suffix. The user is told the name was changed.
 
 **Refused when**
 
-- Reject a blank trimmed name as required.
-
-**Edge cases**
-
-- Unless a matching customer key exists outside import, return it as is.
-- Default the maximum to zero, increment it and append with the same separator.
-- Alert the user and return the new key.
+- An empty customer name after trimming is refused as mandatory.
 
 **Porting notes**
 
@@ -411,26 +394,11 @@ Rounded sum of `allocated_percentage` = 100.
 
 <a id="e-sell-order-016"></a>
 
-### E-SELL-ORDER-016 · Replace group defaults
+### E-SELL-ORDER-016 · Replace defaults with customer group details
 
 `defaulting` · trigger `api:erpnext.selling.doctype.customer.customer.Customer.get_customer_group_details` · applies to Customer · confidence high
 
-On POST load the selected group and empty accounts, credit limits, payment terms and price list. Copy each group account with company and advance account, and each credit row with company, limit, overdue threshold and bypass flag. Copy nonempty terms and default list, then save even if the group supplied nothing.
-
-**Conditions**
-
-- On POST load the selected group and empty accounts, credit limits, payment terms and price list.
-- Copy each group account with company and advance account, and each credit row with company, limit, overdue threshold and bypass flag.
-- Copy nonempty terms and default list, then save even if the group supplied nothing.
-
-**Steps**
-
-1. On POST load the selected group and empty accounts, credit limits, payment terms and price list.
-2. Copy each group account with company and advance account, and each credit row with company, limit, overdue threshold and bypass flag. Copy nonempty terms and default list, then save even if the group supplied nothing.
-
-**Edge cases**
-
-- On POST load the selected group and empty accounts, credit limits, payment terms and price list.
+The POST method `get_customer_group_details` loads the customer's group and empties the customer's `accounts`, `credit_limits`, `payment_terms` and `default_price_list`. It then copies each group account row (company, `account`, `advance_account`) and each group credit row (company, `credit_limit`, `overdue_billing_threshold`, `bypass_credit_limit_check`), and copies `payment_terms` and `default_price_list` when the group has them. The customer is saved even when the group supplied nothing, so the earlier values are lost in that case.
 
 **Evidence** [customer.py L238–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L238-L266) `Customer.get_customer_group_details`
 
@@ -666,22 +634,11 @@ Split on whitespace. Use the first token as given name, the last as surname only
 
 `automation` · trigger `on_update` · applies to Customer · confidence high
 
-For a newly inserted customer with a first address line, insert a linked address titled from the party name, using both lines, city, state, postal code and country. The helper also accepts supplier names and defaults both primary and shipping flags on. Pass through the permission override when flags exist. Store the new address key and rendered display. Otherwise mark an existing primary address primary if selected.
-
-**Conditions**
-
-- For a newly inserted customer with a first address line, insert a linked address titled from the party name, using both lines, city, state, postal code and country.
-- The helper also accepts supplier names and defaults both primary and shipping flags on.
-- Pass through the permission override when flags exist.
-- Otherwise mark an existing primary address primary if selected.
+For a newly inserted customer that carries `address_line1`, an address is created and linked: it is titled with the party name and takes both address lines, city, state, postal code and country, is flagged as primary and shipping by default, and is inserted with the permission override when one is flagged. The new key is stored in `customer_primary_address` and its rendered text in `primary_address`. In every other case an already selected primary address is marked as primary.
 
 **Refused when**
 
-- Refuse address creation and list any missing city or country.
-
-**Edge cases**
-
-- Otherwise mark an existing primary address primary if selected.
+- Creating the address is refused when city or country is missing, listing the missing fields.
 
 **Evidence** [customer.py L392–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L392-L402) `Customer.create_primary_address`; [customer.py L1149–1185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1149-L1185) `make_address`
 
@@ -909,20 +866,11 @@ Return names of all automatic opt-in programs beginning by today and ending toda
 
 <a id="e-sell-order-037"></a>
 
-### E-SELL-ORDER-037 · Start quotation
+### E-SELL-ORDER-037 · Make a quotation from a customer
 
 `integration` · trigger `api:erpnext.selling.doctype.customer.customer.make_quotation` · applies to Customer · confidence high
 
-Map customer key to quotation party on the optional target and set the recipient type to Customer. Apply nonempty default price list and currency independently, then populate missing values, set other charges and recalculate taxes and totals. Return the mapped document.
-
-**Conditions**
-
-- Map customer key to quotation party on the optional target and set the recipient type to Customer.
-
-**Edge cases**
-
-- Apply nonempty default price list and currency independently, then populate missing values, set other charges and recalculate taxes and totals.
-- Return the mapped document.
+Making a quotation from a customer creates a Quotation whose `party_name` is the customer name and whose `quotation_to` is Customer. The customer default price list becomes `selling_price_list` and the default currency becomes `currency`, each only when set. Missing values are then filled, other charges set and taxes and totals calculated, and the unsaved document is returned.
 
 **Evidence** [customer.py L581–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L581-L604) `make_quotation`
 
@@ -999,25 +947,16 @@ For opportunity and payment mapping prefer the primary address unless missing or
 
 <a id="e-sell-order-041"></a>
 
-### E-SELL-ORDER-041 · Search primary records
+### E-SELL-ORDER-041 · Search primary contact or address
 
 `permission` · trigger `api:erpnext.selling.doctype.customer.customer.get_customer_primary` · applies to Customer · confidence high
 
-Sanitize search inputs, allow only Contact or Address and check customer access. Join the requested table by name to Dynamic Link parents matching Customer and the supplied party. Return names containing the search pattern plus email for contacts, without explicit ordering, pagination, parent-type constraint or separate contact permission filter.
-
-**Conditions**
-
-- Sanitize search inputs, allow only Contact or Address and check customer access.
-- Return names containing the search pattern plus email for contacts, without explicit ordering, pagination, parent-type constraint or separate contact permission filter.
+The search behind the primary contact and address pickers accepts only Contact or Address as the type and requires permission on the named Customer. It returns the names of records of that type which have a Dynamic Link to the customer of link type Customer and whose name contains the search text, adding the email for contacts. It applies no ordering, paging or separate permission filter on the contacts or addresses.
 
 **Refused when**
 
-- Deny an unsupported target type as invalid.
-- Deny a customer the caller cannot access.
-
-**Edge cases**
-
-- Return names containing the search pattern plus email for contacts, without explicit ordering, pagination, parent-type constraint or separate contact permission filter.
+- A type other than Contact or Address is refused as invalid with a permission error.
+- A customer the user has no permission for is refused.
 
 **Evidence** [customer.py L1188–1220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L1188-L1220) `get_customer_primary`
 
@@ -1437,21 +1376,11 @@ Require read access to this customer. When a company is supplied and the user ha
 
 <a id="e-sell-order-057"></a>
 
-### E-SELL-ORDER-057 · Overview response
+### E-SELL-ORDER-057 · Customer overview response
 
 `report` · trigger `api:erpnext.selling.doctype.customer.customer_overview.<module>` · applies to Customer · confidence high
 
-After access checks normalize unknown periods to Current Fiscal Year. Use today as the reference and return party, company, cached currency, period, date strings and accounting permission. Evaluate position, trend and pipeline independently. A failed section becomes null with an error flag and a logged exception, leaving other results available.
-
-**Conditions**
-
-- After access checks normalize unknown periods to Current Fiscal Year.
-- A failed section becomes null with an error flag and a logged exception, leaving other results available.
-
-**Edge cases**
-
-- Use today as the reference and return party, company, cached currency, period, date strings and accounting permission.
-- A failed section becomes null with an error flag and a logged exception, leaving other results available.
+The customer overview requires access to the customer and company, replaces a period outside Current Fiscal Year, Last 12 Months, This Quarter and Last Fiscal Year by Current Fiscal Year, and uses today as the reference date. It returns customer, company, company currency, period, its date range, the reference date, whether the user has accounting access, and the sections position, trend and pipeline. A section that raises an error is returned as null, flagged in `errors` and logged, and the other sections are still returned.
 
 **Evidence** [customer_overview.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L11-L11) `<module>`; [customer_overview.py L15–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L15-L49) `get_customer_overview`
 
@@ -1654,21 +1583,11 @@ Value = sum of `outstanding_amount` × (one for company currency, else `conversi
 
 <a id="e-sell-order-065"></a>
 
-### E-SELL-ORDER-065 · Receivables panel
+### E-SELL-ORDER-065 · Customer receivables panel
 
 `report` · trigger `api:erpnext.selling.doctype.customer.customer_overview.get_customer_receivables` · applies to Customer · confidence high
 
-After access checks return null without receivables access. Otherwise return company currency, current net outstanding with unpaid count and collection days, overdue compared with thirty days earlier, advances, credit and ageing. Mark a positive overdue change unfavourable.
-
-**Conditions**
-
-- After access checks return null without receivables access.
-- Otherwise return company currency, current net outstanding with unpaid count and collection days, overdue compared with thirty days earlier, advances, credit and ageing.
-
-**Edge cases**
-
-- After access checks return null without receivables access.
-- Otherwise return company currency, current net outstanding with unpaid count and collection days, overdue compared with thirty days earlier, advances, credit and ageing.
+The receivables panel returns nothing when the user lacks receivables access. Otherwise it returns, in the company currency: the outstanding amount with the count of unpaid invoices and the days to pay; the overdue amount with its percentage change against the overdue amount as of 30 days earlier, marked so that an increase is unfavourable; reported advances; the credit position; and the ageing of the receivables.
 
 **Evidence** [customer_overview.py L52–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L52-L76) `get_customer_receivables`
 
@@ -1737,12 +1656,7 @@ Days = round(outstanding / (trailing net sales / history)).
 
 `calculation` · trigger `called-by:receivables` · applies to Customer · confidence high
 
-Run Accounts Receivable for the company and customer as of the requested report date using due-date ageing at report date and breaks at 30, 60 and 90 days. Sum outstanding over all rows including credits. For overdue and bucket amounts sum only rows with positive outstanding. Present not due then the four report ranges in order.
-
-**Conditions**
-
-- Run Accounts Receivable for the company and customer as of the requested report date using due-date ageing at report date and breaks at 30, 60 and 90 days.
-- For overdue and bucket amounts sum only rows with positive outstanding.
+Receivables figures come from the Accounts Receivable report for the company and customer as of the requested date, ageing by due date as on the report date with breaks 30, 60 and 90. `outstanding` is the sum over all rows, including negative ones. The overdue figure and the four range amounts are summed only over rows with positive outstanding (overdue is their `total_due`). The not-due bucket is the positive outstanding sum less the overdue figure, and it is listed first, followed by the ranges 0 to 30, 31 to 60, 61 to 90 and above 90 days.
 
 **Formula**
 
@@ -1806,17 +1720,11 @@ Run Accounts Receivable Summary for customer and company at report date with due
 
 <a id="e-sell-order-071"></a>
 
-### E-SELL-ORDER-071 · Recent transactions
+### E-SELL-ORDER-071 · Recent customer transactions
 
 `report` · trigger `api:erpnext.selling.doctype.customer.customer_overview.get_customer_transactions` · applies to Customer · confidence high
 
-Check access. Accept one of Sales Invoice, Sales Order or Payment Entry and query all three for any other selection. Require type read and additionally accounting access for invoices and payments. Coerce limit to integer, substitute 20 for false and cap at 100 without a lower bound. Fetch up to that limit per type, merge by descending date string then descending name and slice again at that limit.
-
-**Conditions**
-
-- Accept one of Sales Invoice, Sales Order or Payment Entry and query all three for any other selection.
-- Require type read and additionally accounting access for invoices and payments.
-- Coerce limit to integer, substitute 20 for false and cap at 100 without a lower bound.
+The recent transactions list requires access to the customer and company. A `doc_type` of Sales Invoice, Sales Order or Payment Entry limits the list to that type and any other value includes all three. The limit is converted to an integer, 0 or an unreadable value becomes 20, and it is capped at 100 with no lower bound. A type is skipped without read permission, and invoices and payments are also skipped without accounting access. Rows of all types are merged, sorted by date string and then name, both descending, and cut at the limit.
 
 **Evidence** [customer_overview.py L417–437](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L417-L437) `get_customer_transactions`
 
@@ -1852,19 +1760,11 @@ List submitted company records by customer or Customer party for payments, newes
 
 <a id="e-sell-order-073"></a>
 
-### E-SELL-ORDER-073 · Available overview companies
+### E-SELL-ORDER-073 · Companies shown for a customer overview
 
 `permission` · trigger `api:erpnext.selling.doctype.customer.customer_overview.get_customer_companies` · applies to Customer · confidence high
 
-After customer access, union visible distinct companies across readable submitted customer orders, invoices, quotations addressed to the customer, customer payments and uncancelled customer ledger rows. Remove null and sort ascending. This lookup uses individual type access.
-
-**Conditions**
-
-- After customer access, union visible distinct companies across readable submitted customer orders, invoices, quotations addressed to the customer, customer payments and uncancelled customer ledger rows.
-
-**Edge cases**
-
-- Remove null and sort ascending.
+After checking access to the customer, the company list is the union of the distinct companies of submitted Sales Invoices, Sales Orders, Quotations addressed to the customer, customer Payment Entries and uncancelled customer GL Entry rows (all filtered to document status 1), taking only types the user can read and using permission-filtered lists. Empty values are removed and the result is sorted.
 
 **Evidence** [customer_overview.py L506–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer_overview.py#L506-L523) `get_customer_companies`
 
@@ -2349,24 +2249,324 @@ Search submitted item rows by parent item code across delivery notes, sales and 
 
 <a id="e-sell-order-094"></a>
 
-### E-SELL-ORDER-094 · Bundle parent search
+### E-SELL-ORDER-094 · Product bundle parent item search
 
 `permission` · trigger `api:erpnext.selling.doctype.product_bundle.product_bundle.get_new_item_code` · applies to Product Bundle, Product Bundle Item · confidence high
 
-Sanitize search arguments. List visible enabled bundle names and exclude them from visible nonstock, nonasset items. When search field is missing or name, use Item metadata search fields. Split fields on commas and append name. Match the input anywhere in any such field. Return keys and item names using supplied offset and page length with ordering suppressed.
-
-**Conditions**
-
-- List visible enabled bundle names and exclude them from visible nonstock, nonasset items.
-- When search field is missing or name, use Item metadata search fields.
-- Split fields on commas and append name.
-- Return keys and item names using supplied offset and page length with ordering suppressed.
-
-**Edge cases**
-
-- When search field is missing or name, use Item metadata search fields.
-- Return keys and item names using supplied offset and page length with ordering suppressed.
+The parent item search of a Product Bundle offers items that are neither stock items nor fixed assets and are not already the name of an enabled Product Bundle the user can see. The search text may match anywhere in any Item search field or the name; Item search fields are used when the search field is empty or `name`. Item names and permission filters apply, the requested offset and page length are used and no ordering is applied.
 
 **Evidence** [product_bundle.py L154–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L154-L179) `get_new_item_code`
+
+---
+
+<a id="e-sell-order-095"></a>
+
+### E-SELL-ORDER-095 · Customer identity and naming
+
+`naming` · trigger `validate` · applies to Customer · confidence high
+
+`Customer` is a standalone document type, not a child table, not a single settings record and not a tree. It is not submittable. Records are named from a naming series held in `naming_series`, whose choices are `CUST-.YYYY.-`. In addition renaming is allowed, records can be data imported, field changes are tracked, a quick entry dialog is enabled, events can be shown in the timeline, the name is shown in global search, web pages are indexed for search. The title shown for a record comes from `customer_name`. Link searches also look in `customer_group,territory, mobile_no,primary_address, alias`. The record image comes from `image`. Lists sort by `creation` in `DESC` order. Connected documents: `Party Specific Item` through `party` in the group Allowed Items.
+
+**Evidence** [customer.json L139–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L139-L146) `<module>`; [customer.json L3–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L3-L6) `<module>`; [customer.json L801–814](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L801-L814) `<module>`; [customer.json L938–946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L938-L946) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-096"></a>
+
+### E-SELL-ORDER-096 · Customer role permissions part 1
+
+`permission` · trigger `validate` · applies to Customer · confidence high
+
+The `Customer` definition grants the following rights by role; a right that is not listed for a role is not granted by this entry. Role Sales User: create, email, print, read, report, share, write. Role Sales Manager: email, print, read, report. Role Sales Master Manager: create, delete, email, export, import, print, read, report, share, write. Role Sales Master Manager at permission level 1: read, write. Role Stock User: email, print, read, report. Role Stock Manager: email, print, read, report. Role Accounts User: email, print, read, report. Role Accounts Manager: email, print, read, report. Role Delivery Manager: select. Role Delivery User: select. Role Employee: select.
+
+**Evidence** [customer.json L817–892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L817-L892) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-097"></a>
+
+### E-SELL-ORDER-097 · Customer role permissions part 2
+
+`permission` · trigger `validate` · applies to Customer · confidence high
+
+The `Customer` definition grants the following rights by role; a right that is not listed for a role is not granted by this entry. Role Fulfillment User: select. Role HR Manager: select. Role HR User: select. Role Maintenance Manager: select. Role Maintenance User: select. Role Projects Manager: select. Role Projects User: select. Role Purchase Master Manager: select. Role Quality Manager: select. Role Support Team: select. Role Website Manager: select.
+
+**Evidence** [customer.json L893–936](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L893-L936) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-098"></a>
+
+### E-SELL-ORDER-098 · Customer fields overview_tab to image
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `overview_tab` is a Tab Break field; shown only when the record has already been saved. The field `overview_html` is a HTML field. The field `naming_series` is a Select with the choices `CUST-.YYYY.-`; settable only once, not copied to duplicates or amendments. The field `customer_name` is a Data field; mandatory, not copied to duplicates or amendments. The field `customer_type` is a Select with the choices `Company`, `Individual`, `Partnership`; mandatory; default `Company`. The field `alias` is a Data field; unique, not copied to duplicates or amendments. The field `gender` is a Link to `Gender`; shown only when `customer_type` is Individual. The field `customer_group` is a Link to `Customer Group`; its picker offers only records where `is_group` = 0. The field `territory` is a Link to `Territory`. The field `image` is a Attach Image field; hidden.
+
+**Evidence** [customer.json L117–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L117-L127) `<module>`; [customer.json L139–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L139-L184) `<module>`; [customer.json L205–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L205-L211) `<module>`; [customer.json L223–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L223-L247) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-099"></a>
+
+### E-SELL-ORDER-099 · Customer fields default_currency to loyalty_program_tier
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `default_currency` is a Link to `Currency`; not copied to duplicates or amendments, not restricted by user permissions. The field `default_bank_account` is a Link to `Bank Account`. The field `default_price_list` is a Link to `Price List`; not restricted by user permissions; its picker offers only records where `selling` = 1. The field `payment_terms` is a Link to `Payment Terms Template`. The field `loyalty_points_tab` is a Section Break field; its section opens expanded when `loyalty_program` has a value. The field `loyalty_program` is a Link to `Loyalty Program`; not copied to duplicates or amendments. The field `loyalty_program_tier` is a Data field; read-only, not copied to duplicates or amendments.
+
+**Evidence** [customer.json L185–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L185-L192) `<module>`; [customer.json L294–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L294-L316) `<module>`; [customer.json L425–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L425-L433) `<module>`; [customer.json L484–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L484-L499) `<module>`; [customer.json L631–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L631-L637) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-100"></a>
+
+### E-SELL-ORDER-100 · Customer fields address_contacts to first_name
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `address_contacts` is a Section Break field with option `fa fa-map-marker`; shown only when the record has already been saved. The field `address_html` is a HTML field; read-only; shown only when the record has already been saved. The field `contact_html` is a HTML field; read-only; shown only when the record has already been saved. The field `primary_address_and_contact_detail` is a Section Break field; hidden. The field `customer_primary_address` is a Link to `Address`; not copied to duplicates or amendments. The field `primary_address` is a Text Editor field; read-only, hidden, not copied to duplicates or amendments. The field `customer_primary_contact` is a Link to `Contact`; not copied to duplicates or amendments. The field `mobile_no` is a Read Only field with option `Mobile`; hidden, not copied to duplicates or amendments; filled from `customer_primary_contact.mobile_no`. The field `email_id` is a Read Only field with option `Email`; hidden, not copied to duplicates or amendments; filled from `customer_primary_contact.email_id`. The field `first_name` is a Read Only field; hidden, not copied to duplicates or amendments; filled from `customer_primary_contact.first_name`.
+
+**Evidence** [customer.json L323–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L323-L335) `<module>`; [customer.json L346–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L346-L388) `<module>`; [customer.json L393–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L393-L408) `<module>`; [customer.json L687–694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L687-L694) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-101"></a>
+
+### E-SELL-ORDER-101 · Customer fields last_name to companies
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `last_name` is a Read Only field; hidden, not copied to duplicates or amendments; filled from `customer_primary_contact.last_name`. The field `accounts` is a child table of `Party Account` rows. The field `credit_limits` is a child table of `Customer Credit Limit` rows. The field `is_internal_customer` is a Check field; default `0`. The field `represents_company` is a Link to `Company`; unique, not restricted by user permissions; shown only when `is_internal_customer` is set. The field `companies` is a child table of `Allowed To Transact With` rows; shown only when `is_internal_customer` is set and `represents_company` is filled.
+
+**Evidence** [customer.json L271–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L271-L293) `<module>`; [customer.json L413–420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L413-L420) `<module>`; [customer.json L541–548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L541-L548) `<module>`; [customer.json L695–702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L695-L702) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-102"></a>
+
+### E-SELL-ORDER-102 · Customer fields tax_id to frequently_bought_html
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `tax_id` is a Data field. The field `tax_category` is a Link to `Tax Category`. The field `tax_withholding_group` is a Link to `Tax Withholding Group`. The field `tax_withholding_category` is a Link to `Tax Withholding Category`. The field `items_tab` is a Tab Break field; shown only when the record has already been saved. The field `frequently_bought_html` is a HTML field.
+
+**Evidence** [customer.json L248–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L248-L262) `<module>`; [customer.json L561–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L561-L567) `<module>`; [customer.json L710–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L710-L716) `<module>`; [customer.json L778–788](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L778-L788) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-103"></a>
+
+### E-SELL-ORDER-103 · Customer fields party_specific_items_html to is_frozen
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `party_specific_items_html` is a HTML field. The field `company_restrictions_section` is a Section Break field; at permission level 1. The field `restrict_to_companies` is a Check field; default `0`; at permission level 1. The field `allowed_companies` is a multi-selection stored as `Company Restriction` rows; at permission level 1; shown only when `restrict_to_companies` is set; mandatory when `restrict_to_companies` is set. The field `so_required` is a Check field; default `0`. The field `dn_required` is a Check field; default `0`. The field `disabled` is a Check field; default `0`. The field `is_frozen` is a Check field; default `0`.
+
+**Evidence** [customer.json L263–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L263-L270) `<module>`; [customer.json L456–463](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L456-L463) `<module>`; [customer.json L549–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L549-L560) `<module>`; [customer.json L587–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L587-L609) `<module>`; [customer.json L793–797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L793-L797) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-104"></a>
+
+### E-SELL-ORDER-104 · Customer fields on_hold to default_commission_rate
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `on_hold` is a Check field; default `0`. The field `release_date` is a Date field; shown only when `on_hold` is set. The field `sales_team_tab` is a Tab Break field with option `fa fa-group`; its section opens expanded when `default_sales_partner` has a value. The field `account_manager` is a Link to `User`. The field `sales_team` is a child table of `Sales Team` rows. The field `sales_team_section` is a Section Break field; its section opens expanded when `sales_team` has a value. The field `default_sales_partner` is a Link to `Sales Partner`; not restricted by user permissions. The field `default_commission_rate` is a Float field.
+
+**Evidence** [customer.json L217–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L217-L222) `<module>`; [customer.json L469–483](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L469-L483) `<module>`; [customer.json L500–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L500-L531) `<module>`; [customer.json L610–618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L610-L618) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-105"></a>
+
+### E-SELL-ORDER-105 · Customer fields portal_users to customer_details
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `portal_users` is a child table of `Portal User` rows. The field `lead_name` is a Link to `Lead`; read-only, not copied to duplicates or amendments. The field `opportunity_name` is a Link to `Opportunity`; read-only, not copied to duplicates or amendments. The field `prospect_name` is a Link to `Prospect`; read-only, not copied to duplicates or amendments. The field `market_segment` is a Link to `Market Segment`. The field `industry` is a Link to `Industry Type`. The field `website` is a Data field. The field `language` is a Link to `Language`. The field `customer_pos_id` is a Data field; read-only, not copied to duplicates or amendments. The field `customer_details` is a Text field.
+
+**Evidence** [customer.json L193–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L193-L204) `<module>`; [customer.json L317–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L317-L322) `<module>`; [customer.json L336–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L336-L340) `<module>`; [customer.json L434–455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L434-L455) `<module>`; [customer.json L532–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L532-L540) `<module>`; [customer.json L568–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L568-L576) `<module>`; [customer.json L668–673](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L668-L673) `<module>`; [customer.json L678–686](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L678-L686) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-106"></a>
+
+### E-SELL-ORDER-106 · Customer fields supplier_numbers to supplier_numbers
+
+`data-model` · trigger `validate` · applies to Customer · confidence high
+
+Definition of the `Customer` fields. The field `supplier_numbers` is a child table of `Supplier Number At Customer` rows.
+
+**Evidence** [customer.json L703–709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.json#L703-L709) `<module>`; [customer.py L38–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.py#L38-L113) `Customer`
+
+---
+
+<a id="e-sell-order-107"></a>
+
+### E-SELL-ORDER-107 · Customer Credit Limit identity and naming
+
+`data-model` · trigger `validate` · applies to Customer Credit Limit · confidence high
+
+`Customer Credit Limit` is a child table: its rows exist only inside a parent document and it declares no role permissions of its own. It is not submittable. The definition sets no naming rule. In addition a quick entry dialog is enabled, grid rows are editable in place. Lists sort by `creation` in `DESC` order.
+
+**Evidence** [customer_credit_limit.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json#L5-L5) `<module>`; [customer_credit_limit.json L52–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json#L52-L63) `<module>`; [customer_credit_limit.py L9–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.py#L9-L28) `CustomerCreditLimit`
+
+---
+
+<a id="e-sell-order-108"></a>
+
+### E-SELL-ORDER-108 · Customer Credit Limit fields company to bypass_credit_limit_check
+
+`data-model` · trigger `validate` · applies to Customer Credit Limit · confidence high
+
+Definition of the `Customer Credit Limit` fields. The field `company` is a Link to `Company`. The field `credit_limit` is a Currency field. The field `overdue_billing_threshold` is a Currency field; hidden. The field `bypass_credit_limit_check` is a Check field; default `0`.
+
+**Evidence** [customer_credit_limit.json L15–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json#L15-L30) `<module>`; [customer_credit_limit.json L35–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.json#L35-L50) `<module>`; [customer_credit_limit.py L9–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer_credit_limit/customer_credit_limit.py#L9-L28) `CustomerCreditLimit`
+
+---
+
+<a id="e-sell-order-109"></a>
+
+### E-SELL-ORDER-109 · Installation Note identity and naming
+
+`naming` · trigger `validate` · applies to Installation Note · confidence high
+
+`Installation Note` is a standalone document type, not a child table, not a single settings record and not a tree. It is submittable, so records move from draft to submitted to cancelled. Records are named from a naming series held in `naming_series`, whose choices are `MAT-INS-.YYYY.-`. The title shown for a record comes from `customer_name`. The timeline is linked through `customer`. Lists sort by `creation` in `DESC` order.
+
+**Evidence** [installation_note.json L47–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L47-L57) `<module>`; [installation_note.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L3-L3) `<module>`; [installation_note.json L240–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L240-L246) `<module>`; [installation_note.json L270–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L270-L274) `<module>`; [installation_note.py L13–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L13-L46) `InstallationNote`
+
+---
+
+<a id="e-sell-order-110"></a>
+
+### E-SELL-ORDER-110 · Installation Note role permissions
+
+`permission` · trigger `validate` · applies to Installation Note · confidence high
+
+The `Installation Note` definition grants the following rights by role; a right that is not listed for a role is not granted by this entry. Role Sales User: amend, cancel, create, delete, email, print, read, report, share, submit, write. Role Sales User at permission level 1: read, report.
+
+**Evidence** [installation_note.json L249–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L249-L268) `<module>`; [installation_note.py L13–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L13-L46) `InstallationNote`
+
+---
+
+<a id="e-sell-order-111"></a>
+
+### E-SELL-ORDER-111 · Installation Note fields naming_series to territory
+
+`data-model` · trigger `validate` · applies to Installation Note · confidence high
+
+Definition of the `Installation Note` fields. The field `naming_series` is a Select with the choices `MAT-INS-.YYYY.-`; mandatory, settable only once, not copied to duplicates or amendments. The field `customer` is a Link to `Customer`; mandatory. The field `customer_address` is a Link to `Address`; shown only when `customer` has a value. The field `contact_person` is a Link to `Contact`; shown only when `customer` has a value. The field `customer_name` is a Data field; read-only. The field `address_display` is a Text Editor field; read-only, hidden. The field `contact_display` is a Small Text field; read-only, hidden. The field `contact_mobile` is a Small Text field with option `Phone`; read-only; shown only when `customer` has a value. The field `contact_email` is a Data field with option `Email`; read-only; shown only when `customer` has a value. The field `territory` is a Link to `Territory`; mandatory; shown only when `customer` has a value.
+
+**Evidence** [installation_note.json L47–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L47-L138) `<module>`; [installation_note.py L13–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L13-L46) `InstallationNote`
+
+---
+
+<a id="e-sell-order-112"></a>
+
+### E-SELL-ORDER-112 · Installation Note fields customer_group to remarks
+
+`data-model` · trigger `validate` · applies to Installation Note · confidence high
+
+Definition of the `Installation Note` fields. The field `customer_group` is a Link to `Customer Group`; shown only when `customer` has a value. The field `inst_date` is a Date field; mandatory. The field `inst_time` is a Time field. The field `status` is a Select with the choices `Draft`, `Submitted`, `Cancelled`; mandatory, read-only, not copied to duplicates or amendments; default `Draft`. The field `company` is a Link to `Company`; mandatory, remembered from the last selection. The field `project` is a Link to `Project`. The field `amended_from` is a Link to `Installation Note`; read-only, not copied to duplicates or amendments, not restricted by user permissions. The field `remarks` is a Small Text field.
+
+**Evidence** [installation_note.json L58–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L58-L70) `<module>`; [installation_note.json L139–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L139-L146) `<module>`; [installation_note.json L153–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L153-L215) `<module>`; [installation_note.json L231–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L231-L236) `<module>`; [installation_note.py L13–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L13-L46) `InstallationNote`
+
+---
+
+<a id="e-sell-order-113"></a>
+
+### E-SELL-ORDER-113 · Installation Note fields items to items
+
+`data-model` · trigger `validate` · applies to Installation Note · confidence high
+
+Definition of the `Installation Note` fields. The field `items` is a child table of `Installation Note Item` rows; mandatory.
+
+**Evidence** [installation_note.json L222–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.json#L222-L230) `<module>`; [installation_note.py L13–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note/installation_note.py#L13-L46) `InstallationNote`
+
+---
+
+<a id="e-sell-order-114"></a>
+
+### E-SELL-ORDER-114 · Installation Note Item identity and naming
+
+`naming` · trigger `validate` · applies to Installation Note Item · confidence high
+
+`Installation Note Item` is a child table: its rows exist only inside a parent document and it declares no role permissions of its own. It is not submittable. Row names are random (`hash`). In addition field changes are tracked, grid rows are editable in place. Lists sort by `creation` in `ASC` order.
+
+**Evidence** [installation_note_item.json L3–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note_item/installation_note_item.json#L3-L6) `<module>`; [installation_note_item.json L113–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note_item/installation_note_item.json#L113-L125) `<module>`; [installation_note_item.py L8–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note_item/installation_note_item.py#L8-L31) `InstallationNoteItem`
+
+---
+
+<a id="e-sell-order-115"></a>
+
+### E-SELL-ORDER-115 · Installation Note Item fields item_code to prevdoc_doctype
+
+`data-model` · trigger `validate` · applies to Installation Note Item · confidence high
+
+Definition of the `Installation Note Item` fields. The field `item_code` is a Link to `Item`; mandatory. The field `serial_and_batch_bundle` is a Link to `Serial and Batch Bundle`; not copied to duplicates or amendments. The field `serial_no` is a Small Text field; not copied to duplicates or amendments. The field `qty` is a Float field; mandatory. The field `description` is a Text Editor field; read-only. The field `prevdoc_detail_docname` is a Data field; read-only, hidden, not copied to duplicates or amendments. The field `prevdoc_docname` is a Data field; read-only, hidden, not copied to duplicates or amendments. The field `prevdoc_doctype` is a Data field; read-only, hidden, not copied to duplicates or amendments.
+
+**Evidence** [installation_note_item.json L19–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note_item/installation_note_item.json#L19-L110) `<module>`; [installation_note_item.py L8–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/installation_note_item/installation_note_item.py#L8-L31) `InstallationNoteItem`
+
+---
+
+<a id="e-sell-order-116"></a>
+
+### E-SELL-ORDER-116 · Product Bundle identity and naming
+
+`data-model` · trigger `validate` · applies to Product Bundle · confidence high
+
+`Product Bundle` is a standalone document type, not a child table, not a single settings record and not a tree. It is not submittable. The definition sets no naming rule. In addition records can be data imported. Link searches also look in `new_item_code,description`. Lists sort by `creation` in `ASC` order.
+
+**Evidence** [product_bundle.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L3-L3) `<module>`; [product_bundle.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L84-L84) `<module>`; [product_bundle.json L145–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L145-L147) `<module>`; [product_bundle.py L12–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L12-L28) `ProductBundle`
+
+---
+
+<a id="e-sell-order-117"></a>
+
+### E-SELL-ORDER-117 · Product Bundle role permissions
+
+`permission` · trigger `validate` · applies to Product Bundle · confidence high
+
+The `Product Bundle` definition grants the following rights by role; a right that is not listed for a role is not granted by this entry. Role Stock Manager: create, delete, email, print, read, report, share, write. Role Stock User: email, print, read, report. Role Sales User: create, delete, email, print, read, report, share, write. Role Accounts Manager: select. Role Accounts User: select. Role Delivery Manager: select. Role Delivery User: select. Role Maintenance Manager: select. Role Maintenance User: select.
+
+**Evidence** [product_bundle.json L91–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L91-L143) `<module>`; [product_bundle.py L12–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L12-L28) `ProductBundle`
+
+---
+
+<a id="e-sell-order-118"></a>
+
+### E-SELL-ORDER-118 · Product Bundle fields new_item_code to about
+
+`data-model` · trigger `validate` · applies to Product Bundle · confidence high
+
+Definition of the `Product Bundle` fields. The field `new_item_code` is a Link to `Item`; mandatory, not copied to duplicates or amendments. The field `description` is a Data field. The field `disabled` is a Check field; not copied to duplicates or amendments; default `0`. The field `items` is a child table of `Product Bundle Item` rows; mandatory. The field `about` is an HTML field that only displays fixed explanatory help about bundles: a bundle groups several items into another item, and the example given is selling a laptop and a backpack together at a special price; the bundle parent item is meant to be a non-stock sales item.
+
+**Evidence** [product_bundle.json L25–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L25-L43) `<module>`; [product_bundle.json L50–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L50-L58) `<module>`; [product_bundle.json L63–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.json#L63-L76) `<module>`; [product_bundle.py L12–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle/product_bundle.py#L12-L28) `ProductBundle`
+
+---
+
+<a id="e-sell-order-119"></a>
+
+### E-SELL-ORDER-119 · Product Bundle Item identity and naming
+
+`data-model` · trigger `validate` · applies to Product Bundle Item · confidence high
+
+`Product Bundle Item` is a child table: its rows exist only inside a parent document and it declares no role permissions of its own. It is not submittable. The definition sets no naming rule. In addition field changes are tracked, grid rows are editable in place. Lists sort by `creation` in `DESC` order.
+
+**Evidence** [product_bundle_item.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle_item/product_bundle_item.json#L5-L5) `<module>`; [product_bundle_item.json L70–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle_item/product_bundle_item.json#L70-L81) `<module>`; [product_bundle_item.py L8–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle_item/product_bundle_item.py#L8-L28) `ProductBundleItem`
+
+---
+
+<a id="e-sell-order-120"></a>
+
+### E-SELL-ORDER-120 · Product Bundle Item fields item_code to uom
+
+`data-model` · trigger `validate` · applies to Product Bundle Item · confidence high
+
+Definition of the `Product Bundle Item` fields. The field `item_code` is a Link to `Item`; mandatory; its picker offers only records where `has_variants` = 0. The field `qty` is a Float field; mandatory. The field `description` is a Text Editor field; filled from `item_code.description` only when empty. The field `rate` is a Float field; hidden. The field `uom` is a Link to `UOM`; read-only; filled from `item_code.stock_uom` only when empty.
+
+**Evidence** [product_bundle_item.json L15–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle_item/product_bundle_item.json#L15-L67) `<module>`; [product_bundle_item.py L8–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/product_bundle_item/product_bundle_item.py#L8-L28) `ProductBundleItem`
 
 ---

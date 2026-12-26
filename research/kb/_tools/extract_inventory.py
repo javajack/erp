@@ -141,7 +141,12 @@ def run_source(spec):
                 try:
                     tree = ast.parse(txt)
                 except SyntaxError as e:
-                    errors.append({"path": rel, "error": "syntax: " + str(e)}); files.append(rec); continue
+                    # Newer Python allows "except A, B:" without brackets; add them (same line count) and retry.
+                    fixed = re.sub(r"(?m)^(\s*except\s+)([A-Za-z_][\w.]*(?:\s*,\s*[A-Za-z_][\w.]*)+)(\s*:)", r"\1(\2)\3", txt)
+                    try:
+                        tree = ast.parse(fixed); rec["parsed_with_fix"] = "bracketed except list"
+                    except SyntaxError:
+                        errors.append({"path": rel, "error": "syntax: " + str(e)}); files.append(rec); continue
                 v = Visitor(txt, rel, name); v.visit(tree)
                 rec["defs"] = len(v.defs); rec["throws"] = len(v.throws)
                 if rec["class"] == "test":

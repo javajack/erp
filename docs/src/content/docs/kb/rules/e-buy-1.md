@@ -1,6 +1,6 @@
 ---
-title: "E-BUY: rules 001 to 108"
-description: "Rule catalogue for Buying, part 1 of 1."
+title: "E-BUY: rules 001 to 120"
+description: "Rule catalogue for Buying, part 1 of 4."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 1 for [Buying](/kb/trade/e-buy/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 4 for [Buying](/kb/trade/e-buy/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-buy-001"></a>
 
@@ -163,22 +163,21 @@ Reject the billing option for anything except a stock-updating Purchase Invoice.
 
 <a id="e-buy-009"></a>
 
-### E-BUY-009 · Numeric conversion and rounding
+### E-BUY-009 · Numeric conversion and rounding helper
 
-`calculation` · trigger `called-by:update_last_purchase_rate` · applies to Buying transactions · confidence high
+`calculation` · trigger `called-by:update_last_purchase_rate, called-by:set_stock_levels, called-by:get_qty_to_order` · applies to Buying transactions · confidence high
 
-Buying float conversion strips commas from strings. Null and conversion or rounding failures yield zero except an unknown rounding method. Without precision do not round. With integer precision use explicit method, then system choice, then legacy bankers rounding.
+The buying code converts values to numbers with the framework helper `flt`. A null value becomes 0, commas are removed from text, and a value that cannot be converted or rounded becomes 0, except that an unknown rounding method is raised. No rounding happens unless a precision is passed; the last-purchase-rate update passes none, so it stores unrounded figures. With a precision, the rounding method is the one passed by the caller, else the system setting, else the legacy form of bankers rounding.
 
 **Conditions**
 
-- Null and conversion or rounding failures yield zero except an unknown rounding method.
-- Without precision do not round.
+- Rounding applies only when a precision is supplied.
 
 **Steps**
 
-1. Legacy scales the signed number, rounds to 8 decimals then rounds to nearest integer, resolving exact halves to even at zero precision and toward positive infinity otherwise. Divide back by scale.
-2. Modern bankers rounds scaled magnitude to 12 decimals. Preserve zero. Treat distances from a half strictly below epsilon as ties when epsilon is below 0.5, where epsilon is 2 raised to the difference between base-two logarithm of scaled magnitude and 52. Round ties to even, otherwise round normally, restore sign and unscale.
-3. Commercial keeps zero. For finite values with floating spacing at least a quarter step, quantize the exact float in decimal with halves away from zero. Otherwise add one spacing away from zero and round at requested precision.
+1. Legacy bankers rounding multiplies by the scale (only for non-zero precision), rounds that to 8 decimals, and rounds to an integer; an exact half goes to the even neighbour at zero precision and upward toward positive infinity otherwise; then divides by the scale.
+2. Current bankers rounding keeps zero, takes the scaled magnitude rounded to 12 decimals, treats a fraction closer to one half than a tolerance of 2 to the power (base-two logarithm of the magnitude minus 52) as a tie when that tolerance is below 0.5, sends ties to even, restores the sign and unscales.
+3. Commercial rounding keeps zero; when the floating-point spacing of the value is at least a quarter of the rounding step the exact binary value is quantized with halves away from zero, otherwise one spacing is added away from zero before rounding.
 
 **Settings**
 
@@ -186,36 +185,38 @@ Buying float conversion strips commas from strings. Null and conversion or round
 
 **Refused when**
 
-- Unknown rounding choices raise a method error instead of falling back.
-- When applying this conversion on submission a coded row without a usable factor is refused as missing its unit conversion.
+- An unknown rounding method is configured or passed: the conversion raises a method error instead of falling back.
 
 **Formula**
 
-Scale = 10 raised to precision. Step = reciprocal of scale.
+scale = 10 ^ precision; rounding step = 10 ^ -precision
 
-**Evidence** [utils.py L41–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L41-L50) `update_last_purchase_rate`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `<module>`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `<module>`; [data.py L1263–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1263-L1337) `<module>`
+**Evidence** [utils.py L42–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L42-L42) `update_last_purchase_rate`; [utils.py L49–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L49-L51) `update_last_purchase_rate`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `rounded`; [data.py L1263–1279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1263-L1279) `_bankers_rounding_legacy`; [data.py L1282–1313](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1282-L1313) `_round_away_from_zero`; [data.py L1316–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1316-L1337) `_bankers_rounding`
 
 ---
 
 <a id="e-buy-010"></a>
 
-### E-BUY-010 · Find prior purchase
+### E-BUY-010 · Find the last purchase of an item
 
 `defaulting` · trigger `called-by:update_last_purchase_rate` · applies to Buying transactions · confidence high
 
-For each item take one submitted external nonfree line per voucher type excluding the supplied current name when present. Orders sort descending by transaction date then name. Receipts and invoices exclude returns and sort descending by posting date, time and name. Take the latest calendar date, preferring order then receipt then invoice on ties. Cache per request and return an empty mapping when absent.
+The last purchase of an item is found by taking, separately from purchase orders, purchase receipts and purchase invoices, the newest submitted line of that item that is not a free item and belongs to a non-internal supplier, leaving out the document currently being processed. Orders are ranked by transaction date and then name, newest first; receipts and invoices exclude returns and are ranked by posting date, posting time and name. Of these three candidates the one with the latest calendar date wins, and on equal dates the order is preferred over the receipt and the receipt over the invoice. An empty result is returned when there is no candidate.
 
 **Conditions**
 
-- For each item take one submitted external nonfree line per voucher type excluding the supplied current name when present.
-- Receipts and invoices exclude returns and sort descending by posting date, time and name.
-- Cache per request and return an empty mapping when absent.
+- The exclusion of the current document applies only when a name is supplied.
+
+**Edge cases**
+
+- No company filter is applied, so a purchase by any company can set the rate.
+- Lines within the same voucher have no tie breaker.
 
 **Porting notes**
 
-- Repeated items within a voucher have no line tie breaker.
+- The result is cached for the duration of a request, so repeated lookups with the same arguments do not see later changes.
 
-**Evidence** [utils.py L29–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L29-L37) `update_last_purchase_rate`; [item.py L1588–1602](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1588-L1602) `<module>`; [item.py L1629–1666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1629-L1666) `<module>`
+**Evidence** [utils.py L29–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L29-L30) `update_last_purchase_rate`; [item.py L1588–1601](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1588-L1601) `get_last_purchase_details`; [item.py L1629–1666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1629-L1666) `get_purchase_voucher_details`
 
 **Tests cited** `TestPurchaseOrder.test_last_purchase_rate_from_a_newer_purchase_invoice`
 
@@ -223,25 +224,22 @@ For each item take one submitted external nonfree line per voucher type excludin
 
 <a id="e-buy-011"></a>
 
-### E-BUY-011 · Normalize prior prices
+### E-BUY-011 · Normalize prior prices to the requested unit
 
 `calculation` · trigger `called-by:update_last_purchase_rate` · applies to Buying transactions · confidence high
 
-Scale prior company list, gross and net rates to the requested unit. Preserve date and numeric percentage discount. Divide scaled list and gross rates by the requested exchange rate to obtain transaction prices and never report a negative discount. Both requested factors default to unity when numerically false. No precision is specified.
-
-**Conditions**
-
-- Both requested factors default to unity when numerically false.
+The prices of the found line (company-currency price list rate, rate and net rate) are multiplied by the requested unit factor divided by the line's own `conversion_factor`, and the discount percentage is carried unchanged. Transaction-currency price list rate and rate are obtained by dividing by the requested exchange rate, and the discount amount is the positive part of price list rate minus rate, divided by the same exchange rate. A requested factor or exchange rate that is empty or zero counts as 1; the last-rate update asks with both at their default of 1, so it receives rates per stock unit. No rounding is applied.
 
 **Edge cases**
 
-- A zero previous conversion factor has no fallback.
+- A previous line with a zero conversion factor causes a division failure.
+- A rate above the price list rate is treated as margin, giving zero discount.
 
 **Formula**
 
-Scale = requested factor / previous factor. Discount = max(scaled list price − scaled gross rate, zero) / exchange rate.
+uom factor = (requested factor or 1) / previous conversion_factor; discount_amount = max(base_price_list_rate - base_rate, 0) / conversion_rate
 
-**Evidence** [utils.py L29–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L29-L37) `update_last_purchase_rate`; [item.py L1601–1626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1601-L1626) `<module>`
+**Evidence** [utils.py L30–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L30-L30) `update_last_purchase_rate`; [item.py L1603–1626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1603-L1626) `get_last_purchase_details`; [item.py L1589–1589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1589-L1589) `get_last_purchase_details`
 
 **Tests cited** `TestPurchaseOrder.test_last_purchase_details_carry_discount_amount`, `TestPurchaseOrder.test_last_purchase_discount_amount_leaves_out_its_margin`
 
@@ -249,18 +247,25 @@ Scale = requested factor / previous factor. Discount = max(scaled list price −
 
 <a id="e-buy-012"></a>
 
-### E-BUY-012 · Maintain item purchase rate
+### E-BUY-012 · Maintain the item last purchase rate
 
-`state` · trigger `called-by:update_last_purchase_rate` · applies to Buying transactions · confidence high
+`state` · trigger `on_submit, on_cancel, called-by:update child items of a purchase order` · applies to Purchase Order, Purchase Receipt, Purchase Invoice, Item · confidence high
 
-Skip internal suppliers and disabled rate maintenance. Skip free lines. Compare posting date or, failing that, transaction date with [E-BUY-010](/kb/rules/e-buy-1/#e-buy-010). Use the previous normalized company net rate for a cancellation with history or strictly newer history. Otherwise use the current company net rate per stock unit only for submission flag equal to one and a nonzero numeric conversion factor. In remaining cases write numeric zero. Write Item.`last_purchase_rate` directly per line without changing modification time.
+After submitting a purchase order, receipt or invoice, after cancelling one, and after updating the items of a submitted purchase order, the `last_purchase_rate` of every non-free line item is rewritten. Nothing happens for an internal supplier or when rate maintenance is disabled, and returns are skipped on both submit and cancel. When the newest other purchase is strictly newer than this document, or the document is cancelled and such a purchase exists, the rate is that purchase's company-currency net rate per stock unit. Otherwise, on submission, it is this line's `base_net_rate` divided by its `conversion_factor`. In every other case 0 is written.
 
 **Conditions**
 
-- Skip internal suppliers and disabled rate maintenance.
-- Skip free lines.
-- Otherwise use the current company net rate per stock unit only for submission flag equal to one and a nonzero numeric conversion factor.
-- Write Item.`last_purchase_rate` directly per line without changing modification time.
+- The supplier is not internal (`is_internal_supplier`).
+- Buying Settings `disable_last_purchase_rate` is off.
+- The line is not a free item.
+- The document is not a return.
+
+**Steps**
+
+1. Take the document date from `posting_date`, else `transaction_date`.
+2. For each non-free line look up the last other purchase of the item.
+3. Choose the history rate, the current line rate or zero as described.
+4. Write the value to the Item without changing its modification time.
 
 **Settings**
 
@@ -268,7 +273,13 @@ Skip internal suppliers and disabled rate maintenance. Skip free lines. Compare 
 
 **Refused when**
 
-- Submission requiring a current rate for an item code with a false numeric factor stops and identifies the row needing conversion.
+- On submission or item update, a line with an item code and an empty or zero conversion factor needs its own rate: the action is refused, naming the row that requires a unit conversion factor.
+
+**Edge cases**
+
+- A purchase on the same date as this one does not override this document on submission.
+- Later lines of the same item overwrite earlier ones.
+- A line without an item code and without a factor is not refused.
 
 **Porting notes**
 
@@ -276,9 +287,9 @@ Skip internal suppliers and disabled rate maintenance. Skip free lines. Compare 
 
 **Formula**
 
-Current stock rate = `base_net_rate` / `conversion_factor`.
+current rate = base_net_rate / conversion_factor
 
-**Evidence** [utils.py L15–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L15-L50) `update_last_purchase_rate`
+**Evidence** [utils.py L15–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L15-L51) `update_last_purchase_rate`; [buying_controller.py L1882–1890](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1882-L1890) `BuyingController.on_submit`; [buying_controller.py L1892–1899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1892-L1899) `BuyingController.on_cancel`; [accounts_controller.py L5416–5417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5416-L5417) `update_child_qty_rate`
 
 **Tests cited** `TestPurchaseOrder.test_update_items_keeps_last_purchase_rate_when_disabled`
 
@@ -286,19 +297,17 @@ Current stock rate = `base_net_rate` / `conversion_factor`.
 
 <a id="e-buy-013"></a>
 
-### E-BUY-013 · Initialize stock fields
+### E-BUY-013 · Initialize stock fields on item rows
 
-`defaulting` · trigger `called-by:validate_for_items` · applies to Buying transactions · confidence high
+`defaulting` · trigger `called-by:validate_for_items (validate of Purchase Order, Supplier Quotation, Request for Quotation, Material Request, Purchase Receipt, stock-updating Purchase Invoice)` · applies to Buying transactions · confidence high
 
-Before checking each item read the bin by item and warehouse. Set `projected_qty` to its numeric projection or zero and reset `ordered_qty` and `received_qty` to zero only for fields defined on the row. Preserve `received_qty` on Purchase Receipt Item and Purchase Invoice Item. Check duplicates only after all rows pass.
+The common item validation processes the rows one at a time: stock fields, item master lookup, warehouse check and eligibility check, and only after all rows the duplicate check. For each row the bin of its item and warehouse is read, `projected_qty` is set to the bin figure or 0, and `ordered_qty` and `received_qty` are reset to 0. Only fields that exist on the row type are written, and `received_qty` is left alone on Purchase Receipt Item and Purchase Invoice Item.
 
 **Conditions**
 
-- Before checking each item read the bin by item and warehouse.
-- Set `projected_qty` to its numeric projection or zero and reset `ordered_qty` and `received_qty` to zero only for fields defined on the row.
-- Check duplicates only after all rows pass.
+- On purchase receipts and invoices the buying controller calls this for receipts and for invoices that update stock.
 
-**Evidence** [utils.py L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L54-L61) `validate_for_items`; [utils.py L82–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L82-L102) `set_stock_levels`
+**Evidence** [utils.py L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L54-L61) `validate_for_items`; [utils.py L82–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L82-L102) `set_stock_levels`; [buying_controller.py L83–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L83-L87) `BuyingController.validate`; [purchase_order.py L225–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L225-L225) `PurchaseOrder.validate`; [supplier_quotation.py L135–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L135-L135) `SupplierQuotation.validate`; [request_for_quotation.py L90–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.py#L90-L90) `RequestforQuotation.validate`; [material_request.py L221–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L221-L221) `MaterialRequest.validate`
 
 ---
 
@@ -371,12 +380,12 @@ After the warehouse check refresh both master attributes if end of life is empty
 
 `validation` · trigger `called-by:validate_for_items` · applies to Buying transactions · confidence high
 
-Ignore rows without codes. Compare item code together with purchase receipt, order, material request and supplier quotation references. Any difference distinguishes the rows. Check the integer multiple-item switch only on collision.
+A document may not repeat the same combination of item code, purchase receipt, purchase order, material request and supplier quotation references on two rows, unless Buying Settings `allow_multiple_items` is on. Rows without an item code are ignored, and any difference in one of the references makes rows distinct. Besides the common item validation, a purchase invoice that does not update stock runs this check on its own.
 
 **Conditions**
 
-- Ignore rows without codes.
-- Check the integer multiple-item switch only on collision.
+- Rows without an item code are ignored.
+- The setting is read only when a repeated combination exists.
 
 **Settings**
 
@@ -386,7 +395,7 @@ Ignore rows without codes. Compare item code together with purchase receipt, ord
 
 - With multiple items disabled a repeated combination stops the document as a duplicate item.
 
-**Evidence** [utils.py L61–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L61-L61) `validate_for_items`; [utils.py L64–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L64-L79) `validate_duplicate_items`
+**Evidence** [utils.py L61–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L61-L61) `validate_for_items`; [utils.py L64–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L64-L79) `validate_duplicate_items`; [buying_controller.py L78–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L78-L81) `BuyingController.validate`
 
 **Tests cited** `TestPurchaseOrder.test_same_item_from_different_material_requests`
 
@@ -396,20 +405,19 @@ Ignore rows without codes. Compare item code together with purchase receipt, ord
 
 ### E-BUY-018 · Stored status gate
 
-`validation` · trigger `called-by:check_on_hold_or_closed_status` · applies to Buying transactions · confidence high
+`validation` · trigger `called-by:Material Request before_cancel, Stock Entry, Work Order, Subcontracting Order and Subcontracting Inward Order status changes, sales order mapping` · applies to Buying transactions · confidence high
 
-Read status by document type and name. Only Closed and On Hold block the caller. Missing or other values pass this test.
+The status of the named document is read, and the caller is stopped when it is Closed or On Hold. Any other or missing status passes. The gate is used when a material request is cancelled, when stock entries, work orders and subcontracting inward orders refer to closed source orders, when a closed subcontracting order or inward order is reopened, and when an inward order is created from a sales order.
 
 **Conditions**
 
-- Only Closed and On Hold block the caller.
-- Missing or other values pass this test.
+- Only Closed and On Hold block.
 
 **Refused when**
 
 - Either blocked state raises an invalid status error identifying document and state.
 
-**Evidence** [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`
+**Evidence** [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`; [material_request.py L415–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L415-L417) `MaterialRequest.before_cancel`; [stock_entry.py L3256–3262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3256-L3262) `StockEntry.validate_closed_subcontracting_order`; [work_order.py L658–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L658-L659) `<module>`; [subcontracting_order.py L424–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L424-L425) `SubcontractingOrder.update_status`; [subcontracting_inward_order.py L79–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L79-L81) `SubcontractingInwardOrder.validate`; [sales_order.py L2565–2567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2565-L2567) `make_subcontracting_inward_order`
 
 **Tests cited** `TestPurchaseOrder.test_purchase_order_on_hold`
 
@@ -440,28 +448,46 @@ Parse the supplied items as framework JSON. Wrap a single resulting string into 
 
 <a id="e-buy-020"></a>
 
-### E-BUY-020 · Outstanding request lookup
+### E-BUY-020 · Outstanding material request lines for a set of items
 
-`permission` · trigger `api:erpnext.buying.utils.get_linked_material_requests` · applies to Buying transactions · confidence high
+`permission` · trigger `api:erpnext.buying.utils.get_linked_material_requests, client` · applies to Material Request, Purchase Order, Supplier Quotation, Request for Quotation · confidence high
 
-Get distinct permitted Purchase material request names with submitted status, state other than Stopped, `per_ordered` strictly below 99.99 and any requested item. Return an empty list if none. For each input code in order, join permitted parents to matching lines reapplying these parent filters, selecting distinct parent, remaining quantity, code and row name ordered by code ascending. Concatenate results without eliminating repeats between input codes or excluding nonpositive balances.
+The externally callable method first reads the list of item codes (the input handling is rule [E-BUY-019](/kb/rules/e-buy-1/#e-buy-019)). It then lists, with the user's own read permissions and record restrictions, the distinct material requests of type Purchase that are submitted, not Stopped, have `per_ordered` strictly below 99.99 and contain any of the items; with none it returns an empty list. For each code in input order it returns every line of those requests with that item: request name, item code, line identifier and a remaining quantity of `qty` minus `ordered_qty`. The per-code results are concatenated into one flat list. It is used by the Link to Material Request actions on purchase orders, supplier quotations and requests for quotation.
 
 **Conditions**
 
-- Get distinct permitted Purchase material request names with submitted status, state other than Stopped, `per_ordered` strictly below 99.99 and any requested item.
-- Return an empty list if none.
-- For each input code in order, join permitted parents to matching lines reapplying these parent filters, selecting distinct parent, remaining quantity, code and row name ordered by code ascending.
-- Concatenate results without eliminating repeats between input codes or excluding nonpositive balances.
+- The caller can read Material Request; the permission-checked list query supplies the allowed requests.
+
+**Steps**
+
+1. Parse and check the item list.
+2. Find the permitted open purchase requests containing any item.
+3. Return an empty list when there are none.
+4. Query the lines of those requests for each item and append them.
+
+**Refused when**
+
+- The input cannot be parsed as an item list: refused asking for a list of item codes.
+- The parsed value is not a list of text values: refused with the same guidance.
+- The user lacks permission to read material requests: the framework list query refuses.
+
+**Edge cases**
+
+- A fully ordered line of a partly ordered request is returned with a zero or negative remainder.
+- A repeated input code repeats its lines.
+- No company filter is applied.
+- Line order within one code is not defined, since the only sort key is the item code.
+- `qty` is in the line unit while `ordered_qty` is maintained against `stock_qty`, so the remainder mixes units when the conversion factor differs from 1.
 
 **Porting notes**
 
-- Each input triggers a separate query.
+- One query is run per input code.
 
 **Formula**
 
-Returned quantity = qty − `ordered_qty`.
+remaining = qty - ordered_qty
 
-**Evidence** [utils.py L142–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L142-L146) `get_linked_material_requests`; [utils.py L158–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L158-L196) `get_linked_material_requests`
+**Evidence** [utils.py L141–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L141-L157) `get_linked_material_requests`; [utils.py L158–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L158-L196) `get_linked_material_requests`; [purchase_order.py L183–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L183-L189) `PurchaseOrder.__init__`; [purchase_order.js L585–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L585-L599) `<module>`; [buying.js L547–553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/buying.js#L547-L553) `<module>`; [supplier_quotation.js L81–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.js#L81-L86) `<module>`; [request_for_quotation.js L453–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/request_for_quotation/request_for_quotation.js#L453-L458) `<module>`
 
 **Tests cited** `TestGetLinkedMaterialRequests.test_permitted_role_can_fetch_linked_material_requests`, `TestGetLinkedMaterialRequests.test_populated_result_is_a_flat_list_of_rows`, `TestGetLinkedMaterialRequests.test_empty_result_is_a_flat_empty_list`, `TestGetLinkedMaterialRequests.test_manufacturing_manager_can_fetch_linked_material_requests`, `TestGetLinkedMaterialRequests.test_unpermitted_role_cannot_fetch_linked_material_requests`, `TestGetLinkedMaterialRequests.test_role_with_only_select_permission_cannot_fetch_linked_material_requests`
 
@@ -469,24 +495,31 @@ Returned quantity = qty − `ordered_qty`.
 
 <a id="e-buy-021"></a>
 
-### E-BUY-021 · Remaining quantity in source units
+### E-BUY-021 · Quantity of each source row still to be ordered
 
-`calculation` · trigger `called-by:get_qty_to_order` · applies to Buying transactions · confidence high
+`calculation` · trigger `called-by:make_purchase_order from a Supplier Quotation, called-by:make_purchase_order from a Sales Order` · applies to Supplier Quotation, Sales Order, Purchase Order · confidence high
 
-Group submitted order items by the supplied link to the requested source rows. Sum unrounded quantity times conversion factor without a closed-state exclusion. Return a balance keyed by each source name, using zero for missing orders. Apply [E-BUY-009](/kb/rules/e-buy-1/#e-buy-009) only at final source quantity precision. Do not clamp negative balances or protect a zero source divisor.
+For a set of source rows, the stock quantities (`qty` times `conversion_factor`) of all submitted purchase order lines linked to each row through the given link field are summed without rounding. The remaining quantity of a row is its `qty` minus that sum divided by the row's `conversion_factor`, rounded only at the end to the precision of the row's `qty` field (rounding method as in [E-BUY-009](/kb/rules/e-buy-1/#e-buy-009)). A row with no orders keeps its full quantity.
 
 **Conditions**
 
-- Group submitted order items by the supplied link to the requested source rows.
-- Sum unrounded quantity times conversion factor without a closed-state exclusion.
-- Return a balance keyed by each source name, using zero for missing orders.
-- Apply [E-BUY-009](/kb/rules/e-buy-1/#e-buy-009) only at final source quantity precision.
+- Only submitted purchase order lines count; the status of their orders, closed ones included, does not matter.
+
+**Edge cases**
+
+- Over-ordering gives a negative result; callers decide how to treat it.
+- A source row with a zero conversion factor causes a division failure.
+- The link field is supplier_quotation_item or sales_order_item depending on the caller.
+
+**Porting notes**
+
+- Rounding once at the end avoids accumulating errors when parts of a row are ordered separately.
 
 **Formula**
 
-Balance = round(source quantity − ordered stock / source factor, source quantity precision).
+remaining = round(qty - sum(po qty * po conversion_factor) / source conversion_factor, precision of qty)
 
-**Evidence** [utils.py L199–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L199-L214) `get_qty_to_order`
+**Evidence** [utils.py L199–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L199-L214) `get_qty_to_order`; [supplier_quotation.py L282–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L282-L282) `make_purchase_order`; [sales_order.py L2083–2083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2083-L2083) `make_purchase_order`
 
 **Tests cited** `TestPurchaseOrder.test_orders_for_parts_of_a_material_request_add_up_to_its_stock_qty`, `TestPurchaseOrder.test_orders_for_parts_of_a_supplier_quotation_add_up_to_its_stock_qty`, `TestPurchaseOrder.test_orders_for_parts_of_a_sales_order_add_up_to_its_stock_qty`
 
@@ -1600,7 +1633,7 @@ Require document write permission and nonempty changes. For each change select t
 
 `permission` · trigger `api:erpnext.buying.doctype.purchase_order.purchase_order.PurchaseOrder.update_dropship_received_qty` · applies to Purchase Order · confidence high
 
-Only supplier-delivered rows qualify for direct quantity edits. Check write access at the permission level of `received_qty` separately on each row.
+Only supplier-delivered rows qualify for direct quantity edits. Check write access at the permission level of `received_qty` separately on each row. An empty selection is refused, and every entry must name a row of this order.
 
 **Conditions**
 
@@ -1611,8 +1644,10 @@ Only supplier-delivered rows qualify for direct quantity edits. Check write acce
 - Ordinary rows are rejected as ineligible for direct delivery updates.
 - Insufficient field access blocks changing received quantity for the item.
 - Document write denial also stops editing.
+- An empty selection asks the user to pick at least one item.
+- An entry naming a row not on the order is refused.
 
-**Evidence** [purchase_order.py L705–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L705-L706) `PurchaseOrder.update_dropship_received_qty`; [purchase_order.py L718–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L718-L730) `PurchaseOrder.update_dropship_received_qty`
+**Evidence** [purchase_order.py L705–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L705-L706) `PurchaseOrder.update_dropship_received_qty`; [purchase_order.py L707–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L707-L730) `PurchaseOrder.update_dropship_received_qty`
 
 ---
 
@@ -2347,13 +2382,12 @@ Show the delivery area for any supplier-delivered item. Offer direct delivery on
 
 `integration` · trigger `client` · applies to Purchase Order · confidence high
 
-For submitted orders outside Closed and On Hold with any ordinary row below ordered receipts offer receipt mapping. Under the same conditions a legacy subcontract order with required quantity above supplied on any component can create a material transfer. New-flow subcontracting offers an order if any quantity differs from its subcontracted quantity. Open mapped forms on creation.
+For a submitted order whose status is neither Closed nor On Hold, receipt mapping is offered when the order has at least one row not delivered by the supplier and some such row has `received_qty` below `qty`. Only when that receipt action is offered can the subcontracting actions appear for a subcontracted order: in the legacy flow a material transfer to the supplier if any supplied component has `required_qty` above `supplied_qty`, and in the current flow a Subcontracting Order if any item row has a quantity different from its `subcontracted_qty`. The created records are opened as unsaved forms.
 
 **Conditions**
 
-- For submitted orders outside Closed and On Hold with any ordinary row below ordered receipts offer receipt mapping.
-- Under the same conditions a legacy subcontract order with required quantity above supplied on any component can create a material transfer.
-- New-flow subcontracting offers an order if any quantity differs from its subcontracted quantity.
+- The order is submitted, not Closed and not On Hold.
+- An ordinary row is still short of its ordered quantity; an order whose ordinary rows are fully received offers neither receipt nor subcontracting actions.
 
 **Evidence** [purchase_order.js L310–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L310-L311) `<module>`; [purchase_order.js L374–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L374-L412) `<module>`; [purchase_order.js L471–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L471-L487) `<module>`; [purchase_order.js L496–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L496-L502) `<module>`; [purchase_order.js L511–517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L511-L517) `<module>`
 
@@ -2467,5 +2501,149 @@ Send selected orders to bulk status change with Closed or Submitted. Offer bulk 
 - Send selected orders to bulk status change with Closed or Submitted.
 
 **Evidence** [purchase_order_list.js L51–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order_list.js#L51-L79) `<module>`
+
+---
+
+<a id="e-buy-109"></a>
+
+### E-BUY-109 · Buying Settings fields from supp_master_name to bill_for_rejected_quantity_in_purchase_invoice
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Buying Settings · confidence high
+
+The Buying Settings definition declares these fields. `supp_master_name` is a selection among Supplier Name, Naming Series, Auto Name; it is defaulted to Supplier Name. `supplier_group` is a link to Supplier Group. `buying_price_list` is a link to Price List. `po_required` is a selection among No, Yes. `pr_required` is a selection among No, Yes. `maintain_same_rate` is a yes/no flag; it is defaulted to off. `allow_multiple_items` is a yes/no flag; it is defaulted to off. `backflush_raw_materials_of_subcontract_based_on` is a selection among BOM, Material Transferred for Subcontract; it is defaulted to BOM. `over_transfer_allowance` is a decimal number; it is shown only when the backflush setting `backflush_raw_materials_of_subcontract_based_on` equals BOM. `maintain_same_rate_action` is a selection among Stop, Warn; it is defaulted to Stop; it is shown only when `maintain_same_rate` is on; it becomes mandatory when `maintain_same_rate` is on. `role_to_override_stop_action` is a link to Role; it is shown only when `maintain_same_rate` is on. `bill_for_rejected_quantity_in_purchase_invoice` is a yes/no flag; it is defaulted to on.
+
+**Evidence** [buying_settings.json L58–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L58-L146) `<module>`; [buying_settings.py L11–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L11-L50) `<module>`
+
+---
+
+<a id="e-buy-110"></a>
+
+### E-BUY-110 · Buying Settings fields from disable_last_purchase_rate to allow_negative_rates_for_items
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Buying Settings · confidence high
+
+The Buying Settings definition declares these fields. `disable_last_purchase_rate` is a yes/no flag; it is defaulted to off. `show_pay_button` is a yes/no flag; it is defaulted to on; it is shown only when the payments application is installed. `set_landed_cost_based_on_purchase_invoice_rate` is a yes/no flag; it is defaulted to off; it is shown only when `maintain_same_rate` is off. `use_transaction_date_exchange_rate` is a yes/no flag; it is defaulted to off. `blanket_order_allowance` is a decimal number; it is defaulted to 0. `auto_create_subcontracting_order` is a yes/no flag; it is defaulted to off. `auto_create_purchase_receipt` is a yes/no flag; it is defaulted to off. `project_update_frequency` is a selection among Each Transaction, Manual; it is defaulted to Each Transaction. `allow_zero_qty_in_purchase_order` is a yes/no flag; it is defaulted to off. `allow_zero_qty_in_request_for_quotation` is a yes/no flag; it is defaulted to off. `allow_zero_qty_in_supplier_quotation` is a yes/no flag; it is defaulted to off. `set_valuation_rate_for_rejected_materials` is a yes/no flag; it is defaulted to off; it is shown only when `bill_for_rejected_quantity_in_purchase_invoice` is on. `fixed_email` is a link to Email Account; only Email Account records with `enable_outgoing` on can be picked. `validate_consumed_qty` is a yes/no flag; it is defaulted to off; it is shown only when `backflush_raw_materials_of_subcontract_based_on` equals Material Transferred for Subcontract. `allow_negative_rates_for_items` is a yes/no flag; it is defaulted to off.
+
+**Evidence** [buying_settings.json L161–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L161-L281) `<module>`; [buying_settings.py L11–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L11-L50) `<module>`
+
+---
+
+<a id="e-buy-111"></a>
+
+### E-BUY-111 · Buying Settings fields from configure to over_order_allowance
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Buying Settings · confidence high
+
+The Buying Settings definition declares these fields. `configure` is an action button; it is hidden. `transaction_naming_html` is a display-only area. `naming_series_details` is a long text; it is hidden, computed and not stored. `over_order_allowance` is a decimal number.
+
+**Evidence** [buying_settings.json L320–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L320-L342) `<module>`; [buying_settings.py L11–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L11-L50) `<module>`
+
+---
+
+<a id="e-buy-112"></a>
+
+### E-BUY-112 · Buying Settings document behaviour and naming
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Buying Settings · confidence high
+
+Buying Settings is a single settings record. Changes are tracked as versions.
+
+**Evidence** [buying_settings.json L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L1-L8) `<module>`; [buying_settings.json L347–404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L347-L404) `<module>`; [buying_settings.py L11–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L11-L50) `<module>`
+
+---
+
+<a id="e-buy-113"></a>
+
+### E-BUY-113 · Buying Settings role permissions
+
+`permission` · trigger `called-by:check_permission` · applies to Buying Settings · confidence high
+
+The Buying Settings definition grants these rights. At document level, System Manager, Purchase Manager each have read, write, create, print, email, share; Accounts User, Accounts Manager, Stock Manager, Stock User, Purchase User each have read. Roles not listed get no rights from the definition.
+
+**Evidence** [buying_settings.json L359–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L359-L398) `<module>`; [buying_settings.py L11–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.py#L11-L50) `<module>`
+
+---
+
+<a id="e-buy-114"></a>
+
+### E-BUY-114 · Customer Number At Supplier fields from company to customer_number
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Customer Number At Supplier · confidence high
+
+The Customer Number At Supplier definition declares these fields. `company` is a link to Company. `customer_number` is a short text.
+
+**Evidence** [customer_number_at_supplier.json L13–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/customer_number_at_supplier/customer_number_at_supplier.json#L13-L25) `<module>`; [customer_number_at_supplier.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/customer_number_at_supplier/customer_number_at_supplier.py#L8-L22) `<module>`
+
+---
+
+<a id="e-buy-115"></a>
+
+### E-BUY-115 · Customer Number At Supplier document behaviour and naming
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Customer Number At Supplier · confidence high
+
+Customer Number At Supplier is a child table that exists only as rows of a parent document. The definition sets no naming rule of its own. Records may be renamed. It is editable directly in a grid.
+
+**Evidence** [customer_number_at_supplier.json L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/customer_number_at_supplier/customer_number_at_supplier.json#L1-L8) `<module>`; [customer_number_at_supplier.json L26–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/customer_number_at_supplier/customer_number_at_supplier.json#L26-L41) `<module>`; [customer_number_at_supplier.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/customer_number_at_supplier/customer_number_at_supplier.py#L8-L22) `<module>`
+
+---
+
+<a id="e-buy-116"></a>
+
+### E-BUY-116 · Purchase Order fields from naming_series to customer_contact_email
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Purchase Order · confidence high
+
+The Purchase Order definition declares these fields. `naming_series` is a selection among PUR-ORD-.YYYY.-; it is mandatory, settable only once, left out of copies. `supplier` is a link to Supplier; it is mandatory. `supplier_name` is a short text; it is read-only, filled from field `supplier_name` of the record linked in `supplier`. `company` is a link to Company; it is mandatory, prefilled with the last selected value. `transaction_date` is a date; it is mandatory, defaulted to Today. `schedule_date` is a date; it is editable after submission. `order_confirmation_no` is a short text; it is editable after submission; it is shown only when the document is submitted (`docstatus` is 1). `order_confirmation_date` is a date; it is editable after submission; it is shown only when `order_confirmation_no` has a value. `amended_from` is a link to Purchase Order; it is read-only, left out of copies, not restricted by user permissions. The section holding `customer`, `customer_name`, `customer_contact_person`, `customer_contact_display`, `customer_contact_mobile`, `customer_contact_email` is shown only when `customer` has a value. `customer` is a link to Customer; it is read-only. `customer_name` is a short text; it is read-only. `customer_contact_person` is a link to Contact. `customer_contact_display` is a long text. `customer_contact_mobile` is a long text; it is hidden. `customer_contact_email` is a code text; it is hidden.
+
+**Evidence** [purchase_order.json L176–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L176-L325) `<module>`; [purchase_order.json L325–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L325-L326) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
+
+---
+
+<a id="e-buy-117"></a>
+
+### E-BUY-117 · Purchase Order fields from supplier_address to shipping_address_display
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Purchase Order · confidence high
+
+The Purchase Order definition declares these fields. `supplier_address` is a link to Address. `contact_person` is a link to Contact. `address_display` is a formatted text; it is read-only. `contact_display` is a long text; it is read-only. `contact_mobile` is a long text; it is read-only. `contact_email` is a long text; it is read-only. `shipping_address` is a link to Address. `shipping_address_display` is a formatted text; it is read-only.
+
+**Evidence** [purchase_order.json L332–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L332-L390) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
+
+---
+
+<a id="e-buy-118"></a>
+
+### E-BUY-118 · Purchase Order fields from currency to supplied_items
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Purchase Order · confidence high
+
+The Purchase Order definition declares these fields. `currency` is a link to Currency; it is mandatory; it becomes read-only when `inter_company_order_reference` has a value. `conversion_rate` is a decimal number; it is mandatory, kept to 9 decimal places. `buying_price_list` is a link to Price List. `price_list_currency` is a link to Currency; it is read-only. `plc_conversion_rate` is a decimal number; it is kept to 9 decimal places. `ignore_pricing_rule` is a yes/no flag; it is defaulted to off, at permission level 1. `set_warehouse` is a link to Warehouse. `is_subcontracted` is a yes/no flag; it is defaulted to off. `supplier_warehouse` is a link to Warehouse; it is not restricted by user permissions; it is shown only when `is_subcontracted` is on. `scan_barcode` is a short text in Barcode format. `items` is a child table of Purchase Order Item rows; it is mandatory. `pricing_rules` is a child table of Pricing Rule Detail rows; it is read-only. `supplied_items` is a child table of Purchase Order Item Supplied rows; it is read-only, left out of copies.
+
+**Evidence** [purchase_order.json L399–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L399-L528) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
+
+---
+
+<a id="e-buy-119"></a>
+
+### E-BUY-119 · Purchase Order fields from total_qty to total_taxes_and_charges
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Purchase Order · confidence high
+
+The Purchase Order definition declares these fields. `total_qty` is a decimal number; it is read-only. `base_total` is a money amount in the currency named by `default_currency`; it is read-only. `base_net_total` is a money amount in the currency named by `default_currency`; it is read-only, left out of copies. `total` is a money amount in the document currency; it is read-only. `net_total` is a money amount in the document currency; it is read-only. `total_net_weight` is a decimal number; it is read-only; it is shown only when `total_net_weight` is non-zero. `taxes_and_charges` is a link to Purchase Taxes and Charges Template. `shipping_rule` is a link to Shipping Rule. `taxes` is a child table of Purchase Taxes and Charges rows. `other_charges_calculation` is a formatted text; it is read-only, left out of copies. `base_taxes_and_charges_added` is a money amount in the currency named by `default_currency`; it is read-only; it is shown only when `base_taxes_and_charges_added` is non-zero. `base_taxes_and_charges_deducted` is a money amount in the currency named by `default_currency`; it is read-only; it is shown only when `base_taxes_and_charges_deducted` is non-zero. `base_total_taxes_and_charges` is a money amount in the currency named by `default_currency`; it is read-only, left out of copies; it is shown only when `base_total_taxes_and_charges` is non-zero. `taxes_and_charges_added` is a money amount in the document currency; it is read-only; it is shown only when `taxes_and_charges_added` is non-zero. `taxes_and_charges_deducted` is a money amount in the document currency; it is read-only; it is shown only when `taxes_and_charges_deducted` is non-zero. `total_taxes_and_charges` is a money amount in the document currency; it is read-only.
+
+**Evidence** [purchase_order.json L533–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L533-L682) `<module>`; [purchase_order.json L683–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L683-L716) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
+
+---
+
+<a id="e-buy-120"></a>
+
+### E-BUY-120 · Purchase Order fields from apply_discount_on to payment_schedule
+
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Purchase Order · confidence high
+
+The Purchase Order definition declares these fields. `apply_discount_on` is a selection among Grand Total, Net Total, or blank; it is defaulted to Grand Total. `base_discount_amount` is a money amount in the currency named by `default_currency`; it is read-only. `additional_discount_percentage` is a decimal number. `discount_amount` is a money amount in the document currency. `base_grand_total` is a money amount in the currency named by `default_currency`; it is read-only, left out of copies. `base_rounding_adjustment` is a money amount in the currency named by `default_currency`; it is read-only, left out of copies; it is shown only when `disable_rounded_total` is off. `base_in_words` is a short text; it is read-only, limited to 240 characters. `base_rounded_total` is a money amount in the currency named by `default_currency`; it is read-only. `grand_total` is a money amount in the document currency; it is read-only. `rounding_adjustment` is a money amount in the document currency; it is read-only, left out of copies; it is shown only when `disable_rounded_total` is off. `rounded_total` is a money amount in the document currency; it is read-only. `disable_rounded_total` is a yes/no flag; it is defaulted to off. `in_words` is a short text; it is read-only, limited to 240 characters. `advance_paid` is a money amount in the currency named by `party_account_currency`; it is read-only, left out of copies. `payment_terms_template` is a link to Payment Terms Template. `payment_schedule` is a child table of Payment Schedule rows; it is left out of copies.
+
+**Evidence** [purchase_order.json L723–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L723-L872) `<module>`; [purchase_order.json L873–877](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L873-L877) `<module>`; [purchase_order.py L41–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L41-L177) `<module>`
 
 ---

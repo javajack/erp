@@ -1,0 +1,38 @@
+{
+ "package": "E-STK-REST",
+ "source": "erpnext",
+ "rules": 154,
+ "by_kind": {
+  "data-model": 10,
+  "permission": 9,
+  "validation": 14,
+  "automation": 3,
+  "report": 58,
+  "integration": 7,
+  "calculation": 38,
+  "defaulting": 6,
+  "posting": 1,
+  "state": 8
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 154
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 109,
+ "defs_cited_by_rules": 109,
+ "defs_uncovered": 0,
+ "throw_sites": 7,
+ "throws_uncovered": 0,
+ "doctypes": 1,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 293,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

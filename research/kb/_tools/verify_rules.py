@@ -63,7 +63,11 @@ def load(source, path):
             txt = open(full, encoding="utf-8", errors="replace").read(); lines = txt.split("\n"); syms = {}
             if path.endswith(".py"):
                 try:
-                    tree = ast.parse(txt)
+                    try:
+                        tree = ast.parse(txt)
+                    except SyntaxError:
+                        # newer Python allows "except A, B:" without brackets; add them (same line count) and retry
+                        tree = ast.parse(re.sub(r"(?m)^(\s*except\s+)([A-Za-z_][\w.]*(?:\s*,\s*[A-Za-z_][\w.]*)+)(\s*:)", r"\1(\2)\3", txt))
                     def walk(node, stack):
                         for ch in ast.iter_child_nodes(node):
                             if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):

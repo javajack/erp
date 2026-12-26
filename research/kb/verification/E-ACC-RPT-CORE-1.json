@@ -1,0 +1,36 @@
+{
+ "package": "E-ACC-RPT-CORE-1",
+ "source": "erpnext",
+ "rules": 307,
+ "by_kind": {
+  "report": 146,
+  "defaulting": 20,
+  "integration": 3,
+  "calculation": 114,
+  "data-model": 2,
+  "permission": 6,
+  "validation": 14,
+  "naming": 2
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 307
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 234,
+ "defs_cited_by_rules": 234,
+ "defs_uncovered": 0,
+ "throw_sites": 16,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 512,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

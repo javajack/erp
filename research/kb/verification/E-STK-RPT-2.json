@@ -1,0 +1,40 @@
+{
+ "package": "E-STK-RPT-2",
+ "source": "erpnext",
+ "rules": 312,
+ "by_kind": {
+  "defaulting": 27,
+  "report": 104,
+  "integration": 9,
+  "permission": 18,
+  "validation": 12,
+  "automation": 10,
+  "data-model": 16,
+  "calculation": 101,
+  "naming": 1,
+  "posting": 8,
+  "state": 6
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 309,
+  "medium": 3
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 238,
+ "defs_cited_by_rules": 238,
+ "defs_uncovered": 0,
+ "throw_sites": 26,
+ "throws_uncovered": 0,
+ "doctypes": 0,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 530,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}
