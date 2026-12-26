@@ -54,6 +54,8 @@ Consumption is the `transfer_qty` of source-warehouse rows in submitted Manufact
 
 **Evidence** [bom_variance_report.py L134–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py#L134-L144) `set_consumed_qty`; [work_order.py L3864–3886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3864-L3886) `get_consumed_qty_by_work_order`; [work_order.py L3911–3918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3911-L3918) `split_item_qty`; [work_order.py L61–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L61-L61) `<module>`; [work_order.py L3912–3918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3912-L3918) `split_item_qty`; [work_order.py L3890–3897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3890-L3897) `distribute_over_rows`; [bom_variance_report.py L83–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py#L83-L91) `get_data`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-247"></a>
@@ -272,6 +274,8 @@ avg = sum(period values) / count(periods with a non-zero value)
 
 **Evidence** [exponential_smoothing_forecasting.py L66–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py#L66-L101) `ForecastingReport.prepare_periodical_data`; [financial_statements.py L236–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L236-L258) `get_period_list`; [financial_statements.py L260–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L260-L278) `get_period_list`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-258"></a>
@@ -484,6 +488,8 @@ The Material Requirements Planning Report refuses a From date later than the To 
 
 **Evidence** [material_requirements_planning_report.py L29–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L29-L35) `execute`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [material_requirements_planning_report.py L39–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L39-L41) `MaterialRequirementsPlanningReport.__init__`; [material_requirements_planning_report.py L43–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L43-L63) `MaterialRequirementsPlanningReport.generate_mrp`; [meta.py L942–954](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L942-L954) `get_field_precision`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-269"></a>
@@ -511,6 +517,8 @@ planned_qty (stock units) = planned_qty * conversion factor(item, uom)
 **Evidence** [material_requirements_planning_report.py L854–901](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L854-L901) `MaterialRequirementsPlanningReport.get_mps_data`; [material_requirements_planning_report.py L1618–1619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L1618-L1619) `get_uom_conversion_factor`; [get_item_details.py L1887–1915](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1887-L1915) `get_conversion_factor`
 
 **Tests cited** `TestMaterialRequirementsPlanningReport.test_mps_qty_in_another_uom_is_ordered_in_that_uom`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -621,6 +629,8 @@ pending = (qty - delivered_qty) * conversion_factor; reserved_qty -= pending; pr
 
 **Evidence** [material_requirements_planning_report.py L205–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L205-L239) `MaterialRequirementsPlanningReport.update_mps_data_with_bin_details`; [material_requirements_planning_report.py L1360–1369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L1360-L1369) `get_free_stock`; [material_requirements_planning_report.py L558–564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L558-L564) `MaterialRequirementsPlanningReport.add_bin_details`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-279"></a>
@@ -639,6 +649,8 @@ The daily forecast quantities are totalled per item and delivery date. When one 
 **Evidence** [material_requirements_planning_report.py L241–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L241-L276) `MaterialRequirementsPlanningReport.update_sales_forecast_data`
 
 **Tests cited** `TestMaterialRequirementsPlanningReport.test_forecast_is_counted_once_across_warehouse_rows`, `TestMaterialRequirementsPlanningReport.test_forecasts_of_one_date_are_added_before_splitting`, `TestMaterialRequirementsPlanningReport.test_daily_share_of_a_weekly_forecast_keeps_its_total`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -742,6 +754,8 @@ Bucket view gives one row per item code, in order of first appearance, keeping t
 cell(item, bucket) = sum(required_qty of the item's rows dated inside the bucket)
 
 **Evidence** [material_requirements_planning_report.py L437–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L437-L476) `MaterialRequirementsPlanningReport.get_bucket_view_data`
+
+**Audit** round 3 (after the re-read): incomplete
 
 ---
 
@@ -1548,6 +1562,8 @@ The conversion factor of a unit for an item is 1.0 when the item code or item is
 
 **Evidence** [get_item_details.py L1883–1915](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1883-L1915) `get_conversion_factor`; [material_requirements_planning_report.py L1617–1619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py#L1617-L1619) `get_uom_conversion_factor`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-329"></a>
@@ -1622,6 +1638,8 @@ The Process Loss Report refuses a `from_date` later than `to_date` and then list
 
 **Tests cited** `TestProcessLossReport.test_quantities_follow_the_report_dates`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-333"></a>
@@ -1657,6 +1675,8 @@ Per Manufacture Stock Entry, over its lines flagged `is_finished_item`, the manu
 **Evidence** [process_loss_report.py L68–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/process_loss_report/process_loss_report.py#L68-L86) `get_finished_items`; [process_loss_report.py L37–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/process_loss_report/process_loss_report.py#L37-L44) `get_data`
 
 **Tests cited** `TestProcessLossReport.test_quantities_follow_the_report_dates`, `TestProcessLossReport.test_process_loss_value_for_intermediate_operation`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1748,6 +1768,8 @@ Submitted work orders of the company that the user is permitted to see are read 
 **Evidence** [production_analytics.py L35–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/production_analytics/production_analytics.py#L35-L55) `get_work_orders`
 
 **Tests cited** `TestProductionAnalytics.test_counts_follow_user_permissions`, `TestProductionAnalytics.test_counts_follow_user_permissions`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

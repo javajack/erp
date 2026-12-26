@@ -306,6 +306,8 @@ pending = max(0, round(roundup(unrounded quantity before loss - committed)))
 
 **Tests cited** `TestProductionPlanWorkOrderQuantities.test_whole_number_replacement_rounds_up`, `TestProductionPlanWorkOrderQuantities.test_unplanned_sub_assembly_loss_creates_replacement`, `TestProductionPlanWorkOrderQuantities.test_material_request_plan_uses_remaining_quantity`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-631"></a>
@@ -971,6 +973,8 @@ Beyond [E-MFG-BOM-PLAN-238](/kb/rules/e-mfg-bom-plan-2/#e-mfg-bom-plan-238): the
 
 **Evidence** [bom.py L1691–1694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1691-L1694) `get_secondary_item_valuation_rate`; [bom.py L1733–1738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1733-L1738) `get_valuation_rate`; [bom.py L1750–1755](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1750-L1755) `get_valuation_rate`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-663"></a>
@@ -1089,5 +1093,7 @@ The connections panel of a Production Plan lists Work Orders and Material Reques
 The connections panel of a Sales Forecast lists the Master Production Schedule documents that refer to it through their `sales_forecast` field.
 
 **Evidence** [sales_forecast_dashboard.py L4–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast/sales_forecast_dashboard.py#L4-L13) `get_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

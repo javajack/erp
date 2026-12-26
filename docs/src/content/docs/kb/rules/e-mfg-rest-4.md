@@ -95,6 +95,8 @@ The quantity of a material line already in work in progress is `transferred_qty`
 
 **Tests cited** `TestWorkOrderStockReport.test_material_in_wip_counts_as_available`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-378"></a>

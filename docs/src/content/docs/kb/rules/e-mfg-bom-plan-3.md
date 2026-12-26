@@ -154,6 +154,8 @@ A production BOM check requires that the BOM is usable (see [E-MFG-BOM-PLAN-250]
 
 **Tests cited** `TestBOM.test_sub_bom_that_only_consumes_the_row_item_is_rejected`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-250"></a>
@@ -1264,6 +1266,8 @@ An edit of a submitted design is allowed only when the status derived from the p
 
 **Tests cited** `TestBOMCreator.test_design_with_created_boms_cannot_be_changed`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-310"></a>
@@ -1759,6 +1763,8 @@ BOMs are made in the plan's order (components before assemblies). Submitted BOMs
 All BOMs exist when every node the plan would build maps to an item and each of those items has a submitted BOM made from this design.
 
 **Evidence** [bom_plan.py L66–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_plan.py#L66-L68) `BOMPlan.has_all_boms`; [bom_plan.py L52–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_plan.py#L52-L64) `BOMPlan.get_existing_boms`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

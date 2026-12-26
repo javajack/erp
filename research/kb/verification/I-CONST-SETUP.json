@@ -1,22 +1,22 @@
 {
  "package": "I-CONST-SETUP",
  "source": "india-compliance",
- "rules": 552,
+ "rules": 555,
  "by_kind": {
   "defaulting": 49,
   "data-model": 323,
-  "permission": 19,
-  "state": 39,
-  "automation": 25,
+  "permission": 20,
+  "state": 40,
+  "automation": 26,
   "calculation": 27,
   "validation": 44,
   "integration": 20,
   "report": 4,
   "naming": 2
  },
- "india_specific": 540,
+ "india_specific": 543,
  "confidence": {
-  "high": 550,
+  "high": 553,
   "medium": 2
  },
  "dispositions": 0,
@@ -29,7 +29,7 @@
  "doctypes": 7,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1533,
+ "citations": 1607,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

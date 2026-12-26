@@ -1,0 +1,1955 @@
+{
+ "package": "I-CONST-SETUP",
+ "round": 3,
+ "population": {
+  "rules": 555,
+  "money_rules": 27,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "I-CONST-SETUP-431",
+   "package": "I-CONST-SETUP",
+   "title": "Asset Movement \u00b7 bill from address display",
+   "kind": "data-model",
+   "applies_to": [
+    "Asset Movement"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Asset Movement, place `bill_from_address_display` (Text Editor) after `bill_from_address`. In the field metadata, make it read-only, allow updates after submission and treat it as virtual.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2209,
+     "end": 2210,
+     "anchors": [
+      "E_WAYBILL_ADDRESS_FIELDS",
+      "Asset",
+      "Movement"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2032,
+     "end": 2040,
+     "anchors": [
+      "bill_from_address_display",
+      "insert_after",
+      "bill_from_address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2198,
+     "end": 2214,
+     "anchors": [
+      "E_WAYBILL_FIELDS",
+      "E_WAYBILL_INV_FIELDS",
+      "e_waybill_no_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-245",
+   "package": "I-CONST-SETUP",
+   "title": "Purchase Order \u00b7 gst breakup table",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice",
+    "Supplier Quotation"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Purchase Order, Purchase Receipt, Purchase Invoice and Supplier Quotation, place `gst_breakup_table` (Text Editor) after `section_gst_breakup`. In the field metadata, make it read-only, allow updates after submission, treat it as virtual and disable translation.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 564,
+     "end": 566,
+     "anchors": [
+      "supplier_gstin",
+      "Purchase",
+      "Order"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 617,
+     "end": 626,
+     "anchors": [
+      "gst_breakup_table",
+      "insert_after",
+      "section_gst_breakup"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-246",
+   "package": "I-CONST-SETUP",
+   "title": "Quotation \u00b7 is export with gst",
+   "kind": "data-model",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Quotation, Sales Order, Delivery Note and Sales Invoice, place `is_export_with_gst` (Check) after `is_reverse_charge`. Default the value to 0. Display the field only when `gst_category` is SEZ or is Overseas with `place_of_supply` equal to 96-Other Countries. Lock the field only when `is_out_of_scope_of_gst` is set and `out_of_scope_reason` differs from Opening Entry. In the field metadata, omit it from print and disable translation.",
+   "conditions": [
+    "Display the field only when `gst_category` is SEZ or is Overseas with `place_of_supply` equal to 96-Other Countries.",
+    "Lock the field only when `is_out_of_scope_of_gst` is set and `out_of_scope_reason` differs from Opening Entry."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 630,
+     "end": 631,
+     "anchors": [
+      "is_export_with_gst",
+      "Quotation",
+      "Sales"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 630,
+     "end": 640,
+     "anchors": [
+      "is_export_with_gst",
+      "insert_after",
+      "is_reverse_charge"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 21,
+     "end": 24,
+     "anchors": [
+      "NO_GST_TO_PAY",
+      "is_out_of_scope_of_gst",
+      "out_of_scope_reason"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 95,
+     "end": 98,
+     "anchors": [
+      "OUT_OF_SCOPE_OPENING_ENTRY",
+      "OUT_OF_SCOPE_SAME_GSTIN",
+      "OUT_OF_SCOPE_MARKED_BY_USER"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-110",
+   "package": "I-CONST-SETUP",
+   "title": "Company start date",
+   "kind": "data-model",
+   "applies_to": [
+    "e-Invoice Applicable Company"
+   ],
+   "trigger": "called-by:metadata initialization",
+   "statement": "Require a Company link and `applicable_from` date defaulting to today in the editable child list. Permit renaming without any explicit naming expression, submission or independent permissions.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/e_invoice_applicable_company/e_invoice_applicable_company.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 42,
+     "anchors": [
+      "allow_rename",
+      "default_view",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/e_invoice_applicable_company/e_invoice_applicable_company.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 9,
+     "anchors": [
+      "Copyright",
+      "Resilient",
+      "Tech"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-505",
+   "package": "I-CONST-SETUP",
+   "title": "IRN cancellation details",
+   "kind": "state",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Show the read-only IRN. Require Duplicate, Data Entry Mistake, Order Cancelled or Others as reason. Mark remark required and also attach an Others mandatory condition. Portal mode shows the read-only waybill or blank, defaults the reason from settings then Data Entry Mistake and leaves remark empty. Manual mode defaults Others with a manual return deletion explanation, requires `cancelled_on` default now and calls `mark_e_invoice_as_cancelled` with document identity and values before hiding and refreshing on callback. Portal mode calls `cancel_e_invoice` with identity and values and includes the waybill in the dialog title when present.",
+   "conditions": [
+    "Portal success refreshes and resolves true, closing resolves false and only before document cancellation a secondary choice proceeds without portal work."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `reason_for_e_invoice_cancellation` controls the portal default.",
+    "GST Settings defaults the reason to Data Entry Mistake and requires it for automatic electronic invoice cancellation."
+   ],
+   "errors": [
+    "A failed portal call leaves the dialog available for retry or exit.",
+    "Required dialog values must be supplied."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/e_invoice_actions.js",
+     "symbol": "<module>",
+     "start": 159,
+     "end": 195,
+     "anchors": [
+      "show_cancel_e_invoice_dialog",
+      "before_doc_cancel",
+      "get_cancel_e_invoice_dialog_fields"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/e_invoice_actions.js",
+     "symbol": "<module>",
+     "start": 245,
+     "end": 317,
+     "anchors": [
+      "show_mark_e_invoice_as_cancelled_dialog",
+      "get_cancel_e_invoice_dialog_fields",
+      "primary_action_label"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/e_waybill_actions.js",
+     "symbol": "<module>",
+     "start": 735,
+     "end": 744,
+     "anchors": [
+      "cancel_on_portal",
+      "true",
+      "portal"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gst_settings/gst_settings.json",
+     "symbol": "<module>",
+     "start": 627,
+     "end": 635,
+     "anchors": [
+      "reason_for_e_invoice_cancellation",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 49,
+     "end": 120,
+     "anchors": [
+      "doctype_js",
+      "e_invoice_actions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "How does the target dialog engine reconcile static and conditional remark requirements?"
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-353",
+   "package": "I-CONST-SETUP",
+   "title": "Sales Invoice \u00b7 lr no",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Sales Invoice, place `lr_no` (Data) after `driver`. Set the length to 30. Clear any conditional lock. In the field metadata, omit it from print, allow updates after submission, exclude it from copies and disable translation.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2199,
+     "end": 2199,
+     "anchors": [
+      "E_WAYBILL_INV_FIELDS",
+      "e_waybill_no_field",
+      "e_waybill_status_field"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 1737,
+     "end": 1748,
+     "anchors": [
+      "lr_no",
+      "insert_after",
+      "print_hide"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2198,
+     "end": 2214,
+     "anchors": [
+      "E_WAYBILL_FIELDS",
+      "E_WAYBILL_INV_FIELDS",
+      "e_waybill_no_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-004",
+   "package": "I-CONST-SETUP",
+   "title": "Change detection",
+   "kind": "state",
+   "applies_to": [
+    "GST transactions"
+   ],
+   "trigger": "called-by:Sales Invoice and transaction after-submit validations and e-Invoice status update after submit",
+   "statement": "Keep proposed field names in input order only where metadata defines the field and the document reports a changed value. Ignore unknown or unchanged fields.",
+   "conditions": [
+    "The single-field predicate tests existence before asking about changes."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A document with no before-save copy, such as a new one, reports every defined field as changed. Date, datetime and duration values are converted to the earlier type before comparison."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "has_changed",
+     "start": 88,
+     "end": 89,
+     "anchors": [
+      "has_changed",
+      "has_field",
+      "has_value_changed"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "get_changed_fields",
+     "start": 92,
+     "end": 93,
+     "anchors": [
+      "get_changed_fields",
+      "has_changed",
+      "fieldnames"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.has_value_changed",
+     "start": 954,
+     "end": 973,
+     "anchors": [
+      "has_value_changed",
+      "get_doc_before_save",
+      "previous_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-148",
+   "package": "I-CONST-SETUP",
+   "title": "Remove HSN inheritance",
+   "kind": "state",
+   "applies_to": [
+    "Item Variant Settings"
+   ],
+   "trigger": "called-by:remove_fields_from_item_variant_settings",
+   "statement": "Retain only rows whose `field_name` differs from `gst_hsn_code` in Item Variant Settings and save. This removes every occurrence regardless of who added it.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/uninstall.py",
+     "symbol": "remove_fields_from_item_variant_settings",
+     "start": 62,
+     "end": 65,
+     "anchors": [
+      "remove_fields_from_item_variant_settings",
+      "get_doc",
+      "field_name"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/setup/__init__.py",
+     "symbol": "<module>",
+     "start": 30,
+     "end": 30,
+     "anchors": [
+      "ITEM_VARIANT_FIELDNAMES",
+      "gst_hsn_code",
+      "frozenset"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-101",
+   "package": "I-CONST-SETUP",
+   "title": "Breakup precision",
+   "kind": "calculation",
+   "applies_to": [
+    "GST print formats"
+   ],
+   "trigger": "called-by:GSTBreakup.__init__",
+   "statement": "Cache precision by child table and field. Resolve `tax_amount` on the type selected by taxes metadata. Currency, Float and Percent use truthy explicit precision converted to integer first. Currency otherwise uses configured currency precision if non-null, then number-format decimals, preferring an available currency-specific format when enabled. Other numeric fields use integer `float_precision` or three. Unsupported or missing fields have null precision.",
+   "conditions": [
+    "A null precision bypasses rounding."
+   ],
+   "steps": [],
+   "formula": "Decimal places = first applicable precision in the stated priority.",
+   "settings": [
+    "System Settings `use_number_format_from_currency` permits currency format overrides."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/jinja.py",
+     "symbol": "GSTBreakup.__init__",
+     "start": 189,
+     "end": 201,
+     "anchors": [
+      "__init__",
+      "tax_headers",
+      "is_inter_state_supply"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "<module>",
+     "start": 3551,
+     "end": 3578,
+     "anchors": [
+      "get_field_precision",
+      "cache_key",
+      "_precision"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/meta.py",
+     "symbol": "<module>",
+     "start": 940,
+     "end": 967,
+     "anchors": [
+      "get_field_precision",
+      "currency_precision",
+      "get_currency_precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-433",
+   "package": "I-CONST-SETUP",
+   "title": "Asset Movement \u00b7 bill from gst category",
+   "kind": "data-model",
+   "applies_to": [
+    "Asset Movement"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Asset Movement, place `bill_from_gst_category` (Data) after `bill_from_gstin`. Fetch `gst_category` from `bill_from_address` even over an existing value. In the field metadata, make it read-only, omit it from print and disable translation.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2209,
+     "end": 2210,
+     "anchors": [
+      "E_WAYBILL_ADDRESS_FIELDS",
+      "Asset",
+      "Movement"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2051,
+     "end": 2061,
+     "anchors": [
+      "bill_from_gst_category",
+      "insert_after",
+      "bill_from_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2198,
+     "end": 2214,
+     "anchors": [
+      "E_WAYBILL_FIELDS",
+      "E_WAYBILL_INV_FIELDS",
+      "e_waybill_no_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-261",
+   "package": "I-CONST-SETUP",
+   "title": "Delivery Note \u00b7 shipping bill date",
+   "kind": "data-model",
+   "applies_to": [
+    "Delivery Note",
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Delivery Note and Sales Invoice, place `shipping_bill_date` (Date) after `shipping_bill_number`. Display the field only when `gst_category` is Overseas and `place_of_supply` is 96-Other Countries. In the field metadata, omit it from print and allow updates after submission.",
+   "conditions": [
+    "Display the field only when `gst_category` is Overseas and `place_of_supply` is 96-Other Countries."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 749,
+     "end": 752,
+     "anchors": [
+      "gst_section",
+      "Delivery",
+      "Note"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 799,
+     "end": 807,
+     "anchors": [
+      "shipping_bill_date",
+      "insert_after",
+      "shipping_bill_number"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-022",
+   "package": "I-CONST-SETUP",
+   "title": "Company scope",
+   "kind": "permission",
+   "applies_to": [
+    "GST transactions"
+   ],
+   "trigger": "called-by:validate_company_gstin_access, validate_gstin_permission, reconciliation detail copy and GST balance report",
+   "statement": "Allow an empty company immediately. Otherwise construct a local unsaved record for that company and test the requested permission on its type. Defaults are read, GST Inward Supply and throwing on denial. With throw disabled return the boolean even for denial.",
+   "conditions": [
+    "Only a supplied company is checked."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A failed check with throw enabled denies access and identifies the company."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "validate_company_access",
+     "start": 299,
+     "end": 312,
+     "anchors": [
+      "validate_company_access",
+      "get_doc",
+      "__islocal"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_gstin_permission.py",
+     "symbol": "TestGstinPermission.test_restricted_user_scoped_to_own_company"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_gstin_permission.py",
+     "symbol": "TestGstinPermission.test_applicable_for_scopes_check_to_its_doctype"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-025",
+   "package": "I-CONST-SETUP",
+   "title": "Authorize a protected call",
+   "kind": "permission",
+   "applies_to": [
+    "GST transactions"
+   ],
+   "trigger": "on each call of a method decorated with validate_gstin_permission",
+   "statement": "Partially bind positional and named arguments without filling defaults. For All take company from the arguments or the bound instance, then enforce I-CONST-SETUP-022. For other values apply I-CONST-SETUP-023 including its blank bypass. Only then return the original method result with arguments unchanged.",
+   "conditions": [
+    "All requires a truthy company even for bound methods."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "All without a company fails with a permission error explaining the required scope.",
+    "A specific unlinked registration or denied access fails the corresponding scope check."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "validate_gstin_permission.wrapper",
+     "start": 351,
+     "end": 366,
+     "anchors": [
+      "wrapper",
+      "bind_partial",
+      "company_gstin"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_gstin_permission.py",
+     "symbol": "TestGstinPermission.test_decorator_gates_the_method"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_gstin_permission.py",
+     "symbol": "TestGstinPermission.test_all_sentinel_validates_company_argument"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_gstin_permission.py",
+     "symbol": "TestGstinPermission.test_all_sentinel_resolves_company_from_bound_method"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_gstin_permission.py",
+     "symbol": "TestGstinPermission.test_all_sentinel_fails_closed_without_company"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-034",
+   "package": "I-CONST-SETUP",
+   "title": "Extract PAN",
+   "kind": "calculation",
+   "applies_to": [
+    "GST transactions"
+   ],
+   "trigger": "called-by:party validate_pan and Address on_update propagation",
+   "statement": "Take the substring after the first two characters up to but excluding zero-based index 12. Return it only when it matches five uppercase English letters, four ASCII digits and one uppercase English letter. Otherwise return an empty string without inspecting the remaining registration characters.",
+   "conditions": [
+    "The substring itself must match the whole PAN pattern."
+   ],
+   "steps": [],
+   "formula": "PAN candidate = characters three through twelve inclusive. ",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "is_valid_pan",
+     "start": 453,
+     "end": 454,
+     "anchors": [
+      "is_valid_pan",
+      "PAN_NUMBER",
+      "match"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "get_pan_from_gstin",
+     "start": 461,
+     "end": 462,
+     "anchors": [
+      "get_pan_from_gstin",
+      "is_valid_pan",
+      "gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1478,
+     "end": 1478,
+     "anchors": [
+      "PAN_NUMBER",
+      "compile"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/test_utils.py",
+     "symbol": "TestUtils.test_get_pan_from_gstin"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-424",
+   "package": "I-CONST-SETUP",
+   "title": "Subcontracting Receipt \u00b7 vehicle no",
+   "kind": "data-model",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Subcontracting Receipt, place `vehicle_no` (Data) after `gst_transporter_id`. Set the length to 15. Clear any conditional lock. In the field metadata, omit it from print, allow updates after submission, exclude it from copies and disable translation.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2208,
+     "end": 2208,
+     "anchors": [
+      "E_WAYBILL_SCR_FIELDS",
+      "purchase_e_waybill_field",
+      "Subcontracting"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 1961,
+     "end": 1972,
+     "anchors": [
+      "vehicle_no",
+      "insert_after",
+      "gst_transporter_id"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2198,
+     "end": 2214,
+     "anchors": [
+      "E_WAYBILL_FIELDS",
+      "E_WAYBILL_INV_FIELDS",
+      "e_waybill_no_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-456",
+   "package": "I-CONST-SETUP",
+   "title": "Asset Movement \u00b7 gst vehicle type",
+   "kind": "data-model",
+   "applies_to": [
+    "Asset Movement"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Asset Movement, place `gst_vehicle_type` (Select) after `lr_date`. Offer Regular, Over Dimensional Cargo (ODC). Default the value to Regular. Display the field only when `mode_of_transport` is Road or Ship. Clear any conditional lock. In the field metadata, omit it from print, allow updates after submission, exclude it from copies and disable translation.",
+   "conditions": [
+    "Display the field only when `mode_of_transport` is Road or Ship."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2209,
+     "end": 2210,
+     "anchors": [
+      "E_WAYBILL_ADDRESS_FIELDS",
+      "Asset",
+      "Movement"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 1689,
+     "end": 1702,
+     "anchors": [
+      "gst_vehicle_type",
+      "mode_of_transport",
+      "insert_after"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2198,
+     "end": 2214,
+     "anchors": [
+      "E_WAYBILL_FIELDS",
+      "E_WAYBILL_INV_FIELDS",
+      "e_waybill_no_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-111",
+   "package": "I-CONST-SETUP",
+   "title": "Find the download record",
+   "kind": "state",
+   "applies_to": [
+    "GSTR Import Log"
+   ],
+   "trigger": "called-by:GSTR-2A, GSTR-2B, IMS and GSTR-1 downloads and queued-request resolution (create_import_log); index added on schema update",
+   "statement": "On schema update index gstin, `return_type` and `return_period` together. Find a log matching these three inputs, adding classification only when truthy. Load one match or construct a new log with those filters. Omitting classification can reuse a classified row without clearing it.",
+   "conditions": [
+    "The lookup has no explicit tie order."
+   ],
+   "steps": [
+    "Construct filters including only a populated classification.",
+    "Look up a name and load that record on a match.",
+    "Otherwise initialize a new log with the filters."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The lookup has no explicit tie order."
+   ],
+   "porting_notes": [
+    "The index is not declared unique. Concurrent creators can race."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py",
+     "symbol": "create_import_log",
+     "start": 13,
+     "end": 36,
+     "anchors": [
+      "create_import_log",
+      "return_type",
+      "return_period"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py",
+     "symbol": "on_doctype_update",
+     "start": 62,
+     "end": 63,
+     "anchors": [
+      "on_doctype_update",
+      "add_index",
+      "return_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-138",
+   "package": "I-CONST-SETUP",
+   "title": "Address and item entry",
+   "kind": "validation",
+   "applies_to": [
+    "Address",
+    "Item"
+   ],
+   "trigger": "property list built for create_property_setters (install and migrate) and delete_property_setters (uninstall)",
+   "statement": "Enable Address quick entry and search fields gstin, country and state in order. Make state autocomplete and require it for India. Require pincode only for India with either `enable_e_invoice` or `enable_e_waybill`. Permit `is_sales_item` on Item quick entry.",
+   "conditions": [
+    "Non-Indian addresses have neither conditional requirement."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "GST Settings `enable_e_invoice` or `enable_e_waybill` makes Indian PIN mandatory."
+   ],
+   "errors": [
+    "The form requires state for India and postal code under the electronic document gate."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/setup/property_setters.py",
+     "symbol": "get_property_setters",
+     "start": 12,
+     "end": 52,
+     "anchors": [
+      "mandatory_depends_on",
+      "gst_settings",
+      "enable_e_invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-406",
+   "package": "I-CONST-SETUP",
+   "title": "Stock Entry \u00b7 ship from address display",
+   "kind": "data-model",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Stock Entry, place `ship_from_address_display` (Text Editor) after `ship_from_address`. In the field metadata, make it read-only, allow updates after submission and treat it as virtual.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2203,
+     "end": 2204,
+     "anchors": [
+      "E_WAYBILL_ADDRESS_FIELDS",
+      "Stock",
+      "Entry"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2130,
+     "end": 2138,
+     "anchors": [
+      "ship_from_address_display",
+      "insert_after",
+      "ship_from_address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 2198,
+     "end": 2214,
+     "anchors": [
+      "E_WAYBILL_FIELDS",
+      "E_WAYBILL_INV_FIELDS",
+      "e_waybill_no_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-206",
+   "package": "I-CONST-SETUP",
+   "title": "Asset Movement Item \u00b7 net values section",
+   "kind": "data-model",
+   "applies_to": [
+    "Asset Movement Item"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Asset Movement Item, place `net_values_section` (Section Break) after `uom`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 267,
+     "end": 269,
+     "anchors": [
+      "item_details_section",
+      "Asset",
+      "Movement"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 329,
+     "end": 333,
+     "anchors": [
+      "net_values_section",
+      "insert_after",
+      "Section"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-007",
+   "package": "I-CONST-SETUP",
+   "title": "Track a web call",
+   "kind": "state",
+   "applies_to": [
+    "GST transactions"
+   ],
+   "trigger": "called-by:_make_request (every portal API call)",
+   "statement": "When tracking is enabled by default and a request exists, add a generated 10-character member to the site-prefixed `gst_inflight` sorted set using epoch seconds as score. Always attempt removal on exit, including exceptional exits. Suppress Redis errors independently on entry and exit. The portal request code wraps each HTTP call and passes the API class flag `FAIL_FAST_IF_SERVER_DOWN` as the enabling choice. Sandbox mode is not considered here.",
+   "conditions": [
+    "Disabled tracking or no request leaves the call untracked."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "track_inflight",
+     "start": 1361,
+     "end": 1376,
+     "anchors": [
+      "track_inflight",
+      "generate_hash",
+      "get_inflight_key"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "get_inflight_key",
+     "start": 1355,
+     "end": 1357,
+     "anchors": [
+      "get_inflight_key",
+      "make_key",
+      "INFLIGHT_CACHE_KEY"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1293,
+     "end": 1299,
+     "anchors": [
+      "INFLIGHT_CACHE_KEY",
+      "gst_inflight",
+      "SLOW_RESPONSE_SECONDS"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/api_classes/base.py",
+     "symbol": "BaseAPI._make_request",
+     "start": 186,
+     "end": 194,
+     "anchors": [
+      "track_inflight",
+      "FAIL_FAST_IF_SERVER_DOWN"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-515",
+   "package": "I-CONST-SETUP",
+   "title": "Waybill creation choices",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Stock Entry",
+    "Subcontracting Receipt",
+    "Asset Movement"
+   ],
+   "trigger": "client",
+   "statement": "After I-CONST-SETUP-514 permits actions, a missing number with Pending status gets a yellow reminder. Without a number submit permission offers generation and manual recording, plus matching lookup only with credentials and API enabled. With a number but no credentialed API only manual cancellation with cancel permission is offered.",
+   "conditions": [
+    "The type API gate already required `enable_api`. Credential checks are separate."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/e_waybill_actions.js",
+     "symbol": "<module>",
+     "start": 90,
+     "end": 156,
+     "anchors": [
+      "is_ewb_generatable",
+      "is_e_waybill_generatable",
+      "e_waybill_status"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 378,
+     "end": 385,
+     "anchors": [
+      "can_enable_api",
+      "api_secret",
+      "ic_api_enabled_from_conf"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 49,
+     "end": 120,
+     "anchors": [
+      "doctype_js",
+      "e_waybill_actions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-029",
+   "package": "I-CONST-SETUP",
+   "title": "Collector registration gate",
+   "kind": "validation",
+   "applies_to": [
+    "GST transactions"
+   ],
+   "trigger": "called-by:validate_gstin",
+   "statement": "After the optional check digit test, require the Tax Collector format of I-CONST-SETUP-030 only when `is_tcs_gstin` is true. Return the normalized registration if all requested checks pass.",
+   "conditions": [
+    "The collector check also applies to transporter input when selected.",
+    "The collector and transporter flags both default to false."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A collector mismatch rejects the e-commerce operator registration for incorrect structure."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "validate_gstin",
+     "start": 405,
+     "end": 414,
+     "anchors": [
+      "validate_gstin",
+      "is_transporter_id",
+      "validate_gstin_check_digit"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1461,
+     "end": 1462,
+     "anchors": [
+      "compile"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 379,
+     "end": 385,
+     "anchors": [
+      "is_tcs_gstin",
+      "validate_gstin"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-020",
+   "package": "I-CONST-SETUP",
+   "title": "Party registrations",
+   "kind": "permission",
+   "applies_to": [
+    "Company",
+    "Customer",
+    "Supplier",
+    "Address"
+   ],
+   "trigger": "api:india_compliance.gst_india.utils.get_gstin_list; also journal entry validation, reconciliation tool, GST balance report and GSTIN pickers",
+   "statement": "Check permission against the named party, defaulting the type to Company. Fetch distinct nonempty GSTINs from addresses linked by type and name without an explicit order or limit. When `exclude_isd` is true discard addresses categorized Input Service Distributor. Prepend the party master GSTIN only if present, absent from the results and not itself excluded by the same category rule.",
+   "conditions": [
+    "Exclusion defaults off. Existing matches keep their position."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A failed party permission check denies the lookup."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "get_gstin_list",
+     "start": 237,
+     "end": 269,
+     "anchors": [
+      "get_gstin_list",
+      "party_type",
+      "exclude_isd"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 93,
+     "end": 93,
+     "anchors": [
+      "ISD_GST_CATEGORY",
+      "Input",
+      "Service"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-296",
+   "package": "I-CONST-SETUP",
+   "title": "Purchase Receipt \u00b7 gst section",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Receipt"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Purchase Receipt, place `gst_section` (Section Break) after `gst_vehicle_type`. In the field metadata, omit it from print and allow collapse.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 1212,
+     "end": 1214,
+     "anchors": [
+      "gst_section",
+      "Purchase",
+      "Receipt"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 1213,
+     "end": 1220,
+     "anchors": [
+      "gst_section",
+      "insert_after",
+      "gst_vehicle_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-240",
+   "package": "I-CONST-SETUP",
+   "title": "Purchase Order \u00b7 supplier gstin",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice",
+    "Supplier Quotation"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Purchase Order, Purchase Receipt, Purchase Invoice and Supplier Quotation, place `supplier_gstin` (Data) after `address_display`. Fetch `gstin` from `supplier_address`. In the field metadata, make it read-only, omit it from print and disable translation.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 564,
+     "end": 566,
+     "anchors": [
+      "supplier_gstin",
+      "Purchase",
+      "Order"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 565,
+     "end": 574,
+     "anchors": [
+      "supplier_gstin",
+      "insert_after",
+      "address_display"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-461",
+   "package": "I-CONST-SETUP",
+   "title": "PAN and party type",
+   "kind": "defaulting",
+   "applies_to": [
+    "Company",
+    "Customer",
+    "Supplier"
+   ],
+   "trigger": "client",
+   "statement": "Ignore empty PAN or raw lengths under 10. Otherwise trim, uppercase, require length 10 and the pattern of I-CONST-SETUP-034, write back, refresh and check duplicates for boot party types. After valid direct or extracted PAN assign `customer_type` or `supplier_type` from the fourth character, F for Partnership, C for Company and Individual otherwise. Company itself has no type assignment.",
+   "conditions": [
+    "Only Customer and Supplier receive type inference."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Wrong trimmed length prompts a ten-character PAN.",
+    "Wrong letter or digit structure raises a PAN format error."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/party.js",
+     "symbol": "<module>",
+     "start": 78,
+     "end": 93,
+     "anchors": [
+      "validate_pan",
+      "india_compliance",
+      "refresh_field"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/party.js",
+     "symbol": "<module>",
+     "start": 158,
+     "end": 166,
+     "anchors": [
+      "set_party_type",
+      "pan_to_party_type_map",
+      "party_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/company.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 8,
+     "anchors": [
+      "validate_pan",
+      "validate_gstin",
+      "update_gstin_in_other_documents"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/customer.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 8,
+     "anchors": [
+      "validate_pan",
+      "validate_gstin",
+      "update_gstin_in_other_documents"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/client_scripts/supplier.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 9,
+     "anchors": [
+      "validate_pan",
+      "validate_gstin",
+      "update_gstin_in_other_documents"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 401,
+     "end": 415,
+     "anchors": [
+      "validate_pan",
+      "PAN_REGEX",
+      "trim"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 120,
+     "end": 133,
+     "anchors": [
+      "check_duplicate_pan",
+      "party_type",
+      "check_duplicate_party"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/regex_constants.js",
+     "symbol": "<module>",
+     "start": 22,
+     "end": 22,
+     "anchors": [
+      "PAN_REGEX",
+      "export",
+      "RegExp"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 49,
+     "end": 120,
+     "anchors": [
+      "doctype_js",
+      "party"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-230",
+   "package": "I-CONST-SETUP",
+   "title": "Company \u00b7 default gst expense account",
+   "kind": "data-model",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "called-by:create_custom_fields",
+   "statement": "On Company, place `default_gst_expense_account` (Link for Account) after `default_customs_expense_account`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 490,
+     "end": 492,
+     "anchors": [
+      "party_fields",
+      "Company"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 521,
+     "end": 527,
+     "anchors": [
+      "default_gst_expense_account",
+      "insert_after",
+      "default_customs_expense_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-108",
+   "package": "I-CONST-SETUP",
+   "title": "Indian tax rows",
+   "kind": "data-model",
+   "applies_to": [
+    "India Compliance Taxes and Charges"
+   ],
+   "trigger": "called-by:metadata initialization",
+   "statement": "Use a hash-named, change-tracked editable child with no own roles or submission. Require `charge_type` with blank, Actual, On Net Total (default) and On Item Quantity choices and require `account_head` linked to Account. For Actual lock the floating rate and allow editing `tax_amount`, otherwise invert the locks. Both `tax_amount` and read-only `base_total` use company default currency. Keep `gst_tax_type` read-only data and `item_wise_tax_rates` hidden code. Layout breaks are `col_break1`, `section_break_10` and `column_break_pipk`.",
+   "conditions": [
+    "The choice Actual alone reverses the rate and amount locks."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/india_compliance_taxes_and_charges/india_compliance_taxes_and_charges.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 118,
+     "anchors": [
+      "default_view",
+      "document_type",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/india_compliance_taxes_and_charges/india_compliance_taxes_and_charges.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 9,
+     "anchors": [
+      "Copyright",
+      "Resilient",
+      "Tech"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-CONST-SETUP-147",
+   "package": "I-CONST-SETUP",
+   "title": "Remove dimension links",
+   "kind": "state",
+   "applies_to": [
+    "Accounting Dimension"
+   ],
+   "trigger": "called-by:delete_accounting_dimension_fields",
+   "statement": "Read fieldname from every Accounting Dimension and delete matching Custom Field entries across the app\u2019s dimension types listed in I-CONST-SETUP-123. Clear the cache per type. No ownership filter is applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/uninstall.py",
+     "symbol": "delete_accounting_dimension_fields",
+     "start": 52,
+     "end": 59,
+     "anchors": [
+      "delete_accounting_dimension_fields",
+      "get_hooks",
+      "accounting_dimension_doctypes"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 460,
+     "end": 467,
+     "anchors": [
+      "accounting_dimension_doctypes",
+      "Bill",
+      "Entry"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/utils/custom_fields.py",
+     "symbol": "<module>",
+     "start": 54,
+     "end": 77,
+     "anchors": [
+      "delete_custom_fields",
+      "custom_fields",
+      "clear_cache"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "india_compliance/gst_india/utils/__init__.py",
+   "symbol": "validate_pincode",
+   "start": 465,
+   "end": 510,
+   "rule_ids": [
+    "I-CONST-SETUP-035",
+    "I-CONST-SETUP-036"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/utils/__init__.py",
+   "symbol": "validate_gst_category",
+   "start": 417,
+   "end": 450,
+   "rule_ids": [
+    "I-CONST-SETUP-032",
+    "I-CONST-SETUP-033"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/doctype/gstr_import_log/gstr_import_log.py",
+   "symbol": "create_import_log",
+   "start": 13,
+   "end": 47,
+   "rule_ids": [
+    "I-CONST-SETUP-111",
+    "I-CONST-SETUP-112",
+    "I-CONST-SETUP-548"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/utils/__init__.py",
+   "symbol": "validate_gstin",
+   "start": 379,
+   "end": 414,
+   "rule_ids": [
+    "I-CONST-SETUP-027",
+    "I-CONST-SETUP-029",
+    "I-CONST-SETUP-542"
+   ]
+  }
+ ]
+}

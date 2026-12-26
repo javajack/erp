@@ -88,6 +88,8 @@ For a Selling order the other party's item code comes from Item Customer Detail 
 
 **Evidence** [blanket_order.py L242–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L242-L253) `BlanketOrder.set_party_item_code`; [blanket_order.py L255–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L255-L265) `BlanketOrder.get_customer_items_ref`; [blanket_order.py L267–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L267-L277) `BlanketOrder.get_supplier_items_ref`; [blanket_order.py L267–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L267-L277) `BlanketOrder.get_supplier_items_ref`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-129"></a>
@@ -327,6 +329,8 @@ Making an order requires read permission on the Blanket Order. The requested doc
 
 **Evidence** [blanket_order.py L341–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L341-L350) `make_order`; [blanket_order.py L26–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L26-L29) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-144"></a>
@@ -379,6 +383,8 @@ target_qty = max(qty - ordered_qty, 0)
 Before validating a Sales Order, Quotation or Purchase Order, each row without `against_blanket_order` has `blanket_order` and `blanket_order_rate` emptied.
 
 **Evidence** [blanket_order.py L394–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L394-L398) `clear_unticked_blanket_orders`; [sales_order.py L293–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L293-L293) `SalesOrder.before_validate`; [quotation.py L142–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L142-L145) `Quotation.before_validate`; [purchase_order.py L214–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L214-L216) `PurchaseOrder.before_validate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -623,6 +629,8 @@ When `enable_operations_and_job_cards` changed, the cached boot information is d
 
 **Evidence** [manufacturing_settings.py L49–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L49-L50) `ManufacturingSettings.on_update`; [manufacturing_settings.py L65–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L65-L68) `ManufacturingSettings.clear_boot_cache`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-162"></a>
@@ -825,6 +833,8 @@ operating_cost = round(hour_rate * time_in_mins / 60)
 
 **Evidence** [routing.py L34–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L34-L40) `Routing.calculate_operating_cost`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-176"></a>
@@ -945,6 +955,8 @@ Before saving, a changed `workstation_type` reloads the costs from the type, the
 
 **Evidence** [workstation.py L89–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L89-L95) `Workstation.before_save`; [workstation.py L97–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L97-L99) `Workstation.disabled_workstation`; [document.py L958–961](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L958-L961) `Document.has_value_changed`; [workstation.py L135–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L135-L136) `Workstation._set_data_based_on_workstation_type`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-184"></a>
@@ -1036,6 +1048,8 @@ After saving, working hour overlaps are checked and then BOM Operation rates are
 - Both steps run on every save, whether or not working hours or the rate changed; a refused overlap undoes the save together with the request.
 
 **Evidence** [workstation.py L148–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L148-L150) `Workstation.on_update`; [workstation.py L148–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L148-L150) `Workstation.on_update`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1471,6 +1485,8 @@ All workstations of the type are read with their cost rows, including disabled o
 
 **Evidence** [workstation_type.py L74–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L74-L92) `WorkstationType.get_workstations_with_costs`; [workstation_type.py L95–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L95-L96) `get_cost_map`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-215"></a>
@@ -1484,6 +1500,8 @@ The helper returns the names of enabled workstations (`disabled` 0) of a type, o
 **Evidence** [workstation_type.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L99-L104) `get_workstations`
 
 **Tests cited** `TestWorkstationType.test_disabled_workstation_not_picked_for_type_only_operation`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1558,6 +1576,8 @@ Each component node carries the parent BOM quantity and unit and the item's stoc
 
 **Evidence** [bom_browser.py L136–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L136-L151) `BOMTree.get_children`; [bom_browser.py L147–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L147-L148) `BOMTree.get_children`; [bom_browser.py L30–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L30-L31) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-221"></a>
@@ -1573,6 +1593,8 @@ Without read permission on Bin no stock is shown. Otherwise the actual quantity 
 - An item with no Bin in those warehouses shows 0, and so does every item when the company has no such warehouse.
 
 **Evidence** [bom_browser.py L153–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L153-L174) `BOMTree.get_stock`; [bom_browser.py L163–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L163-L164) `BOMTree.get_stock`; [bom_browser.py L144–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L144-L144) `BOMTree.get_children`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1820,6 +1842,8 @@ Components come from BOM Explosion Item when `show_exploded_view` is set, else f
 qty_per_unit = sum(stock_qty) / bom_quantity
 
 **Evidence** [bom_stock_analysis.py L242–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L242-L272) `get_bom_data`; [bom_stock_analysis.py L259–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L259-L265) `get_bom_data`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

@@ -243,7 +243,7 @@ On Delivery Note and Sales Invoice, place `gst_section` (Section Break) after `g
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Delivery Note, Sales Invoice · India-specific · confidence high
 
-On Delivery Note and Sales Invoice, place `port_address` (Link for Address) after `shipping_address`. Display the field only when `company_gstin` exists, `gst_category` is Overseas, `place_of_supply` is 96-Other Countries and GST Settings enables `enable_e_waybill`. In the field metadata, omit it from print.
+On Delivery Note and Sales Invoice, place `port_address` (Link for Address) after `shipping_address`. Display the field only when `company_gstin` exists, `gst_category` is Overseas, `place_of_supply` is 96-Other Countries and GST Settings enables `enable_e_waybill`. In the field metadata, omit it from print. The form label is Origin Port / Border Checkpost Address Name.
 
 **Conditions**
 
@@ -991,7 +991,7 @@ On Payment Entry, place `gst_category` (Data) after `billing_address_gstin`. Dis
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Journal Entry · India-specific · confidence high
 
-On Journal Entry, place `ineligibility_reason` (Select) after `voucher_type`. Offer As per rules 42 &amp; 43 of CGST Rules, Others. Display the field only when `voucher_type` is Reversal Of ITC. Require a value only when `voucher_type` is Reversal Of ITC. In the field metadata, omit it from print and disable translation.
+On Journal Entry, place `ineligibility_reason` (Select) after `voucher_type`. Offer As per rules 42 &amp; 43 of CGST Rules, Others. Display the field only when `voucher_type` is Reversal Of ITC. Require a value only when `voucher_type` is Reversal Of ITC. In the field metadata, omit it from print and disable translation. The form label is Reversal Type.
 
 **Conditions**
 

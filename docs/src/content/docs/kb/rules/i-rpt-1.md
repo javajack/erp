@@ -16,7 +16,7 @@ Part 1 of 2 for [GST reports](/kb/india-gst/i-rpt/). Source: `resilient-tech/ind
 
 `defaulting` · trigger `client` · applies to Bill of Entry · India-specific · confidence high
 
-The browser requires a company and both dates. It proposes the user's default company and the interval from one month before today through today.
+The browser requires a company and both dates. It proposes the user's default company and the interval from one month before today through today. Unlike most report filters in this package, the company choices are not restricted to Indian companies.
 
 **Evidence** [bill_of_entry_summary.js L4–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.js#L4-L29) `<module>`
 
@@ -187,7 +187,7 @@ Classify an account as GST if any contributing group has a populated GST type. I
 
 `defaulting` · trigger `client` · applies to Sales Invoice, Purchase Invoice · India-specific · confidence high
 
-The browser limits company choices to India and permits a blank voucher type, Sales Invoice or Purchase Invoice. It exposes the customer only for sales and the supplier only for purchases. Both dates are required and default to one month ago and today. A blank status exposes the option to include inapplicable invoices.
+The browser limits company choices to India and permits a blank voucher type, Sales Invoice or Purchase Invoice. It exposes the customer only for sales and the supplier only for purchases. Both dates are required and default to one month ago and today. A blank status exposes the option to include inapplicable invoices. The company filter is optional and has no default. The status choices are blank, Pending, Generated, Cancelled, Failed, Not Applicable and Pending Cancellation, and the checkbox for inapplicable invoices has no default, so it starts unchecked.
 
 **Conditions**
 
@@ -521,12 +521,16 @@ Tax rate and tax amount each sum their CGST, SGST and IGST components. Cess adds
 
 `calculation` · trigger `report:GST Account-wise Summary` · applies to Sales Invoice, Purchase Invoice, Bill of Entry, Journal Entry · India-specific · confidence high
 
-Start floating account accumulators at zero and preserve first encounter order. Add each item's base net amount and calculated tax to the expense account's amount and total credit. Only when the ineligibility marker is false or absent add that tax to availed credit and the base net to the document's eligible amount.
+Start floating account accumulators at zero and preserve first encounter order. Add each item's base net amount and calculated tax to the expense account's amount and total credit. Only when the ineligibility marker is false or absent add that tax to availed credit and the base net to the document's eligible amount. The result has an account name and three plain floating-point columns for total amount, total credit and availed credit. The same columns are filled for sales, where the two credit columns therefore show tax on outward supplies.
 
 **Conditions**
 
 - Process items assembled under [I-RPT-022](/kb/rules/i-rpt-1/#i-rpt-022) and [I-RPT-023](/kb/rules/i-rpt-1/#i-rpt-023).
 - All items contribute to document net amount regardless of eligibility.
+
+**Edge cases**
+
+- No condition looks at reverse charge, so tax on reverse charge items is counted like any other item tax. Items without an expense account are pooled in one row with no account name.
 
 **Formula**
 
@@ -615,6 +619,10 @@ Allocate the document's extra tax across charges before GST in sequence. Subtrac
 
 - Only the before-tax list receives credit.
 - An empty list leaves any residual unassigned.
+
+**Edge cases**
+
+- The last charge before the first GST line receives whatever extra tax is left even when the tax ratio is zero because the value difference is zero, so it also absorbs any floating-point residue.
 
 **Formula**
 
@@ -708,6 +716,11 @@ Join GL Entry to Payment Entry by voucher number. Keep uncancelled Payment Entry
 **Edge cases**
 
 - Period mode with a start date also admits fully allocated payments. No payment status or party type predicate is added.
+- Outside period mode the unallocated test uses the payment's present unallocated amount, not its value on the end date, so a payment fully allocated later disappears from a report run for an earlier date.
+
+**Porting notes**
+
+- The query is built directly, without row permission conditions; only the framework filtering of [I-RPT-168](/kb/rules/i-rpt-2/#i-rpt-168) applies.
 
 **Evidence** [gst_advance_detail.py L186–206](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_advance_detail/gst_advance_detail.py#L186-L206) `GSTAdvanceDetail.get_query`; [gst_advance_detail.py L208–230](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_advance_detail/gst_advance_detail.py#L208-L230) `GSTAdvanceDetail.get_conditions`
 
@@ -724,6 +737,10 @@ From [I-RPT-032](/kb/rules/i-rpt-1/#i-rpt-032) keep positive account-currency cr
 **Conditions**
 
 - Credit in account currency must exceed zero.
+
+**Edge cases**
+
+- The tax sums are taken in account currency and no exchange rate is applied to them, although their columns are labelled with the company currency. The posting date of a group is not aggregated, so one of its ledger rows supplies it.
 
 **Formula**
 
@@ -745,6 +762,10 @@ From [I-RPT-032](/kb/rules/i-rpt-1/#i-rpt-032) keep positive account-currency de
 
 - Group by voucher detail in ordinary mode or voucher number when `show_summary` is true.
 - Receive uses the source exchange rate and every other direction uses the target rate.
+
+**Edge cases**
+
+- In summary mode one query row per payment carries the reference amount of only one of its allocations, while the tax sum covers all of them, so the allocated amount can be understated for a payment with several references.
 
 **Porting notes**
 
@@ -793,7 +814,7 @@ For each payment, each of `paid_amount`, `gst_paid`, `allocated_amount` and `gst
 
 `defaulting` · trigger `client` · applies to GL Entry · India-specific · confidence high
 
-Require a company, propose the user's default and propose the previous calendar month. Offer a finance book and company-filtered cost center and project multiselects. Hide registration and start date in summary mode on load and on toggles, refreshing on toggle. Load registration options per [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020) on load and company change.
+Require a company, propose the user's default and propose the previous calendar month. Offer a finance book and company-filtered cost center and project multiselects. Hide registration and start date in summary mode on load and on toggles, refreshing on toggle. Load registration options per [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020) on load and company change. The filter definitions do not make either date mandatory, and summary mode leaves the end date visible. The company choices are not restricted by country.
 
 **Conditions**
 
@@ -920,6 +941,7 @@ Copy enabled dimensions from the database value cache and append Cost Center and
 **Edge cases**
 
 - With no finance book selected only empty and null books qualify.
+- A selected value of a tree dimension that has no record makes reading its bounds fail.
 
 **Porting notes**
 
@@ -1069,7 +1091,7 @@ On POST check company GL Entry read access as in [I-RPT-038](/kb/rules/i-rpt-1/#
 
 `permission` · trigger `api:india_compliance.gst_india.report.gst_balance.gst_balance.update_company_gstin` · applies to GL Entry · India-specific · confidence high
 
-On POST consider just the named company if truthy, otherwise all companies with country India. Test Journal Entry write access on a new local document per company without throwing on individual denials. Pass only authorized companies to the repair and return the names skipped for lack of write access, omitting denied companies the user cannot read.
+On POST consider just the named company if truthy, otherwise all companies with country India. Test Journal Entry write access on a new local document per company without throwing on individual denials. Pass only authorized companies to the repair and return the names skipped for lack of write access, omitting denied companies the user cannot read. The repair itself is described in [I-RPT-048](/kb/rules/i-rpt-1/#i-rpt-048), [I-RPT-049](/kb/rules/i-rpt-1/#i-rpt-049) and [I-RPT-050](/kb/rules/i-rpt-1/#i-rpt-050).
 
 **Conditions**
 
@@ -1094,7 +1116,7 @@ On POST consider just the named company if truthy, otherwise all companies with 
 
 `state` · trigger `called-by:update_company_gstin` · applies to Journal Entry · India-specific · confidence high
 
-Pool configured GST accounts across authorized companies. Per company select submitted Journal Entries using any pooled account and lacking a company registration. If matches exist, take the first registration from [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020) and set it directly on all matching names. Multiple registrations produce a console warning but the first is still used.
+Pool configured GST accounts across authorized companies. Per company select submitted Journal Entries using any pooled account and lacking a company registration. If matches exist, take the first registration from [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020) and set it directly on all matching names. Multiple registrations produce a console warning but the first is still used. The registration list starts with the company record's own registration only when no linked address carries it; otherwise the order is that of the address query. Addresses of input service distributors are not excluded here.
 
 **Conditions**
 
@@ -1105,7 +1127,7 @@ Pool configured GST accounts across authorized companies. Per company select sub
 
 - Bulk updates bypass document save events. Registration ordering matters for multi-registration companies.
 
-**Evidence** [gst_balance.py L85–86](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_balance/gst_balance.py#L85-L86) `update_company_gstin`; [update_company_gstin.py L21–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L21-L31) `execute`; [update_company_gstin.py L38–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L38-L47) `get_gst_accounts`; [update_company_gstin.py L63–89](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L63-L89) `update_gstin_for_je`; [update_company_gstin.py L92–94](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L92-L94) `_update_gstins_for_je`
+**Evidence** [gst_balance.py L85–86](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_balance/gst_balance.py#L85-L86) `update_company_gstin`; [update_company_gstin.py L21–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L21-L31) `execute`; [update_company_gstin.py L38–47](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L38-L47) `get_gst_accounts`; [update_company_gstin.py L63–89](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L63-L89) `update_gstin_for_je`; [update_company_gstin.py L92–94](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_company_gstin.py#L92-L94) `_update_gstins_for_je`; [__init__.py L237–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L237-L269) `get_gstin_list`
 
 ---
 
@@ -1203,7 +1225,7 @@ The primary action closes the warning and opens a scope dialog. Unless all compa
 
 `defaulting` · trigger `client` · applies to Stock Entry, Subcontracting Receipt · India-specific · confidence high
 
-Offer the user's default company with Indian company choices and optional registration suggestions under [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020). Clear registration on company change or refresh if already clear and refresh is allowed. Require sent or received category and both dates.
+Offer the user's default company with Indian company choices and optional registration suggestions under [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020). Clear registration on company change or refresh if already clear and refresh is allowed. Require sent or received category and both dates. The company filter itself is not mandatory and the registration filter is optional.
 
 **Conditions**
 
@@ -1245,19 +1267,20 @@ Construct the movement report before obtaining columns and data. Replace missing
 
 `validation` · trigger `report:GST Job Work Stock Movement` · applies to Stock Entry, Subcontracting Receipt · India-specific · confidence high
 
-Check start first and end second and then compare them directly. A single-day job work period is permitted.
+The job work report validates in a fixed order: the category (the rule [I-RPT-054](/kb/rules/i-rpt-1/#i-rpt-054)), then the start date, then the end date, then the order of the two dates. The dates are compared directly and a single-day period is permitted. The first failing check stops the report.
 
 **Conditions**
 
-- The category is populated and a bound is missing or reversed.
+- A category, start date or end date is missing, or the start date is later than the end date.
 
 **Refused when**
 
+- A blank category stops the report and prompts for the category.
 - An absent start prompts for the start date.
 - An absent end prompts for the end date.
 - A later start triggers an invalid date order error.
 
-**Evidence** [gst_job_work_stock_movement.py L27–34](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L27-L34) `JobWorkMovement.validate_filters`
+**Evidence** [gst_job_work_stock_movement.py L20–34](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L20-L34) `JobWorkMovement.validate_filters`
 
 ---
 
@@ -1267,14 +1290,14 @@ Check start first and end second and then compare them directly. A single-day jo
 
 `report` · trigger `report:GST Job Work Stock Movement` · applies to Stock Entry, Subcontracting Receipt · India-specific · confidence high
 
-For sent goods use Table 4 and for goods received back use Table 5A. Append receipt results after stock entries without merging or resorting. Both show date, challan, worker and GSTIN, supply place, return flag, item, HSN, quantity and unit. Hide company GSTIN when filtered and show item type only for sent goods.
+For sent goods use Table 4 and for goods received back use Table 5A. Append receipt results after stock entries without merging or resorting. Both show date, challan, worker and GSTIN, supply place, return flag, item, HSN, quantity and unit. Hide company GSTIN when filtered and show item type only for sent goods. Table 5A additionally shows the original challan as a link whose target type comes from the row, and it has no value or tax columns. The sent-goods view adds the value, tax and treatment columns of [I-RPT-058](/kb/rules/i-rpt-1/#i-rpt-058).
 
 **Conditions**
 
 - Apply exact company when provided and both inclusive dates to the date part of posting.
 - An unrecognized nonempty category gives empty columns and rows.
 
-**Evidence** [gst_job_work_stock_movement.py L36–48](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L36-L48) `JobWorkMovement.data`; [gst_job_work_stock_movement.py L50–57](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L50-L57) `JobWorkMovement.columns`; [gst_job_work_stock_movement.py L148–157](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L148-L157) `JobWorkMovement.gstin_column`; [gst_job_work_stock_movement.py L159–167](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L159-L167) `JobWorkMovement.posting_date_column`; [gst_job_work_stock_movement.py L169–229](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L169-L229) `JobWorkMovement.common_columns`; [itc_04_data.py L13–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_data.py#L13-L23) `ITC04Query.__init__`; [itc_04_data.py L211–222](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_data.py#L211-L222) `ITC04Query.get_query_with_common_filters`
+**Evidence** [gst_job_work_stock_movement.py L36–48](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L36-L48) `JobWorkMovement.data`; [gst_job_work_stock_movement.py L50–57](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L50-L57) `JobWorkMovement.columns`; [gst_job_work_stock_movement.py L148–157](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L148-L157) `JobWorkMovement.gstin_column`; [gst_job_work_stock_movement.py L159–167](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L159-L167) `JobWorkMovement.posting_date_column`; [gst_job_work_stock_movement.py L169–229](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L169-L229) `JobWorkMovement.common_columns`; [itc_04_data.py L13–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_data.py#L13-L23) `ITC04Query.__init__`; [itc_04_data.py L211–222](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_data.py#L211-L222) `ITC04Query.get_query_with_common_filters`; [gst_job_work_stock_movement.py L127–146](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py#L127-L146) `JobWorkMovement.get_columns_table_5A`
 
 ---
 
@@ -1345,7 +1368,7 @@ For Table 5A join submitted documents to children by parent and left join Dynami
 
 ### I-RPT-060 · Offer job work export with omission warning
 
-`integration` · trigger `client` · applies to Stock Entry, Subcontracting Receipt · India-specific · confidence high
+`integration` · trigger `client` · applies to Stock Entry, Subcontracting Receipt · India-specific · confidence medium
 
 When the displayed invoice number and underlying original invoice are present, link the invoice cell to the original record while showing the challan number. The export button sends current filters to `download_itc_04_json`, which checks export permission, parses filters and queries both tables regardless of category. Download the returned data as JSON with two-space indentation and the supplied filename.
 
@@ -1358,7 +1381,15 @@ When the displayed invoice number and underlying original invoice are present, l
 
 - A caller lacking export permission on GST Job Work Stock Movement receives a permission error.
 
-**Evidence** [gst_job_work_stock_movement.js L53–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.js#L53-L92) `<module>`; [itc_04_export.py L20–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L20-L43) `download_itc_04_json`; [itc_04_export.py L80–99](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L80-L99) `get_data`
+**Edge cases**
+
+- The permission check names the report where a document type is expected. The cited framework code passes the Administrator at once, but for any other user it goes on to load document type metadata under that name, so those users are expected to get a not-found failure instead of a permission decision.
+
+**Open questions**
+
+- No document type called GST Job Work Stock Movement was found in the application sources, and the behaviour for a non-Administrator user was not executed or covered by a test that was read.
+
+**Evidence** [gst_job_work_stock_movement.js L53–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.js#L53-L92) `<module>`; [itc_04_export.py L20–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L20-L43) `download_itc_04_json`; [itc_04_export.py L80–99](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L80-L99) `get_data`; [permissions.py L105–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L105-L132) `has_permission`; [meta.py L78–89](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/meta.py#L78-L89) `get_meta`
 
 ---
 
@@ -1383,6 +1414,13 @@ Read year and month from each date, ignoring days. If the end year is later, add
 
 - If none fits, reject the export as outside the supported quarter, half-year and annual intervals.
 
+**Edge cases**
+
+- The test is containment, not equality, so a partial range such as a single month or two months takes the first listed interval that contains it.
+- The start and end months are not checked for order: a range that runs backwards within one year can still receive a code.
+- The year appended to the code is the calendar year of the start date, not a financial year.
+- The registration is not required here. Without one the export still proceeds, with an empty `gstin` value and a filename built from the missing value.
+
 **Evidence** [gst_job_work_stock_movement.js L68–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.js#L68-L78) `<module>`; [itc_04_export.py L24–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L24-L43) `download_itc_04_json`; [itc_04_export.py L46–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L46-L77) `get_return_period`
 
 ---
@@ -1393,7 +1431,7 @@ Read year and month from each date, ignoring days. If the end year is later, add
 
 `integration` · trigger `called-by:download_itc_04_json` · applies to Stock Entry, Subcontracting Receipt · India-specific · confidence high
 
-Group dispatches by invoice number in `m2jw` with state, flag N, challan number and posting date. Append `itms` containing absolute taxable value, quantity and total cess, individual tax rates, description, unit and goods type 8b for Inputs or 7b otherwise. Group receipts in `table5A` by original and worker challans joined with a spaced hyphen, retaining worker GSTIN, state and flag N. Each receipt item carries both numbers and dates, Job Work as nature, unit, signed quantity and description.
+Group dispatches by invoice number in `m2jw` with state, flag N, challan number and posting date. Append `itms` containing absolute taxable value, quantity and total cess, individual tax rates, description, unit and goods type 8b for Inputs or 7b otherwise. Group receipts in `table5A` by original and worker challans joined with a spaced hyphen, retaining worker GSTIN, state and flag N. Dispatch groups carry no job worker GSTIN, because the dispatch builder never sets one. Each receipt item carries both numbers and dates, Job Work as nature, unit, signed quantity and description.
 
 **Conditions**
 
@@ -1405,7 +1443,11 @@ Group dispatches by invoice number in `m2jw` with state, flag N, challan number 
 1. Normalize group maps to lists in encounter order.
 2. Apply [I-RPT-063](/kb/rules/i-rpt-1/#i-rpt-063) and [I-RPT-064](/kb/rules/i-rpt-1/#i-rpt-064).
 3. Use `jw_stcd` for state, `flag` for N, `chnum` and `chdt` for the sent challan and date. Sent items use `txval`, `tx_i`, `tx_c`, `tx_s`, `tx_cs` and `goods_ty` for base, integrated, central and state rates, cess and type.
-4. Receipt headers use `ctin` for the worker and `items` for lines. Put the original and worker numbers in `o_chnum` and `jw2_chnum`, dates in `o_chdt` and `jw2_chdt` and nature in `nat_jw`. Both sections use `uqc`, `qty` and `desc` for unit, quantity and description.
+4. Receipt group headers use `ctin` for the worker, `jw_stcd`, `flag` and `items`, and carry no challan number or date themselves. Each receipt line carries the original and worker numbers in `o_chnum` and `jw2_chnum`, the dates in `o_chdt` and `jw2_chdt` and the nature in `nat_jw`. Lines of both sections use `uqc`, `qty` and `desc` for unit, quantity and description.
+
+**Edge cases**
+
+- Empty values such as a blank description or blank place of supply are left out of the file, while numeric zero is kept.
 
 **Evidence** [gst_job_work_stock_movement.js L68–78](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.js#L68-L78) `<module>`; [itc_04_export.py L80–99](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L80-L99) `get_data`; [itc_04_export.py L102–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L102-L134) `process_table_4_data`; [itc_04_export.py L137–174](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_export.py#L137-L174) `process_table_5a_data`; [generate_gstr_1.py L789–812](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_log/generate_gstr_1.py#L789-L812) `GenerateGSTR1.normalize_data`; [itc_04_json_map.py L119–148](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_json_map.py#L119-L148) `<module>`; [itc_04_json_map.py L151–191](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_json_map.py#L151-L191) `<module>`; [itc_04_json_map.py L239–253](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_json_map.py#L239-L253) `convert_to_gov_data_format`; [itc04.py L6–76](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/itc04.py#L6-L76) `<module>`; [itc_04_json_map.py L64–99](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/itc_04/itc_04_json_map.py#L64-L99) `<module>`
 
@@ -1628,6 +1670,10 @@ For an unclassified purchase row assign the combined composition group first if 
 - Only rows lacking an invoice subcategory run the ordered classifier.
 - The item ineligibility flag alone does not displace available credit.
 
+**Edge cases**
+
+- A line that falls in the composition, exempt or non-GST groups is left out of section 4, because those subcategories are not in its list. A purchase taking its subcategory from an empty credit classification matches no listed subcategory and is left out of both inward reports.
+
 **Evidence** [gst_purchase_register.py L256–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py#L256-L269) `get_data`; [gstr3b_inward_data.py L71–93](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L71-L93) `<module>`; [gstr3b_inward_data.py L153–170](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L153-L170) `<module>`; [gstr3b_inward_data.py L192–209](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L192-L209) `<module>`; [gstr3b_inward_data.py L498–516](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L498-L516) `GSTR3BInwardInvoices.get_processed_invoices`; [gstr3b_inward_data.py L565–574](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L565-L574) `<module>`
 
 **Tests cited** `TestGSTPurchaseRegister.test_sez_service_pi_in_section_5`, `TestGSTPurchaseRegister.test_overseas_import_service_pi_in_section_4`, `TestGSTPurchaseRegister.test_overseas_import_service_pi_excluded_from_section_5`, `TestGSTR3BDetails.test_inward_nil_non_gst_report_includes_sez_services`, `TestGSTR3BDetails.test_inward_nil_non_gst_report_excludes_overseas_import_services`, `TestGSTR3BDetails.test_itc_details_report_includes_pos_restricted_itc`
@@ -1800,7 +1846,7 @@ Each net tax component and the record count = available − reversed, with no lo
 
 `calculation` · trigger `client` · applies to Purchase Invoice, Bill of Entry, Journal Entry, ISD Recipient Invoice · India-specific · confidence high
 
-Bold purchase overview parent rows and return zero from the overview total hook. For purchase detail total taxable value, total amount, total tax and the four tax components. GSTR details total the four components and both supply sides. Leave other columns to the grid.
+In the purchase register, every row at indent zero is bolded whatever the summary mode, and in Overview the total hook returns zero for every column. For purchase detail total taxable value, total amount, total tax and the four tax components. GSTR details total the four components and both supply sides. Leave other columns to the grid.
 
 **Conditions**
 
@@ -1821,7 +1867,7 @@ Starting at zero subtract reversed values and add all other retained values. Fal
 
 `defaulting` · trigger `client` · applies to Purchase Invoice, Bill of Entry, Journal Entry, ISD Recipient Invoice · India-specific · confidence high
 
-Require company, GSTIN, year, month or quarter, basis and section. Default to user company, previous calendar month and its year, ITC Claim Period and section 4. Offer years descending from current through 2017, calendar quarters or months, Posting Date and section 5. Use the section subcategories from [I-RPT-067](/kb/rules/i-rpt-1/#i-rpt-067) and reset selection on section change, refreshing if unchanged unless suppressed.
+Require company, GSTIN, year, month or quarter, basis and section. Default to user company, previous calendar month and its year, ITC Claim Period and section 4. Offer years descending from current through 2017, calendar quarters or months, Posting Date and section 5. Use the section subcategories from [I-RPT-067](/kb/rules/i-rpt-1/#i-rpt-067) and reset selection on section change, refreshing if unchanged unless suppressed. The company choices are not restricted by country.
 
 **Conditions**
 
@@ -1916,6 +1962,10 @@ Require an Indian company and date range initially set to user company and previ
 **Settings**
 
 - GST Settings `enable_sales_through_ecommerce_operators` defaults off and adds the operator choice.
+
+**Porting notes**
+
+- The operator category is added once, when the report script loads, from the settings copy sent at sign-in.
 
 **Evidence** [gst_sales_register.js L3–90](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_sales_register/gst_sales_register.js#L3-L90) `<module>`; [gst_sales_register.js L113–118](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_sales_register/gst_sales_register.js#L113-L118) `<module>`; [utils.js L160–169](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L160-L169) `<module>`; [utils.js L610–620](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L610-L620) `<module>`; [gst_settings.json L548–553](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.json#L548-L553) `<module>`
 
@@ -2052,6 +2102,10 @@ After [I-RPT-090](/kb/rules/i-rpt-1/#i-rpt-090) group by invoice number, HSN, ra
 - Only Summary by HSN uses this grouping.
 - False operands count as zero.
 
+**Edge cases**
+
+- Grouping compares the original unit before it is converted to a GST unit, so two units that map to the same GST unit stay on separate rows.
+
 **Formula**
 
 After each addition round quantity to 9 places and each money column to two using [I-RPT-064](/kb/rules/i-rpt-1/#i-rpt-064).
@@ -2148,6 +2202,7 @@ When filtering, reset predicate results per row and test the requested category 
 
 - Reverse charge selects section 9(5), otherwise collection under section 52. An unknown category has no predicate mapping.
 - The category filter can match overlapping conditions directly. In particular the nil group tests treatment and absence of operator reverse charge even for export rows.
+- The operator filter sets only the operator supply type on a match, so the general pass that follows assigns the ordinary category and subcategory to those same rows, replacing the operator category the filter had written.
 
 **Evidence** [gst_sales_register.py L44–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/gst_sales_register/gst_sales_register.py#L44-L51) `get_data`; [gstr_1_data.py L339–340](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L339-L340) `<module>`; [gstr_1_data.py L392–397](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L392-L397) `<module>`; [gstr_1_data.py L504–522](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L504-L522) `<module>`; [gstr_1_data.py L559–583](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L559-L583) `GSTR1Invoices.get_filtered_invoices`; [gstr1.py L43–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L43-L44) `<module>`; [gstr_1_data.py L281–284](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L281-L284) `GSTR1CategoryConditions.is_nil_rated_exempted_non_gst_invoice`
 
@@ -2191,6 +2246,10 @@ Use processed settled items. Seed each subcategory at indent one with zero amoun
 
 - GST Settings `enable_sales_through_ecommerce_operators` defaults off and controls the operator parent and children.
 
+**Edge cases**
+
+- With the operator setting off, an invoice line that has both an operator GSTIN and reverse charge has no ordinary subcategory and the operator group is not shown, so its amounts are missing from the overview.
+
 **Formula**
 
 Each child sums taxable value, integrated, central, state and total cess and counts distinct invoice numbers. Parent figures sum children including counts.
@@ -2207,11 +2266,15 @@ Each child sums taxable value, integrated, central, state and total cess and cou
 
 `calculation` · trigger `report:GST Sales Register` · applies to Sales Invoice · India-specific · confidence high
 
-Create three invoice number sets for nil-group lines, the union of both operator types and the union of all remaining subcategories. Append a description and negative record count only if any pair intersects. The adjustment contains no monetary fields.
+Create three invoice number sets for nil-group lines, the union of both operator types and the union of all remaining subcategories. Append a description and negative record count only if any pair intersects. The adjustment contains no monetary fields. The sets are built from all subcategory rows whether or not their groups are displayed.
 
 **Conditions**
 
 - Only Overview applies the adjustment, after ordinary groups.
+
+**Edge cases**
+
+- With the operator setting off, invoices that carry an operator GSTIN still lower the record count through this row although no operator group is shown.
 
 **Formula**
 
@@ -2250,7 +2313,7 @@ Overview shows description, count, taxable value, integrated, central, state and
 
 `calculation` · trigger `client` · applies to Sales Invoice · India-specific · confidence high
 
-Bold indent-zero rows. For Overview skip description totals and exclude the operator parent. Ignore indent-one rows except that section 9(5) contributes taxable value only. Include the overlap correction. Outside Overview the ordinary grid returns blank for disabled totals, null for empty or nonnumeric columns, averages percentages or requested means and sums integers or other numeric values with their respective conversions.
+Bold indent-zero rows. For Overview the description column has no total. Each other column sums the visible rows from zero: a row at indent one is ignored, except that the section 9(5) row contributes its taxable value only, and the operator parent row is excluded. All other rows are added, including the overlapping-invoice adjustment of [I-RPT-098](/kb/rules/i-rpt-1/#i-rpt-098), whose negative record count lowers the count total. Outside Overview the ordinary grid returns blank for disabled totals, null for empty or nonnumeric columns, averages percentages or requested means and sums integers or other numeric values with their respective conversions.
 
 **Conditions**
 
@@ -2282,18 +2345,23 @@ Require an Indian company initialized to user default, GSTIN and both dates init
 
 <a id="i-rpt-102"></a>
 
-### I-RPT-102 · Count inward HSN supplies once
+### I-RPT-102 · Build the inward HSN summary
 
 `report` · trigger `report:HSN-wise-summary of inward supplies` · applies to Purchase Invoice, Bill of Entry · India-specific · confidence high
 
-Replace false filters with an empty mapping and apply the shared HSN checks and columns. Gather processed purchase items then bill items under [I-RPT-068](/kb/rules/i-rpt-1/#i-rpt-068) through [I-RPT-075](/kb/rules/i-rpt-1/#i-rpt-075). Exclude the reversal copy while retaining its original and apply the combined HSN summarizer.
+The inward HSN summary replaces false filters with an empty mapping, runs the same date-order and company registration checks as the outward report ([I-RPT-104](/kb/rules/i-rpt-1/#i-rpt-104), [I-RPT-105](/kb/rules/i-rpt-1/#i-rpt-105)) and uses the same columns. It reads Purchase Invoice lines and then Bill of Entry lines through the shared inward processing ([I-RPT-068](/kb/rules/i-rpt-1/#i-rpt-068) to [I-RPT-075](/kb/rules/i-rpt-1/#i-rpt-075)). It drops only the lines whose category is `ITC Reversed`, so an ineligible line that was copied for reversal is counted once under its original category. When `gst_hsn_code` is filled, only lines with exactly that code are kept. The surviving lines go to the HSN grouping of [I-RPT-107](/kb/rules/i-rpt-1/#i-rpt-107).
 
 **Conditions**
 
-- Only Purchase Invoice and Bill of Entry contribute.
-- When an HSN is specified require an exact match.
+- Only Purchase Invoice and Bill of Entry contribute; Journal Entry and ISD Recipient Invoice are not read.
+- Lines of every other category are kept, including composition, exempt, nil-rated, non-GST and ineligible credit lines.
+- The HSN filter applies only when a code is supplied.
 
-**Evidence** [hsn_wise_summary_of_inward_supplies.py L1–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L1-L9) `<module>`; [hsn_wise_summary_of_inward_supplies.py L12–21](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L12-L21) `execute`; [hsn_wise_summary_of_inward_supplies.py L24–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L24-L36) `get_data`
+**Edge cases**
+
+- The report hides the invoice type column because it has no split filter.
+
+**Evidence** [hsn_wise_summary_of_inward_supplies.py L1–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L1-L9) `<module>`; [hsn_wise_summary_of_inward_supplies.py L12–21](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L12-L21) `execute`; [hsn_wise_summary_of_inward_supplies.py L24–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L24-L36) `get_data`; [hsn_wise_summary_of_outward_supplies.py L119–125](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L119-L125) `get_columns`
 
 **Tests cited** `TestHSNWiseSummaryOfInwardSupplies.test_ineligible_itc_invoice_counted_once`
 
@@ -2305,7 +2373,7 @@ Replace false filters with an empty mapping and apply the shared HSN checks and 
 
 `defaulting` · trigger `client` · applies to Sales Invoice · India-specific · confidence high
 
-Require company and GSTIN, initialize company from the user and exclude distributor registrations on autocomplete, initial load and company change with selection handling under [I-RPT-036](/kb/rules/i-rpt-1/#i-rpt-036). Allow an HSN filter and propose the previous calendar month. Set the split checkbox initially and on start-date change by comparing the parsed start against May 1, 2025 inclusive.
+Require company and GSTIN, initialize company from the user and exclude distributor registrations on autocomplete, initial load and company change with selection handling under [I-RPT-036](/kb/rules/i-rpt-1/#i-rpt-036). Allow an HSN filter and propose the previous calendar month. Set the split checkbox initially and on start-date change by comparing the parsed start against May 1, 2025 inclusive. The company choices are not restricted by country, the start date is optional and the user can still tick or untick the split checkbox by hand until the start date changes again.
 
 **Conditions**
 
@@ -2332,6 +2400,10 @@ Both supply reports substitute an empty mapping for false filters. Only when bot
 
 - An earlier end date stops HSN reporting with an invalid interval error.
 
+**Edge cases**
+
+- A missing start or end date is accepted by this check.
+
 **Evidence** [hsn_wise_summary_of_outward_supplies.py L19–28](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L19-L28) `execute`; [hsn_wise_summary_of_outward_supplies.py L31–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L31-L35) `validate_filters`; [hsn_wise_summary_of_inward_supplies.py L12–21](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L12-L21) `execute`
 
 ---
@@ -2342,7 +2414,7 @@ Both supply reports substitute an empty mapping for false filters. Only when bot
 
 `validation` · trigger `report:HSN-wise-summary of outward supplies` · applies to Sales Invoice, Purchase Invoice, Bill of Entry · India-specific · confidence high
 
-Use the supplied company and GSTIN without an address. Check membership in the company's accessible registration list under [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020), with no distributor exclusion here. Write the accepted GSTIN back into report filters and repeat the check for export.
+Both HSN reports take the company and the `company_gstin` filter, with no address. A supplied GSTIN must be in the list of the company registrations, which is built under [I-RPT-020](/kb/rules/i-rpt-1/#i-rpt-020) without excluding distributor registrations; building that list also requires permission on the Company. The accepted GSTIN is written back into the report filters. The HSN download repeats the same check.
 
 **Conditions**
 
@@ -2350,10 +2422,11 @@ Use the supplied company and GSTIN without an address. Check membership in the c
 
 **Refused when**
 
-- An unrelated GSTIN is rejected with a company mismatch error.
-- An absent GSTIN prompts the user to select one, even if only one exists.
+- An unrelated GSTIN is refused; the user is told it does not belong to the company.
+- A missing GSTIN is refused and the user is asked to select one, even when the company has only one.
+- A user without permission on the Company is refused while the registration list is read.
 
-**Evidence** [hsn_wise_summary_of_outward_supplies.py L37–39](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L37-L39) `validate_filters`; [hsn_wise_summary_of_outward_supplies.py L183–183](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L183-L183) `get_json`; [hsn_wise_summary_of_inward_supplies.py L16–16](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L16-L16) `execute`; [__init__.py L1623–1631](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1623-L1631) `get_company_gstin_number`
+**Evidence** [hsn_wise_summary_of_outward_supplies.py L37–39](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L37-L39) `validate_filters`; [hsn_wise_summary_of_outward_supplies.py L183–183](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L183-L183) `get_json`; [hsn_wise_summary_of_inward_supplies.py L16–16](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L16-L16) `execute`; [__init__.py L1623–1631](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1623-L1631) `get_company_gstin_number`; [__init__.py L237–257](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L237-L257) `get_gstin_list`
 
 **Tests cited** `TestHSNWiseSummaryReport.test_gstin_not_belonging_to_company_throws`, `TestHSNWiseSummaryReport.test_report_without_company_gstin_throws`
 
@@ -2365,13 +2438,13 @@ Use the supplied company and GSTIN without an address. Check membership in the c
 
 `report` · trigger `report:HSN-wise-summary of outward supplies` · applies to Sales Invoice · India-specific · confidence high
 
-Fetch all item rows under [I-RPT-088](/kb/rules/i-rpt-1/#i-rpt-088) through [I-RPT-090](/kb/rules/i-rpt-1/#i-rpt-090) before testing the optional HSN for exact equality. Process surviving rows under [I-RPT-093](/kb/rules/i-rpt-1/#i-rpt-093) through [I-RPT-096](/kb/rules/i-rpt-1/#i-rpt-096) and then aggregate.
+Fetch all item rows under [I-RPT-088](/kb/rules/i-rpt-1/#i-rpt-088) through [I-RPT-090](/kb/rules/i-rpt-1/#i-rpt-090) before testing the optional HSN for exact equality. Process surviving rows under [I-RPT-093](/kb/rules/i-rpt-1/#i-rpt-093) through [I-RPT-096](/kb/rules/i-rpt-1/#i-rpt-096) and then aggregate. The HSN filter therefore runs after the invoice-level rounding settlement of [I-RPT-090](/kb/rules/i-rpt-1/#i-rpt-090), so each kept row still carries the share it has in the unfiltered report. The rounding difference that the settlement returns is not shown by this report.
 
 **Conditions**
 
 - Explicitly pass the truth value of `bifurcate_hsn`. An omitted checkbox disables splitting even after the cutoff.
 
-**Evidence** [hsn_wise_summary_of_outward_supplies.py L19–28](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L19-L28) `execute`; [hsn_wise_summary_of_outward_supplies.py L131–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L131-L142) `get_hsn_data`
+**Evidence** [hsn_wise_summary_of_outward_supplies.py L19–28](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L19-L28) `execute`; [hsn_wise_summary_of_outward_supplies.py L131–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L131-L142) `get_hsn_data`; [gstr_1_data.py L524–529](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_data.py#L524-L529) `GSTR1Invoices.get_invoices_for_item_wise_summary`
 
 **Tests cited** `TestHSNWiseSummaryReport.test_hsn_summary_for_invoice_with_duplicate_items`, `TestHSNWiseSummaryReport.test_hsn_filter_shows_only_that_hsn`, `TestHSNWiseSummaryReport.test_json_matches_report_for_bifurcate_box`
 
@@ -2400,7 +2473,7 @@ Group only rows with an HSN subcategory, first by that subcategory then by the t
 
 ### I-RPT-108 · Sum HSN quantities and tax
 
-`calculation` · trigger `report:HSN-wise-summary of outward supplies` · applies to Sales Invoice, Purchase Invoice, Bill of Entry · India-specific · confidence medium
+`calculation` · trigger `report:HSN-wise-summary of outward supplies` · applies to Sales Invoice, Purchase Invoice, Bill of Entry · India-specific · confidence high
 
 For each group sum quantity, taxable value, integrated, central, state and combined cess separately. False or absent fields contribute zero. Round each sum to two places, then sum the rounded monetary components for document value and round again. The inward queries name their combined cess `cess_amount` while grouping reads `total_cess_amount`, so absent the latter the contribution is zero.
 
@@ -2416,7 +2489,7 @@ For each group sum quantity, taxable value, integrated, central, state and combi
 
 Document value = rounded sum of taxable value and four tax totals. Final quantity, document value, rate, taxable value and all four taxes use two-place floating conversion under [I-RPT-064](/kb/rules/i-rpt-1/#i-rpt-064).
 
-**Evidence** [hsn_wise_summary_of_outward_supplies.py L145–174](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L145-L174) `process_hsn_data`; [hsn_wise_summary_of_inward_supplies.py L24–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L24-L36) `get_data`; [gstr_1_books_map.py L68–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L68-L74) `<module>`; [gstr_1_books_map.py L255–274](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L255-L274) `BooksDataMapper.process_data_for_hsn_summary`; [_shared.py L135–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L135-L142) `<module>`; [gstr1.py L54–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L54-L67) `<module>`; [gstr3b_inward_data.py L267–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L267-L279) `<module>`; [gstr3b_inward_data.py L311–323](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L311-L323) `<module>`
+**Evidence** [hsn_wise_summary_of_outward_supplies.py L145–174](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L145-L174) `process_hsn_data`; [hsn_wise_summary_of_inward_supplies.py L24–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py#L24-L36) `get_data`; [gstr_1_books_map.py L68–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L68-L74) `<module>`; [gstr_1_books_map.py L255–274](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L255-L274) `BooksDataMapper.process_data_for_hsn_summary`; [_shared.py L135–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L135-L142) `<module>`; [gstr1.py L54–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L54-L67) `<module>`; [gstr3b_inward_data.py L267–279](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L267-L279) `<module>`; [gstr3b_inward_data.py L311–323](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py#L311-L323) `<module>`; [_shared.py L140–142](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L140-L142) `sum_column`
 
 **Tests cited** `TestHSNWiseSummaryOfInwardSupplies.test_ineligible_itc_invoice_counted_once`, `TestHSNWiseSummaryReport.test_hsn_summary_for_invoice_with_duplicate_items`, `TestHSNWiseSummaryReport.test_hsn_filter_shows_only_that_hsn`
 
@@ -2428,18 +2501,14 @@ Document value = rounded sum of taxable value and four tax totals. Final quantit
 
 `report` · trigger `report:HSN-wise-summary of outward supplies` · applies to Sales Invoice, Purchase Invoice, Bill of Entry · India-specific · confidence high
 
-Show code, description, unit, quantity, document value, rate, taxable amount, integrated, central, state and cess in cached company currency for monetary fields. Derive invoice type from the trimmed last hyphen segment of document type. Show this column only when splitting is requested.
-
-**Conditions**
-
-- For a hyphenated unit and code beginning with 99 return NA.
-- Otherwise uppercase and take the prefix of a hyphenated unit. Expand a recognized bare code to code and name, falling back to the other-unit pair.
+HSN result rows are shown in this column order: HSN code, description, unit (`uom`), total quantity, total value, rate, taxable value, integrated, central, state and cess amounts, and invoice type. Money columns use the cached default currency of the company. The unit is converted to its government code: a unit containing a hyphen on a code beginning with 99 becomes NA; otherwise the unit is uppercased and a hyphenated unit keeps only the part before the first hyphen, a recognised bare code becomes code, hyphen and name, and anything else becomes the OTH code with its name. The invoice type is the trimmed text after the last hyphen of the row `document_type`, so unsplit rows carry HSN Summary and split rows carry B2B or B2C. The column is hidden unless `bifurcate_hsn` is set.
 
 **Edge cases**
 
-- The document type survives in the row, even when its derived invoice type is hidden.
+- The `document_type` value stays in the row even when the invoice type column is hidden.
+- The rate column is declared as a text column, so the appended total row ([I-RPT-169](/kb/rules/i-rpt-2/#i-rpt-169)) does not add rates.
 
-**Evidence** [hsn_wise_summary_of_outward_supplies.py L42–128](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L42-L128) `get_columns`; [hsn_wise_summary_of_outward_supplies.py L166–174](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L166-L174) `process_hsn_data`; [__init__.py L1045–1062](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1045-L1062) `<module>`; [__init__.py L1530–1530](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1530-L1530) `<module>`; [gstr1.py L56–56](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L56-L56) `<module>`; [gstr_1_books_map.py L255–265](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L255-L265) `BooksDataMapper.process_data_for_hsn_summary`
+**Evidence** [hsn_wise_summary_of_outward_supplies.py L42–128](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L42-L128) `get_columns`; [hsn_wise_summary_of_outward_supplies.py L166–174](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L166-L174) `process_hsn_data`; [__init__.py L1045–1062](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1045-L1062) `<module>`; [__init__.py L1530–1530](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1530-L1530) `<module>`; [gstr1.py L56–56](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L56-L56) `<module>`; [gstr_1_books_map.py L255–265](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/gstr_1_books_map.py#L255-L265) `BooksDataMapper.process_data_for_hsn_summary`; [__init__.py L1053–1062](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1053-L1062) `_uom`; [__init__.py L1530–1530](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1530-L1530) `<module>`; [gstr1.py L39–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr1.py#L39-L41) `<module>`
 
 **Tests cited** `TestHSNWiseSummaryReport.test_json_matches_report_for_bifurcate_box`
 
@@ -2456,6 +2525,10 @@ The browser sends current filters, report name and report data to `get_json`. If
 **Conditions**
 
 - The download button is installed on report load.
+
+**Edge cases**
+
+- The data sent is the whole report result held by the page, so filtering typed into grid columns does not narrow the file.
 
 **Evidence** [hsn_wise_summary_of_outward_supplies.js L62–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.js#L62-L85) `<module>`
 
@@ -2490,21 +2563,24 @@ Require Sales Invoice access, parse the supplied filter and data JSON strings an
 
 `validation` · trigger `called-by:get_json` · applies to Sales Invoice · India-specific · confidence high
 
-Number supplied rows from one before skipping rows whose HSN equals Total. Require every other row to carry an HSN. Copy sequence, code, unit, quantity, rate and taxable total into `num`, `hsn_sc`, `uqc`, `qty`, `rt` and `txval`. Add the supplied integrated, central, state and cess totals to separate floating zeros for `iamt`, `camt`, `samt` and `csamt` without additional rounding.
-
-**Conditions**
-
-- Only a truthy description adds `desc`. Trim both ends, keep the first 30 characters and trim trailing whitespace again.
+The HSN download first requires both `from_date` and `to_date` (the envelope is described in [I-RPT-111](/kb/rules/i-rpt-1/#i-rpt-111)). It then numbers the supplied report rows from one and then skips each row whose `hsn_code` is exactly the literal Total. Every other row must carry an HSN code. Each kept row is mapped to `num` (its sequence number), `hsn_sc` (code), `uqc` (unit), `qty` (quantity), `rt` (rate) and `txval` (taxable value). `iamt`, `camt`, `samt` and `csamt` start at zero and have the integrated, central, state and cess totals added to them without further rounding. A non-empty description adds `desc`, which is trimmed, cut to the first 30 characters and trimmed again at the end.
 
 **Refused when**
 
 - An empty code on any non-total row aborts the export and tells the user to complete mandatory HSN data for filing.
+- A download without a start date or without an end date is refused and the user is asked for both.
 
 **Edge cases**
 
-- Skipped total rows still consume sequence numbers. A missing tax amount has no fallback during addition.
+- Skipped total rows still consume sequence numbers.
+- A missing tax amount has no fallback, so the addition fails.
+- The browser sends the report data including the appended total row, and the server labels that row with a translated word. If the translation differs from the literal Total, this test does not skip the row, which is then treated as an HSN line.
 
-**Evidence** [hsn_wise_summary_of_outward_supplies.py L193–193](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L193-L193) `get_json`; [hsn_wise_summary_of_outward_supplies.py L201–236](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L201-L236) `get_hsn_wise_json_data`; [__init__.py L25–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/__init__.py#L25-L25) `<module>`; [__init__.py L44–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/__init__.py#L44-L45) `truncate_hsn_description`
+**Porting notes**
+
+- Identify the total row structurally instead of by its label.
+
+**Evidence** [hsn_wise_summary_of_outward_supplies.py L193–193](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L193-L193) `get_json`; [hsn_wise_summary_of_outward_supplies.py L201–236](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L201-L236) `get_hsn_wise_json_data`; [__init__.py L25–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/__init__.py#L25-L25) `<module>`; [__init__.py L44–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/__init__.py#L44-L45) `truncate_hsn_description`; [query_report.py L915–917](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/query_report.py#L915-L917) `add_total_row`; [query_report.js L1183–1183](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/views/reports/query_report.js#L1183-L1183) `<module>`; [hsn_wise_summary_of_outward_supplies.js L68–74](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.js#L68-L74) `<module>`; [hsn_wise_summary_of_outward_supplies.py L185–186](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py#L185-L186) `get_json`
 
 **Tests cited** `TestHSNWiseSummaryReport.test_hsn_filter_shows_only_that_hsn`, `TestHSNWiseSummaryReport.test_json_upload_for_missing_hsn_code`
 

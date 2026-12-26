@@ -10,6 +10,7 @@ The package collects the India-specific modules that sit beside the main GST flo
 - **Income tax**: tax-book depreciation, tax withholding (TDS) categories and party identification, and two India withholding reports (I-REST-079 to I-REST-153).
 - **VAT**: the C-Form register (I-REST-035 to I-REST-048).
 - **Shared plumbing**: session start data, one-time prompts, bulk field updates, custom field management, installation, removal and first-company setup (I-REST-001, I-REST-026 to I-REST-034, I-REST-049 to I-REST-078).
+- **Hooks into the host application**: data kept on transaction deletion, log links ignored on deletion, print grouping, help links, number card colour and the required ERP app (I-REST-253 to I-REST-258).
 - **Data mapping for GST returns** (I-REST-154 to I-REST-169).
 - **Browser behaviour** for GST parties, transactions, returns, reconciliation, Input Service Distributor (ISD) documents and the service account and credit purchase pages (I-REST-170 to I-REST-252). Several of these also state what the server does when the browser calls it.
 
@@ -59,9 +60,9 @@ Records this package extends or manipulates but does not define:
 5. A change comment table can be composed separately (I-REST-055).
 
 ### Installing, setting up and removing
-1. Install creates audit fixtures, then income-tax fields, then GST defaults, then the account page restriction and the ordered patches (I-REST-060 to I-REST-064).
+1. The ERP application is installed first as a requirement (I-REST-258). Install creates audit fixtures, then income-tax fields, then GST defaults, then the account page restriction and the ordered patches (I-REST-060 to I-REST-064).
 2. Companion apps (hrms, education, healthcare) get their fields when installed and lose them before removal (I-REST-065, I-REST-067). Uninstall removes customizations but does not call any audit teardown (I-REST-066).
-3. The setup wizard adds GSTIN, default rate and audit controls for India (I-REST-069, I-REST-070). On a site with no company it enables auditing if ticked, then creates tax templates, GST account groups, company registration data and a permanent address (I-REST-071 to I-REST-078).
+3. The setup wizard adds GSTIN, default rate and audit controls for India (I-REST-069, I-REST-070). On a site with no company it enables auditing if ticked, then creates tax templates, GST account groups, company registration data and a permanent address (I-REST-071 to I-REST-078). If the base ERP wizard has already completed, the browser only marks this app as set up (I-REST-260).
 4. A company whose country becomes India gets the TDS Payable account and withholding categories (I-REST-082 to I-REST-086).
 
 ### Tax depreciation
@@ -79,6 +80,7 @@ Records this package extends or manipulates but does not define:
 1. Pick submitted invoices of the customer and company that are flagged for C-Form and not yet tagged (browser filter, I-REST-039); amounts are filled from the invoice (I-REST-040, I-REST-041).
 2. On save the server checks applicability, existing tags and submission status, and totals the rows (I-REST-042 to I-REST-045).
 3. Submission tags the invoices and cancellation releases them (I-REST-046 to I-REST-048).
+4. The server never re-reads the invoice amounts held on the rows, so imported or programmatic rows are totalled as given (I-REST-261).
 
 ### Bulk ISD distribution from a purchase
 1. Offer the action on an eligible submitted purchase and show tax still available (I-REST-206).
@@ -99,7 +101,7 @@ Check page permission, authenticate by secret or email session, enroll or verify
 - Category from the registration pattern (I-REST-172, I-REST-077). PAN is characters three to twelve of the GSTIN when they have PAN shape (I-REST-077).
 
 ### Tax template rates at company setup
-For a chosen default rate other than 18, rows that carried 18 get the new rate and every other row gets half of it, to three decimals (I-REST-072). The rounding method follows System Settings (I-REST-073).
+For a chosen default rate other than 18, rows that carried 18 get the new rate and every other row gets half of it, to three decimals (I-REST-072). The new values carry no sign, so the negative rates of the sales reverse charge rows turn positive (I-REST-259; read from code and data, not run). The rounding method follows System Settings (I-REST-073).
 
 ### Withholding thresholds
 | Step | Rule |
@@ -127,7 +129,7 @@ New and modified counts come from two separate queries on creation time; each Ve
 | Item | Behaviour | Rules |
 |---|---|---|
 | Number parsing and rounding | Three rounding methods; precision from field, currency or float settings | I-REST-202 |
-| Taxable value on movement documents | Rounded quantity times rate, plus additional value on Stock Entry | I-REST-203 |
+| Taxable value on movement documents | Stock Entry: transfer quantity times basic rate, plus additional value; Asset Movement: the existing taxable value re-rounded; other rows: quantity times rate | I-REST-203 |
 | Item tax rates and totals | Per item and account map; zero mapped rate falls back to the row rate; listed accounts may round to whole units | I-REST-204, I-REST-205 |
 | Net inward amounts | Reversals subtracted, duplicate reclaims skipped | I-REST-185 |
 | Branch ratios | Share of total turnover, zero when the total is zero | I-REST-208 |
@@ -243,6 +245,7 @@ No other rule in the package posts to a ledger. ISD tax rows in the browser are 
 | GST Settings `enable_sales_through_ecommerce_operators` | Operator liability defaults | I-REST-199 |
 | GST Settings `round_off_gst_values` | Whole-unit tax on listed accounts | I-REST-201, I-REST-205 |
 | GST Settings `distribute_expense_with_isd_credit` | Expense distribution with ISD credit | I-REST-213, I-REST-219 |
+| Print setting `group_same_items` | Merged print rows also total the taxable value and tax amounts | I-REST-255 |
 
 Installation also writes a large set of GST defaults (I-REST-061, I-REST-062).
 
@@ -271,6 +274,22 @@ The application's cron jobs all point into the GST modules, outside this package
 | `enable_setup_wizard_complete` | Mark setup complete (System Manager) | I-REST-068 |
 
 The browser rules also call services that live in other packages, for example bulk ISD creation (I-REST-210), party defaults (I-REST-215), tax details (I-REST-195) and the external account provider (I-REST-242).
+
+## Browser and server notes worth copying
+
+- A user's GST exclusion also clears the reverse charge and export-with-tax flags; submitted documents receive only the category, place of supply and address registrations (I-REST-195).
+- In sandbox mode with autofill configured, quick entry says autofill is unsupported (I-REST-188).
+- On ISD documents, a party address with no matching turnover record empties any turnover already typed (I-REST-216).
+
+## Host application integration
+
+| Behaviour | Rules |
+|---|---|
+| `GST Account` and `GST Credential` survive company transaction deletion | I-REST-253 |
+| e-Waybill and e-Invoice logs do not block deleting the documents they point to | I-REST-254 |
+| Documentation links in the help menu | I-REST-256 |
+| Empty pending number cards lose their warning colour | I-REST-257 |
+| The ERP application is a required dependency | I-REST-258 |
 
 ## India-specific behaviour
 
@@ -326,6 +345,9 @@ The whole package serves Indian compliance. The points most tied to Indian law o
 - The fiscal year used for tax depreciation is looked up without a company (I-REST-092).
 - Monthly day-based allocation divides by 365 even in leap years, while yearly rows scale by 366/365 (I-REST-095, I-REST-096).
 - Disposal cancellation has no upper date limit (I-REST-102).
+- A custom default GST rate drops the sign of reverse charge template rows (I-REST-259).
+- C-Form row details are trusted as stored (I-REST-261).
+- A failed account-input check in the sign-up form leaves it loading (I-REST-244). Saving the billing address with invalid authorization clears the secret but still reports success (I-REST-252).
 - The C-Form total uses a database method that may not exist (I-REST-045); a row with no invoice satisfies the submission check (I-REST-046); a null in the exclusion list can stop tag cleanup (I-REST-047).
 - Return polling can settle early or never (I-REST-192). The reconciliation dimension filters may never appear (I-REST-226). A document status comparison can never be true (I-REST-235).
 - The stock origin address change does not trigger the intended place-of-supply refresh (I-REST-194).
@@ -345,3 +367,4 @@ The whole package serves Indian compliance. The points most tied to Indian law o
 | Which party-account fallback wins when party and group defaults conflict? | I-REST-215 |
 | What time window applies when reconciliation search dates are omitted? | I-REST-231 |
 | How does the payment provider settle and ensure credits are applied once? | I-REST-251 |
+| Does any later step correct the sign of rescaled reverse charge template rows? | I-REST-259 |

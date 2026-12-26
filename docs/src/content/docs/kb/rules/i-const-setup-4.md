@@ -143,6 +143,10 @@ On Delivery Note, place `ewaybill` (Data) after `customer_name`. Display the fie
 
 - Display the field only when docstatus is 1 and either a waybill exists or `e_waybill_status` differs from Not Applicable.
 
+**Edge cases**
+
+- This module lists `e_waybill_status` only among the Sales Invoice e-Waybill fields, so on this document the status is normally absent and the differs from Not Applicable test holds.
+
 **Evidence** [custom_fields.py L2200–2200](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2200-L2200) `<module>`; [custom_fields.py L2163–2173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2163-L2173) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
 ---
@@ -335,6 +339,10 @@ On Purchase Invoice, place `ewaybill` (Data) after `supplier_name`. Display the 
 
 - Display the field only when docstatus is 1 and either a waybill exists or `e_waybill_status` differs from Not Applicable.
 
+**Edge cases**
+
+- This module lists `e_waybill_status` only among the Sales Invoice e-Waybill fields, so on this document the status is normally absent and the differs from Not Applicable test holds.
+
 **Evidence** [custom_fields.py L2201–2201](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2201-L2201) `<module>`; [custom_fields.py L2163–2173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2163-L2173) `<module>`; [custom_fields.py L2189–2189](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2189-L2189) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
 ---
@@ -462,6 +470,10 @@ On Purchase Receipt, place `ewaybill` (Data) after `supplier_name`. Display the 
 **Conditions**
 
 - Display the field only when docstatus is 1 and either a waybill exists or `e_waybill_status` differs from Not Applicable.
+
+**Edge cases**
+
+- This module lists `e_waybill_status` only among the Sales Invoice e-Waybill fields, so on this document the status is normally absent and the differs from Not Applicable test holds.
 
 **Evidence** [custom_fields.py L2202–2202](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2202-L2202) `<module>`; [custom_fields.py L2163–2173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2163-L2173) `<module>`; [custom_fields.py L2189–2189](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2189-L2189) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
@@ -593,7 +605,7 @@ On Stock Entry, place `bill_to_gst_category` (Data) after `bill_to_gstin`. Fetch
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Stock Entry · India-specific · confidence high
 
-On Stock Entry, place `place_of_supply` (Autocomplete) after `bill_to_gst_category`. Offer the sorted options from [I-CONST-SETUP-002](/kb/rules/i-const-setup-1/#i-const-setup-002). Clear automatic fetching. In the field metadata, clear the static read-only flag, omit it from print and disable translation.
+On Stock Entry, place `place_of_supply` (Autocomplete) after `bill_to_gst_category`. Offer the sorted options from [I-CONST-SETUP-002](/kb/rules/i-const-setup-1/#i-const-setup-002). Clear automatic fetching. In the field metadata, clear the static read-only flag, omit it from print and disable translation. The form label is Destination of Supply.
 
 **Evidence** [custom_fields.py L2203–2204](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2203-L2204) `<module>`; [custom_fields.py L2105–2115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2105-L2115) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
@@ -831,6 +843,10 @@ On Stock Entry, place `ewaybill` (Data) after `asset_repair`. Display the field 
 
 - Display the field only when docstatus is 1 and either a waybill exists or `e_waybill_status` differs from Not Applicable.
 
+**Edge cases**
+
+- This module lists `e_waybill_status` only among the Sales Invoice e-Waybill fields, so on this document the status is normally absent and the differs from Not Applicable test holds.
+
 **Evidence** [custom_fields.py L2203–2204](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2203-L2204) `<module>`; [custom_fields.py L2163–2173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2163-L2173) `<module>`; [custom_fields.py L2191–2191](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2191-L2191) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
 ---
@@ -930,6 +946,10 @@ On Subcontracting Receipt, place `ewaybill` (Data) after `supplier_name`. Displa
 **Conditions**
 
 - Display the field only when docstatus is 1 and either a waybill exists or `e_waybill_status` differs from Not Applicable.
+
+**Edge cases**
+
+- This module lists `e_waybill_status` only among the Sales Invoice e-Waybill fields, so on this document the status is normally absent and the differs from Not Applicable test holds.
 
 **Evidence** [custom_fields.py L2208–2208](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2208-L2208) `<module>`; [custom_fields.py L2163–2173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2163-L2173) `<module>`; [custom_fields.py L2189–2189](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2189-L2189) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
@@ -1061,7 +1081,7 @@ On Asset Movement, place `bill_to_gst_category` (Data) after `bill_to_gstin`. Fe
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Asset Movement · India-specific · confidence high
 
-On Asset Movement, place `place_of_supply` (Autocomplete) after `bill_to_gst_category`. Offer the sorted options from [I-CONST-SETUP-002](/kb/rules/i-const-setup-1/#i-const-setup-002). Clear automatic fetching. In the field metadata, clear the static read-only flag, omit it from print and disable translation.
+On Asset Movement, place `place_of_supply` (Autocomplete) after `bill_to_gst_category`. Offer the sorted options from [I-CONST-SETUP-002](/kb/rules/i-const-setup-1/#i-const-setup-002). Clear automatic fetching. In the field metadata, clear the static read-only flag, omit it from print and disable translation. The form label is Destination of Supply.
 
 **Evidence** [custom_fields.py L2209–2210](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2209-L2210) `<module>`; [custom_fields.py L2105–2115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2105-L2115) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
@@ -1298,6 +1318,10 @@ On Asset Movement, place `ewaybill` (Data) after `transaction_date`. Display the
 **Conditions**
 
 - Display the field only when docstatus is 1 and either a waybill exists or `e_waybill_status` differs from Not Applicable.
+
+**Edge cases**
+
+- This module lists `e_waybill_status` only among the Sales Invoice e-Waybill fields, so on this document the status is normally absent and the differs from Not Applicable test holds.
 
 **Evidence** [custom_fields.py L2209–2210](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2209-L2210) `<module>`; [custom_fields.py L2163–2173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2163-L2173) `<module>`; [custom_fields.py L2193–2196](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2193-L2196) `<module>`; [custom_fields.py L2198–2214](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L2198-L2214) `<module>`
 
@@ -1633,6 +1657,10 @@ On Journal Entry Account edits or `accounts_remove` inspect account in accounts.
 **Refused when**
 
 - A matching GST account makes a blank company registration invalid on the form.
+
+**Open questions**
+
+- The Expense Claim handler is named `accounts_head_remove` although the rows it inspects are in taxes; removal events are named after the table field, so this handler may never fire on row removal.
 
 **Evidence** [journal_entry.js L24–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/journal_entry.js#L24-L51) `<module>`; [expense_claim.js L5–12](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/expense_claim.js#L5-L12) `<module>`; [utils.js L195–205](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L195-L205) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`
 

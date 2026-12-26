@@ -248,6 +248,8 @@ Generated BOMs take company, costing basis, project, currency, conversion rate a
 
 **Evidence** [bom_plan.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_plan.py#L8-L8) `<module>`
 
+**Audit** round 3 (after the re-read): incomplete
+
 ---
 
 <a id="e-mfg-bom-plan-140"></a>
@@ -938,6 +940,8 @@ rate = total_cost / good qty; amount = stock_qty * rate
 
 **Evidence** [bom.py L787–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L787-L799) `BOM.update_parent_cost`
 
+**Audit** round 3 (after the re-read): inaccurate
+
 ---
 
 <a id="e-mfg-bom-plan-186"></a>
@@ -1380,6 +1384,8 @@ per batch: operating_cost = cost_per_unit * quantity; base_operating_cost = base
 
 **Tests cited** `TestBOM.test_fixed_time_operation_is_not_costed_per_batch`, `TestBOM.test_operation_no_longer_batch_based_is_not_costed_per_batch`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-213"></a>
@@ -1633,6 +1639,8 @@ When a BOM is inactive (cancelling first writes `is_active` = 0 and `is_default`
 
 **Tests cited** `TestBOM.test_bom_used_in_another_boms_operation_cannot_be_deactivated`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-228"></a>
@@ -1785,6 +1793,8 @@ rate = base rate * (conversion_factor or 1)
 **Evidence** [bom.py L1652–1659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1652-L1659) `get_bom_item_rate`; [bom.py L1685–1685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1685-L1685) `get_bom_item_rate`
 
 **Tests cited** `TestBOM.test_bom_pricing_based_on_lpp`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

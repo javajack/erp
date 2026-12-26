@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **655 questions in 60 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **659 questions in 60 packages**.
 
 ## Accounts controller and tax totals
 
@@ -827,6 +827,7 @@ Each rule can carry open questions: points its author could not settle from the 
 | Rule | Subject | Open question |
 |---|---|---|
 | [I-RPT-034](/kb/rules/i-rpt-1/#i-rpt-034) | Convert allocated advances | Which reference amount survives a multi-reference payment on the target database, and will strict grouping reject the query? |
+| [I-RPT-060](/kb/rules/i-rpt-1/#i-rpt-060) | Offer job work export with omission warning | No document type called GST Job Work Stock Movement was found in the application sources, and the behaviour for a non-Administrator user was not executed or covered by a test that was read. |
 | [I-RPT-108](/kb/rules/i-rpt-1/#i-rpt-108) | Sum HSN quantities and tax | Is ignoring inward cess intended, or should the inward query supply the combined cess key expected by the mapper? |
 | [I-RPT-119](/kb/rules/i-rpt-1/#i-rpt-119) | Union master and address registrations | Should address registrations really require a name in both party masters when either uses naming series? |
 
@@ -835,6 +836,8 @@ Each rule can carry open questions: points its author could not settle from the 
 | Rule | Subject | Open question |
 |---|---|---|
 | [I-CONST-SETUP-056](/kb/rules/i-const-setup-1/#i-const-setup-056) | Preserve tax abbreviations | Which other words does the external title library transform? |
+| [I-CONST-SETUP-099](/kb/rules/i-const-setup-1/#i-const-setup-099) | Group printed lines | What happens when a Stock Entry is passed to the breakup: the lookup of a type named Stock Entry Item was not run. |
+| [I-CONST-SETUP-475](/kb/rules/i-const-setup-4/#i-const-setup-475) | Require registration for GST accounts | The Expense Claim handler is named `accounts_head_remove` although the rows it inspects are in taxes; removal events are named after the table field, so this handler may never fire on row removal. |
 | [I-CONST-SETUP-505](/kb/rules/i-const-setup-5/#i-const-setup-505) | IRN cancellation details | How does the target dialog engine reconcile static and conditional remark requirements? |
 
 ## Income tax, audit trail, VAT and remaining India compliance modules
@@ -849,6 +852,7 @@ Each rule can carry open questions: points its author could not settle from the 
 | [I-REST-215](/kb/rules/i-rest-2/#i-rest-215) | Resolve party and provisional defaults | Which ERP party-account fallback wins with conflicting party and group defaults? |
 | [I-REST-231](/kb/rules/i-rest-2/#i-rest-231) | Choose missing reconciliation document | What time window does each external tool apply to omitted dates? |
 | [I-REST-251](/kb/rules/i-rest-3/#i-rest-251) | Consume and verify a payment order | How does the external provider settle the payment and ensure credits are applied once? |
+| [I-REST-259](/kb/rules/i-rest-3/#i-rest-259) | Custom default rate removes the negative sign on sales reverse charge rows | Whether a later step corrects the sign of already created templates was not found in the creation path. |
 
 ## Framework document model: lifecycle, naming, mapping, rename and delete
 

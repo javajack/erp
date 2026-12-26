@@ -199,6 +199,8 @@ material cost = cost(node 0) * (qty or 1)
 
 **Tests cited** `TestBOMCreator.test_operation_plan_cost_counts_sub_assembly_materials`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-379"></a>
@@ -281,6 +283,8 @@ Every time a BOM Update Log is validated, the checks depend on its `update_type`
 **Evidence** [bom_update_log.py L58–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py#L58-L67) `BOMUpdateLog.validate`; [bom_update_tool.py L98–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.py#L98-L114) `create_bom_update_log`
 
 **Tests cited** `TestBOMUpdateLog.test_bom_update_log_validate`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -996,6 +1000,8 @@ Starting from each demanded item and its default BOM, the system walks the compo
 - Items without such a record simply have no lead-time data.
 
 **Evidence** [master_production_schedule.py L167–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.py#L167-L193) `MasterProductionSchedule.load_lead_times`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

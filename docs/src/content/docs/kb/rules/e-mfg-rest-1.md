@@ -288,6 +288,8 @@ Manufacturing User and Manufacturing Manager may create, read, write, delete, im
 
 **Evidence** [operation.json L120–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/operation/operation.json#L120-L140) `<module>`; [operation.py L10–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/operation/operation.py#L10-L29) `Operation`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-024"></a>
@@ -672,6 +674,8 @@ The items grid allows adding several items at once, filling `item_code` and `qty
 
 **Evidence** [blanket_order.js L76–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.js#L76-L86) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-056"></a>
@@ -867,6 +871,8 @@ Each summary row offers Add Stock (a Material Receipt) and Move Stock (a Materia
 In a Routing, the `bom_no` picker of the operations table excludes phantom BOMs (`is_phantom_bom` 0), and the `sequence_id` column is shown in the grid.
 
 **Evidence** [routing.js L5–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.js#L5-L25) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1260,6 +1266,8 @@ The report requires `from_date` (default 12 months ago) and `to_date` (default t
 
 **Evidence** [quality_inspection_summary.js L4–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.js#L4-L40) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-103"></a>
@@ -1320,6 +1328,8 @@ Blanket rates apply to Sales Order, Quotation and Purchase Order. Selling pricin
 
 **Evidence** [blanket_order_pricing.py L16–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L16-L37) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-rest-108"></a>
@@ -1355,6 +1365,8 @@ Only the job card operations `start_timer`, `pause_job`, `resume_job` and `compl
 The BOM browser reads for each BOM its item, quantity, UOM, company, status flags including `is_phantom_bom` and the three base costs; for component lines the item, sub-BOM, phantom and do-not-explode flags, quantities, conversion factor and base rate and amount; and for operations the operation, workstation, `time_in_mins`, `base_hour_rate` and `base_operating_cost`.
 
 **Evidence** [bom_browser.py L10–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L10-L47) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

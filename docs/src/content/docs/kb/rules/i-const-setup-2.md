@@ -14,7 +14,7 @@ Part 2 of 5 for [GST constants, custom fields, setup and shared utilities](/kb/i
 
 ### I-CONST-SETUP-121 · Assemble field groups
 
-`automation` · trigger `called-by:after_install` · applies to GST Settings · India-specific · confidence high
+`automation` · trigger `after_install, and a migration patch (create_custom_fields)` · applies to GST Settings · India-specific · confidence high
 
 Merge core fields, sales and purchase reverse charge, scope exclusions, e-Invoice then e-Waybill definitions. Wrap single descriptors as lists and extend lists under identical document keys without deduplication. Assign module GST India and request field creation ignoring validation, allowing existing custom fields to update and core name collisions to pass.
 
@@ -22,7 +22,11 @@ Merge core fields, sales and purchase reverse charge, scope exclusions, e-Invoic
 
 - The main field set precedes optional app fields.
 
-**Evidence** [__init__.py L336–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L336-L353) `get_all_custom_fields`; [__init__.py L47–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L47-L61) `create_custom_fields`; [__init__.py L30–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L30-L31) `<module>`; [custom_fields.py L80–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L80-L92) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`
+**Edge cases**
+
+- A migration runs the same creation again whenever its patch line changes, so definitions are re-applied to existing sites.
+
+**Evidence** [__init__.py L336–353](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L336-L353) `get_all_custom_fields`; [__init__.py L47–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L47-L61) `create_custom_fields`; [__init__.py L30–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L30-L31) `<module>`; [custom_fields.py L80–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L80-L92) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [patches.txt L8–8](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L8-L8) `<module>`
 
 ---
 
@@ -30,7 +34,7 @@ Merge core fields, sales and purchase reverse charge, scope exclusions, e-Invoic
 
 ### I-CONST-SETUP-122 · Companion application fields
 
-`automation` · trigger `called-by:create_hrms_custom_fields` · applies to GST Settings · India-specific · confidence high
+`automation` · trigger `after_install, create_custom_fields migration patch, and after_app_install` · applies to GST Settings · India-specific · confidence high
 
 Create the matching GST India fields with validation ignored for each installed hrms, education and healthcare app. The `after_app_install` hook also creates just the matching set when one is installed later.
 
@@ -46,9 +50,9 @@ Create the matching GST India fields with validation ignored for each installed 
 
 ### I-CONST-SETUP-123 · Extend accounting dimensions
 
-`automation` · trigger `called-by:after_install` · applies to GST Settings · India-specific · confidence high
+`automation` · trigger `after_install, and a migration patch` · applies to GST Settings · India-specific · confidence high
 
-Load every Accounting Dimension by name. For each, add missing administrator-owned links using the dimension name field, label and linked type on Bill of Entry, Bill of Entry Item, ISD Distribution Invoice, ISD Recipient Invoice, ISD Source Item and ISD Tax Item. Insert after `dimension_col_break` when the count of enabled dimensions is odd, otherwise after `accounting_dimensions_section`. Permit post-submit edits for repostable types only, skip validation, publish progress as additions times 100 divided by target count and clear cache per addition. Then set section hiding across all dimension hooks to the inverse of `enable_accounting_dimensions`.
+Load every Accounting Dimension by name, disabled ones included. For each, add missing administrator-owned links using the dimension name field, label and linked type on Bill of Entry, Bill of Entry Item, ISD Distribution Invoice, ISD Recipient Invoice, ISD Source Item and ISD Tax Item. Insert after `dimension_col_break` when the count of enabled dimensions is odd, otherwise after `accounting_dimensions_section`. Permit post-submit edits for repostable types only, skip validation, then, whether or not a link was added, publish progress as types processed times 100 divided by target count and clear that type's cache. Then set section hiding across all dimension hooks to the inverse of `enable_accounting_dimensions`.
 
 **Conditions**
 
@@ -61,9 +65,9 @@ Load every Accounting Dimension by name. For each, add missing administrator-own
 
 **Formula**
 
-Progress percent = additions for current dimension × 100 / target count.
+Progress percent = types processed for current dimension × 100 / target count.
 
-**Evidence** [__init__.py L76–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L76-L88) `create_accounting_dimension_fields`; [hooks.py L460–467](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L460-L467) `<module>`; [accounting_dimension.py L142–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L142-L176) `<module>`; [accounts_settings.py L229–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L229-L232) `<module>`; [accounts_settings.py L261–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L261-L266) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `<module>`; [repost_accounting_ledger.py L443–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L443-L467) `<module>`
+**Evidence** [__init__.py L76–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L76-L88) `create_accounting_dimension_fields`; [hooks.py L460–467](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L460-L467) `<module>`; [accounting_dimension.py L142–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L142-L176) `<module>`; [accounts_settings.py L229–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L229-L232) `<module>`; [accounts_settings.py L261–266](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L261-L266) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `<module>`; [repost_accounting_ledger.py L443–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L443-L467) `<module>`; [patches.txt L20–20](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L20-L20) `<module>`; [accounting_dimension.py L173–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L173-L176) `make_dimension_in_accounting_doctypes`
 
 ---
 
@@ -91,7 +95,7 @@ Skip an existing India Address Template. Otherwise read `address_template.html` 
 
 ### I-CONST-SETUP-125 · Reconciliation email
 
-`defaulting` · trigger `called-by:after_install` · applies to Email Template · India-specific · confidence high
+`defaulting` · trigger `after_install, and a migration patch` · applies to Email Template · India-specific · confidence high
 
 If Purchase Reconciliation already exists leave it alone. Otherwise insert that Email Template ignoring permissions with a 2A/2B reconciliation subject identifying `supplier_name` and `supplier_gstin` and a body covering `from_date` through `to_date`, the company, requested portal corrections and an attachment reference.
 
@@ -99,7 +103,7 @@ If Purchase Reconciliation already exists leave it alone. Otherwise insert that 
 
 - The template is created only on a name miss.
 
-**Evidence** [__init__.py L130–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L130-L134) `create_email_template`; [__init__.py L116–127](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L116-L127) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`
+**Evidence** [__init__.py L130–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L130-L134) `create_email_template`; [__init__.py L116–127](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L116-L127) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [patches.txt L35–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L35-L35) `<module>`
 
 ---
 
@@ -123,7 +127,7 @@ On Email Template rename use the original and replacement names. On trash use th
 
 ### I-CONST-SETUP-127 · Bootstrap HSN data
 
-`automation` · trigger `called-by:after_install` · applies to GST HSN Code · India-specific · confidence high
+`automation` · trigger `after_install; _create_hsn_codes is also used by the update_hsn_code patch` · applies to GST HSN Code · India-specific · confidence high
 
 Skip the entire load if any GST HSN Code exists. Otherwise read `hsn_codes.json` from GST India data, use each `hsn_code` as both name and code and take its description. Set creation and modification to the same captured time and owner and modifier to the session user. Bulk insert in chunks of 20000 ignoring duplicates and set `hsn_codes_corrected` to 1 afterwards.
 
@@ -134,12 +138,13 @@ Skip the entire load if any GST HSN Code exists. Otherwise read `hsn_codes.json`
 **Edge cases**
 
 - Partial preexisting tables are not completed.
+- The process flag set after seeding makes the HSN correction patch skip itself when it runs in the same process.
 
 **Porting notes**
 
 - The seed file is a separate data dependency.
 
-**Evidence** [__init__.py L156–160](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L156-L160) `create_hsn_codes`; [__init__.py L163–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L163-L198) `_create_hsn_codes`; [__init__.py L554–555](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L554-L555) `get_data_file_path`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`
+**Evidence** [__init__.py L156–160](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L156-L160) `create_hsn_codes`; [__init__.py L163–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L163-L198) `_create_hsn_codes`; [__init__.py L554–555](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L554-L555) `get_data_file_path`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [update_hsn_code.py L9–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_hsn_code.py#L9-L11) `<module>`
 
 ---
 
@@ -147,7 +152,7 @@ Skip the entire load if any GST HSN Code exists. Otherwise read `hsn_codes.json`
 
 ### I-CONST-SETUP-128 · Variant inheritance
 
-`defaulting` · trigger `called-by:after_install` · applies to Item Variant Settings · India-specific · confidence high
+`defaulting` · trigger `after_install, and a migration patch` · applies to Item Variant Settings · India-specific · confidence high
 
 Subtract the existing Item Variant Settings `field_name` values from the singleton set containing `gst_hsn_code`. Append missing entries to fields and save even if no row was added.
 
@@ -155,7 +160,7 @@ Subtract the existing Item Variant Settings `field_name` values from the singlet
 
 - Do not add an existing mapping.
 
-**Evidence** [__init__.py L201–208](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L201-L208) `add_fields_to_item_variant_settings`; [__init__.py L30–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L30-L30) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`
+**Evidence** [__init__.py L201–208](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L201-L208) `add_fields_to_item_variant_settings`; [__init__.py L30–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L30-L30) `<module>`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [patches.txt L19–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L19-L19) `<module>`
 
 ---
 
@@ -167,7 +172,11 @@ Subtract the existing Item Variant Settings `field_name` values from the singlet
 
 On GST initialization write `hsn_wise_tax_breakup`, `require_supplier_invoice_no`, `validate_hsn_code` and `enable_e_waybill` on. Set `enable_reverse_charge_in_sales` off, `min_hsn_digits` to 6 and `e_waybill_threshold` to 50000. The write does not test old values.
 
-**Evidence** [__init__.py L211–220](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L211-L220) `set_default_gst_settings`; [__init__.py L255–255](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L255-L255) `set_default_gst_settings`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`
+**Edge cases**
+
+- On installation where an Indian company already exists, a later post-install patch adjusts some settings from history dated after 2019-04-01: it turns `enable_reverse_charge_in_sales` on and unhides those fields if a reverse charge Sales Invoice exists, and turns `enable_e_waybill_from_dn` on unless some Delivery Note already carries a waybill number.
+
+**Evidence** [__init__.py L211–220](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L211-L220) `set_default_gst_settings`; [__init__.py L255–255](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L255-L255) `set_default_gst_settings`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [set_default_gst_settings.py L8–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/set_default_gst_settings.py#L8-L33) `<module>`; [set_default_gst_settings.py L45–53](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/set_default_gst_settings.py#L45-L53) `<module>`; [install.py L86–97](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L86-L97) `<module>`
 
 ---
 
@@ -221,7 +230,7 @@ After writing defaults, hide the `E_INVOICE_FIELDS` and `SALES_REVERSE_CHARGE_FI
 
 ### I-CONST-SETUP-133 · Seed unit mappings
 
-`defaulting` · trigger `setup_wizard_complete or called-by:set_default_gst_settings` · applies to GST UOM Map, GST Settings · India-specific · confidence high
+`defaulting` · trigger `setup_wizard_complete, set_default_gst_settings, and a migration patch` · applies to GST UOM Map, GST Settings · India-specific · confidence high
 
 Use supplied GST Settings or load them on demand, including after wizard completion regardless of wizard input. Append `gst_uom_map` rows only for existing UOM records with no matching uom. Pair Bottle with BTL (Bottles), Dozen with DOZ (Dozens), Gram with GMS (Grammes), Litre with LTR (Liters), Meter with MTR (Meters) and Nos with NOS (Numbers). Issue a database update on every row including preexisting ones.
 
@@ -229,7 +238,7 @@ Use supplied GST Settings or load them on demand, including after wizard complet
 
 - An existing mapping wins regardless of its value.
 
-**Evidence** [__init__.py L361–374](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L361-L374) `map_default_uoms`; [__init__.py L364–365](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L364-L365) `map_default_uoms._is_uom_mapped`; [__init__.py L356–358](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L356-L358) `setup_wizard_complete`; [__init__.py L144–151](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L144-L151) `<module>`; [hooks.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L44-L44) `<module>`
+**Evidence** [__init__.py L361–374](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L361-L374) `map_default_uoms`; [__init__.py L364–365](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L364-L365) `map_default_uoms._is_uom_mapped`; [__init__.py L356–358](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L356-L358) `setup_wizard_complete`; [__init__.py L144–151](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L144-L151) `<module>`; [hooks.py L44–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L44-L44) `<module>`; [patches.txt L26–26](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L26-L26) `<module>`
 
 ---
 
@@ -253,7 +262,7 @@ If `determine_address_tax_category_from` is populated and not Billing Address pr
 
 ### I-CONST-SETUP-135 · Invoice print defaults
 
-`defaulting` · trigger `called-by:after_install` · applies to Sales Invoice, Print Settings · India-specific · confidence high
+`defaulting` · trigger `after_install, and a migration patch` · applies to Sales Invoice, Print Settings · India-specific · confidence high
 
 If Sales Invoice metadata already has a default print format, change nothing. Otherwise choose Modern as Print Settings `print_style` and create a non-system-generated Sales Invoice `default_print_format` property for GST Tax Invoice without field validation.
 
@@ -261,7 +270,7 @@ If Sales Invoice metadata already has a default print format, change nothing. Ot
 
 - Any existing invoice format also protects the site print style.
 
-**Evidence** [__init__.py L281–300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L281-L300) `set_default_print_settings`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`
+**Evidence** [__init__.py L281–300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L281-L300) `set_default_print_settings`; [__init__.py L34–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L34-L44) `<module>`; [patches.txt L66–66](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L66-L66) `<module>`
 
 ---
 
@@ -269,7 +278,7 @@ If Sales Invoice metadata already has a default print format, change nothing. Ot
 
 ### I-CONST-SETUP-136 · Apply metadata overrides
 
-`automation` · trigger `called-by:create_property_setters` · applies to GST transactions · India-specific · confidence high
+`automation` · trigger `after_install (with defaults), and a migration patch (without defaults)` · applies to GST transactions · India-specific · confidence high
 
 Create each assembled setter with document field validation off. Treat it as system-generated unless specified otherwise. Include receipt, submitted address and transporter changes always and append default properties only when `include_defaults` is true, false by default.
 
@@ -277,7 +286,11 @@ Create each assembled setter with document field validation off. Treat it as sys
 
 - Installation explicitly requests defaults.
 
-**Evidence** [__init__.py L91–97](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L91-L97) `create_property_setters`; [property_setters.py L89–98](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/property_setters.py#L89-L98) `get_property_setters`
+**Edge cases**
+
+- The migration patch does not pass the defaults flag, so default print formats, the email template default and the option extensions are not re-applied on upgrade.
+
+**Evidence** [__init__.py L91–97](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L91-L97) `create_property_setters`; [property_setters.py L89–98](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/property_setters.py#L89-L98) `get_property_setters`; [patches.txt L9–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L9-L9) `<module>`
 
 ---
 
@@ -285,7 +298,7 @@ Create each assembled setter with document field validation off. Treat it as sys
 
 ### I-CONST-SETUP-137 · Supplier references
 
-`validation` · trigger `called-by:get_property_setters` · applies to Purchase Invoice, Subcontracting Receipt · India-specific · confidence high
+`validation` · trigger `property list built for create_property_setters (install and migrate) and delete_property_setters (uninstall)` · applies to Purchase Invoice, Subcontracting Receipt · India-specific · confidence high
 
 When `require_supplier_invoice_no` strictly equals 1 and `company_gstin` is present, require `supplier_delivery_note` on Subcontracting Receipt. Under those same conditions require `bill_no` on Purchase Invoice unless `gst_category` is Unregistered. Otherwise these expressions impose no requirement.
 
@@ -309,7 +322,7 @@ When `require_supplier_invoice_no` strictly equals 1 and `company_gstin` is pres
 
 ### I-CONST-SETUP-138 · Address and item entry
 
-`validation` · trigger `called-by:get_property_setters` · applies to Address, Item · India-specific · confidence high
+`validation` · trigger `property list built for create_property_setters (install and migrate) and delete_property_setters (uninstall)` · applies to Address, Item · India-specific · confidence high
 
 Enable Address quick entry and search fields gstin, country and state in order. Make state autocomplete and require it for India. Require pincode only for India with either `enable_e_invoice` or `enable_e_waybill`. Permit `is_sales_item` on Item quick entry.
 
@@ -333,7 +346,7 @@ Enable Address quick entry and search fields gstin, country and state in order. 
 
 ### I-CONST-SETUP-139 · Accounts settings controls
 
-`data-model` · trigger `called-by:get_property_setters` · applies to Accounts Settings · India-specific · confidence high
+`data-model` · trigger `property list built for create_property_setters (install and migrate) and delete_property_setters (uninstall)` · applies to Accounts Settings · India-specific · confidence high
 
 Make `determine_address_tax_category_from` editable and `add_taxes_from_item_tax_template` read-only with an override explanation. Give `tax_settings_section` a tax settings heading and prevent collapse.
 
@@ -345,7 +358,7 @@ Make `determine_address_tax_category_from` editable and `add_taxes_from_item_tax
 
 ### I-CONST-SETUP-140 · Receipt transport fields
 
-`defaulting` · trigger `called-by:get_property_setters` · applies to Purchase Receipt, Subcontracting Receipt · India-specific · confidence high
+`defaulting` · trigger `property list built for create_property_setters (install and migrate) and delete_property_setters (uninstall)` · applies to Purchase Receipt, Subcontracting Receipt · India-specific · confidence high
 
 On Purchase Receipt and Subcontracting Receipt make `transporter_name` read-only Small Text fetched from the transporter’s `supplier_name` and excluded from copy. Label `lr_no` and `lr_date` as transport receipt number and date, constrain the number to length 30 and default the date to Today. Hide all three in print.
 
@@ -357,7 +370,7 @@ On Purchase Receipt and Subcontracting Receipt make `transporter_name` read-only
 
 ### I-CONST-SETUP-141 · Submitted address metadata
 
-`data-model` · trigger `called-by:get_property_setters` · applies to Quotation, Sales Order, Delivery Note, Sales Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice · India-specific · confidence high
+`data-model` · trigger `property list built for create_property_setters (install and migrate) and delete_property_setters (uninstall)` · applies to Quotation, Sales Order, Delivery Note, Sales Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice · India-specific · confidence high
 
 Allow post-submit changes to `address_display`, `shipping_address`, `gst_category` and `place_of_supply` on Quotation, Sales Order, Delivery Note, Sales Invoice, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice. For the first four also allow `customer_address`, `shipping_address_name` and `billing_address_gstin`. For the latter four also allow `supplier_address`, `shipping_address_display` and `supplier_gstin`.
 
@@ -373,7 +386,7 @@ Allow post-submit changes to `address_display`, `shipping_address`, `gst_categor
 
 ### I-CONST-SETUP-142 · Transport changes after submission
 
-`data-model` · trigger `called-by:get_transporter_properties` · applies to Delivery Note, Purchase Receipt, Subcontracting Receipt · India-specific · confidence high
+`data-model` · trigger `property list built for create_property_setters (install and migrate) and delete_property_setters (uninstall)` · applies to Delivery Note, Purchase Receipt, Subcontracting Receipt · India-specific · confidence high
 
 Allow post-submit editing and clear conditional read-only expressions on `transporter_name`, `lr_no` and `lr_date` for Delivery Note, Purchase Receipt and Subcontracting Receipt. On Delivery Note also cover transporter, driver, `driver_name` and `vehicle_no`. Set `fetch_if_empty` only on `transporter_name` and `driver_name` where included.
 
@@ -389,7 +402,7 @@ Allow post-submit editing and clear conditional read-only expressions on `transp
 
 ### I-CONST-SETUP-143 · Default forms and email
 
-`defaulting` · trigger `called-by:get_property_setters` · applies to e-Waybill Log, GSTR 3B Report, Purchase Reconciliation Tool · India-specific · confidence high
+`defaulting` · trigger `after_install through create_property_setters with defaults; also read by uninstall` · applies to e-Waybill Log, GSTR 3B Report, Purchase Reconciliation Tool · India-specific · confidence high
 
 With defaults enabled set the e-Waybill Log format to e-Waybill and GSTR 3B Report format to GSTR-3B, both user-customizable. Set Purchase Reconciliation Tool default email to Purchase Reconciliation.
 
@@ -405,13 +418,17 @@ With defaults enabled set the e-Waybill Log format to e-Waybill and GSTR 3B Repo
 
 ### I-CONST-SETUP-144 · Extend series and journal choices
 
-`naming` · trigger `called-by:get_options_property_setter` · applies to Journal Entry, Journal Entry Account, Delivery Note, Sales Invoice, Purchase Invoice, Purchase Receipt, Stock Entry, Subcontracting Receipt · India-specific · confidence high
+`naming` · trigger `evaluated when property_setters is imported; applied by after_install with defaults` · applies to Journal Entry, Journal Entry Account, Delivery Note, Sales Invoice, Purchase Invoice, Purchase Receipt, Stock Entry, Subcontracting Receipt · India-specific · confidence high
 
 Split current metadata options at newlines, prepend additions by default or append when requested, keep first occurrences including blank and rejoin with newlines. For `naming_series` prepend normal, return and blank in that order with suffix -.YY.- on both prefixes for Delivery Note DN and DRET, Sales Invoice SINV and SRET, Purchase Invoice PINV and PRET, Purchase Receipt PR and PRRET. Prepend MAT-STE- for Stock Entry and MAT-SCR- for Subcontracting Receipt. Append Reversal Of ITC and Reclaim of ITC Reversal to Journal Entry `voucher_type` and Bill of Entry to Journal Entry Account `reference_type`.
 
 **Conditions**
 
 - These option setters belong to the default group.
+
+**Edge cases**
+
+- The option lists are computed once, when the module is first imported, from the metadata at that moment; later changes to the field options are not seen by the same process, and uninstall matches only the value computed then.
 
 **Evidence** [property_setters.py L101–117](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/property_setters.py#L101-L117) `get_options_property_setter`; [property_setters.py L337–380](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/property_setters.py#L337-L380) `<module>`
 
@@ -851,7 +868,7 @@ On Subcontracting Receipt, place `doc_references` (Table for Dynamic Link) after
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Subcontracting Order, Subcontracting Receipt · India-specific · confidence high
 
-On Subcontracting Order and Subcontracting Receipt, place `supplier_gstin` (Data) after `address_display`. Fetch `gstin` from `supplier_address`. In the field metadata, make it read-only, omit it from print and disable translation.
+On Subcontracting Order and Subcontracting Receipt, place `supplier_gstin` (Data) after `address_display`. Fetch `gstin` from `supplier_address`. In the field metadata, make it read-only, omit it from print and disable translation. The form label is Job Worker GSTIN.
 
 **Evidence** [custom_fields.py L112–114](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L112-L114) `<module>`; [custom_fields.py L113–122](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L113-L122) `<module>`
 
@@ -887,7 +904,7 @@ On Subcontracting Order and Subcontracting Receipt, place `company_gstin` (Data)
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Subcontracting Order, Subcontracting Receipt · India-specific · confidence high
 
-On Subcontracting Order and Subcontracting Receipt, place `place_of_supply` (Autocomplete) after `company_gstin`. Offer the sorted options from [I-CONST-SETUP-002](/kb/rules/i-const-setup-1/#i-const-setup-002). Clear automatic fetching. In the field metadata, clear the static read-only flag, omit it from print and disable translation.
+On Subcontracting Order and Subcontracting Receipt, place `place_of_supply` (Autocomplete) after `company_gstin`. Offer the sorted options from [I-CONST-SETUP-002](/kb/rules/i-const-setup-1/#i-const-setup-002). Clear automatic fetching. In the field metadata, clear the static read-only flag, omit it from print and disable translation. The form label is Destination of Supply.
 
 **Evidence** [custom_fields.py L112–114](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L112-L114) `<module>`; [custom_fields.py L144–154](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L144-L154) `<module>`
 
@@ -923,7 +940,7 @@ On Subcontracting Order, Subcontracting Receipt, Stock Entry and Asset Movement,
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Subcontracting Order, Subcontracting Receipt, Stock Entry, Asset Movement · India-specific · confidence high
 
-On Subcontracting Order, Subcontracting Receipt, Stock Entry and Asset Movement, place `taxes` (Table for India Compliance Taxes and Charges) after `taxes_and_charges`.
+On Subcontracting Order, Subcontracting Receipt, Stock Entry and Asset Movement, place `taxes` (Table for India Compliance Taxes and Charges) after `taxes_and_charges`. The form label is Estimated Taxes.
 
 **Evidence** [custom_fields.py L156–158](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L156-L158) `<module>`; [custom_fields.py L173–179](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L173-L179) `<module>`
 
@@ -1279,7 +1296,7 @@ On Asset Movement Item, place `cb_taxable_value` (Column Break) after `gst_treat
 
 `data-model` · trigger `called-by:create_custom_fields` · applies to Asset Movement Item · India-specific · confidence high
 
-On Asset Movement Item, place `taxable_value` (Currency) after `cb_taxable_value`. Use the company default currency. In the field metadata, make it read-only, omit it from print and exclude it from copies.
+On Asset Movement Item, place `taxable_value` (Currency) after `cb_taxable_value`. Use the company default currency. In the field metadata, make it read-only, omit it from print and exclude it from copies. The form label is Estimated Taxable Value.
 
 **Evidence** [custom_fields.py L267–269](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L267-L269) `<module>`; [custom_fields.py L362–371](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/custom_fields.py#L362-L371) `<module>`
 

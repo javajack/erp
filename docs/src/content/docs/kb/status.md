@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,728**. Audit after the line-by-line re-read (13 core packages, a fresh random sample of 30 rules each): **347 of 390** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 430** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,750**. Audit after the line-by-line re-read (15 core packages, a fresh random sample of 30 rules each): **403 of 450** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 497** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -39,8 +39,8 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-STK-RPT-2](/kb/inventory/e-stk-rpt-2/) | Stock reports (part 2) | 7455 | 312 | pass | single pass | not run | not run | not run | not run |
 | [E-STK-REST](/kb/inventory/e-stk-rest/) | Remaining stock documents, pages and helpers | 2266 | 158 | pass | single pass | not run | not run | not run | not run |
 | [E-MFG-WO](/kb/manufacturing/e-mfg-wo/) | Work orders and job cards | 8315 | 470 | pass | single pass | not run | not run | not run | not run |
-| [E-MFG-BOM-PLAN](/kb/manufacturing/e-mfg-bom-plan/) | Bills of material, production planning and scheduling | 10338 | 647 | pass | single pass | not run | not run | not run | not run |
-| [E-MFG-REST](/kb/manufacturing/e-mfg-rest/) | Remaining manufacturing documents and reports | 7845 | 395 | pass | single pass | not run | not run | not run | not run |
+| [E-MFG-BOM-PLAN](/kb/manufacturing/e-mfg-bom-plan/) | Bills of material, production planning and scheduling | 10338 | 647 | pass | single pass | not run | not run | 27 of 30 | 0 of 50 (after re-read) |
+| [E-MFG-REST](/kb/manufacturing/e-mfg-rest/) | Remaining manufacturing documents and reports | 7845 | 395 | pass | single pass | not run | not run | 29 of 30 | 0 of 17 (after re-read) |
 | [E-SUBCON](/kb/inventory/e-subcon/) | Subcontracting | 4653 | 309 | pass | single pass | not run | not run | not run | not run |
 | [E-BUY](/kb/trade/e-buy/) | Buying | 7878 | 432 | pass | single pass | not run | not run | not run | not run |
 | [E-SELL-ORDER](/kb/trade/e-sell-order/) | Sales orders, quotations and related selling documents | 6397 | 455 | pass | single pass | not run | not run | not run | not run |
@@ -64,9 +64,9 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [I-GSTR1](/kb/india-gst/i-gstr1/) | GSTR-1: data, sections, books mapping, filing and logs | 8264 | 308 | pass | done | 39 of 64 | not run | 29 of 30, 1 rules then corrected | 0 of 43 (after re-read) |
 | [I-GSTR2-RECO](/kb/india-gst/i-gstr2-reco/) | Inward supplies, GSTR-2A and 2B, purchase reconciliation and invoice management | 7023 | 286 | pass | done | not run | not run | not run | not run |
 | [I-GSTR3B-ISD](/kb/india-gst/i-gstr3b-isd/) | GSTR-3B, input service distribution, ITC-04, bill of entry and return export | 7260 | 394 | pass | done | not run | not run | 25 of 30, 18 rules then corrected | 1 of 31 (after re-read) |
-| [I-RPT](/kb/india-gst/i-rpt/) | GST reports | 4120 | 170 | pass | not planned | not run | not run | not run | not run |
-| [I-CONST-SETUP](/kb/india-gst/i-const-setup/) | GST constants, custom fields, setup and shared utilities | 7028 | 552 | pass | not planned | not run | not run | not run | not run |
-| [I-REST](/kb/india-gst/i-rest/) | Income tax, audit trail, VAT and remaining India compliance modules | 4412 | 252 | pass | not planned | not run | not run | not run | not run |
+| [I-RPT](/kb/india-gst/i-rpt/) | GST reports | 4120 | 180 | pass | not planned | not run | not run | not run | not run |
+| [I-CONST-SETUP](/kb/india-gst/i-const-setup/) | GST constants, custom fields, setup and shared utilities | 7028 | 555 | pass | not planned | not run | not run | not run | not run |
+| [I-REST](/kb/india-gst/i-rest/) | Income tax, audit trail, VAT and remaining India compliance modules | 4412 | 261 | pass | not planned | not run | not run | not run | not run |
 | [F-MODEL](/kb/framework/f-model/) | Framework document model: lifecycle, naming, mapping, rename and delete | 11398 | 502 | pass | single pass | not run | not run | not run | not run |
 | [F-PERM-FLOW](/kb/framework/f-perm-flow/) | Framework permissions, workflow, numeric helpers, trees and recurrence | 9591 | 554 | pass | single pass | not run | not run | not run | not run |
 | [L-REPAY](/kb/lending/l-repay/) | Loan repayment, schedules and repayment reposting | 7077 | 315 | pass | single pass | not run | not run | not run | not run |

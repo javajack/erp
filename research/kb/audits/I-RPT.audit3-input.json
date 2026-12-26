@@ -1,0 +1,2389 @@
+{
+ "package": "I-RPT",
+ "round": 3,
+ "population": {
+  "rules": 180,
+  "money_rules": 50,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "I-RPT-061",
+   "package": "I-RPT",
+   "title": "Determine job work filing period",
+   "kind": "validation",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:download_itc_04_json",
+   "statement": "Read year and month from each date, ignoring days. If the end year is later, add 12 months per year difference to the end month. Choose the first interval containing the bounds in the order specified and concatenate its code and start year for `fp`. Include `gstin` and name the JSON file with ITC-04-Gov, registration and period separated by hyphens.",
+   "conditions": [
+    "The start month must meet or exceed the interval start and the adjusted end month must not exceed its end."
+   ],
+   "steps": [
+    "Try codes 13, 14, 15 and 16 for April\u2013June, July\u2013September, October\u2013December and January\u2013March respectively.",
+    "Then try 17 for months 4 through 9, 18 for 10 through 15 and 19 for 4 through 15."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If none fits, reject the export as outside the supported quarter, half-year and annual intervals."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The test is containment, not equality, so a partial range such as a single month or two months takes the first listed interval that contains it.",
+    "The start and end months are not checked for order: a range that runs backwards within one year can still receive a code.",
+    "The year appended to the code is the calendar year of the start date, not a financial year.",
+    "The registration is not required here. Without one the export still proceeds, with an empty `gstin` value and a filename built from the missing value."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.js",
+     "symbol": "<module>",
+     "start": 68,
+     "end": 78,
+     "anchors": [
+      "query_report",
+      "onload"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_export.py",
+     "symbol": "download_itc_04_json",
+     "start": 24,
+     "end": 43,
+     "anchors": [
+      "parse_json",
+      "company_gstin"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_export.py",
+     "symbol": "get_return_period",
+     "start": 46,
+     "end": 77,
+     "anchors": [
+      "get_return_period"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-078",
+   "package": "I-RPT",
+   "title": "Count and subtotal purchase overview",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "Journal Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "report:GST Purchase Register",
+   "statement": "Initialize every mapped subcategory with indent one, zero count, empty number set and zero section amounts even if filtered out. Ignore unmapped rows. Add each row's amounts and collect its voucher number in the subcategory set. In mapping order emit a zero-indent parent before its children and sum their amounts and counts.",
+   "conditions": [
+    "Overview alone uses this hierarchy.",
+    "Section 4 sums integrated, central, state and cess. Section 5 sums intra and inter."
+   ],
+   "steps": [
+    "Keep the voucher-number set on each child as `unique_records` even after converting its size to a count."
+   ],
+   "formula": "Child count = distinct voucher numbers irrespective of type. Parent count = sum of child counts without deduplication across children.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 22,
+     "anchors": [
+      "AMOUNT_FIELDS_MAP",
+      "igst_amount"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_summary_view",
+     "start": 283,
+     "end": 311,
+     "anchors": [
+      "get_summary_view",
+      "data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_sub_category_summary",
+     "start": 336,
+     "end": 351,
+     "anchors": [
+      "get_sub_category_summary",
+      "data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_sub_category_summary._update_summary_row",
+     "start": 352,
+     "end": 361,
+     "anchors": [
+      "_update_summary_row",
+      "invoice_sub_category"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_sub_category_summary",
+     "start": 363,
+     "end": 369,
+     "anchors": [
+      "_update_summary_row",
+      "data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/test_gst_purchase_register.py",
+     "symbol": "TestGSTPurchaseRegister.test_overview_shows_reversal_and_reclaim_amounts"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-075",
+   "package": "I-RPT",
+   "title": "Normalize inward units",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "Journal Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "report:GST Purchase Register",
+   "statement": "Mark processed rows with the HSN subcategory. An HSN beginning with 99 forces OTH-OTHERS. For remaining rows default an absent unit key to blank, resolve the full hyphenated unit as in I-RPT-063 and reuse it by original unit within this document type's processing pass.",
+   "conditions": [
+    "Services bypass unit lookup.",
+    "Only the first occurrence of a unit needs mapping."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Cached GST Settings `gst_uom_map` overrides built-in units."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Unlike the sales path, the service unit substitution leaves quantity intact."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_data",
+     "start": 256,
+     "end": 269,
+     "anchors": [
+      "get_data",
+      "gstr3b_invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardInvoices.__init__",
+     "start": 443,
+     "end": 445,
+     "anchors": [
+      "__init__",
+      "super"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardInvoices.get_processed_invoices",
+     "start": 498,
+     "end": 513,
+     "anchors": [
+      "get_processed_invoices",
+      "doctype"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardInvoices.process_uom",
+     "start": 552,
+     "end": 563,
+     "anchors": [
+      "process_uom",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 1530,
+     "end": 1530,
+     "anchors": [
+      "SERVICE_HSN_PREFIX"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 1020,
+     "end": 1037,
+     "anchors": [
+      "get_full_gst_uom",
+      "settings"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "GSTR1Invoices.process_invoices",
+     "start": 457,
+     "end": 460,
+     "anchors": [
+      "gst_hsn_code",
+      "invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-094",
+   "package": "I-RPT",
+   "title": "Label sales classifications",
+   "kind": "report",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "report:GST Sales Register",
+   "statement": "For registered sales and registered notes prioritize deemed export, then SEZ with or without tax, then reverse charge, then regular. Reverse and ordinary sales both receive regular business invoice type but distinct subcategories. Registered notes overwrite the subcategory with registered notes while retaining the type. Consumer sales take their size subcategory without assigning a type.",
+   "conditions": [
+    "The primary class comes from I-RPT-093."
+   ],
+   "steps": [
+    "Exports use the tax flag to choose paid or unpaid subcategory and `WPAY` or `WOPAY` respectively.",
+    "Unregistered notes use `EXPWP` or `EXPWOP` for exports and `B2CL` otherwise.",
+    "For the nil group label interstate or intrastate and registered or unregistered using I-RPT-092 and I-RPT-093."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_sales_register/gst_sales_register.py",
+     "symbol": "get_data",
+     "start": 31,
+     "end": 51,
+     "anchors": [
+      "get_data",
+      "gstr1_invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "<module>",
+     "start": 343,
+     "end": 391,
+     "anchors": [
+      "set_for_b2b"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "GSTR1Subcategory._set_invoice_type_for_b2b_and_cdnr",
+     "start": 399,
+     "end": 419,
+     "anchors": [
+      "_set_invoice_type_for_b2b_and_cdnr",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 36,
+     "anchors": [
+      "B2B_REGULAR"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 262,
+     "end": 266,
+     "anchors": [
+      "class",
+      "B2BInvoiceType"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-027",
+   "package": "I-RPT",
+   "title": "Sign additional charges",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Bill of Entry",
+    "Journal Entry"
+   ],
+   "trigger": "report:GST Account-wise Summary",
+   "statement": "For either list add each discounted base charge to the summary amount for its own account head. Reverse the sign only for Deduct. An absent direction defaults to Add.",
+   "conditions": [
+    "The charge survives I-RPT-026."
+   ],
+   "steps": [],
+   "formula": "Account increment = `base_tax_amount_after_discount_amount` \u00d7 (\u22121 for Deduct, otherwise unity).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/gst_account_wise_summary.py",
+     "symbol": "AccountWiseSummary.allocate_additional_charges._append_charges",
+     "start": 125,
+     "end": 136,
+     "anchors": [
+      "_append_charges",
+      "account"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/gst_account_wise_summary.py",
+     "symbol": "AccountWiseSummary.allocate_additional_charges",
+     "start": 139,
+     "end": 155,
+     "anchors": [
+      "before_gst",
+      "enumerate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-111",
+   "package": "I-RPT",
+   "title": "Build HSN filing envelope",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "api:india_compliance.gst_india.report.hsn_wise_summary_of_outward_supplies.hsn_wise_summary_of_outward_supplies.get_json",
+   "statement": "Require Sales Invoice access, parse the supplied filter and data JSON strings and check the company registration under I-RPT-105. Require both dates and use the end month padded to two digits followed by year as `fp`. Return the supplied rows transformed under `hsn` with `gstin`, version `GST3.1.2` and literal hash placeholder `hash`. Lowercase the report name, replace spaces and hyphens by underscores and append the JSON extension.",
+   "conditions": [
+    "Export uses caller data without requerying or comparing the date order."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Lack of Sales Invoice permission prevents export.",
+    "A missing date stops generation and asks for both bounds."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "get_json",
+     "start": 177,
+     "end": 198,
+     "anchors": [
+      "get_json",
+      "whitelist"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "scrub",
+     "start": 863,
+     "end": 865,
+     "anchors": [
+      "scrub"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/test_hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "TestHSNWiseSummaryReport.test_hsn_filter_shows_only_that_hsn"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/test_hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "TestHSNWiseSummaryReport.test_json_matches_report_for_bifurcate_box"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-138",
+   "package": "I-RPT",
+   "title": "Compare available and distributed credit",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice",
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "report:ISD Invoice Register",
+   "statement": "For submitted distributions in the company's inclusive posting range left join source items by parent and distribution parent type. Group by distribution name and ineligibility flag. Show distributor company and recipient party registrations, recipient place, distribution, purchase, date, note flag and eligibility. Order newest date first then name ascending.",
+   "conditions": [
+    "Apply exact supplied company and party GSTINs and state per I-RPT-134. A truthy credit-note filter requires flag 1.",
+    "Only zero ineligibility displays Eligible."
+   ],
+   "steps": [],
+   "formula": "For available and distributed amounts separately sum stored integrated, central, state and expense values. Add the two cess sums for each. No recalculation of conversion or turnover occurs.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Headers without children survive and sums can be null.",
+    "Without the credit-note filter retain both directions at stored signs. The purchase reference is returned but does not restrict the distribution query.",
+    "The ineligibility flag is a field of the distribution header, so the grouping yields one row per distribution invoice.",
+    "No supplier or purchase reference filter applies to this view."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 15,
+     "anchors": [
+      "DISTRIBUTION_DOCTYPE",
+      "Distribution"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py",
+     "symbol": "get_distribution_invoice_data",
+     "start": 141,
+     "end": 194,
+     "anchors": [
+      "get_distribution_invoice_data",
+      "Distribution"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py",
+     "symbol": "_get_distribution_invoice_columns",
+     "start": 317,
+     "end": 357,
+     "anchors": [
+      "_get_distribution_invoice_columns",
+      "company_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/test_isd_invoice_register.py",
+     "symbol": "TestISDInvoiceRegister.test_distribution_view_reports_available_and_distributed_itc"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "package": "I-RPT",
+   "conditions": [
+    "The report returns rows and the user has record restrictions on a linked type."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The supplier restriction is tested on the single highest supplier value of a bill. The purchase invoice and payment journal columns are plain data and are not tested. If no returned bill has a customs number, the Bill of Entry constraint is removed altogether."
+   ],
+   "porting_notes": [
+    "A re-implementation should decide deliberately whether to filter on the document name; reproducing the code exposes restricted bills. The customs number column also renders as a link to a document that usually does not exist."
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "id": "I-RPT-171",
+   "title": "Customs report record restrictions check the customs number",
+   "kind": "permission",
+   "applies_to": [
+    "Bill of Entry",
+    "Supplier"
+   ],
+   "trigger": "report:Bill of Entry Summary",
+   "statement": "The customs query is built without permission conditions, so record restrictions on the user are applied only by the framework filtering of I-RPT-168. Two columns are declared as links to Bill of Entry: the document name (`name`) and, after it, the customs number (`bill_of_entry_no`). The filter keeps only the last column for each linked type, so restrictions on Bill of Entry records are tested against the customs number and not the document name. Because a value that is not an existing record passes the test, a restricted bill is normally still listed.",
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.py",
+     "symbol": "get_data",
+     "start": 40,
+     "end": 64,
+     "anchors": [
+      "bill_of_entry_no",
+      "frappe",
+      "query"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.py",
+     "symbol": "get_columns",
+     "start": 132,
+     "end": 179,
+     "anchors": [
+      "bill_of_entry_no",
+      "Supplier",
+      "options"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/desk/query_report.py",
+     "symbol": "get_linked_doctypes",
+     "start": 1153,
+     "end": 1187,
+     "anchors": [
+      "linked_doctypes",
+      "columns_with_value"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/desk/query_report.py",
+     "symbol": "has_match",
+     "start": 1100,
+     "end": 1112,
+     "anchors": [
+      "match_filters",
+      "exists",
+      "cell_value"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-005",
+   "package": "I-RPT",
+   "title": "Keep one row per customs bill",
+   "kind": "report",
+   "applies_to": [
+    "Bill of Entry"
+   ],
+   "trigger": "report:Bill of Entry Summary",
+   "statement": "Require at least one Bill of Entry Item linked by parent and left join Purchase Invoice by the item's invoice reference. Group by bill name, concatenate distinct matching invoice names and take the maximum supplier across them. Unmatched invoices leave these fields null when none match.",
+   "conditions": [
+    "The bill has item rows."
+   ],
+   "steps": [
+    "Concatenate invoice identifiers with a comma separator."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The query requests neither an explicit sort nor a row limit. Concatenation order depends on the database."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.py",
+     "symbol": "get_data",
+     "start": 40,
+     "end": 46,
+     "anchors": [
+      "get_data",
+      "bill_of_entry"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.py",
+     "symbol": "get_data",
+     "start": 62,
+     "end": 64,
+     "anchors": [
+      "update_journal_entry_for_payment",
+      "query"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/bill_of_entry_summary/bill_of_entry_summary.py",
+     "symbol": "update_purchase_invoice_query",
+     "start": 82,
+     "end": 97,
+     "anchors": [
+      "update_purchase_invoice_query",
+      "query"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/bill_of_entry_summary/test_bill_of_entry_summary.py",
+     "symbol": "TestBillOfEntrySummary.test_single_invoice"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/bill_of_entry_summary/test_bill_of_entry_summary.py",
+     "symbol": "TestBillOfEntrySummary.test_multiple_invoices_stay_one_row"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-045",
+   "package": "I-RPT",
+   "title": "Pivot cumulative balances by registration",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "report:GST Balance",
+   "statement": "In summary mode create one company-currency column per registration returned by I-RPT-020 after the account link. Query through the end date inclusive without a lower bound, opening exclusion or selected GSTIN restriction. For each configured account occurrence populate each listed registration from its group and use zero for a missing pair.",
+   "conditions": [
+    "Summary is enabled.",
+    "Without registrations return no data after fetching ledger groups."
+   ],
+   "steps": [
+    "Name each currency field with the `gstin_` prefix followed by the registration value."
+   ],
+   "formula": "Registration cell = grouped debit \u2212 grouped credit, retaining negative values.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Unlisted and missing registrations have no column. Repeated configured accounts can repeat rows."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "execute",
+     "start": 39,
+     "end": 43,
+     "anchors": [
+      "show_summary",
+      "data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.get_columns",
+     "start": 135,
+     "end": 139,
+     "anchors": [
+      "get_columns",
+      "company_currency"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.get_columns",
+     "start": 191,
+     "end": 214,
+     "anchors": [
+      "company_gstins",
+      "columns"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.get_summary_data",
+     "start": 255,
+     "end": 270,
+     "anchors": [
+      "get_summary_data",
+      "rows"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/test_gst_balance.py",
+     "symbol": "TestGSTBalance.test_summary_mode"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/test_gst_balance.py",
+     "symbol": "TestGSTBalance.test_from_date_checked_only_where_it_is_shown"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/test_gst_balance.py",
+     "symbol": "TestGSTBalance.test_balances_are_split_by_company_gstin"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/test_gst_balance.py",
+     "symbol": "TestGSTBalance.test_missing_company_gstin_warns_without_blocking"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-021",
+   "package": "I-RPT",
+   "title": "Choose account analysis vouchers",
+   "kind": "report",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Bill of Entry",
+    "Journal Entry"
+   ],
+   "trigger": "report:GST Account-wise Summary",
+   "statement": "Unpack the date range directly into start and end. Sales uses Sales Invoice and selects the billing address GSTIN field. Every other choice processes Purchase Invoice then Bill of Entry and selects the supplier GSTIN field. These field choices do not add a party restriction. Apply the common criteria to each query including the journal adjustment.",
+   "conditions": [
+    "Require submitted status, exact company, inclusive posting dates and exact company GSTIN if supplied.",
+    "Except for bills, require `is_opening` equal to No.",
+    "Except for journals and bills, require `is_out_of_scope_of_gst` equal to 0."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "There is no fallback date pair when unpacking fails."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/gst_account_wise_summary.py",
+     "symbol": "execute",
+     "start": 14,
+     "end": 24,
+     "anchors": [
+      "execute",
+      "_dict"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/gst_account_wise_summary.py",
+     "symbol": "AccountWiseSummary.get_invoices",
+     "start": 197,
+     "end": 213,
+     "anchors": [
+      "get_invoices",
+      "voucher_type"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/gst_account_wise_summary.py",
+     "symbol": "AccountWiseSummary.get_query_with_common_filters",
+     "start": 320,
+     "end": 336,
+     "anchors": [
+      "get_query_with_common_filters",
+      "query"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/test_gst_account_wise_summary.py",
+     "symbol": "TestGSTAccountWiseSummary.test_import_of_goods_itc_from_boe"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/test_gst_account_wise_summary.py",
+     "symbol": "TestGSTAccountWiseSummary.test_out_of_scope_invoices_left_out"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_account_wise_summary/test_gst_account_wise_summary.py",
+     "symbol": "TestGSTAccountWiseSummary.test_itc_reversal_reduces_purchase_itc"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-066",
+   "package": "I-RPT",
+   "title": "Route purchase register detail",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "Journal Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "report:GST Purchase Register",
+   "statement": "Unpack `date_range` directly into the filter dates. Populate a false subcategory selection with the section's complete list. Query the inward sources in I-RPT-067, grouping by invoice except for Summary by Item. Filter the resulting subcategories by membership in the requested list. Send Overview to aggregation and otherwise sort ascending by invoice subcategory then posting date before returning columns and data.",
+   "conditions": [
+    "A nonempty supplied selection replaces the default list.",
+    "A false final list leaves rows unfiltered."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "No date validation precedes unpacking. Unknown sections have no sources and lack an overview mapping.",
+    "Source dispatch converts the section key to text, while overview directly indexes the maps with the original key. A numeric key can therefore fail in Overview."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "execute",
+     "start": 25,
+     "end": 31,
+     "anchors": [
+      "execute",
+      "from_date"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_data",
+     "start": 256,
+     "end": 276,
+     "anchors": [
+      "get_data",
+      "gstr3b_invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_invoice_sub_categories",
+     "start": 279,
+     "end": 280,
+     "anchors": [
+      "get_invoice_sub_categories",
+      "sub_section"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardInvoices.get_section_data",
+     "start": 458,
+     "end": 476,
+     "anchors": [
+      "get_section_data",
+      "sub_section"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardInvoices.get_filtered_invoices",
+     "start": 594,
+     "end": 598,
+     "anchors": [
+      "get_filtered_invoices",
+      "invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_summary_view",
+     "start": 283,
+     "end": 286,
+     "anchors": [
+      "get_summary_view",
+      "data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 22,
+     "anchors": [
+      "AMOUNT_FIELDS_MAP",
+      "igst_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/test_gst_purchase_register.py",
+     "symbol": "TestGSTPurchaseRegister.test_itc_claim_period_filter_uses_periods_within_date_range"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstr_3b_details/test_gstr_3b_details.py",
+     "symbol": "TestGSTR3BDetails.test_invoice_sub_category_filter_narrows_rows"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstr_3b_details/test_gstr_3b_details.py",
+     "symbol": "TestGSTR3BDetails.test_details_totals_match_purchase_register"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-081",
+   "package": "I-RPT",
+   "title": "Initialize inward return drill-down",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "Journal Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Require company, GSTIN, year, month or quarter, basis and section. Default to user company, previous calendar month and its year, ITC Claim Period and section 4. Offer years descending from current through 2017, calendar quarters or months, Posting Date and section 5. Use the section subcategories from I-RPT-067 and reset selection on section change, refreshing if unchanged unless suppressed. The company choices are not restricted by country.",
+   "conditions": [
+    "Autocomplete explicitly excludes distributor GSTINs.",
+    "Initial and company-change option loading instead follow I-RPT-036 with distributors included."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstr_3b_details/gstr_3b_details.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 96,
+     "anchors": [
+      "AMOUNT_FIELDS",
+      "igst_amount"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstr_3b_details/gstr_3b_details.js",
+     "symbol": "<module>",
+     "start": 108,
+     "end": 111,
+     "anchors": [
+      "get_subcategory_options",
+      "sub_section"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 604,
+     "end": 620,
+     "anchors": [
+      "last_month_period",
+      "start"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 636,
+     "end": 642,
+     "anchors": [
+      "get_options_for_year",
+      "current_year"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 193,
+     "anchors": [
+      "set_filter_or_refresh",
+      "report"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 760,
+     "end": 762,
+     "anchors": [
+      "get_inward_subcategory_options",
+      "sub_section"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-104",
+   "package": "I-RPT",
+   "title": "Check HSN date ordering",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Bill of Entry"
+   ],
+   "trigger": "report:HSN-wise-summary of outward supplies",
+   "statement": "Both supply reports substitute an empty mapping for false filters. Only when both bounds exist parse them and compare. Equal dates and absent bounds pass this check.",
+   "conditions": [
+    "The parsed end precedes the start."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An earlier end date stops HSN reporting with an invalid interval error."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A missing start or end date is accepted by this check."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "execute",
+     "start": 19,
+     "end": 28,
+     "anchors": [
+      "execute",
+      "validate_filters"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "validate_filters",
+     "start": 31,
+     "end": 35,
+     "anchors": [
+      "validate_filters",
+      "from_date"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py",
+     "symbol": "execute",
+     "start": 12,
+     "end": 21,
+     "anchors": [
+      "execute",
+      "validate_filters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "package": "I-RPT",
+   "conditions": [
+    "I-RPT-166 and I-RPT-167 are passed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "id": "I-RPT-179",
+   "title": "Registration status report ignores party record restrictions",
+   "kind": "permission",
+   "applies_to": [
+    "GSTIN",
+    "Customer",
+    "Supplier"
+   ],
+   "trigger": "report:GSTIN Status",
+   "statement": "Parties and their registrations are read from addresses and party masters with queries that make no permission check. The party column is a dynamic link, so the framework does not test it against the user's restrictions on Customer or Supplier. Only the party type and GSTIN columns are declared as links.",
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstin_status/gstin_status.py",
+     "symbol": "GSTINDetailedReport.get_columns",
+     "start": 42,
+     "end": 63,
+     "anchors": [
+      "party_type",
+      "Dynamic Link",
+      "GSTIN"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstin_status/gstin_status.py",
+     "symbol": "GSTINDetailedReport._get_party_query",
+     "start": 147,
+     "end": 188,
+     "anchors": [
+      "dynamic_link",
+      "party_query"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/desk/query_report.py",
+     "symbol": "get_linked_doctypes",
+     "start": 1153,
+     "end": 1166,
+     "anchors": [
+      "Link",
+      "linked_doctypes"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-102",
+   "package": "I-RPT",
+   "title": "Build the inward HSN summary",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry"
+   ],
+   "trigger": "report:HSN-wise-summary of inward supplies",
+   "statement": "The inward HSN summary replaces false filters with an empty mapping, runs the same date-order and company registration checks as the outward report (I-RPT-104, I-RPT-105) and uses the same columns. It reads Purchase Invoice lines and then Bill of Entry lines through the shared inward processing (I-RPT-068 to I-RPT-075). It drops only the lines whose category is `ITC Reversed`, so an ineligible line that was copied for reversal is counted once under its original category. When `gst_hsn_code` is filled, only lines with exactly that code are kept. The surviving lines go to the HSN grouping of I-RPT-107.",
+   "conditions": [
+    "Only Purchase Invoice and Bill of Entry contribute; Journal Entry and ISD Recipient Invoice are not read.",
+    "Lines of every other category are kept, including composition, exempt, nil-rated, non-GST and ineligible credit lines.",
+    "The HSN filter applies only when a code is supplied."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The report hides the invoice type column because it has no split filter."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 9,
+     "anchors": [
+      "india_compliance",
+      "gst_india"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py",
+     "symbol": "execute",
+     "start": 12,
+     "end": 21,
+     "anchors": [
+      "execute",
+      "validate_filters"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/hsn_wise_summary_of_inward_supplies.py",
+     "symbol": "get_data",
+     "start": 24,
+     "end": 36,
+     "anchors": [
+      "get_data",
+      "inward_invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "get_columns",
+     "start": 119,
+     "end": 125,
+     "anchors": [
+      "invoice_type",
+      "bifurcate_hsn"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_inward_supplies/test_hsn_wise_summary_of_inward_supplies.py",
+     "symbol": "TestHSNWiseSummaryOfInwardSupplies.test_ineligible_itc_invoice_counted_once"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-015",
+   "package": "I-RPT",
+   "title": "Select electronic invoice rows",
+   "kind": "report",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "report:e-Invoice Summary",
+   "statement": "Use a permission-aware query for each allowed type. Require posting date within the inclusive bounds, a nonempty non-null electronic status, non-draft status and a zero out-of-scope flag. Apply exact company and corresponding party matches when supplied. A chosen status overrides the default exclusion of Not Applicable.",
+   "conditions": [
+    "The type survives I-RPT-014.",
+    "`docstatus` differs from 0 and `is_out_of_scope_of_gst` equals 0.",
+    "Without status, include Not Applicable only if `show_not_applicable` is truthy."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A return flag of 1 displays Y and anything else N. Status 1 displays Submitted and other surviving statuses display Cancelled."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/e_invoice_summary/e_invoice_summary.py",
+     "symbol": "get_invoices",
+     "start": 76,
+     "end": 117,
+     "anchors": [
+      "get_invoices",
+      "voucher_type"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/e_invoice_summary/test_e_invoice_summary.py",
+     "symbol": "TestEInvoiceSummary.test_generated_invoice_is_reported_with_its_log"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/e_invoice_summary/test_e_invoice_summary.py",
+     "symbol": "TestEInvoiceSummary.test_status_filter"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/e_invoice_summary/test_e_invoice_summary.py",
+     "symbol": "TestEInvoiceSummary.test_self_invoice_in_report_and_cards"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-141",
+   "package": "I-RPT",
+   "title": "Default credit analysis to claim months",
+   "kind": "defaulting",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Require an Indian company, date range and either ITC Claim Period or Posting Date. Default to user company, previous calendar month and claim period. Registration is optional and suggestions exclude distributors under I-RPT-020.",
+   "conditions": [
+    "On company change clear GSTIN or refresh if unchanged unless suppressed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/summary_of_itc_availed/summary_of_itc_availed.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 47,
+     "anchors": [
+      "query_reports",
+      "Summary"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 169,
+     "anchors": [
+      "set_filter_or_refresh",
+      "report"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 610,
+     "end": 620,
+     "anchors": [
+      "this_month_start",
+      "moment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "package": "I-RPT",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A user without read access to GL Entry for the company is refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "id": "I-RPT-174",
+   "title": "Ledger read access is enough to open registration editing",
+   "kind": "permission",
+   "applies_to": [
+    "GL Entry",
+    "Custom Field"
+   ],
+   "trigger": "api:india_compliance.gst_india.report.gst_balance.gst_balance.get_pending_voucher_types",
+   "statement": "The lookup of I-RPT-046 checks only read access to GL Entry for the supplied company, not write access and not the role list of the balance report. When it finds pending voucher types it nevertheless switches on editing after submission for their company registration field. That switch is a change to field metadata shared by all companies on the site, and the lookup itself does not switch it off again.",
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "get_pending_voucher_types",
+     "start": 56,
+     "end": 68,
+     "anchors": [
+      "validate_company_access",
+      "toggle_allow_on_submit",
+      "voucher_types"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/patches/post_install/update_company_gstin.py",
+     "symbol": "toggle_allow_on_submit",
+     "start": 172,
+     "end": 183,
+     "anchors": [
+      "allow_on_submit",
+      "set_value"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-113",
+   "package": "I-RPT",
+   "title": "Partition filing lines by buyer",
+   "kind": "report",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:get_json",
+   "statement": "Without a split put every retained line in one `data` array. With a split always return both `hsn_b2b` and `hsn_b2c`, retaining input order and original sequence numbers.",
+   "conditions": [
+    "When `bifurcate_hsn` is true only the exact B2B HSN document type enters the business array. All other types enter the consumer array."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "A missing `document_type` key fails direct lookup when splitting."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "get_hsn_wise_json_data",
+     "start": 238,
+     "end": 254,
+     "anchors": [
+      "bifurcate_hsn"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 39,
+     "end": 41,
+     "anchors": [
+      "HSN_B2B",
+      "Summary"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/test_hsn_wise_summary_of_outward_supplies.py",
+     "symbol": "TestHSNWiseSummaryReport.test_json_matches_report_for_bifurcate_box"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-074",
+   "package": "I-RPT",
+   "title": "Separate interstate exempt values",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice",
+    "Bill of Entry",
+    "Journal Entry",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "report:GST Purchase Register",
+   "statement": "Initialize interstate and intrastate amounts to zero and supply type to blank. For composition, nil-rated, exempt or non-GST rows, SEZ is interstate even without a place. Otherwise a missing place is intrastate. Compare the first two place characters with the source code when present.",
+   "conditions": [
+    "Only these supply groups populate a side.",
+    "Overseas uses 96. For these projected rows with no supplier address, use the supplier GSTIN prefix or company prefix if supplier GSTIN is absent."
+   ],
+   "steps": [],
+   "formula": "Different codes or SEZ put taxable value in `inter`, otherwise in `intra`. Label the selected side and keep the other zero.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/gst_purchase_register.py",
+     "symbol": "get_data",
+     "start": 256,
+     "end": 269,
+     "anchors": [
+      "get_data",
+      "gstr3b_invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardQuery.get_base_purchase_query",
+     "start": 245,
+     "end": 268,
+     "anchors": [
+      "get_base_purchase_query",
+      "query"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr3b/gstr3b_inward_data.py",
+     "symbol": "GSTR3BInwardInvoices.update_tax_values",
+     "start": 529,
+     "end": 550,
+     "anchors": [
+      "update_tax_values",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "is_inter_state_supply",
+     "start": 628,
+     "end": 643,
+     "anchors": [
+      "is_inter_state_supply",
+      "doctype"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/overrides/transaction.py",
+     "symbol": "get_source_state_code",
+     "start": 646,
+     "end": 676,
+     "anchors": [
+      "get_source_state_code"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_purchase_register/test_gst_purchase_register.py",
+     "symbol": "TestGSTPurchaseRegister.test_sez_service_pi_in_section_5"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstr_3b_details/test_gstr_3b_details.py",
+     "symbol": "TestGSTR3BDetails.test_inward_nil_non_gst_report_includes_sez_services"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-127",
+   "package": "I-RPT",
+   "title": "Scope API requests",
+   "kind": "report",
+   "applies_to": [
+    "Integration Request"
+   ],
+   "trigger": "report:India Compliance API Usage",
+   "statement": "Take the start as supplied and append 23:59:59.999999 to the end date. Include Integration Request records created within those inclusive bounds only for the India Compliance API service. Select matching columns and data for Endpoint or Date and fall back to linked document for every other grouping.",
+   "conditions": [
+    "No request outcome or company filter applies."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The report code itself does not require the dates; only the form does (I-RPT-126).",
+    "A missing report grouping selects the linked document grouping."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py",
+     "symbol": "execute",
+     "start": 11,
+     "end": 16,
+     "anchors": [
+      "execute",
+      "get_columns"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py",
+     "symbol": "IndiaComplianceAPIUsageReport.__init__",
+     "start": 20,
+     "end": 24,
+     "anchors": [
+      "__init__",
+      "dict"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py",
+     "symbol": "IndiaComplianceAPIUsageReport.get_columns",
+     "start": 26,
+     "end": 33,
+     "anchors": [
+      "get_columns",
+      "list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py",
+     "symbol": "IndiaComplianceAPIUsageReport.get_data",
+     "start": 97,
+     "end": 104,
+     "anchors": [
+      "get_data",
+      "list"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/india_compliance_api_usage/india_compliance_api_usage.py",
+     "symbol": "IndiaComplianceAPIUsageReport._get_api_requests_query",
+     "start": 153,
+     "end": 160,
+     "anchors": [
+      "_get_api_requests_query",
+      "integration_requests"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/india_compliance_api_usage/test_india_compliance_api_usage.py",
+     "symbol": "TestIndiaComplianceAPIUsage.test_api_usage_counts_only_india_compliance_requests"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-122",
+   "package": "I-RPT",
+   "title": "Force a registration lookup",
+   "kind": "integration",
+   "applies_to": [
+    "GSTIN",
+    "Customer",
+    "Supplier"
+   ],
+   "trigger": "client",
+   "statement": "On load bind a document click handler. Clicking an Update button disables every matching GSTIN button, shows a working label and awaits fresh status using the clicked party type and name and `force_update` true. The service parses string document context and bypasses freshness checks. On a truthy response repaint and mark updated, keeping buttons disabled.",
+   "conditions": [
+    "No GSTIN yields no response.",
+    "An omitted disabled argument in the button helper toggles current state.",
+    "The server method makes no permission check on the registration or the named party."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A failed request or empty response triggers a red retry alert and restores the enabled update controls."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The browser awaits the request. Repeated loads can register multiple handlers."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstin_status/gstin_status.js",
+     "symbol": "<module>",
+     "start": 80,
+     "end": 134,
+     "anchors": [
+      "update_gstin_details_btn",
+      "onload"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/gstin/gstin.py",
+     "symbol": "get_gstin_status",
+     "start": 157,
+     "end": 181,
+     "anchors": [
+      "get_gstin_status",
+      "gstin"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-009",
+   "package": "I-RPT",
+   "title": "Offer invoice filters by party",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Invoice",
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The browser limits company choices to India and permits a blank voucher type, Sales Invoice or Purchase Invoice. It exposes the customer only for sales and the supplier only for purchases. Both dates are required and default to one month ago and today. A blank status exposes the option to include inapplicable invoices. The company filter is optional and has no default. The status choices are blank, Pending, Generated, Cancelled, Failed, Not Applicable and Pending Cancellation, and the checkbox for inapplicable invoices has no default, so it starts unchecked.",
+   "conditions": [
+    "Party visibility follows the voucher type.",
+    "A selected status hides `show_not_applicable`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/e_invoice_summary/e_invoice_summary.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 65,
+     "anchors": [
+      "query_reports",
+      "Invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-121",
+   "package": "I-RPT",
+   "title": "Display registration health",
+   "kind": "report",
+   "applies_to": [
+    "GSTIN",
+    "Customer",
+    "Supplier"
+   ],
+   "trigger": "client",
+   "statement": "Offer blank or either party type and blank or Active, Cancelled, Inactive, Provisional or Suspended. Enable HTML with cell height 35. Escape status text and show Active green, Cancelled red and other listed states black. Show update time relatively and tag the button with registration, party type and party.",
+   "conditions": [
+    "Without row data leave the value unchanged. Other ordinary fields use default formatting."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The update button places the registration, party type and party name into HTML attributes without escaping, so a party name containing quote characters can break the button."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gstin_status/gstin_status.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 78,
+     "anchors": [
+      "query_reports",
+      "GSTIN"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-059",
+   "package": "I-RPT",
+   "title": "Trace returned goods to original challans",
+   "kind": "report",
+   "applies_to": [
+    "Stock Entry",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "report:GST Job Work Stock Movement",
+   "statement": "For Table 5A join submitted documents to children by parent and left join Dynamic Link by parent alone. Use linked type and name for the original challan and look up its posting date by matching Stock Entry or Subcontracting Receipt name and type. Material Transfer stock returns use billing origin as worker, destination as company, stock entry name and item unit. Non-return receipts use supplier and company GSTINs, supplier delivery note as challan, receipt name as original invoice and stock unit.",
+   "conditions": [
+    "Apply I-RPT-056 and any company registration selection to the company side.",
+    "Require differing registrations, replacing nulls with blank on both stock sides but only the supplier side of receipts."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Sort each source by document name descending. Null code falls back to item name. Missing supplier, place, description, challan or delivery note becomes blank. Multiple links can repeat an item.",
+    "Retain the base grand total and substitute Not Defined for a null treatment. The report keeps incomplete challans even though the export can omit them."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py",
+     "symbol": "JobWorkMovement.data",
+     "start": 44,
+     "end": 48,
+     "anchors": [
+      "data",
+      "get_query_table_5A_se"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_job_work_stock_movement/gst_job_work_stock_movement.py",
+     "symbol": "JobWorkMovement.get_columns_table_5A",
+     "start": 127,
+     "end": 146,
+     "anchors": [
+      "get_columns_table_5A",
+      "gstin_column"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_data.py",
+     "symbol": "ITC04Query.get_base_query_table_5A",
+     "start": 129,
+     "end": 158,
+     "anchors": [
+      "get_base_query_table_5A",
+      "doc_item"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_data.py",
+     "symbol": "ITC04Query.get_query_table_5A_se",
+     "start": 160,
+     "end": 184,
+     "anchors": [
+      "get_query_table_5A_se"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_data.py",
+     "symbol": "ITC04Query.get_query_table_5A_sr",
+     "start": 186,
+     "end": 209,
+     "anchors": [
+      "get_query_table_5A_sr"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_data.py",
+     "symbol": "ITC04Query.get_challan_date_query",
+     "start": 224,
+     "end": 232,
+     "anchors": [
+      "get_challan_date_query",
+      "ref_doc"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/itc_04/itc_04_export.py",
+     "symbol": "process_table_5a_data",
+     "start": 150,
+     "end": 154,
+     "anchors": [
+      "invoice_data",
+      "invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-095",
+   "package": "I-RPT",
+   "title": "Apply sales category selections and operator tags",
+   "kind": "report",
+   "applies_to": [
+    "Sales Invoice"
+   ],
+   "trigger": "report:GST Sales Register",
+   "statement": "When filtering, reset predicate results per row and test the requested category directly. For matches set that category and derive its type and subcategory. Keep matches when no subcategory is requested or when it equals either ordinary subcategory or operator supply type. Then process the full original list so retained references also receive ordinary classification where still unset.",
+   "conditions": [
+    "Any operator GSTIN qualifies for the operator filter.",
+    "During general processing fill a missing operator tag only for an operator GSTIN."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Reverse charge selects section 9(5), otherwise collection under section 52. An unknown category has no predicate mapping.",
+    "The category filter can match overlapping conditions directly. In particular the nil group tests treatment and absence of operator reverse charge even for export rows.",
+    "The operator filter sets only the operator supply type on a match, so the general pass that follows assigns the ordinary category and subcategory to those same rows, replacing the operator category the filter had written."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_sales_register/gst_sales_register.py",
+     "symbol": "get_data",
+     "start": 44,
+     "end": 51,
+     "anchors": [
+      "invoice_category",
+      "gstr1_invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "<module>",
+     "start": 339,
+     "end": 340,
+     "anchors": [
+      "is_ecommerce_sales_invoice",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "<module>",
+     "start": 392,
+     "end": 397,
+     "anchors": [
+      "set_for_ecommerce_supply_type",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "<module>",
+     "start": 504,
+     "end": 522,
+     "anchors": [
+      "assign_categories",
+      "invoice"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "GSTR1Invoices.get_filtered_invoices",
+     "start": 559,
+     "end": 583,
+     "anchors": [
+      "get_filtered_invoices",
+      "invoices"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr1.py",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 44,
+     "anchors": [
+      "SUPECOM_52",
+      "Liable"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/gstr_1_data.py",
+     "symbol": "GSTR1CategoryConditions.is_nil_rated_exempted_non_gst_invoice",
+     "start": 281,
+     "end": 284,
+     "anchors": [
+      "is_nil_rated_exempted_non_gst_invoice",
+      "invoice"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_sales_register/test_sales_register.py",
+     "symbol": "TestSalesRegisterEcommerce.test_9_5_supply_categorisation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-044",
+   "package": "I-RPT",
+   "title": "Close the trial balance by account",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "report:GST Balance",
+   "statement": "In trial mode emit one row per distinct configured account in first occurrence order, including unused accounts. Show opening sides and period debit and credit with absent amounts zero. Put a positive closing balance on debit and otherwise its magnitude on credit, leaving the opposite column zero.",
+   "conditions": [
+    "Summary is off and configured accounts exist."
+   ],
+   "steps": [],
+   "formula": "Closing balance = opening debit + period debit \u2212 opening credit \u2212 period credit, in cached company default currency without further rounding.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.get_columns",
+     "start": 135,
+     "end": 189,
+     "anchors": [
+      "get_columns",
+      "company_currency"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.get_trial_balance_data",
+     "start": 229,
+     "end": 253,
+     "anchors": [
+      "_dict",
+      "data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/test_gst_balance.py",
+     "symbol": "TestGSTBalance.test_trial_balance_reports_the_invoice_tax"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/test_gst_balance.py",
+     "symbol": "TestGSTBalance.test_balances_are_split_by_company_gstin"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-042",
+   "package": "I-RPT",
+   "title": "Group permitted ledger rows and warn",
+   "kind": "report",
+   "applies_to": [
+    "GL Entry"
+   ],
+   "trigger": "report:GST Balance",
+   "statement": "Apply row permissions, zero cancellation flag, selected company, configured account membership, I-RPT-041 and the mode's date predicates. Sum debit and credit separately by account and company registration. If any group lacks a registration, latch a warning for this report before further filtering. Return a red accuracy warning directing the user to repair registrations, or no message when all groups have registrations.",
+   "conditions": [
+    "At least one configured account exists.",
+    "Either opening or activity can trigger the warning in trial mode."
+   ],
+   "steps": [],
+   "formula": "Each account and GSTIN group totals `debit` and `credit` independently.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Unregistered groups do not prevent results, even for a selected registration."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "execute",
+     "start": 30,
+     "end": 53,
+     "anchors": [
+      "execute",
+      "validate_company_access"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.__init__",
+     "start": 93,
+     "end": 95,
+     "anchors": [
+      "gst_accounts",
+      "get_all_gst_accounts"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.get_gl_rows",
+     "start": 293,
+     "end": 298,
+     "anchors": [
+      "get_gl_rows",
+      "condition"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/gst_balance.py",
+     "symbol": "GSTBalanceReport.get_gl_query",
+     "start": 300,
+     "end": 321,
+     "anchors": [
+      "get_gl_query"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/gst_balance/test_gst_balance.py",
+     "symbol": "TestGSTBalance.test_missing_company_gstin_warns_without_blocking"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-RPT-139",
+   "package": "I-RPT",
+   "title": "Read credit received by a branch",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Invoice",
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "report:ISD Invoice Register",
+   "statement": "For submitted recipient invoices in the company's inclusive posting range left join source items by parent and recipient parent type. Group by recipient name and ineligibility flag. Show distributor party and recipient company registrations, company place, recipient invoice, distribution link, external number, date, note flag and eligibility. Order newest date first then name ascending.",
+   "conditions": [
+    "Apply exact optional company and party GSTINs and state under I-RPT-134. A truthy note filter requires credit note flag 1.",
+    "Only zero ineligibility displays Eligible."
+   ],
+   "steps": [],
+   "formula": "Received amounts = sums of distributed integrated, central, state and expense values and the sum of both distributed cess totals.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "No internal reference is required. Missing children can yield null sums.",
+    "A false credit-note filter leaves both notes and ordinary invoices in the result at stored signs.",
+    "The supplier and purchase reference filters are not applied to this view.",
+    "The ineligibility flag is a field of the recipient invoice header, so the grouping yields one row per invoice."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 15,
+     "anchors": [
+      "DISTRIBUTION_DOCTYPE",
+      "Distribution"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py",
+     "symbol": "get_recipient_invoice_data",
+     "start": 200,
+     "end": 249,
+     "anchors": [
+      "get_recipient_invoice_data",
+      "Recipient"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/isd_invoice_register.py",
+     "symbol": "_get_recipient_invoice_columns",
+     "start": 360,
+     "end": 400,
+     "anchors": [
+      "_get_recipient_invoice_columns",
+      "company_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/report/isd_invoice_register/test_isd_invoice_register.py",
+     "symbol": "TestISDInvoiceRegister.test_recipient_view_reports_received_itc"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "india_compliance/gst_india/report/hsn_wise_summary_of_outward_supplies/hsn_wise_summary_of_outward_supplies.py",
+   "symbol": "get_columns",
+   "start": 42,
+   "end": 128,
+   "rule_ids": [
+    "I-RPT-102",
+    "I-RPT-109"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/report/gst_account_wise_summary/gst_account_wise_summary.py",
+   "symbol": "AccountWiseSummary.get_taxes_for_docs",
+   "start": 215,
+   "end": 249,
+   "rule_ids": [
+    "I-RPT-022",
+    "I-RPT-026"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/report/e_invoice_summary/e_invoice_summary.py",
+   "symbol": "get_e_invoice_count",
+   "start": 150,
+   "end": 178,
+   "rule_ids": [
+    "I-RPT-018",
+    "I-RPT-173"
+   ]
+  },
+  {
+   "path": "india_compliance/gst_india/report/e_invoice_summary/e_invoice_summary.py",
+   "symbol": "get_invoices",
+   "start": 76,
+   "end": 146,
+   "rule_ids": [
+    "I-RPT-015",
+    "I-RPT-016"
+   ]
+  }
+ ]
+}

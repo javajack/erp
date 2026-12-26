@@ -1,5 +1,5 @@
 ---
-title: "I-REST: rules 241 to 252"
+title: "I-REST: rules 241 to 261"
 description: "Rule catalogue for Income tax, audit trail, VAT and remaining India compliance modules, part 3 of 3."
 sidebar:
   hidden: true
@@ -107,6 +107,10 @@ When submitted set loading, clear server error and stop for existing input error
 
 - Returned errors appear inline and prevent redirection.
 
+**Edge cases**
+
+- Stopping for an input error happens after loading is set and leaves it set.
+
 **Evidence** [AuthForm.vue L107–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/components/auth/AuthForm.vue#L107-L134) `<module>`; [AuthService.js L11–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/services/AuthService.js#L11-L23) `<module>`; [auth.js L46–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/store/modules/auth.js#L46-L49) `<module>`
 
 ---
@@ -148,8 +152,9 @@ Load subscription, consume the stored notice once and show registered email. Exa
 **Steps**
 
 1. Usage opens Integration Request filtered to the India Compliance API service. Only confirmed logout clears the secret and requests authentication.
+2. The action list also links to the community forum for India Compliance, a new bug report on the project repository and a support email to `api-support@indiacompliance.app`.
 
-**Evidence** [AccountPage.vue L6–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L6-L37) `<module>`; [AccountPage.vue L91–107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L91-L107) `<module>`; [AccountPage.vue L184–225](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L184-L225) `<module>`; [utils.js L1–3](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/utils.js#L1-L3) `<module>`
+**Evidence** [AccountPage.vue L6–37](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L6-L37) `<module>`; [AccountPage.vue L91–107](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L91-L107) `<module>`; [AccountPage.vue L184–225](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L184-L225) `<module>`; [utils.js L1–3](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/utils.js#L1-L3) `<module>`; [AccountPage.vue L41–61](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/AccountPage.vue#L41-L61) `<module>`
 
 ---
 
@@ -280,7 +285,179 @@ Prefill billing registration, business name, both address lines, city, state, co
 **Edge cases**
 
 - Serialized key order affects equality and local edits have no explicit rollback here.
+- If saving finds the authorization invalid, the billing update only clears the stored secret and returns, and the success alert is still shown.
+- Opening the editor or clearing the country assumes a country value is present, because it is lower-cased without a guard.
 
-**Evidence** [PaymentPage.vue L94–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L94-L130) `<module>`; [PaymentPage.vue L134–228](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L134-L228) `<module>`
+**Evidence** [PaymentPage.vue L94–130](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L94-L130) `<module>`; [PaymentPage.vue L134–228](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L134-L228) `<module>`; [account.js L44–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/store/modules/account.js#L44-L51) `<module>`; [PaymentPage.vue L183–196](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue#L183-L196) `<module>`
+
+---
+
+<a id="i-rest-253"></a>
+
+### I-REST-253 · Keep GST account and credential rows through company data deletion
+
+`data-model` · trigger `called-by:company transaction deletion` · applies to GST Account, GST Credential, Transaction Deletion Record · India-specific · confidence high
+
+When the ERP builds the list of document types that a company transaction deletion must leave alone, this app adds `GST Account` and `GST Credential` to the built-in exclusions, so the company-wise tax account mappings and portal credentials are not wiped with the transactions.
+
+**Evidence** [hooks.py L455–455](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L455-L455) `<module>`; [transaction_deletion_record.py L1215–1241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py#L1215-L1241) `get_doctypes_to_be_ignored`
+
+---
+
+<a id="i-rest-254"></a>
+
+### I-REST-254 · Let logs of electronic documents not block deletion
+
+`integration` · trigger `called-by:linked document checks` · applies to e-Waybill Log, e-Invoice Log · India-specific · confidence high
+
+The app registers `e-Waybill Log` and `e-Invoice Log` as link holders to ignore. A document that such a log points to can be deleted without the log counting as a linked record. For generic (dynamic) references the framework skips these logs in both the delete and the cancel check. For fixed link fields the registration applies to the delete check only.
+
+**Evidence** [hooks.py L458–458](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L458-L458) `<module>`; [delete_doc.py L336–349](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L336-L349) `get_linked_docs`; [delete_doc.py L429–439](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L429-L439) `get_dynamic_linked_docs`
+
+---
+
+<a id="i-rest-255"></a>
+
+### I-REST-255 · Sum tax columns when printing grouped items
+
+`calculation` · trigger `before_print` · applies to Sales Invoice, Sales Order, Purchase Invoice, Purchase Order, Delivery Note, Purchase Receipt, Quotation, Supplier Quotation · India-specific · confidence high
+
+When a printed transaction has `group_same_items` set, the ERP merges rows with the same item code by summing every field in the grouping list. The app adds `taxable_value`, `cgst_amount`, `sgst_amount`, `igst_amount`, `cess_amount` and `cess_non_advol_amount` to that list, so the merged printed row carries the totals of all merged rows for these values as well as quantity and amount.
+
+**Conditions**
+
+- `group_same_items` is set on a transaction type for which the ERP performs grouping before print.
+
+**Steps**
+
+1. Keep the first row per item code with the summed values, recompute its rate from amount and quantity (zero for zero quantity), renumber it and remove the later rows from the printed document.
+
+**Formula**
+
+Grouped value = sum of that field over all rows with the same item code.
+
+**Evidence** [hooks.py L526–533](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L526-L533) `<module>`; [accounts_controller.py L888–903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L888-L903) `AccountsController.before_print`; [accounts_controller.py L3060–3092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3060-L3092) `AccountsController.group_similar_items`
+
+---
+
+<a id="i-rest-256"></a>
+
+### I-REST-256 · Add India documentation links to the help menu
+
+`integration` · trigger `client` · applies to GST Settings, Company, Sales Invoice, Journal Entry, GSTR-1 · India-specific · confidence high
+
+The desk bundle registers documentation links per screen: for the India Compliance account page, GST Settings, Company, Sales Invoice (e-Waybill and e-Invoice), Stock Entry and Subcontracting Receipt (job work flow), Journal Entry (credit reversal), the GSTR-1 and GSTR 3B screens, the job work stock movement, balance, sales and purchase register reports, purchase reconciliation, the audit trail report and lower deduction certificates.
+
+**Edge cases**
+
+- Links for Sales Invoice and Stock Entry are appended to the lists already present, and the other screens have their list replaced. The Stock Entry append assumes the ERP has already created that list.
+
+**Evidence** [help_links.js L1–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/help_links.js#L1-L75) `<module>`; [help_links.js L77–149](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/help_links.js#L77-L149) `<module>`
+
+---
+
+<a id="i-rest-257"></a>
+
+### I-REST-257 · Drop the warning colour from empty pending cards
+
+`report` · trigger `client` · applies to Number Card · India-specific · confidence high
+
+Before drawing the number cards `Pending e-Waybill`, `Pending e-Invoices` and `Invoice Cancelled But Not e-Invoice`, the app removes the configured colour when the card has no truthy display value, such as a plain numeric zero count. Other cards, and these cards with a value, keep their colour.
+
+**Conditions**
+
+- The card name is one of the three listed and its formatted value is falsy at render time.
+
+**Evidence** [custom_number_card.js L1–17](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/custom_number_card.js#L1-L17) `<module>`; [number_card_widget.js L219–231](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/widgets/number_card_widget.js#L219-L231) `<module>`
+
+---
+
+<a id="i-rest-258"></a>
+
+### I-REST-258 · Require the ERP application
+
+`integration` · trigger `before_install` · applies to Installed Application · India-specific · confidence high
+
+The app declares `frappe/erpnext` as a required application. The framework installer reads that list and installs each listed application before it installs this one.
+
+**Evidence** [hooks.py L9–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L9-L9) `<module>`; [installer.py L310–313](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/installer.py#L310-L313) `install_app`
+
+---
+
+<a id="i-rest-259"></a>
+
+### I-REST-259 · Custom default rate removes the negative sign on sales reverse charge rows
+
+`calculation` · trigger `called-by:modify_tax_defaults` · applies to Sales Taxes and Charges Template · India-specific · confidence high
+
+When the company default GST rate differs from 18, the shipped tax rows are rescaled by testing the absolute value of each shipped rate against 18 and then assigning a new unsigned value: the chosen rate, or half of it rounded to three decimals. A shipped negative rate therefore becomes positive. In the shipped data the sales reverse charge templates hold negative reverse charge rows (`Output Tax SGST RCM`, `Output Tax CGST RCM`, `Output Tax IGST RCM`), and the new template takes its row rate from this value, so with a custom rate these rows add tax instead of cancelling the forward tax rows. With a rate of exactly 18 the shipped data is used unchanged and the signs stay. The setup wizard reaches this with the rate entered there (`default_gst_rate`) through `make_default_tax_templates`.
+
+**Conditions**
+
+- The default rate, parsed to three decimals, is not equal to 18.
+- The template title does not already exist for the company.
+
+**Edge cases**
+
+- A sales invoice using such a template would charge the reverse charge rows as additional tax; this is read from the code and data and was not run.
+
+**Porting notes**
+
+- Keep the sign of the shipped rate when rescaling, unless the current behaviour must be reproduced.
+
+**Open questions**
+
+- Whether a later step corrects the sign of already created templates was not found in the creation path.
+
+**Formula**
+
+New rate = chosen rate if |shipped rate| = 18, otherwise chosen rate / 2 rounded to 3 decimals; the sign of the shipped rate is discarded.
+
+**Evidence** [company.py L218–233](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/company.py#L218-L233) `<module>`; [tax_defaults.json L812–826](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/data/tax_defaults.json#L812-L826) `<module>`; [tax_defaults.json L841–848](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/data/tax_defaults.json#L841-L848) `<module>`; [taxes_setup.py L134–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/operations/taxes_setup.py#L134-L159) `make_taxes_and_charges_template`; [setup_wizard.py L127–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L127-L132) `setup_tax_template`
+
+---
+
+<a id="i-rest-260"></a>
+
+### I-REST-260 · Wizard marks this app set up when the base setup is already done
+
+`automation` · trigger `client` · applies to Installed Application · confidence high
+
+Before the setup wizard loads, if the list of apps that have completed the wizard (`setup_wizard_completed_apps`) is non-empty and includes `erpnext`, the browser skips the India Compliance slide changes and calls `enable_setup_wizard_complete`, then clears the toolbar cache when the call returns. The server-side effect and its role check are stated in [I-REST-068](/kb/rules/i-rest-1/#i-rest-068). Otherwise the method is not called by this script.
+
+**Conditions**
+
+- `setup_wizard_completed_apps` includes `erpnext` at wizard load.
+
+**Edge cases**
+
+- No company country is checked on this path.
+
+**Evidence** [setup_wizard.js L3–11](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/setup_wizard.js#L3-L11) `<module>`; [setup_wizard.js L29–36](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/setup_wizard.js#L29-L36) `complete_setup_wizard`; [setup_wizard.py L19–29](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L19-L29) `enable_setup_wizard_complete`
+
+---
+
+<a id="i-rest-261"></a>
+
+### I-REST-261 · C-Form invoice details are not re-read on the server
+
+`validation` · trigger `validate` · applies to C-Form · India-specific · confidence high
+
+The server check of a C-Form reads only the applicability and current tag of each named invoice. It does not fetch or compare the invoice date, territory, net total or grand total held on the row; those are filled only when a caller asks `get_invoice_details` for one invoice. Rows created by import or through the programming interface keep whatever values they were given, and these are what get summed into the invoiced total.
+
+**Conditions**
+
+- A C-Form is saved with invoice rows.
+
+**Edge cases**
+
+- A row without an invoice number can still carry a grand total that is counted by [I-REST-045](/kb/rules/i-rest-1/#i-rest-045).
+- A later change or a different customer or company on the invoice is not detected by this check.
+
+**Porting notes**
+
+- Derive the row values on the server from the invoice if the total is meant to be reliable.
+
+**Evidence** [c_form.py L16–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.py#L16-L23) `CForm.validate`; [c_form.py L83–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.py#L83-L85) `CForm.set_total_invoiced_amount`; [c_form.py L88–102](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.py#L88-L102) `CForm.get_invoice_details`
 
 ---

@@ -320,6 +320,8 @@ Exploded material rows are child records named by a random hash with changes tra
 
 **Evidence** [bom_explosion_item.json L179–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.json#L179-L179) `<module>`; [bom_explosion_item.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.json#L3-L3) `<module>`; [bom_explosion_item.json L192–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.json#L192-L192) `<module>`; [bom_explosion_item.py L8–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.py#L8-L34) `<module>`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-027"></a>
@@ -415,6 +417,8 @@ The design tree view works on three hidden tables, items, operations and materia
 The raw material costing basis (mandatory, default Valuation Rate, or Last Purchase Rate or Price List) may change after submission. Price list fields show only for Price List; warehouse based rating and the default warehouse show only for Valuation Rate. Currency is mandatory, conversion rate defaults to 1 with 9 decimals, and total raw material cost is read only. These fields sit on a costing tab that appears only after the record has been saved, and the total raw material cost is not carried to a copy.
 
 **Evidence** [bom_creator.json L160–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L160-L238) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`; [bom_creator.json L154–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L154-L159) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -547,6 +551,8 @@ Each batch row records its level, batch number, the hidden list of BOMs updated 
 The BOM Update Tool is a single record page that is read only as a document, hides the toolbar and cannot be created from a list.
 
 **Evidence** [bom_update_tool.json L62–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json#L62-L62) `<module>`; [bom_update_tool.json L78–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json#L78-L78) `<module>`; [bom_update_tool.json L61–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json#L61-L61) `<module>`; [bom_update_tool.json L58–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json#L58-L58) `<module>`; [bom_update_tool.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json#L3-L3) `<module>`; [bom_update_tool.py L18–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.py#L18-L29) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -752,6 +758,8 @@ On a Production Plan, including non stock items (`include_non_stock_items`), inc
 
 **Evidence** [production_plan.json L225–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L225-L243) `<module>`; [production_plan.json L319–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L319-L352) `<module>`; [production_plan.json L441–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L441-L452) `<module>`; [production_plan.py L53–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L53-L129) `<module>`
 
+**Audit** round 3 (after the re-read): incomplete
+
 ---
 
 <a id="e-mfg-bom-plan-063"></a>
@@ -835,6 +843,8 @@ System Manager, Sales User, Sales Manager, Manufacturing User and Manufacturing 
 A Sales Forecast row requires an item (`item_code`), which is read only. The item name, the sales unit (`uom`, taken from the item sales unit when empty), the delivery date and the warehouse are read only, and the demand quantity (`demand_qty`) is non negative and editable.
 
 **Evidence** [sales_forecast_item.json L17–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json#L17-L72) `<module>`; [sales_forecast_item.py L8–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.py#L8-L26) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -947,6 +957,8 @@ When operations and job cards are not enabled in Manufacturing Settings, a BOM w
 - On the design form the tracking box is disabled only while it is unticked.
 
 **Evidence** [bom.js L273–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L273-L292) `<module>`; [bom_creator.js L45–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L45-L68) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1516,5 +1528,7 @@ A new record takes the user's default company, and the company's currency follow
 A draft with a design file, company and item is saved as soon as the file is attached, or when the item is chosen on a new record, so the server reads the file.
 
 **Evidence** [bom_creator.js L84–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L84-L87) `<module>`; [bom_creator.js L102–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L102-L110) `<module>`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---

@@ -1,0 +1,1564 @@
+{
+ "package": "H-RECRUIT-PERF",
+ "round": 3,
+ "population": {
+  "rules": 464,
+  "money_rules": 43,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "H-RECRUIT-PERF-239",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Offer: offer letter preview",
+   "kind": "report",
+   "applies_to": [
+    "Job Offer"
+   ],
+   "trigger": "client",
+   "statement": "The offer letter preview is redrawn on refresh, on opening the printing tab and when the print format, signature or letter head changes. For a cancelled offer (`docstatus` 2) no print format is passed, so the preview is left empty, as it also is when no print format is chosen.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_offer/job_offer.js",
+     "symbol": "<module>",
+     "start": 78,
+     "end": 88,
+     "anchors": [
+      "offer_letter_print_format",
+      "render_offer_letter_preview",
+      "letter_head"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_offer/job_offer.js",
+     "symbol": "<module>",
+     "start": 115,
+     "end": 119,
+     "anchors": [
+      "on_tab_change",
+      "capture_tab_view",
+      "get_active_tab"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_offer/job_offer.js",
+     "symbol": "<module>",
+     "start": 168,
+     "end": 174,
+     "anchors": [
+      "render_offer_letter_preview",
+      "print_utils",
+      "render_print_preview"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/public/js/utils/print_utils.js",
+     "symbol": "render_print_preview",
+     "start": 12,
+     "end": 45,
+     "anchors": [
+      "render_print_preview",
+      "print_format"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-061",
+   "package": "H-RECRUIT-PERF",
+   "title": "Goal: fields description to employee_name",
+   "kind": "data-model",
+   "applies_to": [
+    "Goal"
+   ],
+   "trigger": "validate",
+   "statement": "Field group 2 of Goal is defined as follows. `description` is formatted text. `lft` is a whole number, read-only, hidden, not carried over when the record is copied or amended. `rgt` is a whole number, read-only, hidden, not carried over when the record is copied or amended. `is_group` is a yes or no flag, fixed once it has been set. Its default is unticked. `old_parent` is a link to Goal, hidden. `parent_goal` is a link to Goal. It is shown only when `employee` is filled. `kra` is a link to KRA. It is filled from `kra` of the record chosen in `parent_goal`. It is shown only when `employee` is filled. It becomes mandatory when there is no `parent_goal` and `appraisal_cycle` is filled. It becomes read-only when `parent_goal` is filled. `appraisal_cycle` is a link to Appraisal Cycle, fixed once it has been set. It is filled from `appraisal_cycle` of the record chosen in `parent_goal`. It is shown only when `employee` is filled. It becomes read-only when `parent_goal` is filled. `employee_name` is a short text, read-only. It is filled from `employee_name` of the record chosen in `employee`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.json",
+     "symbol": "<module>",
+     "start": 86,
+     "end": 163,
+     "anchors": [
+      "description",
+      "is_group",
+      "old_parent"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.py",
+     "symbol": "Goal",
+     "start": 16,
+     "end": 17,
+     "anchors": [
+      "NestedSet"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-280",
+   "package": "H-RECRUIT-PERF",
+   "title": "Appointment Letter: title, date and number formatting",
+   "kind": "report",
+   "applies_to": [
+    "Appointment Letter"
+   ],
+   "trigger": "called-by:AppointmentLetter.get_placeholders",
+   "statement": "A linked title is read from the named record only when a link is filled, otherwise nothing is returned. A date is written in the long global format, or as empty text when missing. A number is written in the shortest general form without trailing zeros, and as empty text when missing or zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appointment_letter/appointment_letter.py",
+     "symbol": "get_title",
+     "start": 134,
+     "end": 135,
+     "anchors": [
+      "get_title",
+      "title_field",
+      "get_cached_value"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appointment_letter/appointment_letter.py",
+     "symbol": "format_date",
+     "start": 138,
+     "end": 139,
+     "anchors": [
+      "format_date",
+      "global_date_format",
+      "date"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appointment_letter/appointment_letter.py",
+     "symbol": "format_number",
+     "start": 142,
+     "end": 143,
+     "anchors": [
+      "format_number",
+      "value",
+      "return"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-047",
+   "package": "H-RECRUIT-PERF",
+   "title": "Employee Performance Feedback: fields employee_name to reviewer_name",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Performance Feedback"
+   ],
+   "trigger": "validate",
+   "statement": "Field group 1 of Employee Performance Feedback is defined as follows. `employee_name` is a short text, read-only. It is filled from `employee_name` of the record chosen in `employee`. `section_break_3` is a layout section. It is shown only when `employee` is filled. `total_score` is a decimal number, read-only. `feedback` is formatted text, mandatory. `added_on` is a date and time, mandatory. Its default is Now, the current date and time. `employee` is a link to Employee, mandatory. `appraisal` is a link to Appraisal, mandatory. `reviewer_designation` is a link to Designation, read-only. It is filled from `designation` of the record chosen in `reviewer`. `reviewer` is a link to Employee, mandatory, not restricted by user permissions. `reviewer_name` is a short text, read-only. It is filled from `employee_name` of the record chosen in `reviewer`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.json",
+     "symbol": "<module>",
+     "start": 35,
+     "end": 116,
+     "anchors": [
+      "employee_name",
+      "section_break_3",
+      "total_score"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.py",
+     "symbol": "EmployeePerformanceFeedback",
+     "start": 14,
+     "end": 15,
+     "anchors": [
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-272",
+   "package": "H-RECRUIT-PERF",
+   "title": "Appointment Letter: body read from the template",
+   "kind": "defaulting",
+   "applies_to": [
+    "Appointment Letter"
+   ],
+   "trigger": "called-by:AppointmentLetter.before_insert",
+   "statement": "The template body is the `letter_body` of the Appointment Letter Template named in `appointment_letter_template`. When no template is chosen nothing is returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appointment_letter/appointment_letter.py",
+     "symbol": "AppointmentLetter.get_template_body",
+     "start": 41,
+     "end": 45,
+     "anchors": [
+      "get_template_body",
+      "appointment_letter_template",
+      "get_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-218",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Applicant: schedule interview dialog",
+   "kind": "automation",
+   "applies_to": [
+    "Job Applicant"
+   ],
+   "trigger": "client",
+   "statement": "The schedule dialog requires `interview_type`, a date `scheduled_on` defaulting to today, `from_time` and `to_time`, and lets the user edit a list of interviewers. Interview type choices are limited, when the applicant has a `designation`, to types of that designation or with none. Picking a type replaces the interviewers with those returned by `get_interviewers`. Confirming calls `schedule_interview`; on success the dialog closes and the interview summary reloads.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_applicant/job_applicant.js",
+     "symbol": "<module>",
+     "start": 146,
+     "end": 236,
+     "anchors": [
+      "show_schedule_interview_dialog",
+      "with_doctype",
+      "show_schedule_dialog"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-402",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Offer: one open offer per applicant email",
+   "kind": "validation",
+   "applies_to": [
+    "Job Offer"
+   ],
+   "trigger": "validate",
+   "statement": "Another offer with the same `applicant_email` that is not cancelled and whose `status` is neither Rejected nor Cancelled blocks saving.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An open offer already exists for the email address."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_offer/job_offer.py",
+     "symbol": "JobOffer.validate_duplicate_job_offer",
+     "start": 76,
+     "end": 91,
+     "anchors": [
+      "validate_duplicate_job_offer",
+      "applicant_email",
+      "get_link_to_form"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-267",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Applicant: hiring pipeline columns",
+   "kind": "data-model",
+   "applies_to": [
+    "Job Applicant"
+   ],
+   "trigger": "called-by:create_kanban_board",
+   "statement": "The hiring pipeline board is defined by the constant `KANBAN_COLUMNS`, with the columns Open, Replied, Shortlisted and Accepted in that order. Replied is marked orange, Shortlisted blue and Accepted green. The statuses Rejected and Hold have no column.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_applicant/job_applicant.py",
+     "symbol": "<module>",
+     "start": 123,
+     "end": 128,
+     "anchors": [
+      "KANBAN_COLUMNS"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-027",
+   "package": "H-RECRUIT-PERF",
+   "title": "Department Approver: record type and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Department Approver"
+   ],
+   "trigger": "validate",
+   "statement": "Department Approver is a child table whose rows exist only inside a parent record. Rows receive random names. Its fields are these. `approver` is a link to User, mandatory, not restricted by user permissions.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/department_approver/department_approver.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 10,
+     "anchors": [
+      "autoname",
+      "doctype"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/department_approver/department_approver.json",
+     "symbol": "<module>",
+     "start": 24,
+     "end": 35,
+     "anchors": [
+      "sort_field",
+      "permissions"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/department_approver/department_approver.json",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 22,
+     "anchors": [
+      "approver"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/department_approver/department_approver.py",
+     "symbol": "DepartmentApprover",
+     "start": 12,
+     "end": 13,
+     "anchors": [
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-201",
+   "package": "H-RECRUIT-PERF",
+   "title": "Interview: rescheduling",
+   "kind": "state",
+   "applies_to": [
+    "Interview"
+   ],
+   "trigger": "client",
+   "statement": "A saved interview that is not cancelled and has `status` Pending offers rescheduling. The dialog requires a date and both times, prefilled from `scheduled_on`, `from_time` and `to_time`, and calls the server method `reschedule_interview`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/interview/interview.js",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 39,
+     "anchors": [
+      "add_custom_buttons",
+      "__islocal",
+      "add_custom_button"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/interview/interview.js",
+     "symbol": "<module>",
+     "start": 85,
+     "end": 128,
+     "anchors": [
+      "show_reschedule_dialog",
+      "scheduled_on",
+      "from_time"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-396",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Offer: linked employee on the form",
+   "kind": "state",
+   "applies_to": [
+    "Job Offer"
+   ],
+   "trigger": "onload",
+   "statement": "The form receives the Employee whose `job_offer` is this offer, or empty text when there is none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_offer/job_offer.py",
+     "symbol": "JobOffer.onload",
+     "start": 27,
+     "end": 29,
+     "anchors": [
+      "get_value",
+      "job_offer",
+      "set_onload"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-016",
+   "package": "H-RECRUIT-PERF",
+   "title": "Appraisal Cycle: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Appraisal Cycle"
+   ],
+   "trigger": "validate",
+   "statement": "The Appraisal Cycle definition grants rights by role as follows, and lists no right that is not named here. System Manager may create, delete, email, export, print, read, report, share, write. HR Manager may create, delete, email, export, print, read, report, share, write. HR User may create, email, export, print, read, report, share, write. Employee may email, export, print, read, report, select, share.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appraisal_cycle/appraisal_cycle.json",
+     "symbol": "<module>",
+     "start": 212,
+     "end": 258,
+     "anchors": [
+      "role"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py",
+     "symbol": "AppraisalCycle",
+     "start": 11,
+     "end": 12,
+     "anchors": [
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-315",
+   "package": "H-RECRUIT-PERF",
+   "title": "Appraisal Template: weightages total 100",
+   "kind": "validation",
+   "applies_to": [
+    "Appraisal Template"
+   ],
+   "trigger": "validate",
+   "statement": "Both the goals (`goals`) and the rating criteria (`rating_criteria`) of a template, when they have rows, must have `per_weightage` adding up to 100 after rounding to 2 decimals.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A table weightage total differs from 100."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appraisal_template/appraisal_template.py",
+     "symbol": "AppraisalTemplate.validate",
+     "start": 14,
+     "end": 16,
+     "anchors": [
+      "validate_total_weightage",
+      "rating_criteria",
+      "validate"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/mixins/appraisal.py",
+     "symbol": "AppraisalMixin.validate_total_weightage",
+     "start": 9,
+     "end": 21,
+     "anchors": [
+      "validate_total_weightage",
+      "table_name",
+      "table_label"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-416",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Offer: solving the base for a target CTC",
+   "kind": "calculation",
+   "applies_to": [
+    "Job Offer"
+   ],
+   "trigger": "called-by:_resolve_base_for_target",
+   "statement": "Bases are rounded to 2 decimals and the tolerance is 0.01. Two trial bases are taken, the target divided by the periods per year (by frequency, else 12) and half of it. If CTC rises between them, a straight line is solved and accepted when within tolerance, else bisection is used. Bisection doubles the upper bound up to 20 times until it reaches the target, then halves the interval for at most 60 steps and returns the upper end. When CTC is flat the lower trial base may be returned. A target of 0 or less gives 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "If the target is still not reached after the last doubling, the doubled upper bound is returned although it misses the target."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/utils.py",
+     "symbol": "solve_base_for_ctc",
+     "start": 181,
+     "end": 257,
+     "anchors": [
+      "BASE_PRECISION",
+      "CTC_SOLVER_TOLERANCE",
+      "CTC_SOLVER_BRACKET_EXPANSIONS"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_offer/job_offer.py",
+     "symbol": "_resolve_base_for_target",
+     "start": 339,
+     "end": 348,
+     "anchors": [
+      "_resolve_base_for_target",
+      "target_ctc",
+      "CTC_SOLVER_TOLERANCE"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-029",
+   "package": "H-RECRUIT-PERF",
+   "title": "Employee Document: record type and naming",
+   "kind": "data-model",
+   "applies_to": [
+    "Employee Document"
+   ],
+   "trigger": "validate",
+   "statement": "Employee Document is a child table whose rows exist only inside a parent record. Records may be renamed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/employee_document/employee_document.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 19,
+     "anchors": [
+      "doctype",
+      "field_order"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/employee_document/employee_document.json",
+     "symbol": "<module>",
+     "start": 77,
+     "end": 93,
+     "anchors": [
+      "sort_field",
+      "permissions"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/employee_document/employee_document.py",
+     "symbol": "EmployeeDocument",
+     "start": 8,
+     "end": 28,
+     "anchors": [
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-351",
+   "package": "H-RECRUIT-PERF",
+   "title": "Goal: adding from the tree",
+   "kind": "automation",
+   "applies_to": [
+    "Goal"
+   ],
+   "trigger": "api:add_tree_node",
+   "statement": "A new goal is built from the submitted form values. A parent given as the root label All Goals, or one that does not exist, is cleared. The goal is inserted with normal validation and permissions.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.py",
+     "symbol": "add_tree_node",
+     "start": 251,
+     "end": 259,
+     "anchors": [
+      "add_tree_node",
+      "make_tree_args",
+      "form_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-113",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Opening: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Job Opening"
+   ],
+   "trigger": "validate",
+   "statement": "The Job Opening definition grants rights by role as follows, and lists no right that is not named here. System Manager may create, delete, email, export, print, read, report, share, write. HR User may create, email, print, read, report, share, write. HR Manager may create, delete, email, export, print, read, report, share, write.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_opening/job_opening.json",
+     "symbol": "<module>",
+     "start": 297,
+     "end": 332,
+     "anchors": [
+      "role"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_opening/job_opening.py",
+     "symbol": "JobOpening",
+     "start": 19,
+     "end": 20,
+     "anchors": [
+      "WebsiteGenerator"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-345",
+   "package": "H-RECRUIT-PERF",
+   "title": "Goal: deletion",
+   "kind": "state",
+   "applies_to": [
+    "Goal"
+   ],
+   "trigger": "on_trash, after_delete",
+   "statement": "Deletion updates the tree and allows a root node to be deleted. After deletion the parent progress and the appraisal scores are recomputed. Deletion is refused while the goal still has child goals. The tree update ends by reloading the record, which restores `parent_goal` before the parent progress is recomputed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The goal has child goals."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.py",
+     "symbol": "Goal.on_trash",
+     "start": 48,
+     "end": 49,
+     "anchors": [
+      "on_trash",
+      "allow_root_deletion",
+      "NestedSet"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.py",
+     "symbol": "Goal.after_delete",
+     "start": 51,
+     "end": 53,
+     "anchors": [
+      "after_delete",
+      "update_parent_progress",
+      "update_goal_progress_in_appraisal"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "NestedSet.on_trash",
+     "start": 340,
+     "end": 344,
+     "anchors": [
+      "validate_if_child_exists",
+      "nsm_parent_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "NestedSet.validate_if_child_exists",
+     "start": 352,
+     "end": 357,
+     "anchors": [
+      "has_children"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/nestedset.py",
+     "symbol": "update_nsm",
+     "start": 61,
+     "end": 65,
+     "anchors": [
+      "reload"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 17,
+     "anchors": [
+      "parent_goal"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/test_goal.py",
+     "symbol": "TestGoal.test_update_parent_progress_on_goal_deletion"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-292",
+   "package": "H-RECRUIT-PERF",
+   "title": "Appraisal: rows copied from the appraisal template",
+   "kind": "defaulting",
+   "applies_to": [
+    "Appraisal"
+   ],
+   "trigger": "api:set_kras_and_rating_criteria",
+   "statement": "Without an `appraisal_template` nothing happens. Otherwise `appraisal_kra`, `self_ratings` and `goals` are emptied. Each template goal becomes a row with `kra` from `key_result_area` and the same `per_weightage`, in `goals` when `rate_goals_manually` is set and in `appraisal_kra` otherwise. Each rating criterion becomes a `self_ratings` row with `criteria` and `per_weightage`. Previously entered scores and ratings are lost.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appraisal/appraisal.py",
+     "symbol": "Appraisal.set_kras_and_rating_criteria",
+     "start": 96,
+     "end": 126,
+     "anchors": [
+      "set_kras_and_rating_criteria",
+      "appraisal_template",
+      "appraisal_kra"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-435",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Requisition: duplicate check",
+   "kind": "validation",
+   "applies_to": [
+    "Job Requisition"
+   ],
+   "trigger": "api:check_duplicate_job_requisition",
+   "statement": "Returns another requisition with the same `designation`, `department` and `requested_by` whose status is not Cancelled or Filled. It only informs; saving is not blocked on the server.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_requisition/job_requisition.py",
+     "symbol": "JobRequisition.check_duplicate_job_requisition",
+     "start": 20,
+     "end": 30,
+     "anchors": [
+      "check_duplicate_job_requisition",
+      "requested_by",
+      "exists"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-010",
+   "package": "H-RECRUIT-PERF",
+   "title": "Appraisal: fields self_score to remarks",
+   "kind": "data-model",
+   "applies_to": [
+    "Appraisal"
+   ],
+   "trigger": "validate",
+   "statement": "Field group 2 of Appraisal is defined as follows. `self_score` is a decimal number, read-only. `avg_feedback_score` is a decimal number, read-only, hidden. `employee_image` is an image attachment, hidden, editable after submission. It is filled from `image` of the record chosen in `employee`. `appraisal_template` is a link to Appraisal Template. It becomes mandatory when the record has already been saved. `amended_from` is a link to Appraisal, read-only, not carried over when the record is copied or amended. `reflections` is formatted text. `goals` is a table of Appraisal Goal rows. It is shown only when `rate_goals_manually` is ticked. `remarks` is free text. It is shown only when `rate_goals_manually` is ticked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appraisal/appraisal.json",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 237,
+     "anchors": [
+      "self_score",
+      "avg_feedback_score",
+      "employee_image"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appraisal/appraisal.py",
+     "symbol": "Appraisal",
+     "start": 16,
+     "end": 17,
+     "anchors": [
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-084",
+   "package": "H-RECRUIT-PERF",
+   "title": "Interview Feedback: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Interview Feedback"
+   ],
+   "trigger": "validate",
+   "statement": "The Interview Feedback definition grants rights by role as follows, and lists no right that is not named here. HR Manager may email, export, print, read, report, share. Interviewer may cancel, create, delete, email, export, print, read, report, share, submit, write. HR User may email, export, print, read, report, share.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/interview_feedback/interview_feedback.json",
+     "symbol": "<module>",
+     "start": 135,
+     "end": 168,
+     "anchors": [
+      "role"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/interview_feedback/interview_feedback.py",
+     "symbol": "InterviewFeedback",
+     "start": 12,
+     "end": 32,
+     "anchors": [
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-417",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Offer: rows of the pay breakup",
+   "kind": "calculation",
+   "applies_to": [
+    "Job Offer"
+   ],
+   "trigger": "called-by:compute_compensation",
+   "statement": "Periods per year are 12 for Monthly, 26 Fortnightly, 24 Bimonthly, 52 Weekly, 365 Daily, else 12. Only non statistical components with a non-zero amount are used. The rows are each earning, a gross pay summary (annual gross divided by periods), the employer contributions not left out, a cost to company summary (total CTC divided by periods, labelled differently when some contribution is hidden) and a take home summary of gross less the deductions counted in the total. Each row holds the per cycle amount, that amount times periods as yearly, and the currency. With no earnings or contributions there are no rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": "yearly = per_cycle * periods; take home = gross - deductions",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/utils.py",
+     "symbol": "get_breakup_rows",
+     "start": 269,
+     "end": 309,
+     "anchors": [
+      "get_breakup_rows",
+      "total_ctc",
+      "left_out"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/utils.py",
+     "symbol": "get_periods_per_year",
+     "start": 260,
+     "end": 266,
+     "anchors": [
+      "get_periods_per_year",
+      "salary_structure",
+      "salary_structure_assignment"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py",
+     "symbol": "<module>",
+     "start": 39,
+     "end": 45,
+     "anchors": [
+      "PERIODS_PER_YEAR",
+      "Monthly",
+      "Fortnightly"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_offer/job_offer.py",
+     "symbol": "compute_compensation",
+     "start": 292,
+     "end": 336,
+     "anchors": [
+      "compute_compensation",
+      "CTC_SOLVER_TOLERANCE",
+      "get_periods_per_year"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-342",
+   "package": "H-RECRUIT-PERF",
+   "title": "Goal: actions after saving",
+   "kind": "state",
+   "applies_to": [
+    "Goal"
+   ],
+   "trigger": "on_update",
+   "statement": "After a save the tree positions are maintained. For a goal that existed before: if the `kra` of a group goal changed, the `kra` of its direct children is overwritten by a database update without their validation, and the user is told; if the `parent_goal` changed, the old parent progress is refreshed. Then the current parent progress and the linked appraisal are refreshed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Only direct children are realigned; goals further down keep their old key result area. A change of appraisal cycle or employee on a parent is not copied to its children."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.py",
+     "symbol": "Goal.on_update",
+     "start": 33,
+     "end": 46,
+     "anchors": [
+      "on_update",
+      "doc_before_save",
+      "get_doc_before_save"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/goal/goal.py",
+     "symbol": "Goal.update_kra_in_child_goals",
+     "start": 93,
+     "end": 99,
+     "anchors": [
+      "update_kra_in_child_goals",
+      "doc_before_save",
+      "is_group"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-249",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Requisition: creating or linking a job opening",
+   "kind": "state",
+   "applies_to": [
+    "Job Requisition"
+   ],
+   "trigger": "client",
+   "statement": "When `status` is Open & Approved, the requisition offers to create a job opening through `make_job_opening`, or to associate an existing one with `associate_job_opening`. The openings offered are Open ones of the same company and designation, and of the same department when the requisition has one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_requisition/job_requisition.js",
+     "symbol": "<module>",
+     "start": 37,
+     "end": 83,
+     "anchors": [
+      "add_custom_button",
+      "open_mapped_doc",
+      "job_requisition"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-465",
+   "package": "H-RECRUIT-PERF",
+   "title": "Job Applicant: hire percentage ignores record permissions",
+   "kind": "report",
+   "applies_to": [
+    "Job Applicant"
+   ],
+   "trigger": "api:get_applicant_to_hire_percentage",
+   "statement": "This refines H-RECRUIT-PERF-395. After the permission check on Job Applicant, both counts are taken directly on the whole table, so applicants that the user could not list are included.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/job_applicant/job_applicant.py",
+     "symbol": "get_applicant_to_hire_percentage",
+     "start": 298,
+     "end": 307,
+     "anchors": [
+      "has_permission",
+      "total_applicants",
+      "count"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-140",
+   "package": "H-RECRUIT-PERF",
+   "title": "Training Event: fields event_name to company",
+   "kind": "data-model",
+   "applies_to": [
+    "Training Event"
+   ],
+   "trigger": "validate",
+   "statement": "Field group 1 of Training Event is defined as follows. `event_name` is a short text, mandatory, unique across records, not carried over when the record is copied or amended. `training_program` is a link to Training Program. `event_status` is a choice among Scheduled, Completed, Cancelled, mandatory, editable after submission. `has_certificate` is a yes or no flag. Its default is unticked. It is shown only when `type` is Seminar, Workshop, Conference or Exam. `type` is a choice among Seminar, Theory, Workshop, Conference, Exam, Internet, Self-Study, mandatory. `level` is a choice among blank, Beginner, Intermediate, Advance. It is shown only when `type` is Seminar, Workshop or Exam. `company` is a link to Company.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/training_event/training_event.json",
+     "symbol": "<module>",
+     "start": 40,
+     "end": 97,
+     "anchors": [
+      "event_name",
+      "training_program",
+      "event_status"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/training_event/training_event.py",
+     "symbol": "TrainingEvent",
+     "start": 13,
+     "end": 14,
+     "anchors": [
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-174",
+   "package": "H-RECRUIT-PERF",
+   "title": "Appraisal Cycle: appraisal summary indicators",
+   "kind": "report",
+   "applies_to": [
+    "Appraisal Cycle"
+   ],
+   "trigger": "client",
+   "statement": "A saved cycle calls `get_appraisal_cycle_summary` and shows four counts: appraisees, pending self appraisals, employees without feedback and employees without goals.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/appraisal_cycle/appraisal_cycle.js",
+     "symbol": "<module>",
+     "start": 149,
+     "end": 176,
+     "anchors": [
+      "show_appraisal_summary",
+      "__islocal",
+      "appraisal_cycle"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-139",
+   "package": "H-RECRUIT-PERF",
+   "title": "Training Event: record type and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Training Event"
+   ],
+   "trigger": "validate",
+   "statement": "Training Event is a standalone record type that is submittable, with draft, submitted and cancelled states. The record name is the value of `event_name`. The record is titled by `event_name`. Searching also matches `event_name`. Lists are sorted by `creation` in descending order by default. Records may be renamed. Records may be created by data import. Records appear in the global search.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/training_event/training_event.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 38,
+     "anchors": [
+      "autoname",
+      "doctype"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/training_event/training_event.json",
+     "symbol": "<module>",
+     "start": 200,
+     "end": 241,
+     "anchors": [
+      "sort_field",
+      "permissions"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/training_event/training_event.py",
+     "symbol": "TrainingEvent",
+     "start": 13,
+     "end": 14,
+     "anchors": [
+      "Document"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/training_event/training_event.json",
+     "symbol": "<module>",
+     "start": 235,
+     "end": 235,
+     "anchors": [
+      "show_name_in_global_search"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "H-RECRUIT-PERF-361",
+   "package": "H-RECRUIT-PERF",
+   "title": "Interview: offer to update the applicant",
+   "kind": "automation",
+   "applies_to": [
+    "Interview"
+   ],
+   "trigger": "on_submit",
+   "statement": "Cleared maps to the applicant status Accepted and Rejected to Rejected. A message with a button offers to set that status on the applicant; nothing changes unless the user clicks it. Other statuses show nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/interview/interview.py",
+     "symbol": "Interview.show_job_applicant_update_dialog",
+     "start": 87,
+     "end": 104,
+     "anchors": [
+      "show_job_applicant_update_dialog",
+      "job_applicant_status",
+      "get_job_applicant_status"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hr/doctype/interview/interview.py",
+     "symbol": "Interview.get_job_applicant_status",
+     "start": 106,
+     "end": 108,
+     "anchors": [
+      "get_job_applicant_status",
+      "status_map",
+      "Cleared"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "hrms/hr/doctype/job_opening/job_opening.py",
+   "symbol": "JobOpening.validate_current_vacancies",
+   "start": 74,
+   "end": 108,
+   "rule_ids": [
+    "H-RECRUIT-PERF-428",
+    "H-RECRUIT-PERF-429"
+   ]
+  },
+  {
+   "path": "hrms/hr/doctype/staffing_plan/staffing_plan.py",
+   "symbol": "StaffingPlan.validate_with_subsidiary_plans",
+   "start": 163,
+   "end": 205,
+   "rule_ids": [
+    "H-RECRUIT-PERF-449",
+    "H-RECRUIT-PERF-466"
+   ]
+  },
+  {
+   "path": "hrms/hr/doctype/department_approver/department_approver.py",
+   "symbol": "get_approvers",
+   "start": 18,
+   "end": 125,
+   "rule_ids": [
+    "H-RECRUIT-PERF-316",
+    "H-RECRUIT-PERF-317",
+    "H-RECRUIT-PERF-318",
+    "H-RECRUIT-PERF-319",
+    "H-RECRUIT-PERF-321"
+   ]
+  },
+  {
+   "path": "hrms/hr/doctype/appraisal/appraisal.py",
+   "symbol": "Appraisal.set_goal_score",
+   "start": 239,
+   "end": 268,
+   "rule_ids": [
+    "H-RECRUIT-PERF-299",
+    "H-RECRUIT-PERF-300",
+    "H-RECRUIT-PERF-311"
+   ]
+  }
+ ]
+}

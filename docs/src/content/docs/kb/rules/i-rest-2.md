@@ -546,7 +546,11 @@ For `Payment to Contractors and Professionals by Individual / HUF` use section `
 
 Walk the translation table in its own order, excluding unlisted fields. Sparse `pick` emits mapped fields only for present input keys, keeping explicit blanks. Reverse `pick_back` writes original keys where their mapped names are present. Complete `take` emits all mapped fields, using null for absent input so a later download can clear earlier data.
 
-**Evidence** [steps.py L13–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L13-L15) `pick`; [steps.py L18–20](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L18-L20) `pick_back`; [steps.py L23–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L23-L25) `take`
+**Conditions**
+
+- Callers: the GSTR-1 section mappers import `pick` and `pick_back` from the shared step module, and the inward-supply mappers (for example the invoice management mapper) import `take`.
+
+**Evidence** [steps.py L13–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L13-L15) `pick`; [steps.py L18–20](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L18-L20) `pick_back`; [steps.py L23–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L23-L25) `take`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`; [ims.py L25–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/ims.py#L25-L25) `<module>`
 
 **Tests cited** `TestReadStyles.test_pick_drops_what_the_portal_did_not_send`, `TestReadStyles.test_take_lands_every_field_absent_as_none`, `TestReadStyles.test_take_keeps_table_order`
 
@@ -563,12 +567,13 @@ Swap each key with its value, with the last key winning on collisions in `flip`.
 **Conditions**
 
 - The caller requests checked inversion.
+- Callers: the GSTR-1 section mappers import `flip` and `invert`.
 
 **Refused when**
 
 - If duplicate destinations reduce the key count raise a value error indicating that inversion would lose information.
 
-**Evidence** [steps.py L28–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L28-L30) `flip`; [steps.py L33–39](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L33-L39) `invert`
+**Evidence** [steps.py L28–30](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L28-L30) `flip`; [steps.py L33–39](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L33-L39) `invert`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
 ---
 
@@ -580,7 +585,11 @@ Swap each key with its value, with the last key winning on collisions in `flip`.
 
 Start a fresh mapping with only truthy defaults and values equal to zero, including false. Overlay the whole supplied row, so even explicit blank inputs override a default.
 
-**Evidence** [steps.py L42–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L42-L44) `with_defaults`
+**Conditions**
+
+- Callers: the GSTR-1 section mappers import `with_defaults`.
+
+**Evidence** [steps.py L42–44](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L42-L44) `with_defaults`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
 ---
 
@@ -595,8 +604,9 @@ Apply the caller's transformation in place to an existing field unless its value
 **Conditions**
 
 - The field is present and outside the four blank cases.
+- Callers: the GSTR-1 section mappers import `convert`.
 
-**Evidence** [steps.py L47–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L47-L52) `convert`; [steps.py L125–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L125-L126) `is_blank`
+**Evidence** [steps.py L47–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L47-L52) `convert`; [steps.py L125–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L125-L126) `is_blank`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
 ---
 
@@ -611,8 +621,9 @@ When a field is present replace its code in place by the table value if mapped. 
 **Conditions**
 
 - The field exists, including an explicit null.
+- Callers: the GSTR-1 section mappers import `remap`.
 
-**Evidence** [steps.py L55–60](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L55-L60) `remap`
+**Evidence** [steps.py L55–60](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L55-L60) `remap`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
 **Tests cited** `TestReadStyles.test_remap_keeps_an_unknown_code`
 
@@ -626,7 +637,11 @@ When a field is present replace its code in place by the table value if mapped. 
 
 Always write the lookup result back into the field, treating absence as a null lookup key and unmapped inputs as null. Return the same row. For differential rates one stays one, 0.65 stays 0.65 and a missing or null input becomes one.
 
-**Evidence** [steps.py L63–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L63-L67) `decode`; [gstr2.py L252–265](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr2.py#L252-L265) `<module>`
+**Conditions**
+
+- Callers: the GSTR-2A and 2B section mappers import `decode`.
+
+**Evidence** [steps.py L63–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L63-L67) `decode`; [gstr2.py L252–265](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr2.py#L252-L265) `<module>`; [b2b.py L19–19](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/sections/b2b.py#L19-L19) `<module>`
 
 **Tests cited** `TestReadStyles.test_decode_reads_an_unknown_code_as_none`, `TestReadStyles.test_decode_maps_a_missing_value_through_the_none_key`
 
@@ -643,6 +658,7 @@ For each item and each mapped amount field skip missing or blank values under [I
 **Conditions**
 
 - An item has a nonblank mapped field.
+- Callers: the GSTR-1 section mappers import `add_item_totals`.
 
 **Edge cases**
 
@@ -652,7 +668,7 @@ For each item and each mapped amount field skip missing or blank values under [I
 
 New total = (existing total or zero) + item amount, repeated in iteration order.
 
-**Evidence** [steps.py L73–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L73-L80) `add_item_totals`; [steps.py L125–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L125-L126) `is_blank`
+**Evidence** [steps.py L73–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L73-L80) `add_item_totals`; [steps.py L125–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L125-L126) `is_blank`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
 **Tests cited** `TestItemTotals.test_add_item_totals_accumulates_instead`
 
@@ -666,6 +682,10 @@ New total = (existing total or zero) + item amount, repeated in iteration order.
 
 For each requested name overwrite the same field on the invoice with the sum of truthy item values for that name, retaining negative amounts. Write zero even when no item contributes. Return the modified invoice. No currency conversion or rounding occurs.
 
+**Conditions**
+
+- Callers: the inward-supply download handler and the GSTR-2 export import `set_item_totals`.
+
 **Edge cases**
 
 - The item collection must be iterable for each requested field.
@@ -674,7 +694,7 @@ For each requested name overwrite the same field on the invoice with the sum of 
 
 Field total = sum of truthy item values starting at zero.
 
-**Evidence** [steps.py L83–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L83-L88) `set_item_totals`
+**Evidence** [steps.py L83–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L83-L88) `set_item_totals`; [gstr.py L12–12](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_2/gstr.py#L12-L12) `<module>`; [gstr_2_export.py L41–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L41-L41) `<module>`
 
 **Tests cited** `TestItemTotals.test_set_item_totals_replaces_what_the_row_had`, `TestItemTotals.test_set_item_totals_with_no_amounts_writes_zero`
 
@@ -688,7 +708,11 @@ Field total = sum of truthy item values starting at zero.
 
 Compute the grouping key and candidate header per row. Keep the first header per key, initializing the designated child field to an empty list even if present in the header. Append the writer's result for every row to its group in input order. Return groups by first encounter.
 
-**Evidence** [steps.py L94–102](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L94-L102) `groups_from_rows`
+**Conditions**
+
+- Callers: the GSTR-1 section mappers import `groups_from_rows`.
+
+**Evidence** [steps.py L94–102](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L94-L102) `groups_from_rows`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
 ---
 
@@ -700,7 +724,11 @@ Compute the grouping key and candidate header per row. Keep the first header per
 
 Derive one header per group, then yield each reader result with that child and the shared header in group and child order. A missing or false child collection yields nothing for that group.
 
-**Evidence** [steps.py L105–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L105-L111) `rows_from_groups`
+**Conditions**
+
+- Callers: the GSTR-1 section mappers import `rows_from_groups`.
+
+**Evidence** [steps.py L105–111](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L105-L111) `rows_from_groups`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`
 
 ---
 
@@ -712,7 +740,11 @@ Derive one header per group, then yield each reader result with that child and t
 
 Recursively omit dictionary entries whose original values are null, empty text, an empty dictionary or an empty list. Retain zero and false. Recurse through lists without dropping elements and return other values unchanged. A retained nested dictionary that becomes empty is not filtered again.
 
-**Evidence** [steps.py L114–122](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L114-L122) `strip_empty`; [steps.py L125–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L125-L126) `is_blank`
+**Conditions**
+
+- Callers: the GSTR-1 section mappers import `strip_empty`, and the GSTR-1 export imports it through the sections package.
+
+**Evidence** [steps.py L114–122](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L114-L122) `strip_empty`; [steps.py L125–126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/steps.py#L125-L126) `is_blank`; [_shared.py L19–33](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/gstr_1/sections/_shared.py#L19-L33) `<module>`; [gstr_1_export.py L42–42](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gstr_1/gstr_1_export.py#L42-L42) `<module>`
 
 ---
 
@@ -1130,6 +1162,10 @@ Check duplicate registration as in [I-REST-173](/kb/rules/i-rest-2/#i-rest-173).
 
 - GST Settings `autofill_party_info` and active API enable lookup unless `sandbox_mode` is set.
 
+**Edge cases**
+
+- Outside the live lookup branch the category suggestion is also recomputed when the registration has been cleared.
+
 **Evidence** [quick_entry.js L1–9](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/quick_entry.js#L1-L9) `<module>`; [quick_entry.js L88–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/quick_entry.js#L88-L129) `<module>`; [utils.js L360–385](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/utils.js#L360-L385) `<module>`
 
 ---
@@ -1150,6 +1186,10 @@ With live autofill, a missing or non-15-character registration resets postcode s
 
 1. Offer each address by index and postcode with its nonblank lines, city and state. Show only postcode in the input and remember the parsed index.
 2. On change consume and reset the index, applying its matching address. With no index use the first loosely matching address for a six-character postcode. Ignore unmatched addresses and refresh.
+
+**Edge cases**
+
+- With autofill configured but sandbox mode on, the registration guidance states that autofill is not supported in the sandbox.
 
 **Evidence** [quick_entry.js L402–473](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/quick_entry.js#L402-L473) `<module>`; [quick_entry.js L475–533](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/quick_entry.js#L475-L533) `<module>`
 
@@ -1298,11 +1338,15 @@ Send serialized party data with tax and GST categories, company GSTIN, place, re
 2. Clear template and taxes for user exclusions, disallowed equal registrations, sales exports without payment or nonsales composition or missing party registration without reverse charge. System opening and same-registration reasons are excluded from the user test.
 3. Otherwise prefer a category template, then when place and company registration exist try interstate and reverse-charge defaults. Use sales templates also for subcontracting and custom-address types.
 
+**Edge cases**
+
+- A user exclusion also clears `is_reverse_charge` and `is_export_with_gst` in the returned values, for whichever of those fields the document type has, before the template and tax rows are emptied.
+
 **Open questions**
 
 - Which site-specific address priorities and category templates will the target GST service provide?
 
-**Evidence** [transaction.js L18–18](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/transaction.js#L18-L18) `<module>`; [transaction.js L141–216](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/transaction.js#L141-L216) `<module>`; [transaction.py L844–972](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L844-L972) `get_gst_details`; [__init__.py L95–98](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L95-L98) `<module>`; [__init__.py L1488–1496](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1488-L1496) `<module>`
+**Evidence** [transaction.js L18–18](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/transaction.js#L18-L18) `<module>`; [transaction.js L141–216](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/transaction.js#L141-L216) `<module>`; [transaction.py L844–972](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L844-L972) `get_gst_details`; [__init__.py L95–98](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L95-L98) `<module>`; [__init__.py L1488–1496](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/constants/__init__.py#L1488-L1496) `<module>`; [transaction.py L2080–2087](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2080-L2087) `untick_gst_payment`
 
 ---
 
@@ -1809,6 +1853,10 @@ For [I-REST-215](/kb/rules/i-rest-2/#i-rest-215) return the party address and on
 
 - Insufficient address read access denies the place-of-supply request.
 
+**Edge cases**
+
+- With an address and company present but no matching turnover record, the returned turnover is empty and replaces any value already typed.
+
 **Evidence** [isd.js L536–583](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/isd.js#L536-L583) `<module>`; [isd.py L285–302](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L285-L302) `_fetch_isd_address`; [isd.py L321–348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L321-L348) `_resolve_isd_addresses`; [isd.py L368–386](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L368-L386) `get_isd_autofill_values`; [isd.py L237–249](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/isd.py#L237-L249) `get_isd_place_of_supply`; [turnover_record.py L56–75](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/turnover_record/turnover_record.py#L56-L75) `get_turnover_amount`; [isd_distribution_invoice.js L68–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js#L68-L85) `<module>`; [isd_recipient_invoice.js L54–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js#L54-L65) `<module>`
 
 ---
@@ -2068,7 +2116,7 @@ Map checked indices to active table rows. On the invoice tab return them directl
 
 `state` · trigger `client` · applies to Purchase Reconciliation Tool, Invoice Management System · India-specific · confidence high
 
-Use supplied rows or [I-REST-227](/kb/rules/i-rest-2/#i-rest-227). Retain only pairs with both names, report skipped count and ask whether to exclude future automatic matching, default off. Closing cancels. On confirmation send retained rows with exclusion flag. Remove all cached rows whose purchase or inward name occurs anywhere among the removed names, append returned rows, refresh, uncheck and acknowledge.
+Use supplied rows or [I-REST-228](/kb/rules/i-rest-2/#i-rest-228). Retain only pairs with both names, report skipped count and ask whether to exclude future automatic matching, default off. Closing cancels. On confirmation send retained rows with exclusion flag. Remove all cached rows whose purchase or inward name occurs anywhere among the removed names, append returned rows, refresh, uncheck and acknowledge.
 
 **Conditions**
 
@@ -2088,7 +2136,7 @@ Use supplied rows or [I-REST-227](/kb/rules/i-rest-2/#i-rest-227). Retain only p
 
 `state` · trigger `client` · applies to Purchase Reconciliation Tool, Invoice Management System · India-specific · confidence high
 
-Keep complete pairs from an explicit selection or [I-REST-227](/kb/rules/i-rest-2/#i-rest-227). With no fields supplied ask which portal values to copy to books, initially selecting bill number and date. Closing cancels. Send pairs and chosen fields. Without returned data leave the table unchanged. Otherwise replace rows sharing returned inward names, append returned copies, refresh, uncheck and report fields and success count out of attempted pairs.
+Keep complete pairs from an explicit selection or [I-REST-228](/kb/rules/i-rest-2/#i-rest-228). With no fields supplied ask which portal values to copy to books, initially selecting bill number and date. Closing cancels. Send pairs and chosen fields. Without returned data leave the table unchanged. Otherwise replace rows sharing returned inward names, append returned copies, refresh, uncheck and report fields and success count out of attempted pairs.
 
 **Conditions**
 

@@ -84,6 +84,8 @@ The planned quantity of a Sales Order line is summed from every submitted plan, 
 
 **Tests cited** `TestProductionPlan.test_consolidated_production_plan_qty_above_references_is_recorded_on_sales_order`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-499"></a>
@@ -194,6 +196,8 @@ Considering only raw material rows with `quantity` above zero, if there is at le
 **Evidence** [production_plan.py L991–994](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L991-L994) `ProductionPlan.update_requested_status`
 
 **Tests cited** `TestProductionPlan.test_partial_material_request_keeps_the_plan_open_for_requests`, `TestProductionPlan.test_plan_with_all_raw_materials_in_stock_is_not_material_requested`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -489,6 +493,8 @@ Before Material Requests are created, every plan material row whose `material_re
 
 **Evidence** [production_plan.py L1224–1231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1224-L1231) `ProductionPlan.validate_mr_subcontracted`; [production_plan.py L1236–1236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1236-L1236) `ProductionPlan.make_material_request`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-523"></a>
@@ -527,6 +533,8 @@ Quantities already sitting in draft Material Requests are summed as stock-unit q
 
 **Tests cited** `TestProductionPlan.test_material_request_is_not_planned_twice`, `TestProductionPlan.test_draft_request_in_another_unit_counts_in_plan_units`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-525"></a>
@@ -552,6 +560,8 @@ open = round(quantity - requested_qty - (draft stock quantity) / (conversion_fac
 **Evidence** [production_plan.py L1751–1761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1751-L1761) `get_qty_to_request`; [production_plan.py L1244–1246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1244-L1246) `ProductionPlan.make_material_request`; [material_request.py L643–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L643-L656) `update_plan_item_requested_qty`; [material_request.py L632–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L632-L637) `update_production_plan_status`; [material_request.py L623–629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L623-L629) `MaterialRequest.update_requested_qty_in_production_plan`; [data.py L1242–1248](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1248) `rounded`
 
 **Tests cited** `TestProductionPlan.test_draft_request_in_another_unit_counts_in_plan_units`, `TestProductionPlan.test_remaining_request_in_a_whole_number_unit_is_rounded_up`, `TestProductionPlan.test_partial_material_request_keeps_the_plan_open_for_requests`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -1091,6 +1101,8 @@ When the plan has no receiving warehouse (`for_warehouse`), each new item and wa
 
 **Tests cited** `TestProductionPlan.test_download_raw_materials_puts_other_warehouse_qty_under_its_columns`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-555"></a>
@@ -1516,6 +1528,8 @@ A target stock quantity is converted into the row unit, using that same target a
 
 **Evidence** [production_plan.py L2265–2271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2265-L2271) `_set_stock_quantity`
 
+**Audit** round 3 (after the re-read): faithful
+
 ---
 
 <a id="e-mfg-bom-plan-580"></a>
@@ -1731,6 +1745,8 @@ If `raw_material_group_warehouse` is set, `for_warehouse` must also be set, beca
 **Evidence** [production_plan.py L2774–2782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2774-L2782) `_validate_group_warehouse_target`
 
 **Tests cited** `TestProductionPlan.test_for_warehouse_required_with_group_when_getting_raw_materials`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 
@@ -2012,6 +2028,8 @@ Locations are used in order until the need is zero at the material quantity prec
 **Evidence** [production_plan.py L2861–2896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2861-L2896) `_transfer_from_locations`
 
 **Tests cited** `TestProductionPlan.test_transfer_batches_keep_source_warehouses_and_requirements_separate`, `TestProductionPlan.test_transfer_shared_stock_rounds_away_float_residue`, `TestProductionPlan.test_material_request_qty_purchase_and_material_transfer`
+
+**Audit** round 3 (after the re-read): faithful
 
 ---
 

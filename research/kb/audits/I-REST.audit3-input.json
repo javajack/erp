@@ -1,0 +1,2474 @@
+{
+ "package": "I-REST",
+ "round": 3,
+ "population": {
+  "rules": 261,
+  "money_rules": 32,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "I-REST-229",
+   "package": "I-REST",
+   "title": "Unlink selected pairs",
+   "kind": "state",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "Invoice Management System"
+   ],
+   "trigger": "client",
+   "statement": "Use supplied rows or I-REST-228. Retain only pairs with both names, report skipped count and ask whether to exclude future automatic matching, default off. Closing cancels. On confirmation send retained rows with exclusion flag. Remove all cached rows whose purchase or inward name occurs anywhere among the removed names, append returned rows, refresh, uncheck and acknowledge.",
+   "conditions": [
+    "There must be a complete pair to confirm."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "With no pair stop and request linked rows."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/actions.js",
+     "symbol": "<module>",
+     "start": 20,
+     "end": 66,
+     "anchors": [
+      "where",
+      "rows"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/actions.js",
+     "symbol": "<module>",
+     "start": 147,
+     "end": 181,
+     "anchors": [
+      "count",
+      "skipped"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/actions.js",
+     "symbol": "<module>",
+     "start": 267,
+     "end": 273,
+     "anchors": [
+      "after_successful_action",
+      "clear_checked_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-157",
+   "package": "I-REST",
+   "title": "Transform a nonblank value",
+   "kind": "integration",
+   "applies_to": [
+    "GST returns"
+   ],
+   "trigger": "called-by:convert",
+   "statement": "Apply the caller's transformation in place to an existing field unless its value is null, empty text, an empty mapping or an empty list. Zero, false and whitespace are eligible. Return the same row even when unchanged.",
+   "conditions": [
+    "The field is present and outside the four blank cases.",
+    "Callers: the GSTR-1 section mappers import `convert`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/steps.py",
+     "symbol": "convert",
+     "start": 47,
+     "end": 52,
+     "anchors": [
+      "convert",
+      "field"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/steps.py",
+     "symbol": "is_blank",
+     "start": 125,
+     "end": 126,
+     "anchors": [
+      "is_blank",
+      "value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_1/sections/_shared.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 33,
+     "anchors": [
+      "add_item_totals",
+      "pick_back",
+      "strip_empty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-243",
+   "package": "I-REST",
+   "title": "Validate account enrollment",
+   "kind": "validation",
+   "applies_to": [
+    "India Compliance Account"
+   ],
+   "trigger": "client",
+   "statement": "Default to signup with trimmed email and GSTIN. Login requires only trimmed email. On edits clear server errors and validate the changed input. Accept a nonempty quoted email local part or dot-separated nonempty parts excluding whitespace, angle, round and square brackets, backslash, comma, semicolon, colon, at sign and double quote. After the at sign require a bracketed dotted address of four one-to-three digit groups or dot-separated alphanumeric or hyphen labels ending in an alphabetic suffix of at least two letters. For signup check I-REST-171 silently and use the normalized value for trial lookup.",
+   "conditions": [
+    "Block while loading, redirecting, missing required values or lacking success on any required input. Switching modes clears server error."
+   ],
+   "steps": [
+    "Offer a trial for a truthy eligibility result and ordinary signup otherwise."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing email prompts for one.",
+    "An invalid address is flagged as invalid email.",
+    "On enrollment a missing registration prompts for GSTIN.",
+    "Failed registration validation identifies an invalid number.",
+    "A trial lookup error blocks submission and displays the returned reason."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "No request sequence guard prevents a late eligibility result overwriting a newer one."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/AuthPage.vue",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 45,
+     "anchors": [
+      "back",
+      "data"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/components/auth/AuthForm.vue",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 26,
+     "anchors": [
+      "input",
+      "email"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/components/auth/AuthForm.vue",
+     "symbol": "<module>",
+     "start": 62,
+     "end": 104,
+     "anchors": [
+      "Login",
+      "email"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/components/auth/AuthForm.vue",
+     "symbol": "<module>",
+     "start": 136,
+     "end": 170,
+     "anchors": [
+      "value",
+      "email"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/services/AuthService.js",
+     "symbol": "<module>",
+     "start": 25,
+     "end": 30,
+     "anchors": [
+      "check_free_trial_eligibility",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/public/js/frappe/utils/datatype.js",
+     "symbol": "<module>",
+     "start": 41,
+     "end": 43,
+     "anchors": [
+      "email",
+      "validate_email"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/public/js/frappe/utils/utils.js",
+     "symbol": "<module>",
+     "start": 503,
+     "end": 507,
+     "anchors": [
+      "email",
+      "case"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/public/js/frappe/utils/utils.js",
+     "symbol": "<module>",
+     "start": 519,
+     "end": 521,
+     "anchors": [
+      "test",
+      "regExp"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-159",
+   "package": "I-REST",
+   "title": "Decode missing and unknown codes",
+   "kind": "integration",
+   "applies_to": [
+    "GST returns"
+   ],
+   "trigger": "called-by:decode",
+   "statement": "Always write the lookup result back into the field, treating absence as a null lookup key and unmapped inputs as null. Return the same row. For differential rates one stays one, 0.65 stays 0.65 and a missing or null input becomes one.",
+   "conditions": [
+    "Callers: the GSTR-2A and 2B section mappers import `decode`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/steps.py",
+     "symbol": "decode",
+     "start": 63,
+     "end": 67,
+     "anchors": [
+      "decode",
+      "field"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/fields/gstr2.py",
+     "symbol": "<module>",
+     "start": 252,
+     "end": 265,
+     "anchors": [
+      "rate",
+      "Y_N_TO_CHECK"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstr_2/sections/b2b.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 19,
+     "anchors": [
+      "decode"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/test_steps.py",
+     "symbol": "TestReadStyles.test_decode_reads_an_unknown_code_as_none"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_returns/test_steps.py",
+     "symbol": "TestReadStyles.test_decode_maps_a_missing_value_through_the_none_key"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-055",
+   "package": "I-REST",
+   "title": "Compose an optional change comment",
+   "kind": "integration",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:update_vehicle_info",
+   "statement": "Compare the union of old and new keys, restricting it to supplied label keys only if the label map is nonempty. Missing values count as null. Convert truthy designated dates to year-month-day strings before skipping equal pairs. Return null if none differ. Otherwise return HTML with the supplied prefix or a localized update attribution containing the bold supplied user or current full name, a period and two breaks, followed by a bordered table of field, old and new values.",
+   "conditions": [
+    "The caller is the e-Waybill vehicle information update, which restricts the comparison to vehicle number, LR number, LR date, mode of transport, GST vehicle type, place of change and state, formats `lr_date` as a date and supplies its own heading."
+   ],
+   "steps": [
+    "Use supplied labels or title-case the field name with underscores replaced by spaces. Translate and bold labels.",
+    "Render null with an empty-value marker and stringify other values, escaping both display values as HTML."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The caller sets the old values of `place_of_change` and `state` to a hyphen, so any entered value for them is reported as a change.",
+    "Values other than the listed date fields are compared as they are, so a missing value and an empty text count as a change.",
+    "A custom heading that contains the user placeholder has it replaced by the bold user name."
+   ],
+   "porting_notes": [
+    "Union traversal gives no stable row order. Prefix and labels do not use the value escaping path."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/utils/change_log_utils.py",
+     "symbol": "create_change_log_comment",
+     "start": 176,
+     "end": 261,
+     "anchors": [
+      "create_change_log_comment",
+      "user"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "get_date_str",
+     "start": 675,
+     "end": 679,
+     "anchors": [
+      "get_date_str",
+      "Return"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_vehicle_info",
+     "start": 448,
+     "end": 456,
+     "anchors": [
+      "old_values",
+      "place_of_change"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/e_waybill.py",
+     "symbol": "update_vehicle_info",
+     "start": 475,
+     "end": 493,
+     "anchors": [
+      "VEHICLE_INFO_LABEL_MAP",
+      "lr_date",
+      "create_change_log_comment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-232",
+   "package": "I-REST",
+   "title": "Compare paired documents for copy",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Reconciliation Tool",
+    "Invoice Management System"
+   ],
+   "trigger": "client",
+   "statement": "Convert defined reverse-charge values to affirmative or negative by truthiness. With both names show server tax and taxable differences in system currency, treating only strict numeric zero as success. For compared fields use equality after numeric conversion to two places by I-REST-202 if either side is numeric and loose equality otherwise. Offer copy only for marked mismatches with a truthy reported value and an available copy action. Start with empty selection, allow selecting all eligible fields and return selected bill number then date.",
+   "conditions": [
+    "Hide copy without candidates and disable it without selection. Reload comparison after copy. Other custom actions close the dialog."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Differences highlight disputed values and indicate disagreement without blocking linking."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/tabs.js",
+     "symbol": "<module>",
+     "start": 283,
+     "end": 331,
+     "anchors": [
+      "name",
+      "cess"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/tabs.js",
+     "symbol": "<module>",
+     "start": 485,
+     "end": 509,
+     "anchors": [
+      "action",
+      "copy"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/tabs.js",
+     "symbol": "<module>",
+     "start": 560,
+     "end": 661,
+     "anchors": [
+      "value",
+      "currency"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/reconciliation_components/actions.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 4,
+     "anchors": [
+      "COPYABLE_FIELDS",
+      "bill_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-252",
+   "package": "I-REST",
+   "title": "Edit payment billing address",
+   "kind": "defaulting",
+   "applies_to": [
+    "India Compliance Account"
+   ],
+   "trigger": "client",
+   "statement": "Prefill billing registration, business name, both address lines, city, state, country and postcode. Offer boot state choices only for India ignoring case, both initially and on country change. Identical serialized values close without saving. Otherwise replace local values before I-REST-245 and close with confirmation after the call returns.",
+   "conditions": [
+    "The payment user opens billing edit."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "Serialized key order affects equality and local edits have no explicit rollback here.",
+    "If saving finds the authorization invalid, the billing update only clears the stored secret and returns, and the success alert is still shown.",
+    "Opening the editor or clearing the country assumes a country value is present, because it is lower-cased without a guard."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue",
+     "symbol": "<module>",
+     "start": 94,
+     "end": 130,
+     "anchors": [
+      "city",
+      "state"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue",
+     "symbol": "<module>",
+     "start": 134,
+     "end": 228,
+     "anchors": [
+      "boot",
+      "city"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/store/modules/account.js",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 51,
+     "anchors": [
+      "updateBillingDetails",
+      "invalid_token"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PaymentPage.vue",
+     "symbol": "<module>",
+     "start": 183,
+     "end": 196,
+     "anchors": [
+      "toLowerCase",
+      "country"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-246",
+   "package": "I-REST",
+   "title": "Present account usage and logout",
+   "kind": "state",
+   "applies_to": [
+    "India Compliance Account"
+   ],
+   "trigger": "client",
+   "statement": "Load subscription, consume the stored notice once and show registered email. Exactly \u22121 total credits means unlimited, so show used credits and next billing date and hide purchase. Otherwise show available credits and validity. Display credits with zero decimals and dates only when present. Interpret the last sync as Unix time in system timezone, falling back to current system datetime and converting for the user.",
+   "conditions": [
+    "The account home opens."
+   ],
+   "steps": [
+    "Usage opens Integration Request filtered to the India Compliance API service. Only confirmed logout clears the secret and requests authentication.",
+    "The action list also links to the community forum for India Compliance, a new bug report on the project repository and a support email to `api-support@indiacompliance.app`."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/AccountPage.vue",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 37,
+     "anchors": [
+      "email",
+      "subscription"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/AccountPage.vue",
+     "symbol": "<module>",
+     "start": 91,
+     "end": 107,
+     "anchors": [
+      "store",
+      "route_options"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/AccountPage.vue",
+     "symbol": "<module>",
+     "start": 184,
+     "end": 225,
+     "anchors": [
+      "datetime",
+      "system"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/utils.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 3,
+     "anchors": [
+      "format_number",
+      "export"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/AccountPage.vue",
+     "symbol": "<module>",
+     "start": 41,
+     "end": 61,
+     "anchors": [
+      "discuss.frappe.io",
+      "bug_report",
+      "api-support@indiacompliance.app"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-249",
+   "package": "I-REST",
+   "title": "Price credits progressively",
+   "kind": "calculation",
+   "applies_to": [
+    "India Compliance Account"
+   ],
+   "trigger": "client",
+   "statement": "Traverse provider rate entries in browser enumeration order. Each key represents a tranche size, potentially infinite. Consume the smaller of remaining committed credits and that size. Add quantity times rate divided by 100 in rupees, subtract the consumed quantity and stop at zero or exhaustion of rates. Compute GST on the combined net without intermediate rounding. Default display precision is two places.",
+   "conditions": [
+    "Pricing uses committed credits and provider tax percentage."
+   ],
+   "steps": [],
+   "formula": "Net = sum of tranche charges. GST = net \u00d7 tax rate / 100. Payable = net + GST.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 75,
+     "anchors": [
+      "rate",
+      "credits"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue",
+     "symbol": "<module>",
+     "start": 137,
+     "end": 164,
+     "anchors": [
+      "rates",
+      "credits"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/utils.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 3,
+     "anchors": [
+      "precision",
+      "format_number"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-060",
+   "package": "I-REST",
+   "title": "Initialize the application",
+   "kind": "automation",
+   "applies_to": [
+    "Installed Application"
+   ],
+   "trigger": "after_install",
+   "statement": "Run audit fixtures first including I-REST-006, then create Income Tax India fields with validation bypassed, then initialize GST. Only after GST setup apply the account-page rule and run the post-install sequence. Report success only after all steps complete.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "On any exception stop, advise retry or issue reporting and rethrow the exception."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "There is no compensating cleanup in this hook."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 37,
+     "anchors": [
+      "install",
+      "setup"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/install.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 12,
+     "anchors": [
+      "setup",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/install.py",
+     "symbol": "after_install",
+     "start": 58,
+     "end": 83,
+     "anchors": [
+      "after_install",
+      "Income"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/setup.py",
+     "symbol": "setup_fixtures",
+     "start": 16,
+     "end": 18,
+     "anchors": [
+      "setup_fixtures",
+      "create_custom_fields"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/setup.py",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 12,
+     "anchors": [
+      "Income",
+      "India"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/setup/__init__.py",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 44,
+     "anchors": [
+      "after_install",
+      "create_custom_fields"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-152",
+   "package": "I-REST",
+   "title": "Withholding defaults for Payment for Transfer of Immovable Property",
+   "kind": "defaulting",
+   "applies_to": [
+    "Tax Withholding Category"
+   ],
+   "trigger": "called-by:get_tds_category_details",
+   "statement": "For `Payment for Transfer of Immovable Property` use section `393(1) Sl.3(i)` with one category per listed entity, naming each by joining the category name and entity with a spaced hyphen. Apply the following rates from 2026-04-01 through 2027-03-31 on Net Total with tax rounding off and excess-only treatment disabled. For `Individual` use 1 percent. For `Company` use 1 percent. For `No PAN / Invalid PAN` use 20 percent. Set the single threshold to 5000000 and cumulative threshold to 5000000.",
+   "conditions": [
+    "I-REST-083 retains these rows through the stated end date. I-REST-084 through I-REST-086 govern existing categories."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_tds_category_details",
+     "start": 102,
+     "end": 126,
+     "anchors": [
+      "get_tds_category_details",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_prospective_tds_rates",
+     "start": 129,
+     "end": 139,
+     "anchors": [
+      "get_prospective_tds_rates",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 2090,
+     "end": 2107,
+     "anchors": [
+      "name",
+      "Payment"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 2108,
+     "end": 2125,
+     "anchors": [
+      "name",
+      "Payment"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 2126,
+     "end": 2143,
+     "anchors": [
+      "name",
+      "Payment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-216",
+   "package": "I-REST",
+   "title": "Resolve address, turnover and place of supply",
+   "kind": "defaulting",
+   "applies_to": [
+    "ISD Distribution Invoice",
+    "ISD Recipient Invoice"
+   ],
+   "trigger": "client",
+   "statement": "For I-REST-215 return the party address and only on company change also the company address. Match the owner and category in I-REST-214, exclude disabled addresses, prefer primary then ascending name and take one or null. Distributions also request defaults on party address change and receive branch turnover from the company and address state for any inclusive overlap with the prior fiscal year, retaining supplied turnover without address or company. On address edits update the formatted display and corresponding place of supply, joining state number and state by hyphen or clearing without address or state. Mirror the recipient address into its copy field.",
+   "conditions": [
+    "Party defaults or address events fire. Suppress repeat autofill during batch application."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Insufficient address read access denies the place-of-supply request."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "With an address and company present but no matching turnover record, the returned turnover is empty and replaces any value already typed."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 536,
+     "end": 583,
+     "anchors": [
+      "company",
+      "null"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "_fetch_isd_address",
+     "start": 285,
+     "end": 302,
+     "anchors": [
+      "_fetch_isd_address",
+      "address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "_resolve_isd_addresses",
+     "start": 321,
+     "end": 348,
+     "anchors": [
+      "_resolve_isd_addresses",
+      "company"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_isd_autofill_values",
+     "start": 368,
+     "end": 386,
+     "anchors": [
+      "party",
+      "company"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_isd_place_of_supply",
+     "start": 237,
+     "end": 249,
+     "anchors": [
+      "get_isd_place_of_supply",
+      "address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/turnover_record/turnover_record.py",
+     "symbol": "get_turnover_amount",
+     "start": 56,
+     "end": 75,
+     "anchors": [
+      "get_turnover_amount",
+      "year"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_distribution_invoice/isd_distribution_invoice.js",
+     "symbol": "<module>",
+     "start": 68,
+     "end": 85,
+     "anchors": [
+      "company_address",
+      "isd_controller"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/doctype/isd_recipient_invoice/isd_recipient_invoice.js",
+     "symbol": "<module>",
+     "start": 54,
+     "end": 65,
+     "anchors": [
+      "party_address",
+      "isd_controller"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-145",
+   "package": "I-REST",
+   "title": "Withholding defaults for Horse Race Winnings",
+   "kind": "defaulting",
+   "applies_to": [
+    "Tax Withholding Category"
+   ],
+   "trigger": "called-by:get_tds_category_details",
+   "statement": "For `Horse Race Winnings` use section `393(3) [Table: Sl. No. 3] - 1062` with one category per listed entity, naming each by joining the category name and entity with a spaced hyphen. Apply the following rates from 2026-04-01 through 2027-03-31 on Net Total with tax rounding off and excess-only treatment disabled. For `Individual` use 30 percent. For `Company` use 30 percent. For `No PAN / Invalid PAN` use 30 percent. Set the single threshold to 10000 and cumulative threshold to 10000.",
+   "conditions": [
+    "I-REST-083 retains these rows through the stated end date. I-REST-084 through I-REST-086 govern existing categories."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_tds_category_details",
+     "start": 102,
+     "end": 126,
+     "anchors": [
+      "get_tds_category_details",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_prospective_tds_rates",
+     "start": 129,
+     "end": 139,
+     "anchors": [
+      "get_prospective_tds_rates",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 1730,
+     "end": 1747,
+     "anchors": [
+      "name",
+      "Horse"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 1748,
+     "end": 1765,
+     "anchors": [
+      "name",
+      "Horse"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 2270,
+     "end": 2287,
+     "anchors": [
+      "name",
+      "Horse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-032",
+   "package": "I-REST",
+   "title": "Gate distributor prompt",
+   "kind": "automation",
+   "applies_to": [
+    "User"
+   ],
+   "trigger": "boot_session",
+   "statement": "Publish a true GST category prompt only for a nonzero session default. With no defaults or a missing, invalid or zero value leave the flag unset.",
+   "conditions": [
+    "The default `needs_new_gst_category_notification` converts to a nonzero integer directly or through truncation of a floating value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/boot.py",
+     "symbol": "set_trigger_for_new_gst_category_notification",
+     "start": 79,
+     "end": 85,
+     "anchors": [
+      "set_trigger_for_new_gst_category_notification",
+      "needs_new_gst_category_notification"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "cint",
+     "start": 1166,
+     "end": 1192,
+     "anchors": [
+      "cint",
+      "default"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-012",
+   "package": "I-REST",
+   "title": "Prevent editing or moving history",
+   "kind": "validation",
+   "applies_to": [
+    "Version"
+   ],
+   "trigger": "validate",
+   "statement": "Allow new Version records and skip this restriction while auditing is off. Otherwise check the new reference type first and then, if present, the before-save reference. Only records outside the protected set on both sides pass.",
+   "conditions": [
+    "An existing Version is being saved under active auditing."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `enable_audit_trail` activates protection."
+   ],
+   "errors": [
+    "If either `ref_doctype` belongs to I-REST-002, identify that type and refuse alteration of its audit history."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/overrides/version.py",
+     "symbol": "validate",
+     "start": 10,
+     "end": 16,
+     "anchors": [
+      "validate",
+      "is_new"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/overrides/version.py",
+     "symbol": "validate_protected_version",
+     "start": 26,
+     "end": 32,
+     "anchors": [
+      "validate_protected_version",
+      "ref_doctype"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/utils.py",
+     "symbol": "is_audit_trail_enabled",
+     "start": 5,
+     "end": 6,
+     "anchors": [
+      "is_audit_trail_enabled",
+      "get_single_value"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 358,
+     "end": 361,
+     "anchors": [
+      "Version",
+      "india_compliance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/overrides/test_version.py",
+     "symbol": "TestVersion.test_validate_version_where_audit_trail_enabled"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/overrides/test_version.py",
+     "symbol": "TestVersion.test_validate_version_where_audit_trail_disabled"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-194",
+   "package": "I-REST",
+   "title": "Coalesce transaction lookups",
+   "kind": "automation",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice",
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice",
+    "Stock Entry",
+    "Subcontracting Order",
+    "Subcontracting Receipt",
+    "Asset Movement"
+   ],
+   "trigger": "client",
+   "statement": "Skip while party details are updating, company is missing, or a place-of-supply, billing origin, billing destination or shipping destination event occurs while applying GST details. Resolve party from customer on sales and supplier otherwise, using party name for Quotation. Require it except on Asset Movement and non-return Stock Entry for Material Transfer or Material Issue. Request place refresh for company GSTIN, billing-origin GSTIN, billing or shipping destination, customer, shipping or supplier address changes. Record that request before suppressing a duplicate pending call.",
+   "conditions": [
+    "I-REST-193 triggers an eligible change and no call is pending for a new request."
+   ],
+   "steps": [
+    "Capture type, company and party, wait for pending network work, reset the pending flag and consume the place refresh flag. Omit the party key for non-Customer quotations."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The refresh list names `bill_from_gstin` while the origin address event is `bill_from_address`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/transaction.js",
+     "symbol": "<module>",
+     "start": 86,
+     "end": 146,
+     "anchors": [
+      "event",
+      "company"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 207,
+     "end": 209,
+     "anchors": [
+      "get_party_type",
+      "sales_doctypes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-236",
+   "package": "I-REST",
+   "title": "List company tax accounts",
+   "kind": "defaulting",
+   "applies_to": [
+    "GST transactions"
+   ],
+   "trigger": "client",
+   "statement": "Without a company the browser returns without a request. Otherwise scan cached GST Settings account rows for that company and append each populated GST head in field order, retaining duplicates. There is no server permission check here. Return an empty list on a falsy response.",
+   "conditions": [
+    "The account selector requests choices."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A direct call without company fails with a request to select one."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 205,
+     "anchors": [
+      "company",
+      "get_account_options"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "get_all_gst_accounts",
+     "start": 898,
+     "end": 917,
+     "anchors": [
+      "get_all_gst_accounts",
+      "company"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 23,
+     "anchors": [
+      "field",
+      "GST_ACCOUNT_FIELDS"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-248",
+   "package": "I-REST",
+   "title": "Normalize credit quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "India Compliance Account"
+   ],
+   "trigger": "client",
+   "statement": "Initialize committed and input quantities from calculator default. A click with changed quantity recalculates only. Above maximum set maximum, below minimum set minimum and otherwise round nonmultiples upward to the next configured multiple. Copy the result back to the input. Only a click with unchanged quantity proceeds to payment.",
+   "conditions": [
+    "Disable the button during redirect."
+   ],
+   "steps": [],
+   "formula": "Within bounds use ceiling of input divided by multiplier, times multiplier.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The rounded quantity receives no second upper-bound check."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 32,
+     "anchors": [
+      "input",
+      "multiple"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue",
+     "symbol": "<module>",
+     "start": 108,
+     "end": 131,
+     "anchors": [
+      "credits_multiplier",
+      "min_order_qty"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue",
+     "symbol": "<module>",
+     "start": 166,
+     "end": 185,
+     "anchors": [
+      "buttonText",
+      "isRedirecting"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/india_compliance_account/pages/PurchaseCreditsPage.vue",
+     "symbol": "<module>",
+     "start": 209,
+     "end": 229,
+     "anchors": [
+      "only",
+      "multiples"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-108",
+   "package": "I-REST",
+   "title": "Enrich and order details",
+   "kind": "report",
+   "applies_to": [
+    "Tax Withholding Entry"
+   ],
+   "trigger": "report:Tax Withholding Details-India",
+   "statement": "Fetch only distinct referenced names per supported type. Merge the event, then taxable document details, then party data, skipping missing lookups. Supplier and Customer supply their respective type and display name. Purchase and Sales Invoices supply transaction grand total and company base total, with bill number and date added for purchases. Payment Entry uses paid amount after tax and base paid amount respectively. Journal Entry uses total debit for both. Sort by category, transaction date then withholding name ascending with false keys treated as empty text.",
+   "conditions": [
+    "The permission pass leaves entries. Unrecognized reference or party types add no fields."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/report/tax_withholding_details_india/tax_withholding_details_india.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 17,
+     "anchors": [
+      "Entry",
+      "name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 13,
+     "anchors": [
+      "Customer",
+      "Supplier"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py",
+     "symbol": "<module>",
+     "start": 62,
+     "end": 78,
+     "anchors": [
+      "party",
+      "build_rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py",
+     "symbol": "<module>",
+     "start": 115,
+     "end": 212,
+     "anchors": [
+      "party",
+      "name"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/report/tax_withholding_details_india/test_tax_withholding_details_india.py",
+     "symbol": "TestTaxWithholdingDetailsIndia.test_additional_column_and_data_in_row"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-038",
+   "package": "I-REST",
+   "title": "Invoice grid metadata",
+   "kind": "data-model",
+   "applies_to": [
+    "C-Form Invoice Detail"
+   ],
+   "trigger": "called-by:document metadata",
+   "statement": "Use an editable child grid, newest creation first. The Sales Invoice link `invoice_no` is editable. Its date, Territory link, net and grand totals are read-only, with currency taken from the company default. All fields appear in the grid and none is mandatory or conditionally displayed. There is no independent submission flow.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/vat_india/doctype/c_form_invoice_detail/c_form_invoice_detail.py",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 9,
+     "anchors": [
+      "model",
+      "document"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/vat_india/doctype/c_form_invoice_detail/c_form_invoice_detail.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 76,
+     "anchors": [
+      "invoice_no",
+      "creation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-003",
+   "package": "I-REST",
+   "title": "One-way audit activation",
+   "kind": "state",
+   "applies_to": [
+    "Accounts Settings"
+   ],
+   "trigger": "validate",
+   "statement": "Place the audit checkbox (`enable_audit_trail`) after a collapsible section following the invoice and billing tab. Collapse eligibility depends on the option being off. During validation, do nothing in the change handler if the value is unchanged. When changed to on, clear linked ledger deletion to zero and put versioning setup at the front of the short queue before checking the pair of settings.",
+   "conditions": [
+    "The change handler acts only when the document detects a different checkbox value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings supplies `enable_audit_trail` with no explicit custom default."
+   ],
+   "errors": [
+    "If the changed value is false, reject saving because audit activation is permanent."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [
+    "The enqueue call has no explicit after-commit guard."
+   ],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 25,
+     "anchors": [
+      "enable_audit_trail",
+      "collapsible"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/overrides/accounts_settings.py",
+     "symbol": "validate",
+     "start": 7,
+     "end": 9,
+     "anchors": [
+      "validate",
+      "validate_change_in_enable_audit_trail"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/overrides/accounts_settings.py",
+     "symbol": "validate_change_in_enable_audit_trail",
+     "start": 12,
+     "end": 21,
+     "anchors": [
+      "validate_change_in_enable_audit_trail",
+      "enable_audit_trail"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 353,
+     "end": 353,
+     "anchors": [
+      "audit_trail",
+      "india_compliance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/audit_trail/overrides/test_account_settings.py",
+     "symbol": "TestAccountsSettings.test_validate_change_in_enable_audit_trail_and_validate_delete_linked_ledger_entries"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-093",
+   "package": "I-REST",
+   "title": "Apply the inclusive half-rate boundary",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset Depreciation Schedule"
+   ],
+   "trigger": "called-by:get_wdv_or_dd_depr_amount",
+   "statement": "For a marked finance book set `wdv_it_act_applied` true. Count days from availability through the end of that fiscal year inclusive. Use half the row rate for at most 180 days and the full rate for more. This adjustment is local to the first-year amount and does not overwrite the row rate. The flag suppresses ordinary first-row proration for assets without opening accumulated depreciation, leaving the existing-asset branch available.",
+   "conditions": [
+    "A finance book is supplied and its `for_income_tax` flag is truthy under I-REST-091."
+   ],
+   "steps": [],
+   "formula": "Days used = next fiscal start minus available-for-use date. First-year rate = original rate / 2 when days used \u2264 180, otherwise original rate.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py",
+     "symbol": "get_wdv_or_dd_depr_amount",
+     "start": 23,
+     "end": 45,
+     "anchors": [
+      "get_wdv_or_dd_depr_amount",
+      "wdv_it_act_applied"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/constants/custom_fields.py",
+     "symbol": "<module>",
+     "start": 39,
+     "end": 49,
+     "anchors": [
+      "asset",
+      "days"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py",
+     "symbol": "<module>",
+     "start": 401,
+     "end": 423,
+     "anchors": [
+      "wdv_it_act_applied",
+      "first"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-193",
+   "package": "I-REST",
+   "title": "Wire GST changes",
+   "kind": "automation",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice",
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice",
+    "Stock Entry",
+    "Subcontracting Order",
+    "Subcontracting Receipt",
+    "Asset Movement"
+   ],
+   "trigger": "client",
+   "statement": "On the eight sales and purchase types, subcontracting types, Stock Entry and Asset Movement listen for tax category, company GSTIN, place of supply, reverse charge and GST exclusion. Also listen on sales for customer and shipping addresses and export-with-tax, on Stock Entry for billing origin and destination, on Asset Movement for both billing addresses, shipping destination and purpose, on subcontracting orders and receipts for supplier GSTIN and on other purchases for supplier address. Sales Invoice and Delivery Note ignore port validation on load. All these except Asset Movement plus Material Request and POS Invoice set up item HSN suggestions.",
+   "conditions": [
+    "Form setup and field changes use the listed per-type registrations."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "POS Invoice does not receive the ordinary GST change listeners."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/transaction.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 84,
+     "anchors": [
+      "Sales",
+      "Delivery"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/utils.js",
+     "symbol": "<module>",
+     "start": 207,
+     "end": 209,
+     "anchors": [
+      "get_party_type",
+      "sales_doctypes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-120",
+   "package": "I-REST",
+   "title": "Withholding defaults for Business Trust - Dividend",
+   "kind": "defaulting",
+   "applies_to": [
+    "Tax Withholding Category"
+   ],
+   "trigger": "called-by:get_tds_category_details",
+   "statement": "For `Business Trust - Dividend` use section `393(1) [Table: Sl. No. 4(ii)] - 1015` with one category per listed entity, naming each by joining the category name and entity with a spaced hyphen. Apply the following rates from 2026-04-01 through 2027-03-31 on Net Total with tax rounding off and excess-only treatment disabled. For `Individual` use 10 percent. For `Company` use 10 percent. For `No PAN / Invalid PAN` use 20 percent. Set the single threshold to 0 and cumulative threshold to 0.",
+   "conditions": [
+    "I-REST-083 retains these rows through the stated end date. I-REST-084 through I-REST-086 govern existing categories."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_tds_category_details",
+     "start": 102,
+     "end": 126,
+     "anchors": [
+      "get_tds_category_details",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_prospective_tds_rates",
+     "start": 129,
+     "end": 139,
+     "anchors": [
+      "get_prospective_tds_rates",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 488,
+     "end": 505,
+     "anchors": [
+      "name",
+      "Business"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 506,
+     "end": 523,
+     "anchors": [
+      "name",
+      "Business"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 524,
+     "end": 541,
+     "anchors": [
+      "name",
+      "Business"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-078",
+   "package": "I-REST",
+   "title": "Create a linked permanent address",
+   "kind": "state",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "called-by:create_address",
+   "statement": "After saving Company, skip if no permanent address was returned. Otherwise append a Company link to a new Address, assign all permanent address fields and then the returned GSTIN and category, and insert. Only the first address, designated permanent, is used. Set India, title-cased district and state and supplied postal code.",
+   "conditions": [
+    "Lookup supplied a permanent address and company saving succeeded."
+   ],
+   "steps": [
+    "Trim whitespace and commas from district, state, postcode, building number, floor, building name, street, location, city, landmark and locality in order. Suppress exact repeats among district, building name, street, location, city, landmark and locality.",
+    "Join nonempty title-cased building number, floor and building name for the first line and location and city for the second with comma-space separators. Put street first on the second line if the initial first line is longer, else last on the first.",
+    "Before the second line's location and city, try landmark then locality. Omit empty or already used comma-separated parts ignoring case, adding each candidate group only if the resulting line fits the metadata length or database text limit. Preserve configured abbreviations and uppercase words ending IDC in title casing."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/setup_wizard.py",
+     "symbol": "setup_company_taxes",
+     "start": 87,
+     "end": 92,
+     "anchors": [
+      "gstin_info",
+      "_dict"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/setup_wizard.py",
+     "symbol": "create_address",
+     "start": 107,
+     "end": 120,
+     "anchors": [
+      "create_address",
+      "address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "_get_gstin_info",
+     "start": 105,
+     "end": 111,
+     "anchors": [
+      "permanent",
+      "address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "_get_address",
+     "start": 147,
+     "end": 159,
+     "anchors": [
+      "_get_address",
+      "address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "<module>",
+     "start": 44,
+     "end": 47,
+     "anchors": [
+      "address",
+      "KEYS_TO_SANITIZE"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/gstin_info.py",
+     "symbol": "_extract_address_lines",
+     "start": 162,
+     "end": 214,
+     "anchors": [
+      "_extract_address_lines",
+      "address"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/__init__.py",
+     "symbol": "<module>",
+     "start": 973,
+     "end": 989,
+     "anchors": [
+      "case",
+      "_titlecase"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/constants/__init__.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 13,
+     "anchors": [
+      "ABBREVIATIONS",
+      "CGST"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-095",
+   "package": "I-REST",
+   "title": "Compute annual income-tax depreciation",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset Depreciation Schedule"
+   ],
+   "trigger": "called-by:get_wdv_or_dd_depr_amount",
+   "statement": "At frequency 12, for a schedule date strictly before the next fiscal start use the asset's net purchase amount and I-REST-093's rate. On and after the boundary use yearly opening written-down value and the original rate. Only on this latter branch with daily proration multiply by 366 then divide by 365 when the schedule year is divisible by four except centuries not divisible by 400. Parse basis and effective rate as floats after removing commas, defaulting invalid or null inputs to zero at conversion. Do not round within the override.",
+   "conditions": [
+    "The book qualifies under I-REST-091 and frequency equals 12. Leap scaling also requires `daily_prorata_based` and a later-year row."
+   ],
+   "steps": [],
+   "formula": "Annual amount = basis \u00d7 (applicable percentage / 100) \u00d7 applicable leap factor.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [
+    "The earlier halving step operates on the original rate before float coercion."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py",
+     "symbol": "get_wdv_or_dd_depr_amount",
+     "start": 32,
+     "end": 45,
+     "anchors": [
+      "asset_depreciation_schedule",
+      "wdv_it_act_applied"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py",
+     "symbol": "get_wdv_or_dd_depr_amount",
+     "start": 68,
+     "end": 82,
+     "anchors": [
+      "year",
+      "asset_depreciation_schedule"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py",
+     "symbol": "get_wdv_or_dd_depr_amount",
+     "start": 113,
+     "end": 113,
+     "anchors": [
+      "depreciation_amount"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py",
+     "symbol": "is_leap_year",
+     "start": 116,
+     "end": 117,
+     "anchors": [
+      "is_leap_year",
+      "year"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1148,
+     "end": 1163,
+     "anchors": [
+      "float",
+      "except"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_yearly_daily_prorata_uses_366_days_in_a_leap_year"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationByIncomeTaxAct.test_yearly_daily_prorata_uses_366_days_in_a_leap_year"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-111",
+   "package": "I-REST",
+   "title": "Withholding defaults for Premature EPF Withdrawal",
+   "kind": "defaulting",
+   "applies_to": [
+    "Tax Withholding Category"
+   ],
+   "trigger": "called-by:get_tds_category_details",
+   "statement": "For `Premature EPF Withdrawal` use section `392(7) - 1004` with one category per listed entity, naming each by joining the category name and entity with a spaced hyphen. Apply the following rates from 2026-04-01 through 2027-03-31 on Net Total with tax rounding off and excess-only treatment disabled. For `Individual` use 10 percent. For `No PAN / Invalid PAN` use 20 percent. Set the single threshold to 0 and cumulative threshold to 0.",
+   "conditions": [
+    "I-REST-083 retains these rows through the stated end date. I-REST-084 through I-REST-086 govern existing categories."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_tds_category_details",
+     "start": 102,
+     "end": 126,
+     "anchors": [
+      "get_tds_category_details",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/overrides/company.py",
+     "symbol": "get_prospective_tds_rates",
+     "start": 129,
+     "end": 139,
+     "anchors": [
+      "get_prospective_tds_rates",
+      "rates"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 19,
+     "anchors": [
+      "name",
+      "Premature"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/income_tax_india/data/tds_details.json",
+     "symbol": "<module>",
+     "start": 20,
+     "end": 37,
+     "anchors": [
+      "name",
+      "Premature"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-210",
+   "package": "I-REST",
+   "title": "Check server acceptance of bulk input",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Invoice"
+   ],
+   "trigger": "client",
+   "statement": "Before building distributions require create access to ISD Distribution Invoice and Turnover Record and read access to this purchase. Decode string tables as JSON, parse the date, drop numerically zero rows and require a positive numeric total. Load the purchase and require existence, submission, ISD applicability and no place-of-supply restriction. The server filter alone retains negative nonzero branches.",
+   "conditions": [
+    "The bulk dialog sends a creation request."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Missing any required permission denies the operation for insufficient access.",
+    "No nonzero rows prompts for distributable turnover.",
+    "A nonpositive total prompts for a positive total.",
+    "Missing purchase identifier prompts for a purchase invoice.",
+    "Missing or unsubmitted purchase is reported as lacking submission.",
+    "An unmarked purchase is reported outside ISD.",
+    "A restricted purchase is refused because place of supply prevents distribution."
+   ],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/public/js/isd.js",
+     "symbol": "<module>",
+     "start": 216,
+     "end": 224,
+     "anchors": [
+      "call",
+      "india_compliance"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "bulk_create_isd_distribution_invoices",
+     "start": 487,
+     "end": 515,
+     "anchors": [
+      "bulk_create_isd_distribution_invoices",
+      "Distribution"
+     ]
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/gst_india/utils/isd.py",
+     "symbol": "get_purchase_doc",
+     "start": 198,
+     "end": 234,
+     "anchors": [
+      "get_purchase_doc",
+      "Invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-255",
+   "package": "I-REST",
+   "title": "Sum tax columns when printing grouped items",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Invoice",
+    "Sales Order",
+    "Purchase Invoice",
+    "Purchase Order",
+    "Delivery Note",
+    "Purchase Receipt",
+    "Quotation",
+    "Supplier Quotation"
+   ],
+   "trigger": "before_print",
+   "statement": "When a printed transaction has `group_same_items` set, the ERP merges rows with the same item code by summing every field in the grouping list. The app adds `taxable_value`, `cgst_amount`, `sgst_amount`, `igst_amount`, `cess_amount` and `cess_non_advol_amount` to that list, so the merged printed row carries the totals of all merged rows for these values as well as quantity and amount.",
+   "conditions": [
+    "`group_same_items` is set on a transaction type for which the ERP performs grouping before print."
+   ],
+   "steps": [
+    "Keep the first row per item code with the summed values, recompute its rate from amount and quantity (zero for zero quantity), renumber it and remove the later rows from the printed document."
+   ],
+   "formula": "Grouped value = sum of that field over all rows with the same item code.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": true,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/hooks.py",
+     "symbol": "<module>",
+     "start": 526,
+     "end": 533,
+     "anchors": [
+      "fields_for_group_similar_items",
+      "taxable_value",
+      "cess_non_advol_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.before_print",
+     "start": 888,
+     "end": 903,
+     "anchors": [
+      "before_print",
+      "group_same_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.group_similar_items",
+     "start": 3060,
+     "end": 3092,
+     "anchors": [
+      "group_similar_items",
+      "fields_for_group_similar_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "I-REST-051",
+   "package": "I-REST",
+   "title": "Compare stored and proposed values",
+   "kind": "calculation",
+   "applies_to": [
+    "all documents"
+   ],
+   "trigger": "called-by:update_docs",
+   "statement": "Fetch all named rows with name and union fields, keyed by name. In input order skip missing records. Compare each stored and proposed value after the same type cast. Retain only differing fields with their original proposed values. Ignore records with no differences and return an empty list if none remain.",
+   "conditions": [
+    "A nonempty batch has passed I-REST-049 and any required access check."
+   ],
+   "steps": [
+    "Currency, Float and Percent remove string commas and parse as floats without rounding, defaulting to zero.",
+    "Int and Check recognize case-insensitive true or one and false or zero, otherwise convert to integer directly or through a truncated float, defaulting to zero.",
+    "Data, Text, Small Text, Long Text, Text Editor, Select, Link and Dynamic Link use Unicode strings.",
+    "Date and Datetime parse truthy inputs and otherwise use the first day of year one at midnight where applicable. Time compares elapsed time including microseconds, with false input at midnight and parsing failures returning null. Other values pass through."
+   ],
+   "formula": "Retain a field when its two normalized values differ.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/utils/change_log_utils.py",
+     "symbol": "update_docs",
+     "start": 131,
+     "end": 162,
+     "anchors": [
+      "name",
+      "list"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "cast",
+     "start": 1062,
+     "end": 1108,
+     "anchors": [
+      "cast",
+      "value"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1148,
+     "end": 1163,
+     "anchors": [
+      "rounding_method",
+      "isinstance"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "cint",
+     "start": 1166,
+     "end": 1192,
+     "anchors": [
+      "cint",
+      "type"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "cstr",
+     "start": 1213,
+     "end": 1239,
+     "anchors": [
+      "cstr",
+      "as_unicode"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "get_timedelta",
+     "start": 202,
+     "end": 218,
+     "anchors": [
+      "parse_timedelta",
+      "isinstance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/utils/test_change_log_utils.py",
+     "symbol": "TestUpdateDocs.test_updates_documents_and_records_a_version_each"
+    },
+    {
+     "source": "india-compliance",
+     "path": "india_compliance/utils/test_change_log_utils.py",
+     "symbol": "TestUpdateDocs.test_writes_nothing_where_the_value_already_matches"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "india_compliance/utils/change_log_utils.py",
+   "symbol": "update_docs",
+   "start": 89,
+   "end": 173,
+   "rule_ids": [
+    "I-REST-049",
+    "I-REST-050",
+    "I-REST-051",
+    "I-REST-052"
+   ]
+  },
+  {
+   "path": "india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py",
+   "symbol": "get_wdv_or_dd_depr_amount",
+   "start": 23,
+   "end": 113,
+   "rule_ids": [
+    "I-REST-091",
+    "I-REST-092",
+    "I-REST-093",
+    "I-REST-094",
+    "I-REST-095",
+    "I-REST-096",
+    "I-REST-097",
+    "I-REST-098",
+    "I-REST-099"
+   ]
+  },
+  {
+   "path": "india_compliance/income_tax_india/overrides/company.py",
+   "symbol": "update_existing_tax_withholding_category",
+   "start": 59,
+   "end": 99,
+   "rule_ids": [
+    "I-REST-085",
+    "I-REST-086"
+   ]
+  },
+  {
+   "path": "india_compliance/audit_trail/report/audit_trail/audit_trail.py",
+   "symbol": "BaseAuditTrail.update_count",
+   "start": 110,
+   "end": 141,
+   "rule_ids": [
+    "I-REST-023"
+   ]
+  }
+ ]
+}

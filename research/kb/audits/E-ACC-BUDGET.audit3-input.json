@@ -1,0 +1,2067 @@
+{
+ "package": "E-ACC-BUDGET",
+ "round": 3,
+ "population": {
+  "rules": 382,
+  "money_rules": 71,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-BUDGET-386",
+   "package": "E-ACC-BUDGET",
+   "title": "Status code of the budget check conflict error",
+   "kind": "integration",
+   "applies_to": [
+    "Budget"
+   ],
+   "trigger": "A budget check detects a concurrent change and raises BudgetCheckConflictError.",
+   "statement": "The conflict error `BudgetCheckConflictError` is declared as both a query deadlock error and a retryable background job error, and answers web requests with HTTP status 508, set on the class itself. The retry semantics and the point where it is raised are described by E-ACC-BUDGET-120.",
+   "conditions": [],
+   "steps": [],
+   "formula": "",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": "A port needs a distinct retryable conflict response so that callers can tell it apart from a budget refusal.",
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "BudgetCheckConflictError",
+     "start": 29,
+     "end": 32,
+     "anchors": [
+      "BudgetCheckConflictError",
+      "http_status_code",
+      "508"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-032",
+   "package": "E-ACC-BUDGET",
+   "title": "Financial Report Row fields from include_in_charts",
+   "kind": "data-model",
+   "applies_to": [
+    "Financial Report Row"
+   ],
+   "trigger": "metadata",
+   "statement": "Financial Report Row uses optional Check field `include_in_charts`. It defaults to `0`. Financial Report Row uses optional Color field `color`. Financial Report Row uses optional Select field `fieldtype` with choices blank, `Currency`, `Float`, `Int`, `Percent`. Financial Report Row uses optional HTML field `filters_editor`. It is visible when data_source = \"Account Data\" and !advanced_filtering. Financial Report Row uses optional Column Break field `column_break_asfe`. It is visible when the source is neither Blank Line, Column Break nor Section Break. Financial Report Row uses optional Check field `advanced_filtering`. It defaults to `0`. It is visible when data_source = \"Account Data\".",
+   "conditions": [
+    "Financial Report Row uses optional HTML field `filters_editor`. It is visible when data_source = \"Account Data\" and !advanced_filtering.",
+    "Financial Report Row uses optional Column Break field `column_break_asfe`. It is visible when the source is neither Blank Line, Column Break nor Section Break.",
+    "Financial Report Row uses optional Check field `advanced_filtering`. It defaults to `0`. It is visible when data_source = \"Account Data\"."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_row/financial_report_row.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "advanced_filtering",
+      "TYPE_CHECKING",
+      "balance_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_row/financial_report_row.json",
+     "symbol": "<module>",
+     "start": 129,
+     "end": 167,
+     "anchors": [
+      "advanced_filtering",
+      "include_in_charts",
+      "column_break_asfe"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-365",
+   "package": "E-ACC-BUDGET",
+   "title": "Split a section into column segments",
+   "kind": "report",
+   "applies_to": [
+    "Financial Report Template"
+   ],
+   "trigger": "called-by:SegmentOrganizer._organize_into_sections",
+   "statement": "Within a section each Column Break ends the current segment, if it has lines, and its display name labels the next one. A labelled section inserts a bold header line carrying the section label at the top of the first non-empty segment, and an empty spacer line at the top of every later non-empty segment so that rows stay aligned. A final segment is added if it has lines or if the section would otherwise have none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The header and spacer lines have no values, so their period cells are empty.",
+    "A labelled section with a single segment also gets the header line.",
+    "A segment label is taken from the Column Break before it even when that break ended no segment."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+     "symbol": "SegmentOrganizer._organize_into_segments",
+     "start": 1547,
+     "end": 1589,
+     "anchors": [
+      "section_header",
+      "segment_label",
+      "current_rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+     "symbol": "RowFormatterBase._get_period_value",
+     "start": 1679,
+     "end": 1683,
+     "anchors": [
+      "period_index",
+      "values"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-291",
+   "package": "E-ACC-BUDGET",
+   "title": "Validate formula names",
+   "kind": "validation",
+   "applies_to": [
+    "Financial Report Template"
+   ],
+   "trigger": "validate",
+   "statement": "Rows without a reference code are skipped. A reference code must start with an ASCII letter and continue with ASCII letters, digits or underscores only. A code that passes this syntax test is still refused when it is a Python language keyword or the name of one of the shared formula functions (`FORMULA_FUNCTIONS`). Independently of those two tests, a row whose code, compared with case, was already used by an earlier row gets a duplicate error.",
+   "conditions": [
+    "Skip blank references. Require an ASCII letter first followed only by ASCII letters, digits or underscores."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A code with invalid syntax is refused, naming the row and the required format.",
+    "A reserved code is refused, naming it.",
+    "Each second or later use of the same code is refused as a duplicate on that row."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Names of other built-in functions that are not in the shared list are accepted as reference codes."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_validation.py",
+     "symbol": "TemplateStructureValidator._validate_reference_codes",
+     "start": 185,
+     "end": 225,
+     "anchors": [
+      "_validate_reference_codes",
+      "FORMULA_FUNCTIONS",
+      "reference_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_validation.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 29,
+     "anchors": [
+      "FORMULA_FUNCTIONS",
+      "round",
+      "floor"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_plain_codes_are_accepted"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_hyphen_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_python_keyword_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_formula_function_name_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_invalid_reference_code_is_escaped"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_hyphen_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_python_keyword_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestLineReferenceNames.test_formula_function_name_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_template.py",
+     "symbol": "TestFormulaEnvironment.test_validator_keeps_reference_codes_named_like_builtins"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-056",
+   "package": "E-ACC-BUDGET",
+   "title": "Subscription fields from generate_new_invoices_past_due_date",
+   "kind": "data-model",
+   "applies_to": [
+    "Subscription"
+   ],
+   "trigger": "metadata",
+   "statement": "Subscription uses optional Check field `generate_new_invoices_past_due_date`. It defaults to `0`. Subscription uses optional Date field `end_date`. It is settable only once. Subscription uses optional Date field `start_date`. It is settable only once. Subscription uses optional Link field `cost_center` with option `Cost Center`. Subscription uses optional Link field `company` with option `Company`. Subscription uses optional Check field `submit_invoice`. It defaults to `1`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "get_link_to_form",
+      "get_last_day",
+      "add_to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.json",
+     "symbol": "<module>",
+     "start": 206,
+     "end": 242,
+     "anchors": [
+      "generate_new_invoices_past_due_date",
+      "submit_invoice",
+      "set_only_once"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-221",
+   "package": "E-ACC-BUDGET",
+   "title": "Determine trial state",
+   "kind": "state",
+   "applies_to": [
+    "Subscription"
+   ],
+   "trigger": "called-by:Subscription.is_trialling",
+   "statement": "An absent trial end counts as passed. A supplied end passes only strictly after its calendar day. Trial detection negates this result using today without a start-date check. Thus the end day itself remains in trial.",
+   "conditions": [
+    "An absent trial end counts as passed. A supplied end passes only strictly after its calendar day."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "Subscription.is_trialling",
+     "start": 276,
+     "end": 280,
+     "anchors": [
+      "period_has_passed",
+      "trial_period_end",
+      "is_trialling"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "Subscription.period_has_passed",
+     "start": 283,
+     "end": 293,
+     "anchors": [
+      "period_has_passed",
+      "posting_date",
+      "end_date"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "<module>",
+     "start": 119,
+     "end": 130,
+     "anchors": [
+      "parse_day_first",
+      "get_datetime",
+      "string_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/test_subscription.py",
+     "symbol": "TestSubscription.test_create_subscription_with_trial_with_correct_period"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/test_subscription.py",
+     "symbol": "TestSubscription.test_first_invoice_not_generated_on_create_during_trial"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-197",
+   "package": "E-ACC-BUDGET",
+   "title": "Preview overdue interest",
+   "kind": "calculation",
+   "applies_to": [
+    "Dunning"
+   ],
+   "trigger": "client",
+   "statement": "In the browser, changing `posting_date` recomputes `overdue_days` as the day difference from `due_date` for every overdue row that has both dates, and then recomputes interest. Changing `rate_of_interest` also recomputes interest. For each row, interest days are the days from `interest_from` to `posting_date`, never below zero, when `interest_from` exists, and otherwise the stored `overdue_days` without clamping. Row `interest` is the rate divided by 100 and by 365, times those days, times `outstanding`, rounded at the row interest precision.",
+   "conditions": [
+    "Changing posting date recomputes whole overdue days wherever both dates exist, then triggers interest. A rate change also triggers interest."
+   ],
+   "steps": [],
+   "formula": "Interest = rate_of_interest / 100 / 365 \u00d7 interest days \u00d7 outstanding",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/dunning.js",
+     "symbol": "<module>",
+     "start": 214,
+     "end": 250,
+     "anchors": [
+      "overdue_payments_remove",
+      "calculate_overdue_days",
+      "overdue_payments_add"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-103",
+   "package": "E-ACC-BUDGET",
+   "title": "Limit budget pickers",
+   "kind": "defaulting",
+   "applies_to": [
+    "Budget"
+   ],
+   "trigger": "client",
+   "statement": "When the Budget form loads, the browser sets a filter on a `monthly_distribution` picker by `fiscal_year` and limits the `account` picker to non-group accounts of the budget company whose root type is Income or Expense. It installs the accounting dimension filters. It hides the cumulative expense control section when the Accounts Settings value `use_legacy_budget_controller` is set. These are picker and display rules only.",
+   "conditions": [
+    "The form is loading in the browser."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `use_legacy_budget_controller` hides cumulative controls."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The Budget definition read for this pass has no `monthly_distribution` field, so that filter appears to have no effect."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 31,
+     "anchors": [
+      "control_action_for_cumulative_expense_section",
+      "use_legacy_budget_controller",
+      "setup_dimension_filters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "Which site-specific dimension restrictions are installed by the shared form helper?"
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-183",
+   "package": "E-ACC-BUDGET",
+   "title": "Refresh customer details",
+   "kind": "defaulting",
+   "applies_to": [
+    "Dunning"
+   ],
+   "trigger": "validate",
+   "statement": "During validation request customer details with company, posting date, document type and supplied customer and company addresses, suppressing payment terms retrieval. Unless bypassing permissions, require select for select-only access or read otherwise and check company restrictions. Fall back to default customer and company addresses and the customer's default contact. Overwrite customer address and display, company address, contact person, display and mobile, and render company address separately. Contact email is not in the copied list.",
+   "conditions": [
+    "During validation request customer details with company, posting date, document type and supplied customer and company addresses, suppressing payment terms retrieval."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Absent required customer permission blocks retrieval with an access error.",
+    "A customer barred for the company fails the company restriction check."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The contact is always the customer's default contact, so a contact picked by the user is replaced on every validation, including at submission.",
+    "An entered customer address or company address is passed in and kept."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/dunning.py",
+     "symbol": "Dunning.set_party_details",
+     "start": 331,
+     "end": 354,
+     "anchors": [
+      "fetch_payment_terms_template",
+      "company_address_display",
+      "get_address_display"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "<module>",
+     "start": 139,
+     "end": 188,
+     "anchors": [
+      "fetch_payment_terms_template",
+      "set_account_and_due_date",
+      "validate_party_company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "<module>",
+     "start": 230,
+     "end": 268,
+     "anchors": [
+      "validate_masters_for_company",
+      "validate_party_company",
+      "set_address_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "<module>",
+     "start": 294,
+     "end": 298,
+     "anchors": [
+      "get_company_address",
+      "company_address",
+      "party_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "<module>",
+     "start": 394,
+     "end": 396,
+     "anchors": [
+      "complete_contact_details",
+      "set_contact_details",
+      "get_default_contact"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_contact_details",
+     "start": 394,
+     "end": 396,
+     "anchors": [
+      "get_default_contact",
+      "contact_person"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "Which address and contact wins when multiple defaults exist on a site?"
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-111",
+   "package": "E-ACC-BUDGET",
+   "title": "Recheck saved entries",
+   "kind": "integration",
+   "applies_to": [
+    "Budget",
+    "GL Entry"
+   ],
+   "trigger": "called-by:make_gl_entries",
+   "statement": "After ledger submission outside a repost, exclude Period Closing Voucher and require either a noncancelled row or Journal Entry. Call the per-entry check with original arguments and no explicit expense. The controller switch does not suppress this check and a cancelled journal can reach it.",
+   "conditions": [
+    "After ledger submission outside a repost, exclude Period Closing Voucher and require either a noncancelled row or Journal Entry."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "validate_expense_against_budget",
+     "start": 411,
+     "end": 418,
+     "anchors": [
+      "validate_expense_against_budget",
+      "expense_amount",
+      "_dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "<module>",
+     "start": 462,
+     "end": 480,
+     "anchors": [
+      "validate_expense_against_budget",
+      "is_immutable_ledger_enabled",
+      "update_outstanding"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_monthly_budget_on_cancellation1"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_monthly_budget_on_cancellation2"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-135",
+   "package": "E-ACC-BUDGET",
+   "title": "Evaluate twice per key",
+   "kind": "automation",
+   "applies_to": [
+    "Budget",
+    "Material Request",
+    "Purchase Order",
+    "GL Entry"
+   ],
+   "trigger": "called-by:BudgetValidation.validate_for_overbooking",
+   "statement": "For each retained key first fetch pending orders then pending requests. Run order, request, actual and cumulative checks in that order before fetching existing actuals. For ledger maps add the unrounded sum of matching debit less credit as current actual. Submitted purchasing documents already enter the queries and their current increments remain zero. Fetch existing actuals and repeat the full sequence.",
+   "conditions": [
+    "For each retained key first fetch pending orders then pending requests."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Warning actions can run twice. An early refusal precedes any offset from negative existing actuals."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.validate_for_overbooking",
+     "start": 93,
+     "end": 108,
+     "anchors": [
+      "current_actual_exp_amount",
+      "validate_for_overbooking",
+      "get_requested_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.raises_expense",
+     "start": 110,
+     "end": 111,
+     "anchors": [
+      "get_current_expense",
+      "amount_precision",
+      "raises_expense"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.get_current_expense",
+     "start": 113,
+     "end": 114,
+     "anchors": [
+      "get_current_expense",
+      "gl_rows",
+      "return"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.handle_actions",
+     "start": 408,
+     "end": 413,
+     "anchors": [
+      "handle_material_request_overlimit",
+      "handle_purchase_order_overlimit",
+      "handle_actual_expense_overlimit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.handle_cumulative_overlimit",
+     "start": 415,
+     "end": 418,
+     "anchors": [
+      "handle_cumulative_overlimit_for_monthly",
+      "handle_cumulative_overlimit_for_annual",
+      "applicable_on_cumulative_expense"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_budget_includes_other_items"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_action_for_cumulative_limit"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-190",
+   "package": "E-ACC-BUDGET",
+   "title": "Post a receipt with notice charges",
+   "kind": "posting",
+   "applies_to": [
+    "Dunning",
+    "Payment Entry"
+   ],
+   "trigger": "on_submit",
+   "statement": "For a customer receipt with positive invoice allocations and a party account, credit receivables for each allocation and debit the receiving account for the payment. Use payment cost center or invoice fallback on receivables. Multiply allocation by source rate and round at base paid precision, storing the difference from the separately rounded allocation at reference rate, defaulting a null reference rate to one. Use received and base received amounts for the bank. For both sides use account amount in matching transaction currency, otherwise divide base by transaction rate. Post each nonzero negative deduction as a negative debit in company and account currency, divided by transaction rate in transaction currency, using deduction cost center. Ledger processing shifts negative debits to credits.",
+   "conditions": [
+    "For a customer receipt with positive invoice allocations and a party account, credit receivables for each allocation and debit the receiving account for the payment."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `merge_similar_account_heads` controls payment entry merging."
+   ],
+   "errors": [
+    "A deduction account outside company currency blocks posting and identifies the required currency."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/dunning.py",
+     "symbol": "get_paid_dunning_amounts",
+     "start": 621,
+     "end": 647,
+     "anchors": [
+      "get_paid_dunning_amounts",
+      "income_account",
+      "payment_entry"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "<module>",
+     "start": 1532,
+     "end": 1581,
+     "anchors": [
+      "calculate_base_allocated_amount_for_reference",
+      "allocated_amount_in_company_currency",
+      "cancel_exchange_gain_loss_journal"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "<module>",
+     "start": 1592,
+     "end": 1636,
+     "anchors": [
+      "book_advance_payments_in_separate_party_account",
+      "allocated_amount_in_company_currency",
+      "transaction_exchange_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "<module>",
+     "start": 1252,
+     "end": 1276,
+     "anchors": [
+      "allocated_amount_in_ref_exchange_rate",
+      "base_allocated_amount",
+      "target_exchange_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "<module>",
+     "start": 1812,
+     "end": 1828,
+     "anchors": [
+      "debit_in_transaction_currency",
+      "transaction_exchange_rate",
+      "debit_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "<module>",
+     "start": 1895,
+     "end": 1917,
+     "anchors": [
+      "debit_in_transaction_currency",
+      "transaction_exchange_rate",
+      "debit_in_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 207,
+     "anchors": [
+      "distribute_gl_based_on_cost_center_allocation",
+      "toggle_debit_credit_if_negative",
+      "merge_similar_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "<module>",
+     "start": 401,
+     "end": 424,
+     "anchors": [
+      "toggle_debit_credit_if_negative",
+      "credit_in_transaction_currency",
+      "debit_in_transaction_currency"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/test_dunning.py",
+     "symbol": "TestDunning.test_dunning_with_payment_entry"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/test_dunning.py",
+     "symbol": "TestDunning.test_unpaid_dunning_amount_is_tracked_in_company_currency"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/test_dunning.py",
+     "symbol": "TestDunning.test_payment_uses_receivable_currency"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-243",
+   "package": "E-ACC-BUDGET",
+   "title": "Control billing actions",
+   "kind": "state",
+   "applies_to": [
+    "Subscription"
+   ],
+   "trigger": "client",
+   "statement": "Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company. New forms have no actions. Saved noncancelled forms offer ordinary and forced processing and confirmed cancellation. Cancelled forms offer confirmed restart. Reload when the response's `exec` property is false. The list colors Trialing, Active and Completed green, Past Due Date orange, Unpaid red and Cancelled gray, leaving Grace Period without a mapping.",
+   "conditions": [
+    "Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The company restriction is applied to the sales tax template picker only; no matching filter is set for the purchase tax template."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 58,
+     "anchors": [
+      "force_fetch_subscription_updates",
+      "get_subscription_updates",
+      "cancel_this_subscription"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.js",
+     "symbol": "<module>",
+     "start": 61,
+     "end": 97,
+     "anchors": [
+      "force_fetch_subscription_updates",
+      "get_subscription_updates",
+      "cancel_this_subscription"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription_list.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 17,
+     "anchors": [
+      "listview_settings",
+      "get_indicator",
+      "Subscription"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-296",
+   "package": "E-ACC-BUDGET",
+   "title": "Dispatch formula checks",
+   "kind": "validation",
+   "applies_to": [
+    "Financial Report Template"
+   ],
+   "trigger": "validate",
+   "statement": "Initialize the calculation validator with every nonempty template reference and create an account filter validator. Skip false expressions. Dispatch Calculated Amount, Account Data and Custom API to their respective checks and leave all other sources without formula issues.",
+   "conditions": [
+    "Initialize the calculation validator with every nonempty template reference and create an account filter validator."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_validation.py",
+     "symbol": "FormulaValidator.__init__",
+     "start": 511,
+     "end": 515,
+     "anchors": [
+      "account_filter_validator",
+      "calculation_validator",
+      "reference_codes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_validation.py",
+     "symbol": "FormulaValidator.validate",
+     "start": 517,
+     "end": 532,
+     "anchors": [
+      "account_filter_validator",
+      "calculation_validator",
+      "_validate_custom_api"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-094",
+   "package": "E-ACC-BUDGET",
+   "title": "Allocate before computing the stored total",
+   "kind": "state",
+   "applies_to": [
+    "Budget"
+   ],
+   "trigger": "before_save",
+   "statement": "Before a Budget is saved, the monthly distribution is allocated and `budget_distribution_total` is then set to the sum of the row amounts (zero without rows). Allocation is skipped entirely for a revision (`revision_of` set) whose `distribute_equally` is off. Otherwise the manual rescaling of E-ACC-BUDGET-095 applies when its conditions hold, and failing that the rows are rebuilt only when E-ACC-BUDGET-096 says so.",
+   "conditions": [
+    "Skip allocation for any manual revision."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A manual revision keeps its copied rows when the amount or fiscal years change; no rescaling or rebuild happens.",
+    "This step belongs to saving only: a submission runs validation and before-submit but not before-save, so rows are not reallocated when a draft is submitted."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "Budget.before_save",
+     "start": 260,
+     "end": 262,
+     "anchors": [
+      "budget_distribution_total",
+      "budget_distribution",
+      "allocate_budget"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "Budget.allocate_budget",
+     "start": 276,
+     "end": 287,
+     "anchors": [
+      "_should_recalculate_manual_distribution",
+      "should_regenerate_budget_distribution",
+      "_recalculate_manual_distribution"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "Budget._should_skip_allocation",
+     "start": 289,
+     "end": 290,
+     "anchors": [
+      "_should_skip_allocation",
+      "distribute_equally",
+      "revision_of"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "Budget._should_recalculate_manual_distribution",
+     "start": 292,
+     "end": 297,
+     "anchors": [
+      "_should_recalculate_manual_distribution",
+      "_is_only_budget_amount_changed",
+      "budget_distribution"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.run_before_save_methods",
+     "start": 1733,
+     "end": 1761,
+     "anchors": [
+      "run_before_save_methods",
+      "before_save",
+      "before_submit"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_revision_preserves_distribution"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_manual_budget_amount_total"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-168",
+   "package": "E-ACC-BUDGET",
+   "title": "Express principal in invoice currency",
+   "kind": "calculation",
+   "applies_to": [
+    "Dunning"
+   ],
+   "trigger": "called-by:get_invoice_outstanding",
+   "statement": "When account and invoice currencies match, use floating invoice outstanding directly. Otherwise divide floating outstanding by the floating invoice conversion rate. No explicit rounding or zero-rate guard occurs.",
+   "conditions": [
+    "When account and invoice currencies match, use floating invoice outstanding directly."
+   ],
+   "steps": [],
+   "formula": "Foreign invoice balance = `outstanding_amount` / `conversion_rate`.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/dunning.py",
+     "symbol": "get_invoice_outstanding",
+     "start": 507,
+     "end": 511,
+     "anchors": [
+      "get_invoice_outstanding",
+      "party_account_currency",
+      "outstanding_amount"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/test_dunning.py",
+     "symbol": "TestDunning.test_dunning_uses_recalculated_foreign_currency_schedule_outstanding"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/test_dunning.py",
+     "symbol": "TestDunning.test_payment_uses_receivable_currency"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-334",
+   "package": "E-ACC-BUDGET",
+   "title": "Read closing balances of the closing voucher",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry",
+    "Account Closing Balance",
+    "Account"
+   ],
+   "trigger": "report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)",
+   "statement": "Every requested account starts at 0.0. Account Closing Balance rows of the company that belong to the chosen Period Closing Voucher are summed per account as debit minus credit, after the standard ledger filters and the user's permission conditions. Accounts with a result replace their zero; a null sum becomes 0.0. Rows that differ only by dimension are therefore added together.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+     "symbol": "FinancialQueryBuilder._get_closing_balances",
+     "start": 575,
+     "end": 597,
+     "anchors": [
+      "closing_balances",
+      "period_closing_voucher",
+      "_apply_standard_filters"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_engine.py",
+     "symbol": "TestFinancialQueryBuilder.test_opening_balance_sums_acb_rows_across_dimensions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-280",
+   "package": "E-ACC-BUDGET",
+   "title": "Populate a manually selected customer",
+   "kind": "defaulting",
+   "applies_to": [
+    "Process Statement Of Accounts"
+   ],
+   "trigger": "client",
+   "statement": "A blank row selection does nothing. Otherwise request both emails with the parent primary requirement. When the response lacks a truthy `exe` flag and contains values, set the first as primary and second as billing.",
+   "conditions": [
+    "A blank row selection does nothing."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "No check rejects a late response after changing the customer."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js",
+     "symbol": "<module>",
+     "start": 186,
+     "end": 211,
+     "anchors": [
+      "process_statement_of_accounts",
+      "get_customer_emails",
+      "primary_mandatory"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-112",
+   "package": "E-ACC-BUDGET",
+   "title": "Skip irrelevant legacy checks",
+   "kind": "state",
+   "applies_to": [
+    "Budget"
+   ],
+   "trigger": "called-by:validate_expense_against_budget",
+   "statement": "Return when the cached budget count is zero or floating credit exceeds floating debit. Equal amounts continue. Fill missing fiscal year using posting date and company. Independently determine the posting day's fiscal year and read its cached start and end. Continue only if a submitted company budget overlaps those days inclusively by linked fiscal year dates, searching for at most one name.",
+   "conditions": [
+    "Return when the cached budget count is zero or floating credit exceeds floating debit. Equal amounts continue."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "validate_expense_against_budget",
+     "start": 411,
+     "end": 441,
+     "anchors": [
+      "validate_expense_against_budget",
+      "get_fiscal_year_date_range",
+      "posting_fiscal_year"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "get_fiscal_year_date_range",
+     "start": 940,
+     "end": 947,
+     "anchors": [
+      "get_fiscal_year_date_range",
+      "get_cached_value",
+      "from_fiscal_year"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_monthly_budget_on_cancellation1"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_monthly_budget_on_cancellation2"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-095",
+   "package": "E-ACC-BUDGET",
+   "title": "Preserve manual proportions",
+   "kind": "calculation",
+   "applies_to": [
+    "Budget"
+   ],
+   "trigger": "before_save",
+   "statement": "Rescale only with equal distribution off, existing rows, a previous document, changed amount and unchanged frequency and date boundaries, subject to the revision skip. Keep the percentages and dates. Replace each row amount using system rounding at three places. Other field changes do not prevent this path.",
+   "conditions": [
+    "Rescale only with equal distribution off, existing rows, a previous document, changed amount and unchanged frequency and date boundaries, subject to the revision skip."
+   ],
+   "steps": [],
+   "formula": "Row amount = round((percent / 100) \u00d7 budget amount, 3).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "Budget._should_recalculate_manual_distribution",
+     "start": 292,
+     "end": 297,
+     "anchors": [
+      "_should_recalculate_manual_distribution",
+      "_is_only_budget_amount_changed",
+      "budget_distribution"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "Budget._is_only_budget_amount_changed",
+     "start": 299,
+     "end": 309,
+     "anchors": [
+      "_is_only_budget_amount_changed",
+      "distribution_frequency",
+      "get_doc_before_save"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/budget.py",
+     "symbol": "Budget._recalculate_manual_distribution",
+     "start": 311,
+     "end": 313,
+     "anchors": [
+      "_recalculate_manual_distribution",
+      "budget_distribution",
+      "budget_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-036",
+   "package": "E-ACC-BUDGET",
+   "title": "Monthly Distribution fields from distribution_id",
+   "kind": "data-model",
+   "applies_to": [
+    "Monthly Distribution"
+   ],
+   "trigger": "metadata",
+   "statement": "Monthly Distribution uses required Data field `distribution_id`. It is unique. Monthly Distribution uses optional Link field `fiscal_year` with option `Fiscal Year`. Monthly Distribution uses optional Table field `percentages` with option `Monthly Distribution Percentage`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "TYPE_CHECKING",
+      "add_months",
+      "MonthlyDistribution"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/monthly_distribution/monthly_distribution.json",
+     "symbol": "<module>",
+     "start": 14,
+     "end": 44,
+     "anchors": [
+      "budget_distribution_details",
+      "in_standard_filter",
+      "distribution_id"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-237",
+   "package": "E-ACC-BUDGET",
+   "title": "Prorate postpaid unit prices",
+   "kind": "calculation",
+   "applies_to": [
+    "Subscription"
+   ],
+   "trigger": "called-by:Subscription.get_items_from_plans",
+   "statement": "Start with factor one. When integer proration is enabled, beginning and advance-days modes still use one. Otherwise divide inclusive elapsed days through today by inclusive days in the current period as floating quantities. Do not substitute the cancellation end or supplied posting date, clamp the factor or guard a zero denominator.",
+   "conditions": [
+    "Start with factor one. When integer proration is enabled, beginning and advance-days modes still use one."
+   ],
+   "steps": [],
+   "formula": "Postpaid factor = (today \u2212 period start + 1) / (period end \u2212 period start + 1).",
+   "settings": [
+    "Subscription Settings `prorate` enables this calculation."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A postpaid run later than the period end gives a factor above one, because nothing caps it.",
+    "A plan priced by Monthly Rate ignores this factor (E-ACC-BUDGET-203)."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "Subscription.get_items_from_plans",
+     "start": 540,
+     "end": 559,
+     "anchors": [
+      "current_invoice_start",
+      "get_items_from_plans",
+      "generate_invoice_at"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "is_prorate",
+     "start": 811,
+     "end": 812,
+     "anchors": [
+      "get_single_value",
+      "is_prorate",
+      "Subscription"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "get_prorata_factor",
+     "start": 815,
+     "end": 825,
+     "anchors": [
+      "get_prorata_factor",
+      "period_start",
+      "period_end"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription_plan/subscription_plan.py",
+     "symbol": "get_plan_rate",
+     "start": 72,
+     "end": 86,
+     "anchors": [
+      "Monthly Rate",
+      "cost"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/test_subscription.py",
+     "symbol": "TestSubscription.test_subscription_cancellation_invoices_with_prorata_false"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/test_subscription.py",
+     "symbol": "TestSubscription.test_subscription_cancellation_invoices_with_prorata_true"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/test_subscription.py",
+     "symbol": "TestSubscription.test_prepaid_subscriptions_with_prorate_true"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/test_subscription.py",
+     "symbol": "TestSubscription.test_invoice_generation_days_before_subscription_period_with_prorate"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-144",
+   "package": "E-ACC-BUDGET",
+   "title": "Apply the approver exception",
+   "kind": "permission",
+   "applies_to": [
+    "Budget",
+    "Material Request",
+    "Purchase Order",
+    "GL Entry"
+   ],
+   "trigger": "called-by:BudgetValidation.stop",
+   "statement": "When the configured exception role belongs to the session user, issue a warning and return for any dispatched action, even Ignore. Otherwise Warn displays the overrun, Stop throws and other values do nothing.",
+   "conditions": [
+    "When the configured exception role belongs to the session user, issue a warning and return for any dispatched action, even Ignore."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Stop for a user without the override refuses the operation and reports the budget excess."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.stop",
+     "start": 307,
+     "end": 308,
+     "anchors": [
+      "BudgetError",
+      "Exceeded",
+      "frappe"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.warn",
+     "start": 310,
+     "end": 311,
+     "anchors": [
+      "msgprint",
+      "Exceeded",
+      "frappe"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/budget_controller.py",
+     "symbol": "BudgetValidation.execute_action",
+     "start": 313,
+     "end": 324,
+     "anchors": [
+      "exception_approver_role",
+      "execute_action",
+      "get_roles"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_exception_approver_role"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_monthly_budget_crossed_ignore"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/budget/test_budget.py",
+     "symbol": "TestBudget.test_exception_approver_role"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-043",
+   "package": "E-ACC-BUDGET",
+   "title": "Process Statement Of Accounts fields from primary_mandatory",
+   "kind": "data-model",
+   "applies_to": [
+    "Process Statement Of Accounts"
+   ],
+   "trigger": "metadata",
+   "statement": "Process Statement Of Accounts uses optional Check field `primary_mandatory`. It defaults to `1`. Process Statement Of Accounts uses optional Table MultiSelect field `cc_to` with option `Process Statement Of Accounts CC`. Process Statement Of Accounts uses optional Int field `filter_duration`. It defaults to `1`. Process Statement Of Accounts uses required Table field `customers` with option `Process Statement Of Accounts Customer`. Process Statement Of Accounts uses optional HTML field `help_text`. Process Statement Of Accounts uses optional Data field `subject`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "get_party_account_currency",
+      "get_company_currency",
+      "accounts_receivable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json",
+     "symbol": "<module>",
+     "start": 236,
+     "end": 286,
+     "anchors": [
+      "primary_mandatory",
+      "section_break_33",
+      "section_break_30"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-284",
+   "package": "E-ACC-BUDGET",
+   "title": "Delete template files",
+   "kind": "integration",
+   "applies_to": [
+    "Financial Report Template"
+   ],
+   "trigger": "on_trash",
+   "statement": "When a Financial Report Template is deleted and it names a `module` while the site is in `developer_mode`, the system recursively removes the folder named after the document (the name converted to a file-system form) under the module's `financial_report_template` directory. File-system errors during the removal are ignored. The shared account category file of the module lies outside that folder and is left as it is. Without a module or outside developer mode nothing on disk changes.",
+   "conditions": [
+    "The template names a `module`.",
+    "The site is in `developer_mode`."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Site configuration `developer_mode` enables the file removal."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_template.py",
+     "symbol": "FinancialReportTemplate.on_trash",
+     "start": 63,
+     "end": 64,
+     "anchors": [
+      "_delete_template",
+      "on_trash",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_template.py",
+     "symbol": "FinancialReportTemplate._delete_template",
+     "start": 75,
+     "end": 82,
+     "anchors": [
+      "financial_report_template",
+      "_delete_template",
+      "get_module_path"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-147",
+   "package": "E-ACC-BUDGET",
+   "title": "Choose at most one letter default",
+   "kind": "validation",
+   "applies_to": [
+    "Dunning Type"
+   ],
+   "trigger": "validate",
+   "statement": "Count only rows whose default marker equals one. Zero or one is allowed. More than one blocks validation and lists the conflicting languages.",
+   "conditions": [
+    "Count only rows whose default marker equals one."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Multiple defaults require the user to choose a single language."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning_type/dunning_type.py",
+     "symbol": "DunningType.validate_is_default_language",
+     "start": 137,
+     "end": 149,
+     "anchors": [
+      "validate_is_default_language",
+      "is_default_language_list",
+      "is_default_language"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning_type/test_dunning_type.py",
+     "symbol": "TestDunningType.test_only_one_default_language_allowed"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning_type/test_dunning_type.py",
+     "symbol": "TestDunningType.test_single_default_language_allowed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-159",
+   "package": "E-ACC-BUDGET",
+   "title": "Enforce installment identity",
+   "kind": "validation",
+   "applies_to": [
+    "Dunning"
+   ],
+   "trigger": "validate",
+   "statement": "Require an owned schedule whenever a row names one, the invoice is not opening or any invoice schedules exist. Otherwise use the opening invoice itself. Track each invoice and schedule pair, using empty text for absent schedules.",
+   "conditions": [
+    "Require an owned schedule whenever a row names one, the invoice is not opening or any invoice schedules exist."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing or foreign required schedule is refused with a row ownership error.",
+    "Reusing the same pair is refused as an already included schedule or invoice."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/dunning.py",
+     "symbol": "Dunning.validate_overdue_payment_references",
+     "start": 213,
+     "end": 229,
+     "anchors": [
+      "invoice_schedules",
+      "payment_schedule",
+      "seen_references"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/test_dunning.py",
+     "symbol": "TestDunning.test_opening_invoice_dunning_payment_lifecycle"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/dunning/test_dunning.py",
+     "symbol": "TestDunning.test_opening_invoice_dunning_reference_validation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-061",
+   "package": "E-ACC-BUDGET",
+   "title": "Subscription Plan fields from plan_name",
+   "kind": "data-model",
+   "applies_to": [
+    "Subscription Plan"
+   ],
+   "trigger": "metadata",
+   "statement": "Subscription Plan uses required Data field `plan_name`. It is unique. Subscription Plan uses required Link field `currency` with option `Currency`. Subscription Plan uses required Link field `item` with option `Item`. Subscription Plan uses required Select field `price_determination` with choices blank, `Fixed Rate`, `Based On Price List`, `Monthly Rate`. Subscription Plan uses optional Currency field `cost` with option `currency`. It is visible when pricing is Fixed Rate or Monthly Rate. It is required when pricing is Fixed Rate or Monthly Rate. Subscription Plan uses optional Link field `price_list` with option `Price List`. It is visible when price_determination=\"Based On Price List\". It is required when price_determination=\"Based On Price List\".",
+   "conditions": [
+    "Subscription Plan uses optional Currency field `cost` with option `currency`. It is visible when pricing is Fixed Rate or Monthly Rate. It is required when pricing is Fixed Rate or Monthly Rate.",
+    "Subscription Plan uses optional Link field `price_list` with option `Price List`. It is visible when price_determination=\"Based On Price List\". It is required when price_determination=\"Based On Price List\"."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription_plan/subscription_plan.py",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 18,
+     "anchors": [
+      "get_first_day",
+      "TYPE_CHECKING",
+      "get_last_day"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription_plan/subscription_plan.json",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 92,
+     "anchors": [
+      "mandatory_depends_on",
+      "price_determination",
+      "section_break_5"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-337",
+   "package": "E-ACC-BUDGET",
+   "title": "Sum ledger movement per period",
+   "kind": "calculation",
+   "applies_to": [
+    "GL Entry",
+    "Account Closing Balance",
+    "Account"
+   ],
+   "trigger": "report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)",
+   "statement": "One query returns, for each requested account that has entries, one column per period holding the sum of debit minus credit of the entries whose posting date lies within that period, both ends included. Only non-cancelled GL Entry rows of the company dated on or after the first period's start date are read, with the standard filters and permission conditions. When a closing snapshot supplied the opening balances and the setting `ignore_is_opening_check_for_reporting` is off, only entries with `is_opening` equal to No are counted.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `ignore_is_opening_check_for_reporting`: when on, opening entries are not excluded even if a closing snapshot was used."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An account without entries is absent from the result and later counts as zero movement.",
+    "Opening entries are also counted when the opening balances came from the ledger."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+     "symbol": "FinancialQueryBuilder._get_gl_movements",
+     "start": 653,
+     "end": 688,
+     "anchors": [
+      "ignore_is_opening_check_for_reporting",
+      "period_condition",
+      "ignore_opening_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/test_financial_report_engine.py",
+     "symbol": "TestFinancialQueryBuilder.test_opening_entries_roll_into_opening_after_period_closing"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-BUDGET-321",
+   "package": "E-ACC-BUDGET",
+   "title": "Template report pipeline and result",
+   "kind": "report",
+   "applies_to": [
+    "Financial Report Template"
+   ],
+   "trigger": "report:financial statement",
+   "statement": "The Profit and Loss Statement, Balance Sheet, Cash Flow and Custom Financial Statement reports hand the whole request to the template engine when the `report_template` filter is set, and skip their built-in logic. The engine validates filters, builds the context, collects account data, computes rows, formats them, applies the view transformation and then builds the chart, in that order. It returns columns, formatted rows, no message and the chart, each defaulting to empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+     "symbol": "FinancialReportEngine.execute",
+     "start": 212,
+     "end": 227,
+     "anchors": [
+      "_validate_filters",
+      "generate_chart_data",
+      "get_result"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+     "symbol": "ReportContext.get_result",
+     "start": 179,
+     "end": 186,
+     "anchors": [
+      "formatted_data",
+      "chart"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py",
+     "symbol": "execute",
+     "start": 33,
+     "end": 35,
+     "anchors": [
+      "report_template",
+      "FinancialReportEngine"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/balance_sheet/balance_sheet.py",
+     "symbol": "execute",
+     "start": 33,
+     "end": 35,
+     "anchors": [
+      "report_template",
+      "FinancialReportEngine"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/custom_financial_statement/custom_financial_statement.py",
+     "symbol": "execute",
+     "start": 10,
+     "end": 12,
+     "anchors": [
+      "report_template",
+      "FinancialReportEngine"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/cash_flow/cash_flow.py",
+     "symbol": "execute",
+     "start": 36,
+     "end": 38,
+     "anchors": [
+      "report_template",
+      "FinancialReportEngine"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+   "symbol": "DataCollector._parse_account_filter",
+   "start": 445,
+   "end": 474,
+   "rule_ids": [
+    "E-ACC-BUDGET-330"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/dunning_type/dunning_type.py",
+   "symbol": "DunningType.validate_income_account",
+   "start": 50,
+   "end": 91,
+   "rule_ids": [
+    "E-ACC-BUDGET-149"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/financial_report_template/financial_report_engine.py",
+   "symbol": "FinancialQueryBuilder._apply_standard_filters",
+   "start": 734,
+   "end": 786,
+   "rule_ids": [
+    "E-ACC-BUDGET-340",
+    "E-ACC-BUDGET-341",
+    "E-ACC-BUDGET-342",
+    "E-ACC-BUDGET-343"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/budget/budget.py",
+   "symbol": "get_actual_expense",
+   "start": 827,
+   "end": 874,
+   "rule_ids": [
+    "E-ACC-BUDGET-093",
+    "E-ACC-BUDGET-119",
+    "E-ACC-BUDGET-126",
+    "E-ACC-BUDGET-395"
+   ]
+  }
+ ]
+}

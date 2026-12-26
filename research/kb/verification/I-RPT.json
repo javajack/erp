@@ -1,20 +1,20 @@
 {
  "package": "I-RPT",
  "source": "india-compliance",
- "rules": 170,
+ "rules": 180,
  "by_kind": {
   "defaulting": 15,
   "validation": 20,
-  "calculation": 49,
+  "calculation": 50,
   "report": 50,
-  "permission": 23,
+  "permission": 32,
   "state": 6,
   "integration": 6,
   "automation": 1
  },
- "india_specific": 170,
+ "india_specific": 180,
  "confidence": {
-  "high": 167,
+  "high": 177,
   "medium": 3
  },
  "dispositions": 0,
@@ -27,7 +27,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 662,
+ "citations": 703,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

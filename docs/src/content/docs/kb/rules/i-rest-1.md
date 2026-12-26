@@ -38,6 +38,10 @@ The application link opens the GST India desk. Administrator always qualifies. R
 
 Return the distinct names contributed to the audit hook, even when tracking protection is off. This app contributes Accounts Settings, Dunning, Invoice Discounting, Journal Entry, Payment Entry, Period Closing Voucher, Process Deferred Accounting, Purchase Invoice, Sales Invoice, Asset, Asset Capitalization, Asset Movement, Asset Repair, Delivery Note, Landed Cost Voucher, Purchase Receipt, Stock Entry, Stock Reconciliation, Subcontracting Receipt, Asset Depreciation Schedule, POS Invoice, Cost Center Allocation, Exchange Rate Revaluation, Asset Value Adjustment, Bill of Entry, ISD Distribution Invoice and ISD Recipient Invoice.
 
+**Edge cases**
+
+- The endpoint is open to remote calls and performs no permission check of its own.
+
 **Porting notes**
 
 - Set iteration has no prescribed order.
@@ -465,7 +469,7 @@ For Purchase Invoice, Purchase Receipt, Stock Entry and Subcontracting Receipt u
 
 `report` · trigger `report:Audit Trail` · applies to Version · India-specific · confidence high
 
-For each detail row include company in the data, tag the document type, link its name by type and link party name by party type. Show owner as creator and the stored modifier as modifier. Format the modification timestamp for display and derive the displayed creation date by formatting that timestamp again in user date format and parsing it as a date. There is no creation timestamp in the projection.
+For each detail row include company in the data, tag the document type, link its name by type and link party name by party type. Show owner as creator and the stored modifier as modifier. Format the modification timestamp for display and derive the displayed creation date by formatting that timestamp again in user date format and parsing it as a date. There is no creation timestamp in the projection. The columns shown are Date and Time, DocType, Document Name, Creation Date, Party Type, Party Name, Amount, Created By, Modified By and Remarks; company is selected but has no column of its own.
 
 **Conditions**
 
@@ -681,7 +685,7 @@ On app readiness each enabled notice waits 700 milliseconds independently. The t
 
 `integration` · trigger `called-by:GST API clients` · applies to GST API · India-specific · confidence high
 
-Represent provider downtime as a validation failure, with limit and timeout specializations returning HTTP 429 and 504 respectively. Requested and invalid one-time password exceptions retain the optional response separately, defaulting to null. Invalid authentication token is a separate exception. Inapplicable and already generated electronic documents have separate validation exception types.
+Represent provider downtime as a validation failure, with limit and timeout specializations returning HTTP 429 and 504 respectively. Requested and invalid one-time password exceptions retain the optional response separately, defaulting to null. Invalid authentication token is a separate exception. Inapplicable and already generated electronic documents have separate validation exception types. The two one-time password exceptions and the token exception derive from the plain exception base, not from the validation failure type, unlike the downtime family and the electronic document types.
 
 **Evidence** [exceptions.py L1–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/exceptions.py#L1-L49) `<module>`
 
@@ -722,6 +726,10 @@ Remember the optional Company link and offer it and quarter as standard filters.
 `permission` · trigger `called-by:permission lookup` · applies to C-Form, C-Form Invoice Detail · India-specific · confidence medium
 
 Accounts User and Accounts Manager each receive create, read, write, report, print, email and share rights on the parent. All receives read and report at permission level one only. The listed parent roles have no explicit submit, cancel, amend or delete grants despite the submittable flag. The child declares no independent grants.
+
+**Edge cases**
+
+- No parent or child field is assigned to the first permission level, so the read and report grant held by every user at that level covers no field.
 
 **Open questions**
 
@@ -814,10 +822,15 @@ Walk child rows in table order and skip blank invoice numbers. For each other ro
 **Conditions**
 
 - The invoice number is nonempty and the submitted query finds a row.
+- The check runs on every save of the C-Form, including the save made at submission.
 
 **Refused when**
 
 - Reject any other applicability value and identify the ineligible invoice.
+
+**Edge cases**
+
+- No definition of the Sales Invoice fields `c_form_applicable` or `c_form_no` was found in this application or in ERPNext apart from this module; on a site without those columns the query fails for any row that names an invoice.
 
 **Open questions**
 
@@ -877,7 +890,11 @@ A supplied invoice number must resolve to a Sales Invoice of status one. A blank
 
 `calculation` · trigger `on_update` · applies to C-Form · India-specific · confidence medium
 
-On update compute `total_invoiced_amount` in company currency from every row's `grand_total`. Strip commas in strings and parse as floating point, using zero for null or conversion failure. Include negative, duplicate and unlinked rows and use zero for an empty table. Request a database write without an explicit rounding precision or a comparison to the declared amount.
+On update compute `total_invoiced_amount` in company currency from every row's `grand_total`. Strip commas in strings and parse as floating point, using zero for null or conversion failure. Include negative, duplicate and unlinked rows and use zero for an empty table. Request a database write without an explicit rounding precision or a comparison to the declared amount. No definition of a method named `set` was found on the framework database class of this version, nor an alias for it; if none exists at run time the call raises, the save that triggered it fails and is rolled back, and no total is stored.
+
+**Porting notes**
+
+- Compute and store the total as part of the save; the intended behaviour is the sum, while the call as written appears unable to run.
 
 **Open questions**
 
@@ -887,7 +904,7 @@ On update compute `total_invoiced_amount` in company currency from every row's `
 
 Total invoiced amount = sum of all parsed child grand totals.
 
-**Evidence** [c_form.py L41–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.py#L41-L43) `CForm.on_update`; [c_form.py L83–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.py#L83-L85) `CForm.set_total_invoiced_amount`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `flt`; [c_form.json L98–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.json#L98-L104) `<module>`; [c_form_invoice_detail.json L53–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form_invoice_detail/c_form_invoice_detail.json#L53-L62) `<module>`
+**Evidence** [c_form.py L41–43](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.py#L41-L43) `CForm.on_update`; [c_form.py L83–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.py#L83-L85) `CForm.set_total_invoiced_amount`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `flt`; [c_form.json L98–104](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form/c_form.json#L98-L104) `<module>`; [c_form_invoice_detail.json L53–62](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/vat_india/doctype/c_form_invoice_detail/c_form_invoice_detail.json#L53-L62) `<module>`; [database.py L958–970](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L958-L970) `Database.set_value`
 
 ---
 
@@ -958,12 +975,13 @@ Return an empty list immediately on empty input. Otherwise collect the union of 
 **Conditions**
 
 - The document mapping is nonempty.
+- In this application the caller is the purchase reconciliation copy action, which writes the reported values onto linked purchase documents through `update_docs`.
 
 **Refused when**
 
 - If any keys fail, abort the whole batch naming the invalid keys in sorted order and the target type.
 
-**Evidence** [change_log_utils.py L89–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L89-L96) `update_docs`; [change_log_utils.py L115–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L115-L129) `update_docs`
+**Evidence** [change_log_utils.py L89–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L89-L96) `update_docs`; [change_log_utils.py L115–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L115-L129) `update_docs`; [purchase_reconciliation_utils.py L247–268](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L247-L268) `_apply_changes`
 
 **Tests cited** `TestUpdateDocs.test_is_blocked_for_a_field_that_is_not_the_callers_to_set`
 
@@ -980,13 +998,14 @@ When `check_permission` is true, as by default, first require write access to th
 **Conditions**
 
 - A nonempty batch has valid metadata fields and permission checking is enabled, or a caller invokes the guard directly.
+- The purchase reconciliation copy action also calls `validate_update_access` directly for every document type before it reads or writes anything further.
 
 **Refused when**
 
 - Reject a user without type write permission with an access denial.
 - Reject restricted fields with a permission error naming their labels in sorted field-name order and the type.
 
-**Evidence** [change_log_utils.py L65–86](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L65-L86) `validate_update_access`; [change_log_utils.py L89–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L89-L96) `update_docs`; [change_log_utils.py L128–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L128-L129) `update_docs`
+**Evidence** [change_log_utils.py L65–86](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L65-L86) `validate_update_access`; [change_log_utils.py L89–96](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L89-L96) `update_docs`; [change_log_utils.py L128–129](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L128-L129) `update_docs`; [purchase_reconciliation_utils.py L161–167](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L161-L167) `<module>`
 
 **Tests cited** `TestUpdateDocs.test_is_blocked_without_write_access`
 
@@ -1032,12 +1051,13 @@ Capture the session user and current time once after reading. Bulk-write only ch
 **Conditions**
 
 - There is at least one changed document. History is enabled by default.
+- The purchase reconciliation caller first leaves out documents that fail its own purchase invoice validation, then calls once per document type with `updater_reference` naming its tool when a tool is given.
 
 **Porting notes**
 
 - The read and write are separate without explicit locking. Callers must supply document-specific validation, lifecycle checks and any additional access policy.
 
-**Evidence** [change_log_utils.py L89–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L89-L113) `update_docs`; [change_log_utils.py L131–173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L131-L173) `update_docs`
+**Evidence** [change_log_utils.py L89–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L89-L113) `update_docs`; [change_log_utils.py L131–173](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L131-L173) `update_docs`; [purchase_reconciliation_utils.py L247–268](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_utils.py#L247-L268) `_apply_changes`
 
 **Tests cited** `TestUpdateDocs.test_updates_documents_and_records_a_version_each`, `TestUpdateDocs.test_writes_nothing_where_the_value_already_matches`, `TestUpdateDocs.test_writes_no_version_when_it_is_ignored`, `TestUpdateDocs.test_writes_no_version_for_a_doctype_that_does_not_track_changes`
 
@@ -1096,20 +1116,30 @@ Record history if any of the four difference lists is nonempty.
 
 ### I-REST-055 · Compose an optional change comment
 
-`integration` · trigger `called-by:create_change_log_comment` · applies to all documents · confidence high
+`integration` · trigger `called-by:update_vehicle_info` · applies to all documents · confidence high
 
 Compare the union of old and new keys, restricting it to supplied label keys only if the label map is nonempty. Missing values count as null. Convert truthy designated dates to year-month-day strings before skipping equal pairs. Return null if none differ. Otherwise return HTML with the supplied prefix or a localized update attribution containing the bold supplied user or current full name, a period and two breaks, followed by a bordered table of field, old and new values.
+
+**Conditions**
+
+- The caller is the e-Waybill vehicle information update, which restricts the comparison to vehicle number, LR number, LR date, mode of transport, GST vehicle type, place of change and state, formats `lr_date` as a date and supplies its own heading.
 
 **Steps**
 
 1. Use supplied labels or title-case the field name with underscores replaced by spaces. Translate and bold labels.
 2. Render null with an empty-value marker and stringify other values, escaping both display values as HTML.
 
+**Edge cases**
+
+- The caller sets the old values of `place_of_change` and `state` to a hyphen, so any entered value for them is reported as a change.
+- Values other than the listed date fields are compared as they are, so a missing value and an empty text count as a change.
+- A custom heading that contains the user placeholder has it replaced by the bold user name.
+
 **Porting notes**
 
 - Union traversal gives no stable row order. Prefix and labels do not use the value escaping path.
 
-**Evidence** [change_log_utils.py L176–261](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L176-L261) `create_change_log_comment`; [data.py L675–679](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L675-L679) `get_date_str`
+**Evidence** [change_log_utils.py L176–261](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/change_log_utils.py#L176-L261) `create_change_log_comment`; [data.py L675–679](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L675-L679) `get_date_str`; [e_waybill.py L448–456](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L448-L456) `update_vehicle_info`; [e_waybill.py L475–493](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/e_waybill.py#L475-L493) `update_vehicle_info`
 
 ---
 
@@ -1119,13 +1149,17 @@ Compare the union of old and new keys, restricting it to supplied label keys onl
 
 `automation` · trigger `called-by:make_custom_fields` · applies to Custom Field · confidence high
 
-Bind a module when constructing a field creator and overwrite the module in every supplied definition in place. Forward all arguments. Normalize a single field mapping or type string to one element. Index existing custom fields for all target types by type and name. Create missing fields as Administrator, tolerating duplicates, and by default save existing fields only if applying the definition changes them. Refresh the index after writes, clear caches and synchronize schema per changed type, and clear the creation flag even on failure.
+Bind a module when constructing a field creator and overwrite the module in every supplied definition in place. Forward all arguments. Normalize a single field mapping or type string to one element. Index existing custom fields for all target types by type and name. Create missing fields as Administrator, tolerating duplicates, and by default save existing fields only if applying the definition changes them. Refresh the index after writes, clear caches and synchronize schema per changed type, and clear the creation flag even on failure. A field that does not exist yet is inserted through the single-field routine, which starts from permission level 0, field type Data, not hidden and system generated before applying the definition, and derives a missing field name from the label.
+
+**Conditions**
+
+- Field creators are bound for the modules GST India, Income Tax India and Audit Trail; no creator in these sites is bound for VAT India.
 
 **Settings**
 
 - Validation is normally active. The wizard forces `ignore_validate` and callers may request it. Disabling `update` leaves existing fields alone.
 
-**Evidence** [custom_fields.py L80–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L80-L88) `make_custom_fields`; [custom_fields.py L91–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L91-L92) `get_custom_fields_creator`; [custom_field.py L326–392](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L326-L392) `create_custom_fields`; [custom_field.py L395–405](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L395-L405) `get_existing_custom_fields`
+**Evidence** [custom_fields.py L80–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L80-L88) `make_custom_fields`; [custom_fields.py L91–92](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L91-L92) `get_custom_fields_creator`; [custom_field.py L326–392](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L326-L392) `create_custom_fields`; [custom_field.py L395–405](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L395-L405) `get_existing_custom_fields`; [custom_field.py L305–323](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/custom/doctype/custom_field/custom_field.py#L305-L323) `create_custom_field`; [__init__.py L31–31](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L31-L31) `<module>`; [setup.py L4–4](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/setup.py#L4-L4) `<module>`; [setup.py L10–10](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/audit_trail/setup.py#L10-L10) `<module>`
 
 ---
 
@@ -1133,11 +1167,15 @@ Bind a module when constructing a field creator and overwrite the module in ever
 
 ### I-REST-057 · Toggle metadata visibility
 
-`state` · trigger `called-by:toggle_custom_fields` · applies to Custom Field · confidence high
+`state` · trigger `called-by:GSTSettings.update_custom_fields, after_install, called-by:post-install patches` · applies to Custom Field · confidence high
 
-Normalize each single type string and field dictionary to collections. For each target type directly set `hidden` to zero for show and one otherwise on matching field names, then clear that type's cache even if no match exists.
+Normalize each single type string and field dictionary to collections. For each target type directly set `hidden` to zero for show and one otherwise on matching field names, then clear that type's cache even if no match exists. The write goes straight to the database (no save hooks) and by default also updates the modification timestamp.
 
-**Evidence** [custom_fields.py L7–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L7-L35) `toggle_custom_fields`
+**Conditions**
+
+- GST Settings calls it when `enable_e_waybill`, `enable_e_invoice` or `enable_reverse_charge_in_sales` changes, showing the matching field set when the option is on and hiding it when off. Installation hides the e-Invoice and sales reverse charge fields. Post-install patches show the sales reverse charge fields or the e-Invoice fields when existing data or old settings call for them.
+
+**Evidence** [custom_fields.py L7–35](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L7-L35) `toggle_custom_fields`; [gst_settings.py L255–262](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_settings/gst_settings.py#L255-L262) `GSTSettings.update_custom_fields`; [__init__.py L258–259](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L258-L259) `set_default_gst_settings`; [set_default_gst_settings.py L52–53](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/set_default_gst_settings.py#L52-L53) `<module>`; [migrate_e_invoice_settings_to_gst_settings.py L39–40](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/migrate_e_invoice_settings_to_gst_settings.py#L39-L40) `<module>`; [database.py L958–970](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L958-L970) `Database.set_value`
 
 ---
 
@@ -1145,11 +1183,15 @@ Normalize each single type string and field dictionary to collections. For each 
 
 ### I-REST-058 · Remove obsolete field combinations
 
-`state` · trigger `called-by:delete_old_fields` · applies to Custom Field · confidence high
+`state` · trigger `called-by:post-install and version migration patches` · applies to Custom Field · confidence high
 
-Treat individual field and type strings as singleton collections. Delete every Custom Field whose field name and target type are both in their respective sets. This routine does not explicitly clear metadata caches.
+Treat individual field and type strings as singleton collections. Delete every Custom Field whose field name and target type are both in their respective sets. This routine does not explicitly clear metadata caches. The deletion is a direct delete query that runs no document hooks, so the call itself does not drop the database column or its stored values.
 
-**Evidence** [custom_fields.py L38–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L38-L51) `delete_old_fields`
+**Conditions**
+
+- Patches call it to remove fields that were retired or renamed.
+
+**Evidence** [custom_fields.py L38–51](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L38-L51) `delete_old_fields`; [remove_old_fields.py L4–20](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/remove_old_fields.py#L4-L20) `execute`; [database.py L1505–1519](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L1505-L1519) `Database.delete`
 
 ---
 
@@ -1157,11 +1199,15 @@ Treat individual field and type strings as singleton collections. Delete every C
 
 ### I-REST-059 · Delete mapped fields
 
-`state` · trigger `called-by:delete_custom_fields` · applies to Custom Field · confidence high
+`state` · trigger `called-by:before_uninstall, called-by:before_app_uninstall, called-by:post-install patches` · applies to Custom Field · confidence high
 
-For each mapping entry normalize a single field dictionary or type name into a collection. For each selected type delete the named Custom Field records and clear the type cache. No module predicate restricts deletion.
+For each mapping entry normalize a single field dictionary or type name into a collection. For each selected type delete the named Custom Field records and clear the type cache. No module predicate restricts deletion. The deletion is a direct delete query that runs no document hooks.
 
-**Evidence** [custom_fields.py L54–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L54-L77) `delete_custom_fields`
+**Conditions**
+
+- Used by GST and Income Tax uninstall, by removal of the fields of a departing companion app and of accounting dimension fields, and by patches that retire fields.
+
+**Evidence** [custom_fields.py L54–77](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/utils/custom_fields.py#L54-L77) `delete_custom_fields`; [uninstall.py L14–21](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/uninstall.py#L14-L21) `before_uninstall`; [uninstall.py L52–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/uninstall.py#L52-L59) `delete_accounting_dimension_fields`; [uninstall.py L5–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/uninstall.py#L5-L6) `before_uninstall`; [improve_item_tax_template.py L65–65](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/improve_item_tax_template.py#L65-L65) `<module>`; [database.py L1505–1519](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L1505-L1519) `Database.delete`
 
 ---
 
@@ -1199,12 +1245,13 @@ Create GST fields without validation and apply every accounting dimension to Bil
 2. Enable waybill fetching, print attachment, automatic waybill and invoice generation, joint generation, invoice detail fetching and retries. Use today for invoice applicability, suppress nil/exempt generation and set reporting limit to 30 days.
 3. Enable party autofill with seven archive days, turn status validation off with 30 day refresh, enable automatic reconciliation Tuesday and Friday with inward period two, and retain login through API access expiry.
 4. Enable outward return API, unfiled comparison, transaction freeze, ISD expense distribution and automatic recipient invoices.
+5. For unit mapping, every entry of `GST_UOMS` whose UOM exists and is not yet in `gst_uom_map` is appended with its GST unit, and each map row is then written directly to the database.
 
 **Settings**
 
 - Developer mode forces `sandbox_mode` on. Accounts Settings `enable_accounting_dimensions` controls dimension visibility.
 
-**Evidence** [install.py L65–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L65-L67) `after_install`; [__init__.py L30–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L30-L88) `<module>`; [__init__.py L100–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L100-L113) `<module>`; [__init__.py L130–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L130-L134) `<module>`; [__init__.py L156–160](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L156-L160) `<module>`; [__init__.py L201–261](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L201-L261) `<module>`; [hooks.py L460–467](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L460-L467) `<module>`
+**Evidence** [install.py L65–67](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L65-L67) `after_install`; [__init__.py L30–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L30-L88) `<module>`; [__init__.py L100–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L100-L113) `<module>`; [__init__.py L130–134](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L130-L134) `<module>`; [__init__.py L156–160](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L156-L160) `<module>`; [__init__.py L201–261](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L201-L261) `<module>`; [hooks.py L460–467](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L460-L467) `<module>`; [__init__.py L361–374](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L361-L374) `map_default_uoms`
 
 ---
 
@@ -1220,7 +1267,11 @@ Warn when the address tax category source is set and differs from Billing Addres
 
 - The account defaults run during GST installation. Printing changes only if the existing format is false.
 
-**Evidence** [install.py L65–66](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L65-L66) `after_install`; [__init__.py L264–300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L264-L300) `<module>`; [__init__.py L313–333](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L313-L333) `<module>`
+**Edge cases**
+
+- The printed warning says the address tax category source is being overridden to Billing Address, but this routine does not write `determine_address_tax_category_from`; the setting stays as it was.
+
+**Evidence** [install.py L65–66](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L65-L66) `after_install`; [__init__.py L264–300](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L264-L300) `<module>`; [__init__.py L313–333](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L313-L333) `<module>`; [__init__.py L264–278](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L264-L278) `set_default_accounts_settings`
 
 ---
 
@@ -1400,13 +1451,13 @@ If any Company already exists, return no stages. Otherwise return two ordered cl
 
 ### I-REST-072 · Create company tax templates
 
-`defaulting` · trigger `called-by:setup_company_taxes` · applies to Company · India-specific · confidence high
+`defaulting` · trigger `called-by:setup_company_taxes, called-by:create_company_fixtures, api:india_compliance.gst_india.overrides.company.make_default_tax_templates` · applies to Company · India-specific · confidence high
 
 Stop unless country is exactly India and a named Company exists. Before testing GSTIN replace a false `default_gst_rate` with string 18.0. Require Company write access, load the tax defaults and parse the rate to three decimals under [I-REST-073](/kb/rules/i-rest-1/#i-rest-073). Keep the default templates for 18. Otherwise replace each sales and purchase template account rate whose absolute old value equals 18 with the new rate and every other rate with half the new rate rounded again to three decimals. Import adjusted defaults, populate GST accounts and directly store the original chosen or fallback rate on Company.
 
 **Conditions**
 
-- The tax stage has an existing named Indian company.
+- From the setup wizard the tax stage has an existing named Indian company. The GST company fixtures routine also calls `make_default_tax_templates` with the company rate when `in_setup_wizard` is not set, and the method is callable from the browser.
 
 **Steps**
 
@@ -1420,12 +1471,15 @@ Stop unless country is exactly India and a named Company exists. Before testing 
 **Edge cases**
 
 - The text zero rate survives the false-value check while numeric zero defaults to 18.0. Failed float parsing yields zero.
+- Only the sales and purchase templates are rescaled; the item tax templates keep their shipped rates.
+- A tax template whose title already exists for the company is left untouched.
+- An existing company account with the same name (or account number) and root type is reused as it is, so its own stored rate is not changed.
 
 **Formula**
 
 Replacement rate = rounded input for full-rate rows, otherwise rounded half of the rounded input.
 
-**Evidence** [setup_wizard.py L70–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L70-L80) `setup_company_taxes`; [setup_wizard.py L127–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L127-L132) `setup_tax_template`; [company.py L145–209](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/company.py#L145-L209) `<module>`; [company.py L212–235](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/company.py#L212-L235) `<module>`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `flt`
+**Evidence** [setup_wizard.py L70–80](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L70-L80) `setup_company_taxes`; [setup_wizard.py L127–132](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/setup_wizard.py#L127-L132) `setup_tax_template`; [company.py L145–209](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/company.py#L145-L209) `<module>`; [company.py L212–235](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/company.py#L212-L235) `<module>`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `flt`; [company.py L97–103](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/company.py#L97-L103) `<module>`; [taxes_setup.py L88–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/operations/taxes_setup.py#L88-L131) `from_detailed_data`; [taxes_setup.py L134–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/operations/taxes_setup.py#L134-L139) `make_taxes_and_charges_template`; [taxes_setup.py L210–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/setup_wizard/operations/taxes_setup.py#L210-L232) `get_or_create_account`
 
 ---
 
@@ -1840,7 +1894,7 @@ Standard amount = pending value at fiscal change × rate / 100 × period share.
 
 **Evidence** [asset_depreciation_schedule.py L23–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L23-L32) `get_wdv_or_dd_depr_amount`; [hooks.py L407–409](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L407-L409) `<module>`; [depreciation_methods.py L83–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/depreciation_methods.py#L83-L127) `<module>`; [deppreciation_schedule_controller.py L508–543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py#L508-L543) `<module>`; [deppreciation_schedule_controller.py L355–361](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py#L355-L361) `<module>`; [data.py L350–354](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L350-L354) `month_diff`
 
-**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_act_rate_is_not_applied_without_an_income_tax_finance_book`
+**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_act_rate_is_not_applied_without_an_income_tax_finance_book`, `TestAssetDepreciationByIncomeTaxAct.test_act_rate_is_not_applied_without_an_income_tax_finance_book`
 
 ---
 
@@ -1886,7 +1940,7 @@ Days used = next fiscal start minus available-for-use date. First-year rate = or
 
 **Evidence** [asset_depreciation_schedule.py L23–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L23-L45) `get_wdv_or_dd_depr_amount`; [custom_fields.py L39–49](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/constants/custom_fields.py#L39-L49) `<module>`; [deppreciation_schedule_controller.py L401–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py#L401-L423) `<module>`
 
-**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`
+**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`
 
 ---
 
@@ -1934,7 +1988,7 @@ Annual amount = basis × (applicable percentage / 100) × applicable leap factor
 
 **Evidence** [asset_depreciation_schedule.py L32–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L32-L45) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L68–82](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L68-L82) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L113–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L113-L113) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L116–117](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L116-L117) `is_leap_year`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
 
-**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_yearly_daily_prorata_uses_366_days_in_a_leap_year`
+**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_full_rate_when_put_to_use_for_more_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_half_rate_when_put_to_use_for_less_than_180_days`, `TestAssetDepreciationByIncomeTaxAct.test_yearly_daily_prorata_uses_366_days_in_a_leap_year`, `TestAssetDepreciationByIncomeTaxAct.test_yearly_daily_prorata_uses_366_days_in_a_leap_year`
 
 ---
 
@@ -1978,7 +2032,7 @@ First month count = 12 × year difference + end month − start month + 1. Amoun
 
 **Evidence** [asset_depreciation_schedule.py L35–45](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L35-L45) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L83–84](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L83-L84) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L88–109](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L88-L109) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L113–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L113-L113) `get_wdv_or_dd_depr_amount`; [data.py L350–354](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L350-L354) `month_diff`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
 
-**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_monthly_depreciation_totals_the_annual_rate`
+**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_monthly_depreciation_totals_the_annual_rate`, `TestAssetDepreciationByIncomeTaxAct.test_monthly_depreciation_totals_the_annual_rate`
 
 ---
 
@@ -2000,7 +2054,7 @@ Compare the original book frequency directly with one and 12 after date preparat
 
 **Evidence** [asset_depreciation_schedule.py L23–32](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L23-L32) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L68–68](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L68-L68) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L83–83](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L83-L83) `get_wdv_or_dd_depr_amount`; [asset_depreciation_schedule.py L110–113](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L110-L113) `get_wdv_or_dd_depr_amount`
 
-**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_only_monthly_and_yearly_frequency_is_supported`
+**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_only_monthly_and_yearly_frequency_is_supported`, `TestAssetDepreciationByIncomeTaxAct.test_only_monthly_and_yearly_frequency_is_supported`
 
 ---
 
@@ -2111,7 +2165,7 @@ After disposal rescheduling and booking, reload the depreciating asset. Under In
 
 **Evidence** [hooks.py L410–412](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L410-L412) `<module>`; [asset_depreciation_schedule.py L120–141](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/income_tax_india/overrides/asset_depreciation_schedule.py#L120-L141) `cancel_depreciation_entries`; [depreciation.py L504–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L504-L522) `depreciate_asset`; [asset_depreciation_schedule.py L372–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L372-L380) `get_asset_depr_schedule_doc`; [asset_depreciation_schedule.py L383–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L383-L403) `get_asset_depr_schedule_name`
 
-**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_depreciation_of_the_financial_year_of_disposal_is_cancelled`
+**Tests cited** `TestAssetDepreciationByIncomeTaxAct.test_depreciation_of_the_financial_year_of_disposal_is_cancelled`, `TestAssetDepreciationByIncomeTaxAct.test_depreciation_of_the_financial_year_of_disposal_is_cancelled`
 
 ---
 

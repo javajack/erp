@@ -1,5 +1,5 @@
 ---
-title: "I-CONST-SETUP: rules 481 to 552"
+title: "I-CONST-SETUP: rules 481 to 555"
 description: "Rule catalogue for GST constants, custom fields, setup and shared utilities, part 5 of 5."
 sidebar:
   hidden: true
@@ -185,6 +185,10 @@ On quantity or item code change for stock and subcontracting rows, numerically c
 
 - Use `basic_amount` precision for stock and amount precision for subcontracting.
 
+**Edge cases**
+
+- Only the qty and item_code handlers recompute the value: editing `basic_rate`, rate or `additional_taxable_value` alone leaves `taxable_value` as it was until quantity or item changes.
+
 **Formula**
 
 Stock = rounded `transfer_qty` × `basic_rate` product plus rounded `additional_taxable_value`. Subcontracting = rounded qty × rate product.
@@ -233,11 +237,15 @@ Sum taxable values with false aggregate falling back to zero. Skip rows without 
 
 - A zero item override falls back to row rate. No currency conversion is performed.
 
+**Edge cases**
+
+- The `total_taxable_value` entry that Stock Entry passes in the field map is never read by this calculation, so the browser refreshes total taxes but not that total.
+
 **Formula**
 
 Per item = (qty for On Item Quantity, otherwise `taxable_value` / 100) × (truthy mapped rate or row rate). Grand total = taxable sum + `total_taxes`.
 
-**Evidence** [asset_movement.js L118–124](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/asset_movement.js#L118-L124) `<module>`; [stock_entry.js L116–118](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L116-L118) `<module>`; [subcontracting_order.js L18–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/subcontracting_order.js#L18-L23) `<module>`; [subcontracting_receipt.js L110–115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/subcontracting_receipt.js#L110-L115) `<module>`; [taxes_controller.js L159–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/taxes_controller.js#L159-L237) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`
+**Evidence** [asset_movement.js L118–124](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/asset_movement.js#L118-L124) `<module>`; [stock_entry.js L116–118](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L116-L118) `<module>`; [subcontracting_order.js L18–23](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/subcontracting_order.js#L18-L23) `<module>`; [subcontracting_receipt.js L110–115](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/subcontracting_receipt.js#L110-L115) `<module>`; [taxes_controller.js L159–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/taxes_controller.js#L159-L237) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`; [stock_entry.js L44–48](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L44-L48) `<module>`
 
 ---
 
@@ -304,13 +312,17 @@ On load and supplier address edits use `supplier_address` for bill-from on Mater
 
 `integration` · trigger `client` · applies to Stock Entry · India-specific · confidence high
 
-Restrict manual choices to Stock Entry. Search submitted Send to Subcontractor records for the supplier and any distinct current item code, with the current subcontracting order or none and optional name substring. Group by name and return name, posting date and order. The fetch button instead lists submitted sends for the exact order and any current code grouped by name without supplier filter. Append only names absent from existing references and refresh.
+Restrict manual choices to Stock Entry. Search submitted Send to Subcontractor records for the supplier and any distinct current item code, with the current subcontracting order or none and optional name substring. Group by name and return name, posting date and order. The fetch button instead lists submitted sends for the exact order and any current code grouped by name without supplier filter, and receives at most the first 20 because the browser list call applies that limit when none is given. Append only names absent from existing references and refresh.
 
 **Conditions**
 
-- Neither query supplies explicit ordering or a result limit.
+- The search query supplies no explicit ordering or result limit of its own; the fetch button is capped at 20 records.
 
-**Evidence** [stock_entry.js L28–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L28-L41) `<module>`; [stock_entry.js L120–136](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L120-L136) `<module>`; [stock_entry.js L156–167](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L156-L167) `<module>`; [subcontracting_transaction.py L352–391](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L352-L391) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`
+**Edge cases**
+
+- With more than 20 matching sends for one order, the button adds only the first 20; running it again fetches the same page, so the rest must be chosen by hand.
+
+**Evidence** [stock_entry.js L28–41](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L28-L41) `<module>`; [stock_entry.js L120–136](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L120-L136) `<module>`; [stock_entry.js L156–167](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/client_scripts/stock_entry.js#L156-L167) `<module>`; [subcontracting_transaction.py L352–391](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/subcontracting_transaction.py#L352-L391) `<module>`; [hooks.py L49–120](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L49-L120) `<module>`; [db.js L5–25](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/db.js#L5-L25) `<module>`
 
 ---
 
@@ -1072,7 +1084,7 @@ Show the current waybill read-only. Require remaining integer kilometres default
 
 `automation` · trigger `client` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, Stock Entry, Subcontracting Receipt, Asset Movement · India-specific · confidence high
 
-Require reason among natural calamity, public order, transshipment, accident and other, with remark for Others. Default the data update flag from settings. For immediate requests send type, name and values to `extend_validity`, hide and refresh on callback. Otherwise disable primary action and on scheduling send only valid values with `scheduled_time` and identity to `schedule_ewaybill_for_extension`, flagging existing onload information scheduled on callback. Hide after scheduling even without usable values. If already scheduled show the time and parse the log’s `extension_data` JSON into the dialog.
+Require reason among natural calamity, public order, transshipment, accident and other, with remark for Others. Default the data update flag from settings. For immediate requests send type, name and values to `extend_validity`, close the dialog immediately without waiting for the reply and refresh the form on callback. Otherwise disable primary action and on scheduling send only valid values with `scheduled_time` and identity to `schedule_ewaybill_for_extension`, flagging existing onload information scheduled on callback. Hide after scheduling even without usable values. If already scheduled show the time and parse the log’s `extension_data` JSON into the dialog.
 
 **Conditions**
 
@@ -1228,7 +1240,7 @@ Send names to `enqueue_bulk_e_invoice_generation` or names plus type to `enqueue
 
 ### I-CONST-SETUP-541 · Read a site JSON document
 
-`integration` · trigger `called-by:get_json_from_file` · applies to File · confidence high
+`integration` · trigger `called-by:get_json_from_file (Purchase Reconciliation Tool upload)` · applies to File · confidence high
 
 Resolve the supplied file reference against File by name or file name and take the first URL without explicit ordering, retaining unmatched input. Treat bare file names as public. Resolve /files/ and /private/files/ relative to their respective site directories and check containment after real path resolution. Open the result, parse JSON and wrap it as a mapping supporting attribute lookup.
 
@@ -1242,7 +1254,7 @@ Resolve the supplied file reference against File by name or file name and take t
 - A resolved path outside its selected files directory produces an access error.
 - Opening an unusable path or reading invalid JSON propagates the underlying error.
 
-**Evidence** [__init__.py L956–957](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L956-L957) `get_json_from_file`; [file_manager.py L350–389](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/file_manager.py#L350-L389) `<module>`; [__init__.py L1125–1128](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1125-L1128) `<module>`
+**Evidence** [__init__.py L956–957](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L956-L957) `get_json_from_file`; [file_manager.py L350–389](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/file_manager.py#L350-L389) `<module>`; [__init__.py L1125–1128](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1125-L1128) `<module>`; [purchase_reconciliation_tool.py L135–135](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/purchase_reconciliation_tool/purchase_reconciliation_tool.py#L135-L135) `PurchaseReconciliationTool.upload_gstr`
 
 ---
 
@@ -1315,7 +1327,7 @@ After the shared registration and category checks, require Overseas for addresse
 
 `state` · trigger `on_update` · applies to Address, Customer, Supplier · India-specific · confidence high
 
-On an Address update with a changed nonempty GSTIN examine every Customer and Supplier link. Read the linked category and PAN. Only for Unregistered parties with no PAN or a PAN matching [I-CONST-SETUP-034](/kb/rules/i-const-setup-1/#i-const-setup-034), write the address registration and category and the extracted PAN directly to the linked record. Announce the update once if any write occurred.
+On an Address update with a changed nonempty GSTIN examine every Customer and Supplier link. Read the linked category and PAN. Only for Unregistered parties with no PAN or a PAN equal to the one extracted from the address registration by [I-CONST-SETUP-034](/kb/rules/i-const-setup-1/#i-const-setup-034), write the address registration and category and the extracted PAN directly to the linked record. Announce the update once if any write occurred.
 
 **Conditions**
 
@@ -1411,7 +1423,7 @@ Every five minutes skip sandbox runs outside tests. Require both `enable_retry_e
 
 `state` · trigger `called-by:_make_request` · applies to GST transactions · India-specific · confidence high
 
-Time the request with a monotonic clock using `FAIL_FAST_IF_SERVER_DOWN` as the tracking choice in [I-CONST-SETUP-007](/kb/rules/i-const-setup-1/#i-const-setup-007). When that flag is enabled and sandbox is off or tests permit sandbox tracking, mark the portal slow under [I-CONST-SETUP-009](/kb/rules/i-const-setup-1/#i-const-setup-009) only after a reply taking strictly more than 5 seconds. Under the same tracking gate mark the named API down under [I-CONST-SETUP-010](/kb/rules/i-const-setup-1/#i-const-setup-010) for provider server errors excluding limit errors.
+Time the request with a monotonic clock using `FAIL_FAST_IF_SERVER_DOWN` as the tracking choice in [I-CONST-SETUP-007](/kb/rules/i-const-setup-1/#i-const-setup-007). When that flag is enabled and sandbox is off or tests permit sandbox tracking, mark the portal slow under [I-CONST-SETUP-009](/kb/rules/i-const-setup-1/#i-const-setup-009) only after a reply taking strictly more than 5 seconds. Under the same tracking gate mark the named API down under [I-CONST-SETUP-010](/kb/rules/i-const-setup-1/#i-const-setup-010) for provider server errors excluding limit errors. A gateway timeout is a subclass of the provider server error, so it also marks the API down; the account limit error is the excluded subclass.
 
 **Conditions**
 
@@ -1423,7 +1435,7 @@ Time the request with a monotonic clock using `FAIL_FAST_IF_SERVER_DOWN` as the 
 - A connection failure becomes a provider server error with the original details.
 - The outer handler records the error text and propagates the failure even when no outage is marked.
 
-**Evidence** [__init__.py L1347–1348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1347-L1348) `mark_portal_slow`; [__init__.py L1296–1296](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1296-L1296) `<module>`; [base.py L183–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L183-L198) `<module>`; [base.py L316–325](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L316-L325) `<module>`; [base.py L230–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L230-L237) `<module>`
+**Evidence** [__init__.py L1347–1348](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1347-L1348) `mark_portal_slow`; [__init__.py L1296–1296](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1296-L1296) `<module>`; [base.py L183–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L183-L198) `<module>`; [base.py L316–325](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L316-L325) `<module>`; [base.py L230–237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/api_classes/base.py#L230-L237) `<module>`; [exceptions.py L9–17](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/exceptions.py#L9-L17) `GSPLimitExceededError`
 
 ---
 
@@ -1467,5 +1479,86 @@ Register `get_state` and `add_spacing`, the supply, sub-supply, transport type, 
 - Templates invoke the helpers on demand.
 
 **Evidence** [__init__.py L69–76](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L69-L76) `get_state`; [jinja.py L161–162](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/jinja.py#L161-L162) `get_gst_breakup`; [hooks.py L419–435](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L419-L435) `<module>`
+
+---
+
+<a id="i-const-setup-553"></a>
+
+### I-CONST-SETUP-553 · Repair HSN codes on upgrade or install
+
+`automation` · trigger `migration patch, and post-install patch run when an Indian company already exists` · applies to GST HSN Code, Item · India-specific · confidence high
+
+Unless the seeding flag of [I-CONST-SETUP-127](/kb/rules/i-const-setup-2/#i-const-setup-127) is set, collect the distinct non-empty `gst_hsn_code` values of all Items that exist as GST HSN Code records, delete every GST HSN Code not in that list and reseed the master from the data file. Then left-pad with one zero each surviving used code whose length is 3, 5 or 7 by renaming the record, merging when the padded code already exists.
+
+**Conditions**
+
+- Skip when `hsn_codes_corrected` is already set in the process.
+
+**Steps**
+
+1. Read the codes used by Items and keep those present in the master.
+2. Delete all other master records and bulk insert the seed data.
+3. Rename each short code to its zero-padded form, merging into an existing record and committing after every 100 renames.
+4. Queue a global search rebuild for the master when any code needed renaming.
+
+**Edge cases**
+
+- Custom codes not used on any Item are lost unless they are part of the seed data.
+- Codes used only on transactions and not on an Item are not preserved.
+- Renames are forced and commit in batches, so an interrupted run is partly applied.
+
+**Porting notes**
+
+- A rename rewrites links to the old code, so Items and documents follow the padded value.
+
+**Formula**
+
+New code = old code padded on the left with zeros to length + 1.
+
+**Evidence** [update_hsn_code.py L9–21](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_hsn_code.py#L9-L21) `<module>`; [update_hsn_code.py L24–52](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_hsn_code.py#L24-L52) `<module>`; [update_hsn_code.py L55–83](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_hsn_code.py#L55-L83) `<module>`; [update_hsn_code.py L6–6](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/update_hsn_code.py#L6-L6) `<module>`; [__init__.py L163–198](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L163-L198) `_create_hsn_codes`; [patches.txt L25–25](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches.txt#L25-L25) `<module>`; [install.py L86–97](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/install.py#L86-L97) `<module>`
+
+---
+
+<a id="i-const-setup-554"></a>
+
+### I-CONST-SETUP-554 · Limits of registration to party resolution
+
+`permission` · trigger `called-by:company GSTIN access check, GST return log creation, reconciliation supplier guess and filing status, GSTR-2 save and GSTR-1 party naming` · applies to Company, Supplier, Customer, Address · India-specific · confidence high
+
+In addition to [I-CONST-SETUP-021](/kb/rules/i-const-setup-1/#i-const-setup-021), the lookup checks only type-level read permission: the party it resolves is not checked record by record, and neither the direct party match nor the linked Address match excludes disabled records. The company GSTIN access check relies on this resolution before testing access to the resolved Company.
+
+**Conditions**
+
+- The Address fallback runs only when no party of the type stores the registration itself.
+
+**Refused when**
+
+- A user without read permission on the party type cannot resolve a registration at all.
+
+**Edge cases**
+
+- When several parties share one registration, which one is returned is not defined.
+
+**Evidence** [__init__.py L272–296](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L272-L296) `get_party_for_gstin`; [__init__.py L315–327](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L315-L327) `validate_company_gstin_access`
+
+---
+
+<a id="i-const-setup-555"></a>
+
+### I-CONST-SETUP-555 · Who receives the two migration reminders and what dismissal does
+
+`state` · trigger `data migration patches; client (reminder dialog closed)` · applies to User, Item Tax Template, Purchase Invoice · India-specific · confidence high
+
+Two one-time reminders are stored as per-user defaults for every user with the Accounts Manager role. The item tax template migration sets `needs_item_tax_template_notification` to 1 only when it inserted at least one new Item Tax Template. The GST category migration sets `needs_new_gst_category_notification` to 1 only when a Company in India exists and some Purchase Invoice has `itc_classification` Input Service Distributor. Closing the item tax reminder dialog calls the dismissal method, which clears that default for the current user only, so other managers keep being reminded until each closes it.
+
+**Conditions**
+
+- The item tax template migration runs only when the Item table still has the column `is_nil_exempt`.
+
+**Edge cases**
+
+- The dismissal methods themselves are [I-CONST-SETUP-067](/kb/rules/i-const-setup-1/#i-const-setup-067) and [I-CONST-SETUP-068](/kb/rules/i-const-setup-1/#i-const-setup-068); the gate that shows each reminder at session start is described by the I-REST package.
+
+**Evidence** [improve_item_tax_template.py L53–59](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/improve_item_tax_template.py#L53-L59) `execute`; [improve_item_tax_template.py L145–171](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/post_install/improve_item_tax_template.py#L145-L171) `create_or_update_item_tax_templates`; [set_default_for_new_gst_category_notification.py L6–15](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/patches/v15/set_default_for_new_gst_category_notification.py#L6-L15) `execute`; [item_tax_template_notification.js L40–42](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/public/js/item_tax_template_notification.js#L40-L42) `<module>`; [__init__.py L1235–1237](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1235-L1237) `disable_item_tax_template_notification`; [__init__.py L1240–1242](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/utils/__init__.py#L1240-L1242) `disable_new_gst_category_notification`
 
 ---
