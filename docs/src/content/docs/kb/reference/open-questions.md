@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **615 questions in 59 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **620 questions in 59 packages**.
 
 ## Accounts controller and tax totals
 
@@ -465,8 +465,13 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262) | Return rate of a secondary item comes from the returned stock ledger | The exact ledger filters are built by a shared helper of the return controller. |
+| [E-SUBCON-019](/kb/rules/e-subcon-1/#e-subcon-019) | Subcontracting Inward Order Service Item fields from item_code to uom | Which currency the framework resolves for rate and amount when the row has no field named currency (the parent has a hidden currency field) is not shown by this code. |
+| [E-SUBCON-034](/kb/rules/e-subcon-1/#e-subcon-034) | Subcontracting Order Service Item fields from item_code to material_request_item | That the framework takes supplier_currency from the parent order is not shown by the definition. |
+| [E-SUBCON-175](/kb/rules/e-subcon-2/#e-subcon-175) | Order submit and cancel effects | What the framework or the shared controller does with reservation entries still linked to a cancelled subcontracting order is not shown by these methods. |
+| [E-SUBCON-262](/kb/rules/e-subcon-3/#e-subcon-262) | Return rate of a secondary item comes from the returned stock ledger | The lookup sets no explicit ordering among several matching entries. |
 | [E-SUBCON-290](/kb/rules/e-subcon-3/#e-subcon-290) | Fallback service lines when no row was mapped | Receipt rows without a purchase order, for example secondary rows, would be looked up as an order with an empty name; the outcome was not established. |
+| [E-SUBCON-300](/kb/rules/e-subcon-3/#e-subcon-300) | Additional cost rows on subcontracting order and receipt forms | The order form has no posting_date field in its definition; what date the rate lookup then uses is not shown here. |
+| [E-SUBCON-313](/kb/rules/e-subcon-3/#e-subcon-313) | Raw material reset: further effects | The wider rebuild of the raw material rows belongs to the shared controller and is not restated here. |
 
 ## Buying
 

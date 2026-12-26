@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 :::note[Where this comes from]
-Digested from `frappe/erpnext` at commit `3eb2a9435466` (4,653 lines of logic in 39 files). **299 rules**, each citing the code it describes.
+Digested from `frappe/erpnext` at commit `3eb2a9435466` (4,653 lines of logic in 39 files). **317 rules**, each citing the code it describes.
 
 Mechanical check: **pass**. Line-by-line re-read: **single pass**. Independent audit: **not run** for this package. Treat every rule as a claim to confirm against the linked code before relying on it.
 :::
@@ -241,7 +241,7 @@ None was found in this package: no rule is flagged as India-specific.
 
 ## Reports
 
-All three inward reports list submitted inward orders of one company in a date range, optionally for one customer; a from date after the to date is refused and user permissions apply ([E-SUBCON-103](/kb/rules/e-subcon-1/#e-subcon-103), [E-SUBCON-295](/kb/rules/e-subcon-3/#e-subcon-295), [E-SUBCON-296](/kb/rules/e-subcon-3/#e-subcon-296)).
+All three inward reports list submitted inward orders of one company in a date range, optionally for one customer; a from date after the to date is refused and user permissions apply ([E-SUBCON-103](/kb/rules/e-subcon-1/#e-subcon-103), [E-SUBCON-295](/kb/rules/e-subcon-3/#e-subcon-295), [E-SUBCON-103](/kb/rules/e-subcon-1/#e-subcon-103)).
 
 | Report | Question | Rows and columns | Figures | Rules |
 |---|---|---|---|---|
@@ -280,4 +280,4 @@ Other views: list colours ([E-SUBCON-100](/kb/rules/e-subcon-1/#e-subcon-100) to
 |---|---|
 | [Part 1](/kb/rules/e-subcon-1/) | E-SUBCON-001 to E-SUBCON-120 |
 | [Part 2](/kb/rules/e-subcon-2/) | E-SUBCON-121 to E-SUBCON-240 |
-| [Part 3](/kb/rules/e-subcon-3/) | E-SUBCON-241 to E-SUBCON-299 |
+| [Part 3](/kb/rules/e-subcon-3/) | E-SUBCON-241 to E-SUBCON-318 |

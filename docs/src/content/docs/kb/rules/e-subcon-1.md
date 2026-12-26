@@ -52,9 +52,9 @@ The Subcontracting BOM definition grants these rights by role. System Manager: c
 
 `data-model` · trigger `validate` · applies to Subcontracting Inward Order · confidence high
 
-The Subcontracting Inward Order definition declares these fields. `title` is a short text; it is not copied to duplicates, editable after submission. `naming_series` is a selection among SCI-ORD-.YYYY.-; it is mandatory, not copied to duplicates, settable only once. `sales_order` is a link to Sales Order; it is mandatory. `customer` is a link to Customer; it is mandatory, read-only. `customer_name` is a short text; it is mandatory, read-only, filled from `customer.customer_name`. `company` is a link to Company; it is mandatory. `transaction_date` is a date; it is mandatory, defaulting to Today, filled from `sales_order.transaction_date` only when empty. `amended_from` is a link to Subcontracting Inward Order; it is read-only, not copied to duplicates. `items` is a child table of Subcontracting Inward Order Item rows; it is mandatory, shown only when `sales_order` is set. `service_items` is a child table of Subcontracting Inward Order Service Item rows; it is mandatory, read-only. `received_items` is a child table of Subcontracting Inward Order Received Item rows; it is read-only, not copied to duplicates. `status` is a selection among Draft, Open, Ongoing, Produced, Delivered, Returned, Cancelled, Closed; it is mandatory, read-only, not copied to duplicates, defaulting to Draft.
+The Subcontracting Inward Order definition declares these fields. `title` is a short text; it is not copied to duplicates, editable after submission. `naming_series` is a selection among SCI-ORD-.YYYY.-; it is mandatory, not copied to duplicates, settable only once. `sales_order` is a link to Sales Order; it is mandatory. `customer` is a link to Customer; it is mandatory, read-only. `customer_name` is a short text; it is mandatory, read-only, filled from `customer.customer_name`. `company` is a link to Company; it is mandatory. `transaction_date` is a date; it is mandatory, defaulting to Today, filled from `sales_order.transaction_date` only when empty. `amended_from` is a link to Subcontracting Inward Order; it is read-only, not copied to duplicates. `items` is a child table of Subcontracting Inward Order Item rows; it is mandatory, shown only when `sales_order` is set. `service_items` is a child table of Subcontracting Inward Order Service Item rows; it is mandatory, read-only. `received_items` is a child table of Subcontracting Inward Order Received Item rows; it is read-only, not copied to duplicates. `status` is a selection among Draft, Open, Ongoing, Produced, Delivered, Returned, Cancelled, Closed; it is mandatory, read-only, not copied to duplicates, defaulting to Draft. `company` is prefilled with the value last selected, and `amended_from` ignores user permissions.
 
-**Evidence** [subcontracting_inward_order.json L45–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L45-L187) `<module>`; [subcontracting_inward_order.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L19-L19) `<module>`
+**Evidence** [subcontracting_inward_order.json L45–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L45-L187) `<module>`; [subcontracting_inward_order.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L19-L19) `<module>`; [subcontracting_inward_order.json L99–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L99-L108) `<module>`; [subcontracting_inward_order.json L120–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L120-L129) `<module>`
 
 ---
 
@@ -76,9 +76,9 @@ The Subcontracting Inward Order definition declares these fields. `per_delivered
 
 `data-model` · trigger `client` · applies to Subcontracting Inward Order · confidence high
 
-The section or tab `raw_materials_received_section` of Subcontracting Inward Order is shown only when `received_items` has rows.
+The section or tab `raw_materials_received_section` of Subcontracting Inward Order is shown only when `received_items` has rows. The section can also be collapsed or expanded on the form according to whether `received_items` has rows.
 
-**Evidence** [subcontracting_inward_order.json L153–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L153-L160) `<module>`; [subcontracting_inward_order.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L19-L19) `<module>`
+**Evidence** [subcontracting_inward_order.json L153–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L153-L160) `<module>`; [subcontracting_inward_order.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L19-L19) `<module>`; [subcontracting_inward_order.json L153–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L153-L160) `<module>`
 
 ---
 
@@ -100,9 +100,9 @@ The section or tab `scrap_items_generated_section` of Subcontracting Inward Orde
 
 `naming` · trigger `validate` · applies to Subcontracting Inward Order · confidence high
 
-Subcontracting Inward Order is a standalone document type. It is submittable: records go from draft to submitted and can then be cancelled. Record names come from the series chosen in `naming_series`. Its title is taken from `customer_name`. Link searches also use `status`, `transaction_date`, `customer`. Activity is also shown on the record in `customer`. Changes are tracked as versions. Records may be bulk imported. It can repeat automatically. Lists sort by `creation` descending by default.
+Subcontracting Inward Order is a standalone document type. It is submittable: records go from draft to submitted and can then be cancelled. Record names come from the series chosen in `naming_series`. Its title is taken from `customer_name`. Link searches also use `status`, `transaction_date`, `customer`. Activity is also shown on the record in `customer`. Changes are tracked as versions. Records may be bulk imported. It can repeat automatically. Lists sort by `creation` descending by default. Records are included in global search by name.
 
-**Evidence** [subcontracting_inward_order.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L3-L5) `<module>`; [subcontracting_inward_order.json L306–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L306-L372) `<module>`; [subcontracting_inward_order.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L19-L19) `<module>`
+**Evidence** [subcontracting_inward_order.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L3-L5) `<module>`; [subcontracting_inward_order.json L306–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L306-L372) `<module>`; [subcontracting_inward_order.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L19-L19) `<module>`; [subcontracting_inward_order.json L366–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L366-L366) `<module>`
 
 ---
 
@@ -112,7 +112,7 @@ Subcontracting Inward Order is a standalone document type. It is submittable: re
 
 `permission` · trigger `validate` · applies to Subcontracting Inward Order · confidence high
 
-The Subcontracting Inward Order definition grants these rights by role. Stock User: email, export, print, read, report, share; Sales Manager: cancel, create, delete, email, export, print, read, report, share, submit, write; Sales User: cancel, create, delete, email, export, print, read, report, share, submit, write; Sales Manager (permission level 1): email, export, print, read, report, share, write. Roles not listed get no rights from the definition.
+The Subcontracting Inward Order definition grants these rights by role. Stock User: email, export, print, read, report, share; Sales Manager: cancel, create, delete, email, export, print, read, report, share, submit, write; Sales User: cancel, create, delete, email, export, print, read, report, share, submit, write; Sales Manager (permission level 1): email, export, print, read, report, share, write. Roles not listed get no rights from the definition. No field of the definition is at permission level 1, so the level 1 grant opens no additional field.
 
 **Evidence** [subcontracting_inward_order.json L314–363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L314-L363) `<module>`; [subcontracting_inward_order.py L19–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L19-L19) `<module>`
 
@@ -148,9 +148,9 @@ The Subcontracting Inward Order Item definition declares these fields. `process_
 
 `naming` · trigger `validate` · applies to Subcontracting Inward Order Item · confidence high
 
-Subcontracting Inward Order Item is a child table that exists only as rows of a parent document. Row names are random hashes. Its title is taken from `item_code`. Link searches also use `item_name`. Changes are tracked as versions. It has a quick entry form. It is editable directly in a grid. Lists sort by `creation` descending by default.
+Subcontracting Inward Order Item is a child table that exists only as rows of a parent document. Row names are random hashes. Its title is taken from `item_code`. Link searches also use `item_name`. Changes are tracked as versions. It has a quick entry form. It is editable directly in a grid. Lists sort by `creation` descending by default. Links to a row show its title field.
 
-**Evidence** [subcontracting_inward_order_item.json L3–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json#L3-L7) `<module>`; [subcontracting_inward_order_item.json L188–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json#L188-L205) `<module>`; [subcontracting_inward_order_item.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.py#L9-L9) `<module>`
+**Evidence** [subcontracting_inward_order_item.json L3–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json#L3-L7) `<module>`; [subcontracting_inward_order_item.json L188–205](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json#L188-L205) `<module>`; [subcontracting_inward_order_item.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.py#L9-L9) `<module>`; [subcontracting_inward_order_item.json L200–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json#L200-L200) `<module>`
 
 ---
 
@@ -184,9 +184,9 @@ The Subcontracting Inward Order Received Item definition declares these fields. 
 
 `data-model` · trigger `client` · applies to Subcontracting Inward Order Received Item · confidence high
 
-The section or tab `section_break_yhve` of Subcontracting Inward Order Received Item is shown when `is_customer_provided_item` is on.
+The section or tab `section_break_yhve` of Subcontracting Inward Order Received Item is shown when `is_customer_provided_item` is on. The section holds the field `rate`, so the rate is visible only for customer provided material.
 
-**Evidence** [subcontracting_inward_order_received_item.json L176–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json#L176-L180) `<module>`; [subcontracting_inward_order_received_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.py#L8-L8) `<module>`
+**Evidence** [subcontracting_inward_order_received_item.json L176–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json#L176-L180) `<module>`; [subcontracting_inward_order_received_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.py#L8-L8) `<module>`; [subcontracting_inward_order_received_item.json L7–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json#L7-L28) `<module>`; [subcontracting_inward_order_received_item.json L176–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json#L176-L180) `<module>`; [subcontracting_inward_order_received_item.json L181–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json#L181-L192) `<module>`
 
 ---
 
@@ -232,9 +232,13 @@ Subcontracting Inward Order Secondary Item is a child table that exists only as 
 
 `data-model` · trigger `validate` · applies to Subcontracting Inward Order Service Item · confidence high
 
-The Subcontracting Inward Order Service Item definition declares these fields. `item_code` is a link to Item; it is mandatory. `item_name` is a short text; it is mandatory, filled from `item_code.item_name`. `qty` is a decimal number; it is mandatory. `rate` is a money amount in the currency held in `currency`; it is mandatory, filled from `item_code.standard_rate` only when empty. `amount` is a money amount in the currency held in `currency`; it is mandatory, read-only. `fg_item` is a link to Item; it is mandatory. `fg_item_qty` is a decimal number; it is mandatory, defaulting to 1. `sales_order_item` is a short text; it is read-only, hidden. `uom` is a link to UOM; it is mandatory, read-only.
+The Subcontracting Inward Order Service Item definition declares these fields. `item_code` is a link to Item; it is mandatory. `item_name` is a short text; it is mandatory, filled from `item_code.item_name`. `qty` is a decimal number; it is mandatory. `rate` is a money amount in the currency held in `currency`; it is mandatory, filled from `item_code.standard_rate` only when empty. `amount` is a money amount in the currency held in `currency`; it is mandatory, read-only. `fg_item` is a link to Item; it is mandatory. `fg_item_qty` is a decimal number; it is mandatory, defaulting to 1. `sales_order_item` is a short text; it is read-only, hidden. `uom` is a link to UOM; it is mandatory, read-only. The row definition itself has no field called `currency`, which `rate` and `amount` name as their currency.
 
-**Evidence** [subcontracting_inward_order_service_item.json L25–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json#L25-L128) `<module>`; [subcontracting_inward_order_service_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.py#L8-L8) `<module>`
+**Open questions**
+
+- Which currency the framework resolves for rate and amount when the row has no field named currency (the parent has a hidden currency field) is not shown by this code.
+
+**Evidence** [subcontracting_inward_order_service_item.json L25–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json#L25-L128) `<module>`; [subcontracting_inward_order_service_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.py#L8-L8) `<module>`; [subcontracting_inward_order_service_item.json L8–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json#L8-L23) `<module>`
 
 ---
 
@@ -256,9 +260,9 @@ Subcontracting Inward Order Service Item is a child table that exists only as ro
 
 `data-model` · trigger `validate` · applies to Subcontracting Order · confidence high
 
-The Subcontracting Order definition declares these fields. `title` is a short text; it is not copied to duplicates, editable after submission. `naming_series` is a selection among SC-ORD-.YYYY.-; it is mandatory, not copied to duplicates, settable only once. `purchase_order` is a link to Purchase Order; it is mandatory. `supplier` is a link to Supplier; it is mandatory. `supplier_name` is a short text; it is mandatory, read-only, filled from `supplier.supplier_name`. `supplier_warehouse` is a link to Warehouse; it is mandatory, shown only when `supplier` is set. `company` is a link to Company; it is mandatory. `transaction_date` is a date; it is mandatory, defaulting to Today, filled from `purchase_order.transaction_date` only when empty. `schedule_date` is a date; it is read-only, editable after submission, filled from `purchase_order.schedule_date` only when empty. `amended_from` is a link to Subcontracting Order; it is read-only, not copied to duplicates. `supplier_address` is a link to Address; it is filled from `supplier.supplier_primary_address` only when empty. `address_display` is a formatted text; it is read-only.
+The Subcontracting Order definition declares these fields. `title` is a short text; it is not copied to duplicates, editable after submission. `naming_series` is a selection among SC-ORD-.YYYY.-; it is mandatory, not copied to duplicates, settable only once. `purchase_order` is a link to Purchase Order; it is mandatory. `supplier` is a link to Supplier; it is mandatory. `supplier_name` is a short text; it is mandatory, read-only, filled from `supplier.supplier_name`. `supplier_warehouse` is a link to Warehouse; it is mandatory, shown only when `supplier` is set. `company` is a link to Company; it is mandatory. `transaction_date` is a date; it is mandatory, defaulting to Today, filled from `purchase_order.transaction_date` only when empty. `schedule_date` is a date; it is read-only, editable after submission, filled from `purchase_order.schedule_date` only when empty. `amended_from` is a link to Subcontracting Order; it is read-only, not copied to duplicates. `supplier_address` is a link to Address; it is filled from `supplier.supplier_primary_address` only when empty. `address_display` is a formatted text; it is read-only. `company` is prefilled with the value last selected, and `amended_from` ignores user permissions.
 
-**Evidence** [subcontracting_order.json L72–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L72-L192) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`
+**Evidence** [subcontracting_order.json L72–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L72-L192) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`; [subcontracting_order.json L133–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L133-L142) `<module>`; [subcontracting_order.json L163–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L163-L172) `<module>`
 
 ---
 
@@ -292,9 +296,9 @@ The Subcontracting Order definition declares these fields. `service_items` is a 
 
 `data-model` · trigger `validate` · applies to Subcontracting Order · confidence high
 
-The Subcontracting Order definition declares these fields. `supplier_currency` is a link to Currency; it is read-only, hidden, not copied to duplicates, filled from `purchase_order.currency`. `conversion_rate` is a decimal number; it is read-only, hidden, not copied to duplicates, defaulting to 1, filled from `purchase_order.conversion_rate`, kept to 9 decimals. `reserve_stock` is a yes/no flag; it is not copied to duplicates, defaulting to off (0). `production_plan` is a short text; it is read-only, hidden, not copied to duplicates.
+The Subcontracting Order definition declares these fields. `supplier_currency` is a link to Currency; it is read-only, hidden, not copied to duplicates, filled from `purchase_order.currency`. `conversion_rate` is a decimal number; it is read-only, hidden, not copied to duplicates, defaulting to 1, filled from `purchase_order.conversion_rate`, kept to 9 decimals. `reserve_stock` is a yes/no flag; it is not copied to duplicates, defaulting to off (0). `production_plan` is a short text; it is read-only, hidden, not copied to duplicates. Changes of `reserve_stock` are shown on the record timeline.
 
-**Evidence** [subcontracting_order.json L467–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L467-L503) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`
+**Evidence** [subcontracting_order.json L467–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L467-L503) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`; [subcontracting_order.json L488–495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L488-L495) `<module>`
 
 ---
 
@@ -304,9 +308,9 @@ The Subcontracting Order definition declares these fields. `supplier_currency` i
 
 `data-model` · trigger `client` · applies to Subcontracting Order · confidence high
 
-The section or tab `service_items_section` of Subcontracting Order is shown only when `purchase_order` is set.
+The section or tab `service_items_section` of Subcontracting Order is shown only when `purchase_order` is set. The section holds the table `service_items`.
 
-**Evidence** [subcontracting_order.json L303–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L303-L309) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`
+**Evidence** [subcontracting_order.json L303–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L303-L309) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`; [subcontracting_order.json L11–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L11-L70) `<module>`
 
 ---
 
@@ -316,9 +320,9 @@ The section or tab `service_items_section` of Subcontracting Order is shown only
 
 `data-model` · trigger `client` · applies to Subcontracting Order · confidence high
 
-The section or tab `raw_materials_supplied_section` of Subcontracting Order is shown only when `supplied_items` has rows.
+The section or tab `raw_materials_supplied_section` of Subcontracting Order is shown only when `supplied_items` has rows. The section holds `set_reserve_warehouse`, the `reserve_stock` flag and `supplied_items`, so on the form `reserve_stock` cannot be ticked while there are no supplied rows. It can also be collapsed according to `supplied_items`.
 
-**Evidence** [subcontracting_order.json L318–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L318-L325) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`
+**Evidence** [subcontracting_order.json L318–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L318-L325) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`; [subcontracting_order.json L11–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L11-L70) `<module>`; [subcontracting_order.json L318–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L318-L325) `<module>`; [subcontracting_order.json L488–495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L488-L495) `<module>`
 
 ---
 
@@ -328,9 +332,9 @@ The section or tab `raw_materials_supplied_section` of Subcontracting Order is s
 
 `data-model` · trigger `client` · applies to Subcontracting Order · confidence high
 
-The section or tab `tab_additional_costs` of Subcontracting Order is shown while draft or when `total_additional_costs` is non-zero.
+The section or tab `tab_additional_costs` of Subcontracting Order is shown while draft or when `total_additional_costs` is non-zero. The tab holds `distribute_additional_costs_based_on`, `additional_costs` and `total_additional_costs`.
 
-**Evidence** [subcontracting_order.json L343–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L343-L348) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`
+**Evidence** [subcontracting_order.json L343–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L343-L348) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`; [subcontracting_order.json L11–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L11-L70) `<module>`
 
 ---
 
@@ -352,7 +356,7 @@ Subcontracting Order is a standalone document type. It is submittable: records g
 
 `permission` · trigger `validate` · applies to Subcontracting Order · confidence high
 
-The Subcontracting Order definition grants these rights by role. Stock User: read, report; Purchase Manager: amend, cancel, create, delete, email, print, read, report, share, submit, write; Purchase User: amend, cancel, create, delete, email, print, read, report, share, submit, write; Purchase Manager (permission level 1): read, write. Roles not listed get no rights from the definition.
+The Subcontracting Order definition grants these rights by role. Stock User: read, report; Purchase Manager: amend, cancel, create, delete, email, print, read, report, share, submit, write; Purchase User: amend, cancel, create, delete, email, print, read, report, share, submit, write; Purchase Manager (permission level 1): read, write. Roles not listed get no rights from the definition. No field of the definition is at permission level 1, so the level 1 grant opens no additional field.
 
 **Evidence** [subcontracting_order.json L514–554](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L514-L554) `<module>`; [subcontracting_order.py L28–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L28-L28) `<module>`
 
@@ -412,9 +416,13 @@ Subcontracting Order Item is a child table that exists only as rows of a parent 
 
 `data-model` · trigger `validate` · applies to Subcontracting Order Service Item · confidence high
 
-The Subcontracting Order Service Item definition declares these fields. `item_code` is a link to Item; it is mandatory. `item_name` is a short text; it is mandatory, filled from `item_code.item_name`. `qty` is a decimal number; it is mandatory. `rate` is a money amount in the currency held in `supplier_currency`; it is mandatory, filled from `item_code.standard_rate` only when empty. `amount` is a money amount in the currency held in `supplier_currency`; it is mandatory, read-only. `base_rate` is a money amount in the company `default_currency`; it is read-only. `base_amount` is a money amount in the company `default_currency`; it is read-only. `fg_item` is a link to Item; it is mandatory. `fg_item_qty` is a decimal number; it is mandatory, defaulting to 1. `purchase_order_item` is a short text; it is read-only, hidden, not copied to duplicates. `material_request` is a link to Material Request; it is read-only, not copied to duplicates. `material_request_item` is a short text; it is read-only, not copied to duplicates.
+The Subcontracting Order Service Item definition declares these fields. `item_code` is a link to Item; it is mandatory. `item_name` is a short text; it is mandatory, filled from `item_code.item_name`. `qty` is a decimal number; it is mandatory. `rate` is a money amount in the currency held in `supplier_currency`; it is mandatory, filled from `item_code.standard_rate` only when empty. `amount` is a money amount in the currency held in `supplier_currency`; it is mandatory, read-only. `base_rate` is a money amount in the company `default_currency`; it is read-only. `base_amount` is a money amount in the company `default_currency`; it is read-only. `fg_item` is a link to Item; it is mandatory. `fg_item_qty` is a decimal number; it is mandatory, defaulting to 1. `purchase_order_item` is a short text; it is read-only, hidden, not copied to duplicates. `material_request` is a link to Material Request; it is read-only, not copied to duplicates. `material_request_item` is a short text; it is read-only, not copied to duplicates. The row definition itself has no field called `supplier_currency`; the parent order has one.
 
-**Evidence** [subcontracting_order_service_item.json L31–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json#L31-L172) `<module>`; [subcontracting_order_service_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.py#L8-L8) `<module>`
+**Open questions**
+
+- That the framework takes supplier_currency from the parent order is not shown by the definition.
+
+**Evidence** [subcontracting_order_service_item.json L31–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json#L31-L172) `<module>`; [subcontracting_order_service_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.py#L8-L8) `<module>`; [subcontracting_order_service_item.json L8–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json#L8-L29) `<module>`; [subcontracting_order.json L467–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json#L467-L476) `<module>`
 
 ---
 
@@ -472,9 +480,9 @@ Subcontracting Order Supplied Item is a child table that exists only as rows of 
 
 `data-model` · trigger `validate` · applies to Subcontracting Receipt · confidence high
 
-The Subcontracting Receipt definition declares these fields. `title` is a short text; it is not copied to duplicates, editable after submission. `naming_series` is a selection among MAT-SCR-.YYYY.-, MAT-SCR-RET-.YYYY.-; it is mandatory, not copied to duplicates, settable only once. `supplier` is a link to Supplier; it is mandatory. `supplier_name` is a short text; it is read-only, filled from `supplier.supplier_name`, shown only when `supplier` is set. `posting_date` is a date; it is mandatory, not copied to duplicates, defaulting to Today, read-only while `set_posting_time` is off. `posting_time` is a time; it is mandatory, not copied to duplicates, defaulting to Now, read-only while `set_posting_time` is off. `company` is a link to Company; it is mandatory. `supplier_address` is a link to Address. `contact_person` is a link to Contact. `address_display` is a formatted text; it is read-only. `contact_display` is a text; it is read-only. `contact_mobile` is a text; it is read-only.
+The Subcontracting Receipt definition declares these fields. `title` is a short text; it is not copied to duplicates, editable after submission. `naming_series` is a selection among MAT-SCR-.YYYY.-, MAT-SCR-RET-.YYYY.-; it is mandatory, not copied to duplicates, settable only once. `supplier` is a link to Supplier; it is mandatory. `supplier_name` is a short text; it is read-only, filled from `supplier.supplier_name`, shown only when `supplier` is set. `posting_date` is a date; it is mandatory, not copied to duplicates, defaulting to Today, read-only while `set_posting_time` is off. `posting_time` is a time; it is mandatory, not copied to duplicates, defaulting to Now, read-only while `set_posting_time` is off. `company` is a link to Company; it is mandatory. `supplier_address` is a link to Address. `contact_person` is a link to Contact. `address_display` is a formatted text; it is read-only. `contact_display` is a text; it is read-only. `contact_mobile` is a text; it is read-only. `company` is prefilled with the value last selected.
 
-**Evidence** [subcontracting_receipt.json L93–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L93-L216) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`
+**Evidence** [subcontracting_receipt.json L93–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L93-L216) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`; [subcontracting_receipt.json L166–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L166-L177) `<module>`
 
 ---
 
@@ -484,9 +492,9 @@ The Subcontracting Receipt definition declares these fields. `title` is a short 
 
 `data-model` · trigger `validate` · applies to Subcontracting Receipt · confidence high
 
-The Subcontracting Receipt definition declares these fields. `contact_email` is a text; it is read-only. `shipping_address` is a link to Address. `shipping_address_display` is a formatted text; it is read-only. `set_warehouse` is a link to Warehouse. `rejected_warehouse` is a link to Warehouse; it is not copied to duplicates, shown only when the document is not a return (`is_return` off). `supplier_warehouse` is a link to Warehouse; it is not copied to duplicates, read-only when `is_return` is on. `items` is a child table of Subcontracting Receipt Item rows; it is mandatory. `get_current_stock` is a action button; it is shown only on a saved draft (`docstatus` 0) with `supplied_items`. `supplied_items` is a child table of Subcontracting Receipt Supplied Item rows; it is not copied to duplicates. `total_qty` is a decimal number; it is read-only. `total` is a money amount in the company `default_currency`; it is read-only. `in_words` is a short text; it is read-only.
+The Subcontracting Receipt definition declares these fields. `contact_email` is a text; it is read-only. `shipping_address` is a link to Address. `shipping_address_display` is a formatted text; it is read-only. `set_warehouse` is a link to Warehouse. `rejected_warehouse` is a link to Warehouse; it is not copied to duplicates, shown only when the document is not a return (`is_return` off). `supplier_warehouse` is a link to Warehouse; it is not copied to duplicates, read-only when `is_return` is on. `items` is a child table of Subcontracting Receipt Item rows; it is mandatory. `get_current_stock` is a action button; it is shown only on a saved draft (`docstatus` 0) with `supplied_items`. `supplied_items` is a child table of Subcontracting Receipt Supplied Item rows; it is not copied to duplicates. `total_qty` is a decimal number; it is read-only. `total` is a money amount in the company `default_currency`; it is read-only. `in_words` is a short text; it is read-only. `rejected_warehouse` ignores user permissions. The `get_current_stock` button calls the server method of that name (see [E-SUBCON-301](/kb/rules/e-subcon-3/#e-subcon-301)).
 
-**Evidence** [subcontracting_receipt.json L217–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L217-L354) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`
+**Evidence** [subcontracting_receipt.json L217–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L217-L354) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`; [subcontracting_receipt.json L255–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L255-L265) `<module>`; [subcontracting_receipt.json L294–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L294-L301) `<module>`
 
 ---
 
@@ -496,9 +504,9 @@ The Subcontracting Receipt definition declares these fields. `contact_email` is 
 
 `data-model` · trigger `validate` · applies to Subcontracting Receipt · confidence high
 
-The Subcontracting Receipt definition declares these fields. `bill_no` is a short text; it is hidden. `bill_date` is a date; it is hidden. `status` is a selection among blank, Draft, Completed, Return, Return Issued, Cancelled, Closed; it is mandatory, read-only, not copied to duplicates, defaulting to Draft. `amended_from` is a link to Subcontracting Receipt; it is read-only, hidden, not copied to duplicates. `range` is a short text; it is hidden. `auto_repeat` is a link to Auto Repeat; it is read-only, not copied to duplicates. `letter_head` is a link to Letter Head; it is editable after submission. `select_print_heading` is a link to Print Heading; it is not copied to duplicates, editable after submission. `language` is a short text; it is read-only. `other_details` is a display-only block; it is hidden. `instructions` is a text. `remarks` is a text.
+The Subcontracting Receipt definition declares these fields. `bill_no` is a short text; it is hidden. `bill_date` is a date; it is hidden. `status` is a selection among blank, Draft, Completed, Return, Return Issued, Cancelled, Closed; it is mandatory, read-only, not copied to duplicates, defaulting to Draft. `amended_from` is a link to Subcontracting Receipt; it is read-only, hidden, not copied to duplicates. `range` is a short text; it is hidden. `auto_repeat` is a link to Auto Repeat; it is read-only, not copied to duplicates. `letter_head` is a link to Letter Head; it is editable after submission. `select_print_heading` is a link to Print Heading; it is not copied to duplicates, editable after submission. `language` is a short text; it is read-only. `other_details` is a display-only block; it is hidden. `instructions` is a text. `remarks` is a text. `amended_from` ignores user permissions.
 
-**Evidence** [subcontracting_receipt.json L355–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L355-L487) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`
+**Evidence** [subcontracting_receipt.json L355–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L355-L487) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`; [subcontracting_receipt.json L391–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L391-L403) `<module>`
 
 ---
 
@@ -508,9 +516,9 @@ The Subcontracting Receipt definition declares these fields. `bill_no` is a shor
 
 `data-model` · trigger `validate` · applies to Subcontracting Receipt · confidence high
 
-The Subcontracting Receipt definition declares these fields. `transporter_name` is a short text. `lr_no` is a short text; it is not copied to duplicates. `lr_date` is a date; it is not copied to duplicates. `billing_address` is a link to Address. `billing_address_display` is a formatted text; it is read-only. `represents_company` is a link to Company; it is read-only, filled from `supplier.represents_company`. `is_return` is a yes/no flag; it is read-only, not copied to duplicates, defaulting to off (0). `return_against` is a link to Subcontracting Receipt; it is read-only, not copied to duplicates, shown only when `is_return` is on. `per_returned` is a percentage; it is read-only, not copied to duplicates, shown only on a saved record that is not a return (`is_return` 0). `cost_center` is a link to Cost Center. `project` is a link to Project. `distribute_additional_costs_based_on` is a selection among Qty, Amount; it is defaulting to Qty.
+The Subcontracting Receipt definition declares these fields. `transporter_name` is a short text. `lr_no` is a short text; it is not copied to duplicates. `lr_date` is a date; it is not copied to duplicates. `billing_address` is a link to Address. `billing_address_display` is a formatted text; it is read-only. `represents_company` is a link to Company; it is read-only, filled from `supplier.represents_company`. `is_return` is a yes/no flag; it is read-only, not copied to duplicates, defaulting to off (0). `return_against` is a link to Subcontracting Receipt; it is read-only, not copied to duplicates, shown only when `is_return` is on. `per_returned` is a percentage; it is read-only, not copied to duplicates, shown only on a saved record that is not a return (`is_return` 0). `cost_center` is a link to Cost Center. `project` is a link to Project. `distribute_additional_costs_based_on` is a selection among Qty, Amount; it is defaulting to Qty. `represents_company` ignores user permissions.
 
-**Evidence** [subcontracting_receipt.json L496–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L496-L611) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`
+**Evidence** [subcontracting_receipt.json L496–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L496-L611) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`; [subcontracting_receipt.json L535–543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L535-L543) `<module>`
 
 ---
 
@@ -532,9 +540,9 @@ The Subcontracting Receipt definition declares these fields. `additional_costs` 
 
 `data-model` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-The section or tab `raw_material_details` of Subcontracting Receipt is shown only when `supplied_items` has rows.
+The section or tab `raw_material_details` of Subcontracting Receipt is shown only when `supplied_items` has rows. The section holds `supplied_items`, is marked read-only and can be collapsed according to `supplied_items`.
 
-**Evidence** [subcontracting_receipt.json L302–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L302-L313) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`
+**Evidence** [subcontracting_receipt.json L302–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L302-L313) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`; [subcontracting_receipt.json L10–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L10-L91) `<module>`; [subcontracting_receipt.json L302–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L302-L313) `<module>`
 
 ---
 
@@ -544,9 +552,9 @@ The section or tab `raw_material_details` of Subcontracting Receipt is shown onl
 
 `data-model` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-The section or tab `tab_additional_costs` of Subcontracting Receipt is shown while draft or when `total_additional_costs` is non-zero.
+The section or tab `tab_additional_costs` of Subcontracting Receipt is shown while draft or when `total_additional_costs` is non-zero. The tab holds `distribute_additional_costs_based_on`, `additional_costs` and `total_additional_costs`.
 
-**Evidence** [subcontracting_receipt.json L599–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L599-L604) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`
+**Evidence** [subcontracting_receipt.json L599–604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L599-L604) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`; [subcontracting_receipt.json L10–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L10-L91) `<module>`
 
 ---
 
@@ -568,7 +576,7 @@ Subcontracting Receipt is a standalone document type. It is submittable: records
 
 `permission` · trigger `validate` · applies to Subcontracting Receipt · confidence high
 
-The Subcontracting Receipt definition grants these rights by role. Stock Manager: amend, cancel, create, delete, email, print, read, report, share, submit, write; Stock User: amend, cancel, create, delete, email, print, read, report, share, submit, write; Purchase User: amend, cancel, create, delete, email, print, read, report, share, submit, write; Accounts User: read, report; Stock Manager (permission level 1): read, write. Roles not listed get no rights from the definition.
+The Subcontracting Receipt definition grants these rights by role. Stock Manager: amend, cancel, create, delete, email, print, read, report, share, submit, write; Stock User: amend, cancel, create, delete, email, print, read, report, share, submit, write; Purchase User: amend, cancel, create, delete, email, print, read, report, share, submit, write; Accounts User: read, report; Stock Manager (permission level 1): read, write. Roles not listed get no rights from the definition. No field of the definition is at permission level 1, so the level 1 grant opens no additional field.
 
 **Evidence** [subcontracting_receipt.json L689–743](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json#L689-L743) `<module>`; [subcontracting_receipt.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L35-L35) `<module>`
 
@@ -592,9 +600,9 @@ The Subcontracting Receipt Item definition declares these fields. `item_code` is
 
 `data-model` · trigger `validate` · applies to Subcontracting Receipt Item · confidence high
 
-The Subcontracting Receipt Item definition declares these fields. `amount` is a money amount in the company `default_currency`; it is read-only. `rm_cost_per_qty` is a money amount in the company `default_currency`; it is read-only, not copied to duplicates, defaulting to 0, shown only when neither `secondary_item_type` nor `valuation_type` is set. `service_cost_per_qty` is a money amount in the company `default_currency`; it is mandatory, read-only, defaulting to 0, shown only when neither `secondary_item_type` nor `valuation_type` is set. `additional_cost_per_qty` is a money amount in the company `default_currency`; it is read-only, defaulting to 0, shown only when neither `secondary_item_type` nor `valuation_type` is set. `warehouse` is a link to Warehouse. `rejected_warehouse` is a link to Warehouse; it is not copied to duplicates, shown only when the receipt is not a return (`is_return`) and neither `secondary_item_type` nor `valuation_type` is set. `return_qty_from_rejected_warehouse` is a yes/no flag; it is read-only, defaulting to off (0). `quality_inspection` is a link to Quality Inspection; it is not copied to duplicates, shown only on a saved row with neither `secondary_item_type` nor `valuation_type` set. `subcontracting_order` is a link to Subcontracting Order; it is read-only, not copied to duplicates. `schedule_date` is a date; it is read-only. `serial_no` is a text; it is not copied to duplicates, shown when the row is not a fixed asset (`is_fixed_asset`) and `use_serial_batch_fields` is on. `batch_no` is a link to Batch; it is not copied to duplicates, shown when the row is not a fixed asset (`is_fixed_asset`) and `use_serial_batch_fields` is on.
+The Subcontracting Receipt Item definition declares these fields. `amount` is a money amount in the company `default_currency`; it is read-only. `rm_cost_per_qty` is a money amount in the company `default_currency`; it is read-only, not copied to duplicates, defaulting to 0, shown only when neither `secondary_item_type` nor `valuation_type` is set. `service_cost_per_qty` is a money amount in the company `default_currency`; it is mandatory, read-only, defaulting to 0, shown only when neither `secondary_item_type` nor `valuation_type` is set. `additional_cost_per_qty` is a money amount in the company `default_currency`; it is read-only, defaulting to 0, shown only when neither `secondary_item_type` nor `valuation_type` is set. `warehouse` is a link to Warehouse. `rejected_warehouse` is a link to Warehouse; it is not copied to duplicates, shown only when the receipt is not a return (`is_return`) and neither `secondary_item_type` nor `valuation_type` is set. `return_qty_from_rejected_warehouse` is a yes/no flag; it is read-only, defaulting to off (0). `quality_inspection` is a link to Quality Inspection; it is not copied to duplicates, shown only on a saved row with neither `secondary_item_type` nor `valuation_type` set. `subcontracting_order` is a link to Subcontracting Order; it is read-only, not copied to duplicates. `schedule_date` is a date; it is read-only. `serial_no` is a text; it is not copied to duplicates, shown when the row is not a fixed asset (`is_fixed_asset`) and `use_serial_batch_fields` is on. `batch_no` is a link to Batch; it is not copied to duplicates, shown when the row is not a fixed asset (`is_fixed_asset`) and `use_serial_batch_fields` is on. `rejected_warehouse` ignores user permissions.
 
-**Evidence** [subcontracting_receipt_item.json L228–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L228-L355) `<module>`; [subcontracting_receipt_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.py#L8-L8) `<module>`
+**Evidence** [subcontracting_receipt_item.json L228–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L228-L355) `<module>`; [subcontracting_receipt_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.py#L8-L8) `<module>`; [subcontracting_receipt_item.json L285–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L285-L296) `<module>`
 
 ---
 
@@ -604,9 +612,9 @@ The Subcontracting Receipt Item definition declares these fields. `amount` is a 
 
 `data-model` · trigger `validate` · applies to Subcontracting Receipt Item · confidence high
 
-The Subcontracting Receipt Item definition declares these fields. `rejected_serial_no` is a text; it is not copied to duplicates, shown only when the receipt is not a return (`is_return`). `subcontracting_order_item` is a short text; it is read-only, hidden, not copied to duplicates. `bom` is a link to BOM; it is not copied to duplicates, read-only when `secondary_item_type` or `valuation_type` is set. `brand` is a link to Brand; it is read-only, hidden, filled from `item_code.brand`. `rm_supp_cost` is a money amount in the company `default_currency`; it is read-only, hidden, not copied to duplicates. `expense_account` is a link to Account. `manufacturer` is a link to Manufacturer. `manufacturer_part_no` is a short text. `subcontracting_receipt_item` is a short text; it is read-only, hidden, not copied to duplicates. `project` is a link to Project. `cost_center` is a link to Cost Center; it is defaulting to :Company, shown only when perpetual inventory (`is_perpetual_inventory_enabled`) is on for the company. `page_break` is a yes/no flag; it is editable after submission, defaulting to off (0).
+The Subcontracting Receipt Item definition declares these fields. `rejected_serial_no` is a text; it is not copied to duplicates, shown only when the receipt is not a return (`is_return`). `subcontracting_order_item` is a short text; it is read-only, hidden, not copied to duplicates. `bom` is a link to BOM; it is not copied to duplicates, read-only when `secondary_item_type` or `valuation_type` is set. `brand` is a link to Brand; it is read-only, hidden, filled from `item_code.brand`. `rm_supp_cost` is a money amount in the company `default_currency`; it is read-only, hidden, not copied to duplicates. `expense_account` is a link to Account. `manufacturer` is a link to Manufacturer. `manufacturer_part_no` is a short text. `subcontracting_receipt_item` is a short text; it is read-only, hidden, not copied to duplicates. `project` is a link to Project. `cost_center` is a link to Cost Center; it is defaulting to :Company, shown only when perpetual inventory (`is_perpetual_inventory_enabled`) is on for the company. `page_break` is a yes/no flag; it is editable after submission, defaulting to off (0). `rejected_serial_no` sits in the section `section_break_jshh`, so it is visible only when `use_serial_batch_fields` is also on.
 
-**Evidence** [subcontracting_receipt_item.json L356–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L356-L489) `<module>`; [subcontracting_receipt_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.py#L8-L8) `<module>`
+**Evidence** [subcontracting_receipt_item.json L356–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L356-L489) `<module>`; [subcontracting_receipt_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.py#L8-L8) `<module>`; [subcontracting_receipt_item.json L10–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L10-L84) `<module>`; [subcontracting_receipt_item.json L564–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L564-L568) `<module>`
 
 ---
 
@@ -640,9 +648,9 @@ The Subcontracting Receipt Item definition declares these fields. `service_expen
 
 `data-model` · trigger `client` · applies to Subcontracting Receipt Item · confidence high
 
-The section or tab `section_break_jshh` of Subcontracting Receipt Item is shown when `use_serial_batch_fields` is on.
+The section or tab `section_break_jshh` of Subcontracting Receipt Item is shown when `use_serial_batch_fields` is on. The section holds `serial_no`, `rejected_serial_no` and `batch_no`.
 
-**Evidence** [subcontracting_receipt_item.json L564–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L564-L568) `<module>`; [subcontracting_receipt_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.py#L8-L8) `<module>`
+**Evidence** [subcontracting_receipt_item.json L564–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L564-L568) `<module>`; [subcontracting_receipt_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.py#L8-L8) `<module>`; [subcontracting_receipt_item.json L10–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json#L10-L84) `<module>`
 
 ---
 
@@ -764,9 +772,9 @@ The supplier warehouse and default and line warehouses offer only non-group ware
 
 `defaulting` · trigger `client` · applies to Subcontracting Order · confidence high
 
-Cost centres are limited to the company, the line expense account uses the expense account search for the company, and the line `bom` picker uses the finished good BOM search for the line item. Contact, supplier address, billing and shipping address pickers use the shared queries.
+Cost centres are limited to the company, the line expense account uses the expense account search for the company, and the line `bom` picker uses the finished good BOM search for the line item. Contact, supplier address, billing and shipping address pickers use the shared queries. On each refresh the form declares the supplier as the dynamic link party, which the contact and supplier address queries use; the billing and shipping address pickers use the company address query.
 
-**Evidence** [subcontracting_order.js L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L71-L85) `<module>`; [subcontracting_order.js L103–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L103-L119) `<module>`; [subcontracting_order.js L132–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L132-L141) `<module>`
+**Evidence** [subcontracting_order.js L71–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L71-L85) `<module>`; [subcontracting_order.js L103–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L103-L119) `<module>`; [subcontracting_order.js L132–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L132-L141) `<module>`; [subcontracting_order.js L132–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L132-L141) `<module>`; [subcontracting_order.js L166–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L166-L166) `<module>`
 
 ---
 
@@ -800,9 +808,9 @@ On a submitted order, a user with submit permission sees Re-open when the status
 
 `state` · trigger `client` · applies to Subcontracting Order · confidence high
 
-When the order reserves stock (`reserve_stock`) and the user may submit it: Reserve is offered unless Closed and there is unreserved quantity; Unreserve when stock is reserved and the user may cancel reservation entries; Reserved Stock when a supplied row has reserved quantity and the user may read reservation entries.
+When the order reserves stock (`reserve_stock`) and the user may submit it: Reserve is offered unless Closed and there is unreserved quantity; Unreserve when stock is reserved and the user may cancel reservation entries; Reserved Stock when a supplied row has reserved quantity and the user may read reservation entries. The server sends `unreserved_qty` only when the order reserves stock and at least one supplied row has an unreserved quantity, computed as `required_qty` minus `total_supplied_qty` minus quantity still held by reservations not made from a Stock Entry, rounded to the precision of `required_qty` and kept when above 0. `has_reserved_stock` is likewise sent only when such stock exists. Unreserve and Reserved Stock are not hidden for a Closed order.
 
-**Evidence** [subcontracting_order.js L168–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L168-L168) `<module>`; [subcontracting_order.js L183–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L183-L219) `<module>`
+**Evidence** [subcontracting_order.js L168–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L168-L168) `<module>`; [subcontracting_order.js L183–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L183-L219) `<module>`; [subcontracting_order.py L101–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L101-L120) `SubcontractingOrder.onload`; [subcontracting_order.py L593–623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L593-L623) `SubcontractingOrder.get_unreserved_qty`
 
 ---
 
@@ -824,9 +832,9 @@ The Reserve dialog lists each supplied row with an unreserved quantity, preselec
 
 `integration` · trigger `client` · applies to Subcontracting Order · confidence high
 
-The Unreserve dialog is filled from the reservation entries of the order, keeping those with a held quantity above 0. With none a message is shown. Selected entries are sent to `cancel_stock_reservation_entries` and the order reloads.
+The Unreserve dialog is filled from the reservation entries of the order, keeping those with a held quantity above 0. With none a message is shown. Selected entries are sent to `cancel_stock_reservation_entries` and the order reloads. The held quantity of an entry is `reserved_qty` minus `delivered_qty`, `transferred_qty` and `consumed_qty`. Confirming with no entry selected only shows a message.
 
-**Evidence** [subcontracting_order.js L385–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L385-L407) `<module>`; [subcontracting_order.js L410–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L410-L442) `<module>`
+**Evidence** [subcontracting_order.js L385–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L385-L407) `<module>`; [subcontracting_order.js L410–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L410-L442) `<module>`; [stock_reservation.js L280–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/stock_reservation.js#L280-L284) `<module>`
 
 ---
 
@@ -848,7 +856,7 @@ The Reserved Stock report opens filtered on the company, voucher type and number
 
 `automation` · trigger `client` · applies to Subcontracting Order · confidence high
 
-When any supplied row has `supplied_qty` above `required_qty` and the raw material consumption basis is BOM, making a receipt first opens a selection of order lines with a default quantity of `qty` minus `received_qty` (empty when not positive). Every chosen line needs a non-zero quantity, then the receipt is mapped with those lines. Otherwise the receipt is mapped directly.
+When any supplied row has `supplied_qty` above `required_qty` and the raw material consumption basis is BOM, making a receipt first opens a selection of order lines with a default quantity of `qty` minus `received_qty` (empty when not positive). Every chosen line needs a non-zero quantity, then the receipt is mapped with those lines. Otherwise the receipt is mapped directly. The selection is built from the supplied rows, one entry per referenced order line and preselected, so an order line without supplied rows is not offered. Negative quantities pass the check, and proceeding with no line selected sends an empty list.
 
 **Refused when**
 
@@ -864,7 +872,7 @@ When any supplied row has `supplied_qty` above `required_qty` and the raw materi
 
 `automation` · trigger `client` · applies to Subcontracting Order · confidence high
 
-Unless the order is Closed, supplied rows with `total_supplied_qty` above 0 and different from `consumed_qty` enable Return of Components, which maps a return through `get_materials_from_supplier` for those rows.
+Unless the order is Closed, supplied rows with `total_supplied_qty` above 0 and different from `consumed_qty` enable Return of Components, which maps a return through `get_materials_from_supplier` for those rows. The script runs on every refresh and does not test the document status; it relies on `total_supplied_qty` being above 0.
 
 **Evidence** [subcontracting_order.js L593–622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L593-L622) `<module>`
 
@@ -876,9 +884,9 @@ Unless the order is Closed, supplied rows with `total_supplied_qty` above 0 and 
 
 `state` · trigger `client` · applies to Subcontracting Order · confidence high
 
-On a submitted order that is not Closed, Subcontracting Receipt is offered while `per_received` is below 100 plus the over delivery and receipt allowance. Material to Supplier is offered then as well if raw material remains to send. Transfer is the primary group while received is below 100 and material remains, else Create.
+On a submitted order that is not Closed, Subcontracting Receipt is offered while `per_received` is below 100 plus the over delivery and receipt allowance. Material to Supplier is offered then as well if raw material remains to send. Transfer is the primary group while received is below 100 and material remains, else Create. The allowance is the Stock Settings `over_delivery_receipt_allowance` sent with the document, and the comparison is strict.
 
-**Evidence** [subcontracting_order.js L644–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L644-L669) `<module>`
+**Evidence** [subcontracting_order.js L644–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L644-L669) `<module>`; [subcontracting_order.py L106–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L106-L109) `SubcontractingOrder.onload`
 
 ---
 
@@ -888,13 +896,13 @@ On a submitted order that is not Closed, Subcontracting Receipt is offered while
 
 `calculation` · trigger `client` · applies to Subcontracting Order · confidence high
 
-Material remains when for any supplied row the required quantity increased by the over transfer allowance percentage exceeds `supplied_qty` minus `returned_qty`.
+Material remains when for any supplied row the required quantity increased by the over transfer allowance percentage exceeds `supplied_qty` minus `returned_qty`. The percentage is the Buying Settings `over_transfer_allowance` sent with the document.
 
 **Formula**
 
 required_qty * (1 + over_transfer_allowance / 100) &gt; supplied_qty - returned_qty
 
-**Evidence** [subcontracting_order.js L692–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L692-L698) `<module>`
+**Evidence** [subcontracting_order.js L692–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L692-L698) `<module>`; [subcontracting_order.py L102–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L102-L105) `SubcontractingOrder.onload`
 
 ---
 
@@ -904,9 +912,9 @@ required_qty * (1 + over_transfer_allowance / 100) &gt; supplied_qty - returned_
 
 `defaulting` · trigger `client` · applies to Subcontracting Order · confidence high
 
-A new line takes the order `set_warehouse`. Changing `set_warehouse` or `set_reserve_warehouse` autofills the line warehouses or the supplied row reserve warehouses.
+A new line takes the order `set_warehouse`. Changing `set_warehouse` or `set_reserve_warehouse` autofills the line warehouses or the supplied row reserve warehouses. The autofill writes the value into every row of the table only when a warehouse is given and the table has rows; clearing the header field leaves the rows unchanged.
 
-**Evidence** [subcontracting_order.js L672–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L672-L690) `<module>`
+**Evidence** [subcontracting_order.js L672–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L672-L690) `<module>`; [transaction.js L3453–3461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3453-L3461) `<module>`
 
 ---
 
@@ -916,9 +924,9 @@ A new line takes the order `set_warehouse`. Changing `set_warehouse` or `set_res
 
 `integration` · trigger `client` · applies to Subcontracting Order · confidence high
 
-The receipt is created through `make_subcontracting_receipt` with the chosen lines or an empty list, and the transfer through `make_rm_stock_entry` for the order; both open the new unsaved document. Changing the company resets the letter head.
+The receipt is created through `make_subcontracting_receipt` with the chosen lines or an empty list, and the transfer through `make_rm_stock_entry` for the order; both open the new unsaved document. Changing the company sets `letter_head` to the company `default_letter_head` when it has one, and otherwise leaves it unchanged.
 
-**Evidence** [subcontracting_order.js L700–723](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L700-L723) `<module>`; [subcontracting_order.js L589–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L589-L591) `<module>`
+**Evidence** [subcontracting_order.js L700–723](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L700-L723) `<module>`; [subcontracting_order.js L589–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L589-L591) `<module>`; [utils.js L583–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L583-L591) `<module>`
 
 ---
 
@@ -940,7 +948,7 @@ Cancel All ignores Serial and Batch Bundle. Supplied rows can only be sorted, no
 
 `integration` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-A submitted receipt offers the Stock Ledger and General Ledger views for its voucher number, and, when `is_return` is 0, creation of a Purchase Receipt through `make_purchase_receipt`.
+A submitted receipt offers the Stock Ledger and General Ledger views for its voucher number, and, when `is_return` is 0, creation of a Purchase Receipt through `make_purchase_receipt`. Both ledger views are filtered on the voucher number, the company, and dates from `posting_date` to the date of last modification; the General Ledger view is grouped by voucher, consolidated.
 
 **Evidence** [subcontracting_receipt.js L34–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L34-L80) `<module>`
 
@@ -964,7 +972,7 @@ A submitted non-return receipt with `per_returned` below 100 offers Subcontract 
 
 `integration` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-A draft receipt can pull from submitted orders of the company and supplier that are not Closed and have `per_received` below 100. A supplier must be chosen first.
+A draft receipt can pull from submitted orders of the company and supplier that are not Closed and have `per_received` below 100. A supplier must be chosen first. The filter on `per_received` is strictly below 100, so an order already received in full is not offered even if an over-receipt allowance would permit more.
 
 **Refused when**
 
@@ -980,9 +988,9 @@ A draft receipt can pull from submitted orders of the company and supplier that 
 
 `defaulting` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-On a draft, `consumed_qty` of supplied rows is read-only when the consumption basis is BOM. Quality inspection actions are set up for a saved, non-return receipt that is draft or allows inspection after submission.
+On a draft, `consumed_qty` of supplied rows is read-only when the consumption basis is BOM. Quality inspection actions are set up for a saved, non-return receipt that is draft or allows inspection after submission. On a saved, non-return receipt that is a draft or has `allow_to_make_qc_after_submission`, the shared controller offers Create Quality Inspection(s) to users who may create a Quality Inspection. It limits the row `quality_inspection` picker to records with `docstatus` below 2, the inspection type Incoming, this document, the row item and the row, and prefills those values when a new inspection is made from a saved document. The `allow_to_make_qc_after_submission` value is the Stock Settings `allow_to_make_quality_inspection_after_purchase_or_delivery`, sent only for submitted receipts.
 
-**Evidence** [subcontracting_receipt.js L162–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L162-L166) `<module>`; [subcontracting_receipt.js L329–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L329-L338) `<module>`
+**Evidence** [subcontracting_receipt.js L162–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L162-L166) `<module>`; [subcontracting_receipt.js L329–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L329-L338) `<module>`; [transaction.js L426–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L426-L498) `<module>`; [transaction.js L3212–3219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3212-L3219) `<module>`; [subcontracting_receipt.py L126–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L126-L141) `SubcontractingReceipt.onload`
 
 ---
 
@@ -1004,9 +1012,9 @@ The secondary items button calls `get_secondary_items` on the receipt with rate 
 
 `validation` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-Accepted, rejected and supplier warehouses (header and rows) offer only non-group warehouses of the company; cost centres are limited to the company and the line expense account uses the expense account search. Header warehouses autofill the rows.
+Accepted, rejected and supplier warehouses (header and rows) offer only non-group warehouses of the company; cost centres are limited to the company and the line expense account uses the expense account search. Header warehouses autofill the rows. The supplier is declared as the dynamic link party, the contact and supplier address pickers use the shared contact and address queries, and billing and shipping address use the company address query. The autofill from a header warehouse writes every item row only when a value is given.
 
-**Evidence** [subcontracting_receipt.js L200–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L200-L272) `<module>`; [subcontracting_receipt.js L174–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L174-L180) `<module>`; [subcontracting_receipt.js L562–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L562-L565) `<module>`
+**Evidence** [subcontracting_receipt.js L200–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L200-L272) `<module>`; [subcontracting_receipt.js L174–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L174-L180) `<module>`; [subcontracting_receipt.js L562–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L562-L565) `<module>`; [subcontracting_receipt.js L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L31-L31) `<module>`; [subcontracting_receipt.js L210–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L210-L217) `<module>`; [transaction.js L3453–3461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L3453-L3461) `<module>`
 
 ---
 
@@ -1028,7 +1036,7 @@ Line batches are limited to the item. Bundle pickers require the item (raw mater
 
 `defaulting` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-Creating a batch or serial and batch bundle from a receipt field prefills the item (raw material item for supplied rows) and, for bundles, the voucher type.
+Creating a new record from a receipt field prefills values: a new batch from an item row gets the row item; a new serial and batch bundle from an item row (accepted or rejected) gets the row item and the voucher type; one from a supplied row gets `rm_item_code` and the voucher type. The batch field of supplied rows gets no prefill.
 
 **Evidence** [subcontracting_receipt.js L340–379](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L340-L379) `<module>`
 
@@ -1052,7 +1060,7 @@ Reset clears `supplied_items`, sets the posting time to now unless `set_posting_
 
 `calculation` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-Changing a line item, quantity, rejected or process loss quantity or rate, removing lines, changing consumed quantity, or changing or removing additional costs calls the server `set_missing_values` and refreshes.
+Changing a line item, quantity, rejected or process loss quantity or rate, removing lines, changing consumed quantity, or changing or removing additional costs calls the server `set_missing_values` and refreshes. Changing `expense_account` of an additional cost row does not call the server; it only sets the account currency (see [E-SUBCON-300](/kb/rules/e-subcon-3/#e-subcon-300)). Changing `item_code` of a row also triggers the call.
 
 **Evidence** [subcontracting_receipt.js L401–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L401-L435) `<module>`; [subcontracting_receipt.js L448–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L448-L450) `<module>`; [subcontracting_receipt.js L522–525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L522-L525) `<module>`; [subcontracting_receipt.js L567–575](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js#L567-L575) `<module>`
 
@@ -1076,7 +1084,7 @@ Removing a line also removes supplied rows whose `reference_name` is that line a
 
 `calculation` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-For an item tracked by batch or serial number, the selector direction is Inward when `qty` is above 0 and Outward otherwise. The chosen bundle is linked, bundle mode is used, and `qty` becomes the absolute total divided by `conversion_factor` (1 when empty), negated for returns; a chosen warehouse is copied.
+For an item tracked by batch or serial number, the selector direction is Inward when `qty` is above 0 and Outward otherwise. The chosen bundle is linked, bundle mode is used, and `qty` becomes the absolute total divided by `conversion_factor` (1 when empty), negated for returns; a chosen warehouse is copied. The `conversion_factor` is first rounded to its field precision.
 
 **Formula**
 
@@ -1092,7 +1100,7 @@ qty = ±|bundle total| / conversion_factor
 
 `calculation` · trigger `client` · applies to Subcontracting Receipt · confidence high
 
-For an item tracked by batch or serial number, the selector direction is Inward when `rejected_qty` is above 0 and Outward otherwise. The chosen bundle is linked, bundle mode is used, and `rejected_qty` becomes the absolute total divided by `conversion_factor` (1 when empty), negated for returns; a chosen warehouse is copied.
+For an item tracked by batch or serial number, the selector direction is Inward when `rejected_qty` is above 0 and Outward otherwise. The chosen bundle is linked, bundle mode is used, and `rejected_qty` becomes the absolute total divided by `conversion_factor` (1 when empty), negated for returns; a warehouse returned by the selector is written to `rejected_warehouse`.
 
 **Formula**
 
@@ -1120,7 +1128,7 @@ For a tracked raw material the selector works on the supplier warehouse, Outward
 
 `calculation` · trigger `client` · applies to Subcontracting Inward Order · confidence high
 
-Changing a line quantity writes it to `fg_item_qty` of the service line at the same position, and sets the service `qty` to the line quantity times the sales order line `qty` divided by its `fg_item_qty`, rounded to the service quantity precision.
+Changing a line quantity writes it to `fg_item_qty` of the service line at the same position, and sets the service `qty` to the line quantity times the sales order line `qty` divided by its `fg_item_qty`, rounded to the service quantity precision. This script does not recompute the service row amount.
 
 **Formula**
 
@@ -1148,7 +1156,7 @@ Order lines cannot be added by hand, and removing a line removes the service lin
 
 `validation` · trigger `client` · applies to Subcontracting Inward Order · confidence high
 
-The customer warehouse must be an enabled, non-group, non-rejected warehouse of the company belonging to the customer. Delivery warehouses must be such warehouses with no customer. Sales orders offered are submitted and subcontracted, and BOMs must be active.
+The customer warehouse must be an enabled, non-group, non-rejected warehouse of the company belonging to the customer. Delivery warehouses must be such warehouses with no customer. Sales orders offered are submitted and subcontracted, and BOMs must be active. The `bom` picker is not restricted to the row item.
 
 **Evidence** [subcontracting_inward_order.js L35–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js#L35-L86) `<module>`
 
@@ -1160,9 +1168,9 @@ The customer warehouse must be an enabled, non-group, non-rejected warehouse of 
 
 `defaulting` · trigger `client` · applies to Subcontracting Inward Order · confidence high
 
-Changing the default delivery warehouse writes it to every line. Changing `sales_order` empties service, item and received tables and maps the sales order through `make_subcontracting_inward_order`.
+Changing the default delivery warehouse writes it to every line. Changing `sales_order` empties service, item and received tables and maps the sales order through `make_subcontracting_inward_order`. `secondary_items` is not cleared by the change of sales order.
 
-**Evidence** [subcontracting_inward_order.js L89–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js#L89-L114) `<module>`
+**Evidence** [subcontracting_inward_order.js L89–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js#L89-L114) `<module>`; [subcontracting_inward_order.json L295–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json#L295-L301) `<module>`
 
 ---
 
@@ -1184,7 +1192,7 @@ On a submitted order, a user with submit permission sees Re-open when Closed and
 
 `state` · trigger `client` · applies to Subcontracting Inward Order · confidence high
 
-When not Closed: if any customer provided material has `received_qty` minus `work_order_qty` minus `returned_qty` above 0, returning raw materials is offered, plus Work Order while `per_produced` is below 100. Receiving material from the customer is offered while `per_produced` is below 100.
+When not Closed: if any customer provided material has `received_qty` minus `work_order_qty` minus `returned_qty` above 0, returning raw materials is offered, plus Work Order while `per_produced` is below 100. Receiving material from the customer is offered while `per_produced` is below 100. These buttons are not tied to submit permission.
 
 **Evidence** [subcontracting_inward_order.js L133–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js#L133-L160) `<module>`
 
@@ -1196,7 +1204,7 @@ When not Closed: if any customer provided material has `received_qty` minus `wor
 
 `state` · trigger `client` · applies to Subcontracting Inward Order · confidence high
 
-Delivery is offered once `per_produced` is above 0 while `per_delivered` is below 100, or when overproduced delivery is allowed and a line has produced more than delivered. Finished goods return is offered when `per_delivered` is above 0 and `per_returned` below 100. The primary group is Receive, then Create, then Return.
+Delivery is offered once `per_produced` is above 0 while `per_delivered` is below 100, or when overproduced delivery is allowed and a line has produced more than delivered. Finished goods return is offered when `per_delivered` is above 0 and `per_returned` below 100. The highlighted group is Receive while `per_produced` is below 100; otherwise Create while `per_delivered` is below 100; otherwise Return while `per_returned` is below 100; otherwise none is set.
 
 **Evidence** [subcontracting_inward_order.js L161–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js#L161-L186) `<module>`
 
@@ -1220,9 +1228,9 @@ The actions call `make_work_order`, `make_rm_stock_entry_inward`, `make_rm_retur
 
 `validation` · trigger `client` · applies to Subcontracting BOM · confidence high
 
-The finished good picker offers subcontracted items, the BOM picker the BOMs of the chosen finished good, and the service item picker only enabled non-stock items (`is_stock_item` 0).
+The finished good picker offers subcontracted items, the BOM picker the BOMs of the chosen finished good, and the service item picker only enabled non-stock items (`is_stock_item` 0). The finished good query offers stock items (`is_stock_item` 1) flagged `is_sub_contracted_item` that have a default BOM or whose template has one.
 
-**Evidence** [subcontracting_bom.js L9–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.js#L9-L32) `<module>`
+**Evidence** [subcontracting_bom.js L9–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.js#L9-L32) `<module>`; [queries.py L374–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L374-L391) `subcontracted_item_query`
 
 ---
 
@@ -1268,9 +1276,9 @@ List colours: Draft and Cancelled red, Open orange, Ongoing yellow, Produced blu
 
 `report` · trigger `report:Subcontracted Items To Be Delivered, report:Subcontracted Raw Materials To Be Received` · applies to Subcontracting Inward Order · confidence high
 
-The inward reports require a company (user default) and a date range defaulted from one month before today to today, with an optional customer. Items To Be Delivered and Raw Materials To Be Received use exactly these.
+The inward reports require a company (user default) and a date range defaulted from one month before today to today, with an optional customer. Items To Be Delivered and Raw Materials To Be Received use exactly these. The company, from date and to date are mandatory. The summary report adds its own order filter ([E-SUBCON-104](/kb/rules/e-subcon-1/#e-subcon-104)).
 
-**Evidence** [subcontracting_inward_report_filters.js L1–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/subcontracting_inward_report_filters.js#L1-L32) `<module>`; [subcontracted_items_to_be_delivered.js L1–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/report/subcontracted_items_to_be_delivered/subcontracted_items_to_be_delivered.js#L1-L3) `<module>`; [subcontracted_raw_materials_to_be_received.js L1–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/report/subcontracted_raw_materials_to_be_received/subcontracted_raw_materials_to_be_received.js#L1-L3) `<module>`
+**Evidence** [subcontracting_inward_report_filters.js L1–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/subcontracting_inward_report_filters.js#L1-L32) `<module>`; [subcontracted_items_to_be_delivered.js L1–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/report/subcontracted_items_to_be_delivered/subcontracted_items_to_be_delivered.js#L1-L3) `<module>`; [subcontracted_raw_materials_to_be_received.js L1–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/report/subcontracted_raw_materials_to_be_received/subcontracted_raw_materials_to_be_received.js#L1-L3) `<module>`; [subcontracting_inward_order_summary.js L1–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.js#L1-L3) `<module>`
 
 ---
 
@@ -1292,9 +1300,9 @@ The summary adds an optional inward order filter offering submitted orders of th
 
 `data-model` · trigger `called-by:subcontracting BOM lookups` · applies to Subcontracting BOM · confidence high
 
-Lookups of subcontracting BOMs return `finished_good`, `finished_good_qty`, `finished_good_uom`, `service_item`, `service_item_qty`, `service_item_uom` and `conversion_factor`.
+Lookups of subcontracting BOMs return `finished_good`, `finished_good_qty`, `finished_good_uom`, `service_item`, `service_item_qty`, `service_item_uom` and `conversion_factor`. These are the field list that the lookups by finished good and by service item read from Subcontracting BOM.
 
-**Evidence** [subcontracting_bom.py L143–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L143-L151) `<module>`
+**Evidence** [subcontracting_bom.py L143–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L143-L151) `<module>`; [subcontracting_bom.py L233–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L233-L242) `get_subcontracting_boms_for_service_item`
 
 ---
 
@@ -1304,9 +1312,9 @@ Lookups of subcontracting BOMs return `finished_good`, `finished_good_qty`, `fin
 
 `data-model` · trigger `called-by:get_tax_terms` · applies to Subcontracting Receipt · confidence high
 
-The tax charge types treated as depending on another row are On Previous Row Amount and On Previous Row Total.
+The tax charge types treated as depending on another row are On Previous Row Amount and On Previous Row Total. The constant is consulted when order taxes are compared for combining orders ([E-SUBCON-293](/kb/rules/e-subcon-3/#e-subcon-293)).
 
-**Evidence** [subcontracting_receipt.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L32-L32) `<module>`
+**Evidence** [subcontracting_receipt.py L32–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L32-L32) `<module>`; [subcontracting_receipt.py L2079–2083](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py#L2079-L2083) `get_tax_terms`
 
 ---
 
@@ -1332,7 +1340,7 @@ conversion_factor = service_item_qty / finished_good_qty
 
 `validation` · trigger `validate` · applies to Subcontracting BOM · confidence high
 
-The `finished_good` item must not be disabled, must be a stock item, must have a `default_bom` or a default BOM found by the lookup, and must be flagged as subcontracted (`is_sub_contracted_item`).
+The `finished_good` item is checked in this order: it must not be `disabled`, it must be a stock item (`is_stock_item`), it must have a `default_bom` on the item or one found by the default BOM lookup (an active, default, submitted BOM of the item, or failing that of its template `variant_of`), and it must be flagged `is_sub_contracted_item`.
 
 **Refused when**
 
@@ -1341,7 +1349,7 @@ The `finished_good` item must not be disabled, must be a stock item, must have a
 - The finished good has no default BOM.
 - The finished good is not a subcontracted item.
 
-**Evidence** [subcontracting_bom.py L43–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L43-L61) `SubcontractingBOM.validate_finished_good`
+**Evidence** [subcontracting_bom.py L43–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L43-L61) `SubcontractingBOM.validate_finished_good`; [get_item_details.py L2129–2143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2129-L2143) `get_default_bom`
 
 ---
 
@@ -1417,9 +1425,9 @@ An active record is refused when another active Subcontracting BOM exists for th
 
 `defaulting` · trigger `populate_items_table of subcontracting orders and inward orders` · applies to Subcontracting BOM, Subcontracting Inward Order, Subcontracting Order · confidence high
 
-The BOM is the `finished_good_bom` of the active Subcontracting BOM for the item; failing that the `default_bom` of the item, and failing that the default BOM of its template (`variant_of`).
+The BOM is the `finished_good_bom` of the active Subcontracting BOM for the item; failing that the `default_bom` of the item, and failing that the default BOM of its template (`variant_of`). The default BOM of a template is its active, default and submitted BOM. When none of the three sources gives a BOM, the order line gets no BOM.
 
-**Evidence** [subcontracting_bom.py L111–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L111-L119) `get_finished_good_bom`; [subcontracting_inward_order.py L260–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L260-L260) `SubcontractingInwardOrder.populate_items_table`; [subcontracting_order.py L402–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L402-L402) `SubcontractingOrder.populate_items_table`
+**Evidence** [subcontracting_bom.py L111–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L111-L119) `get_finished_good_bom`; [subcontracting_inward_order.py L260–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py#L260-L260) `SubcontractingInwardOrder.populate_items_table`; [subcontracting_order.py L402–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L402-L402) `SubcontractingOrder.populate_items_table`; [get_item_details.py L2129–2143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2129-L2143) `get_default_bom`
 
 ---
 
@@ -1429,9 +1437,9 @@ The BOM is the `finished_good_bom` of the active Subcontracting BOM for the item
 
 `validation` · trigger `whitelisted search used by the Subcontracting BOM and Subcontracting Order forms` · applies to Subcontracting BOM, Subcontracting Order · confidence high
 
-Without a text `finished_good` filter the search returns nothing. Otherwise the general BOM search runs restricted to BOMs of the finished good and of its template.
+Without a text `finished_good` filter the search returns nothing. Otherwise the general BOM search runs restricted to BOMs of the finished good and of its template. A filter value that is not text also returns nothing. The search then lists only submitted (`docstatus` 1) and active (`is_active` 1) BOMs that match the typed text, under the user record restrictions, ordered by where the text occurs in the name, then `idx` descending, then name, 20 per page by default. Other filters sent by the caller, such as the company from the order line picker, stay in force.
 
-**Evidence** [subcontracting_bom.py L128–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L128-L140) `finished_good_bom_query`; [subcontracting_bom.js L9–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.js#L9-L32) `<module>`; [subcontracting_order.js L103–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L103-L119) `<module>`
+**Evidence** [subcontracting_bom.py L128–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L128-L140) `finished_good_bom_query`; [subcontracting_bom.js L9–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.js#L9-L32) `<module>`; [subcontracting_order.js L103–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js#L103-L119) `<module>`; [queries.py L396–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L396-L423) `bom`
 
 ---
 
@@ -1441,13 +1449,17 @@ Without a text `finished_good` filter the search returns nothing. Otherwise the 
 
 `permission` · trigger `get_subcontracting_boms_for_finished_goods, get_subcontracting_boms_for_service_item` · applies to Subcontracting BOM · confidence high
 
-The Subcontracting BOM lookups are refused unless the user may read Purchase Order or Sales Order.
+The Subcontracting BOM lookups are refused unless the user may read Purchase Order or Sales Order. The same check applies when server code calls the lookups, for example while a Purchase Order, a Material Request or a Job Card builds subcontracting rows.
 
 **Refused when**
 
 - Permission error when neither order type is readable.
 
-**Evidence** [subcontracting_bom.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L154-L157) `check_order_read_permission`; [subcontracting_bom.py L213–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L213-L215) `get_subcontracting_boms_for_finished_goods`; [subcontracting_bom.py L233–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L233-L235) `get_subcontracting_boms_for_service_item`
+**Edge cases**
+
+- A user who can create the calling document but cannot read either order type is refused.
+
+**Evidence** [subcontracting_bom.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L154-L157) `check_order_read_permission`; [subcontracting_bom.py L213–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L213-L215) `get_subcontracting_boms_for_finished_goods`; [subcontracting_bom.py L233–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L233-L235) `get_subcontracting_boms_for_service_item`; [purchase_order.py L796–798](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L796-L798) `<module>`; [material_request.py L757–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L757-L757) `<module>`; [job_card.py L2534–2534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2534-L2534) `<module>`
 
 ---
 
@@ -1469,9 +1481,9 @@ For one finished good the active record is returned; for a list, a map keyed by 
 
 `integration` · trigger `whitelisted call from purchase and sales order forms` · applies to Subcontracting BOM · confidence high
 
-All active records using the service item are returned keyed by finished good, so two records for one finished good would leave only one. No service item or no match gives an empty map.
+All active records using the service item are returned keyed by finished good, so two records for one finished good would leave only one. No service item or no match gives an empty map. Saving a second active record for the same finished good is refused, so the collision does not arise through normal saves.
 
-**Evidence** [subcontracting_bom.py L233–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L233-L243) `get_subcontracting_boms_for_service_item`
+**Evidence** [subcontracting_bom.py L233–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L233-L243) `get_subcontracting_boms_for_service_item`; [subcontracting_bom.py L88–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L88-L98) `SubcontractingBOM.validate_is_active`
 
 ---
 
@@ -1479,11 +1491,11 @@ All active records using the service item are returned keyed by finished good, s
 
 ### E-SUBCON-118 · Which order rows are kept at the BOM ratio
 
-`validation` · trigger `sync_service_and_finished_good_qty from purchase order and sales order validation` · applies to Purchase Order, Sales Order, Subcontracting BOM · confidence high
+`validation` · trigger `before_validate of Purchase Order and Sales Order (sync_service_and_finished_good_qty)` · applies to Purchase Order, Sales Order · confidence high
 
 Only a subcontracted document (`is_subcontracted`) is touched, and only rows having both `fg_item` and `item_code`. A row is adjusted when an active Subcontracting BOM exists for its finished good and the row item is that record service item. A row with no `uom` and no `qty` takes the service item unit; rows in any other unit are left alone.
 
-**Evidence** [subcontracting_bom.py L160–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L160-L185) `sync_service_and_finished_good_qty`
+**Evidence** [subcontracting_bom.py L160–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py#L160-L185) `sync_service_and_finished_good_qty`; [purchase_order.py L212–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L212-L213) `PurchaseOrder.before_validate`; [sales_order.py L289–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L289-L290) `SalesOrder.before_validate`
 
 ---
 
@@ -1491,9 +1503,9 @@ Only a subcontracted document (`is_subcontracted`) is touched, and only rows hav
 
 ### E-SUBCON-119 · Which of service qty and finished good qty drives the other
 
-`calculation` · trigger `sync_row_qty during order validation` · applies to Purchase Order, Sales Order, Subcontracting BOM · confidence high
+`calculation` · trigger `called-by:sync_service_and_finished_good_qty (before_validate of Purchase Order and Sales Order)` · applies to Purchase Order, Sales Order, Subcontracting BOM · confidence high
 
-Both quantities are first rounded to their field precision. For a saved row, a change of `qty` or `fg_item_qty` against the last saved values at that precision is detected, and a changed finished good with unchanged service qty also counts as a finished good change. For a new row, a supplied `qty` and a non-zero `fg_item_qty` count as changes. Only when exactly one side changed is the other recomputed: service qty = finished good qty times `service_item_qty` / `finished_good_qty`, or the inverse. When both or neither changed, both are kept.
+Both quantities are first rounded to their field precision. For a saved row, a change of `qty` or `fg_item_qty` against the last saved values at that precision is detected, and a changed finished good with unchanged service qty also counts as a finished good change. For a new row, a supplied `qty` and a non-zero `fg_item_qty` count as changes. Only when exactly one side changed is the other recomputed: service qty = finished good qty times `service_item_qty` / `finished_good_qty`, or the inverse. When both or neither changed, both are kept. The recomputed quantity is rounded to the precision of the field being written. On a new row where both a quantity is supplied and the finished good quantity is non-zero, neither is changed.
 
 **Formula**
 

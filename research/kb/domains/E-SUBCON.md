@@ -228,7 +228,7 @@ None was found in this package: no rule is flagged as India-specific.
 
 ## Reports
 
-All three inward reports list submitted inward orders of one company in a date range, optionally for one customer; a from date after the to date is refused and user permissions apply (E-SUBCON-103, E-SUBCON-295, E-SUBCON-296).
+All three inward reports list submitted inward orders of one company in a date range, optionally for one customer; a from date after the to date is refused and user permissions apply (E-SUBCON-103, E-SUBCON-295, E-SUBCON-103).
 
 | Report | Question | Rows and columns | Figures | Rules |
 |---|---|---|---|---|
