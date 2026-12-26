@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,721**. Audit after the line-by-line re-read (13 core packages, a fresh random sample of 30 rules each): **347 of 390** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 430** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,725**. Audit after the line-by-line re-read (13 core packages, a fresh random sample of 30 rules each): **347 of 390** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 430** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -28,7 +28,7 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-ACC-RPT-CORE-1](/kb/accounting/e-acc-rpt-core-1/) | Financial statements, ledgers and receivable or payable reports (part 1) | 7244 | 307 | pass | single pass | not run | not run | not run | not run |
 | [E-ACC-RPT-CORE-2](/kb/accounting/e-acc-rpt-core-2/) | Financial statements, ledgers and receivable or payable reports (part 2) | 5688 | 216 | pass | single pass | not run | not run | not run | not run |
 | [E-ACC-RPT-OTHER](/kb/accounting/e-acc-rpt-other/) | Registers, margin, tax and other accounting reports | 8713 | 272 | pass | single pass | not run | not run | not run | not run |
-| [E-ACC-REST](/kb/accounting/e-acc-rest/) | Remaining accounting documents and helpers | 1259 | 118 | pass | single pass | not run | not run | not run | not run |
+| [E-ACC-REST](/kb/accounting/e-acc-rest/) | Remaining accounting documents and helpers | 1259 | 122 | pass | single pass | not run | not run | not run | not run |
 | [E-STK-LEDGER](/kb/inventory/e-stk-ledger/) | Stock ledger, valuation, bins, reposting and stock closing | 10742 | 488 | pass | done | 45 of 70 | not run | 26 of 30, 52 rules then corrected | 0 of 27 (after re-read) |
 | [E-STK-SERIAL](/kb/inventory/e-stk-serial/) | Serial numbers, batches and serial-batch bundles | 8007 | 343 | pass | done | not run | not run | not run | not run |
 | [E-STK-ENTRY](/kb/inventory/e-stk-entry/) | Stock entry | 8379 | 456 | pass | done | not run | not run | 26 of 30, 10 rules then corrected | 0 of 24 (after re-read) |

@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **643 questions in 60 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **645 questions in 60 packages**.
 
 ## Accounts controller and tax totals
 
@@ -214,6 +214,8 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
+| [E-ACC-REST-056](/kb/rules/e-acc-rest-1/#e-acc-rest-056) | Calculate direct and cross-base peg rates | Is the reversed orientation of the single-peg cases intended? The code gives no explanation. |
+| [E-ACC-REST-067](/kb/rules/e-acc-rest-1/#e-acc-rest-067) | Resolve refreshed subscription dates | Is the fixed start after a trial intended for later billing cycles? No test in the cited files follows a trial subscription into a second paid cycle. |
 | [E-ACC-REST-070](/kb/rules/e-acc-rest-1/#e-acc-rest-070) | Prepare the invoice for an eligible cycle | Which additional invoice defaults and postings will apply under the separate sales and purchase controllers and any installed extensions? |
 | [E-ACC-REST-072](/kb/rules/e-acc-rest-1/#e-acc-rest-072) | Price monthly and price-list plans | Which pricing rule wins when multiple configured selling rules match the same item? The external pricing engine owns that selection. |
 | [E-ACC-REST-076](/kb/rules/e-acc-rest-1/#e-acc-rest-076) | Filter invoice types and eligible accounts | Does a site customization supply the document type field targeted by the otherwise unused query? |

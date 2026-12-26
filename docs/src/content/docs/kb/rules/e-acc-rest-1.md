@@ -1,6 +1,6 @@
 ---
-title: "E-ACC-REST: rules 001 to 118"
-description: "Rule catalogue for Remaining accounting documents and helpers, part 1 of 1."
+title: "E-ACC-REST: rules 001 to 122"
+description: "Rule catalogue for Remaining accounting documents and helpers, part 1 of 2."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 1 for [Remaining accounting documents and helpers](/kb/accounting/e-acc-rest/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 2 for [Remaining accounting documents and helpers](/kb/accounting/e-acc-rest/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-acc-rest-001"></a>
 
@@ -121,6 +121,7 @@ Inherited validation considers primary (`is_primary_address`) then shipping (`is
 **Edge cases**
 
 - The query specifies neither ordering nor a limit and does not exclude the current address or require a specific parent type.
+- Only one stored address is cleared per flag and link. Because the address being saved is not excluded, a resave of an already preferred address can select its own stored row; that row is cleared and then written again by the save, while another preferred address for the same record keeps its flag.
 
 **Evidence** [address.py L14–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L14-L19) `ERPNextAddress.validate`; [address.py L75–79](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L75-L79) `Address.validate`; [address.py L92–101](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L92-L101) `Address.validate_preferred_address`; [address.py L120–139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L120-L139) `get_preferred_address`; [address.py L368–369](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/doctype/address/address.py#L368-L369) `update_preferred_address`
 
@@ -283,7 +284,7 @@ The authenticated chart wrapper reads keyword arguments. Resolve `chart_name` to
 
 **Refused when**
 
-- Generation translates the specific type failure for iterating a null object into a chart filter warning. Other type errors propagate.
+- Generation is refused with a message to check the filter values of the named Dashboard Chart when the chart source fails because it tried to iterate a null value. Every other type error propagates unchanged.
 
 **Porting notes**
 
@@ -330,8 +331,9 @@ When the source receives `chart_name`, load that Dashboard Chart with read permi
 **Edge cases**
 
 - Both filter sources being null leaves no mapping for account lookup.
+- An inline chart passed without `chart_name` and without `no_cache` is not handed on by the caching wrapper, so the source receives no chart definition and cannot take a timespan or interval from it; inline previews work only on the bypass path.
 
-**Evidence** [account_balance_timeline.py L15–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py#L15-L40) `get`; [data.py L2771–2779](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2771-L2779) `parse_json`
+**Evidence** [account_balance_timeline.py L15–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py#L15-L40) `get`; [data.py L2771–2779](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2771-L2779) `parse_json`; [dashboard.py L17–33](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/dashboard.py#L17-L33) `cache_source.wrapper`; [dashboard.py L40–50](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/dashboard.py#L40-L50) `generate_and_cache_results`
 
 **Tests cited** `TestAccountBalanceTimeline.test_every_interval_plots_the_whole_timespan`
 
@@ -751,7 +753,7 @@ Validate `primary_role` before looking for existing links. Only Customer and Sup
 
 `validation` · trigger `validate` · applies to Party Link · confidence high
 
-After the primary role passes, retrieve all Party Link primary roles for the same `primary_party` and `secondary_party` in that order without list permission checks. Any match stops validation. Neither role nor the current record's identity restricts the search.
+After the primary role passes, the validation reads, without list permission checks, the primary roles of all Party Link records that have the same `primary_party` and `secondary_party` in that order. Any match stops the save. Neither the roles nor the name of the record being saved restricts the search.
 
 **Conditions**
 
@@ -763,7 +765,8 @@ After the primary role passes, retrieve all Party Link primary roles for the sam
 
 **Edge cases**
 
-- Saving an unchanged existing pair can encounter itself.
+- The record being saved is not excluded, so every later save of an already stored Party Link whose parties are unchanged finds itself and is refused.
+- The reversed pair is not caught here; [E-ACC-REST-037](/kb/rules/e-acc-rest-1/#e-acc-rest-037) and [E-ACC-REST-038](/kb/rules/e-acc-rest-1/#e-acc-rest-038) cover it.
 
 **Porting notes**
 
@@ -815,21 +818,23 @@ Look up all Party Link rows whose `secondary_party` equals the proposed `primary
 
 <a id="e-acc-rest-039"></a>
 
-### E-ACC-REST-039 · Create a complementary party link
+### E-ACC-REST-039 · Create a party link with the complementary role
 
-`integration` · trigger `api:erpnext.accounts.doctype.party_link.party_link.create_party_link; client: party linking dialog on the Customer and Supplier forms` · applies to Party Link · confidence high
+`integration` · trigger `api:erpnext.accounts.doctype.party_link.party_link.create_party_link` · applies to Party Link · confidence high
 
-The authenticated method creates a new Party Link from `primary_role`, `primary_party` and `secondary_party`. Set `secondary_role` to Customer when the primary role is Supplier and to Supplier in every other case. Save normally and return the saved document. The fallback does not bypass validation. The Customer form calls it with role Customer and a chosen Supplier, and the Supplier form with role Supplier and a chosen Customer. Each form offers the button only when the default `enable_common_party_accounting` is on and the user may create Party Link records; the dialog requires the other party.
+The authenticated server method creates a new Party Link from `primary_role`, `primary_party` and `secondary_party`. The secondary role is not an argument: it is set to Customer when the primary role is Supplier, and to Supplier for every other primary role value. The record is saved through the normal save, so the permission checks of a save and the validations in [E-ACC-REST-035](/kb/rules/e-acc-rest-1/#e-acc-rest-035) to [E-ACC-REST-038](/kb/rules/e-acc-rest-1/#e-acc-rest-038) apply, and the saved record is returned. The Customer and Supplier forms call this method ([E-ACC-REST-106](/kb/rules/e-acc-rest-1/#e-acc-rest-106)).
 
 **Conditions**
 
-- The caller supplies the three arguments. Successful return requires a successful save.
+- The caller supplies the three arguments.
+- A record is returned only when the save succeeds.
 
 **Edge cases**
 
-- The API does not accept a separate secondary role.
+- The method does not accept a separate secondary role.
+- An unsupported primary role yields a Supplier secondary role and is then rejected by the primary role check on save.
 
-**Evidence** [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`; [__init__.py L438–445](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L438-L445) `whitelist`; [customer.js L205–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L205-L216) `<module>`; [customer.js L292–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/customer/customer.js#L292-L311) `<module>`; [supplier.js L170–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L170-L181) `<module>`; [supplier.js L260–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier/supplier.js#L260-L279) `<module>`
+**Evidence** [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`; [party_link.py L24–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L24-L31) `PartyLink.validate`
 
 ---
 
@@ -869,11 +874,11 @@ The `accounts` table on Customer, Supplier and their respective groups stores a 
 
 ### E-ACC-REST-042 · Store Item Wise Tax Detail rows
 
-`data-model` · trigger `called-by:frappe.new_doc` · applies to Item Wise Tax Detail · confidence high
+`data-model` · trigger `called-by:frappe.new_doc` · applies to Item Wise Tax Detail, Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice · confidence high
 
-Require text identifiers `item_row` and `tax_row`. Store optional floating `rate` and currency fields `amount` and `taxable_amount` using Company `default_currency` through `company`. Sales Invoice, POS Invoice and Purchase Invoice hide and exclude `item_wise_tax_details` from copies. The first two also set print hiding. The child performs no tax computation. The child has no independent role grants, naming series or submission step.
+Each Item Wise Tax Detail row requires the text identifiers `item_row` and `tax_row` and stores an optional decimal `rate` and the optional currency values `amount` and `taxable_amount`, whose currency is declared as the `default_currency` of the Company named by `company`. The table `item_wise_tax_details` is hidden and excluded from copies on Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice. It is additionally hidden on print everywhere in that list except Purchase Order, Purchase Receipt and Purchase Invoice. The child controller performs no tax computation and the child has no role grants, naming series or submission step of its own.
 
-**Evidence** [item_wise_tax_detail.py L8–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.py#L8-L27) `<module>`; [item_wise_tax_detail.json L1–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json#L1-L63) `<module>`; [sales_invoice.json L2220–2228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L2220-L2228) `<module>`; [pos_invoice.json L1604–1612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1604-L1612) `<module>`; [purchase_invoice.json L1633–1640](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L1633-L1640) `<module>`
+**Evidence** [item_wise_tax_detail.py L8–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.py#L8-L27) `<module>`; [item_wise_tax_detail.json L1–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json#L1-L63) `<module>`; [quotation.json L1105–1113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.json#L1105-L1113) `<module>`; [sales_order.json L1686–1694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.json#L1686-L1694) `<module>`; [delivery_note.json L1425–1433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.json#L1425-L1433) `<module>`; [sales_invoice.json L2220–2228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.json#L2220-L2228) `<module>`; [pos_invoice.json L1604–1612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1604-L1612) `<module>`; [supplier_quotation.json L932–940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.json#L932-L940) `<module>`; [purchase_order.json L1289–1296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.json#L1289-L1296) `<module>`; [purchase_receipt.json L1282–1289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.json#L1282-L1289) `<module>`; [purchase_invoice.json L1633–1640](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L1633-L1640) `<module>`
 
 ---
 
@@ -1053,9 +1058,9 @@ The sole standard permission row gives System Manager create, delete, email, pri
 
 ### E-ACC-REST-054 · Seed missing dollar pegs during installation
 
-`defaulting` · trigger `called-by:after_install` · applies to Pegged Currencies, Pegged Currency Details · confidence high
+`defaulting` · trigger `called-by:after_install; also the data patch update_pegged_currencies` · applies to Pegged Currencies, Pegged Currency Details · confidence high
 
-Read existing sources on the singleton and list available Currency names among the six candidates and USD. Without USD, return without saving. Otherwise append only available, previously absent source currencies against USD in order, using AED 3.6725, BHD 0.376, JOD 0.709, OMR 0.3845, QAR 3.64 and SAR 3.75. Save even if nothing was appended.
+Read existing sources on the singleton and list available Currency names among the six candidates and USD. Without USD, return without saving. Otherwise append only available, previously absent source currencies against USD in order, using AED 3.6725, BHD 0.376, JOD 0.709, OMR 0.3845, QAR 3.64 and SAR 3.75. Save even if nothing was appended. The same routine runs at installation and from a one-time data patch for existing sites.
 
 **Conditions**
 
@@ -1065,7 +1070,7 @@ Read existing sources on the singleton and list available Currency names among t
 
 - An existing source retains its rate and base even if they differ from these defaults.
 
-**Evidence** [pegged_currencies.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currencies/pegged_currencies.py#L8-L22) `<module>`; [pegged_currencies.json L1–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currencies/pegged_currencies.json#L1-L48) `<module>`; [install.py L39–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L39-L42) `after_install`; [install.py L321–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L321-L351) `update_pegged_currencies`
+**Evidence** [pegged_currencies.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currencies/pegged_currencies.py#L8-L22) `<module>`; [pegged_currencies.json L1–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currencies/pegged_currencies.json#L1-L48) `<module>`; [install.py L39–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L39-L42) `after_install`; [install.py L321–351](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L321-L351) `update_pegged_currencies`; [update_pegged_currencies.py L1–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v15_0/update_pegged_currencies.py#L1-L7) `execute`; [patches.txt L425–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches.txt#L425-L425) `<module>`
 
 ---
 
@@ -1113,13 +1118,20 @@ When both currencies are configured, use the reciprocal of the source ratio time
 
 **Edge cases**
 
-- No rounding, zero-divisor protection or cycle check is shown.
+- No rounding, zero-divisor protection or cycle check is applied.
+- The single-peg results use the opposite orientation from the other paths. With a row that pegs AED against USD at 3.6725, converting AED to USD returns 3.6725 and converting USD to AED returns its reciprocal. The two-entry formula and the provider adjustment in [E-ACC-REST-057](/kb/rules/e-acc-rest-1/#e-acc-rest-057) both treat the ratio as units of the source currency per one unit of the base, which would give the opposite results. A re-implementation must decide deliberately whether to reproduce this.
+- Because the two-entry case is tested first, two configured currencies never use the single-peg cases, even when one is pegged directly to the other.
+- A zero ratio on a source pegged directly to the target returns zero, which counts as no result and lets the lookup continue.
+
+**Open questions**
+
+- Is the reversed orientation of the single-peg cases intended? The code gives no explanation.
 
 **Formula**
 
 Dual peg rate = (1 / source ratio) × base rate × target ratio, using unity for a shared base.
 
-**Evidence** [pegged_currency_details.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.py#L8-L25) `<module>`; [pegged_currency_details.json L1–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.json#L1-L49) `<module>`; [utils.py L35–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L35-L63) `get_pegged_rate`; [utils.py L141–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L141-L149) `get_exchange_rate`
+**Evidence** [pegged_currency_details.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.py#L8-L25) `<module>`; [pegged_currency_details.json L1–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.json#L1-L49) `<module>`; [utils.py L35–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L35-L63) `get_pegged_rate`; [utils.py L141–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L141-L149) `get_exchange_rate`; [install.py L326–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L326-L333) `update_pegged_currencies`; [utils.py L191–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L191-L200) `get_exchange_rate`
 
 ---
 
@@ -1285,11 +1297,16 @@ The worker reloads each Subscription by name in batch order and calls its proces
 
 - A validation failure rolls back the current transaction and records the subscription failure.
 
+**Edge cases**
+
+- An error that is not a validation error, such as a permission error, ends the worker job, so the remaining subscriptions of that batch are not processed.
+- Processing ends by saving the Subscription, which runs its own validation; a failure there is handled like any other validation failure and undoes the invoice made in the same uncommitted transaction.
+
 **Porting notes**
 
 - There is no repeated status filter at load. A validation exception during loading can leave the logging target unassigned or stale.
 
-**Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L609–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L609-L624) `Subscription.process`
+**Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L609–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L609-L624) `Subscription.process`; [subscription.py L330–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L330-L341) `Subscription.validate`
 
 ---
 
@@ -1334,6 +1351,11 @@ For a period still needing an invoice, skip generation with a `cancelation_date`
 
 - The Subscription flag `generate_new_invoices_past_due_date` permits generation despite submitted unpaid invoices.
 
+**Edge cases**
+
+- The unpaid test counts every submitted invoice of the subscription whose status is anything other than Paid.
+- A missing posting date is treated as today.
+
 **Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L621–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L621-L624) `Subscription.process`; [subscription.py L651–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L651-L672) `Subscription.can_generate_new_invoice`; [subscription.py L737–748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L737-L748) `Subscription.has_outstanding_invoice`; [subscription.py L116–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L116-L121) `Subscription._next_invoice_trigger_date`; [subscription.py L209–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L209-L224) `Subscription.get_billing_cycle_and_interval`; [subscription.py L226–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L226-L251) `Subscription.get_billing_cycle_data`
 
 ---
@@ -1372,11 +1394,21 @@ When rolling a period, use the day after `trial_period_end` if that end exceeds 
 2. With `follow_calendar_months`, override with the month end reached after adding the first interval count minus one months to the chosen date.
 3. Cap this nontrial result at `end_date` when set.
 
+**Edge cases**
+
+- The trial test comes before the explicit date. Whenever `trial_period_end` is later than the contract start, every roll of the period, including rolls made long after the trial, returns the day after the trial as the start. The period therefore does not advance past the first paid period through this routine, and once that period is invoiced no further invoice is found due.
+
+**Open questions**
+
+- Is the fixed start after a trial intended for later billing cycles? No test in the cited files follows a trial subscription into a second paid cycle.
+
 **Formula**
 
 Refreshed period end = applicable trial end or capped calendar or cycle end.
 
 **Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L636–639](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L636-L639) `Subscription.process`; [subscription.py L123–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L123-L132) `Subscription.update_subscription_period`; [subscription.py L140–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L140-L157) `Subscription.get_current_invoice_start`; [subscription.py L159–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L159-L198) `Subscription.get_current_invoice_end`; [subscription.py L276–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L276-L293) `Subscription.is_trialling`
+
+**Tests cited** `TestSubscription.test_create_subscription_with_trial_with_correct_period`
 
 ---
 
@@ -1395,6 +1427,11 @@ Outside the early exit in [E-ACC-REST-066](/kb/rules/e-acc-rest-1/#e-acc-rest-06
 **Refused when**
 
 - A repeated cancellation attempt is refused because the subscription has already been cancelled.
+
+**Edge cases**
+
+- When an invoice was generated and the period rolled forward in the same processing call, the status has not yet been refreshed. A subscription that was Active and bills other than at period start then gets a second invoice from the new period start to today, if today has reached that start.
+- The cancellation test uses the period end saved before processing, so it applies even when invoicing was skipped, for example because of an unpaid invoice.
 
 **Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L625–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L625-L649) `Subscription.process`; [subscription.py L751–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L751-L771) `Subscription.cancel_subscription`
 
@@ -1421,7 +1458,12 @@ Leave Cancelled untouched. Otherwise choose Trialing while today is on or before
 
 - Subscription Settings `grace_period` defaults to one day and `cancel_after_grace` defaults off.
 
-**Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L641–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L641-L649) `Subscription.process`; [subscription.py L253–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L253-L274) `Subscription.set_subscription_status`; [subscription.py L276–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L276-L293) `Subscription.period_has_passed`; [subscription.py L295–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L295-L302) `Subscription.get_status_for_past_grace_period`; [subscription.py L304–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L304-L312) `Subscription.is_past_grace_period`; [subscription.py L314–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L314-L324) `Subscription.current_invoice_is_past_due`; [subscription.py L730–748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L730-L748) `Subscription.has_outstanding_invoice`; [subscription_settings.json L14–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_settings/subscription_settings.json#L14-L26) `<module>`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`
+**Edge cases**
+
+- The latest invoice may be a draft, because it is selected with `docstatus` below 2, so an overdue draft can put the subscription into Grace Period or past grace.
+- The grace and overdue tests use today, not the request date.
+
+**Evidence** [process_subscription.py L28–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L28-L36) `ProcessSubscription.process_all_subscription`; [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`; [subscription.py L641–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L641-L649) `Subscription.process`; [subscription.py L253–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L253-L274) `Subscription.set_subscription_status`; [subscription.py L276–293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L276-L293) `Subscription.period_has_passed`; [subscription.py L295–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L295-L302) `Subscription.get_status_for_past_grace_period`; [subscription.py L304–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L304-L312) `Subscription.is_past_grace_period`; [subscription.py L314–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L314-L324) `Subscription.current_invoice_is_past_due`; [subscription.py L730–748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L730-L748) `Subscription.has_outstanding_invoice`; [subscription_settings.json L14–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_settings/subscription_settings.json#L14-L26) `<module>`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [subscription.py L707–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L707-L720) `Subscription.get_current_invoice`
 
 ---
 
@@ -1480,7 +1522,8 @@ For each plan in order append its item, requested quantity, rate, plan cost cent
 
 **Edge cases**
 
-- The elapsed factor has no cap or explicit rounding.
+- The elapsed factor has no cap or explicit rounding. It is measured to today, not to the posting date, so a run made after the current period end bills more than one full period price.
+- When a cancellation passes an earlier end, the service end of deferred rows uses that end while the price factor still uses the full current period.
 
 **Formula**
 
@@ -1510,6 +1553,11 @@ Monthly Rate multiplies cost by one plus whole calendar months in the relative d
 **Settings**
 
 - Subscription Settings `prorate` controls both monthly edge deductions.
+
+**Edge cases**
+
+- The Item Price lookup filters only on price list and item. Validity dates, party, unit of measure and buying or selling side are not considered.
+- A plan whose price determination is none of the three methods yields no rate.
 
 **Porting notes**
 
@@ -1629,9 +1677,13 @@ During form validation read `automatically_process_deferred_accounting_entry` as
 
 **Refused when**
 
-- When automatic processing is on, the form blocks manual entry and asks the user to disable it first.
+- When automatic processing is on, saving in the form is blocked and the user is told that manual entry is not allowed until automatic processing is disabled in the accounts settings.
 
-**Evidence** [process_deferred_accounting.js L23–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.js#L23-L38) `<module>`; [accounts_settings.json L231–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L231-L236) `<module>`
+**Edge cases**
+
+- The check exists only in the browser form. The server validation of the run checks the service dates, fiscal year coverage and account company but not this setting, so runs created through server code or the API are not blocked by it.
+
+**Evidence** [process_deferred_accounting.js L23–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.js#L23-L38) `<module>`; [accounts_settings.json L231–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L231-L236) `<module>`; [process_deferred_accounting.py L37–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L37-L42) `ProcessDeferredAccounting.validate`
 
 ---
 
@@ -1641,7 +1693,7 @@ During form validation read `automatically_process_deferred_accounting_entry` as
 
 `validation` · trigger `client` · applies to Process Deferred Accounting · confidence high
 
-When `end_date` changes on the form, the browser refuses the change with an end-before-start message if the new value is filled in and compares as earlier than `start_date`. An empty end date or one equal to the start date is accepted. The server repeats the comparison on validation.
+When `end_date` changes on the form, the browser raises an end-before-start message if the new value is filled in and compares as earlier than `start_date`. An empty end date or one equal to the start date raises nothing. The handler does not restore the previous value; the server repeats the comparison on validation.
 
 **Conditions**
 
@@ -1649,7 +1701,7 @@ When `end_date` changes on the form, the browser refuses the change with an end-
 
 **Refused when**
 
-- If the entered end precedes the start, the browser requires a later or equal end.
+- If the entered end precedes the start, the browser reports that the end date cannot be before the start date.
 
 **Evidence** [process_deferred_accounting.js L40–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.js#L40-L44) `<module>`; [process_deferred_accounting.py L38–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L38-L39) `ProcessDeferredAccounting.validate`
 
@@ -1929,6 +1981,10 @@ With valid slice dates, resolve a single currency from `expense_account` if trut
 
 - There is a usable booking interval. The company fallback requires an account with no currency value.
 
+**Edge cases**
+
+- A sales row that carries an `expense_account` takes the currency of that account, not of its `income_account`.
+
 **Evidence** [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`; [deferred_revenue.py L455–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L455-L461) `book_deferred_income_or_expense._book_deferred_revenue_or_expense`; [utils.py L40–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L40-L41) `<module>`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `get_account_currency`
 
 ---
@@ -2074,6 +2130,7 @@ For a nonfinal monthly slice count calendar months inclusively across years. Mul
 **Edge cases**
 
 - A negative remaining difference is not clamped. No zero divisor guard appears here.
+- The adjusted month count is rounded to one decimal and can become zero for a very short service span that crosses a month boundary, for example one day on each side. A non-final slice then divides by zero. The calculation runs outside the per-posting failure handling, so the error stops the whole run.
 
 **Formula**
 
@@ -2171,6 +2228,11 @@ Process Deferred Accounting is one of the document types guarded against closed 
 
 - A run dated inside a closed period is refused and the period named, unless the user has the exempted role.
 
+**Edge cases**
+
+- When several enabled periods match, only the first row returned by the unordered query decides which `exempted_role` is checked and which period is named.
+- A period with no `exempted_role` refuses every user.
+
 **Evidence** [hooks.py L406–416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L406-L416) `<module>`; [hooks.py L437–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L437-L439) `<module>`; [accounting_period.py L121–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L121-L153) `validate_accounting_period_on_doc_save`; [process_deferred_accounting.py L28–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L28-L34) `ProcessDeferredAccounting`
 
 ---
@@ -2184,37 +2246,6 @@ Process Deferred Accounting is one of the document types guarded against closed 
 When a Company is deleted and it has no GL Entry at all, all Process Deferred Accounting records of that company are deleted directly from the table, whatever their document status. If the company has any GL Entry, this cleanup is skipped.
 
 **Evidence** [company.py L939–941](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L939-L941) `Company.on_trash`; [process_deferred_accounting.py L30–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L30-L30) `ProcessDeferredAccounting`
-
----
-
-<a id="e-acc-rest-103"></a>
-
-### E-ACC-REST-103 · Choose and render the company shipping address
-
-`integration` · trigger `api:erpnext.accounts.custom.address.get_shipping_address` · applies to Address, Company · confidence high
-
-The server method takes a company and an optional current address name. It first requires the `select` permission on that specific Company, and then searches addresses that have a Dynamic Link to that Company and have `is_your_company_address` equal to 1, reading all fields without checking the caller's permissions on Address. When no address name is given, the address must also have `is_shipping_address` equal to 1. When a name is given and a Dynamic Link row exists whose parent is that name and whose `link_name` is the company, the search is narrowed to that name and the shipping flag is not required. The first result is rendered with its address template using restricted template globals, and the method returns its name together with the rendered text.
-
-**Conditions**
-
-- The caller holds `select` permission on the named Company.
-
-**Refused when**
-
-- A caller without `select` permission on the named company is refused with a permission error.
-
-**Edge cases**
-
-- When no address matches, the method returns no value.
-- When a name is given but no Dynamic Link joins it to the company, neither the name nor the shipping flag restricts the search, so some other company address can be returned.
-- The preliminary link lookup does not check the link type or the parent type, and the search does not exclude disabled addresses.
-- The search states no ordering of its own, so the framework default ordering of Address decides which match is first.
-
-**Porting notes**
-
-- This rule covers the same function as [E-ACC-REST-010](/kb/rules/e-acc-rest-1/#e-acc-rest-010), which also cites the template helpers.
-
-**Evidence** [address.py L127–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L127-L150) `get_shipping_address`
 
 ---
 
@@ -2240,26 +2271,6 @@ When the buying transaction form runs its party and pricing setup on a Purchase 
 - An empty server answer leaves both fields unchanged but the follow-up step still runs.
 
 **Evidence** [party.js L392–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils/party.js#L392-L424) `<module>`; [transaction.js L1399–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1399-L1413) `<module>`; [address.py L127–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/custom/address.py#L127-L129) `get_shipping_address`
-
----
-
-<a id="e-acc-rest-105"></a>
-
-### E-ACC-REST-105 · Create a party link with the complementary role
-
-`integration` · trigger `api:erpnext.accounts.doctype.party_link.party_link.create_party_link` · applies to Party Link, Customer, Supplier · confidence high
-
-The server method takes a primary role, a primary party and a secondary party and creates a new Party Link from them. The secondary role is not an argument: it is set to Customer when the primary role is Supplier, and to Supplier for any other primary role value. The record is saved through the normal save, so the permission checks of a save and the checks in [E-ACC-REST-035](/kb/rules/e-acc-rest-1/#e-acc-rest-035) to [E-ACC-REST-038](/kb/rules/e-acc-rest-1/#e-acc-rest-038) still apply, and the saved record is returned.
-
-**Edge cases**
-
-- An unsupported primary role produces a Supplier secondary role and is then rejected by the primary role check on save.
-
-**Porting notes**
-
-- This rule covers the same function as [E-ACC-REST-039](/kb/rules/e-acc-rest-1/#e-acc-rest-039).
-
-**Evidence** [party_link.py L69–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/party_link/party_link.py#L69-L79) `create_party_link`
 
 ---
 
@@ -2363,6 +2374,7 @@ On cancellation the run collects every GL Entry whose `against_voucher_type` is 
 
 - The reversal is refused when the checked date is on or before the company frozen date and the user lacks the allowed role or is Administrator.
 - The reversal is refused when the checked date is on or before the end of the last submitted Period Closing Voucher.
+- The reversal is refused when the first collected entry falls in an enabled Accounting Period of its company that closes its voucher type, unless the user holds the exempted role of that period.
 
 **Edge cases**
 
@@ -2376,7 +2388,7 @@ On cancellation the run collects every GL Entry whose `against_voucher_type` is 
 |---|---|---|---|---|
 | general | the account credited by the recognition entry | the account debited by the recognition entry | the original company and account currency amounts | this is the reversal itself |
 
-**Evidence** [process_deferred_accounting.py L74–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L74-L82) `ProcessDeferredAccounting.on_cancel`; [general_ledger.py L30–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L30-L39) `make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [general_ledger.py L742–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L742-L776) `make_reverse_gl_entries`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `make_reverse_gl_entries`; [general_ledger.py L857–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L857-L870) `check_freezing_date`; [general_ledger.py L887–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L887-L899) `validate_against_pcv`
+**Evidence** [process_deferred_accounting.py L74–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L74-L82) `ProcessDeferredAccounting.on_cancel`; [general_ledger.py L30–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L30-L39) `make_gl_entries`; [general_ledger.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L69-L70) `make_gl_entries`; [general_ledger.py L742–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L742-L776) `make_reverse_gl_entries`; [general_ledger.py L803–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L803-L846) `make_reverse_gl_entries`; [general_ledger.py L857–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L857-L870) `check_freezing_date`; [general_ledger.py L887–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L887-L899) `validate_against_pcv`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `validate_accounting_period`
 
 **Tests cited** `TestProcessDeferredAccounting.test_pda_submission_and_cancellation`
 
@@ -2523,5 +2535,130 @@ This test-support helper deletes, directly in the database, every row of the tes
 - Destructive and used only by automated tests; it must never be exposed in a running product.
 
 **Evidence** [accounts_mixin.py L217–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/test/accounts_mixin.py#L217-L231) `AccountsTestMixin.clear_old_entries`
+
+---
+
+<a id="e-acc-rest-119"></a>
+
+### E-ACC-REST-119 · Loop over recognition periods, skip negligible ones and shift out of frozen books
+
+`automation` · trigger `on_submit: Process Deferred Accounting` · applies to Process Deferred Accounting, Sales Invoice, Purchase Invoice · confidence high
+
+For each deferred invoice row the run books one monthly slice at a time and repeats until the slice end reaches the run cutoff or the slice was final. When the account amount is zero, or the company-currency amount rounds to zero at the precision of the GL Entry `debit` field, nothing is posted and the next slice starts after this slice end. When the slice end is on or before the company frozen date (`accounts_frozen_till_date`), the posting is dated on the last day of the month that contains the day after the frozen date, and the next slice still starts after the original slice end. Otherwise the posting is dated on the slice end and the next slice start is read again from the booking history.
+
+**Conditions**
+
+- The row has usable slice dates.
+- Another slice is attempted only while the slice end is earlier than the cutoff and the slice is not final.
+- A posting that fails stops the row.
+
+**Steps**
+
+1. Compute the slice dates and the amounts.
+2. Skip a negligible slice, otherwise choose the posting date.
+3. Post through a Journal Entry or directly, according to the accounts setting.
+4. Stop on failure, otherwise continue with the next slice.
+
+**Settings**
+
+- Company `accounts_frozen_till_date` moves the posting date. No role exemption is applied in this choice.
+
+**Edge cases**
+
+- Because a frozen-period posting carries a later date, a later run that reads the history resumes after that date, so unbooked slices lying before it are passed over until the final slice books the residual.
+- A period with no usable dates ends the row.
+
+**Evidence** [deferred_revenue.py L437–453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L437-L453) `book_deferred_income_or_expense`; [deferred_revenue.py L482–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L482-L492) `book_deferred_income_or_expense`; [deferred_revenue.py L524–535](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L524-L535) `book_deferred_income_or_expense`; [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`
+
+**Tests cited** `TestProcessDeferredAccounting.test_period_with_base_amount_rounding_to_zero_is_skipped`
+
+---
+
+<a id="e-acc-rest-120"></a>
+
+### E-ACC-REST-120 · Post a recognition slice directly to the general ledger
+
+`posting` · trigger `on_submit: Process Deferred Accounting` · applies to Process Deferred Accounting, Sales Invoice, Purchase Invoice · confidence high
+
+When deferred entries are not booked through Journal Entries, each slice creates two GL Entry rows that carry the invoice as voucher and the run as the against voucher. For a Sales Invoice the deferred revenue account of the row is debited and its income account is credited, with the customer as the against party and the invoice project. For a Purchase Invoice the expense account of the row is debited and its deferred expense account is credited, with the supplier as the against party and the row project. Both legs carry the company-currency amount, the account-currency amount, the row cost center, the row name as `voucher_detail_no` and the chosen posting date, and they are passed to the ledger routine with merging enabled.
+
+**Conditions**
+
+- The setting `book_deferred_entries_via_journal_entry` is off.
+- The amount is not zero.
+- The ledger routine runs in cancel mode only if the invoice has `docstatus` 2.
+
+**Settings**
+
+- Accounts Settings `book_deferred_entries_via_journal_entry` selects direct posting when off.
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | deferred revenue account (sales) or expense account (purchase) | income account (sales) or deferred expense account (purchase) | slice amount in company currency, with the account-currency amount alongside | cancelling the run mirrors these rows, see E-ACC-REST-110 |
+
+**Evidence** [deferred_revenue.py L455–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L455-L461) `book_deferred_income_or_expense`; [deferred_revenue.py L508–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L508-L522) `book_deferred_income_or_expense`; [deferred_revenue.py L537–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L537-L539) `book_deferred_income_or_expense`; [deferred_revenue.py L630–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L630-L670) `make_gl_entries`; [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`
+
+**Tests cited** `TestProcessDeferredAccounting.test_creation_of_ledger_entry_on_submit`
+
+---
+
+<a id="e-acc-rest-121"></a>
+
+### E-ACC-REST-121 · Book a recognition slice through a Journal Entry
+
+`posting` · trigger `on_submit: Process Deferred Accounting` · applies to Process Deferred Accounting, Journal Entry, Sales Invoice, Purchase Invoice · confidence high
+
+When deferred entries are booked through Journal Entries, each slice creates a Journal Entry of voucher type Deferred Revenue for a sale or Deferred Expense for a purchase, dated on the chosen posting date, in the invoice company and linked to the run in `process_deferred_accounting`. It has one credit row and one debit row for the same accounts and amounts as the direct posting in [E-ACC-REST-120](/kb/rules/e-acc-rest-1/#e-acc-rest-120). Each row references the invoice and the invoice row, and carries the single recognition account currency, the cost center, the project and the value of every active accounting dimension of the invoice row. The entry is saved, and it is submitted only when the submit setting is on; otherwise it stays a draft that still counts as booked ([E-ACC-REST-094](/kb/rules/e-acc-rest-1/#e-acc-rest-094)).
+
+**Conditions**
+
+- The setting `book_deferred_entries_via_journal_entry` is on.
+- The amount is not zero.
+
+**Settings**
+
+- Accounts Settings `book_deferred_entries_via_journal_entry` selects this path.
+- Accounts Settings `submit_journal_entries` decides between submitted and draft entries.
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | deferred revenue account (sales) or expense account (purchase) | income account (sales) or deferred expense account (purchase) | slice amount in company currency, with the account-currency amount alongside; posted when the journal is submitted | cancel the Journal Entry itself, see E-ACC-REST-111 |
+
+**Evidence** [deferred_revenue.py L493–507](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L493-L507) `book_deferred_income_or_expense`; [deferred_revenue.py L537–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L537-L540) `book_deferred_income_or_expense`; [deferred_revenue.py L697–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L697-L744) `book_revenue_via_journal_entry`; [deferred_revenue.py L455–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L455-L461) `book_deferred_income_or_expense`; [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`
+
+---
+
+<a id="e-acc-rest-122"></a>
+
+### E-ACC-REST-122 · Undo only the failed posting and keep the run
+
+`automation` · trigger `on_submit: Process Deferred Accounting` · applies to Process Deferred Accounting, Sales Invoice, Purchase Invoice · confidence high
+
+Each recognition posting runs inside its own database savepoint. If it raises any error, the run rolls back to the savepoint, discards the messages and queued side effects of the attempt, logs the error against the invoice, sets the flag `deferred_accounting_error` and stops booking that invoice row only; other rows and invoices continue. A successful posting is committed at once, except in automated tests.
+
+**Conditions**
+
+- The failure arises inside the posting itself.
+
+**Refused when**
+
+- A posting failure is not raised to the caller; it is logged and later reported by email ([E-ACC-REST-084](/kb/rules/e-acc-rest-1/#e-acc-rest-084)).
+
+**Edge cases**
+
+- Errors raised while selecting invoices or calculating dates and amounts are outside this handling and stop the run.
+- Postings committed before such an error remain.
+
+**Porting notes**
+
+- Commits inside the submission of the run mean the run and its ledger rows are not one atomic transaction.
+
+**Evidence** [deferred_revenue.py L746–761](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L746-L761) `post_deferred_entry`; [deferred_revenue.py L524–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/deferred_revenue.py#L524-L526) `book_deferred_income_or_expense`; [linked_with.py L730–752](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/linked_with.py#L730-L752) `discard_side_effects_since`; [process_deferred_accounting.py L67–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py#L67-L72) `ProcessDeferredAccounting.on_submit`
+
+**Tests cited** `TestProcessDeferredAccounting.test_failed_invoice_does_not_stop_other_invoices`, `TestProcessDeferredAccounting.test_failed_first_posting_keeps_the_run`
 
 ---

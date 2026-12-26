@@ -10,10 +10,10 @@ The deferred recognition calculations are described here from the side of the ru
 
 | Entity | What it represents | Key data | Relations | Lifecycle |
 |---|---|---|---|---|
-| Address (extended, defined by the framework) | A postal address, optionally owned by a company | `is_your_company_address`, `links`, `is_primary_address`, `is_shipping_address` | linked to Company, Customer, Supplier and others (E-ACC-REST-001 to E-ACC-REST-010, E-ACC-REST-103) | saved record |
+| Address (extended, defined by the framework) | A postal address, optionally owned by a company | `is_your_company_address`, `links`, `is_primary_address`, `is_shipping_address` | linked to Company, Customer, Supplier and others (E-ACC-REST-001 to E-ACC-REST-010, E-ACC-REST-010) | saved record |
 | Cashier Closing | A cashier's end-of-shift summary | `user`, `date`, `from_time`, `time`, `payments`, `expense`, `custody`, `returns`, `outstanding_amount`, `net_amount`, `amended_from` | reads Sales Invoice (E-ACC-REST-023 to E-ACC-REST-030) | submittable; series `POS-CLO-` |
 | Cashier Closing Payments | One amount per payment mode on a closing | `mode_of_payment`, `amount` | child of Cashier Closing (E-ACC-REST-026) | child table |
-| Party Link | States that a customer and a supplier are the same party | `primary_role`, `primary_party`, `secondary_role`, `secondary_party` | Customer, Supplier (E-ACC-REST-031 to E-ACC-REST-039, E-ACC-REST-105, E-ACC-REST-106) | saved record, no submission |
+| Party Link | States that a customer and a supplier are the same party | `primary_role`, `primary_party`, `secondary_role`, `secondary_party` | Customer, Supplier (E-ACC-REST-031 to E-ACC-REST-039, E-ACC-REST-039, E-ACC-REST-106) | saved record, no submission |
 | Allowed To Transact With | A company an internal party may trade with | `company` | `companies` table on Customer and Supplier (E-ACC-REST-040) | child table |
 | Party Account | Per-company default and advance account | `company`, `account`, `advance_account` | `accounts` table on Customer, Supplier, Customer Group, Supplier Group (E-ACC-REST-041) | child table |
 | Item Wise Tax Detail | Tax of one item row under one tax row | `item_row`, `tax_row`, `rate`, `amount`, `taxable_amount` | Sales Invoice, POS Invoice, Purchase Invoice (E-ACC-REST-042) | child table |
@@ -54,14 +54,14 @@ The deferred recognition calculations are described here from the side of the ru
 ### Company shipping address on buying documents
 
 1. A Purchase Order, Purchase Receipt or Purchase Invoice form with an empty `shipping_address` and no drop-shipped row asks the server (E-ACC-REST-104).
-2. The server checks select permission on the company, picks a company address and renders it (E-ACC-REST-010, E-ACC-REST-103).
+2. The server checks select permission on the company, picks a company address and renders it (E-ACC-REST-010, E-ACC-REST-010).
 
 Driver and Shipment forms narrow their address pickers (E-ACC-REST-108). Ticking the company flag on the Address form replaces all links with the default company (E-ACC-REST-109).
 
 ### Linking a customer and a supplier
 
 1. The Customer or Supplier form offers the button and dialog (E-ACC-REST-106, E-ACC-REST-033).
-2. The server method builds the record with the complementary role (E-ACC-REST-039, E-ACC-REST-105).
+2. The server method builds the record with the complementary role (E-ACC-REST-039, E-ACC-REST-039).
 3. Validation checks the primary role (E-ACC-REST-035), the identical pair (E-ACC-REST-036), and reuse of either party on the opposite side (E-ACC-REST-037, E-ACC-REST-038).
 
 ### Cashier closing
@@ -170,9 +170,9 @@ A deleted company with no GL Entry also loses its deferred runs (E-ACC-REST-102)
 | Method | Purpose | Rules |
 |---|---|---|
 | `erpnext.accounts.custom.address.address_query` | Address search for link fields | E-ACC-REST-008, E-ACC-REST-009, E-ACC-REST-107 |
-| `erpnext.accounts.custom.address.get_shipping_address` | Company shipping address and its rendered text | E-ACC-REST-010, E-ACC-REST-103 |
+| `erpnext.accounts.custom.address.get_shipping_address` | Company shipping address and its rendered text | E-ACC-REST-010, E-ACC-REST-010 |
 | `erpnext.accounts.dashboard_chart_source.account_balance_timeline.account_balance_timeline.get` | Balance timeline chart data | E-ACC-REST-012 to E-ACC-REST-022 |
-| `erpnext.accounts.doctype.party_link.party_link.create_party_link` | Create a party link | E-ACC-REST-039, E-ACC-REST-105 |
+| `erpnext.accounts.doctype.party_link.party_link.create_party_link` | Create a party link | E-ACC-REST-039, E-ACC-REST-039 |
 
 ## India-specific behaviour
 
@@ -203,7 +203,7 @@ Rules E-ACC-REST-112 to E-ACC-REST-118 describe test-only helpers that create cu
 - The monthly job always uses a window ending yesterday, whatever posting date it is given (E-ACC-REST-083); the browser overwrites draft dates on load (E-ACC-REST-077).
 - Cancellation of a run reverses all matching ledger rows without filtering on the cancelled flag (E-ACC-REST-110).
 - A zero peg ratio raises an arithmetic error (E-ACC-REST-056). Peg ratios are stored as text (E-ACC-REST-052).
-- A few behaviours are recorded twice from two passes: E-ACC-REST-010 and E-ACC-REST-103, E-ACC-REST-039 with E-ACC-REST-105 and E-ACC-REST-106, E-ACC-REST-008 and E-ACC-REST-107. Implement each once.
+- A few behaviours are recorded twice from two passes: E-ACC-REST-010 and E-ACC-REST-010, E-ACC-REST-039 with E-ACC-REST-039 and E-ACC-REST-106, E-ACC-REST-008 and E-ACC-REST-107. Implement each once.
 
 ## Open questions
 
