@@ -1,5 +1,5 @@
 ---
-title: "E-MFG-BOM-PLAN: rules 481 to 600"
+title: "E-MFG-BOM-PLAN: rules 493 to 619"
 description: "Rule catalogue for Bills of material, production planning and scheduling, part 5 of 6."
 sidebar:
   hidden: true
@@ -9,191 +9,6 @@ pagefind: true
 
 
 Part 5 of 6 for [Bills of material, production planning and scheduling](/kb/manufacturing/e-mfg-bom-plan/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-mfg-bom-plan-481"></a>
-
-### E-MFG-BOM-PLAN-481 · References from consolidated rows to order lines
-
-`data-model` · trigger `called-by:add_items` · applies to Production Plan, Production Plan Item Reference · confidence high
-
-For each consolidated BOM, one `prod_plan_references` row is added per source line, holding the group key `item_reference` (the first source line's id), the Sales Order, the order line and the line's quantity.
-
-**Evidence** [production_plan.py L676–687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L676-L687) `ProductionPlan.add_pp_ref`
-
-**Tests cited** `TestProductionPlan.test_sales_order_references_for_sub_assembly_items`
-
----
-
-<a id="e-mfg-bom-plan-482"></a>
-
-### E-MFG-BOM-PLAN-482 · Total produced quantity
-
-`calculation` · trigger `called-by:update_produced_pending_qty` · applies to Production Plan · confidence high
-
-`total_produced_qty` is the sum of `produced_qty` of the assembly rows and is written straight to the database without changing the modification time.
-
-**Evidence** [production_plan.py L689–694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L689-L694) `ProductionPlan.calculate_total_produced_qty`
-
----
-
-<a id="e-mfg-bom-plan-483"></a>
-
-### E-MFG-BOM-PLAN-483 · Recording produced quantity from Work Orders
-
-`state` · trigger `called-by:WorkOrder.update_production_plan_status` · applies to Production Plan, Work Order · confidence high
-
-A Work Order passes the summed `produced_qty` of all submitted Work Orders of its assembly row. That row stores it, sets `pending_qty` to planned minus produced (which can be negative), and is saved directly. Then the plan total and status are refreshed.
-
-**Edge cases**
-
-- For a sub-assembly Work Order no assembly row matches; only total and status are refreshed.
-
-**Evidence** [production_plan.py L696–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L696-L704) `ProductionPlan.update_produced_pending_qty`; [work_order.py L1252–1271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1252-L1271) `WorkOrder.update_production_plan_status`; [work_order.py L1131–1135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1131-L1135) `WorkOrder.update_work_order_qty`
-
-**Tests cited** `TestProductionPlan.test_produced_qty_for_multi_level_bom_item`
-
----
-
-<a id="e-mfg-bom-plan-484"></a>
-
-### E-MFG-BOM-PLAN-484 · Refreshing status after progress and releasing raw material reservation
-
-`state` · trigger `called-by:update_produced_pending_qty, WorkOrder.update_ordered_qty` · applies to Production Plan · confidence high
-
-The status is recomputed and saved. If it changed and either the old or new value is `Completed`, the reserved quantities of all the plan's stock bins are recalculated.
-
-**Evidence** [production_plan.py L706–711](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L706-L711) `ProductionPlan.update_status_and_bin_qty`; [work_order.py L1764–1767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1764-L1767) `WorkOrder.update_ordered_qty`
-
-**Tests cited** `TestProductionPlan.test_plan_reservation_released_when_plan_completes`
-
----
-
-<a id="e-mfg-bom-plan-485"></a>
-
-### E-MFG-BOM-PLAN-485 · Checks before submitting a plan
-
-`validation` · trigger `before_submit` · applies to Production Plan · confidence high
-
-Before submission the planned quantity is checked against Sales Order limits, first for ordinary order lines and then for product bundle components.
-
-**Evidence** [production_plan.py L713–715](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L713-L715) `ProductionPlan.before_submit`
-
----
-
-<a id="e-mfg-bom-plan-486"></a>
-
-### E-MFG-BOM-PLAN-486 · Planned quantity may not exceed the Sales Order line
-
-`validation` · trigger `before_submit` · applies to Production Plan, Sales Order · confidence high
-
-For each order line the plan's quantity is compared with what is left: `stock_qty` times (1 + `overproduction_percentage_for_sales_order` / 100), minus reserved stock other than own Work Order output, minus the quantity already planned on submitted plans, rounded to the `planned_qty` precision. Submission is refused when the plan quantity, rounded the same way, is greater.
-
-**Settings**
-
-- Manufacturing Settings `overproduction_percentage_for_sales_order` (empty counts as 0).
-
-**Refused when**
-
-- The plan exceeds what is left on a Sales Order line: the user is told quantity, unit, item, order and the remaining amount (shown as 0 when negative).
-
-**Formula**
-
-left = round(stock_qty*(1 + allowance/100) - reserved_qty - already_planned); refuse if round(planned) &gt; left
-
-**Evidence** [production_plan.py L717–739](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L717-L739) `ProductionPlan.validate_sales_order_planned_qty`; [production_plan.py L1678–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1678-L1684) `throw_sales_order_qty_exceeded`; [manufacturing_settings.json L90–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L90-L94) `<module>`
-
-**Tests cited** `TestProductionPlan.test_production_plan_cannot_exceed_sales_order_qty`, `TestProductionPlan.test_consolidated_production_plan_cannot_exceed_sales_order_qty`
-
----
-
-<a id="e-mfg-bom-plan-487"></a>
-
-### E-MFG-BOM-PLAN-487 · Planned bundle components may not exceed the packed quantity
-
-`validation` · trigger `before_submit` · applies to Production Plan, Sales Order, Packed Item · confidence high
-
-Rows with order, order line and `product_bundle_item` are summed per order line and component. The limit is the packed quantity of that component on the line times (1 + `overproduction_percentage_for_sales_order` / 100), minus its reserved stock and minus what submitted plans already hold, rounded to the `planned_qty` precision; a larger rounded plan quantity is refused.
-
-**Refused when**
-
-- The plan exceeds what is left of a bundle component: the user is told quantity, unit, item, order and the remaining amount.
-
-**Edge cases**
-
-- A component with no packed row on the line has a limit of zero or less, so any quantity is refused.
-- Packed rows are grouped by unit but looked up without it, so one component in two units keeps only one of the totals.
-
-**Evidence** [production_plan.py L741–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L741-L776) `ProductionPlan.validate_bundle_component_planned_qty`; [production_plan.py L1678–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1678-L1684) `throw_sales_order_qty_exceeded`; [production_plan.py L1626–1631](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1626-L1631) `get_reserved_bundle_component_qty`; [production_plan.py L1596–1606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1596-L1606) `get_planned_bundle_component_qty`
-
-**Tests cited** `TestProductionPlan.test_planned_qty_of_bundle_component_on_two_rows`
-
----
-
-<a id="e-mfg-bom-plan-488"></a>
-
-### E-MFG-BOM-PLAN-488 · Order line figures read for the submission check
-
-`data-model` · trigger `called-by:validate_sales_order_planned_qty` · applies to Sales Order · confidence high
-
-For the order lines concerned the system reads item, `stock_qty`, stock unit and the reserved quantity that is not the line's own Work Order output, keyed by line name.
-
-**Evidence** [production_plan.py L778–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L778-L794) `ProductionPlan.get_so_items_to_validate`; [production_plan.py L1524–1545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1524-L1545) `_reserved_work_order_output_qty`
-
----
-
-<a id="e-mfg-bom-plan-489"></a>
-
-### E-MFG-BOM-PLAN-489 · Plan quantity per Sales Order line
-
-`calculation` · trigger `called-by:validate_sales_order_planned_qty` · applies to Production Plan · confidence high
-
-The quantity this plan puts on each order line is the sum of `planned_qty` of rows carrying that order and line and no bundle parent, plus the shares that consolidated rows allot to their referenced lines.
-
-**Evidence** [production_plan.py L796–808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L796-L808) `ProductionPlan.get_so_item_planned_qty`
-
-**Tests cited** `TestProductionPlan.test_consolidated_production_plan_qty_above_references_counts_against_sales_order`
-
----
-
-<a id="e-mfg-bom-plan-490"></a>
-
-### E-MFG-BOM-PLAN-490 · Consolidated shares that count against order lines
-
-`calculation` · trigger `called-by:get_so_item_planned_qty` · applies to Production Plan, Packed Item · confidence high
-
-Only allotted references with a quantity above zero are kept, and references whose order line has packed items (a product bundle line) are excluded.
-
-**Evidence** [production_plan.py L810–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L810-L821) `ProductionPlan.get_consolidated_planned_qty`
-
-**Tests cited** `TestProductionPlan.test_consolidated_production_plan_with_product_bundle_line_submits`
-
----
-
-<a id="e-mfg-bom-plan-491"></a>
-
-### E-MFG-BOM-PLAN-491 · Allotting consolidated row quantities to references
-
-`calculation` · trigger `called-by:get_consolidated_planned_qty` · applies to Production Plan, Production Plan Item Reference · confidence high
-
-Quantities of rows without a Sales Order are totalled per order line key of the row, and split over the references of that key in table order: each reference gets at most its own quantity from what remains, and any excess above all references goes to the first reference of the key.
-
-**Evidence** [production_plan.py L823–831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L823-L831) `ProductionPlan.get_allocated_references`; [production_plan.py L1708–1723](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1708-L1723) `allocate_reference_qty`
-
-**Tests cited** `TestProductionPlan.test_reduced_consolidated_row_records_only_its_planned_qty`
-
----
-
-<a id="e-mfg-bom-plan-492"></a>
-
-### E-MFG-BOM-PLAN-492 · Effects of submitting a Production Plan
-
-`posting` · trigger `on_submit` · applies to Production Plan, Bin, Sales Order · confidence high
-
-Submission recalculates the plan-reserved quantity of the affected stock bins, writes planned quantities to the Sales Order lines, links raw material rows to their sub-assembly rows and, when the plan reserves stock, creates the reservations.
-
-**Evidence** [production_plan.py L833–837](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L833-L837) `ProductionPlan.on_submit`
-
----
 
 <a id="e-mfg-bom-plan-493"></a>
 
@@ -263,29 +78,11 @@ For every order line named by the plan's assembly rows or references, `productio
 
 `calculation` · trigger `called-by:update_sales_order, validate_sales_order_planned_qty` · applies to Production Plan, Sales Order · confidence high
 
-Three sources are added per order and line: `planned_qty` of submitted assembly rows with order line and no bundle parent; the shares of consolidated rows allotted to references; and the number of bundles planned through their components.
+The planned quantity of a Sales Order line is summed from every submitted plan, whatever its `status`, so a closed or completed plan keeps using up its full planned quantity. Three sources are added per order and line: `planned_qty` of submitted assembly rows that have an order line and no bundle parent, grouped by order and line; the shares of consolidated rows allotted to references; and the number of bundles planned through their components. The summed result is not rounded again, and a missing value counts as zero.
 
 **Evidence** [production_plan.py L890–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L890-L912) `ProductionPlan.get_so_wise_planned_qty`; [production_plan.py L1687–1705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1687-L1705) `get_planned_qty_of_references`; [production_plan.py L1726–1736](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1726-L1736) `get_plans_with_references`; [production_plan.py L1739–1748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1739-L1748) `get_planned_qty_by_order_row`
 
 **Tests cited** `TestProductionPlan.test_consolidated_production_plan_qty_above_references_is_recorded_on_sales_order`
-
----
-
-<a id="e-mfg-bom-plan-498"></a>
-
-### E-MFG-BOM-PLAN-498 · Bundles planned per Sales Order line
-
-`calculation` · trigger `called-by:get_so_wise_planned_qty` · applies to Sales Order, Packed Item · confidence high
-
-For each component of a bundle line that has an active BOM and positive packed quantity, the planned component quantity is converted into bundles (planned times the line `stock_qty` over the packed quantity), rounded to the precision of the line's `production_plan_qty`. The line counts the smallest result among its components.
-
-**Formula**
-
-bundles = min over components of round(planned * stock_qty / packed quantity)
-
-**Evidence** [production_plan.py L1637–1652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1637-L1652) `get_planned_bundle_qty`; [production_plan.py L1655–1675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1655-L1675) `_get_manufactured_bundle_components`
-
-**Tests cited** `TestProductionPlan.test_bundle_on_two_sales_order_lines`
 
 ---
 
@@ -309,7 +106,11 @@ The affected item and warehouse pairs are every raw material row and every `In H
 
 `state` · trigger `on_cancel` · applies to Production Plan, Work Order · confidence high
 
-All draft Work Orders (`docstatus` 0) that name the plan are deleted.
+On cancellation, every draft Work Order (`docstatus` 0) that names the plan is deleted, for finished goods and sub-assemblies alike.
+
+**Edge cases**
+
+- The deletion is an ordinary one that does not skip permission checks, so a user who may cancel the plan but not delete Work Orders is stopped.
 
 **Evidence** [production_plan.py L927–931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L927-L931) `ProductionPlan.delete_draft_work_order`
 
@@ -370,18 +171,6 @@ A recomputation without a close flag leaves a `Closed` plan unchanged. Otherwise
 
 ---
 
-<a id="e-mfg-bom-plan-504"></a>
-
-### E-MFG-BOM-PLAN-504 · When a plan counts as completed
-
-`state` · trigger `called-by:set_status` · applies to Production Plan, Work Order · confidence high
-
-All items are completed when every assembly row has planned minus produced below 0.000001 and every submitted Work Order of the plan that is not `Closed` or `Stopped` has status `Completed`.
-
-**Evidence** [production_plan.py L1497–1513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1497-L1513) `ProductionPlan.all_items_completed`; [production_plan.py L971–972](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L971-L972) `ProductionPlan.set_status`
-
----
-
 <a id="e-mfg-bom-plan-505"></a>
 
 ### E-MFG-BOM-PLAN-505 · Status In Process from ordered quantities
@@ -420,49 +209,13 @@ One data set is prepared per assembly row: item, `include_exploded_items` as mul
 
 ---
 
-<a id="e-mfg-bom-plan-508"></a>
-
-### E-MFG-BOM-PLAN-508 · Pending Work Order quantity of a plan row
-
-`calculation` · trigger `called-by:get_production_items, make_work_order_for_subassembly_items, onload` · applies to Production Plan, Work Order · confidence high
-
-Per assembly row and `In House` sub-assembly row, pending is the row quantity enlarged for process loss, minus what draft and submitted Work Orders of the row already commit, then rounded up to a whole number for whole-number units, rounded to Work Order `qty` precision and floored at zero.
-
-**Formula**
-
-pending = max(0, round(whole-unit ceiling of (qty / (1 - loss/100) - committed)))
-
-**Evidence** [work_order_quantities.py L117–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/work_order_quantities.py#L117-L142) `ProductionPlanWorkOrderQuantities.get_pending_quantities`; [production_plan.py L1923–1928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1923-L1928) `get_qty_before_process_loss`; [production_plan.py L1931–1935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1931-L1935) `round_up_to_whole_unit`
-
-**Tests cited** `TestProductionPlan.test_multiple_work_order_for_production_plan_item`
-
----
-
-<a id="e-mfg-bom-plan-509"></a>
-
-### E-MFG-BOM-PLAN-509 · Quantity a Work Order commits against its plan row
-
-`calculation` · trigger `called-by:get_pending_quantities` · applies to Work Order, Production Plan · confidence high
-
-With planned loss l (0 if 100 or more), good quantity is `qty` minus the larger of the actual `process_loss_qty` (ignored when completion is by `Manufactured Qty`) and `qty` times l. Committed is the largest of 0, produced quantity divided by (1 - l) when crediting output, and good quantity divided by (1 - l). A `Closed` Work Order counts no more than its produced quantity divided by (1 - l).
-
-**Formula**
-
-committed = max(0, produced/(1-l), (qty - max(loss_qty, qty*l))/(1-l)); closed: min(committed, produced/(1-l))
-
-**Evidence** [work_order_quantities.py L224–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/work_order_quantities.py#L224-L240) `ProductionPlanWorkOrderQuantities._get_committed_qty`
-
-**Tests cited** `TestProductionPlan.test_work_order_closed_short_leaves_its_rest_to_order_again`, `TestProductionPlan.test_closed_work_order_that_made_all_good_output_leaves_nothing_pending`
-
----
-
 <a id="e-mfg-bom-plan-510"></a>
 
 ### E-MFG-BOM-PLAN-510 · Creating Work Orders and subcontract orders from a plan
 
 `integration` · trigger `api:run_doc_method Production Plan.make_work_order` · applies to Production Plan, Work Order, Purchase Order · confidence high
 
-The action first refuses a closed or completed plan, reloads the stored plan, reads the company's default warehouses, creates Work Orders for finished goods and then for sub-assemblies, creates subcontract Purchase Orders, lists what was created, and separately reports when no Work Orders or no Purchase Orders were made.
+The action first refuses a closed or completed plan, reloads the stored plan, reads the company's default warehouses, creates Work Orders for finished goods and then for sub-assemblies, creates subcontract Purchase Orders, lists what was created, and separately reports when no Work Orders or no Purchase Orders were made. Finding nothing to create is not a failure: the Work Order list and the Purchase Order list are tested separately and each empty one only produces a notice, so a plan without subcontracted sub-assemblies still reports that no Purchase Orders were created.
 
 **Conditions**
 
@@ -493,20 +246,6 @@ The plan status is read from the database for a saved plan (from memory for a ne
 **Evidence** [production_plan.py L1052–1060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1052-L1060) `ProductionPlan.validate_plan_is_open`; [production_plan.py L1332–1332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1332-L1332) `ProductionPlan.load_saved_plan_for_material_request`
 
 **Tests cited** `TestProductionPlan.test_closed_plan_creates_no_documents`
-
----
-
-<a id="e-mfg-bom-plan-512"></a>
-
-### E-MFG-BOM-PLAN-512 · Creating finished goods Work Orders
-
-`integration` · trigger `called-by:make_work_order` · applies to Production Plan, Work Order · confidence high
-
-For each assembly row, multi-level BOM use is switched off when the plan has any sub-assembly rows; missing work-in-progress, finished goods and scrap warehouses are filled from the company defaults; and a draft Work Order is created when the quantity is above zero. It takes the plan's `reserve_stock`, its operations and required items are built, and it is inserted skipping mandatory and validation checks. An over-production error silently skips that row.
-
-**Evidence** [production_plan.py L1062–1072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1062-L1072) `ProductionPlan.make_work_order_for_finished_goods`; [production_plan.py L2986–2989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2986-L2989) `set_default_warehouses`; [production_plan.py L1197–1222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1197-L1222) `ProductionPlan.create_work_order`
-
-**Tests cited** `TestProductionPlan.test_production_plan_start_date`
 
 ---
 
@@ -680,11 +419,11 @@ After Work Orders or Purchase Orders are created, the user is shown a message sa
 
 <a id="e-mfg-bom-plan-520"></a>
 
-### E-MFG-BOM-PLAN-520 · Creating one Work Order from plan data
+### E-MFG-BOM-PLAN-520 · Creating a Work Order from plan data
 
 `integration` · trigger `called-by:ProductionPlan.make_work_order_for_finished_goods` · applies to Production Plan, Work Order · confidence high
 
-A Work Order is created from plan data only when the quantity is greater than zero. The data is copied onto a new Work Order, then `reserve_stock` is taken from the plan, `planned_start_date` is taken from the data or else from its `schedule_date`, and a non-empty `warehouse` value in the data replaces `fg_warehouse`. Operations and required items are built from the BOM, the company is set to the plan company, and the Work Order is inserted as a draft with mandatory-field checks and validation switched off. The routine returns the new name; it returns nothing when the quantity is not positive or an over-production error is raised during insert, and that error is silently discarded.
+For each finished-good row, multi-level BOM use is switched off when the plan has any sub-assembly rows, and empty work-in-progress, finished-goods and scrap warehouses are filled from the company defaults. A Work Order (from a finished-good or sub-assembly row) is created only when the quantity is greater than zero. The data is copied onto a new Work Order, `reserve_stock` is taken from the plan, `planned_start_date` from the data or else its `schedule_date`, and a non-empty `warehouse` value replaces `fg_warehouse`. Operations and required items are built from the BOM, the company is set to the plan company, and the order is inserted as a draft with mandatory-field checks and validation switched off. An over-production error on insert is silently discarded and no name is returned.
 
 **Conditions**
 
@@ -706,7 +445,7 @@ A Work Order is created from plan data only when the quantity is greater than ze
 
 - With validation switched off it is unclear from the code which step of the insert could still raise `OverProductionError`; the handler may be unreachable.
 
-**Evidence** [production_plan.py L1197–1222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1197-L1222) `ProductionPlan.create_work_order`; [production_plan.py L1069–1072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1069-L1072) `ProductionPlan.make_work_order_for_finished_goods`; [production_plan.py L1101–1106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1101-L1106) `ProductionPlan.make_work_order_for_subassembly_items`
+**Evidence** [production_plan.py L1197–1222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1197-L1222) `ProductionPlan.create_work_order`; [production_plan.py L1101–1106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1101-L1106) `ProductionPlan.make_work_order_for_subassembly_items`; [production_plan.py L1062–1072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1062-L1072) `ProductionPlan.make_work_order_for_finished_goods`; [production_plan.py L2986–2989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2986-L2989) `set_default_warehouses`
 
 **Tests cited** `TestProductionPlan.test_production_plan_start_date`
 
@@ -914,13 +653,19 @@ Fetching sub-assemblies first empties the sub-assembly table and then checks eac
 
 `calculation` · trigger `api:ProductionPlan.get_sub_assembly_items` · applies to Production Plan · confidence high
 
-For each accepted finished-good row the system explodes its BOM starting from the planned quantity, grossed up for the BOM process loss when `consider_process_loss` is set. The exploded rows are annotated per finished good and collected. One shared stock cache is used for all rows, so stock netted off for one finished good is not available again to the next.
+For each accepted finished-good row the system explodes its BOM starting from the planned quantity, grossed up for the BOM process loss when `consider_process_loss` is set. The exploded rows are annotated per finished good and collected. One shared stock cache is used for all rows, so stock netted off for one finished good is not available again to the next. The gross-up leaves the quantity unchanged when no loss applies; when loss applies and the row's stock unit must be whole, the result is rounded up to a whole unit. The rows are checked one at a time as they are reached, so the first failing row ends the whole fetch (the checks are stated in [E-MFG-BOM-PLAN-529](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-529)), and the explosion itself is stated in [E-MFG-BOM-PLAN-532](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-532), [E-MFG-BOM-PLAN-533](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-533) and [E-MFG-BOM-PLAN-534](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-534).
 
 **Conditions**
 
 - The row passed the checks and its BOM does not track semi-finished goods.
 
-**Evidence** [production_plan.py L1348–1353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1348-L1353) `ProductionPlan.get_sub_assembly_items`; [production_plan.py L1371–1388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1371-L1388) `ProductionPlan.get_sub_assembly_items`
+**Refused when**
+
+- Stock netting is on and no sub-assembly warehouse is chosen: the user is told to select it, with the row number.
+- A finished-good row has no item: the user is told to select one.
+- A finished-good row has no BOM: the user is told to select one.
+
+**Evidence** [production_plan.py L1348–1353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1348-L1353) `ProductionPlan.get_sub_assembly_items`; [production_plan.py L1371–1388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1371-L1388) `ProductionPlan.get_sub_assembly_items`; [production_plan.py L1353–1369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1353-L1369) `ProductionPlan.get_sub_assembly_items`; [production_plan.py L1923–1928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1923-L1928) `get_qty_before_process_loss`; [production_plan.py L1931–1935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1931-L1935) `round_up_to_whole_unit`
 
 **Tests cited** `TestProductionPlan.test_remaining_sub_assembly_stock_consumed_across_finished_goods`, `TestProductionPlan.test_sales_order_references_for_sub_assembly_items`
 
@@ -955,12 +700,13 @@ The BOM lines are read in line order, and only lines that have their own BOM are
 
 - Lines without a BOM are ignored here.
 - The BOM read requires permission on the BOM, and line items are read with the user item permissions.
+- If the user's item permissions hide one of the BOM's items, the fetch fails with a programming error instead of skipping the line.
 
 **Formula**
 
 required = line.stock_qty / bom.quantity * to_produce
 
-**Evidence** [production_plan.py L2921–2927](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2921-L2927) `get_sub_assembly_items`; [production_plan.py L2972–2983](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2972-L2983) `get_sub_assembly_items`; [bom.py L2004–2033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2004-L2033) `get_children`
+**Evidence** [production_plan.py L2921–2927](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2921-L2927) `get_sub_assembly_items`; [production_plan.py L2972–2983](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2972-L2983) `get_sub_assembly_items`; [bom.py L2004–2033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2004-L2033) `get_children`; [bom.py L2017–2028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2017-L2028) `get_children`
 
 **Tests cited** `TestProductionPlan.test_calculation_of_sub_assembly_items`, `TestProductionPlan.test_production_plan_with_multi_level_bom`
 
@@ -1086,6 +832,7 @@ All items are complete when every finished-good row has `planned_qty` minus `pro
 - With no qualifying Work Order the Work Order condition is satisfied.
 - Over-production satisfies the row condition.
 - The status routine asks only when some quantity has been produced.
+- Sub-assembly rows are not tested for produced quantity; only their Work Orders' status is.
 
 **Evidence** [production_plan.py L1497–1513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1497-L1513) `ProductionPlan.all_items_completed`; [production_plan.py L969–972](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L969-L972) `ProductionPlan.set_status`
 
@@ -1138,31 +885,6 @@ The quantity already planned for a Material Request line is the total `planned_q
 **Evidence** [production_plan.py L1563–1569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1563-L1569) `get_mr_item_planned_qty_query`; [production_plan.py L344–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L344-L344) `ProductionPlan.get_pending_material_requests`; [production_plan.py L576–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L576-L576) `ProductionPlan.get_mr_items`
 
 **Tests cited** `TestProductionPlan.test_manufacture_request_in_another_uom_keeps_its_pending_qty`
-
----
-
-<a id="e-mfg-bom-plan-542"></a>
-
-### E-MFG-BOM-PLAN-542 · Sharing a bundle component balance across repeated rows
-
-`calculation` · trigger `called-by:ProductionPlan.get_so_items` · applies to Production Plan, Sales Order · confidence high
-
-When the same component of one Sales Order line appears on several packed rows, what is left is computed per line and component: the total row quantity minus quantity already planned and minus reserved stock, capped by the total of the rows pending quantities. That balance is then handed out to the rows in order. Each row pending quantity becomes the smaller of its own pending quantity and the balance, never below 0, rounded to the precision of the plan `planned_qty`.
-
-**Steps**
-
-1. Read planned and reserved quantity per line and component.
-2. Accumulate unplanned and pending totals.
-3. Take the smaller as the balance.
-4. Allocate to rows in query order, reducing the balance.
-
-**Formula**
-
-balance = min(sum(row qty) - planned - reserved, sum(row pending)); row pending = round(max(min(row pending, balance), 0))
-
-**Evidence** [production_plan.py L1572–1588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1572-L1588) `_set_packed_item_pending_qty`; [production_plan.py L546–547](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L546-L547) `ProductionPlan.get_so_items`
-
-**Tests cited** `TestProductionPlan.test_planned_and_reserved_bundle_components_are_not_planned_again`, `TestProductionPlan.test_reserved_row_of_a_repeated_bundle_component_is_planned_on_its_own`
 
 ---
 
@@ -1318,12 +1040,13 @@ The download computes the raw material list for the plan as sent by the screen, 
 
 - The call goes through the same permission and input checks as the raw material calculation.
 - The document `warehouse` value is cleared before calculating.
+- Because the calculation is asked for parent warehouse data, choosing source warehouses other than the receiving one makes the file list transfer rows and the remaining purchase rows.
 
 **Porting notes**
 
-- A process-wide request flag is set and not reset.
+- A request-level flag that suppresses the conversion factor refusal is switched on and not switched back off in this function.
 
-**Evidence** [production_plan.py L1765–1794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1765-L1794) `download_raw_materials`; [production_plan.py L1851–1851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1851-L1851) `download_raw_materials`
+**Evidence** [production_plan.py L1765–1794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1765-L1794) `download_raw_materials`; [production_plan.py L1851–1851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1851-L1851) `download_raw_materials`; [production_plan.py L2689–2690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2689-L2690) `get_items_for_material_requests`
 
 **Tests cited** `TestProductionPlan.test_download_raw_materials_shows_uom_of_required_qty`
 
@@ -1336,6 +1059,10 @@ The download computes the raw material list for the plan as sent by the screen, 
 `calculation` · trigger `report:download_raw_materials` · applies to Production Plan · confidence high
 
 Rows of the calculated list with the same item and warehouse are merged into one line. The later row quantity is converted to stock units and then divided by the first row conversion factor (1 when missing), so it is added in the first row unit. The required quantity is rounded to the precision of the plan material `quantity`, and so is the sum of the per-BOM required quantities.
+
+**Edge cases**
+
+- All other columns of a merged line, including the stock figures and the unit, stay those of the first row.
 
 **Formula**
 
@@ -1410,13 +1137,13 @@ For a flattened material without a conversion factor for its purchase unit, the 
 
 `calculation` · trigger `called-by:ProductionPlan.set_process_loss_percentage` · applies to Production Plan, BOM · confidence high
 
-A plan allows for process loss only when `consider_process_loss` is set; otherwise the percentage is 0. When set, the percentage is the BOM `process_loss_percentage`, except that a value of 100 or more is treated as 0 (nothing can be made up for a total loss). A missing value counts as 0.
+A plan allows for process loss only when `consider_process_loss` is set; otherwise the percentage is 0. When set, the percentage is the BOM `process_loss_percentage`, except that a value of 100 or more is treated as 0 (nothing can be made up for a total loss). A missing value counts as 0. On every validation of the plan each assembly row's `process_loss_percentage` is overwritten with this value.
 
 **Settings**
 
 - Production Plan `consider_process_loss` switches the allowance on.
 
-**Evidence** [production_plan.py L1910–1914](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1910-L1914) `get_plan_process_loss_percentage`; [production_plan.py L1905–1907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1905-L1907) `get_planned_process_loss_percentage`; [production_plan.py L1917–1920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1917-L1920) `get_planned_loss_percentage`; [production_plan.py L247–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L247-L248) `ProductionPlan.set_process_loss_percentage`
+**Evidence** [production_plan.py L1910–1914](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1910-L1914) `get_plan_process_loss_percentage`; [production_plan.py L1905–1907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1905-L1907) `get_planned_process_loss_percentage`; [production_plan.py L1917–1920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1917-L1920) `get_planned_loss_percentage`; [production_plan.py L246–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L246-L248) `ProductionPlan.set_process_loss_percentage`
 
 **Tests cited** `TestProductionPlan.test_plan_ignores_process_loss_unless_considered`
 
@@ -1456,7 +1183,7 @@ If the unit is marked as whole-number only, the quantity is first rounded to the
 
 ### E-MFG-BOM-PLAN-560 · Purchase unit conversion factor lookup
 
-`calculation` · trigger `called-by:get_subitems` · applies to Item · confidence high
+`calculation` · trigger `called-by:get_subitems, _merge_subitem, get_exploded_items, get_items_for_material_requests` · applies to Item · confidence high
 
 The factor from a given unit to the item stock unit is taken from the item unit conversion table; if absent and the item is a variant, from the template table; if still absent, from the global unit conversion table. That global lookup returns 1 for identical units, else a direct factor, else the inverse of the reverse factor, else a factor derived through a shared unit, and otherwise nothing.
 
@@ -1464,7 +1191,7 @@ The factor from a given unit to the item stock unit is taken from the item unit 
 
 - Derived and inverse factors are rounded to the precision of the global factor `value`; table factors are used as stored.
 
-**Evidence** [production_plan.py L1938–1948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1938-L1948) `get_uom_conversion_factor`; [item.py L1776–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1776-L1800) `get_uom_conv_factor`; [item.py L1819–1839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1819-L1839) `get_uom_conv_factor`
+**Evidence** [production_plan.py L1938–1948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1938-L1948) `get_uom_conversion_factor`; [item.py L1776–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1776-L1800) `get_uom_conv_factor`; [item.py L1819–1839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1819-L1839) `get_uom_conv_factor`; [production_plan.py L1897–1899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1897-L1899) `get_exploded_items`; [production_plan.py L2059–2060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2059-L2060) `_merge_subitem`; [production_plan.py L2647–2649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2647-L2649) `get_items_for_material_requests`
 
 **Tests cited** `TestProductionPlan.test_purchase_uom_falls_back_to_uom_conversion_factor`, `TestProductionPlan.test_variant_inherits_purchase_uom_conversion_factor_of_template`
 
@@ -1482,6 +1209,7 @@ When materials are gathered level by level, the lines of one BOM are read in lin
 
 - A missing BOM quantity counts as 1 and an empty result as 0.
 - The default planned quantity is 1.
+- Lines of one item with the same do-not-explode flag form one group even when they name different child BOMs; only the greatest BOM name is kept, so the whole group quantity follows that BOM, and the other details come from any one of the lines.
 
 **Formula**
 
@@ -1637,6 +1365,7 @@ An empty purchase unit is filled with the stock unit on the row. If the two unit
 **Edge cases**
 
 - This test applies to every row, whatever its request type.
+- The factor tested is the one read with the material from the item's purchase unit table, not the factor that the request row later looks up.
 
 **Evidence** [production_plan.py L2388–2400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2388-L2400) `_adjust_required_qty_for_uom`
 
@@ -1815,6 +1544,7 @@ Open Sales Orders are those of the plan company that are submitted, are not Stop
 
 - No user-permission restriction is applied by this query.
 - Fully delivered lines are not offered.
+- The Work Order quantity of a line is not tested here, so a listed order can yield no rows when items are fetched.
 
 **Evidence** [production_plan.py L2289–2326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2289-L2326) `get_sales_orders`; [production_plan.py L2350–2356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2350-L2356) `get_sales_orders`; [production_plan.py L304–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L304-L305) `ProductionPlan.get_open_sales_orders`; [sales_order.py L2240–2242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2240-L2242) `make_production_plan`
 
@@ -1888,18 +1618,6 @@ Two callable lookups require read permission on Production Plan and apply the us
 
 ---
 
-<a id="e-mfg-bom-plan-586"></a>
-
-### E-MFG-BOM-PLAN-586 · Stock figures refreshed when a warehouse is changed on screen
-
-`defaulting` · trigger `client` · applies to Material Request Plan Item, Production Plan Sub Assembly Item · confidence high
-
-On the form, changing the warehouse of a material row (with item and company known) refreshes its projected and actual quantities from the pooled lookup. Changing the finished-goods warehouse of a sub-assembly row first copies it to all sub-assembly rows and then refreshes the edited row actual and projected quantities.
-
-**Evidence** [production_plan.js L643–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L643-L665) `<module>`; [production_plan.js L710–733](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L710-L733) `<module>`; [production_plan.py L2445–2448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2445-L2448) `get_pooled_bin_details`
-
----
-
 <a id="e-mfg-bom-plan-587"></a>
 
 ### E-MFG-BOM-PLAN-587 · Summing stock figures over warehouses
@@ -1966,6 +1684,7 @@ Because the plan data is supplied by the caller, two checks run. If its name is 
 
 - An unsaved plan with a temporary name is not permission-checked per record.
 - Rows that are not key-value objects are not inspected.
+- The raw material rows and the warehouse fields of the plan header are not covered by this type check.
 
 **Evidence** [production_plan.py L2481–2497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2481-L2497) `_authorize_mr_request`; [production_plan.py L2500–2504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2500-L2504) `_iter_mr_rows`
 
@@ -1977,17 +1696,21 @@ Because the plan data is supplied by the caller, two checks run. If its name is 
 
 `permission` · trigger `api:erpnext.manufacturing.doctype.production_plan.production_plan.get_items_for_material_requests` · applies to Production Plan, Sales Order · confidence high
 
-The calculation needs read permission on Production Plan and works on the supplied data without saving. A raw material group warehouse requires a receiving warehouse (`for_warehouse`). The material table is emptied, and the finished goods are taken from `po_items`, or from `items` when that is empty. Sub-assembly rows of type Material Request are appended as extra demand lines with their quantity as `required_qty`. At least one demand line must name an item.
+The calculation needs read permission on Production Plan and works on the supplied data without saving. A raw material group warehouse requires a receiving warehouse (`for_warehouse`). The material table is emptied, and the finished goods are taken from `po_items`, or from `items` when that is empty. Sub-assembly rows of type Material Request are appended as extra demand lines with their quantity as `required_qty`. At least one demand line must name an item. When the plan names an existing Production Plan, read permission on that plan is also required, and any non text value in the item, warehouse, BOM, sales order or unit fields of the supplied rows is refused. The sub-assembly lines are appended before the emptiness test, so an empty finished-good list that is present passes the test on the appended rows alone.
 
 **Refused when**
 
 - No demand line has an item: the user is told that items to manufacture are required to pull raw materials.
+- A raw material group warehouse is set without a receiving warehouse: the user is told For Warehouse is required.
+- The caller lacks read permission on the named plan: a permission error is raised.
+- A row value that must be text is not: a permission error names the field.
 
 **Edge cases**
 
 - The form replaces its material table with the returned rows; nothing is saved by the calculation.
+- If the data carries neither `po_items` nor `items` while a sub-assembly row of type Material Request exists, the call fails with a programming error instead of the refusal message.
 
-**Evidence** [production_plan.py L2507–2546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2507-L2546) `get_items_for_material_requests`; [sales_order.py L2292–2292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2292-L2292) `make_raw_material_request`; [production_plan.js L520–546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L520-L546) `<module>`
+**Evidence** [production_plan.py L2507–2546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2507-L2546) `get_items_for_material_requests`; [sales_order.py L2292–2292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L2292-L2292) `make_raw_material_request`; [production_plan.js L520–546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L520-L546) `<module>`; [production_plan.py L2481–2497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2481-L2497) `_authorize_mr_request`; [production_plan.py L2774–2782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2774-L2782) `_validate_group_warehouse_target`
 
 **Tests cited** `TestProductionPlan.test_requested_sub_assembly_gets_item_default_warehouse`
 
@@ -2123,8 +1846,9 @@ A line with an item but no BOM requests the item itself. Data come from the item
 **Edge cases**
 
 - A sub-assembly row for Material Request whose quantity was netted to zero is still requested as 1.
+- The item path does not apply the plan's choice about non-stock items, so a line without a BOM is requested even when its item is not a stock item.
 
-**Evidence** [production_plan.py L2644–2667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2644-L2667) `get_items_for_material_requests`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`
+**Evidence** [production_plan.py L2644–2667](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2644-L2667) `get_items_for_material_requests`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `get_item_defaults`; [production_plan.py L2597–2598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2597-L2598) `get_items_for_material_requests`
 
 **Tests cited** `TestProductionPlan.test_material_request_for_sub_assembly_items`
 
@@ -2139,5 +1863,365 @@ A line with an item but no BOM requests the item itself. Data come from the item
 Materials of each line are grouped under the line Sales Order, or under one empty group when `combine_items` is set. Each quantity is rounded to the precision of the plan material `quantity`, and a material already in the group has the new quantity added to it, other details staying from the first occurrence.
 
 **Evidence** [production_plan.py L2669–2681](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2669-L2681) `get_items_for_material_requests`
+
+---
+
+<a id="e-mfg-bom-plan-601"></a>
+
+### E-MFG-BOM-PLAN-601 · Availability and receiving warehouses per material
+
+`calculation` · trigger `called-by:get_items_for_material_requests` · applies to Production Plan, Sales Order · confidence high
+
+The receiving warehouse is `for_warehouse` and the lookup scope is `raw_material_group_warehouse` or else the receiving warehouse; when empty, each falls back to the material source warehouse, else its default warehouse. Stock of the scope and its children is summed and shown on the row. Only materials with a quantity above 0 produce rows, and consumption of projected stock is tracked across all of them per item and shortage warehouse.
+
+**Edge cases**
+
+- With no warehouse at all, stock of all company warehouses is summed.
+- This stock read ignores the user warehouse permissions.
+
+**Evidence** [production_plan.py L2683–2702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2683-L2702) `get_items_for_material_requests`; [production_plan.py L2720–2736](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2720-L2736) `get_items_for_material_requests`
+
+**Tests cited** `TestProductionPlan.test_group_raw_material_warehouse_aggregates_child_stock`, `TestProductionPlan.test_safety_stock_is_separate_for_each_item_and_warehouse`
+
+---
+
+<a id="e-mfg-bom-plan-602"></a>
+
+### E-MFG-BOM-PLAN-602 · Stock counted toward the shortage when transferring
+
+`calculation` · trigger `called-by:get_items_for_material_requests` · applies to Production Plan · confidence high
+
+Transfers are planned when warehouses remain and either projected stock is considered or the caller asks for parent warehouse data (the download). In that case, if the scope differs from the receiving warehouse, only the receiving warehouse stock reduces the shortage, since the rest of the scope is offered as transfers. If there is no scope warehouse, the selected source warehouses are left out of the shortage, except the item group default warehouse.
+
+**Evidence** [production_plan.py L2689–2690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2689-L2690) `get_items_for_material_requests`; [production_plan.py L2702–2718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2702-L2718) `get_items_for_material_requests`
+
+**Tests cited** `TestProductionPlan.test_group_transfer_buys_shortage_of_for_warehouse`, `TestProductionPlan.test_selected_item_group_warehouse_counts_as_available`, `TestProductionPlan.test_transfer_counts_stock_of_selected_default_warehouse`
+
+---
+
+<a id="e-mfg-bom-plan-603"></a>
+
+### E-MFG-BOM-PLAN-603 · Splitting shortages into transfers and requests
+
+`automation` · trigger `called-by:get_items_for_material_requests` · applies to Production Plan · confidence high
+
+When transfers are planned, available source locations are found once per item for the total need of all its rows, and each row is then split against that shared list, so the same stock is not offered twice. The split rows replace the originals.
+
+**Conditions**
+
+- Transfer planning applies.
+
+**Evidence** [production_plan.py L2738–2751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2738-L2751) `get_items_for_material_requests`
+
+**Tests cited** `TestProductionPlan.test_transfer_batches_share_stock_across_requirements`, `TestProductionPlan.test_transfer_shared_stock_uses_stock_uom`
+
+---
+
+<a id="e-mfg-bom-plan-604"></a>
+
+### E-MFG-BOM-PLAN-604 · Result and notice of the raw material calculation
+
+`automation` · trigger `called-by:get_items_for_material_requests` · applies to Production Plan · confidence high
+
+When no material rows result, a note says that stock is sufficient for the receiving warehouse, so no Material Request is needed, and that the projected quantity option can be enabled to proceed. The rows are returned in every case.
+
+**Edge cases**
+
+- Without transfers, a material fully covered by stock still produces a row with zero quantity, so the note does not appear for it.
+
+**Evidence** [production_plan.py L2756–2771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2756-L2771) `get_items_for_material_requests`
+
+**Tests cited** `TestProductionPlan.test_plan_with_all_raw_materials_in_stock_is_not_material_requested`
+
+---
+
+<a id="e-mfg-bom-plan-605"></a>
+
+### E-MFG-BOM-PLAN-605 · Purchase remainder after transfers
+
+`calculation` · trigger `called-by:get_items_for_material_requests` · applies to Production Plan · confidence high
+
+The row quantity is turned back into stock units by multiplying by its factor when a factor exists and the row `purchase_uom` differs from the stock unit. After transfers, a remainder above zero at the precision of the material quantity becomes a request row of the original type and unit. It is converted to the request unit (honouring the minimum order quantity only if that option is on), rounded up for whole-number units, and kept whole in stock units. A fully transferred row yields no request row.
+
+**Edge cases**
+
+- The generated rows carry no `purchase_uom` key, so the multiplication happens for every row with a factor.
+- Without supplied locations they are looked up for this single row.
+
+**Evidence** [production_plan.py L2800–2825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2800-L2825) `get_materials_from_other_locations`
+
+**Tests cited** `TestProductionPlan.test_transfer_is_taken_off_the_shortage_before_rounding_to_purchase_uom`, `TestProductionPlan.test_transfer_and_purchase_mrp_for_purchase_uom`, `TestProductionPlan.test_min_order_qty_grid_ceiling_from_other_locations`, `TestProductionPlan.test_remaining_purchase_qty_rounded_to_precision`
+
+---
+
+<a id="e-mfg-bom-plan-606"></a>
+
+### E-MFG-BOM-PLAN-606 · Sharing the gross BOM quantity over split rows
+
+`calculation` · trigger `called-by:get_materials_from_other_locations` · applies to Production Plan · confidence high
+
+So that reservations count the need once, the original `required_bom_qty` is spread over the rows a material was split into: every row but the last takes the smaller of its quantity and what is left, rounded to the precision of `required_bom_qty`, and the last takes the rest.
+
+**Edge cases**
+
+- With no resulting rows nothing is done.
+- The last row can exceed its own quantity.
+
+**Open questions**
+
+- A purchase row quantity is in the request unit while the BOM quantity is in stock units; the cap compares them directly.
+
+**Evidence** [production_plan.py L2828–2838](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2828-L2838) `_split_required_bom_qty`
+
+**Tests cited** `TestProductionPlan.test_reserved_qty_for_production_plan_with_split_raw_material`
+
+---
+
+<a id="e-mfg-bom-plan-607"></a>
+
+### E-MFG-BOM-PLAN-607 · Finding stock locations for transfer
+
+`calculation` · trigger `called-by:get_items_for_material_requests` · applies to Bin, Warehouse · confidence high
+
+The need per item is the sum over its rows of quantity times factor, negative values counting as 0. Items with a positive need are looked up in the selected warehouses, keeping all locations; items without need get an empty list. For items without serial or batch tracking, locations are stock records with positive actual quantity, in record creation order, excluding rejected warehouses.
+
+**Edge cases**
+
+- Serial and batch items are located by separate serial and batch lookups.
+- No shortage warning is raised by the lookup.
+
+**Evidence** [production_plan.py L2841–2858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2841-L2858) `_get_transfer_locations`; [pick_list.py L1485–1536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1485-L1536) `get_available_item_locations`; [pick_list.py L1780–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1780-L1800) `get_available_item_locations_for_other_item`
+
+**Tests cited** `TestProductionPlan.test_receiving_warehouse_does_not_crowd_out_transfer_stock`
+
+---
+
+<a id="e-mfg-bom-plan-608"></a>
+
+### E-MFG-BOM-PLAN-608 · Allocating transfers from source locations
+
+`calculation` · trigger `called-by:get_materials_from_other_locations` · applies to Production Plan · confidence high
+
+Locations are used in order until the need is zero at the material quantity precision. The receiving warehouse of the row is never a source. From each location the smaller of need and location quantity is taken, rounded to that precision, and removed from the location for later rows. Amounts from the same warehouse are combined into one Material Transfer row with that `from_warehouse`, in the stock unit with factor 1.
+
+**Edge cases**
+
+- Zero or negative takes are skipped.
+- The unmet need is returned for purchase.
+
+**Evidence** [production_plan.py L2861–2896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2861-L2896) `_transfer_from_locations`
+
+**Tests cited** `TestProductionPlan.test_transfer_batches_keep_source_warehouses_and_requirements_separate`, `TestProductionPlan.test_transfer_shared_stock_rounds_away_float_residue`, `TestProductionPlan.test_material_request_qty_purchase_and_material_transfer`
+
+---
+
+<a id="e-mfg-bom-plan-609"></a>
+
+### E-MFG-BOM-PLAN-609 · Defaults when an item is picked in the finished goods table
+
+`defaulting` · trigger `api:erpnext.manufacturing.doctype.production_plan.production_plan.get_item_data` · applies to Production Plan Item · confidence high
+
+Choosing an item in a finished-good row fills its BOM, stock unit and description. The user needs read permission on the item. The BOM is the default submitted BOM of the item, else the default BOM of its template. When there is none the lookup fails with a message. A disabled or end-of-life item returns empty values.
+
+**Refused when**
+
+- No default BOM exists for the item or its template: the user is told the default BOM was not found.
+- The user may not read the item: the call is refused.
+
+**Evidence** [production_plan.py L2900–2907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2900-L2907) `get_item_data`; [work_order.py L3526–3572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3526-L3572) `get_item_details`; [production_plan.js L620–640](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L620-L640) `<module>`
+
+---
+
+<a id="e-mfg-bom-plan-610"></a>
+
+### E-MFG-BOM-PLAN-610 · Company default warehouses on finished-good Work Orders
+
+`defaulting` · trigger `called-by:ProductionPlan.make_work_order_for_finished_goods` · applies to Production Plan, Work Order · confidence high
+
+Work Order data of a finished good takes the company default for each of the work-in-progress, finished-goods and scrap warehouses only where the data has no value yet. The finished-good row warehouse, which is already in the data as `fg_warehouse`, therefore wins.
+
+**Evidence** [production_plan.py L2986–2989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2986-L2989) `set_default_warehouses`; [production_plan.py L1069–1069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1069-L1069) `ProductionPlan.make_work_order_for_finished_goods`; [production_plan.py L1013–1013](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1013-L1013) `ProductionPlan.get_production_items`
+
+---
+
+<a id="e-mfg-bom-plan-611"></a>
+
+### E-MFG-BOM-PLAN-611 · Stock reserved by open Production Plans
+
+`calculation` · trigger `called-by:Bin.update_reserved_qty_for_production_plan` · applies to Production Plan, Bin · confidence high
+
+The quantity of an item reserved by plans in a warehouse is the sum, over every open plan that needs the item in any warehouse, of that plan remaining need in the warehouse after its Work Orders. When no open plan needs the item at all the result is no value, which differs from zero.
+
+**Evidence** [production_plan.py L2992–3004](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2992-L3004) `get_reserved_qty_for_production_plan`; [production_plan.py L3022–3025](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3022-L3025) `_get_plan_reservations`
+
+**Tests cited** `TestProductionPlan.test_reserved_qty_for_production_plan_for_material_requests`, `TestProductionPlan.test_plan_reservation_ignores_work_orders_of_other_plans`
+
+---
+
+<a id="e-mfg-bom-plan-612"></a>
+
+### E-MFG-BOM-PLAN-612 · Offsetting a plan reservation with its Work Orders
+
+`calculation` · trigger `called-by:get_reserved_qty_for_production_plan` · applies to Production Plan, Work Order · confidence high
+
+Within one plan, each warehouse need is first reduced by Work Order requirements from the same warehouse, not below zero. Work Order requirements that found no need in their own warehouse, limited to the total still remaining, are then deducted from the remaining warehouses in proportion to what each still needs.
+
+**Edge cases**
+
+- A plan with nothing remaining contributes 0.
+
+**Formula**
+
+remaining(w) = max(plan(w) - work order(w), 0); unmatched = min(sum of work order - (sum of plan - sum of remaining), sum of remaining); result(w) = remaining(w) - remaining(w) * unmatched / sum of remaining
+
+**Evidence** [production_plan.py L3007–3019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3007-L3019) `_get_remaining_reserved_qty`
+
+**Tests cited** `TestProductionPlan.test_plan_reservation_offsets_work_order_in_another_warehouse`, `TestProductionPlan.test_plan_reservation_offsets_are_distributed_across_warehouses`
+
+---
+
+<a id="e-mfg-bom-plan-613"></a>
+
+### E-MFG-BOM-PLAN-613 · What an open plan needs: materials and sub-assemblies
+
+`calculation` · trigger `called-by:get_reserved_qty_for_production_plan` · applies to Production Plan, Bin · confidence high
+
+The need of a plan per warehouse combines two sources for the item: the `required_bom_qty` of material rows by row warehouse, and the `required_qty` of In House sub-assembly rows producing the item, by `fg_warehouse`. Only submitted plans that are not Completed or Closed count. Missing values count as 0.
+
+**Evidence** [production_plan.py L3028–3042](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3028-L3042) `_get_material_request_plan_query`; [production_plan.py L3045–3063](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3045-L3063) `_get_sub_assembly_plan_query`; [production_plan.py L3066–3067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3066-L3067) `_is_open_plan`; [production_plan.py L3093–3098](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3093-L3098) `_group_by_plan_and_warehouse`
+
+**Tests cited** `TestProductionPlan.test_plan_reservation_released_when_plan_completes`
+
+---
+
+<a id="e-mfg-bom-plan-614"></a>
+
+### E-MFG-BOM-PLAN-614 · Work Order requirements that release a plan reservation
+
+`calculation` · trigger `called-by:get_reserved_qty_for_production_plan` · applies to Work Order, Bin · confidence high
+
+The offsetting quantities are the `required_qty` of Work Order materials for the item in submitted Work Orders of those plans, grouped by plan and source warehouse. Materials without a source warehouse are ignored.
+
+**Edge cases**
+
+- The Work Order status is not filtered, so stopped, closed and completed submitted Work Orders still release the reservation.
+
+**Evidence** [production_plan.py L3070–3090](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3070-L3090) `_get_work_order_reservations`
+
+**Tests cited** `TestProductionPlan.test_plan_reservation_kept_for_work_order_without_source_warehouse`
+
+---
+
+<a id="e-mfg-bom-plan-615"></a>
+
+### E-MFG-BOM-PLAN-615 · Writing the plan reservation to the stock record
+
+`posting` · trigger `called-by:ProductionPlan.update_bin_qty` · applies to Bin · confidence high
+
+The computed figure is stored on the Bin as `reserved_qty_for_production_plan` and projected quantity is recalculated, which subtracts it. Nothing is written when no open plan needs the item and the Bin figure is already zero; a missing result otherwise stores 0.
+
+**Edge cases**
+
+- A deprecated callable alias for sub-assemblies returns the same figure.
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| stock | none | none | item quantity reserved by open plans; reduces projected quantity, no value posting | recomputed when the plan is cancelled, closed or completed |
+
+**Evidence** [bin.py L119–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L119-L137) `Bin.update_reserved_qty_for_production_plan`; [bin.py L101–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L101-L110) `Bin.set_projected_qty`; [production_plan.py L921–925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L921-L925) `ProductionPlan.update_bin_qty`; [production_plan.py L3256–3257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3256-L3257) `get_reserved_qty_for_sub_assembly`
+
+**Tests cited** `TestProductionPlan.test_reserved_qty_for_production_plan_for_work_order`
+
+---
+
+<a id="e-mfg-bom-plan-616"></a>
+
+### E-MFG-BOM-PLAN-616 · List of open Production Plans
+
+`data-model` · trigger `called-by:get_non_completed_production_plans` · applies to Production Plan · confidence high
+
+An open plan is a submitted plan whose status is neither Completed nor Closed; a helper returns their distinct names.
+
+**Edge cases**
+
+- No caller of this helper was found in the searched sources.
+
+**Evidence** [production_plan.py L3101–3109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3101-L3109) `get_non_completed_production_plans`
+
+---
+
+<a id="e-mfg-bom-plan-617"></a>
+
+### E-MFG-BOM-PLAN-617 · Materials gathered through the planned sub-assemblies
+
+`calculation` · trigger `called-by:get_items_for_material_requests` · applies to Production Plan · confidence high
+
+The lines of one BOM are read to find the materials needed for a planned quantity. Only submitted lines not flagged `is_sub_assembly_item` are read, that is, lines whose item is not produced by an operation of that BOM ([E-MFG-BOM-PLAN-205](/kb/rules/e-mfg-bom-plan-2/#e-mfg-bom-plan-205)); of those, stock items are kept, non-stock items too when the caller includes them, and phantom lines always. Lines are summed per item and stock unit, and each sum of `stock_qty` divided by the BOM quantity is multiplied by the planned quantity. A line with its own BOM that is not a phantom is skipped entirely, neither bought nor exploded, when its item and BOM are not among the planned sub-assemblies. Otherwise a line with a BOM is exploded recursively: a phantom child with the line's computed quantity, and a sub-assembly child with the planned total of that sub-assembly.
+
+**Conditions**
+
+- The caller uses this route only for a demand row with a BOM and `include_exploded_items` set, when `skip_available_sub_assembly_item` is set and the plan has sub-assembly rows.
+
+**Edge cases**
+
+- Each result also carries the item name, description, source warehouse, minimum order quantity, safety stock, default material request type, purchase unit and its conversion factor, the company default warehouse of the item, and the BOM and its item that the line came from.
+- No rounding is applied to the quantities.
+
+**Porting notes**
+
+- Lines are grouped only by item and stock unit, so when one BOM lists the same item twice with different `bom_no`, description, source warehouse or phantom flag, the database picks which value represents the group; a port should define this.
+
+**Formula**
+
+qty = sum(line.stock_qty / bom.quantity) * planned_qty
+
+**Evidence** [production_plan.py L3127–3173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3127-L3173) `get_raw_materials_of_sub_assembly_items`; [production_plan.py L3178–3188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3178-L3188) `get_raw_materials_of_sub_assembly_items`; [production_plan.py L2605–2617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2605-L2617) `get_items_for_material_requests`
+
+**Tests cited** `TestProductionPlan.test_sub_assembly_and_their_raw_materials_exists`, `TestProductionPlan.test_phantom_bom_explosion_across_multiple_po_items`
+
+---
+
+<a id="e-mfg-bom-plan-618"></a>
+
+### E-MFG-BOM-PLAN-618 · One explosion per sub-assembly and accumulation of materials
+
+`calculation` · trigger `called-by:get_items_for_material_requests` · applies to Production Plan · confidence high
+
+While exploding through planned sub-assemblies, a non-phantom sub-assembly already exploded (same item and BOM) is not exploded again, so its planned total is counted once even when several finished-good rows use it. A raw material line that has a purchase unit but no conversion factor gets one looked up: from the item's own unit conversion table, else from its template item's table, else from the general unit conversion factors. Quantities are then added up by material item and the BOM the line came from; the first line seen for that pair supplies all its other attributes.
+
+**Edge cases**
+
+- Phantom lines are never recorded as exploded, so they are walked every time.
+
+**Evidence** [production_plan.py L3175–3176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3175-L3176) `get_raw_materials_of_sub_assembly_items`; [production_plan.py L3189–3200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3189-L3200) `get_raw_materials_of_sub_assembly_items`; [production_plan.py L1938–1948](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L1938-L1948) `get_uom_conversion_factor`
+
+**Tests cited** `TestProductionPlan.test_mr_qty_for_same_rm_with_different_sub_assemblies`, `TestProductionPlan.test_mr_qty_for_complex_bom`
+
+---
+
+<a id="e-mfg-bom-plan-619"></a>
+
+### E-MFG-BOM-PLAN-619 · The Sales Order check on a plan uses a narrower query than the picker
+
+`validation` · trigger `validate, api:run_doc_method Production Plan.validate_sales_orders` · applies to Production Plan, Sales Order · confidence high
+
+The plan's Sales Order check ([E-MFG-BOM-PLAN-457](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-457)) calls the picker query ([E-MFG-BOM-PLAN-458](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-458)) with only the plan company and the order names. The plan's `item_code` filter, search text and paging are not passed, although the form's picker does pass the item. The query still applies the acting user's Sales Order record restrictions, so on save a listed order that this user may not see is treated as having nothing to produce and the plan is refused.
+
+**Conditions**
+
+- The plan has at least one row naming a Sales Order.
+
+**Refused when**
+
+- None of the listed Sales Orders is returned by the restricted query: the user is told no items are available in the order or orders.
+- A particular listed Sales Order is not returned: the user is told no items are available in it for production.
+
+**Edge cases**
+
+- With no listed order the query runs without an order filter and its result is not used to refuse anything.
+
+**Evidence** [production_plan.py L212–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L212-L235) `ProductionPlan.validate_sales_orders`; [production_plan.py L3226–3247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L3226-L3247) `sales_order_query`; [production_plan.js L31–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L31-L40) `<module>`
 
 ---

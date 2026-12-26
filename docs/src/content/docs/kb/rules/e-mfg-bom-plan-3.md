@@ -1,5 +1,5 @@
 ---
-title: "E-MFG-BOM-PLAN: rules 241 to 360"
+title: "E-MFG-BOM-PLAN: rules 241 to 367"
 description: "Rule catalogue for Bills of material, production planning and scheduling, part 3 of 6."
 sidebar:
   hidden: true
@@ -14,7 +14,7 @@ Part 3 of 6 for [Bills of material, production planning and scheduling](/kb/manu
 
 ### E-MFG-BOM-PLAN-241 · BOM list page title
 
-`report` · trigger `api:erpnext.manufacturing.doctype.bom.bom.get_list_context` · applies to BOM · confidence high
+`report` · trigger `called-by:framework web list view` · applies to BOM · confidence high
 
 The public BOM list context sets its page title to the words Bill of Materials and adds nothing else.
 
@@ -24,13 +24,21 @@ The public BOM list context sets its page title to the words Bill of Materials a
 
 <a id="e-mfg-bom-plan-242"></a>
 
-### E-MFG-BOM-PLAN-242 · Choosing BOM rows and grouping
+### E-MFG-BOM-PLAN-242 · Which BOM table is read and how rows are grouped
 
 `data-model` · trigger `called-by:get_bom_items_as_dict` · applies to BOM · confidence high
 
-Reading is permission checked only when asked. Rows are grouped by item, unit and operation; semi finished goods BOMs use unexploded rows grouped by operation row; secondary item requests group by item and type unexploded.
+BOM item reads check read permission only when the caller passes `ignore_permissions` as false (the default is true). By default rows are grouped by item, stock unit and operation, and `fetch_exploded` (default on) reads the exploded list, otherwise the direct component rows. A BOM that tracks semi-finished goods always reads direct rows, grouped by item, operation row and stock unit. A secondary item request reads the secondary item rows, grouped by item and secondary item type, whatever the other options say. Columns that are not summed take the value of one row of each group, and rows are ordered by row position.
 
-**Evidence** [bom.py L1778–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1778-L1800) `get_bom_items_as_dict`
+**Refused when**
+
+- `ignore_permissions` is false and the user may not read the BOM: framework permission error.
+
+**Porting notes**
+
+- The query relies on the database returning arbitrary values for non-grouped columns, for example the rate, warehouse or sub-assembly BOM of merged rows; a port must choose the row explicitly.
+
+**Evidence** [bom.py L1778–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1778-L1800) `get_bom_items_as_dict`; [bom.py L1824–1830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1824-L1830) `get_bom_items_as_dict`
 
 **Tests cited** `TestBOM.test_get_items_as_dict_only_checks_permission_when_asked`
 
@@ -38,17 +46,21 @@ Reading is permission checked only when asked. Rows are grouped by item, unit an
 
 <a id="e-mfg-bom-plan-243"></a>
 
-### E-MFG-BOM-PLAN-243 · Scaled quantities of BOM items
+### E-MFG-BOM-PLAN-243 · Scaled quantities, amounts and stock filter of BOM item reads
 
 `calculation` · trigger `called-by:get_bom_items_as_dict` · applies to BOM · confidence high
 
-Quantities are summed per BOM unit of output and multiplied by the requested quantity, without using stored per unit figures. Only stock items are returned unless non stock ones are included; phantom rows of unexploded reads are kept.
+Each returned quantity and stock quantity is the sum over the grouped rows of row quantity divided by BOM `quantity`, times the requested `qty` (default 1), computed from the rows rather than stored per-unit figures and not rounded. Only stock items are returned unless `include_non_stock_items` is set; a direct-row read also keeps phantom rows. Direct-row reads return `rate` as `base_rate`, divided by `conversion_factor` (1 when empty or zero) when `fetch_qty_in_stock_uom` is on (the default), and sum stock quantity, or the row-unit `qty` when it is off. Exploded reads always sum `stock_qty` and return the exploded row rate. Every row also carries the Item Default warehouse, expense account and buying cost center of the company.
+
+**Porting notes**
+
+- For direct rows the `amount` expression multiplies stock quantity by the row's own `rate` column (BOM currency, per row unit), not by the returned company-currency stock-unit rate, so it is inconsistent when the unit or currency differs.
 
 **Formula**
 
-qty = sum(row qty / bom quantity) * requested
+qty = sum(row quantity / bom.quantity) * qty; amount = sum(stock_qty / bom.quantity) * rate * qty
 
-**Evidence** [bom.py L1802–1848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1802-L1848) `get_bom_items_as_dict`; [bom.py L1860–1876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1860-L1876) `get_bom_items_as_dict`
+**Evidence** [bom.py L1803–1848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1803-L1848) `get_bom_items_as_dict`; [bom.py L1860–1876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1860-L1876) `get_bom_items_as_dict`
 
 **Tests cited** `TestBOM.test_get_items_rate_in_stock_uom`, `TestBOM.test_get_items_exploded`
 
@@ -60,9 +72,13 @@ qty = sum(row qty / bom quantity) * requested
 
 `data-model` · trigger `called-by:get_bom_items_as_dict` · applies to BOM · confidence high
 
-Secondary reads return type, valuation type, allocation percentage, scaled loss and a manual company rate as base cost over stock quantity.
+A secondary item read returns, per group, the item description, `cost_allocation_per`, the process loss quantity scaled to the requested quantity, `secondary_item_type`, the row name, `valuation_type` and `manual_rate` (the row `base_cost` divided by its `stock_qty`, empty when that quantity is 0). It returns no rate or amount. Only stock items are returned unless `include_non_stock_items` is set.
 
-**Evidence** [bom.py L1849–1859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1849-L1859) `get_bom_items_as_dict`
+**Formula**
+
+process_loss_qty = sum(process_loss_qty / bom.quantity) * qty; manual_rate = base_cost / stock_qty
+
+**Evidence** [bom.py L1849–1859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1849-L1859) `get_bom_items_as_dict`; [bom.py L1827–1832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1827-L1832) `get_bom_items_as_dict`
 
 ---
 
@@ -72,7 +88,7 @@ Secondary reads return type, valuation type, allocation percentage, scaled loss 
 
 `calculation` · trigger `called-by:get_bom_items_as_dict` · applies to BOM · confidence high
 
-Entries are keyed by item, then operation row or operation when set (type for secondary). Phantom rows are replaced by their BOM's items for their stock quantity, adding to existing keys.
+The grouped rows are collected into a dictionary keyed by item code; a secondary item read uses item and secondary item type (empty string if none). A row with an operation row number is keyed by item and operation row, and a row with an operation name is keyed by item and operation, the name taking precedence. A phantom row (`is_phantom_item`) is not returned itself: its `bom_no` is read with the same options for the row's scaled stock quantity, and each returned entry is added under its own key. When a key already exists, only `qty` is added to it; amount and all other values stay those of the first entry.
 
 **Evidence** [bom.py L1878–1911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1878-L1911) `get_bom_items_as_dict`
 
@@ -86,7 +102,7 @@ Entries are keyed by item, then operation row or operation when set (type for se
 
 `defaulting` · trigger `called-by:get_bom_items_as_dict` · applies to BOM · confidence high
 
-An expense account or cost center missing or belonging to another company is replaced by the company's stock adjustment account or cost center; such a warehouse is cleared.
+After collecting the entries, an `expense_account` or `cost_center` that is empty or belongs to a different company is replaced by the company's `stock_adjustment_account` or `cost_center` respectively. A `default_warehouse` that is empty or belongs to a different company is set to no warehouse.
 
 **Evidence** [bom.py L1913–1939](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1913-L1939) `get_bom_items_as_dict`
 
@@ -108,17 +124,17 @@ With BOM read permission, returns items including non stock ones for a quantity 
 
 <a id="e-mfg-bom-plan-248"></a>
 
-### E-MFG-BOM-PLAN-248 · BOM must belong to a subcontracted item
+### E-MFG-BOM-PLAN-248 · A finished row of a Stock Entry must match its BOM
 
-`validation` · trigger `called-by:StockEntry.validate` · applies to BOM · confidence high
+`validation` · trigger `validate` · applies to Stock Entry, BOM · confidence high
 
-The BOM must be usable, and when an item is given it must be a component, a secondary item or the BOM's product (or template), compared without regard to case.
+On validating a Stock Entry, every item row that is a finished item (`is_finished_item`) and has a `bom_no` is checked, using `original_item` when set and otherwise the item code. The BOM must be usable (see [E-MFG-BOM-PLAN-250](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-250)). The item must then be a raw material of that BOM, one of its secondary items, or its finished item or that item's template; all comparisons ignore letter case. With no item only the usability check applies.
 
 **Refused when**
 
-- The BOM does not involve the item
+- The BOM does not involve the item: refused, naming the BOM and item.
 
-**Evidence** [bom.py L1954–1968](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1954-L1968) `validate_bom_no`
+**Evidence** [bom.py L1954–1968](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1954-L1968) `validate_bom_no`; [bom.py L1988–1992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1988-L1992) `_bom_produces_item`; [stock_entry.py L3237–3241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3237-L3241) `StockEntry.validate_bom`; [stock_entry.py L396–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L396-L396) `StockEntry.validate`
 
 ---
 
@@ -126,15 +142,15 @@ The BOM must be usable, and when an item is given it must be a component, a seco
 
 ### E-MFG-BOM-PLAN-249 · BOM must produce the item
 
-`validation` · trigger `validate` · applies to BOM, Work Order, Production Plan · confidence high
+`validation` · trigger `validate` · applies to BOM, Work Order, Production Plan, Master Production Schedule · confidence high
 
-Used for work orders, production plans and component sub BOMs: the usable BOM's item must equal the item or its template, case insensitively.
+A production BOM check requires that the BOM is usable (see [E-MFG-BOM-PLAN-250](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-250)) and that its `item` equals the given item or the item's template (`variant_of`), ignoring letter case. It runs for each BOM component row that has a `bom_no`, for the `bom_no` of a Work Order, for the rows of a Production Plan and for the rows of a Master Production Schedule that have a BOM.
 
 **Refused when**
 
-- The BOM does not produce the item
+- The BOM does not produce the item or its template: refused, naming the BOM and item.
 
-**Evidence** [bom.py L1971–1975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1971-L1975) `validate_production_bom`; [bom.py L1988–1992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1988-L1992) `_bom_produces_item`
+**Evidence** [bom.py L1971–1975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1971-L1975) `validate_production_bom`; [bom.py L1988–1992](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1988-L1992) `_bom_produces_item`; [bom.py L977–979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L977-L979) `BOM.validate_materials`; [work_order.py L341–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L341-L342) `WorkOrder.validate`; [production_plan.py L283–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L283-L286) `ProductionPlan.validate_boms`; [master_production_schedule.py L80–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.py#L80-L81) `MasterProductionSchedule.validate_items`
 
 **Tests cited** `TestBOM.test_sub_bom_that_only_consumes_the_row_item_is_rejected`
 
@@ -144,14 +160,14 @@ Used for work orders, production plans and component sub BOMs: the usable BOM's 
 
 ### E-MFG-BOM-PLAN-250 · BOM must be active and submitted
 
-`validation` · trigger `called-by:validate_production_bom` · applies to BOM · confidence high
+`validation` · trigger `called-by:validate_production_bom; called-by:validate_bom_no` · applies to BOM · confidence high
 
-A BOM used elsewhere must be active and submitted; the submission check is skipped in test mode.
+A BOM referred to by another document through these checks is loaded and refused if it is not active. It is also refused if its `docstatus` is not 1, except when the framework runs in test mode. A BOM that does not exist fails when it is loaded.
 
 **Refused when**
 
-- The BOM is inactive
-- The BOM is not submitted
+- The BOM is inactive.
+- The BOM is not submitted (not enforced in test mode).
 
 **Evidence** [bom.py L1978–1985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1978-L1985) `get_usable_bom`
 
@@ -161,9 +177,18 @@ A BOM used elsewhere must be active and submitted; the submission check is skipp
 
 ### E-MFG-BOM-PLAN-251 · BOM tree view data
 
-`report` · trigger `api:erpnext.manufacturing.doctype.bom.bom.get_children` · applies to BOM · confidence high
+`report` · trigger `api:erpnext.manufacturing.doctype.bom.bom.get_children` · applies to BOM, Item · confidence high
 
-A BOM must be chosen and readable. Its rows in order are returned with item details the user may list, the BOM quantity and whether each row expands into a sub BOM.
+The tree view returns the rows of one chosen BOM in row order. A missing parent, or a parent equal to the root label BOM, counts as no selection: a message asks the user to select a BOM and nothing is returned. The user needs permission on that BOM. The Item details (image, description, stock unit, item name, subcontracting flag) are read with the user's own list permissions and merged into each row, each row also carries the BOM `quantity` as the parent quantity, and a row is expandable when it has a sub BOM.
+
+**Refused when**
+
+- No BOM is selected: a message asks the user to select one and no rows are returned.
+- The user lacks permission on the BOM: a permission error is raised.
+
+**Edge cases**
+
+- Each row must find its item among the Items the user may list. If the user may not list a component item, the whole call fails with an unhandled error instead of omitting the row.
 
 **Evidence** [bom.py L1995–2033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1995-L2033) `get_children`
 
@@ -175,11 +200,11 @@ A BOM must be chosen and readable. Its rows in order are returned with item deta
 
 ### E-MFG-BOM-PLAN-252 · Additional costs of a manufacture entry
 
-`posting` · trigger `called-by:StockEntry and JobCard` · applies to Stock Entry · confidence high
+`posting` · trigger `called-by:StockEntry.get_items; called-by:JobCard.make_stock_entry_for_semi_fg_item` · applies to Stock Entry · confidence high
 
-Existing additional cost rows are cleared, then non stock item cost and operation costs are added against the company's default operating cost account.
+Additional costs of a Manufacture entry are rebuilt from nothing: all existing `additional_costs` rows are removed, then the non stock item cost and the operation costs are added, both using the company's `default_operating_cost_account` as expense account. Get Items runs this for a Manufacture entry that has a BOM and a work order, before the process loss and finished item rows are set. Producing a semi-finished good from a Job Card runs it after recalculating the Work Order operating cost in memory.
 
-**Evidence** [bom.py L2036–2045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2036-L2045) `add_additional_cost`
+**Evidence** [bom.py L2036–2045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2036-L2045) `add_additional_cost`; [stock_entry.py L4555–4563](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4555-L4563) `StockEntry.get_items`; [job_card.py L2492–2495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2492-L2495) `JobCard.make_stock_entry_for_semi_fg_item`
 
 ---
 
@@ -189,7 +214,11 @@ Existing additional cost rows are cleared, then non stock item cost and operatio
 
 `data-model` · trigger `called-by:add_additional_cost` · applies to Stock Entry · confidence high
 
-Without a job card, a multi level order uses exploded items, else direct components. With a job card, direct components belonging to the card are used; phantom rows are skipped.
+Non stock item cost is read from the Work Order's BOM (`bom_no` of the order, not of the entry). Without a Job Card, the exploded rows are used when the order has `use_multi_level_bom`, else the direct component rows. With a Job Card, the direct component rows that belong to the card (see [E-MFG-BOM-PLAN-255](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-255)) are used. Phantom rows are skipped, and amounts of repeated items are summed.
+
+**Edge cases**
+
+- A phantom direct row is skipped without expanding it here, so when direct rows are used the non stock components inside a phantom sub-assembly are not charged.
 
 **Evidence** [bom.py L2048–2066](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2048-L2066) `add_non_stock_items_cost`
 
@@ -201,13 +230,17 @@ Without a job card, a multi level order uses exploded items, else direct compone
 
 `calculation` · trigger `called-by:add_additional_cost` · applies to Stock Entry · confidence high
 
-Non stock item amounts are scaled by entry finished quantity over BOM quantity and added as one cost row when non zero. Direct rows use company amounts.
+Of the collected items, only those whose Item has `is_stock_item` off (empty counts as off) are charged. For direct rows the company-currency `base_amount` is summed; for exploded rows the `amount`. Each sum is multiplied by the entry `fg_completed_qty` and divided by the BOM `quantity`, and the total is added as one unrounded Non stock items cost row against the given expense account. No row is added when the total is 0.
+
+**Porting notes**
+
+- For a Job Card entry that makes a semi-finished good, the entry quantity is in semi-finished units but is divided by the quantity of the Work Order BOM.
 
 **Formula**
 
-cost = sum(amount) * fg_completed_qty / bom quantity
+cost = sum over non stock items(amount * fg_completed_qty / bom.quantity)
 
-**Evidence** [bom.py L2066–2092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2066-L2092) `add_non_stock_items_cost`
+**Evidence** [bom.py L2065–2092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2065-L2092) `add_non_stock_items_cost`; [bom.py L2049–2057](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2049-L2057) `add_non_stock_items_cost`
 
 ---
 
@@ -217,9 +250,9 @@ cost = sum(amount) * fg_completed_qty / bom quantity
 
 `data-model` · trigger `called-by:add_non_stock_items_cost` · applies to Job Card · confidence high
 
-A row tied to an operation counts if it is the card's own material; unassigned rows count on the card that makes the order's product.
+A BOM row with an operation row number or an operation name is charged to a Job Card only if it is the card's own material: when both the row and the card have `operation_row_id`, the two numbers must be equal, otherwise the operation names must be equal. A row with neither is charged only on a card whose `finished_good` is the order's `production_item`.
 
-**Evidence** [bom.py L2095–2099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2095-L2099) `_is_job_card_row`
+**Evidence** [bom.py L2095–2099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2095-L2099) `_is_job_card_row`; [job_card.py L1674–1677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1674-L1677) `JobCard.is_own_material`
 
 ---
 
@@ -229,7 +262,7 @@ A row tied to an operation counts if it is the card's own material; unassigned r
 
 `calculation` · trigger `called-by:add_operating_cost_component_wise` · applies to Stock Entry · confidence high
 
-Shares follow component rates, rounded on the running total so they add up to the amount.
+An operation cost is split over the workstation cost components in row order in proportion to their `operating_cost` rates. The running share is the amount times the cumulative rate divided by the total rate, rounded to the precision of the Landed Cost Taxes and Charges `amount` field; each component gets that rounded running value minus what was already allocated, rounded again, so the shares add up to the rounded amount.
 
 **Formula**
 
@@ -245,9 +278,9 @@ share = round(amount * cumulative rate / total rate) - allocated
 
 `posting` · trigger `called-by:add_operations_cost` · applies to Stock Entry · confidence high
 
-For each operation with actual time (only the card's operation for a job card), if it has actual cost and component rates, one cost row per component is added with the component's company account or the default account, the operation and consumed quantity. Zero amounts are still listed.
+Only a Work Order entry can be split by component. Its operations are taken in order (for a Job Card only the row equal to the card's `operation_id`). A row without `actual_operation_time` is ignored. A row is split only if its `actual_operating_cost` is non-zero, the total component rate is non-zero and the amount still to absorb (see [E-MFG-BOM-PLAN-260](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-260)) is greater than 0. One cost row per component is then added, even for a zero share, with the component's expense account for the entry's company or else the default operating cost account, and with `has_operating_cost`, the `operation_id`, the `operating_component` and the consumed `qty`.
 
-**Evidence** [bom.py L2114–2160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2114-L2160) `add_operating_cost_component_wise`; [bom.py L2233–2237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2233-L2237) `get_component_account`
+**Evidence** [bom.py L2114–2160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2114-L2160) `add_operating_cost_component_wise`; [bom.py L2234–2237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2234-L2237) `get_component_account`
 
 ---
 
@@ -257,9 +290,9 @@ For each operation with actual time (only the card's operation for a job card), 
 
 `posting` · trigger `called-by:add_operations_cost` · applies to Stock Entry · confidence high
 
-If any component row was added, operations without component rates get a single ordinary cost row. The function reports whether components were used.
+If at least one operation was split into components, every processed operation that has actual operation time but no component rate then gets one ordinary operating cost row (see [E-MFG-BOM-PLAN-261](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-261)). Operations without actual operation time get no row in this case. The function returns whether any component rows were added; when none were, it adds nothing and the fallback rules apply.
 
-**Evidence** [bom.py L2162–2166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2162-L2166) `add_operating_cost_component_wise`
+**Evidence** [bom.py L2118–2131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2118-L2131) `add_operating_cost_component_wise`; [bom.py L2160–2166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2160-L2166) `add_operating_cost_component_wise`
 
 ---
 
@@ -269,7 +302,7 @@ If any component row was added, operations without component rates get a single 
 
 `data-model` · trigger `called-by:add_operating_cost_component_wise` · applies to BOM · confidence high
 
-Components with positive cost come from the operation's workstation, else its workstation type, in row order.
+The cost components of an operation are the Workstation Cost rows with `operating_cost` greater than 0, in row order, of the operation's workstation, or of its workstation type when it has no workstation.
 
 **Evidence** [bom.py L2169–2179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2169-L2179) `_get_operating_components`
 
@@ -281,13 +314,13 @@ Components with positive cost come from the operation's workstation, else its wo
 
 `calculation` · trigger `called-by:add_operations_cost` · applies to Stock Entry · confidence high
 
-Without completed quantity, planned cost per order unit times entry quantity applies. Otherwise unconsumed actual cost over unconsumed completed quantity is applied to the entry quantity (less its loss on job card entries), capped at what remains; nothing remains, nothing added.
+The cost of one operation for an entry depends on its `completed_qty`. When that is 0, the amount is `planned_operating_cost` divided by the order `qty` (0 if the order has no quantity), times the entry `fg_completed_qty`, with no cap and without deducting earlier entries. Otherwise the remaining cost is `actual_operating_cost` minus the cost already consumed, and the remaining quantity is `completed_qty` minus the largest quantity consumed by any component. Consumption is read from submitted Manufacture entries of the order for the same BOM and operation. If the remaining quantity is 0 or less, nothing is charged. The entry quantity (less `process_loss_qty` on a Job Card entry, rounded to the finished quantity precision) is capped at the remaining quantity, and the amount is remaining cost divided by remaining quantity times that quantity.
 
 **Formula**
 
-amount = remaining cost / remaining qty * min(remaining qty, entry qty)
+amount = (actual_operating_cost - consumed_cost) / remaining_qty * min(remaining_qty, qty)
 
-**Evidence** [bom.py L2188–2207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2188-L2207) `_get_operation_cost_and_qty`
+**Evidence** [bom.py L2188–2207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2188-L2207) `_get_operation_cost_and_qty`; [stock_entry.py L6449–6470](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6449-L6470) `get_consumed_operating_cost`
 
 ---
 
@@ -297,7 +330,7 @@ amount = remaining cost / remaining qty * min(remaining qty, entry qty)
 
 `posting` · trigger `called-by:add_operations_cost` · applies to Stock Entry · confidence high
 
-A positive operation amount becomes one rounded operating cost row flagged as such, tied to the operation.
+An operation amount greater than 0 is added as one cost row described as operating cost per Work Order or BOM, rounded to the precision of the cost amount field, flagged `has_operating_cost`, and carrying the `operation_id` and the consumed `qty` so that later entries can deduct it. A zero or negative amount adds no row.
 
 **Evidence** [bom.py L2182–2185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2182-L2185) `_add_operation_cost`; [bom.py L2210–2220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2210-L2220) `_append_operating_cost`
 
@@ -305,41 +338,25 @@ A positive operation amount becomes one rounded operating cost row flagged as su
 
 <a id="e-mfg-bom-plan-262"></a>
 
-### E-MFG-BOM-PLAN-262 · Finished goods based cost of sub assemblies
+### E-MFG-BOM-PLAN-262 · Finished-good based operating cost of the BOM tree
 
 `posting` · trigger `called-by:add_operations_cost` · applies to Stock Entry · confidence high
 
-For multi level orders without a job card, the per unit operating cost of sub BOMs without operations times entry quantity is added.
+When there is no Job Card and the order uses the multi-level BOM, the per-unit operating cost of the order's whole BOM tree, counting only the own cost of BOMs without operations (the top BOM included), is multiplied by the entry `fg_completed_qty` and added as one rounded operating cost row flagged `has_operating_cost`. No row is added when that unit cost is 0.
 
-**Evidence** [bom.py L2223–2230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2223-L2230) `_add_fg_based_operating_cost`
+**Evidence** [bom.py L2223–2230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2223-L2230) `_add_fg_based_operating_cost`; [bom.py L2657–2661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2657-L2661) `_get_unit_operating_cost`; [bom.py L2210–2220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2210-L2220) `_append_operating_cost`
 
 ---
 
 <a id="e-mfg-bom-plan-263"></a>
 
-### E-MFG-BOM-PLAN-263 · Semi finished good entries take no order level costs
+### E-MFG-BOM-PLAN-263 · Semi-finished good entries take no order-level additional or corrective cost
 
 `validation` · trigger `called-by:add_operations_cost` · applies to Stock Entry, Job Card · confidence high
 
-A job card producing something other than the order's product receives no order level costs.
+A Job Card whose `finished_good` is set and differs from the order's `production_item` makes a semi-finished good. Its entry receives neither the Work Order's additional operating cost nor its corrective operation cost; operation and non stock item costs are still added.
 
-**Evidence** [bom.py L2240–2242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2240-L2242) `makes_semi_finished_good`
-
----
-
-<a id="e-mfg-bom-plan-264"></a>
-
-### E-MFG-BOM-PLAN-264 · Additional operating cost of the order
-
-`posting` · trigger `called-by:add_operations_cost` · applies to Stock Entry · confidence high
-
-The order's additional operating cost per order unit times entry quantity is added, except for semi finished good entries or when the cost or quantity is zero.
-
-**Formula**
-
-amount = additional_operating_cost / qty * fg_completed_qty
-
-**Evidence** [bom.py L2245–2263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2245-L2263) `_add_additional_operating_cost`
+**Evidence** [bom.py L2240–2242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2240-L2242) `makes_semi_finished_good`; [bom.py L2249–2250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2249-L2250) `_add_additional_operating_cost`; [bom.py L2317–2322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2317-L2322) `add_operations_cost`
 
 ---
 
@@ -353,13 +370,12 @@ When additional costs are built for a Manufacture Stock Entry of a Work Order (`
 
 **Conditions**
 
-- A Work Order is given; without one `get_remaining_operating_cost` yields 0 and no operating cost row is added.
-- The caller is `add_additional_cost`, which first empties `additional_costs` and takes the expense account from the Company field `default_operating_cost_account`.
+- A Work Order is given; the only caller, `add_additional_cost`, reads the order's company before this step.
 - The finished-good based cost of the BOM tree is added only when there is no Job Card, the order uses the multi-level BOM (`use_multi_level_bom`) and the tree unit cost is non-zero; BOMs with operations contribute no own cost to it.
 
 **Steps**
 
-1. Get the remaining operating cost for the Work Order and `bom_no`.
+1. Get the remaining operating cost for the Work Order and `bom_no` (see [E-STK-ENTRY-240](/kb/rules/e-stk-entry-2/#e-stk-entry-240) and [E-STK-ENTRY-241](/kb/rules/e-stk-entry-3/#e-stk-entry-241)).
 2. If it is non-zero, call `add_operating_cost_component_wise`, passing the Job Card when there is one.
 3. If components were added, call `_add_fg_based_operating_cost`; otherwise follow the fallback rules.
 4. Always call `_add_additional_operating_cost`, then evaluate the corrective cost.
@@ -367,8 +383,9 @@ When additional costs are built for a Manufacture Stock Entry of a Work Order (`
 **Edge cases**
 
 - A negative remaining cost counts as non-zero and runs the branch.
+- When the operations of the order leave a remaining figure of 0, the figure falls back to the BOM `base_operating_cost` divided by its `quantity`, so the branch can still run although every operation is fully absorbed.
 
-**Evidence** [bom.py L2266–2297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2266-L2297) `add_operations_cost`; [bom.py L2036–2045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2036-L2045) `add_additional_cost`; [stock_entry.py L6483–6509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6483-L6509) `get_remaining_operating_cost`; [stock_entry.py L4555–4558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4555-L4558) `StockEntry`; [job_card.py L2490–2495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2490-L2495) `JobCard`; [bom.py L2223–2230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2223-L2230) `_add_fg_based_operating_cost`; [bom.py L2228–2228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2228-L2228) `_add_fg_based_operating_cost`
+**Evidence** [bom.py L2266–2297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2266-L2297) `add_operations_cost`; [bom.py L2036–2045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2036-L2045) `add_additional_cost`; [stock_entry.py L6483–6509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6483-L6509) `get_remaining_operating_cost`; [stock_entry.py L4555–4558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4555-L4558) `StockEntry`; [job_card.py L2490–2495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2490-L2495) `JobCard`; [bom.py L2223–2230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2223-L2230) `_add_fg_based_operating_cost`
 
 ---
 
@@ -399,7 +416,7 @@ If the component split added nothing and no Job Card is involved, the choice dep
 
 row amount = remaining_operating_cost * fg_completed_qty
 
-**Evidence** [bom.py L2274–2295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2274-L2295) `add_operations_cost`; [stock_entry.py L6473–6480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6473-L6480) `uses_sub_assembly_operating_cost`; [stock_entry.py L6504–6509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6504-L6509) `get_remaining_operating_cost`; [bom.py L2210–2220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2210-L2220) `_append_operating_cost`; [bom.py L2223–2230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2223-L2230) `_add_fg_based_operating_cost`; [bom.py L2228–2228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2228-L2228) `_add_fg_based_operating_cost`
+**Evidence** [bom.py L2274–2295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2274-L2295) `add_operations_cost`; [stock_entry.py L6473–6480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6473-L6480) `uses_sub_assembly_operating_cost`; [stock_entry.py L6504–6509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6504-L6509) `get_remaining_operating_cost`; [bom.py L2210–2220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2210-L2220) `_append_operating_cost`; [bom.py L2223–2230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2223-L2230) `_add_fg_based_operating_cost`
 
 **Tests cited** `TestJobCard.test_operating_cost_without_workstation_costs_is_charged_per_unit`
 
@@ -622,7 +639,7 @@ The BOM comparison compares two BOMs. It refuses identical names, loads both and
 - Both arguments name the same BOM: refused with a message naming the two.
 - The user lacks read permission on either BOM (framework permission error).
 
-**Evidence** [bom.py L2469–2489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2469-L2489) `get_bom_diff`; [version.py L205–213](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L205-L213) `get_diff`
+**Evidence** [bom.py L2469–2489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2469-L2489) `get_bom_diff`; [version.py L205–225](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/version/version.py#L205-L225) `get_diff`
 
 **Tests cited** `TestBOM.test_get_bom_diff_checks_both_boms`
 
@@ -657,14 +674,14 @@ Only four child tables are compared: operations (matched by `operation`), items,
 
 ### E-MFG-BOM-PLAN-278 · Item search for BOM item fields
 
-`report` · trigger `api:erpnext.manufacturing.doctype.bom.bom.item_query; client` · applies to BOM · confidence high
+`report` · trigger `api:erpnext.manufacturing.doctype.bom.bom.item_query; client` · applies to BOM, Item · confidence high
 
 The item picker of the BOM form returns Items that are not disabled and whose end of life is after today (an empty end of life counts as 3099-12-31). With search text, an item matches when any of the Item search fields (or only the name when none are configured) contains the text, or when one of its barcodes contains it. Results respect the user's permissions, are ordered by `idx` descending then name then item name, and are paged by the given start and page length. Name, item name, item group, description and the other search fields are returned as lists.
 
 **Conditions**
 
-- Extra filters are applied as equality, or as operator and value when supplied as a list.
-- If a filter `item_code` is given and that item has no variants, template items are also excluded.
+- Every caller filter is applied as a condition on the Item: field equals value, or operator and value when the supplied value is a list.
+- If the filters name an `item_code` whose Item is not a template (`has_variants` off), templates are also excluded from the results.
 
 **Edge cases**
 
@@ -693,7 +710,7 @@ In the BOM form the finished item picker offers only stock items for an ordinary
 
 ### E-MFG-BOM-PLAN-280 · Creating a variant BOM from a template BOM
 
-`automation` · trigger `api:erpnext.manufacturing.doctype.bom.bom.make_variant_bom` · applies to BOM · confidence high
+`automation` · trigger `api:erpnext.manufacturing.doctype.bom.bom.make_variant_bom` · applies to BOM · confidence medium
 
 A variant BOM is mapped from a submitted BOM and returned unsaved. Raw material rows whose item is a template (`has_variants`) are not copied, and a row's `bom_no` is not copied. Other parent fields and child tables follow the framework's default mapping. The new BOM then takes the variant item, its item name, description, stock unit as `uom` and its `allow_alternative_item` setting.
 
@@ -710,6 +727,10 @@ A variant BOM is mapped from a submitted BOM and returned unsaved. Raw material 
 **Edge cases**
 
 - A target document may be passed in, in which case the mapping writes into it instead of a new BOM.
+
+**Open questions**
+
+- The mapping code excludes `bom_no` from copying, but the framework mapper in this checkout appears to back-fill an empty excluded link to BOM with the source document name; which value the returned rows actually carry was not established.
 
 **Evidence** [bom.py L2598–2643](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2598-L2643) `make_variant_bom`; [bom.py L2608–2619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2608-L2619) `make_variant_bom.postprocess`; [bom.js L374–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L374-L382) `<module>`
 
@@ -753,29 +774,17 @@ Each chosen variant row takes the item's details, the warehouse and operation fr
 
 - The variant list may arrive as JSON text and is parsed.
 
+**Edge cases**
+
+- The amount set here is not recalculated when the appended row quantity is afterwards multiplied by the source BOM quantity.
+
 **Open questions**
 
 - The rate is converted to company currency before being stored on a BOM row; whether the BOM's later validation replaces it was not established here.
 
-**Evidence** [work_order.py L3630–3661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3630-L3661) `add_variant_item`; [work_order.py L3670–3683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3670-L3683) `_variant_row_qty`; [work_order.py L3686–3700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3686-L3700) `get_raw_material_rate`; [bom.py L2621–2622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2621-L2622) `make_variant_bom.postprocess`
+**Evidence** [work_order.py L3630–3661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3630-L3661) `add_variant_item`; [work_order.py L3670–3683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3670-L3683) `_variant_row_qty`; [work_order.py L3686–3700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3686-L3700) `get_raw_material_rate`; [bom.py L2621–2625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2621-L2625) `make_variant_bom.postprocess`
 
 **Tests cited** `TestBOM.test_variant_bom_keeps_the_template_row_uom`
-
----
-
-<a id="e-mfg-bom-plan-283"></a>
-
-### E-MFG-BOM-PLAN-283 · Variant BOM dialog for template raw materials
-
-`defaulting` · trigger `client` · applies to BOM · confidence high
-
-When creating a variant BOM, the form lists each raw material row that is a template and asks for the replacing variant and a quantity, pre-filled with the row quantity divided by the BOM quantity (the variant BOM prompt has no quantity-to-manufacture field, so the multiplier is 1). Variants offered are those of the template item; a variant item must be chosen for every listed row, otherwise the form refuses to continue.
-
-**Refused when**
-
-- A listed template row has no variant item selected.
-
-**Evidence** [bom.js L555–605](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L555-L605) `<module>`; [bom.js L641–671](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L641-L671) `<module>`; [bom.js L469–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L469-L492) `<module>`
 
 ---
 
@@ -807,7 +816,7 @@ unit(bom) = own operating cost/quantity + sum(stock_qty/quantity * unit(child));
 
 ### E-MFG-BOM-PLAN-285 · Process loss quantity of a BOM secondary item row
 
-`calculation` · trigger `called-by:BOM secondary item costing` · applies to BOM · confidence high
+`calculation` · trigger `called-by:BOM.set_process_loss_qty; called-by:BOM._set_own_cost_secondary_items` · applies to BOM · confidence high
 
 The process loss quantity of a secondary item row is its stock quantity times the process loss percentage divided by 100, rounded to the precision of the process loss quantity field, and capped at the row's stock quantity because rounding could otherwise exceed it.
 
@@ -815,7 +824,7 @@ The process loss quantity of a secondary item row is its stock quantity times th
 
 loss = min(round(stock_qty * process_loss_per / 100), stock_qty)
 
-**Evidence** [bom.py L2675–2680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2675-L2680) `get_secondary_process_loss_qty`; [bom.py L1334–1338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1334-L1338) `BOM._set_own_cost_secondary_items`
+**Evidence** [bom.py L2675–2680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2675-L2680) `get_secondary_process_loss_qty`; [bom.py L1334–1338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1334-L1338) `BOM._set_own_cost_secondary_items`; [bom.py L1627–1628](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1627-L1628) `BOM.set_process_loss_qty`
 
 **Tests cited** `TestBOM.test_valuation_rate_secondary_item_loss_rounded_above_its_qty_is_capped`
 
@@ -851,12 +860,13 @@ Secondary items of the sub-assemblies of a BOM are collected for a given quantit
 
 - Rows are keyed by the BOM Secondary Item row name.
 - Items that are not stock items are not returned by the fetch used here.
+- Within one sub-assembly BOM, rows of the same item and secondary item type are first merged into one entry under one row name.
 
 **Formula**
 
 quantity made = needed sub-assembly quantity * bom.quantity / exploded good quantity of that BOM
 
-**Evidence** [bom.py L2693–2729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2693-L2729) `get_secondary_items_from_sub_assemblies`; [bom.py L1798–1831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1798-L1831) `get_bom_items_as_dict`; [bom.py L1849–1859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1849-L1859) `get_bom_items_as_dict`
+**Evidence** [bom.py L2693–2729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2693-L2729) `get_secondary_items_from_sub_assemblies`; [bom.py L1798–1831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1798-L1831) `get_bom_items_as_dict`; [bom.py L1849–1859](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1849-L1859) `get_bom_items_as_dict`; [bom.py L1878–1882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L1878-L1882) `get_bom_items_as_dict`
 
 **Tests cited** `TestWorkOrder.test_sub_assembly_from_two_boms_takes_each_bom_yield`, `TestWorkOrder.test_co_product_of_a_sub_assembly_reached_through_two_paths_is_one_row`
 
@@ -866,9 +876,9 @@ quantity made = needed sub-assembly quantity * bom.quantity / exploded good quan
 
 ### E-MFG-BOM-PLAN-288 · When sub-assembly secondary items are used on a Manufacture entry
 
-`automation` · trigger `called-by:StockEntry` · applies to Stock Entry · confidence medium
+`automation` · trigger `called-by:StockEntry.get_bom_secondary_items; called-by:StockEntry._add_items_for_disassembly_from_bom` · applies to Stock Entry · confidence medium
 
-A Stock Entry uses the sub-assembly secondary items instead of the BOM's own secondary rows when the setting is on, the entry has a Work Order and the order uses the multi-level BOM. Either way each item's quantity is reduced by its process loss quantity, rounded to the Stock Entry row quantity precision, the source warehouse is blanked, and rows left with no positive quantity are dropped.
+When a Stock Entry derives secondary items from its BOM, it takes those of the sub-assembly BOMs (see [E-MFG-BOM-PLAN-287](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-287)) if the setting is on, the entry has a work order and the order uses the multi-level BOM; otherwise it takes the BOM's own secondary rows. In both cases each quantity is reduced by its process loss quantity and rounded to the Stock Entry row quantity precision, the source warehouse (`from_warehouse`) is blanked, and entries with a resulting quantity of 0 or less are dropped.
 
 **Settings**
 
@@ -876,9 +886,9 @@ A Stock Entry uses the sub-assembly secondary items instead of the BOM's own sec
 
 **Open questions**
 
-- In this branch the top BOM's own secondary rows are not fetched by this code; whether they are added elsewhere was not established.
+- In the sub-assembly branch this function does not fetch the top BOM's own secondary rows; no other step on this path that adds them was found.
 
-**Evidence** [stock_entry.py L5035–5060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5035-L5060) `StockEntry`; [bom.py L2693–2694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2693-L2694) `get_secondary_items_from_sub_assemblies`
+**Evidence** [stock_entry.py L5034–5060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5034-L5060) `StockEntry.get_secondary_items`; [stock_entry.py L4733–4733](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4733-L4733) `StockEntry.get_bom_secondary_items`; [stock_entry.py L4373–4373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4373-L4373) `StockEntry._add_items_for_disassembly_from_bom`; [bom.py L2693–2694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2693-L2694) `get_secondary_items_from_sub_assemblies`
 
 **Tests cited** `TestWorkOrder.test_set_op_cost_and_secondary_items_from_sub_assemblies`
 
@@ -938,9 +948,9 @@ On every save (and on submit) a BOM Creator design is processed in this order: p
 
 `state` · trigger `before_submit; on_submit; before_cancel; on_cancel` · applies to BOM Creator · confidence high
 
-Before submission, operations on parts require a routing (see the routing rule). After submission or cancellation, the design named in `previous_revision` (if any) has its status recalculated and saved, so that it becomes Superseded when a revision is submitted and reopens when that revision is cancelled. On cancel the design's own status is recalculated before the cancellation is written.
+Before submission, operations on parts require a routing (see [E-MFG-BOM-PLAN-297](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-297)). After submission and after cancellation, the design named in `previous_revision` (if any) has its status recalculated and saved, so that it becomes Superseded when a revision is submitted and reopens when that revision is cancelled. During cancellation, before it is written, the design's own status is recalculated, which gives Cancelled because `docstatus` is already 2.
 
-**Evidence** [bom_creator.py L104–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L104-L105) `BOMCreator.before_submit`; [bom_creator.py L107–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L107-L108) `BOMCreator.on_submit`; [bom_creator.py L126–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L126-L127) `BOMCreator.before_cancel`; [bom_creator.py L129–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L129-L130) `BOMCreator.on_cancel`; [bom_creator.py L152–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L152-L154) `BOMCreator.update_previous_revision_status`
+**Evidence** [bom_creator.py L104–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L104-L105) `BOMCreator.before_submit`; [bom_creator.py L107–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L107-L108) `BOMCreator.on_submit`; [bom_creator.py L126–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L126-L127) `BOMCreator.before_cancel`; [bom_creator.py L129–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L129-L130) `BOMCreator.on_cancel`; [bom_creator.py L152–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L152-L154) `BOMCreator.update_previous_revision_status`; [bom_creator.py L136–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L136-L137) `BOMCreator.get_status`
 
 **Tests cited** `TestBOMCreator.test_cancelling_a_revision_reopens_the_previous_revision`, `TestBOMCreator.test_cancelled_design_gets_status_cancelled`
 
@@ -966,7 +976,7 @@ Saving changes to a submitted design first requires that the design may still ch
 
 `state` · trigger `validate; before_cancel; on_update_after_submit; called-by:create_boms; called-by:BOM.update_bom_creator_status` · applies to BOM Creator · confidence high
 
-The status is derived, in this order: a draft is Draft; a cancelled design is Cancelled; a submitted design that has a submitted design naming it as `previous_revision` is Superseded; one whose required BOMs all exist is Completed; otherwise a stored In Progress or Failed is kept and anything else becomes Submitted. Saving the status writes it to the database and notifies the client.
+The status is derived, in this order: a draft is Draft; a cancelled design is Cancelled; a submitted design that has a submitted design naming it as `previous_revision` is Superseded; one whose required BOMs all exist (see [E-MFG-BOM-PLAN-337](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-337)) is Completed; otherwise a stored In Progress or Failed is kept and anything else becomes Submitted. Saving the status writes it to the database and notifies the client.
 
 **Steps**
 
@@ -976,21 +986,9 @@ The status is derived, in this order: a draft is Draft; a cancelled design is Ca
 
 - Completed overrides a stored In Progress or Failed.
 
-**Evidence** [bom_creator.py L132–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L132-L145) `BOMCreator.get_status`; [bom_creator.py L147–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L147-L150) `BOMCreator.set_status`
+**Evidence** [bom_creator.py L132–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L132-L145) `BOMCreator.get_status`; [bom_creator.py L147–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L147-L150) `BOMCreator.set_status`; [bom_plan.py L66–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_plan.py#L66-L68) `BOMPlan.has_all_boms`
 
 **Tests cited** `TestBOMCreator.test_finished_run_does_not_stay_in_progress`, `TestBOMCreator.test_cancelling_the_top_bom_reopens_the_creator_and_keeps_sub_assembly_boms`
-
----
-
-<a id="e-mfg-bom-plan-294"></a>
-
-### E-MFG-BOM-PLAN-294 · A BOM from a design updates the design on submit and cancel
-
-`state` · trigger `on_submit; on_cancel` · applies to BOM, BOM Creator · confidence high
-
-When a BOM that carries `bom_creator` is submitted or cancelled, the originating design part (`bom_creator_item`), if recorded, has `bom_created` set to 1 for a submitted BOM and 0 otherwise, without changing its modification time, and the design's status is recalculated and saved.
-
-**Evidence** [bom.py L488–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L488-L502) `BOM.update_bom_creator_status`; [bom.py L458–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L458-L461) `BOM.on_submit`; [bom.py L479–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L479-L486) `BOM.on_cancel`
 
 ---
 
@@ -1078,22 +1076,6 @@ A design that uses operations is refused when the manufacturing setting that ena
 
 ---
 
-<a id="e-mfg-bom-plan-299"></a>
-
-### E-MFG-BOM-PLAN-299 · Form locking for operations when disabled
-
-`validation` · trigger `client` · applies to BOM Creator · confidence high
-
-When operations and job cards are disabled system-wide, the form disables the per-operation production checkbox unless it is already ticked and explains where to enable the feature.
-
-**Settings**
-
-- System default `enable_operations_and_job_cards`.
-
-**Evidence** [bom_creator.js L45–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L45-L68) `<module>`
-
----
-
 <a id="e-mfg-bom-plan-300"></a>
 
 ### E-MFG-BOM-PLAN-300 · Reading the design file
@@ -1141,13 +1123,13 @@ Importing keeps an existing design name and part number and otherwise takes them
 
 `defaulting` · trigger `called-by:BOMCreator.import_design_file` · applies to BOM Creator · confidence high
 
-Each part of the file becomes a row numbered in appending order with its parent's number, part number, name, description, the file quantity as `design_quantity`, source CAD File and `do_not_explode` set. If an old row existed at the same path (part numbers from the root, repeated siblings suffixed with their occurrence number), its item mapping fields are copied back (item code and name, unit, exclude, explode, BOM, phantom, supplier sourcing, operation, instruction), and its quantity is kept when the user had changed it from the file quantity.
+Each part of the design file becomes a row, appended depth first, numbered by its position in appending order and carrying its parent row's number, part number, part name, description, the file quantity as `design_quantity`, source CAD File and `do_not_explode` set. If an old row existed at the same path (see [E-MFG-BOM-PLAN-305](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-305)), its item mapping is copied back over these values (item code and name, unit, exclude flag, explode flag, BOM, phantom flag, supplier sourcing, operation and instruction), and its quantity is kept when it differed from its own design quantity. Nothing else of the old row is carried over, so its `conversion_factor`, `model_file` and `placements` are lost.
 
 **Formula**
 
 qty = old.qty if old and old.qty differs from old design quantity else file quantity
 
-**Evidence** [bom_creator.py L240–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L240-L260) `BOMCreator.append_cad_parts`; [bom_creator.py L634–638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L634-L638) `get_quantity`; [bom_creator.py L641–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L641-L645) `get_mapping`; [bom_creator.py L22–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L22-L33) `<module>`; [bom_creator.py L610–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L610-L611) `get_path_name`
+**Evidence** [bom_creator.py L240–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L240-L260) `BOMCreator.append_cad_parts`; [bom_creator.py L634–638](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L634-L638) `get_quantity`; [bom_creator.py L641–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L641-L645) `get_mapping`; [bom_creator.py L22–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L22-L33) `<module>`; [bom_creator.py L610–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L610-L611) `get_path_name`; [bom_creator.py L329–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L329-L330) `BOMCreator.reset_parts_with_changed_item`; [bom_creator.py L313–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L313-L313) `BOMCreator.validate_part_models`; [bom_creator.py L319–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L319-L319) `BOMCreator.validate_part_models`
 
 **Tests cited** `TestBOMCreator.test_new_revision_keeps_edited_quantity_until_the_design_changes_it`
 
@@ -1183,6 +1165,10 @@ Every part row gets a part number (the item code if blank) and, when blank, a pa
 - A row points to a parent node number that does not exist.
 - A part is found inside its own assembly.
 
+**Edge cases**
+
+- Uniqueness of node numbers is not checked here.
+
 **Evidence** [bom_creator.py L281–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L281-L301) `BOMCreator.set_part_structure`; [bom_creator.py L303–309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L303-L309) `BOMCreator.set_part_number`; [bom_creator.py L581–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L581-L596) `get_part_paths`
 
 ---
@@ -1191,7 +1177,7 @@ Every part row gets a part number (the item code if blank) and, when blank, a pa
 
 ### E-MFG-BOM-PLAN-305 · Part paths identify a part across imports and revisions
 
-`data-model` · trigger `called-by:set_part_structure; called-by:set_revision_changes; called-by:get_revision_changes` · applies to BOM Creator · confidence high
+`data-model` · trigger `called-by:set_part_structure; called-by:set_revision_changes; called-by:get_revision_changes; called-by:import_design_file; called-by:append_manual_parts` · applies to BOM Creator · confidence high
 
 A part is identified by the chain of names from the top of the tree down to it. A part's name in the chain is its part number, with a bracketed occurrence count appended from the second sibling under the same parent having that part number, counted in row order. If walking up from a row takes more steps than there are rows, the tree contains a loop and the operation is refused.
 
@@ -1199,7 +1185,7 @@ A part is identified by the chain of names from the top of the tree down to it. 
 
 - A loop in parent links: the part is reported as inside its own assembly.
 
-**Evidence** [bom_creator.py L581–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L581-L596) `get_part_paths`; [bom_creator.py L599–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L599-L607) `get_path_names`; [bom_creator.py L610–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L610-L611) `get_path_name`
+**Evidence** [bom_creator.py L581–596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L581-L596) `get_part_paths`; [bom_creator.py L599–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L599-L607) `get_path_names`; [bom_creator.py L610–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L610-L611) `get_path_name`; [bom_creator.py L227–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L227-L235) `BOMCreator.import_design_file`; [bom_creator.py L263–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L263-L263) `BOMCreator.append_manual_parts`
 
 ---
 
@@ -1228,7 +1214,11 @@ A part's model file, if attached, must end in step, stp, stl or glb (case-insens
 
 `automation` · trigger `validate; before_update_after_submit` · applies to BOM Creator · confidence high
 
-For a previously saved row whose item code changed: if the unit of measure and conversion factor are unchanged, the conversion factor is reset to 0 so it is derived afresh; if the BOM reference is unchanged, it is cleared. Values the user changed in the same edit are kept. New rows are untouched.
+For a row that existed at the last save and whose item code differs from the saved one, including a row that had no item before and is now mapped: if both the unit of measure and the conversion factor equal the saved values, the conversion factor is set to 0 so that it is derived again; if the BOM reference equals the saved one, it is cleared. A unit, factor or BOM that the user changed in the same edit is kept. Rows without a saved version are untouched.
+
+**Edge cases**
+
+- A BOM chosen on a part before it had an item is cleared when the item is first set, unless the BOM is changed in the same save.
 
 **Evidence** [bom_creator.py L322–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L322-L332) `BOMCreator.reset_parts_with_changed_item`
 
@@ -1247,6 +1237,10 @@ Every part row that has a BOM, is to be exploded (`do_not_explode` off) and is n
 **Refused when**
 
 - The referenced BOM does not exist, belongs to another item, is not submitted, or is inactive (row, BOM and item are reported).
+
+**Edge cases**
+
+- Only the row's own exclude flag is consulted, so a row below an excluded assembly is still checked.
 
 **Evidence** [bom_creator.py L334–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L334-L357) `BOMCreator.validate_existing_boms`
 
@@ -1341,7 +1335,7 @@ The comparison requires a previous revision and read permission on it. Parts are
 
 `state` · trigger `api:BOMCreator.make_new_revision; client` · applies to BOM Creator · confidence medium
 
-A new revision requires write permission, a submitted design and no other draft or submitted revision of it. The design is copied with fields marked not to be copied left empty, set to draft with revision number one higher and `previous_revision` pointing to the original, inserted, and its name returned.
+A new revision requires write permission, a submitted design and no other draft or submitted revision of it. The design is copied with fields marked not to be copied left empty, set to draft with revision number one higher and `previous_revision` pointing to the original, inserted, and its name returned. The naming series and the stock unit of each part row are also flagged not to be copied and are filled afresh.
 
 **Refused when**
 
@@ -1353,7 +1347,7 @@ A new revision requires write permission, a submitted design and no other draft 
 - A cancelled revision does not block a new one.
 - The not-copied fields include status, error log, raw material cost, amended-from, the per-row BOM-created marker and revision change flag.
 
-**Evidence** [bom_creator.py L432–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L432-L446) `BOMCreator.make_new_revision`; [document.py L4044–4083](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4044-L4083) `copy_doc`; [bom_creator.json L1–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L1-L150) `<module>`
+**Evidence** [bom_creator.py L432–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L432-L446) `BOMCreator.make_new_revision`; [document.py L4044–4083](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4044-L4083) `copy_doc`; [bom_creator.json L1–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L1-L150) `<module>`; [bom_creator.json L230–379](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L230-L379) `<module>`
 
 **Tests cited** `TestBOMCreator.test_new_revision_keeps_mapping_materials_and_shows_changes`
 
@@ -1385,29 +1379,13 @@ Suggestions are computed for every part row that has no item and is not excluded
 
 ---
 
-<a id="e-mfg-bom-plan-316"></a>
-
-### E-MFG-BOM-PLAN-316 · Mapping suggested items in the form
-
-`defaulting` · trigger `client` · applies to BOM Creator · confidence high
-
-The mapping dialog groups unmapped, non-excluded rows by part number (or part name), shows the suggestion of the first row of each group, pre-ticks it only when the server marked it selected, and on confirmation writes the chosen item to every row of each ticked group and saves as an update. Changing the item from the suggested one labels it Manual and removes the score.
-
-**Refused when**
-
-- No ticked row with an item: the user is asked to select parts and set items.
-
-**Evidence** [bom_creator.js L245–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L245-L292) `<module>`; [bom_creator.js L226–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L226-L236) `<module>`
-
----
-
 <a id="e-mfg-bom-plan-317"></a>
 
 ### E-MFG-BOM-PLAN-317 · Creating missing items for parts in use
 
 `automation` · trigger `api:BOMCreator.create_items; client` · applies to BOM Creator, Item · confidence high
 
-With write permission on the design and create permission on Item, an item is found or created for each used part row without one. If an item whose code equals the part number exists it is reused with its stock unit; otherwise it is created, once per part number. Each such row receives the item and its stock unit as unit of measure, the design is saved, and the list of newly created item codes is returned.
+With write permission on the design and create permission on Item, each part row in use by the plan that has no item is mapped by part number: an Item whose code equals the part number is reused with its stock unit, otherwise one is created (see [E-MFG-BOM-PLAN-318](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-318)), once per part number. The row receives the item and its stock unit as unit of measure. The design is then saved, which runs its normal save checks, and the codes of the newly created items are returned.
 
 **Conditions**
 
@@ -1420,8 +1398,9 @@ With write permission on the design and create permission on Item, an item is fo
 **Edge cases**
 
 - The lookup of an existing item filters only on its code, so a disabled item with that code is reused.
+- On a submitted design the save is allowed only while the design may still change (see [E-MFG-BOM-PLAN-309](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-309)).
 
-**Evidence** [bom_creator.py L460–478](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L460-L478) `BOMCreator.create_items`; [bom_creator.py L648–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L648-L653) `get_items_by_code`
+**Evidence** [bom_creator.py L460–478](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L460-L478) `BOMCreator.create_items`; [bom_creator.py L648–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L648-L653) `get_items_by_code`; [bom_creator.py L111–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L111-L111) `BOMCreator.before_update_after_submit`
 
 **Tests cited** `TestBOMCreator.test_create_items_makes_items_only_for_parts_used_in_boms`
 
@@ -1457,42 +1436,19 @@ Requesting BOM creation requires submit permission on the design and on BOM, the
 **Refused when**
 
 - Missing submit permission on the design or on BOM.
+- A creation job for this design is queued or started: the request is refused and the user is told to wait for the status to change.
+
+**Edge cases**
+
+- A request is not refused merely because the status is In Progress: if no job with the design's job id is queued or started, the request is accepted again. After queuing, an alert tells the user that the BOMs are being created and that the status changes when they are ready.
 
 **Porting notes**
 
 - The form additionally refuses to request creation while it has unsaved changes.
 
-**Evidence** [bom_creator.py L484–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L484-L502) `BOMCreator.enqueue_create_boms`; [bom_creator.py L480–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L480-L482) `BOMCreator.create_boms_job_id`
+**Evidence** [bom_creator.py L484–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L484-L502) `BOMCreator.enqueue_create_boms`; [bom_creator.py L480–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L480-L482) `BOMCreator.create_boms_job_id`; [bom_creator.py L514–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L514-L515) `BOMCreator.validate_can_create_boms`
 
-**Tests cited** `TestBOMCreator.test_create_boms_needs_permission_to_submit_boms`, `TestBOMCreator.test_boms_are_created_in_the_background_from_the_saved_creator`
-
----
-
-<a id="e-mfg-bom-plan-320"></a>
-
-### E-MFG-BOM-PLAN-320 · Form actions offered for a design
-
-`state` · trigger `client` · applies to BOM Creator · confidence high
-
-For a submitted design that is not Superseded, the form offers item suggestion and missing item creation when the status is Submitted or Failed, BOM creation when Submitted, Failed or In Progress (saving first is required), and new revision. The compare action is offered for any non-cancelled design with a previous revision. Fields editable after submit are locked unless the status is Submitted or Failed.
-
-**Refused when**
-
-- Creating BOMs with unsaved changes is refused in the browser.
-
-**Evidence** [bom_creator.js L118–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L118-L147) `<module>`; [bom_creator.js L31–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L31-L34) `<module>`; [bom_creator.js L326–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L326-L332) `<module>`
-
----
-
-<a id="e-mfg-bom-plan-321"></a>
-
-### E-MFG-BOM-PLAN-321 · Client defaults and automatic import on the design form
-
-`defaulting` · trigger `client` · applies to BOM Creator · confidence high
-
-A new design takes the user's default company and the company's currency. The design name follows the finished item name while the user has not typed a different one. Choosing a design file, or choosing the finished item on a new design, saves the draft immediately when company, item and file are present, which triggers the server import. The finished item picker offers stock items for ordinary designs and non-stock items for phantom ones; part BOM pickers offer submitted BOMs of the row's item; warehouse pickers offer the company's leaf warehouses.
-
-**Evidence** [bom_creator.js L4–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L4-L24) `<module>`; [bom_creator.js L70–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L70-L74) `<module>`; [bom_creator.js L84–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L84-L110) `<module>`
+**Tests cited** `TestBOMCreator.test_create_boms_needs_permission_to_submit_boms`, `TestBOMCreator.test_boms_are_created_in_the_background_from_the_saved_creator`, `TestBOMCreator.test_create_boms_waits_for_a_running_job_and_retries_a_stuck_one`
 
 ---
 
@@ -1523,13 +1479,13 @@ BOMs can be requested only for a submitted design whose status is neither Supers
 
 `automation` · trigger `called-by:enqueue_create_boms (background job)` · applies to BOM Creator · confidence high
 
-The job marks the design In Progress with an empty error log and creates all BOMs through the plan. On any error the whole transaction is rolled back, the design is set to Failed with the traceback in `error_log`, and nothing else happens. On success the status is recalculated from Submitted, normally becoming Completed.
+The job sets the design to In Progress with an empty `error_log` and creates all BOMs through the plan. On any exception the transaction is rolled back, the design is set to Failed with the traceback in `error_log`, the client is notified and the exception is not raised again. On success the status is set to Submitted and then recalculated and saved, normally becoming Completed.
 
 **Porting notes**
 
 - All BOMs of a design are created in one database transaction; the failure status is written after the rollback.
 
-**Evidence** [bom_creator.py L517–529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L517-L529) `BOMCreator.create_boms`
+**Evidence** [bom_creator.py L517–529](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L517-L529) `BOMCreator.create_boms`; [bom_creator.py L147–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L147-L150) `BOMCreator.set_status`
 
 **Tests cited** `TestBOMCreator.test_failed_run_keeps_the_error_and_a_later_run_clears_it`
 
@@ -1573,6 +1529,10 @@ A CSV design file must have a header row and at least one more row. Headers are 
 - Neither a Part Number nor a Part Name column.
 - No Quantity column.
 
+**Edge cases**
+
+- When both a quantity and a qty column are present, the value of the later column is used.
+
 **Evidence** [bom_csv_file.py L20–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_csv_file.py#L20-L28) `read_bom_csv_file`; [bom_csv_file.py L31–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_csv_file.py#L31-L43) `validate_columns`; [bom_csv_file.py L9–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_csv_file.py#L9-L17) `<module>`
 
 **Tests cited** `TestBOMCreator.test_csv_file_needs_a_quantity_column`
@@ -1592,6 +1552,7 @@ Part number and part name are trimmed and each substitutes for the other when bl
 - The CSV reader turns empty cells into missing values, so a blank level cell falls back to the item number; with no item number the depth is 1.
 - Negative quantities are kept.
 - A data row with neither part number nor part name is not refused by the reader; both stay blank.
+- A level cell that is not a number reads as 0, which the tree builder then refuses.
 
 **Formula**
 
@@ -1645,7 +1606,7 @@ A STEP file is read into an assembly tree. If parsing fails with a missing-match
 
 `integration` · trigger `called-by:StepProductStructure` · applies to BOM Creator · confidence high
 
-An entity's argument list is read up to its closing parenthesis, skipping spaces and commas. A value is a quoted string, a nested list, an entity reference (a hash followed by digits, returned as a number), or a bare token; a token immediately followed by an opening parenthesis is treated as a typed wrapper and returns the inner list, and the tokens `$` and `*` mean no value. In strings a doubled quote is one quote.
+An entity's argument list is read up to its closing parenthesis, skipping spaces and commas. A value is a quoted string, a nested list, an entity reference (a hash followed by digits, returned as a number), or a bare token; a token immediately followed by an opening parenthesis is treated as a typed wrapper and returns the inner list, and the tokens `$` and `*` mean no value. In strings a doubled quote is one quote. Further escape sequences in strings are decoded as described in [E-MFG-BOM-PLAN-330](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-330). A bare token runs up to the next comma or parenthesis, is stripped of surrounding spaces and is kept as text: numbers are not converted and no string escapes are decoded. When a token is followed by an opening parenthesis, the word before it is discarded.
 
 **Edge cases**
 
@@ -1661,9 +1622,17 @@ An entity's argument list is read up to its closing parenthesis, skipping spaces
 
 `integration` · trigger `called-by:StepArguments.read_string` · applies to BOM Creator · confidence high
 
-String values are decoded by turning the X2 escape (groups of four hexadecimal digits) into UTF-16 big-endian characters, the X escape (two hexadecimal digits) into a Latin-1 character, and a doubled backslash into one.
+A quoted STEP string is decoded in three successive passes. First, each X2 escape (one or more groups of four uppercase hexadecimal digits closed by the X0 marker) is turned into UTF-16 big-endian characters. Second, each X escape (two uppercase hexadecimal digits) is turned into one Latin-1 character. Third, each doubled backslash becomes a single backslash. An escape written with lowercase digits is left as literal text.
 
-**Evidence** [step_file.py L104–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L104-L107) `decode_step_string`; [step_file.py L16–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L16-L17) `<module>`
+**Refused when**
+
+- The decoding of an escape sequence, or any other value, index, key or attribute error raised while the file is read, is refused with a notice that the STEP file is incomplete or damaged.
+
+**Edge cases**
+
+- An X2 sequence that is not valid UTF-16 raises a value error inside decoding, which the file reader reports as a damaged file.
+
+**Evidence** [step_file.py L104–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L104-L107) `decode_step_string`; [step_file.py L16–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L16-L17) `<module>`; [step_file.py L22–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L22-L25) `read_step_file`
 
 ---
 
@@ -1673,9 +1642,13 @@ String values are decoded by turning the X2 escape (groups of four hexadecimal d
 
 `calculation` · trigger `called-by:read_step_file` · applies to BOM Creator · confidence high
 
-Only product, product definition, product definition formation (including the specified-source form) and assembly usage entities are read; a repeated entity number replaces the earlier one. Each assembly usage entry links a parent definition to a child definition, and the quantity of a child in its parent is the number of such entries for that pair.
+The file is scanned for product, product definition, product definition formation (including the specified-source form) and assembly usage entities only; all other entities are ignored, and a repeated entity number replaces the earlier one. For each assembly usage entity the fourth argument is taken as the parent definition and the fifth as the child definition. The quantity of a child inside its parent is the number of usage entities that link that pair; no quantity value is read from the file, and children keep the order in which each pair first appears.
 
-**Evidence** [step_file.py L111–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L111-L123) `StepProductStructure.__init__`; [step_file.py L10–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L10-L13) `<module>`
+**Edge cases**
+
+- An assembly usage entity with fewer than five arguments makes the file be reported as damaged.
+
+**Evidence** [step_file.py L111–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L111-L123) `StepProductStructure.__init__`; [step_file.py L10–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L10-L13) `<module>`; [step_file.py L22–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L22-L25) `read_step_file`
 
 ---
 
@@ -1685,13 +1658,17 @@ Only product, product definition, product definition formation (including the sp
 
 `validation` · trigger `called-by:read_step_file` · applies to BOM Creator · confidence high
 
-With no assembly links every product definition is a root; otherwise the roots are the definitions that have children and are not used by another, so unrelated single parts are ignored. The tree is expanded from each root with a count of every expanded node, shared sub-assemblies counting each time they appear; the limit is 5000 parts.
+When the file has no assembly usage links, every product definition is a root; otherwise the roots are the definitions that have children and are not a child of another, so unrelated single parts are left out. Each root is expanded with quantity 1. Every expanded node is counted, over all roots together, and a shared sub-assembly counts again each time it appears; expansion is refused as soon as the count is greater than 5000.
 
 **Refused when**
 
 - No root exists: the file has no product structure.
 - An assembly contains itself.
 - More than 5000 parts are expanded.
+
+**Edge cases**
+
+- If every assembly is also a child of another (a closed loop), no root is found and the file is refused as having no product structure.
 
 **Evidence** [step_file.py L125–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L125-L139) `StepProductStructure.root_definitions`; [step_file.py L141–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L141-L146) `StepProductStructure.get_tree`; [step_file.py L148–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L148-L166) `StepProductStructure.get_node`; [step_file.py L18–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/step_file.py#L18-L18) `<module>`
 
@@ -1831,7 +1808,7 @@ Each generated BOM is inserted and submitted with permission checks ignored; the
 
 `data-model` · trigger `validate; called-by:BOM plans` · applies to BOM Creator · confidence high
 
-Operation and material rows are grouped by the BOM node they belong to (empty means 0, the finished good). The BOMs of the plan are node 0 plus every node that has operations or materials, in ascending order. Each item-per-operation design is identified by `track_semi_finished_goods`. Operation rows without a number receive numbers after the highest existing one.
+Operation rows and material rows of a design are grouped by the BOM node they belong to (`bom_node_id`, where empty means 0, the finished good). The BOMs of the plan are node 0 plus every node that has operations or materials, in ascending order. The design produces an item at each operation when `track_semi_finished_goods` is set. Operation rows without an `operation_id` receive numbers after the highest existing one, in row order.
 
 **Evidence** [operation_plan.py L14–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L14-L22) `OperationPlan.__init__`; [operation_plan.py L24–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L24-L26) `OperationPlan.bom_node_ids`; [operation_plan.py L28–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L28-L29) `OperationPlan.get_bom_node_ids`; [operation_plan.py L31–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L31-L33) `OperationPlan.produces_item_at_each_operation`; [operation_plan.py L43–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L43-L48) `OperationPlan.set_operation_ids`
 
@@ -1952,11 +1929,15 @@ Two BOM nodes mapped to the same item are reported as a problem, since only one 
 
 `validation` · trigger `called-by:make_boms` · applies to BOM Creator · confidence high
 
-BOMs are ordered so that any BOM node whose item another node consumes is built first. A node consumes its material items and, when producing per operation, the output items of all operations except the last; its own item is ignored. A dependency loop is refused.
+BOMs are ordered depth first so that any BOM node whose item another node consumes is built before it, starting from the nodes in ascending order. A node consumes its material items and, when producing per operation, the output items of all its operations except the last. A node's consumption of its own item is ignored. A dependency loop between different nodes is refused.
 
 **Refused when**
 
-- A BOM uses itself, directly or through others, as a raw material.
+- A BOM uses itself through one or more other BOMs as a raw material.
+
+**Edge cases**
+
+- A node that lists its own item as a raw material is not reported by this check.
 
 **Evidence** [operation_plan.py L172–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L172-L196) `OperationPlan.get_bom_order`; [operation_plan.py L176–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L176-L191) `OperationPlan.get_bom_order.visit`; [operation_plan.py L198–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L198-L203) `OperationPlan.get_items_used`
 
@@ -2039,6 +2020,7 @@ Operation rows (BOM node, output node) and material rows (BOM node, part node) a
 **Edge cases**
 
 - Zero node references (finished good) are left as they are.
+- A material that consumes an operation output but whose consuming operation was removed keeps the source and has the operation cleared, which validation then refuses (see [E-MFG-BOM-PLAN-344](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-344)).
 
 **Evidence** [operation_plan.py L272–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L272-L288) `OperationPlan.remap_nodes`; [operation_plan.py L290–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/operation_plan.py#L290-L304) `OperationPlan.remap_row`
 
@@ -2167,5 +2149,105 @@ For a non-phantom design that has a routing or any part with an operation, the f
 **Evidence** [part_tree_plan.py L143–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/part_tree_plan.py#L143-L149) `PartTreePlan.set_routing`
 
 **Tests cited** `TestBOMCreator.test_finished_good_bom_gets_the_operations_of_the_routing`
+
+---
+
+<a id="e-mfg-bom-plan-361"></a>
+
+### E-MFG-BOM-PLAN-361 · Item matching: parts considered and overall flow
+
+`integration` · trigger `called-by:get_suggested_items` · applies to BOM Creator, Item · confidence high
+
+Item suggestions are asked for the part rows that have no item and are not excluded. Of these, matching considers the rows that have a part number or a part name; with none, the result is empty. Parts with identical part number, part name and description are matched once. A known match (earlier design or item code) wins, and fuzzy candidates are scored only otherwise. The result maps each part row to its match and omits rows without one.
+
+**Evidence** [item_matcher.py L19–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L19-L20) `ItemMatcher.__init__`; [item_matcher.py L22–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L22-L36) `ItemMatcher.get_matches`; [item_matcher.py L156–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L156-L157) `get_part_key`; [bom_creator.py L455–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L455-L458) `BOMCreator.get_suggested_items`
+
+---
+
+<a id="e-mfg-bom-plan-362"></a>
+
+### E-MFG-BOM-PLAN-362 · Items available for matching
+
+`report` · trigger `called-by:ItemMatcher.get_matches` · applies to BOM Creator, Item · confidence high
+
+Only items the user can list that are not disabled and not templates are used. Codes are compared by a key that lower-cases and drops everything but digits and latin letters; names only for items that have an item name.
+
+**Evidence** [item_matcher.py L38–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L38-L54) `ItemMatcher.set_items`; [item_matcher.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L160-L161) `get_code_key`
+
+**Tests cited** `TestBOMCreator.test_item_matcher_skips_items_the_user_cannot_read`
+
+---
+
+<a id="e-mfg-bom-plan-363"></a>
+
+### E-MFG-BOM-PLAN-363 · Reusing the item chosen in earlier designs
+
+`report` · trigger `called-by:ItemMatcher.get_matches` · applies to BOM Creator, Item · confidence high
+
+Designs the user can list that are not cancelled are searched for rows with the same part numbers that already have an item. The item from the most recently modified design wins, and only items in the available set count.
+
+**Evidence** [item_matcher.py L56–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L56-L72) `ItemMatcher.get_earlier_items`
+
+**Tests cited** `TestBOMCreator.test_item_matcher_reuses_the_item_of_the_part_in_an_earlier_design`, `TestBOMCreator.test_item_matcher_skips_designs_the_user_cannot_read`
+
+---
+
+<a id="e-mfg-bom-plan-364"></a>
+
+### E-MFG-BOM-PLAN-364 · Certain matches by history or item code
+
+`calculation` · trigger `called-by:ItemMatcher.get_matches` · applies to BOM Creator, Item · confidence high
+
+A part gets a score of 100, pre-selected, from the earlier design item (basis Earlier Design), else from an item whose code equals the part number, else from the only item whose code key equals the part number's key (basis Item Code). If several items share the key there is no certain match.
+
+**Edge cases**
+
+- A part with an empty key can match an item whose code has no latin letters or digits, if exactly one such item exists.
+
+**Evidence** [item_matcher.py L74–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L74-L83) `ItemMatcher.get_known_match`; [item_matcher.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L160-L161) `get_code_key`
+
+**Tests cited** `TestBOMCreator.test_item_matcher_maps_a_part_number_written_without_punctuation`
+
+---
+
+<a id="e-mfg-bom-plan-365"></a>
+
+### E-MFG-BOM-PLAN-365 · Fuzzy candidates by code and name
+
+`calculation` · trigger `called-by:ItemMatcher.get_matches` · applies to BOM Creator, Item · confidence high
+
+Candidates come from comparing the part number key with item code keys and the normalised part name with normalised item names, using a similarity ratio. For each comparison at most 5 results scoring at least 50 are kept. A name score replaces a code score only when strictly higher. If the sets of numbers in the two strings differ (leading zeros ignored), the score is capped at one point below 90. An empty query yields nothing.
+
+**Evidence** [item_matcher.py L85–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L85-L96) `ItemMatcher.get_candidates`; [item_matcher.py L98–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L98-L110) `ItemMatcher.get_closest`; [item_matcher.py L12–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L12-L15) `<module>`; [item_matcher.py L169–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L169-L170) `get_numbers`; [item_matcher.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L12-L12) `<module>`
+
+**Tests cited** `TestBOMCreator.test_item_matcher_does_not_tick_an_item_with_other_numbers`, `TestBOMCreator.test_item_matcher_ticks_a_number_written_with_a_leading_zero`
+
+---
+
+<a id="e-mfg-bom-plan-366"></a>
+
+### E-MFG-BOM-PLAN-366 · Name normalisation for matching
+
+`calculation` · trigger `called-by:ItemMatcher` · applies to BOM Creator, Item · confidence high
+
+A name is normalised by the fuzzy library's default processing, separated at every boundary between digits and letters, split into words and re-joined in alphabetical order, so that word order does not matter.
+
+**Evidence** [item_matcher.py L164–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L164-L166) `get_name_key`
+
+**Tests cited** `TestBOMCreator.test_item_matcher_ticks_an_item_name_with_the_words_in_another_order`
+
+---
+
+<a id="e-mfg-bom-plan-367"></a>
+
+### E-MFG-BOM-PLAN-367 · Description evidence raises a candidate score
+
+`calculation` · trigger `called-by:ItemMatcher.get_best_match` · applies to BOM Creator, Item · confidence high
+
+For the candidate items only, descriptions are loaded and stripped of markup. The part name plus stripped part description is compared with each using a token-set ratio, capped at one point below 90; when this exceeds the candidate's code or name score it replaces it, with basis Description. Without text on either side the description score is 0.
+
+**Evidence** [item_matcher.py L112–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L112-L118) `ItemMatcher.get_descriptions`; [item_matcher.py L120–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L120-L128) `ItemMatcher.get_best_match`; [item_matcher.py L138–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L138-L144) `ItemMatcher.get_description_score`; [item_matcher.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/item_matcher.py#L12-L12) `<module>`
+
+**Tests cited** `TestBOMCreator.test_item_matcher_suggests_a_description_match_without_ticking_it`
 
 ---

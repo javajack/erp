@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **592 questions in 59 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **612 questions in 59 packages**.
 
 ## Accounts controller and tax totals
 
@@ -390,56 +390,76 @@ Each rule can carry open questions: points its author could not settle from the 
 | Rule | Subject | Open question |
 |---|---|---|
 | [E-MFG-WO-030](/kb/rules/e-mfg-wo-1/#e-mfg-wo-030) | Work order document settings | Where the tree parent field named in the definition is stored was not established from this file. |
+| [E-MFG-WO-131](/kb/rules/e-mfg-wo-2/#e-mfg-wo-131) | Moving past a clashing log | The fallback for a card with no workstation type is read from the filter on an empty type; whether such a card can reach planning was not established. |
 | [E-MFG-WO-169](/kb/rules/e-mfg-wo-2/#e-mfg-wo-169) | Work order transferred quantity from cards | The stored value is derived from operation completion rather than from stock entry quantities; whether that is intended was not established. |
+| [E-MFG-WO-171](/kb/rules/e-mfg-wo-2/#e-mfg-wo-171) | Base card status by document state | Whether the stored status of a cancelled card is set to Cancelled by some other means was not established; the cancel path read here computes it without writing it. |
+| [E-MFG-WO-190](/kb/rules/e-mfg-wo-2/#e-mfg-wo-190) | Setting a workstation status | No caller was found; it may be kept for external code. |
 | [E-MFG-WO-204](/kb/rules/e-mfg-wo-2/#e-mfg-wo-204) | Booking the cycle quantity on time logs | The behaviour when neither a completed quantity nor an End Time is supplied was not established; the client dialog always sends a completed quantity. |
 | [E-MFG-WO-212](/kb/rules/e-mfg-wo-2/#e-mfg-wo-212) | Subcontracting purchase order from a job card | What happens when no active Subcontracting BOM exists for the finished good was not established; the lookup then returns an empty record. |
-| [E-MFG-WO-243](/kb/rules/e-mfg-wo-3/#e-mfg-wo-243) | When a timer row offers no action | Whether the difference from the form's remaining quantity test is intended was not established. |
-| [E-MFG-WO-261](/kb/rules/e-mfg-wo-3/#e-mfg-wo-261) | Automatic stock reservation on new work orders | Whether rows rebuilt after the flag copy carry the reservation flag on the first save was not established. |
-| [E-MFG-WO-291](/kb/rules/e-mfg-wo-3/#e-mfg-wo-291) | Skip transfer and operation progress override the base status | Because a Stopped order with operations in progress is turned into In Process by this step, callers that pass Stopped explicitly avoid this computation; whether other paths can overwrite Stopped was not fully established. |
+| [E-MFG-WO-227](/kb/rules/e-mfg-wo-2/#e-mfg-wo-227) | Job card calendar events | That remarks never reach the title follows from the unnamed query column and was not confirmed by running. |
+| [E-MFG-WO-243](/kb/rules/e-mfg-wo-2/#e-mfg-wo-243) | When a timer row offers no action | Whether the difference from the form's remaining quantity test is intended was not established. |
+| [E-MFG-WO-333](/kb/rules/e-mfg-wo-3/#e-mfg-wo-333) | Work order quantity written to a sales order line | The double escaping of the bundle name was established by reading the code, not by running it; decide whether a re-implementation should divide by the bundle component total as evidently intended. |
+| [E-MFG-WO-334](/kb/rules/e-mfg-wo-3/#e-mfg-wo-334) | Allocating work order quantity over combined sales order references | Whether the bundle divisor is ever other than 1 depends on the double escaping described in E-MFG-WO-333. |
 | [E-MFG-WO-343](/kb/rules/e-mfg-wo-3/#e-mfg-wo-343) | Holiday dates of a workstation | Capacity scheduling uses its own holiday lookup on the workstation; this method appears unused. |
 | [E-MFG-WO-397](/kb/rules/e-mfg-wo-4/#e-mfg-wo-397) | Voucher line references of a work order | The method appears unused in the application. |
 | [E-MFG-WO-407](/kb/rules/e-mfg-wo-4/#e-mfg-wo-407) | Consumed quantity of one item for a work order | The function appears unused. |
+| [E-MFG-WO-411](/kb/rules/e-mfg-wo-4/#e-mfg-wo-411) | Choosing the default BOM of an item | The outcome of that missing BOM read was not established; it depends on the framework lookup with an empty name. |
 | [E-MFG-WO-417](/kb/rules/e-mfg-wo-4/#e-mfg-wo-417) | Reloading operations of a saved work order | No caller was found in the application. |
 | [E-MFG-WO-426](/kb/rules/e-mfg-wo-4/#e-mfg-wo-426) | Consumed quantity by item for work orders | The exclusion of returns relies on the purpose list; is_return is not filtered. |
 | [E-MFG-WO-439](/kb/rules/e-mfg-wo-4/#e-mfg-wo-439) | Creating job cards on request | The pending quantity checked is the one sent by the client; the server does not recompute it here. |
 | [E-MFG-WO-451](/kb/rules/e-mfg-wo-4/#e-mfg-wo-451) | Operation row lookup by operation and workstation | Appears unused. |
+| [E-MFG-WO-491](/kb/rules/e-mfg-wo-4/#e-mfg-wo-491) | Reservation warehouse of an order that consumes from work in progress without transfer | Whether overriding the finished goods warehouse is intended is not stated in the code. |
 
 ## Bills of material, production planning and scheduling
 
 | Rule | Subject | Open question |
 |---|---|---|
 | [E-MFG-BOM-PLAN-093](/kb/rules/e-mfg-bom-plan-1/#e-mfg-bom-plan-093) | Operation defaults from operation, workstation and type | A precision of 2 is passed to the field update call rather than to the number conversion, so rounding is left to the field. |
-| [E-MFG-BOM-PLAN-141](/kb/rules/e-mfg-bom-plan-2/#e-mfg-bom-plan-141) | STEP file part limit | The refusal for exceeding the limit belongs to the reader function. |
+| [E-MFG-BOM-PLAN-148](/kb/rules/e-mfg-bom-plan-2/#e-mfg-bom-plan-148) | BOM name pattern | The equality reading of the first name filter follows the framework convention that a plain value in a filter mapping means equality; it was not traced through the query builder. |
 | [E-MFG-BOM-PLAN-185](/kb/rules/e-mfg-bom-plan-2/#e-mfg-bom-plan-185) | Writing sub assembly unit cost to parent rows | No Python caller was found. |
+| [E-MFG-BOM-PLAN-280](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-280) | Creating a variant BOM from a template BOM | The mapping code excludes `bom_no` from copying, but the framework mapper in this checkout appears to back-fill an empty excluded link to BOM with the source document name; which value the returned rows actually carry was not established. |
 | [E-MFG-BOM-PLAN-282](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-282) | Values of an appended variant raw material row | The rate is converted to company currency before being stored on a BOM row; whether the BOM's later validation replaces it was not established here. |
-| [E-MFG-BOM-PLAN-288](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-288) | When sub-assembly secondary items are used on a Manufacture entry | In this branch the top BOM's own secondary rows are not fetched by this code; whether they are added elsewhere was not established. |
+| [E-MFG-BOM-PLAN-288](/kb/rules/e-mfg-bom-plan-3/#e-mfg-bom-plan-288) | When sub-assembly secondary items are used on a Manufacture entry | In the sub-assembly branch this function does not fetch the top BOM's own secondary rows; no other step on this path that adds them was found. |
 | [E-MFG-BOM-PLAN-380](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-380) | Retention of cost-update logs | This application's hooks do not register BOM Update Log among the default log clearing types, so the schedule depends on site configuration. |
 | [E-MFG-BOM-PLAN-409](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-409) | Requesting a BOM cost update by hand | Access control rests on the framework's permission checks when the log is inserted and submitted; the function itself has none. |
-| [E-MFG-BOM-PLAN-455](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-455) | Automatic stock reservation on new plans | This step runs after the clearing for disabled reservation and does not itself test `enable_stock_reservation`. |
+| [E-MFG-BOM-PLAN-430](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-430) | Reading Sales Order delivery schedule entries | What the query builder makes of a filter on an empty list was not established from the code. |
 | [E-MFG-BOM-PLAN-459](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-459) | Pending quantity of draft assembly rows | The function's description speaks of rows from neither source, but the condition as written is an or, not an and. |
 | [E-MFG-BOM-PLAN-471](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-471) | Get items into the plan | The consolidation references table is not emptied by this method; the form clears it before calling, so direct callers may accumulate references. |
+| [E-MFG-BOM-PLAN-483](/kb/rules/e-mfg-bom-plan-4/#e-mfg-bom-plan-483) | Recording produced quantity from Work Orders | The sum over no submitted Work Orders would be empty, for example after the only one is cancelled; how that empty value becomes a number before the subtraction was not established from the code. |
 | [E-MFG-BOM-PLAN-493](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-493) | Effects of cancelling a Production Plan | Submitted Work Orders, Material Requests and Purchase Orders are not handled here; whether cancellation is blocked by them depends on the framework's link checks. |
 | [E-MFG-BOM-PLAN-510](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-510) | Creating Work Orders and subcontract orders from a plan | The method does not itself test that the plan is submitted; the form offers the button only for submitted plans. |
 | [E-MFG-BOM-PLAN-518](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-518) | Service item and quantity on subcontract Purchase Order lines | The standard buying defaults (`set_missing_values`: supplier details, price list currency, item details) then run; they belong to the buying package. |
-| [E-MFG-BOM-PLAN-520](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-520) | Creating one Work Order from plan data | With validation switched off it is unclear from the code which step of the insert could still raise `OverProductionError`; the handler may be unreachable. |
+| [E-MFG-BOM-PLAN-520](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-520) | Creating a Work Order from plan data | With validation switched off it is unclear from the code which step of the insert could still raise `OverProductionError`; the handler may be unreachable. |
 | [E-MFG-BOM-PLAN-521](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-521) | Operations and materials of a plan-created Work Order | Operation timing and the remaining defaults are owned by the Work Order package. |
-| [E-MFG-BOM-PLAN-606](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-606) | Sharing the gross BOM quantity over split rows | A purchase row quantity is in the request unit while the BOM quantity is in stock units; the cap compares them directly. |
+| [E-MFG-BOM-PLAN-606](/kb/rules/e-mfg-bom-plan-5/#e-mfg-bom-plan-606) | Sharing the gross BOM quantity over split rows | A purchase row quantity is in the request unit while the BOM quantity is in stock units; the cap compares them directly. |
 | [E-MFG-BOM-PLAN-632](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-632) | Manual reserve and unreserve require write access to the plan | Whether the framework can deliver the plan argument to these methods as an object rather than text was not established. |
 | [E-MFG-BOM-PLAN-635](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-635) | Content of a plan reservation entry and the row it is keyed to | Keying sub-assembly reservations to the finished-good row looks unintended; no test asserts the key, and it should be confirmed against a running system. |
+| [E-MFG-BOM-PLAN-636](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-636) | Allowed quantity check and write-back when a plan reservation is submitted | The effect of the finished-good-row key on `stock_reserved_qty` was derived from the code and was not demonstrated by a test. |
+| [E-MFG-BOM-PLAN-655](/kb/rules/e-mfg-bom-plan-6/#e-mfg-bom-plan-655) | BOM form exchange rates on currency changes | The date passed for the rate is the transaction date or posting date, neither of which is a BOM field; which date the rate service then uses was not traced. |
 
 ## Remaining manufacturing documents and reports
 
 | Rule | Subject | Open question |
 |---|---|---|
+| [E-MFG-REST-075](/kb/rules/e-mfg-rest-1/#e-mfg-rest-075) | Which job card buttons are shown on the dashboard | No style that hides these buttons was found in the application stylesheets searched. |
+| [E-MFG-REST-087](/kb/rules/e-mfg-rest-1/#e-mfg-rest-087) | BOM Operations Time filters | Whether the multi-select control still applies those conditions through its query setting is framework behaviour not present in the repository. |
 | [E-MFG-REST-097](/kb/rules/e-mfg-rest-1/#e-mfg-rest-097) | Process Loss Report filters | Whether the form enforces the `mandatory` property. |
-| [E-MFG-REST-132](/kb/rules/e-mfg-rest-2/#e-mfg-rest-132) | Exchange rate lookup used by Blanket Orders | The exact ordering of stored rate records is decided in a helper not read here. |
+| [E-MFG-REST-100](/kb/rules/e-mfg-rest-1/#e-mfg-rest-100) | Production Planning Report filters | Which of the two the multi-select control applies is framework behaviour not present in the repository. |
+| [E-MFG-REST-114](/kb/rules/e-mfg-rest-1/#e-mfg-rest-114) | Manufacturing dashboard data bundle | No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established. |
+| [E-MFG-REST-115](/kb/rules/e-mfg-rest-1/#e-mfg-rest-115) | Quantity and operation trend charts | No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established. |
+| [E-MFG-REST-116](/kb/rules/e-mfg-rest-1/#e-mfg-rest-116) | Report based dashboard charts and their company | No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established. |
+| [E-MFG-REST-117](/kb/rules/e-mfg-rest-1/#e-mfg-rest-117) | Manufacturing number cards | No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established. |
 | [E-MFG-REST-139](/kb/rules/e-mfg-rest-2/#e-mfg-rest-139) | Which item price is chosen | With a party-specific price and an empty batch context the batch filter matches only prices without a batch. |
-| [E-MFG-REST-265](/kb/rules/e-mfg-rest-3/#e-mfg-rest-265) | Job Card Summary selection | Whether the framework list call applies a default row limit. |
+| [E-MFG-REST-201](/kb/rules/e-mfg-rest-2/#e-mfg-rest-201) | Operating window checks for a scheduled operation | No production caller of this check was found in the checkout; only tests call it. |
+| [E-MFG-REST-202](/kb/rules/e-mfg-rest-2/#e-mfg-rest-202) | Operation must fit into one working slot | No production caller of this check was found in the checkout; only tests call it. |
+| [E-MFG-REST-203](/kb/rules/e-mfg-rest-2/#e-mfg-rest-203) | Operations may not span holidays | No production caller of this check was found in the checkout; only tests call it. |
+| [E-MFG-REST-253](/kb/rules/e-mfg-rest-3/#e-mfg-rest-253) | Downtime Analysis selection and hours | Which of the two dashboard chart definitions is in force on a given installation. |
 | [E-MFG-REST-304](/kb/rules/e-mfg-rest-3/#e-mfg-rest-304) | MRP: component tree of a BOM and quantity per unit | The order of components is the framework default for this query and was not established. |
 | [E-MFG-REST-333](/kb/rules/e-mfg-rest-3/#e-mfg-rest-333) | Process Loss Report: which work orders and figures | The finished goods value is the total incoming value of the entries, which may include value of other incoming lines than the finished item. |
-| [E-MFG-REST-363](/kb/rules/e-mfg-rest-4/#e-mfg-rest-363) | Quality Inspection Summary: rows and filters | A dashboard chart runs this report with no filters; how the framework treats the then empty date range was not established. |
+| [E-MFG-REST-363](/kb/rules/e-mfg-rest-3/#e-mfg-rest-363) | Quality Inspection Summary: rows and filters | A dashboard chart runs this report with no filters; how the framework treats the then empty date range was not established. |
 | [E-MFG-REST-380](/kb/rules/e-mfg-rest-4/#e-mfg-rest-380) | Work Order Summary: run and filters | The dashboard chart settings pass no dates; how the framework supplies them was not established. |
-| [E-MFG-REST-382](/kb/rules/e-mfg-rest-4/#e-mfg-rest-382) | Work Order Summary: age | What the age is for an order with neither an actual nor a planned start date depends on the framework day difference and was not established. |
+| [E-MFG-REST-381](/kb/rules/e-mfg-rest-4/#e-mfg-rest-381) | Work Order Summary: selection by filters | Whether orders lacking an end date are excluded under the Planned Date or Actual Date basis depends on the framework handling of empty values and was not established. |
+| [E-MFG-REST-394](/kb/rules/e-mfg-rest-4/#e-mfg-rest-394) | Operation search without a routing filters by parent name only | No client script that calls this search was found in the checkout. |
 
 ## Subcontracting
 

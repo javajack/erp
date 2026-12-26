@@ -16,9 +16,9 @@ Part 1 of 6 for [Bills of material, production planning and scheduling](/kb/manu
 
 `naming` · trigger `validate` · applies to BOM · confidence high
 
-A BOM is a submittable document whose changes are tracked. It is searched by item and item name, appears in global search and lists newest created first.
+A BOM is a submittable document whose changes are tracked. It is searched by item and item name, appears in global search and lists newest created first. Records of this type may be imported (`allow_import`), and the `image` field serves as the record picture. The type definition declares no naming expression, so record names are assigned by server code.
 
-**Evidence** [bom.json L783–783](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L783-L783) `<module>`; [bom.json L847–847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L847-L847) `<module>`; [bom.json L848–848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L848-L848) `<module>`; [bom.json L849–849](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L849-L849) `<module>`; [bom.json L850–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L850-L850) `<module>`; [bom.json L852–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L852-L852) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`
+**Evidence** [bom.json L783–783](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L783-L783) `<module>`; [bom.json L847–847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L847-L847) `<module>`; [bom.json L848–848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L848-L848) `<module>`; [bom.json L849–849](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L849-L849) `<module>`; [bom.json L850–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L850-L850) `<module>`; [bom.json L852–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L852-L852) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`; [bom.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L3-L3) `<module>`; [bom.json L782–782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L782-L782) `<module>`
 
 ---
 
@@ -28,7 +28,7 @@ A BOM is a submittable document whose changes are tracked. It is searched by ite
 
 `permission` · trigger `validate` · applies to BOM · confidence high
 
-Manufacturing Manager and Manufacturing User may create, read, write, delete, submit, cancel, share, print, email and report. Purchase Manager, Purchase User, Stock Manager and Stock User may only read. Maintenance User, Sales Manager and Sales User have only the select permission.
+Manufacturing Manager and Manufacturing User may create, read, write, delete, submit, cancel, share, print, email and report. Purchase Manager, Purchase User, Stock Manager and Stock User may only read. Maintenance User, Sales Manager and Sales User have only the select permission. No role in this table is given the amend or export right.
 
 **Evidence** [bom.json L790–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L790-L845) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`
 
@@ -64,9 +64,9 @@ A BOM is active (`is_active`) and default (`is_default`) unless unticked. Both f
 
 `data-model` · trigger `validate` · applies to BOM · confidence high
 
-Operations costing (`with_operations`), inspection requirement and alternative items are off by default. Using the sub assembly BOM cost as item rate is on by default and may be changed after submission. The quality inspection template is shown only when inspection is required.
+Operations costing (`with_operations`), inspection requirement and alternative items are off by default. Using the sub assembly BOM cost as item rate is on by default and may be changed after submission. The quality inspection template is shown only when inspection is required. The section holding the inspection fields is hidden on phantom BOMs.
 
-**Evidence** [bom.json L192–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L192-L225) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`
+**Evidence** [bom.json L192–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L192-L225) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`; [bom.json L582–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L582-L587) `<module>`
 
 ---
 
@@ -76,9 +76,9 @@ Operations costing (`with_operations`), inspection requirement and alternative i
 
 `data-model` · trigger `validate` · applies to BOM · confidence high
 
-Company, currency and conversion rate (default 1, 9 decimals) are mandatory. The raw material costing basis is Valuation Rate (default), Last Purchase Rate or Price List and can be changed after submission. The price list, its conversion rate and its read only currency are shown only for the Price List basis.
+Company, currency and conversion rate (default 1, 9 decimals) are mandatory. The raw material costing basis is Valuation Rate (default), Last Purchase Rate or Price List and can be changed after submission. The price list, its conversion rate and its read only currency are shown only for the Price List basis. The whole costing basis and currency section, including these fields, is hidden on phantom BOMs.
 
-**Evidence** [bom.json L233–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L233-L240) `<module>`; [bom.json L249–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L249-L279) `<module>`; [bom.json L517–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L517-L533) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`
+**Evidence** [bom.json L233–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L233-L240) `<module>`; [bom.json L249–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L249-L279) `<module>`; [bom.json L517–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L517-L533) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`; [bom.json L226–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L226-L232) `<module>`
 
 ---
 
@@ -88,9 +88,9 @@ Company, currency and conversion rate (default 1, 9 decimals) are mandatory. The
 
 `data-model` · trigger `validate` · applies to BOM · confidence high
 
-Routing and the operations table are shown only when operations are enabled. The material transfer basis (blank, Work Order by default, or Job Card) is shown when operations are enabled and semi finished goods are not tracked. Tracking semi finished goods (off by default) is offered only with operations and then shows a stage summary.
+Routing and the operations table are shown only when operations are enabled. The material transfer basis (blank, Work Order by default, or Job Card) is shown when operations are enabled and semi finished goods are not tracked. Tracking semi finished goods (off by default) is offered only with operations and then shows a stage summary. The section holding the operations switch, semi finished goods tracking, transfer basis and routing is hidden on phantom BOMs.
 
-**Evidence** [bom.json L241–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L241-L248) `<module>`; [bom.json L280–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L280-L316) `<module>`; [bom.json L643–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L643-L650) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`
+**Evidence** [bom.json L241–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L241-L248) `<module>`; [bom.json L280–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L280-L316) `<module>`; [bom.json L643–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L643-L650) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`; [bom.json L552–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L552-L559) `<module>`
 
 ---
 
@@ -124,9 +124,9 @@ Operating, raw material, secondary item and total costs are read only, each in B
 
 `data-model` · trigger `validate` · applies to BOM · confidence high
 
-Process loss is entered as a non negative percentage; the loss quantity is read only. The section is hidden on phantom BOMs.
+Process loss on a BOM is entered as a non negative percentage (`process_loss_percentage`); the loss quantity (`process_loss_qty`) is non negative and read only. Neither field carries a display condition of its own, and the section they sit in is not hidden on phantom BOMs.
 
-**Evidence** [bom.json L552–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L552-L572) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`
+**Evidence** [bom.json L552–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L552-L572) `<module>`; [bom.py L109–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L109-L180) `<module>`; [bom.json L743–748](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.json#L743-L748) `<module>`
 
 ---
 
@@ -196,7 +196,7 @@ Component rows are a child table with inline editing and bulk edit.
 
 `data-model` · trigger `validate` · applies to BOM Item · confidence high
 
-A component row requires an item and may record an operation (offered when the parent has operations), a source warehouse, description and image from the item. Its sub BOM (`bom_no`) is shown unless the row is set not to explode and is mandatory for phantom items.
+A component row requires an item and may record an operation (offered when the parent BOM has operations) and a source warehouse. The row image is copied from the item and hidden; the description is an ordinary field with no fetch rule in the type definition. The sub BOM (`bom_no`) is shown unless the row is set not to explode (`do_not_explode`) and is mandatory for phantom items (`is_phantom_item`).
 
 **Evidence** [bom_item.json L50–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_item/bom_item.json#L50-L132) `<module>`; [bom_item.py L8–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_item/bom_item.py#L8-L47) `<module>`
 
@@ -244,7 +244,7 @@ A row records alternative allowed, include in manufacturing (from the item), a h
 
 `data-model` · trigger `validate` · applies to BOM Operation · confidence high
 
-An operation row requires an operation and a non negative time in minutes, fetched from the operation's total time when empty. Batch size defaults to 1 and is fetched from the operation when empty. Fixed time means the time does not depend on quantity. The sequence number is shown for routings or BOMs without a routing; equal numbers run in parallel.
+An operation row requires an operation and a non negative time in minutes, fetched from the operation's total time when empty. Batch size defaults to 1 and is fetched from the operation when empty. Fixed time means the time does not depend on quantity. The sequence number is shown for routings or BOMs without a routing; equal numbers run in parallel. The row may also name a workstation (`workstation`) and a workstation type (`workstation_type`), neither mandatory.
 
 **Evidence** [bom_operation.json L47–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.json#L47-L74) `<module>`; [bom_operation.json L89–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.json#L89-L109) `<module>`; [bom_operation.json L142–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.json#L142-L158) `<module>`; [bom_operation.json L201–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.json#L201-L208) `<module>`; [bom_operation.py L8–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.py#L8-L47) `<module>`
 
@@ -280,7 +280,7 @@ When the parent tracks semi finished goods, a row requires the item it produces 
 
 `data-model` · trigger `validate` · applies to BOM Operation · confidence high
 
-A row may be subcontracted or skip material transfer. The work in progress warehouse shows unless transfer is skipped without WIP backflush; the source warehouse shows only when transfer is skipped and not backflushed from WIP. The WIP backflush choice needs skipped transfer, and quality inspection shows when the parent requires inspection.
+A row may be subcontracted or skip material transfer. The work in progress warehouse shows unless transfer is skipped without WIP backflush; the source warehouse shows only when transfer is skipped and not backflushed from WIP. The WIP backflush choice needs skipped transfer, and quality inspection shows when the parent requires inspection. An output warehouse (`fg_warehouse`) is always offered and is not mandatory.
 
 **Evidence** [bom_operation.json L137–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.json#L137-L141) `<module>`; [bom_operation.json L250–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.json#L250-L307) `<module>`; [bom_operation.py L8–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_operation/bom_operation.py#L8-L47) `<module>`
 
@@ -304,7 +304,7 @@ A secondary output row requires a type (Co-Product, By-Product, Scrap or Additio
 
 `data-model` · trigger `validate` · applies to BOM Secondary Item · confidence high
 
-Valuation type is mandatory: Valuation Rate (default), % of Component Cost or Manual. The cost is mandatory, non negative and editable only for Manual. A non negative allocation percentage (default 0) shows only for the percentage type. Process loss percentage is mandatory and non negative; loss quantity is read only; the company currency cost is hidden and read only.
+Valuation type is mandatory: Valuation Rate (default), % of Component Cost or Manual. The cost is mandatory, non negative and editable only for Manual. A non negative allocation percentage (default 0) shows only for the percentage type. Process loss percentage is mandatory and non negative; loss quantity is read only; the company currency cost is hidden and read only. The allocation percentage is also flagged mandatory.
 
 **Evidence** [bom_secondary_item.json L58–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_secondary_item/bom_secondary_item.json#L58-L67) `<module>`; [bom_secondary_item.json L139–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_secondary_item/bom_secondary_item.json#L139-L155) `<module>`; [bom_secondary_item.json L168–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_secondary_item/bom_secondary_item.json#L168-L198) `<module>`; [bom_secondary_item.py L8–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_secondary_item/bom_secondary_item.py#L8-L36) `<module>`
 
@@ -340,9 +340,9 @@ Each exploded row holds item, name, source warehouse, operation, description, st
 
 `naming` · trigger `validate` · applies to BOM Creator · confidence high
 
-A BOM Creator is a submittable, change tracked document named by its naming series, titled by design name and searched by design name and item code.
+A BOM Creator is a submittable, change tracked document named by its naming series, titled by design name and searched by design name and item code. Its title field is the design name, the record may be imported, the list view is the default view, and the record links to the BOMs made from it (through `bom_creator`) and to its revisions (through `previous_revision`).
 
-**Evidence** [bom_creator.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L4-L4) `<module>`; [bom_creator.json L392–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L392-L392) `<module>`; [bom_creator.json L445–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L445-L445) `<module>`; [bom_creator.json L447–447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L447-L447) `<module>`; [bom_creator.json L444–444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L444-L444) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`
+**Evidence** [bom_creator.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L4-L4) `<module>`; [bom_creator.json L392–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L392-L392) `<module>`; [bom_creator.json L445–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L445-L445) `<module>`; [bom_creator.json L447–447](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L447-L447) `<module>`; [bom_creator.json L444–444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L444-L444) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`; [bom_creator.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L3-L3) `<module>`; [bom_creator.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L6-L6) `<module>`; [bom_creator.json L64–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L64-L69) `<module>`; [bom_creator.json L393–404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L393-L404) `<module>`
 
 ---
 
@@ -376,9 +376,9 @@ Only Manufacturing Manager and Manufacturing User have access, with create, read
 
 `data-model` · trigger `validate` · applies to BOM Creator · confidence high
 
-The finished item and company are mandatory; the item may be changed after submission. A STEP or CSV design file may be attached, with the top assembly part number shown when a file exists and an item group for items created from parts. Item name and unit are hidden, read only copies from the item.
+The finished item and company are mandatory; the item may be changed after submission. A STEP or CSV design file may be attached, with the top assembly part number shown when a file exists and an item group for items created from parts. Item name and unit are hidden, read only copies from the item. A project (`project`) may be recorded and is not mandatory.
 
-**Evidence** [bom_creator.json L64–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L64-L98) `<module>`; [bom_creator.json L257–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L257-L279) `<module>`; [bom_creator.json L317–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L317-L335) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`
+**Evidence** [bom_creator.json L64–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L64-L98) `<module>`; [bom_creator.json L257–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L257-L279) `<module>`; [bom_creator.json L317–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L317-L335) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`; [bom_creator.json L274–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L274-L279) `<module>`
 
 ---
 
@@ -388,7 +388,7 @@ The finished item and company are mandatory; the item may be changed after submi
 
 `data-model` · trigger `validate` · applies to BOM Creator · confidence high
 
-Semi finished goods tracking (off) is hidden for phantom products, and the phantom flag hidden when tracking is on. The finished quantity (default 1, non negative, shown with tracking) is the quantity the finished BOM makes, while part quantities are per one finished good. A routing supplies the finished BOM's operations and is hidden for phantom or tracked designs.
+Semi finished goods tracking (off) is hidden for phantom products, and the phantom flag hidden when tracking is on. The finished quantity (default 1, non negative, shown with tracking) is the quantity the finished BOM makes, while part quantities are per one finished good. A routing supplies the finished BOM's operations and is hidden for phantom or tracked designs. The finished quantity (`qty`) is also mandatory. Semi finished goods tracking and the finished quantity may be changed after submission.
 
 **Evidence** [bom_creator.json L99–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L99-L120) `<module>`; [bom_creator.json L280–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L280-L295) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`
 
@@ -412,9 +412,9 @@ The design tree view works on three hidden tables, items, operations and materia
 
 `data-model` · trigger `validate` · applies to BOM Creator · confidence high
 
-The raw material costing basis (mandatory, default Valuation Rate, or Last Purchase Rate or Price List) may change after submission. Price list fields show only for Price List; warehouse based rating and the default warehouse show only for Valuation Rate. Currency is mandatory, conversion rate defaults to 1 with 9 decimals, and total raw material cost is read only.
+The raw material costing basis (mandatory, default Valuation Rate, or Last Purchase Rate or Price List) may change after submission. Price list fields show only for Price List; warehouse based rating and the default warehouse show only for Valuation Rate. Currency is mandatory, conversion rate defaults to 1 with 9 decimals, and total raw material cost is read only. These fields sit on a costing tab that appears only after the record has been saved, and the total raw material cost is not carried to a copy.
 
-**Evidence** [bom_creator.json L160–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L160-L238) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`
+**Evidence** [bom_creator.json L160–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L160-L238) `<module>`; [bom_creator.py L36–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.py#L36-L85) `<module>`; [bom_creator.json L154–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.json#L154-L159) `<module>`
 
 ---
 
@@ -508,9 +508,9 @@ A BOM Update Log is a submittable, change tracked record named `BOM-UPDT-LOG-.##
 
 `data-model` · trigger `validate` · applies to BOM Update Log · confidence high
 
-A log holds current and new BOM, the update type (Replace BOM or Update Cost), a status (Queued, In Progress, Completed, Failed or Cancelled), an error log link, and for cost updates the hidden processed list, batch rows and the current level (hidden once Completed).
+A log holds current and new BOM, the update type (Replace BOM or Update Cost), a status (Queued, In Progress, Completed, Failed or Cancelled), an error log link, and for cost updates the hidden processed list, batch rows and the current level (hidden once Completed). The current BOM, new BOM and error log share a column shown only for the Replace BOM type. The log also records the log it amends (`amended_from`, read only, not copied).
 
-**Evidence** [bom_update_log.json L23–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json#L23-L95) `<module>`; [bom_update_log.py L25–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py#L25-L45) `<module>`
+**Evidence** [bom_update_log.json L23–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json#L23-L95) `<module>`; [bom_update_log.py L25–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py#L25-L45) `<module>`; [bom_update_log.json L39–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json#L39-L43) `<module>`
 
 ---
 
@@ -640,9 +640,9 @@ Company, posting date (default today), series `MPS.YY.-.######` and from date ar
 
 `data-model` · trigger `validate` · applies to Master Production Schedule · confidence high
 
-A schedule may draw on sales orders, material requests and a sales forecast, can restrict to selected items, and has buttons to fetch orders, requests and actual demand into its item rows.
+A Master Production Schedule may draw on sales orders (`sales_orders`), material requests (`material_requests`) and a sales forecast (`sales_forecast`), and can be restricted to selected items (`select_items`). Its buttons fill the sales order table (`get_sales_orders`), the material request table (`get_material_requests`) and, from the actual demand (`get_actual_demand`), the item rows. The record also keeps an `amended_from` link, read only and not copied, although the document type is not submittable.
 
-**Evidence** [master_production_schedule.json L63–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json#L63-L68) `<module>`; [master_production_schedule.json L112–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json#L112-L128) `<module>`; [master_production_schedule.json L152–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json#L152-L182) `<module>`; [master_production_schedule.py L20–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.py#L20-L51) `<module>`
+**Evidence** [master_production_schedule.json L63–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json#L63-L68) `<module>`; [master_production_schedule.json L112–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json#L112-L128) `<module>`; [master_production_schedule.json L152–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json#L152-L182) `<module>`; [master_production_schedule.py L20–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.py#L20-L51) `<module>`; [master_production_schedule.json L142–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json#L142-L151) `<module>`
 
 ---
 
@@ -664,7 +664,7 @@ System Manager, Manufacturing User, Manufacturing Manager, Stock User and Stock 
 
 `data-model` · trigger `validate` · applies to Master Production Schedule Item · confidence high
 
-A schedule row shows item, warehouse, delivery date and cumulative lead time read only, and lets the planned quantity, order release date, BOM and unit be edited.
+A schedule row shows the item, item name, warehouse, delivery date and cumulative lead time read only, and lets the planned quantity (`planned_qty`), order release date, BOM and unit be edited.
 
 **Evidence** [master_production_schedule_item.json L20–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.json#L20-L85) `<module>`; [master_production_schedule_item.py L8–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.py#L8-L29) `<module>`
 
@@ -688,7 +688,7 @@ A Production Plan is a submittable document named by its naming series and liste
 
 `permission` · trigger `validate` · applies to Production Plan · confidence high
 
-Only Manufacturing User is granted rights: create, read, write, delete, submit, cancel, amend, share, print and email.
+Only Manufacturing User is granted rights: create, read, write, delete, submit, cancel, amend, share, print and email. No Manufacturing Manager entry exists, and the Manufacturing User entry grants neither the report nor the export right.
 
 **Evidence** [production_plan.json L472–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L472-L486) `<module>`; [production_plan.py L53–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L53-L129) `<module>`
 
@@ -748,7 +748,7 @@ Sub assemblies can be fetched on drafts with finished goods, optionally combined
 
 `data-model` · trigger `validate` · applies to Production Plan · confidence high
 
-Non stock items, subcontracted items and netting against existing quantities are included by default. Safety stock, minimum order quantity and stock reservation are off. Materials are received into the target warehouse while availability can be checked across an optional group warehouse.
+On a Production Plan, including non stock items (`include_non_stock_items`), including subcontracted items (`include_subcontracted_items`) and `ignore_existing_ordered_qty` are all on by default. Despite its name, `ignore_existing_ordered_qty` when on means the projected quantity is deducted from the BOM requirement. Safety stock (`include_safety_stock`), minimum order quantity (`consider_minimum_order_qty`) and stock reservation (`reserve_stock`) are off. Raw material is received into the target warehouse (`for_warehouse`), while availability can be checked across an optional group warehouse (`raw_material_group_warehouse`). A hidden, read only list of warehouses (`warehouses`) is also kept.
 
 **Evidence** [production_plan.json L225–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L225-L243) `<module>`; [production_plan.json L319–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L319-L352) `<module>`; [production_plan.json L441–452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.json#L441-L452) `<module>`; [production_plan.py L53–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L53-L129) `<module>`
 
@@ -796,7 +796,7 @@ A Sales Forecast is a submittable document named by its naming series that may b
 
 `data-model` · trigger `validate` · applies to Sales Forecast · confidence high
 
-Series `SF.YY.-.######`, company, the selected items, a parent warehouse (whose children are included), from date (default today), number of periods (`demand_number`, default 6) and frequency (Weekly or Monthly, default Monthly) are mandatory.
+Series `SF.YY.-.######`, company, the selected items, a parent warehouse (whose children are included), from date (default today), number of periods (`demand_number`, default 6) and frequency (Weekly or Monthly, default Monthly) are mandatory. A posting date (`posting_date`, default today) is kept and is not mandatory.
 
 **Evidence** [sales_forecast.json L32–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast/sales_forecast.json#L32-L58) `<module>`; [sales_forecast.json L69–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast/sales_forecast.json#L69-L87) `<module>`; [sales_forecast.json L98–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast/sales_forecast.json#L98-L104) `<module>`; [sales_forecast.json L121–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast/sales_forecast.json#L121-L127) `<module>`; [sales_forecast.json L150–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast/sales_forecast.json#L150-L157) `<module>`; [sales_forecast.py L11–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast/sales_forecast.py#L11-L33) `<module>`
 
@@ -832,7 +832,7 @@ System Manager, Sales User, Sales Manager, Manufacturing User and Manufacturing 
 
 `data-model` · trigger `validate` · applies to Sales Forecast Item · confidence high
 
-A forecast row requires an item, shows name, sales unit, delivery date and warehouse read only, and takes a non negative demand quantity.
+A Sales Forecast row requires an item (`item_code`), which is read only. The item name, the sales unit (`uom`, taken from the item sales unit when empty), the delivery date and the warehouse are read only, and the demand quantity (`demand_qty`) is non negative and editable.
 
 **Evidence** [sales_forecast_item.json L17–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json#L17-L72) `<module>`; [sales_forecast_item.py L8–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.py#L8-L26) `<module>`
 
@@ -872,7 +872,7 @@ Choosing an operation on a component row offers only the operations listed in th
 
 `defaulting` · trigger `client` · applies to BOM · confidence high
 
-The finished item picker offers stock items, or non stock items for phantom BOMs, and also excludes fixed assets for phantom ones. Components must be included in manufacturing and not fixed assets. Projects that are Completed or Cancelled are hidden, and project and warehouse pickers are limited to the BOM company.
+On the BOM form the finished item picker offers stock items, or for a phantom BOM non stock items that are also not fixed assets; the fixed asset condition is applied or removed each time the form is refreshed. The component item picker requires items included in manufacturing that are not fixed assets. The project, default source warehouse, default target warehouse and component source warehouse pickers are limited to the BOM company. A filter that hides Completed and Cancelled projects is declared first but is replaced by the company filter set afterwards for the same field, so it has no effect.
 
 **Evidence** [bom.js L65–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L65-L97) `<module>`; [bom.js L110–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L110-L112) `<module>`; [bom.js L147–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L147-L155) `<module>`; [bom.js L433–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L433-L438) `<module>`
 
@@ -942,6 +942,10 @@ When operations and job cards are not enabled in Manufacturing Settings, a BOM w
 
 - `enable_operations_and_job_cards` from Manufacturing Settings
 
+**Edge cases**
+
+- On the design form the tracking box is disabled only while it is unticked.
+
 **Evidence** [bom.js L273–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L273-L292) `<module>`; [bom_creator.js L45–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom_creator/bom_creator.js#L45-L68) `<module>`
 
 ---
@@ -964,7 +968,7 @@ For each operation the summary shows the output item, a last step mark and its r
 
 `defaulting` · trigger `client` · applies to BOM · confidence high
 
-Choosing a default source warehouse writes it to every operation. Changing the default target warehouse writes it to every operation's output warehouse and refetches the cost of Valuation Rate secondary items, which are valued there.
+Choosing a default source warehouse on a BOM writes it to every operation row as `source_warehouse`; clearing the field changes nothing. Changing the default target warehouse, including clearing it, writes the value to every operation row output warehouse (`fg_warehouse`) and refetches the cost of each secondary item whose valuation type is Valuation Rate, because those are valued in that warehouse.
 
 **Evidence** [bom.js L298–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L298-L321) `<module>`
 
@@ -976,7 +980,7 @@ Choosing a default source warehouse writes it to every operation. Changing the d
 
 `automation` · trigger `client` · applies to BOM · confidence high
 
-The finished item can be changed only before first save. Saved, non cancelled BOMs offer Update Cost and Browse BOM; submitted or cancelled ones offer New Version, which opens a copy. Submitted non phantom BOMs offer Work Order, plus Variant BOM for templates and Quality Inspection when inspection is required.
+The finished item can be changed only before first save. Saved, non cancelled BOMs offer Update Cost and Browse BOM; submitted or cancelled ones offer New Version, which opens a copy. Submitted non phantom BOMs offer Work Order, plus Variant BOM for templates and Quality Inspection when inspection is required. New Version makes a browser side copy of the document (`copy_doc`) and opens it unsaved; no server method is called.
 
 **Evidence** [bom.js L323–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L323-L395) `<module>`
 
@@ -1000,7 +1004,7 @@ A draft BOM that allows alternatives and has an alternative enabled row offers t
 
 `automation` · trigger `client` · applies to BOM, Work Order · confidence high
 
-The prompt asks for a variant item (templates only), a quantity to manufacture (default 1, not asked for variant BOMs) and multi level use (default from the BOM, not offered when semi finished goods are tracked, in which case it is off). It then calls the server to make the work order or variant BOM and opens the result.
+The Work Order and Variant BOM buttons open a prompt. It asks for a variant item when the BOM is a template (mandatory, limited to variants of the BOM item). For a Work Order it also asks for the quantity to manufacture (default 1) and, unless semi finished goods are tracked, whether to use multi level BOMs (default taken from the BOM load data `use_multi_level_bom`); the Variant BOM prompt asks for neither. The Work Order call passes the BOM, item, quantity (0 when empty), company, project, the variant rows and the multi level flag, which is forced to 0 when semi finished goods are tracked. The returned document is opened.
 
 **Evidence** [bom.js L441–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L441-L493) `<module>`; [bom.js L495–553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L495-L553) `<module>`
 
@@ -1012,7 +1016,7 @@ The prompt asks for a variant item (templates only), a quantity to manufacture (
 
 `validation` · trigger `client` · applies to BOM, Work Order · confidence high
 
-When components are templates, a table asks for the variant of each, prefilled with quantity per BOM unit times the quantity to make. The table is hidden for multi level use; otherwise every row needs a variant item or the prompt refuses. Picking a variant sets an empty quantity to 1, and picking before choosing a template is refused.
+When any component of the BOM is a template item (`has_variants`), the work order or variant BOM prompt shows a table asking for the variant of each, prefilled with the component quantity divided by the BOM quantity times the quantity to make (1 for the variant BOM prompt, which has no quantity field), with unit, source warehouse and operation. Variants offered are those of the row template item. The table is hidden when multi level use is ticked; otherwise every row needs a variant item or the prompt refuses. Picking a variant sets an empty quantity to 1, and opening the variant picker before a template item is chosen is refused.
 
 **Refused when**
 
@@ -1023,7 +1027,7 @@ When components are templates, a table asks for the variant of each, prefilled w
 
 row quantity = row qty / BOM quantity * quantity to make
 
-**Evidence** [bom.js L555–639](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L555-L639) `<module>`; [bom.js L643–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L643-L675) `<module>`
+**Evidence** [bom.js L555–639](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L555-L639) `<module>`; [bom.js L643–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L643-L675) `<module>`; [bom.js L469–492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L469-L492) `<module>`
 
 ---
 
@@ -1033,7 +1037,7 @@ row quantity = row qty / BOM quantity * quantity to make
 
 `calculation` · trigger `client` · applies to BOM · confidence high
 
-Changing the quantity in the prompt sets each template row quantity to the BOM component quantity times the new quantity divided by the BOM quantity.
+Changing the quantity in the prompt sets each template row quantity to the BOM component quantity times the new quantity divided by the BOM quantity. The component quantities are looked up by item code, so when the BOM lists the same template item more than once every such row takes the quantity of the last one. No rounding is applied.
 
 **Evidence** [bom.js L523–542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L523-L542) `<module>`
 
@@ -1069,7 +1073,7 @@ A price list chosen while the costing basis is not Price List is cleared. Otherw
 
 `calculation` · trigger `client` · applies to BOM · confidence high
 
-Selecting a routing on a BOM with operations replaces the operations with the routing's and recalculates costs; enabling operations with a routing and no rows does the same. Process loss quantity is BOM quantity times loss percentage divided by 100, else zero. Toggling phantom clears the item, unit and components and sets quantity 1.
+Selecting a routing on a BOM with operations replaces the operations with the routing's and recalculates costs; enabling operations with a routing and no rows does the same. Process loss quantity is BOM quantity times loss percentage divided by 100, else zero. Toggling phantom clears the item, unit and components and sets quantity 1. The loss quantity is recomputed only when the percentage is changed in the form, not when the BOM quantity is changed.
 
 **Formula**
 
@@ -1085,7 +1089,7 @@ process_loss_qty = quantity * process_loss_percentage / 100
 
 `automation` · trigger `client` · applies to BOM · confidence high
 
-Changing a row item clears its sub BOM, unit, conversion factor and stock quantity, sets do not explode when it is the BOM item itself, and fetches details from the server using company, sub BOM, quantity, unit, supplier flag and source warehouse (else the default). A company must be chosen first. Rates are not fetched for secondary rows.
+Changing a row item clears its sub BOM, unit, conversion factor and stock quantity, sets do not explode when it is the BOM item itself, and fetches details from the server using company, sub BOM, quantity, unit, supplier flag and source warehouse (else the default). A company must be chosen first. Rates are not fetched for secondary rows. The same handler serves secondary item rows: for them the rate is not requested, and a row whose valuation type is Valuation Rate then has its cost fetched.
 
 **Refused when**
 
@@ -1101,9 +1105,9 @@ Changing a row item clears its sub BOM, unit, conversion factor and stock quanti
 
 `automation` · trigger `client` · applies to BOM · confidence high
 
-Changing sub BOM, do not explode or source warehouse refetches the row details. The alternative allowed flag is copied from the item. Ticking supplier sourced forces the rate to 0, and unticking refetches.
+Changing sub BOM, do not explode or source warehouse refetches the row details. The alternative allowed flag is copied from the item. Ticking supplier sourced forces the rate to 0, and unticking refetches. Typing a rate into a supplier sourced row also resets it to 0.
 
-**Evidence** [bom.js L873–875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L873-L875) `<module>`; [bom.js L1131–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1131-L1170) `<module>`
+**Evidence** [bom.js L873–875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L873-L875) `<module>`; [bom.js L1131–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1131-L1170) `<module>`; [bom.js L1164–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1164-L1170) `<module>`
 
 ---
 
@@ -1125,13 +1129,13 @@ Editing the rate of a row that has a sub BOM shows a message and refetches the d
 
 `calculation` · trigger `client` · applies to BOM · confidence high
 
-Changing quantity sets stock quantity to quantity times conversion factor without rounding. Changing conversion factor rounds both inputs and the result to their precisions and updates costs. Changing quantity also recalculates material and total costs.
+Changing quantity sets stock quantity to quantity times conversion factor without rounding. Changing conversion factor rounds both inputs and the result to their precisions and updates costs. Changing quantity also recalculates material and total costs. After a conversion factor change the form calls the server cost update with saving off, and applies the standard rule that toggles whether the conversion factor can be edited according to whether the unit differs from the stock unit.
 
 **Formula**
 
 stock_qty = qty * conversion_factor
 
-**Evidence** [bom.js L849–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L849-L858) `<module>`; [bom.js L925–928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L925-L928) `<module>`; [bom.js L1140–1144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1140-L1144) `<module>`
+**Evidence** [bom.js L849–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L849-L858) `<module>`; [bom.js L925–928](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L925-L928) `<module>`; [bom.js L1140–1144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1140-L1144) `<module>`; [bom.js L685–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L685-L700) `<module>`; [transaction.js L1896–1907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1896-L1907) `<module>`
 
 ---
 
@@ -1173,13 +1177,13 @@ hour_rate = workstation rate / conversion_rate
 
 `calculation` · trigger `client` · applies to BOM · confidence high
 
-With operations each row costs hour rate times minutes divided by 60, converted by the conversion rate, and cost per unit divides by batch size (1 if none). Rows that are not fixed time and are costed by BOM quantity or batch based operation count per unit cost times BOM quantity in the total. Without operations but finished goods based, the cost is quantity times cost per BOM quantity, company value rounded to 2 decimals.
+With operations each row costs hour rate times minutes divided by 60, converted by the conversion rate, and cost per unit divides by batch size (1 if none). Rows that are not fixed time and are costed by BOM quantity or batch based operation count per unit cost times BOM quantity in the total. Without operations but finished goods based, the cost is quantity times cost per BOM quantity, company value rounded to 2 decimals. The form first resets both totals to zero, so a BOM with neither option shows no operating cost. Row operating cost and company cost are rounded to their field precision while cost per unit is not. The recalculation runs when hour rate, time, batch size, the BOM quantity costing tick or fixed time changes.
 
 **Formula**
 
 row = hour_rate * time_in_mins / 60; batch row total = row / batch_size * quantity
 
-**Evidence** [bom.js L948–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L948-L980) `<module>`
+**Evidence** [bom.js L948–980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L948-L980) `<module>`; [bom.js L863–871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L863-L871) `<module>`
 
 ---
 
@@ -1189,7 +1193,7 @@ row = hour_rate * time_in_mins / 60; batch row total = row / batch_size * quanti
 
 `calculation` · trigger `client` · applies to BOM · confidence high
 
-Each component amount is rate times quantity and the company amount multiplies by the conversion rate, with no rounding. Consumed per unit is stock quantity divided by BOM quantity. Totals are sums of the amounts.
+Each component amount is rate times quantity and the company amount multiplies by the conversion rate, with no rounding. Consumed per unit is stock quantity divided by BOM quantity. Totals are sums of the amounts. The company currency rate (`base_rate`) is set to rate times conversion rate.
 
 **Evidence** [bom.js L983–1011](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L983-L1011) `<module>`
 
@@ -1217,13 +1221,13 @@ cost = (raw_material_cost - own costs) * cost_allocation_per / 100
 
 `calculation` · trigger `client` · applies to BOM · confidence high
 
-Total cost is operating plus raw material less secondary item cost, in both currencies. Costs are recalculated on save and when rows are removed.
+The BOM form total cost is operating cost plus raw material cost less secondary items cost, computed the same way in both currencies. All costs are recalculated on save. Removing an operation row recalculates operating and total cost, removing a component row recalculates raw material and total cost, and changing the BOM quantity recalculates operating and total cost only. The client script has no handler for removing a secondary item row.
 
 **Formula**
 
 total = operating + raw material - secondary
 
-**Evidence** [bom.js L1040–1052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1040-L1052) `<module>`; [bom.js L1172–1175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1172-L1175) `<module>`; [bom.js L1191–1193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1191-L1193) `<module>`; [bom.js L256–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L256-L259) `<module>`
+**Evidence** [bom.js L1040–1052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1040-L1052) `<module>`; [bom.js L1172–1175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1172-L1175) `<module>`; [bom.js L1191–1193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1191-L1193) `<module>`; [bom.js L256–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L256-L259) `<module>`; [bom.js L1224–1241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.js#L1224-L1241) `<module>`
 
 ---
 
@@ -1245,7 +1249,7 @@ Types other than % of Component Cost clear the allocation percentage. Valuation 
 
 `calculation` · trigger `client` · applies to BOM · confidence high
 
-The server rate for item, company and default target warehouse is divided by the conversion rate and multiplied by the stock quantity less loss, where loss is the percentage of stock quantity rounded and capped at the stock quantity. A stale reply is discarded or refetched when item, company, warehouse or type changed.
+The server rate for item, company and default target warehouse is divided by the conversion rate and multiplied by the stock quantity less loss, where loss is the percentage of stock quantity rounded and capped at the stock quantity. A stale reply is discarded or refetched when item, company, warehouse or type changed. The fetch is triggered by the item, valuation type, loss percentage or default target warehouse changing; the client script does not refetch it when the secondary row quantity alone changes.
 
 **Formula**
 
@@ -1285,7 +1289,7 @@ The list shows Template for active template BOMs, else Default, else Active, els
 
 `report` · trigger `client` · applies to BOM · confidence high
 
-The tree view loads children from the server, labels nodes with item code, name and quantity with its unit, allows editing expandable nodes and creating a new BOM when the user may, and offers no adding of nodes.
+The tree view loads children from the server, labels nodes with item code, name and quantity with its unit, allows editing expandable nodes and creating a new BOM when the user may, and offers no adding of nodes. The root node is labelled with the BOM name and other nodes with the item code, the item name is appended when it differs, the unit is the row unit or else the stock unit, and a node without a quantity shows only the item code or value.
 
 **Evidence** [bom_tree.js L1–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom_tree.js#L1-L30) `<module>`; [bom_tree.js L48–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom_tree.js#L48-L69) `<module>`; [bom_tree.js L83–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom_tree.js#L83-L102) `<module>`
 
@@ -1309,9 +1313,9 @@ Before save each finished goods row stores its name as a temporary name so sub a
 
 `defaulting` · trigger `client` · applies to Production Plan · confidence high
 
-Sales orders come from a server query on company and item. Target warehouse must be a non group warehouse of the company, inside the raw material group when set; the group must be a group. Material requests must be submitted, not Stopped, of type Manufacture. Finished items must be stock items and their BOMs submitted BOMs of the item.
+On a Production Plan form, sales orders are offered by a server query on company and item. The target warehouse (`for_warehouse`) must be a non group warehouse of the company, inside the raw material group when one is set, and the raw material group must be a group warehouse. The sub assembly warehouse and the warehouses of finished good and material rows are limited to the company. Material requests must be submitted, not Stopped and of type Manufacture. Finished items must be stock items, and their BOM picker offers submitted, active BOMs of the row item, asking for the item first when none is chosen.
 
-**Evidence** [production_plan.js L31–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L31-L51) `<module>`; [production_plan.js L53–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L53-L97) `<module>`; [production_plan.js L99–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L99-L113) `<module>`
+**Evidence** [production_plan.js L31–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L31-L51) `<module>`; [production_plan.js L53–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L53-L97) `<module>`; [production_plan.js L99–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L99-L113) `<module>`; [queries.py L399–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/queries.py#L399-L406) `bom`
 
 ---
 
@@ -1333,7 +1337,7 @@ Changing the raw material group warehouse while a target warehouse is set clears
 
 `automation` · trigger `client` · applies to Production Plan · confidence high
 
-A submitted plan shows progress and a summary report link. Unless Completed it can be closed or, when Closed, reopened. Not Closed plans offer Work Order or Subcontract PO when rows are pending, and Material Request when some material row quantity exceeds its requested quantity.
+A submitted Production Plan shows a progress bar and a link to the Production Plan Summary report. While its status is not Completed, a Closed plan offers Re-open and any other offers Close; if it is also not Closed it offers Work Order or Subcontract PO when some row is still pending, and Material Request when some material row quantity exceeds its requested quantity. A Completed plan offers none of these actions.
 
 **Evidence** [production_plan.js L123–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L123-L190) `<module>`
 
@@ -1357,7 +1361,7 @@ Finished goods and sub assembly rows are pending when the server supplied pendin
 
 `automation` · trigger `client` · applies to Production Plan, Stock Reservation Entry · confidence high
 
-On submitted plans that reserve stock, sub assembly and raw material sections each offer reserving when a row needs more than is reserved (raw materials compare the BOM requirement), and unreserving and viewing when anything is reserved.
+On a submitted Production Plan with `reserve_stock` on, the sub assembly section offers reserving when a row has `required_qty` greater than `stock_reserved_qty`, and the raw material section when `required_bom_qty` is greater than the reserved quantity. Each section offers unreserving and viewing reserved stock when any of its rows has a reserved quantity above zero.
 
 **Evidence** [production_plan.js L269–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L269-L333) `<module>`
 
@@ -1393,7 +1397,7 @@ Sales orders, material requests, finished goods and sub assemblies are fetched b
 
 `validation` · trigger `client` · applies to Production Plan · confidence high
 
-A target warehouse is required. Fetching replaces the material rows with the server result for that warehouse. The transfer action does the same without source warehouses when existing quantities are not ignored; otherwise it asks for source warehouses, preset to the raw material group.
+Both material actions on the plan form refuse without a target warehouse (`for_warehouse`) and mark it mandatory. Fetching raw materials calls the server with the target warehouse as the only source warehouse and replaces the material rows with the result. The transfer action calls the server with no source warehouses when `ignore_existing_ordered_qty` is off; when it is on it asks for source warehouses of the company, preset to the raw material group, and calls the server with them.
 
 **Refused when**
 
@@ -1437,9 +1441,9 @@ width = total_produced_qty / total_planned_qty * 100
 
 `defaulting` · trigger `client` · applies to Production Plan · confidence high
 
-Choosing a finished item fills the row from the server item data. Choosing a material row warehouse refreshes projected and actual quantity, and changing its request type away from Material Transfer clears the source warehouse.
+Choosing a finished item on a plan copies every field returned by the server item lookup onto the row. Changing a material row warehouse, when the row has an item and the plan a company, refreshes its projected and actual quantity from the pooled stock lookup. Changing a material row request type to anything other than Material Transfer clears its source warehouse (`from_warehouse`).
 
-**Evidence** [production_plan.js L622–673](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L622-L673) `<module>`
+**Evidence** [production_plan.js L622–673](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L622-L673) `<module>`; [production_plan.py L2445–2448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2445-L2448) `get_pooled_bin_details`
 
 ---
 
@@ -1461,9 +1465,9 @@ Choosing a sales order first has the server validate it, then fills the order da
 
 `defaulting` · trigger `client` · applies to Production Plan · confidence high
 
-Changing a sub assembly row warehouse copies it to all sub assembly rows and refreshes actual and projected quantity for the edited row.
+Changing the finished goods warehouse (`fg_warehouse`) of a sub assembly row to a non empty value copies it only into the other sub assembly rows that have no warehouse yet; rows with a warehouse keep it. When the edited row has an item and a warehouse, its actual and projected quantity are then refreshed; other rows are not refreshed.
 
-**Evidence** [production_plan.js L708–734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L708-L734) `<module>`
+**Evidence** [production_plan.js L708–734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.js#L708-L734) `<module>`; [utils.js L298–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L298-L307) `<module>`; [production_plan.py L2445–2448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L2445-L2448) `get_pooled_bin_details`
 
 ---
 
@@ -1473,7 +1477,7 @@ Changing a sub assembly row warehouse copies it to all sub assembly rows and ref
 
 `report` · trigger `client` · applies to Production Plan · confidence high
 
-The list hides Closed plans by default and displays status Submitted as Not Started.
+The list hides Closed plans by default and displays status Submitted as Not Started. Indicator colours are red for Draft, orange for Not Started and In Process, green for Completed, yellow for Material Requested and gray or grey for Cancelled and Closed.
 
 **Evidence** [production_plan_list.js L1–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan_list.js#L1-L23) `<module>`
 

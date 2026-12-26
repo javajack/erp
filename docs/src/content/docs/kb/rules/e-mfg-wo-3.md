@@ -1,5 +1,5 @@
 ---
-title: "E-MFG-WO: rules 241 to 360"
+title: "E-MFG-WO: rules 250 to 370"
 description: "Rule catalogue for Work orders and job cards, part 3 of 4."
 sidebar:
   hidden: true
@@ -10,151 +10,13 @@ pagefind: true
 
 Part 3 of 4 for [Work orders and job cards](/kb/manufacturing/e-mfg-wo/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
-<a id="e-mfg-wo-241"></a>
-
-### E-MFG-WO-241 · Shape of a timer row
-
-`report` · trigger `called-by:get_timer_rows` · applies to Job Card · confidence high
-
-A timer row carries the card's name, status, document status, operation, workstation and For Quantity, plus elapsed seconds, whether it is running, the number of open logs, the assigned employees and the available timer action. The action is left empty for a user without write permission on the card.
-
-**Evidence** [timer.py L199–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L199-L208) `JobCardTimer.as_list_row`; [timer.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L14-L14) `<module>`
-
----
-
-<a id="e-mfg-wo-242"></a>
-
-### E-MFG-WO-242 · Elapsed seconds and running flag of a timer row
-
-`calculation` · trigger `called-by:JobCardTimer.as_list_row` · applies to Job Card · confidence high
-
-Elapsed time is the logged minutes times 60 plus, for every open log, the seconds from its start until now, truncated to whole seconds. A card is shown as running when its last time log is open and it is not paused.
-
-**Edge cases**
-
-- Several operators working in parallel are each counted here, unlike the workstation time calculation, which counts overlapping work once.
-
-**Formula**
-
-elapsed = int(logged_minutes * 60 + sum(now - open start))
-
-**Evidence** [timer.py L210–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L210-L213) `JobCardTimer.get_elapsed_seconds`; [timer.py L215–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L215-L216) `JobCardTimer.is_running`
-
----
-
-<a id="e-mfg-wo-243"></a>
-
-### E-MFG-WO-243 · When a timer row offers no action
-
-`state` · trigger `called-by:JobCardTimer.as_list_row` · applies to Job Card · confidence high
-
-No timer action is offered for a card that is not a draft, is subcontracted, belongs to a Closed or Stopped Work Order, has no remaining quantity, or is still waiting for materials. Quantity remains when For Quantity plus process loss is greater than the total completed quantity.
-
-**Edge cases**
-
-- The remaining quantity test adds the process loss to For Quantity, whereas the job card form compares For Quantity with completed quantity plus process loss.
-
-**Open questions**
-
-- Whether the difference from the form's remaining quantity test is intended was not established.
-
-**Evidence** [timer.py L218–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L218-L225) `JobCardTimer.get_action`; [timer.py L234–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L234-L236) `JobCardTimer.has_remaining_qty`; [job_card.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L46-L46) `<module>`; [job_card.js L824–828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L824-L828) `<module>`
-
-**Tests cited** `TestJobCard.test_no_timer_action_when_work_order_closed_or_stopped`, `TestJobCard.test_job_card_timer_action_edge_cases`
-
----
-
-<a id="e-mfg-wo-244"></a>
-
-### E-MFG-WO-244 · Which timer action is offered: resume, start or pause
-
-`state` · trigger `called-by:JobCardTimer.as_list_row` · applies to Job Card · confidence high
-
-For an eligible card, a paused card offers resume. Otherwise start is offered if the card can be started. Failing that, pause is offered if the quantity yet to manufacture is above zero, and nothing is offered otherwise.
-
-**Evidence** [timer.py L226–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L226-L232) `JobCardTimer.get_action`
-
-**Tests cited** `TestJobCard.test_timer_action_follows_last_time_log`
-
----
-
-<a id="e-mfg-wo-245"></a>
-
-### E-MFG-WO-245 · Materials must be moved before a card can be timed
-
-`validation` · trigger `called-by:JobCardTimer.get_action` · applies to Job Card · confidence high
-
-Materials are treated as ready for a card that skips material transfer or is corrective. Any other card is ready only when no item row has transferred less than its required quantity.
-
-**Evidence** [timer.py L238–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L238-L241) `JobCardTimer.materials_ready`; [timer.py L94–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L94-L96) `attach_timer_summary`
-
----
-
-<a id="e-mfg-wo-246"></a>
-
-### E-MFG-WO-246 · When a card can be started again
-
-`state` · trigger `called-by:JobCardTimer.get_action` · applies to Job Card · confidence high
-
-A card with no time log can always be started. A card with logs can be started again only if it has further cycles, meaning a pending quantity above zero or sub operations, and its last log is not open.
-
-**Evidence** [timer.py L243–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L243-L247) `JobCardTimer.can_start`
-
----
-
-<a id="e-mfg-wo-247"></a>
-
-### E-MFG-WO-247 · Quantity yet to manufacture used by the timer
-
-`calculation` · trigger `called-by:JobCardTimer.get_action` · applies to Job Card · confidence high
-
-The quantity yet to manufacture is For Quantity less the processed quantity. Processed is the Manufactured Qty, or the Total Completed Qty when the manufactured quantity is zero or blank, plus the process loss.
-
-**Formula**
-
-for_quantity - ((manufactured_qty or total_completed_qty) + process_loss_qty)
-
-**Evidence** [timer.py L249–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L249-L252) `JobCardTimer.qty_yet_to_manufacture`
-
----
-
-<a id="e-mfg-wo-248"></a>
-
-### E-MFG-WO-248 · Settings and derived values sent to the work order form
-
-`data-model` · trigger `onload` · applies to Work Order · confidence high
-
-When a Work Order is opened, the form receives these Manufacturing Settings: whether items and quantities may be edited, material consumption, the backflush basis, the work order overproduction percentage and the extra material transfer percentage. It also receives whether job cards can still be created, the target quantity of each operation, the process loss upstream of the finished good, and the Stock Settings flag for stock reservation. A `backflush_based_on` value on the BOM replaces the global backflush basis.
-
-**Evidence** [work_order.py L208–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L208-L227) `WorkOrder.onload`
-
----
-
-<a id="e-mfg-wo-249"></a>
-
-### E-MFG-WO-249 · Target quantity of a work order
-
-`calculation` · trigger `called-by:WorkOrder.get_status` · applies to Work Order · confidence high
-
-The target quantity is the ordered quantity (`qty`). When the order is completed on the basis of Manufactured Qty, the recorded process loss quantity is added, so lost units must be made again.
-
-**Formula**
-
-target = qty + process_loss_qty when complete_work_order_based_on is Manufactured Qty, else qty
-
-**Evidence** [work_order.py L229–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L229-L233) `WorkOrder.target_qty`
-
-**Tests cited** `TestWorkOrder.test_work_order_completed_on_manufactured_qty_makes_lost_qty_again`
-
----
-
 <a id="e-mfg-wo-250"></a>
 
 ### E-MFG-WO-250 · Required material quantity scaled up for the target quantity
 
-`calculation` · trigger `called-by:WorkOrder.target_qty` · applies to Work Order, Stock Entry · confidence high
+`calculation` · trigger `called-by:stock entry pending rows, allowed transfer quantity and pick list allocation` · applies to Work Order, Stock Entry · confidence high
 
-A required material quantity is scaled to the target quantity: the row quantity is increased in proportion to the extra quantity (target less ordered quantity). When there is extra, the result is rounded up for a stock unit that must be a whole number, after first rounding to 9 decimals to remove floating point noise. With no extra, the quantity is returned unrounded.
+A required material quantity is scaled to the order's target quantity (`target_qty`, see [E-MFG-WO-249](/kb/rules/e-mfg-wo-2/#e-mfg-wo-249)): the ordered quantity, plus the process loss quantity when the order is completed on the basis of Manufactured Qty. The row quantity is increased in proportion to the extra quantity (target less ordered quantity). When there is extra, the result is rounded up for a stock unit that must be a whole number, after first rounding to 9 decimals to remove floating point noise. With no extra, the quantity is returned unrounded.
 
 **Porting notes**
 
@@ -164,7 +26,7 @@ A required material quantity is scaled to the target quantity: the row quantity 
 
 required_qty + required_qty * (target - qty) / qty
 
-**Evidence** [work_order.py L235–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L235-L245) `WorkOrder.get_required_qty_for_target`; [stock_entry.py L6559–6564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6559-L6564) `ceil_qty_if_uom_has_whole_number`
+**Evidence** [work_order.py L235–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L235-L245) `WorkOrder.get_required_qty_for_target`; [work_order.py L230–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L230-L233) `WorkOrder.target_qty`; [stock_entry.py L6559–6564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6559-L6564) `ceil_qty_if_uom_has_whole_number`
 
 **Tests cited** `TestWorkOrder.test_material_for_lost_qty_made_again_is_requested_and_reserved`
 
@@ -192,9 +54,9 @@ The secondary items table of a Work Order is computed, not stored. If any submit
 
 ### E-MFG-WO-252 · Secondary items estimated from the BOM
 
-`calculation` · trigger `onload` · applies to Work Order · confidence high
+`calculation` · trigger `called-by:reading the secondary_items property of a Work Order` · applies to Work Order · confidence high
 
-When no submitted stock entry has produced secondary items, the table is estimated from the BOM's secondary items. Each quantity is the BOM row quantity divided by the BOM quantity, times the ordered quantity. Each amount is the company currency cost (`base_cost`) scaled the same way and rounded to the precision of the amount field. Empty rows without an item code are dropped.
+When no submitted stock entry has produced secondary items, the table is estimated from the BOM's secondary items. Each quantity is the BOM row quantity divided by the BOM quantity, times the ordered quantity, without rounding. Each amount is the company currency cost (`base_cost`, blank as zero) times the ordered quantity divided by the BOM quantity, rounded to the precision of the amount field. Rows without an item code, such as the one a BOM without secondary items returns, are dropped.
 
 **Formula**
 
@@ -232,6 +94,11 @@ qty = item qty / bom_qty * qty; amount = base_rate * qty
 
 The create job card button is offered when at least one operation still has quantity without a job card. For each operation the covered quantity is the sum, over draft and submitted job cards of this order, of For Quantity less Pending Qty. The open quantity is the operation's target quantity (its quantity less upstream process loss) minus the covered quantity, rounded to the precision of `completed_qty`, and it must be greater than zero.
 
+**Edge cases**
+
+- The covered quantity query does not exclude corrective job cards, so a corrective card carrying an operation row id reduces the open quantity.
+- Only draft and submitted cards count.
+
 **Evidence** [work_order.py L311–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L311-L331) `WorkOrder.show_create_job_card_button`; [work_order.py L4133–4138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4133-L4138) `get_operation_target_qty`
 
 **Tests cited** `TestJobCard.test_semi_fg_pending_qty_is_left_to_another_job_card`
@@ -244,7 +111,7 @@ The create job card button is offered when at least one operation still has quan
 
 `validation` · trigger `validate` · applies to Work Order · confidence high
 
-On each save a Work Order runs its checks and defaults in a fixed order: production item and BOM checks, the sales order check (skipped for subcontracting inward orders), warehouse defaults and company checks, operation resync from the BOM, operating cost, quantity, transfer basis and operation checks, status, then reservation and date checks. A header source warehouse is then copied to required rows lacking one, whole number units are enforced on required quantity, required items are rebuilt and amounts set, and the sequence and subcontracting inward checks run last.
+On each save a Work Order runs its checks and defaults in a fixed order: production item and BOM checks, the sales order check (skipped for subcontracting inward orders), warehouse defaults and company checks, operation resync from the BOM, operating cost, quantity, transfer basis and operation checks, status, then reservation and date checks. A header source warehouse is then copied to required rows lacking one and whole number units are enforced on required quantity. Required items are regenerated only when there are none or when Manufacturing Settings does not allow editing items and quantities (only quantities are reset if rows exist); otherwise the details of the edited rows are refreshed. Amounts are then set, and the auto reservation, operation sequence and subcontracting inward steps run last.
 
 **Steps**
 
@@ -348,15 +215,11 @@ Unless the order is for a subcontracting inward order, which always reserves the
 
 ### E-MFG-WO-261 · Automatic stock reservation on new work orders
 
-`defaulting` · trigger `validate` · applies to Work Order · confidence medium
+`defaulting` · trigger `validate` · applies to Work Order · confidence high
 
-On a new Work Order, Reserve Stock is switched on when automatic stock reservation is enabled in Stock Settings. It runs after the flag has already been copied to the required rows during the same save.
+On a new Work Order, Reserve Stock is switched on when automatic stock reservation is enabled in Stock Settings. This runs after the header flag has already been copied to the required rows and after the required rows have been rebuilt in the same save, so rows generated during that first validation are appended without the reservation flag; a later validation copies it to them.
 
-**Open questions**
-
-- Whether rows rebuilt after the flag copy carry the reservation flag on the first save was not established.
-
-**Evidence** [work_order.py L431–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L431-L433) `WorkOrder.enable_auto_reserve_stock`; [work_order.py L358–378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L358-L378) `WorkOrder.validate`
+**Evidence** [work_order.py L431–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L431-L433) `WorkOrder.enable_auto_reserve_stock`; [work_order.py L360–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L360-L377) `WorkOrder.validate`; [work_order.py L427–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L427-L429) `WorkOrder.set_reserve_stock`; [work_order.py L2233–2269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2233-L2269) `WorkOrder.set_required_items`
 
 ---
 
@@ -368,7 +231,11 @@ On a new Work Order, Reserve Stock is switched on when automatic stock reservati
 
 Before a Work Order that tracks semi finished goods is saved, every operation's skip material transfer flag is set to the order's skip transfer flag. Other orders are left unchanged.
 
-**Evidence** [work_order.py L438–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L438-L443) `WorkOrder.set_skip_transfer_for_operations`; [work_order.py L435–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L435-L436) `WorkOrder.before_save`
+**Edge cases**
+
+- The step is tied to the save event only; the framework does not run it during the submit action itself.
+
+**Evidence** [work_order.py L438–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L438-L443) `WorkOrder.set_skip_transfer_for_operations`; [work_order.py L435–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L435-L436) `WorkOrder.before_save`; [document.py L1752–1757](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1752-L1757) `Document.run_before_save_methods`
 
 ---
 
@@ -455,7 +322,14 @@ When the order has a source warehouse, every required item without one receives 
 
 On a new order that has neither operations nor required items, the operations are filled from the BOM. On a saved order, a change of BOM or of the multi level BOM option reloads items and operations from the BOM. If only the quantity changed, and the previous quantity was not zero, saved operation times and output quantities are rescaled instead.
 
-**Evidence** [work_order.py L583–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L583-L594) `WorkOrder.sync_operations_with_bom`; [work_order.py L579–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L579-L581) `WorkOrder.reset_use_multi_level_bom`
+**Edge cases**
+
+- The reload after a BOM change rebuilds the required items from scratch, so hand edited rows are lost even when editing is allowed.
+- The reload also fills an empty target warehouse and applies the default source warehouse.
+- A new order that already has operations or required items is left as it is.
+- For a new order only operations are filled here; required items are built later in validation.
+
+**Evidence** [work_order.py L583–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L583-L594) `WorkOrder.sync_operations_with_bom`; [work_order.py L579–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L579-L581) `WorkOrder.reset_use_multi_level_bom`; [work_order.py L2188–2195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2188-L2195) `WorkOrder.get_items_and_operations_from_bom`; [work_order.py L2212–2215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2212-L2215) `WorkOrder.set_required_items`
 
 **Tests cited** `TestWorkOrder.test_draft_bom_change_resets_operating_cost`
 
@@ -533,6 +407,11 @@ Once the order is being submitted or is submitted, each operation must name a wo
 
 A Work Order linked to a Sales Order requires that order not to be on hold or closed, to be submitted, not to skip delivery notes, and to contain the production item directly or as a bundle component; a given sales line narrows the match. If no direct or bundle match exists, the packed item lines are searched. Orders created for a production plan sub assembly are not checked.
 
+**Conditions**
+
+- The order is not for a subcontracting inward order and not for a production plan sub assembly.
+- A `sales_order` is set.
+
 **Refused when**
 
 - The sales order is Closed or On Hold
@@ -541,7 +420,7 @@ A Work Order linked to a Sales Order requires that order not to be on hold or cl
 
 - When the order comes from a material request of a production plan that names a main item, that main item is used instead of the production item for matching.
 
-**Evidence** [work_order.py L642–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L642-L716) `WorkOrder.validate_sales_order`; [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`
+**Evidence** [work_order.py L642–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L642-L716) `WorkOrder.validate_sales_order`; [work_order.py L345–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L345-L346) `WorkOrder.validate`; [utils.py L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/utils.py#L127-L138) `check_on_hold_or_closed_status`
 
 ---
 
@@ -663,13 +542,14 @@ The target warehouse, the work in progress warehouse and each distinct source wa
 
 ### E-MFG-WO-281 · Work order operating cost totals
 
-`calculation` · trigger `validate` · applies to Work Order · confidence high
+`calculation` · trigger `validate; called-by:job card roll up into the work order, corrective cost update, job card Manufacture entry and WorkOrder.calculate_time` · applies to Work Order · confidence high
 
 Planned and actual operating cost are the sums of the operation rows' costs. The total operating cost is the additional operating cost plus the actual cost, or the planned cost when the actual cost is zero, plus the corrective operation cost, rounded to the precision of `total_operating_cost`.
 
 **Porting notes**
 
 - It is also recalculated by job card updates and before building a job card Manufacture entry.
+- The planned and actual sums are not rounded themselves; only the total is rounded.
 
 **Formula**
 
@@ -687,7 +567,7 @@ total = round(additional_operating_cost + (actual or planned) + corrective_opera
 
 `calculation` · trigger `called-by:WorkOrder.calculate_operating_cost` · applies to Work Order · confidence high
 
-A row with a workstation takes the workstation's hour rate when it has none or when its rate is stale. Planned cost is the hour rate times the planned minutes divided by 60. Actual cost is the sum from the operation's job cards when there is one, else the hour rate times the actual operation minutes divided by 60. Each is rounded to its own field precision.
+A row with a workstation takes the workstation's hour rate when it has none or when its rate is stale; the rate is read from the workstation with a per request cache and is zero when the workstation has none. Planned cost is the hour rate times the planned minutes divided by 60. Actual cost is the sum from the operation's job cards when there is one, else the hour rate times the actual operation minutes divided by 60. Each is rounded to its own field precision.
 
 **Formula**
 
@@ -737,7 +617,7 @@ cost per operation = sum(total_time_in_mins * rate / 60)
 
 `validation` · trigger `called-by:WorkOrder.validate_sales_order` · applies to Work Order, Sales Order · confidence high
 
-The sales quantity of the item is the stock quantity of its submitted sales lines plus its submitted packed item lines. The allowance percentage for sales orders is added, and the quantity already counted by other submitted work orders of the same item and sales order, excluding sub assembly orders, is deducted. The result is grossed up for the planned process loss, and the order quantity, rounded to its precision, may not exceed it.
+The sales quantity of the item is the stock quantity of its submitted sales lines plus its submitted packed item lines, over the whole Sales Order. The allowance percentage for sales orders is added, and what other submitted work orders of the same item and sales order already count, excluding sub assembly orders, is deducted. A Closed order counts its produced quantity; any other counts the larger of its produced quantity and its quantity less loss, where the loss is the larger of the planned loss of its plan row and its recorded loss (ignored when completed on Manufactured Qty). The result is grossed up for this order's planned process loss, and the order quantity, rounded to its precision, may not exceed it.
 
 **Settings**
 
@@ -747,31 +627,18 @@ The sales quantity of the item is the stock quantity of its submitted sales line
 
 - The order quantity exceeds what the sales order still allows; the message names the item and the sales order quantity with its unit
 
+**Edge cases**
+
+- The linked sales line is not used to narrow the quantities.
+- The production item itself is matched, not a main item substituted from a material request plan.
+
 **Formula**
 
 max = (so_qty * (1 + percentage / 100) - counted) grossed up for loss; require round(qty) &lt;= round(max)
 
-**Evidence** [work_order.py L859–909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L859-L909) `WorkOrder.validate_work_order_against_so`
+**Evidence** [work_order.py L859–909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L859-L909) `WorkOrder.validate_work_order_against_so`; [work_order.py L3968–3979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3968-L3979) `qty_against_sales_order`
 
 **Tests cited** `TestWorkOrder.test_over_production_for_sales_order`, `TestWorkOrder.test_sales_order_row_work_order_qty_is_per_row`
-
----
-
-<a id="e-mfg-wo-286"></a>
-
-### E-MFG-WO-286 · Quantity another work order counts against a sales order
-
-`calculation` · trigger `called-by:WorkOrder.validate_work_order_against_so` · applies to Work Order, Sales Order · confidence high
-
-A Closed order counts only its produced quantity. Any other order counts the larger of its produced quantity and its quantity less loss, where loss is the larger of the planned loss from its production plan item and the recorded loss. The recorded loss is ignored for orders completed on Manufactured Qty.
-
-**Formula**
-
-Closed: produced_qty; else max(produced_qty, qty - max(planned loss, recorded loss))
-
-**Evidence** [work_order.py L3968–3975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3968-L3975) `qty_against_sales_order`; [work_order.py L3978–3979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3978-L3979) `counted_process_loss_qty`
-
-**Tests cited** `TestWorkOrder.test_sales_order_work_order_qty_follows_recorded_process_loss`, `TestWorkOrder.test_sales_order_counts_planned_process_loss_from_production_plan`, `TestWorkOrder.test_closed_work_order_keeps_produced_qty_on_sales_order`
 
 ---
 
@@ -803,9 +670,14 @@ For a submitted order the material transferred quantity is first recalculated, u
 
 **Conditions**
 
-- It runs on stop, resume and close actions, after stock entry postings, from reservation quantity updates and from production plan updates
+- It runs on stop, resume and close actions, after stock entry postings, from stock reservation updates and from production plan updates.
 
-**Evidence** [work_order.py L918–931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L918-L931) `WorkOrder.update_status`; [work_order.py L2327–2335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2327-L2335) `WorkOrder.refresh_material_transferred_for_manufacturing`
+**Edge cases**
+
+- The material transferred quantity is refreshed for a submitted order even when its status is Closed.
+- Stopped or Closed passed by the caller is also the value returned for a Closed order.
+
+**Evidence** [work_order.py L918–931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L918-L931) `WorkOrder.update_status`; [work_order.py L2327–2335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2327-L2335) `WorkOrder.refresh_material_transferred_for_manufacturing`; [work_order.py L4007–4008](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4007-L4008) `stop_unstop`; [work_order.py L4090–4091](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4090-L4091) `close_work_order`; [stock_entry.py L3882–3882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3882-L3882) `StockEntry.update_work_order`; [work_order.py L1270–1270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1270-L1270) `WorkOrder.update_production_plan_status`
 
 **Tests cited** `TestWorkOrder.test_close_work_order`
 
@@ -827,7 +699,7 @@ After the status step, the required item quantities are updated. For a submitted
 
 ### E-MFG-WO-290 · Base status of a work order from document state and activity
 
-`state` · trigger `called-by:WorkOrder.validate` · applies to Work Order · confidence high
+`state` · trigger `called-by:WorkOrder.validate, update_status, refresh_status, job card roll up and stock reservation updates` · applies to Work Order · confidence high
 
 A draft order is Draft and a cancelled order is Cancelled. A submitted Closed order stays Closed, and Stopped is kept at this stage. Any other submitted order is Not Started, becomes In Process when material has been transferred or consumed, and Completed when produced quantity plus process loss, rounded to the produced quantity precision, reaches the target quantity.
 
@@ -845,15 +717,17 @@ Completed when round(round(produced_qty) + round(process_loss_qty)) &gt;= round(
 
 ### E-MFG-WO-291 · Skip transfer and operation progress override the base status
 
-`state` · trigger `called-by:WorkOrder.get_status` · applies to Work Order · confidence medium
+`state` · trigger `called-by:WorkOrder.get_status` · applies to Work Order · confidence high
 
 If transfer is skipped, something has been produced, and produced plus loss is still below the target, the status becomes In Process. Then, for any status other than Completed, if any operation is not Pending the status becomes In Process. These overrides also apply to orders whose earlier status was Stopped, Cancelled or Draft.
 
-**Open questions**
+**Edge cases**
 
-- Because a Stopped order with operations in progress is turned into In Process by this step, callers that pass Stopped explicitly avoid this computation; whether other paths can overwrite Stopped was not fully established.
+- An order without operations is not changed by the operation test.
+- A submitted Closed order returns before these overrides.
+- The stop action stores the requested Stopped without computing, but reservation updates and the job card roll up store the computed status without a Stopped guard, so a Stopped order with a non Pending operation can then show In Process.
 
-**Evidence** [work_order.py L967–975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L967-L975) `WorkOrder.get_status`
+**Evidence** [work_order.py L944–975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L944-L975) `WorkOrder.get_status`; [work_order.py L924–931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L924-L931) `WorkOrder.update_status`; [work_order.py L3411–3413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3411-L3413) `unreserve_stock_for_work_order`; [job_card.py L1455–1456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1455-L1456) `JobCard.update_work_order_data`
 
 **Tests cited** `TestWorkOrder.test_skip_transfer_work_order_completed_with_fractional_process_loss`
 
@@ -877,7 +751,7 @@ An order that would be Not Started and reserves stock shows Stock Reserved or St
 
 ### E-MFG-WO-293 · Refreshing a status without overwriting a concurrent change
 
-`state` · trigger `called-by:WorkOrder.update_status` · applies to Work Order · confidence high
+`state` · trigger `called-by:WorkOrder.update_status, release of reservations for subcontract transfers and subcontracting order updates` · applies to Work Order · confidence high
 
 The computed status is saved only if it differs from the one in memory. The stored status is then read with a row lock, and the new value is written only if the stored one still equals the in memory status and is neither Stopped nor Closed.
 
@@ -960,7 +834,7 @@ round(qty, plus loss for manufacture) &lt;= round(target_qty + percentage / 100 
 
 `automation` · trigger `called-by:StockEntry.update_work_order` · applies to Work Order, Production Plan, Sales Order · confidence high
 
-Manufactured quantity may not fall below the disassembled quantity. For an order from a production plan, the plan row limit is checked again with the process loss, and the plan's sub assembly produced quantity and status are updated. Sales order produced quantity is updated for orders linked to a sales line that are not sub assemblies. Finally, a nonzero additional transferred quantity is validated.
+For the manufacture figure, the manufactured quantity may not fall below the disassembled quantity; after it is written, an order from a production plan has its plan row limit checked again with the process loss. After each figure, the produced quantity of the linked sales order line is updated for orders that are not sub assemblies. When all figures are done, the work order quantity on the sales order is recomputed, a plan order updates the sub assembly produced quantity and the plan status, and a nonzero additional transferred quantity is validated.
 
 **Evidence** [work_order.py L1117–1138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1117-L1138) `WorkOrder.update_work_order_qty`
 
@@ -1046,7 +920,7 @@ The quantity for a purpose is summed over submitted stock entries of the order, 
 
 ### E-MFG-WO-302 · Updating the work order process loss under plan locking
 
-`state` · trigger `called-by:WorkOrder.update_work_order_qty` · applies to Work Order, Production Plan · confidence high
+`state` · trigger `called-by:WorkOrder.update_work_order_qty; called-by:job card roll up when semi finished goods are tracked` · applies to Work Order, Production Plan · confidence high
 
 The process loss quantity is recomputed and written to the order. For a submitted order from a production plan, the plan row is locked first; if the new loss is smaller than the stored one, read with a lock, the plan quantity limit is checked again because replacement orders may already have used the recorded loss.
 
@@ -1058,7 +932,7 @@ The process loss quantity is recomputed and written to the order. For a submitte
 
 - The plan row is locked before the order row, and other writers must follow the same order to avoid deadlocks.
 
-**Evidence** [work_order.py L1213–1227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1213-L1227) `WorkOrder.set_process_loss_qty`
+**Evidence** [work_order.py L1213–1227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1213-L1227) `WorkOrder.set_process_loss_qty`; [job_card.py L1451–1453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1451-L1453) `JobCard.update_work_order_data`
 
 ---
 
@@ -1100,9 +974,9 @@ When semi finished goods are tracked, the order's process loss is the sum of all
 
 `integration` · trigger `called-by:WorkOrder.update_work_order_qty` · applies to Work Order, Production Plan · confidence high
 
-The produced quantity of all submitted work orders for the same plan item is summed, or zero when the order is not tied to a plan item. The order's status is updated, and the Production Plan, with permission checks bypassed, updates its produced and pending quantities for that item.
+The produced quantity of all submitted work orders for the same plan item is summed, or zero when the order is not tied to a plan item. The order's status is updated, and the Production Plan, with permission checks bypassed, sets on that plan item the produced quantity and a pending quantity equal to planned less produced (not floored at zero), then recomputes its total produced quantity and status.
 
-**Evidence** [work_order.py L1252–1271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1252-L1271) `WorkOrder.update_production_plan_status`
+**Evidence** [work_order.py L1252–1271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1252-L1271) `WorkOrder.update_production_plan_status`; [production_plan.py L696–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/production_plan.py#L696-L704) `ProductionPlan.update_produced_pending_qty`
 
 ---
 
@@ -1142,7 +1016,7 @@ For an order from a production plan, the quantity is first checked against the r
 
 ### E-MFG-WO-308 · Work order quantity limit on a production plan row
 
-`validation` · trigger `called-by:WorkOrder.before_submit` · applies to Work Order, Production Plan · confidence high
+`validation` · trigger `called-by:WorkOrder.before_submit, update_work_order_qty and set_process_loss_qty` · applies to Work Order, Production Plan · confidence high
 
 A plan referencing order must point to exactly one plan item or sub assembly row of its plan, which is locked. The maximum is the row's order quantity (grossed up for planned loss) plus the work order overproduction percentage, less what other submitted orders already commit, rounded up for whole number units and to the quantity precision. The order's committed quantity may not exceed it.
 
@@ -1160,7 +1034,7 @@ A plan referencing order must point to exactly one plan item or sub assembly row
 
 committed &lt;= round(order_qty * (1 + allowance / 100) - committed by others)
 
-**Evidence** [work_order_quantities.py L19–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/work_order_quantities.py#L19-L62) `ProductionPlanWorkOrderQuantities.validate_work_order`; [work_order_quantities.py L64–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/work_order_quantities.py#L64-L98) `ProductionPlanWorkOrderQuantities.lock_plan_row`; [work_order.py L1287–1288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1287-L1288) `WorkOrder.before_submit`
+**Evidence** [work_order_quantities.py L19–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/work_order_quantities.py#L19-L62) `ProductionPlanWorkOrderQuantities.validate_work_order`; [work_order_quantities.py L64–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan/work_order_quantities.py#L64-L98) `ProductionPlanWorkOrderQuantities.lock_plan_row`; [work_order.py L1287–1288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1287-L1288) `WorkOrder.before_submit`; [work_order.py L1118–1121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1118-L1121) `WorkOrder.update_work_order_qty`; [work_order.py L1224–1226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1224-L1226) `WorkOrder.set_process_loss_qty`
 
 ---
 
@@ -1190,7 +1064,7 @@ Submitting a Work Order validates its warehouses, then updates the quantity on l
 
 `state` · trigger `on_cancel` · applies to Work Order · confidence high
 
-Cancellation is refused for a Stopped order or when any submitted stock entry exists against it. Otherwise the status is set to Cancelled and the closing clean up runs.
+Cancellation is refused for a Stopped order or when any submitted stock entry exists against it. Otherwise the status is written as Cancelled and the closing clean up runs ([E-MFG-WO-311](/kb/rules/e-mfg-wo-3/#e-mfg-wo-311)).
 
 **Refused when**
 
@@ -1239,7 +1113,7 @@ Every draft Job Card of the order is discarded with permission checks bypassed. 
 
 `automation` · trigger `called-by:WorkOrder.on_submit` · applies to Work Order, Stock Reservation Entry · confidence high
 
-Reservations are processed for the order and the status is recomputed. A cancelled or Closed order has its reservations cancelled. A submitted order takes over reservations from its production plan or subcontracting inward order when they exist, and otherwise creates new ones.
+Reservations are processed for the order and the status is recomputed and stored (see [E-MFG-WO-404](/kb/rules/e-mfg-wo-4/#e-mfg-wo-404) for the branches by order state). A cancelled or Closed order has its reservations cancelled. A submitted order takes over the reservations of its production plan when that plan holds reserved stock; otherwise a subcontracting inward order's reservations are taken over, after the surplus quantity is worked out, whether or not any exist; otherwise new reservations are created and the user is told.
 
 **Conditions**
 
@@ -1465,7 +1339,7 @@ With two or more job cards for one operation, the operation's planned start is t
 
 `automation` · trigger `called-by:WorkOrder.create_job_card` · applies to Work Order, Job Card · confidence high
 
-Tentative operation times are set and the job card is inserted. With capacity planning, the operation's planned start and end are replaced by the first and last scheduled time log of the card. If that end is more days after the order's planned start than the planning horizon, submission is refused; otherwise the operation row is saved.
+Tentative operation times are set and the job card is inserted. With capacity planning, the operation's planned start and end are replaced by the first and last scheduled time log of the card; if that end is more days after the order's planned start than the planning horizon, submission is refused, else the operation row is saved. Without capacity planning the tentative times are not saved on the operation row by this step, although they still feed the order's planned end date.
 
 **Conditions**
 
@@ -1502,6 +1376,10 @@ The first operation starts at the order's planned start. An operation with the s
 **Refused when**
 
 - The computed start equals the end, meaning the operation has no duration
+
+**Edge cases**
+
+- Later operations build on the earlier rows' times as already replaced by capacity scheduling.
 
 **Formula**
 
@@ -1574,6 +1452,10 @@ For an order tied to a plan item or sub assembly row, the quantities of all subm
 
 - Also runs on cancel and close
 
+**Edge cases**
+
+- Closed orders are submitted documents and so still count in the ordered quantity.
+
 **Formula**
 
 ordered_qty = sum(qty of submitted orders for the row)
@@ -1594,6 +1476,10 @@ If the order's plan item has its own sales order, or the order has no plan, or t
 
 - Runs on submit, cancel, close, quantity roll up and job card updates
 
+**Edge cases**
+
+- A sub assembly order of a plan with references has no plan item and also takes the plan reference path, where normally no reference matches.
+
 **Evidence** [work_order.py L1769–1781](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1769-L1781) `WorkOrder.update_work_order_qty_in_sales_orders`
 
 ---
@@ -1602,15 +1488,23 @@ If the order's plan item has its own sales order, or the order has no plan, or t
 
 ### E-MFG-WO-333 · Work order quantity written to a sales order line
 
-`calculation` · trigger `called-by:WorkOrder.update_work_order_qty_in_sales_orders` · applies to Work Order, Sales Order · confidence high
+`calculation` · trigger `called-by:WorkOrder.update_work_order_qty_in_sales_orders` · applies to Work Order, Sales Order · confidence medium
 
-Orders with neither a sales order nor a sales line, and sub assembly orders, are skipped. The counted quantity of all submitted orders for the same sales order and line (same bundle item, or else same production item) is divided by the total component quantity of the product bundle, taken as 1 when there is no bundle or the total is zero, and rounded to the precision of `work_order_qty` on the line.
+Orders with neither a sales order nor a sales line, and sub assembly orders, are skipped. The counted quantity of all submitted orders for the same sales order and line (same bundle item, or else same production item) is divided by a bundle divisor and rounded to the precision of `work_order_qty` on the line. The divisor is meant to be the total component quantity of the product bundle, but the bundle name is escaped into a quoted literal and then passed as a query parameter, which quotes it again; the lookup therefore normally finds no rows and the divisor stays 1.
+
+**Edge cases**
+
+- A bundle line receives the raw component quantity sum rather than the number of bundle sets.
+
+**Open questions**
+
+- The double escaping of the bundle name was established by reading the code, not by running it; decide whether a re-implementation should divide by the bundle component total as evidently intended.
 
 **Formula**
 
 work_order_qty = round(counted / bundle total)
 
-**Evidence** [work_order.py L1783–1809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1783-L1809) `WorkOrder.update_work_order_qty_in_so`; [work_order.py L1811–1830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1811-L1830) `WorkOrder.get_work_order_qty_against_sales_order`
+**Evidence** [work_order.py L1783–1809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1783-L1809) `WorkOrder.update_work_order_qty_in_so`; [work_order.py L1811–1830](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1811-L1830) `WorkOrder.get_work_order_qty_against_sales_order`; [database.py L284–288](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L284-L288) `Database.sql`; [database.py L262–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/mariadb/database.py#L262-L265) `MariaDBDatabase.escape`
 
 **Tests cited** `TestWorkOrder.test_sales_order_row_work_order_qty_is_per_row`
 
@@ -1620,13 +1514,17 @@ work_order_qty = round(counted / bundle total)
 
 ### E-MFG-WO-334 · Allocating work order quantity over combined sales order references
 
-`calculation` · trigger `called-by:WorkOrder.update_work_order_qty_in_sales_orders` · applies to Work Order, Sales Order, Production Plan · confidence high
+`calculation` · trigger `called-by:WorkOrder.update_work_order_qty_in_sales_orders` · applies to Work Order, Sales Order, Production Plan · confidence medium
 
-The counted quantity of the plan item's submitted orders that are not Closed is distributed over the plan references matching the plan item's sales line, in order, each receiving at most its reference quantity. Each share, divided by the bundle component total (1 if none or zero), is written to that sales line without rounding.
+The counted quantity of the plan item's submitted orders that are not Closed is distributed over the plan references matching the plan item's sales line, in order, each receiving at most its reference quantity. Each share, divided by the bundle divisor, is written to that sales line without rounding. The divisor lookup is written the same way as for a single sales line ([E-MFG-WO-333](/kb/rules/e-mfg-wo-3/#e-mfg-wo-333)), so for a bundle it normally stays 1.
 
 **Edge cases**
 
 - References receive zero once the quantity is exhausted.
+
+**Open questions**
+
+- Whether the bundle divisor is ever other than 1 depends on the double escaping described in [E-MFG-WO-333](/kb/rules/e-mfg-wo-3/#e-mfg-wo-333).
 
 **Formula**
 
@@ -1672,7 +1570,7 @@ Existing operation rows are cleared. Nothing is loaded without a BOM, or for a s
 
 `calculation` · trigger `called-by:WorkOrder.set_work_order_operations` · applies to Work Order, BOM · confidence high
 
-For a sub assembly BOM the units needed per finished good are its exploded quantity divided by its good quantity (quantity less process loss, ignored for phantom BOMs). A non fixed operation time is first made per finished good: for batch based or BOM quantity costed operations with a batch size, time times units divided by batch size; otherwise time times that factor for sub assemblies, or time divided by BOM quantity for the top BOM. When semi finished goods are tracked, a missing sequence number takes the row number.
+For each sub assembly BOM, the number of BOM runs per finished good is its exploded quantity divided by its good quantity (quantity less process loss, ignored for phantom BOMs), and the units of sub assembly per finished good are those runs times the BOM quantity (1 for the top BOM). A non fixed operation time is made per finished good: for operations that create cards by batch size or are costed on BOM quantity, and have a batch size, time times units divided by batch size; otherwise time times runs for a sub assembly, or time divided by BOM quantity for the top BOM. When semi finished goods are tracked, a missing sequence number takes the row number.
 
 **Evidence** [work_order.py L1938–1961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L1938-L1961) `WorkOrder.set_work_order_operations`; [work_order.py L3961–3965](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3961-L3965) `get_operation_time_per_unit`; [bom.py L2688–2690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2688-L2690) `get_exploded_good_qty`; [bom.py L2683–2685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2683-L2685) `get_good_qty`
 
@@ -1698,7 +1596,7 @@ Each operation row copies the BOM operation's operation, description, workstatio
 
 `calculation` · trigger `called-by:WorkOrder.set_work_order_operations` · applies to Work Order · confidence high
 
-A semi finished goods operation with an output quantity keeps the BOM batch size. Otherwise the batch size is divided by the units needed per finished good, rounded to 9 decimals, and used only if it is a whole number; else the BOM batch size is kept.
+A semi finished goods operation with an output quantity keeps the BOM batch size. Otherwise the batch size is divided by the units of the BOM's item needed per finished good (1 for the top BOM), rounded to 9 decimals, and used only if it is a whole number; else the BOM batch size is kept.
 
 **Formula**
 
@@ -1728,7 +1626,7 @@ An output quantity is set only for an operation with its own finished good, diff
 
 ### E-MFG-WO-341 · Default warehouses of semi finished goods operations
 
-`defaulting` · trigger `validate` · applies to Work Order · confidence high
+`defaulting` · trigger `validate and WorkOrder.set_work_order_operations` · applies to Work Order · confidence high
 
 For orders tracking semi finished goods, each operation without a source warehouse takes the order's source warehouse, and without a work in progress warehouse takes the order's. A missing output warehouse is the order's target warehouse for the last row and the order's source warehouse for earlier rows.
 
@@ -1774,7 +1672,7 @@ This helper returns the dates of the workstation's holiday list in date order, w
 
 `state` · trigger `called-by:JobCard.update_work_order_data` · applies to Work Order, Job Card · confidence high
 
-For each operation, processed quantity is completed plus process loss, rounded to the precision of `completed_qty`. It is Pending when nothing is processed and the target (operation quantity less upstream loss) is nonzero, Work in Progress when below the target, and Completed when it equals the operation quantity or is within the overproduction allowance. Above the allowance it is refused only for the operation being updated; other rows are marked Completed.
+For each operation, processed quantity is completed plus process loss, rounded to the precision of `completed_qty`. It is Pending when nothing is processed and the target (operation quantity less upstream loss) is nonzero, Work in Progress when below the target, and Completed when at or above the target: equal to the operation quantity, within the overproduction allowance, or between target and operation quantity. Above the allowance it is refused only for the operation being updated; other rows are marked Completed. When no operation is named, as in the data patch that recomputes statuses, nothing is refused.
 
 **Settings**
 
@@ -1801,6 +1699,10 @@ max allowed = operation qty * (1 + percentage / 100)
 `calculation` · trigger `called-by:JobCard.update_work_order_data` · applies to Work Order · confidence high
 
 With operations, the order's actual start is the earliest operation start and its actual end the latest operation end; a date with no operation values is left unchanged. The lead time is then derived.
+
+**Edge cases**
+
+- The method does not itself save these values for orders with operations; the caller saves the document.
 
 **Evidence** [work_order.py L2058–2066](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2058-L2066) `WorkOrder.set_actual_dates`; [work_order.py L2087–2087](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2087-L2087) `WorkOrder.set_actual_dates`
 
@@ -2016,6 +1918,10 @@ With a BOM and a quantity, the BOM items scaled to the order quantity (exploded 
 
 A row takes the BOM item's source warehouse, else the order's, else the item's default, else the item group default. The order's source warehouse overrides all when a caller asks to reset source warehouses, or when it is set and either the order is subcontracting inward or it differs from the BOM's default. In an inward order, items not customer provided use the item's default warehouse.
 
+**Edge cases**
+
+- When a source warehouse reset is requested while the order has no source warehouse, the row source is left blank.
+
 **Evidence** [work_order.py L2233–2262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2233-L2262) `WorkOrder.set_required_items`; [work_order.py L2268–2271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2268-L2271) `WorkOrder.set_required_items`
 
 **Tests cited** `TestWorkOrder.test_changed_header_source_warehouse_wins_over_bom_rows`
@@ -2043,5 +1949,163 @@ In quantity reset mode each existing row whose item is found in the BOM (by item
 When editing is allowed, a saved row counts as edited if its item changed; a new row if it lacks a rate or item name or is not in the BOM. Edited rows get item details and a fresh rate, rounded to the rate precision. Details already fetched for a new item are not overwritten.
 
 **Evidence** [work_order.py L2278–2291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2278-L2291) `WorkOrder.set_details_for_edited_items`; [work_order.py L3933–3936](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3933-L3936) `is_edited_item`; [work_order.py L3921–3930](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3921-L3930) `set_item_details`
+
+---
+
+<a id="e-mfg-wo-361"></a>
+
+### E-MFG-WO-361 · Rate of a changed or substituted raw material
+
+`calculation` · trigger `called-by:WorkOrder.set_details_for_edited_items, add_variant_item` · applies to Work Order, BOM · confidence high
+
+The rate of an edited or variant raw material is obtained from the BOM's own raw material costing, asked for the order company, the item, the row's required quantity, its stock unit (conversion factor 1) and its source warehouse, with its missing-rate notice turned off. The costing method is the BOM field `rm_cost_as_per` (Valuation Rate when blank); a customer provided item costs zero. That routine divides by the BOM `conversion_rate` (1 when blank) and this helper multiplies by it again, so the result is in company currency.
+
+**Edge cases**
+
+- With the Price List method the price list rate is first multiplied by the price list conversion rate, and a missing price still raises an on-screen alert.
+
+**Formula**
+
+rate = BOM raw material rate (BOM currency) * conversion_rate
+
+**Evidence** [work_order.py L3686–3700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3686-L3700) `get_raw_material_rate`; [bom.py L688–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L688-L726) `BOM.get_rm_rate`
+
+---
+
+<a id="e-mfg-wo-362"></a>
+
+### E-MFG-WO-362 · Required item amounts
+
+`calculation` · trigger `validate` · applies to Work Order · confidence high
+
+Each required row's amount is rate times required quantity, rounded to the amount precision.
+
+**Formula**
+
+amount = round(rate * required_qty)
+
+**Evidence** [work_order.py L2293–2295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2293-L2295) `WorkOrder.set_required_item_amounts`
+
+**Tests cited** `TestWorkOrder.test_required_item_amount_follows_qty_change`
+
+---
+
+<a id="e-mfg-wo-363"></a>
+
+### E-MFG-WO-363 · Transferred quantity per required row and reservation update
+
+`calculation` · trigger `called-by:WorkOrder.update_required_items` · applies to Work Order, Stock Entry · confidence high
+
+Unless transfer is skipped, net transfers are distributed over the required rows and written to each. When stock is reserved, the row's reservations receive the transferred quantity plus stock sent to subcontractors from the same item and warehouse; what reservations could not take stays available to other rows of that key. Then the order's transferred quantity is recomputed per item.
+
+**Evidence** [work_order.py L2297–2325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2297-L2325) `WorkOrder.update_transferred_qty_for_required_items`
+
+**Tests cited** `TestWorkOrder.test_stock_sent_to_subcontractor_is_not_reserved_again`
+
+---
+
+<a id="e-mfg-wo-364"></a>
+
+### E-MFG-WO-364 · Distributing transfers over rows of the same item
+
+`calculation` · trigger `called-by:WorkOrder.update_transferred_qty_for_required_items` · applies to Work Order · confidence high
+
+Transfer totals arrive grouped by item, warehouse, operation row number and operation name, and each total is allocated only to required rows of that item; a total for an item with no required row is dropped. When the total carries an operation name, only the rows belonging to that operation are candidates (see [E-MFG-WO-423](/kb/rules/e-mfg-wo-4/#e-mfg-wo-423)), or all rows of the item if none belongs. Among the candidates, rows whose source warehouse equals the transfer warehouse are preferred, or all candidates if none matches. The total is split in proportion to required quantity with the last row taking the remainder, and the shares of all totals are added up per row, starting from zero for every row.
+
+**Edge cases**
+
+- If the total required quantity of the candidates is zero, the last candidate receives everything.
+- No rounding is applied to the shares.
+- A row that receives no transfer gets zero.
+
+**Evidence** [work_order.py L3828–3853](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3828-L3853) `distribute_transfers_over_rows`; [work_order.py L3856–3861](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3856-L3861) `is_row_of_operation`; [work_order.py L3911–3918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3911-L3918) `split_item_qty`
+
+**Tests cited** `TestWorkOrder.test_same_material_from_two_warehouses_keeps_its_rows`
+
+---
+
+<a id="e-mfg-wo-365"></a>
+
+### E-MFG-WO-365 · Net transferred quantity by item
+
+`calculation` · trigger `called-by:WorkOrder.refresh_material_transferred_for_manufacturing` · applies to Work Order, Stock Entry · confidence high
+
+Stock quantity of submitted transfer rows of the order is summed per original item (or the item itself), leaving out corrective job card entries. Outward mode takes non return entries and all job card entries, job card returns counting negative. Return mode takes only returns without a job card, capped per item at what was transferred.
+
+**Evidence** [work_order.py L2337–2368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2337-L2368) `WorkOrder._material_transfer_qty_by_item`; [work_order.py L2370–2382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2370-L2382) `WorkOrder._material_transfer_filter`; [work_order.py L2384–2386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2384-L2386) `WorkOrder._signed_transfer_qty`; [work_order.py L2388–2395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2388-L2395) `WorkOrder._cap_returned_qty_to_transferred`
+
+**Tests cited** `TestWorkOrder.test_material_returns_net_off_transferred_materials`
+
+---
+
+<a id="e-mfg-wo-366"></a>
+
+### E-MFG-WO-366 · Net transfers keyed by item, warehouse and operation
+
+`calculation` · trigger `called-by:WorkOrder.update_transferred_qty_for_required_items` · applies to Work Order, Stock Entry · confidence high
+
+The same outward transfer set is grouped by original item, warehouse and the job card's operation. The warehouse is the source warehouse for a normal row and the target warehouse for a job card return, so a return reduces the quantity of the warehouse it came from.
+
+**Evidence** [work_order.py L2397–2435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2397-L2435) `WorkOrder._material_transfer_qty_by_item_warehouse_and_operation`
+
+---
+
+<a id="e-mfg-wo-367"></a>
+
+### E-MFG-WO-367 · Returned quantity on required rows
+
+`calculation` · trigger `called-by:WorkOrder.update_required_items` · applies to Work Order, Stock Entry · confidence high
+
+Returned quantity per item (returns made without a job card) is split over the rows of that item in proportion to required quantity and written to each row.
+
+**Evidence** [work_order.py L2547–2552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2547-L2552) `WorkOrder.update_returned_qty`; [work_order.py L3889–3897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L3889-L3897) `distribute_over_rows`
+
+---
+
+<a id="e-mfg-wo-368"></a>
+
+### E-MFG-WO-368 · Refreshing the transferred quantity: cases that use entry quantities
+
+`calculation` · trigger `called-by:WorkOrder.refresh_material_transferred_for_manufacturing` · applies to Work Order, Stock Entry · confidence high
+
+Orders skipping transfer, and orders with operations transferring against job cards, are left unchanged. If the finished quantities of the transfer entries sum to a nonzero value and no plain transfer entry (no job card, not return or additional) has a zero finished quantity, that sum is stored.
+
+**Evidence** [work_order.py L2332–2335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2332-L2335) `WorkOrder.refresh_material_transferred_for_manufacturing`; [work_order.py L2440–2450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2440-L2450) `WorkOrder.recompute_material_transferred_for_manufacturing`; [work_order.py L2473–2485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2473-L2485) `WorkOrder._has_transfer_without_for_quantity`
+
+---
+
+<a id="e-mfg-wo-369"></a>
+
+### E-MFG-WO-369 · Refreshing the transferred quantity from the least supplied material
+
+`calculation` · trigger `called-by:WorkOrder.recompute_material_transferred_for_manufacturing` · applies to Work Order · confidence high
+
+Otherwise the fraction transferred is computed for each item included in manufacturing with positive required quantity, and the smallest is applied to the order quantity, capped at the target quantity. The result is at least the finished quantity sum, rounded to the field precision. With no such item nothing is written.
+
+**Formula**
+
+value = round(max(min(min fraction * qty, target), sum of finished quantities))
+
+**Evidence** [work_order.py L2452–2471](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2452-L2471) `WorkOrder.recompute_material_transferred_for_manufacturing`
+
+**Tests cited** `TestWorkOrder.test_work_order_material_transferred_qty_with_process_loss`
+
+---
+
+<a id="e-mfg-wo-370"></a>
+
+### E-MFG-WO-370 · Applying transferred quantity to a row reservations
+
+`calculation` · trigger `called-by:WorkOrder.update_transferred_qty_for_required_items` · applies to Work Order, Stock Reservation Entry · confidence high
+
+The row's submitted reservations for its source warehouse are filled, serial and batch based ones first, then oldest. A Closed order also includes cancelled ones that had transfers. Each takes at most reserved less consumed; a serial and batch one takes only what matches. The unabsorbed quantity is returned.
+
+**Edge cases**
+
+- Once nothing is left to apply, the remaining reservations are set to a transferred quantity of zero, which reopens them; a reservation whose consumption exceeds its reserved quantity is left unchanged and the excess is added to the quantity still to apply.
+
+**Evidence** [work_order.py L2489–2522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2489-L2522) `WorkOrder.update_qty_in_stock_reservation`; [work_order.py L2542–2545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2542-L2545) `WorkOrder.update_qty_in_stock_reservation`
+
+**Tests cited** `TestWorkOrder.test_transfer_stays_on_the_oldest_reservation`, `TestWorkOrder.test_transfer_of_other_batch_keeps_reservation_open`
 
 ---

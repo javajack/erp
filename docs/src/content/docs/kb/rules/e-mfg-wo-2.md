@@ -1,5 +1,5 @@
 ---
-title: "E-MFG-WO: rules 121 to 240"
+title: "E-MFG-WO: rules 121 to 249"
 description: "Rule catalogue for Work orders and job cards, part 2 of 4."
 sidebar:
   hidden: true
@@ -68,9 +68,13 @@ The window end is the log's To Time, or the far future sentinel for a running lo
 
 `calculation` · trigger `called-by:overlap checks` · applies to Job Card, Workstation · confidence high
 
-Logs are limited to the card's workstation; with only a workstation type, to that type's enabled workstations, or to the type itself when there are none. Scheduled slots are read only from draft cards with zero logged minutes, and for an employee only from that employee's other draft cards, none being read when there are no such cards.
+Logs are limited to the card's workstation; with only a workstation type, to that type's enabled workstations, or to the type itself when there are none; with neither, no workstation filter applies. Scheduled slots are read only from draft cards with zero logged minutes, and for an employee only from that employee's other draft cards, none being read when there are no such cards.
 
-**Evidence** [workstation_type.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L99-L104) `get_workstations`; [job_card.py L742–751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L742-L751) `JobCard.apply_workstation_filters`; [job_card.py L753–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L753-L757) `JobCard.apply_employee_filters`; [job_card.py L759–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L759-L765) `JobCard.apply_docstatus_filters`; [job_card.py L697–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L697-L698) `JobCard.get_time_logs`
+**Edge cases**
+
+- A card with neither workstation nor type is compared with overlapping logs on every workstation, with a capacity of one.
+
+**Evidence** [workstation_type.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L99-L104) `get_workstations`; [job_card.py L742–751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L742-L751) `JobCard.apply_workstation_filters`; [job_card.py L753–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L753-L757) `JobCard.apply_employee_filters`; [job_card.py L759–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L759-L765) `JobCard.apply_docstatus_filters`; [job_card.py L697–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L697-L698) `JobCard.get_time_logs`; [job_card.py L657–671](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L657-L671) `JobCard`
 
 ---
 
@@ -118,7 +122,11 @@ The proposed start is checked for overlap and then moved to working time; both r
 
 Enabled working hour slots are sorted by start. For up to 366 days: skip holidays, then, if there are no slots or `allow_overtime` is on, stop with no slot limit; otherwise take the first slot ending after the proposed start, raising the start to the slot start, else move to the first slot of the next day.
 
-**Evidence** [job_card.py L823–838](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L823-L838) `JobCard.align_start_to_working_time`; [job_card.py L840–847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L840-L847) `JobCard.move_start_into_working_slot`; [job_card.py L2666–2670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2666-L2670) `get_sorted_working_hours`
+**Settings**
+
+- Manufacturing Settings `allow_overtime` (off by default): books without working-hour limits
+
+**Evidence** [job_card.py L823–838](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L823-L838) `JobCard.align_start_to_working_time`; [job_card.py L840–847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L840-L847) `JobCard.move_start_into_working_slot`; [job_card.py L2666–2670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2666-L2670) `get_sorted_working_hours`; [manufacturing_settings.json L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L54-L61) `<module>`
 
 ---
 
@@ -129,6 +137,10 @@ Enabled working hour slots are sorted by start. For up to 366 days: skip holiday
 `calculation` · trigger `called-by:capacity planning` · applies to Job Card, Workstation · confidence high
 
 A date on the workstation's holiday list moves forward to the next non-holiday, keeping the time of day, unless the workstation has no holiday list or `allow_production_on_holidays` is set.
+
+**Settings**
+
+- Manufacturing Settings `allow_production_on_holidays`
 
 **Evidence** [job_card.py L878–888](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L878-L888) `JobCard.adjust_start_date_for_holiday`; [workstation.py L193–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L193-L204) `Workstation.validate_workstation_holiday`
 
@@ -142,11 +154,23 @@ A date on the workstation's holiday list moves forward to the next non-holiday, 
 
 A card with only a workstation type is given the first enabled workstation of that type, by creation; when the type has none, planning is refused. While a clash remains, the start moves to the clashing log's end plus `mins_between_operations` and is checked again.
 
+**Settings**
+
+- Manufacturing Settings `mins_between_operations` (field default 10): gap added after a clashing log
+
 **Refused when**
 
 - The workstation type has no enabled workstation.
 
-**Evidence** [job_card.py L849–871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L849-L871) `JobCard.validate_overlap_for_workstation`; [manufacturing_settings.py L81–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L81-L84) `get_mins_between_operations`; [workstation_type.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L99-L104) `get_workstations`
+**Edge cases**
+
+- A card with neither workstation nor workstation type searches for enabled workstations that have no type and takes the first one created.
+
+**Open questions**
+
+- The fallback for a card with no workstation type is read from the filter on an empty type; whether such a card can reach planning was not established.
+
+**Evidence** [job_card.py L849–871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L849-L871) `JobCard.validate_overlap_for_workstation`; [manufacturing_settings.py L81–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L81-L84) `get_mins_between_operations`; [workstation_type.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L99-L104) `get_workstations`; [manufacturing_settings.json L82–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L82-L89) `<module>`
 
 ---
 
@@ -162,18 +186,6 @@ Without working hours the planned end is start plus remaining minutes. Inside a 
 
 ---
 
-<a id="e-mfg-wo-133"></a>
-
-### E-MFG-WO-133 · Recording a time log from the planning call
-
-`posting` · trigger `called-by:make_time_log` · applies to Job Card, Job Card Time Log · confidence high
-
-With existing logs and a complete time, every open log gets that end, the given sub operation, and the completed quantity only on the row whose index matches the last log (0 otherwise). Otherwise, with a start time, new open logs with quantity 0 are added, one per listed employee or one without employee. A JSON text employee list is parsed.
-
-**Evidence** [job_card.py L905–938](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L905-L938) `JobCard.add_time_log`; [job_card.py L2674–2685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2674-L2685) `make_time_log`
-
----
-
 <a id="e-mfg-wo-134"></a>
 
 ### E-MFG-WO-134 · Sub operation status from time logs
@@ -181,6 +193,11 @@ With existing logs and a complete time, every open log gets that end, the given 
 `state` · trigger `validate` · applies to Job Card, Job Card Operation · confidence high
 
 Logs are grouped by sub operation; the last log of a group decides Work In Progress (no minutes) or Complete, and On Hold cards show Pause. A row already Complete keeps its status. Completed time is the group's minutes divided by the number of distinct employees; completed quantity is replaced only when non-zero; process loss is the group's sum. Rows with no logs reset to Pending and zero.
+
+**Edge cases**
+
+- Process loss is rounded to the field precision.
+- Logs without an employee count as one employee in the divisor.
 
 **Formula**
 
@@ -208,9 +225,9 @@ A new card sent without components is filled automatically; an existing card wit
 
 `defaulting` · trigger `whitelisted` · applies to Job Card, Work Order · confidence high
 
-Components are rebuilt from the work order's required items (form `for_quantity` edits and card creation call this). Nothing happens without a work order, or when semi-finished goods are not tracked and the order transfers against the Work Order or skips transfer. Old rows not matched by the order are removed only if nothing was transferred or consumed on them.
+Components are rebuilt from the work order's required items; the form calls this when `for_quantity` is edited, and so do card creation from a work order (for semi-finished tracking, or transfer against Job Card without skipped transfer) and the making of a corrective card. Nothing happens without a work order, or when semi-finished goods are not tracked and the order transfers against the Work Order or skips transfer. Old rows not matched by the order are removed only if nothing was transferred or consumed on them.
 
-**Evidence** [job_card.py L1017–1019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1017-L1019) `JobCard.get_required_items`; [job_card.py L1021–1040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1021-L1040) `JobCard.set_required_items`; [job_card.js L1064–1071](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1064-L1071) `<module>`
+**Evidence** [job_card.py L1017–1019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1017-L1019) `JobCard.get_required_items`; [job_card.py L1021–1040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1021-L1040) `JobCard.set_required_items`; [job_card.js L1064–1071](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1064-L1071) `<module>`; [work_order.py L4240–4243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4240-L4243) `create_job_card`; [job_card.py L2955–2958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2955-L2958) `make_corrective_job_card.set_missing_values`
 
 ---
 
@@ -238,11 +255,15 @@ An order without semi-finished tracking whose item has neither operation nor ope
 
 - A raw material has no operation.
 
+**Edge cases**
+
+- A material belongs to the card by equal operation row index when both sides have one, else by operation name ([E-MFG-WO-140](/kb/rules/e-mfg-wo-2/#e-mfg-wo-140)).
+
 **Formula**
 
 required_qty = max(share, transferred_qty)
 
-**Evidence** [job_card.py L1064–1095](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1064-L1095) `JobCard.set_required_item`
+**Evidence** [job_card.py L1064–1095](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1064-L1095) `JobCard.set_required_item`; [job_card.py L1674–1677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1674-L1677) `JobCard`
 
 ---
 
@@ -254,11 +275,16 @@ required_qty = max(share, transferred_qty)
 
 The share is the order requirement scaled to the running total of card quantities of the operation and rounded, less what sibling cards already hold, so rounding differences fall on later cards.
 
+**Edge cases**
+
+- When the order lists the same item on several of the card's rows, the sibling quantity per item is subtracted from each row's share, and only the first row reuses an existing card row.
+- The share can be negative when sibling cards hold more than the running total; an existing row is then held at its transferred quantity, a new row takes the negative value.
+
 **Formula**
 
 share = round(required_qty * (other cards' for_quantity + for_quantity) / operation_qty) - other cards' required_qty
 
-**Evidence** [job_card.py L1097–1103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1097-L1103) `JobCard.get_required_qty`
+**Evidence** [job_card.py L1097–1103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1097-L1103) `JobCard.get_required_qty`; [job_card.py L1054–1061](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1054-L1061) `JobCard`; [job_card.py L1076–1079](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1076-L1079) `JobCard`
 
 ---
 
@@ -266,11 +292,17 @@ share = round(required_qty * (other cards' for_quantity + for_quantity) / operat
 
 ### E-MFG-WO-140 · Ownership of a material by a card
 
-`calculation` · trigger `called-by:component and shortage checks` · applies to Job Card, Work Order Item · confidence high
+`calculation` · trigger `called-by:JobCard.get_items_short_of_share; called-by:JobCard.set_required_item; called-by:additional cost of a job card manufacture entry; called-by:subcontracting material selection for a job card` · applies to Job Card · confidence high
 
-A work order material belongs to a card when both have an operation row index and they are equal; if either lacks one, the operation names must match.
+The system decides whether a material row of the Work Order or BOM belongs to a Job Card. When both the material row and the card have a nonzero operation row index (`operation_row_id`), the material belongs to the card only if the two integers are equal, whatever the operation names are. Otherwise it belongs to the card only if the two operation names (`operation`) are equal. Two empty operation names therefore also match.
 
-**Evidence** [job_card.py L1674–1677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1674-L1677) `JobCard.is_own_material`
+**Edge cases**
+
+- A corrective card is handled by the caller: component rows are built from all materials for it, while the short material check still applies this test.
+
+**Evidence** [job_card.py L1674–1677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1674-L1677) `JobCard.is_own_material`; [job_card.py L1667–1668](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1667-L1668) `JobCard.get_items_short_of_share`; [job_card.py L1072–1073](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1072-L1073) `JobCard.set_required_item`; [bom.py L2096–2099](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/bom/bom.py#L2096-L2099) `_is_job_card_row`
+
+**Tests cited** `TestJobCard.test_set_operation_id`
 
 ---
 
@@ -322,7 +354,11 @@ Inspection applies when both the BOM has `inspection_required` and the work orde
 
 - A quality inspection is required.
 
-**Evidence** [job_card.py L1123–1143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1123-L1143) `JobCard.validate_inspection`
+**Edge cases**
+
+- The inspection reference must point to this card and carry the produced item's code; a reference to a record that does not exist passes this particular check.
+
+**Evidence** [job_card.py L1123–1143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1123-L1143) `JobCard.validate_inspection`; [quality_inspection.py L741–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/quality_inspection/quality_inspection.py#L741-L766) `validate_qi_reference`
 
 ---
 
@@ -334,12 +370,20 @@ Inspection applies when both the BOM has `inspection_required` and the work orde
 
 For a required inspection: if it is not submitted, the card is refused when `action_if_quality_inspection_is_not_submitted` is Stop, else an orange alert is shown. If submitted and Rejected, it is refused when `action_if_quality_inspection_is_rejected` is Stop, else warned.
 
+**Settings**
+
+- Stock Settings `action_if_quality_inspection_is_not_submitted` and `action_if_quality_inspection_is_rejected`, each Stop (default) or Warn
+
 **Refused when**
 
 - Inspection is not submitted.
 - Inspection is rejected.
 
-**Evidence** [job_card.py L1123–1185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1123-L1185) `JobCard.validate_inspection`
+**Edge cases**
+
+- A cancelled inspection counts as not submitted.
+
+**Evidence** [job_card.py L1123–1185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1123-L1185) `JobCard.validate_inspection`; [stock_settings.json L133–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L133-L137) `<module>`; [stock_settings.json L269–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_settings/stock_settings.json#L269-L274) `<module>`
 
 ---
 
@@ -349,7 +393,7 @@ For a required inspection: if it is not submitted, the card is refused when `act
 
 `validation` · trigger `submit` · applies to Job Card · confidence high
 
-Unless semi-finished tracking with skipped transfer, a card without finished good that is not corrective and has components is refused when `transferred_qty` is below `for_quantity` or some material is short. The same check runs when a timer is started.
+Unless semi-finished tracking with skipped transfer, a card without finished good that is not corrective and has components is refused when `transferred_qty` is below `for_quantity` or some material is short. A material is short when it is below both the card's share of the work order and the card row's required quantity, or below the share with no card row ([E-MFG-WO-165](/kb/rules/e-mfg-wo-2/#e-mfg-wo-165), [E-MFG-WO-166](/kb/rules/e-mfg-wo-2/#e-mfg-wo-166)). The same check runs when a timer is started and when a job is completed from the card.
 
 **Conditions**
 
@@ -359,7 +403,7 @@ Unless semi-finished tracking with skipped transfer, a card without finished goo
 
 - Materials are not fully transferred.
 
-**Evidence** [job_card.py L1187–1197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1187-L1197) `JobCard.validate_transfer_qty`
+**Evidence** [job_card.py L1187–1197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1187-L1197) `JobCard.validate_transfer_qty`; [job_card.py L1631–1672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1631-L1672) `JobCard`; [job_card.py L2247–2251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2247-L2251) `JobCard`; [job_card.py L2285–2291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2285-L2291) `JobCard`
 
 ---
 
@@ -403,12 +447,16 @@ A paused card must be resumed and completed before it can be submitted.
 
 Except for semi-finished subcontracted cards, at least one time log is required, and with `enforce_time_logs` every log needs From and To Time.
 
+**Settings**
+
+- Manufacturing Settings `enforce_time_logs` (off by default)
+
 **Refused when**
 
 - No time logs.
 - A log lacks From or To Time.
 
-**Evidence** [job_card.py L1219–1234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1219-L1234) `JobCard.validate_time_logs_present`
+**Evidence** [job_card.py L1219–1234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1219-L1234) `JobCard.validate_time_logs_present`; [manufacturing_settings.json L220–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L220-L225) `<module>`
 
 ---
 
@@ -418,7 +466,7 @@ Except for semi-finished subcontracted cards, at least one time log is required,
 
 `validation` · trigger `submit` · applies to Job Card · confidence high
 
-With a non-zero `for_quantity`, completed plus process loss plus pending must equal it at total completed precision, unless the excess is within the allowed overproduction.
+Except for semi-finished subcontracted cards, and with a non-zero `for_quantity`, completed plus process loss plus pending must equal it at total completed precision, unless the excess is within the allowed overproduction.
 
 **Refused when**
 
@@ -428,7 +476,7 @@ With a non-zero `for_quantity`, completed plus process loss plus pending must eq
 
 total_completed_qty + process_loss_qty + pending_qty = for_quantity
 
-**Evidence** [job_card.py L1236–1259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1236-L1259) `JobCard.validate_time_logs_present`
+**Evidence** [job_card.py L1236–1259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1236-L1259) `JobCard.validate_time_logs_present`; [job_card.py L1219–1221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1219-L1221) `JobCard`
 
 ---
 
@@ -460,18 +508,6 @@ Without time logs the actual dates are cleared. Scheduled rows give expected sta
 
 ---
 
-<a id="e-mfg-wo-153"></a>
-
-### E-MFG-WO-153 · Covered minutes of time logs
-
-`calculation` · trigger `validate` · applies to Job Card · confidence high
-
-Logs with a start and either an end or minutes become intervals (end from minutes if missing) and overlapping or touching intervals are merged; rows without a usable interval add their minutes directly.
-
-**Evidence** [job_card.py L2621–2646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2621-L2646) `get_workstation_minutes`
-
----
-
 <a id="e-mfg-wo-154"></a>
 
 ### E-MFG-WO-154 · Process loss of a card
@@ -496,7 +532,15 @@ process_loss_qty = max(for_quantity - total_completed_qty - pending_qty, 0)
 
 Runs on submit, cancel, later time changes and Manufacture entries. Without a work order, or for corrective cards while `add_corrective_operation_cost_in_finished_good_valuation` is off, nothing happens. Submitted non-corrective cards of the operation are summed (completed, minutes, loss, pending); with semi-finished tracking completed is the larger of manufactured and completed per card. Corrective cards update cost; others with an operation row are checked and update the row.
 
-**Evidence** [job_card.py L1329–1359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1329-L1359) `JobCard.update_work_order`; [job_card.py L1470–1485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1470-L1485) `JobCard.get_current_operation_data`; [stock_entry.py L3866–3866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3866-L3866) `StockEntry.update_work_order`
+**Settings**
+
+- Manufacturing Settings `add_corrective_operation_cost_in_finished_good_valuation` (off by default)
+
+**Edge cases**
+
+- A corrective card updates the order's cost even without an operation row.
+
+**Evidence** [job_card.py L1329–1359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1329-L1359) `JobCard.update_work_order`; [job_card.py L1470–1485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1470-L1485) `JobCard.get_current_operation_data`; [stock_entry.py L3866–3866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3866-L3866) `StockEntry.update_work_order`; [manufacturing_settings.json L169–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L169-L174) `<module>`
 
 ---
 
@@ -506,9 +550,13 @@ Runs on submit, cancel, later time changes and Manufacture entries. Without a wo
 
 `posting` · trigger `called-by:set_manufactured_qty` · applies to Job Card, Work Order, Sales Order · confidence high
 
-With an operation row, the row's `completed_qty` becomes the sum over submitted non-corrective cards of the larger of manufactured and completed quantity, rounded. If the card's finished good is the order's item, the order's `produced_qty` becomes the sum of manufactured quantities, the production plan is locked and re-validated, sales orders are updated and the order status recomputed.
+With an operation row, the order is read and, if it belongs to a production plan, the plan row is locked first. The work order operation's `completed_qty` becomes the sum over submitted non-corrective cards of the larger of manufactured and completed quantity, rounded. If the card's finished good is the order's item, the order's `produced_qty` becomes the sum of manufactured quantities, the production plan is validated again with the order's process loss, sales orders are updated and the order status recomputed.
 
-**Evidence** [job_card.py L1361–1380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1361-L1380) `JobCard.update_semi_finished_good_details`; [job_card.py L2649–2654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2649-L2654) `get_semi_fg_completed_qty`; [job_card.py L1458–1468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1458-L1468) `JobCard.get_submitted_operation_job_cards`
+**Edge cases**
+
+- This runs on every recalculation of a card's manufactured quantity, also for orders that do not track semi-finished goods.
+
+**Evidence** [job_card.py L1361–1380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1361-L1380) `JobCard.update_semi_finished_good_details`; [job_card.py L2649–2654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2649-L2654) `get_semi_fg_completed_qty`; [job_card.py L1458–1468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1458-L1468) `JobCard.get_submitted_operation_job_cards`; [job_card.py L325–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L325-L350) `JobCard`
 
 ---
 
@@ -576,15 +624,47 @@ For Manufacture entries, each referenced component row's `consumed_qty` becomes 
 
 ### E-MFG-WO-161 · Transferred quantity on card rows
 
-`posting` · trigger `called-by:stock entry submit and cancel` · applies to Job Card, Stock Entry · confidence high
+`posting` · trigger `called-by:StockEntry.update_work_order (submit and cancel of a Stock Entry naming a job card, any purpose except Manufacture)` · applies to Job Card, Stock Entry · confidence high
 
-For transfer entries, each row's transferred quantity is the sum of submitted Material Transfer for Manufacture lines, returns counted negative. A net below 0 (at 6 decimals) is refused. Then it is stored and the card status updated.
+When a Stock Entry that names a Job Card is submitted or cancelled and its purpose is not Manufacture, the system recomputes the transferred quantity (`transferred_qty`) of each Job Card Item row referenced by the entry (`job_card_item`). The value is the sum of the stock quantity (`transfer_qty`) of all submitted Material Transfer for Manufacture lines that reference that card row, with lines of return entries counted negative. A net value below zero after rounding to 6 decimals is refused. Otherwise the value, not rounded, is written to the card row, and after all rows are processed the card status is recomputed and stored.
+
+**Conditions**
+
+- The Stock Entry names a Job Card and its purpose is not Manufacture.
+- Rows of the entry without a `job_card_item` are skipped.
+
+**Steps**
+
+1. Collect the card row ids of the entry.
+2. Sum submitted transfer lines per card row, returns negative.
+3. For each entry row with a card row id, refuse a negative net, check over transfer, and write the net value.
+4. Recompute and store the card status.
+
+**Settings**
+
+- Manufacturing Settings `job_card_excess_transfer`: when off, the net value may not exceed the row required quantity.
 
 **Refused when**
 
-- More returned than transferred.
+- More has been returned than transferred for a row (net below zero): the user is told to cancel the return entries of the named job card first.
 
-**Evidence** [job_card.py L1517–1546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1517-L1546) `JobCard.set_transferred_qty_in_job_card_item`; [job_card.py L1566–1582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1566-L1582) `JobCard.set_transferred_qty_in_job_card_item`; [job_card.py L1518–1546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1518-L1546) `JobCard.set_transferred_qty_in_job_card_item._get_job_card_items_transferred_qty`; [stock_entry.py L3860–3862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3860-L3862) `StockEntry.update_work_order`
+**Edge cases**
+
+- The sum is taken over all submitted entries for the card row and is not filtered by job card number.
+- A card row with no submitted transfer line gets 0.
+- The same recomputation runs on cancellation, so the cancelled entry no longer counts.
+
+**Porting notes**
+
+- The order of the calls matters: the card header quantity is recomputed first, then the rows, then the card status.
+
+**Formula**
+
+transferred_qty = sum(transfer_qty of submitted transfer lines) - sum(transfer_qty of submitted return lines)
+
+**Evidence** [job_card.py L1518–1546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1518-L1546) `JobCard.set_transferred_qty_in_job_card_item._get_job_card_items_transferred_qty`; [job_card.py L1566–1582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1566-L1582) `JobCard.set_transferred_qty_in_job_card_item`; [job_card.py L1584–1590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1584-L1590) `JobCard.throw_components_already_returned`; [stock_entry.py L3858–3862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3858-L3862) `StockEntry.update_work_order`; [stock_entry.py L816–816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L816-L816) `StockEntry.on_submit`; [stock_entry.py L865–865](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L865-L865) `StockEntry.on_cancel`
+
+**Tests cited** `TestJobCard.test_cancel_transfer_after_components_returned`, `TestJobCard.test_return_components_within_job_card_transfer`
 
 ---
 
@@ -592,31 +672,31 @@ For transfer entries, each row's transferred quantity is the sum of submitted Ma
 
 ### E-MFG-WO-162 · Excess transfer block
 
-`validation` · trigger `submit` · applies to Job Card, Stock Entry, Manufacturing Settings · confidence high
+`validation` · trigger `called-by:JobCard.set_transferred_qty_in_job_card_item (submit and cancel of a Stock Entry naming a job card, purpose other than Manufacture)` · applies to Job Card, Stock Entry · confidence high
 
-Unless `job_card_excess_transfer` is enabled, a row's net transferred quantity may not exceed its required quantity.
+Unless the setting that allows excess transfer on job cards is on, the system refuses a Stock Entry submit or cancel that leaves the net transferred quantity of a Job Card Item row above that row's required quantity (`required_qty`). The comparison is strictly greater than, on unrounded numbers. The check runs for every entry row that references a card row, including return entries and cancellations.
+
+**Conditions**
+
+- Manufacturing Settings `job_card_excess_transfer` is off.
+- The entry row references a card row.
+
+**Settings**
+
+- Manufacturing Settings `job_card_excess_transfer`: on skips this check.
 
 **Refused when**
 
-- Cannot transfer more than the required quantity.
+- The net transferred quantity of a row is above its required quantity: the user is told the row number, the required quantity with the item stock unit, the item and the job card (an over transfer error).
+
+**Edge cases**
+
+- Equality passes.
+- No tolerance or precision is applied to the comparison.
 
 **Evidence** [job_card.py L1548–1564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1548-L1564) `JobCard.set_transferred_qty_in_job_card_item._validate_over_transfer`; [job_card.py L1567–1578](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1567-L1578) `JobCard.set_transferred_qty_in_job_card_item`
 
----
-
-<a id="e-mfg-wo-163"></a>
-
-### E-MFG-WO-163 · Returns exceeding transfers
-
-`validation` · trigger `submit` · applies to Job Card, Stock Entry · confidence high
-
-When net transfers would be negative the user is told to cancel the return entries first.
-
-**Refused when**
-
-- More components were returned than transferred.
-
-**Evidence** [job_card.py L1584–1590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1584-L1590) `JobCard.throw_components_already_returned`
+**Tests cited** `TestJobCard.test_job_card_excess_material_transfer_block`, `TestJobCard.test_job_card_excess_material_transfer`
 
 ---
 
@@ -624,15 +704,25 @@ When net transfers would be negative the user is told to cancel the return entri
 
 ### E-MFG-WO-164 · Card level transferred quantity
 
-`posting` · trigger `submit` · applies to Job Card, Stock Entry, Work Order · confidence high
+`posting` · trigger `on_submit; on_cancel; called-by:StockEntry.update_work_order (purpose other than Manufacture)` · applies to Job Card · confidence high
 
-`transferred_qty` is the sum of `fg_completed_qty` of submitted transfer entries for the card, returns negative, refused when below 0. It is stored, status recomputed, and when the order does not track semi-finished goods the order's transferred quantity is updated. Runs on card submit and cancel and on non-Manufacture stock entries.
+The system recomputes the card level transferred quantity (`transferred_qty`) as the sum of the finished quantity (`fg_completed_qty`) of all submitted Material Transfer for Manufacture Stock Entries of the card, with return entries counted negative. With no such entry the value is 0. A net below zero after rounding to 6 decimals is refused. The value is written directly to the card without rounding and the card status is recomputed; the status is written to the database only when the caller asks (Stock Entry processing does, card submit and cancel do not). When the card has a Work Order that does not track semi finished goods, the Work Order transferred quantity is then updated from the job cards.
+
+**Conditions**
+
+- The Work Order part runs only when the card has a `work_order` whose `track_semi_finished_goods` is off.
 
 **Refused when**
 
-- Net transferred quantity is negative.
+- The net transferred finished quantity is below zero: the user is told to cancel the return entries of the named job card first.
 
-**Evidence** [job_card.py L1592–1629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1592-L1629) `JobCard.set_transferred_qty`
+**Edge cases**
+
+- A data patch also calls this recomputation with the status write switched on.
+
+**Evidence** [job_card.py L1592–1629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1592-L1629) `JobCard.set_transferred_qty`; [job_card.py L1584–1590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1584-L1590) `JobCard.throw_components_already_returned`; [job_card.py L1109–1115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1109-L1115) `JobCard.on_submit`; [job_card.py L1117–1121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1117-L1121) `JobCard.on_cancel`; [stock_entry.py L3858–3862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L3858-L3862) `StockEntry.update_work_order`
+
+**Tests cited** `TestJobCard.test_cancel_transfer_after_components_returned`
 
 ---
 
@@ -640,11 +730,21 @@ When net transfers would be negative the user is told to cancel the return entri
 
 ### E-MFG-WO-165 · Detecting short materials
 
-`validation` · trigger `submit` · applies to Job Card, Work Order · confidence high
+`validation` · trigger `called-by:JobCard.validate_transfer_qty (card submit, timer start and job completion)` · applies to Job Card · confidence high
 
-A material short of the card's share also has to be short against its own editable required quantity (or have no card row) to count.
+The system says a Job Card has short transferred material when at least one item meets both tests. First, the item is below the card's share of the Work Order (see [E-MFG-WO-166](/kb/rules/e-mfg-wo-2/#e-mfg-wo-166)). Second, the item either has no row on the card or has at least one card row whose transferred quantity is below its required quantity, both rounded to the precision of `transferred_qty`. So a user who lowers the editable required quantity on the card rows, and transfers it fully, is not reported as short for that item.
 
-**Evidence** [job_card.py L1631–1639](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1631-L1639) `JobCard.has_short_transferred_material`
+**Conditions**
+
+- Several card rows of one item are short together if any one of them is short.
+
+**Formula**
+
+short = some item below the card share that has no card row or has a card row with transferred_qty below required_qty
+
+**Evidence** [job_card.py L1631–1639](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1631-L1639) `JobCard.has_short_transferred_material`; [job_card.py L1187–1197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1187-L1197) `JobCard.validate_transfer_qty`
+
+**Tests cited** `TestJobCard.test_job_card_with_lowered_required_qty_can_be_submitted_after_its_transfer`
 
 ---
 
@@ -652,11 +752,28 @@ A material short of the card's share also has to be short against its own editab
 
 ### E-MFG-WO-166 · Materials below the card's share
 
-`calculation` · trigger `called-by:transfer check` · applies to Job Card, Work Order · confidence high
+`calculation` · trigger `called-by:JobCard.has_short_transferred_material` · applies to Job Card · confidence high
 
-Without work order, quantity or operation quantity nothing is short. Otherwise each own material of the order is short when the card's transferred quantity is below its computed share at precision.
+The system finds the materials of the card's operation that were transferred below the card's share of the Work Order. Nothing is short when the card has no Work Order, its For Quantity is zero, or the operation quantity is zero. The operation quantity is the operation row's output quantity (`output_qty`) when the Work Order tracks semi finished goods and it is nonzero, else the Work Order quantity. For each Work Order Item row that belongs to the card (see [E-MFG-WO-140](/kb/rules/e-mfg-wo-2/#e-mfg-wo-140)), the expected share is computed with the same formula as the card's component rows (see [E-MFG-WO-139](/kb/rules/e-mfg-wo-2/#e-mfg-wo-139)). The item is short when the transferred quantity on the card row of that item, rounded to the precision of `transferred_qty`, is below the rounded expected share.
 
-**Evidence** [job_card.py L1641–1672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1641-L1672) `JobCard.get_items_short_of_share`
+**Conditions**
+
+- `work_order` and a nonzero `for_quantity` are present.
+- The operation quantity is nonzero.
+
+**Edge cases**
+
+- The card side is read as one value per item code, so when a card has two rows of an item only one of them is compared.
+- An item with no card row counts as transferred 0.
+- Other cards are the non cancelled, non corrective cards of the same Work Order and operation row.
+
+**Formula**
+
+expected = round(round(required_qty * (other cards for_quantity + for_quantity) / operation_qty) - other cards required_qty of the item)
+
+**Evidence** [job_card.py L1641–1672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1641-L1672) `JobCard.get_items_short_of_share`; [job_card.py L1042–1062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1042-L1062) `JobCard.get_other_job_cards_qty`; [job_card.py L1097–1103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1097-L1103) `JobCard.get_required_qty`; [job_card.py L423–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L423-L434) `JobCard.get_work_order_qty_details`; [work_order.py L4097–4101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4097-L4101) `get_operation_qty`
+
+**Tests cited** `TestJobCard.test_split_job_cards_with_fractional_material_can_be_submitted_after_full_transfer`
 
 ---
 
@@ -664,15 +781,23 @@ Without work order, quantity or operation quantity nothing is short. Otherwise e
 
 ### E-MFG-WO-167 · Requested quantity of a card
 
-`calculation` · trigger `called-by:Material Request` · applies to Job Card, Material Request · confidence high
+`calculation` · trigger `called-by:MaterialRequest.update_requested_qty_in_job_card (submit, cancel and status change of a Material Request with a job card)` · applies to Job Card, Material Request · confidence high
 
-Submitted, unstopped Material Requests of the card are summed per component row. `requested_qty` is the smallest requested-to-required ratio among rows needing material, times `for_quantity`, rounded; 0 without such rows.
+When a Material Request that names a Job Card is submitted, cancelled or has its status changed, the card's requested quantity (`requested_qty`) is recomputed. The requested stock quantity (`stock_qty`) of each card row is summed over submitted Material Requests of the card whose status is not Stopped. Among card rows whose required quantity is above zero, the smallest ratio of requested to required is taken, multiplied by the card For Quantity, rounded to the precision of `requested_qty` and written directly to the card. With no row that needs material the value is 0.
+
+**Edge cases**
+
+- The ratio is not capped at 1, so when every row is over requested the value exceeds the For Quantity.
+- Requests of any request type that name the card are counted.
+- A row with no request has ratio 0, which makes the whole value 0.
 
 **Formula**
 
-requested_qty = min(requested / required_qty) * for_quantity
+requested_qty = round(min over rows(requested stock_qty / required_qty) * for_quantity)
 
-**Evidence** [job_card.py L1679–1692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1679-L1692) `JobCard.get_requested_qty_by_item`; [job_card.py L1718–1726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1718-L1726) `JobCard.set_requested_qty`; [material_request.py L570–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L570-L572) `MaterialRequest.update_requested_qty_in_job_card`
+**Evidence** [job_card.py L1679–1692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1679-L1692) `JobCard.get_requested_qty_by_item`; [job_card.py L1718–1726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1718-L1726) `JobCard.set_requested_qty`; [material_request.py L570–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L570-L572) `MaterialRequest.update_requested_qty_in_job_card`; [material_request.py L379–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L379-L382) `MaterialRequest.on_submit`; [material_request.py L428–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L428-L434) `MaterialRequest.update_status`; [material_request.py L461–464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L461-L464) `MaterialRequest.on_cancel`
+
+**Tests cited** `TestJobCard.test_material_request_updates_job_card_requested_qty`
 
 ---
 
@@ -680,15 +805,38 @@ requested_qty = min(requested / required_qty) * for_quantity
 
 ### E-MFG-WO-168 · Request cannot exceed pending need
 
-`validation` · trigger `submit` · applies to Material Request, Job Card · confidence high
+`validation` · trigger `before_submit of a Material Request that names a job card` · applies to Job Card, Material Request · confidence high
 
-Unless excess transfer is allowed, a submitted request (card row locked) may not exceed, per row, required quantity minus what is already requested, at precision.
+Before a Material Request naming a Job Card is submitted, the card is loaded with a row lock and the request is checked. The check is skipped entirely when excess transfer on job cards is allowed. Otherwise the request's stock quantity is totalled per card row (`job_card_item`). For each card row that appears in the request, the pending quantity is the required quantity less the quantity already requested by submitted, not Stopped requests of the card. The request is refused when its total minus the pending quantity, rounded to the precision of `required_qty`, is above zero.
+
+**Conditions**
+
+- The request has a `job_card`.
+- Manufacturing Settings `job_card_excess_transfer` is off.
+
+**Settings**
+
+- Manufacturing Settings `job_card_excess_transfer`: on skips the check.
 
 **Refused when**
 
-- The request exceeds the quantity still pending.
+- A card row would be requested beyond its pending quantity: the user is told the pending quantity (never shown below zero), its stock unit, the item and the job card.
 
-**Evidence** [job_card.py L1694–1716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1694-L1716) `JobCard.validate_incoming_material_demand`; [material_request.py L398–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L398-L401) `MaterialRequest.validate_pending_qty_in_job_card`
+**Edge cases**
+
+- Request rows that match no row of the card are not checked.
+
+**Porting notes**
+
+- The row lock on the Job Card serialises concurrent submissions so that two requests cannot both use the same pending quantity.
+
+**Formula**
+
+refuse when round(incoming stock_qty - (required_qty - already requested)) &gt; 0
+
+**Evidence** [job_card.py L1694–1716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1694-L1716) `JobCard.validate_incoming_material_demand`; [job_card.py L1679–1692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1679-L1692) `JobCard.get_requested_qty_by_item`; [material_request.py L398–401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L398-L401) `MaterialRequest.validate_pending_qty_in_job_card`; [material_request.py L393–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L393-L396) `MaterialRequest.before_submit`
+
+**Tests cited** `TestJobCard.test_job_card_material_request_is_capped_at_required_qty`
 
 ---
 
@@ -696,27 +844,32 @@ Unless excess transfer is allowed, a submitted request (card row locked) may not
 
 ### E-MFG-WO-169 · Work order transferred quantity from cards
 
-`calculation` · trigger `submit` · applies to Job Card, Work Order · confidence high
+`calculation` · trigger `called-by:JobCard.set_transferred_qty (card submit and cancel, non Manufacture stock entry submit and cancel)` · applies to Job Card, Work Order · confidence high
 
-When the order transfers against job cards and does not skip transfer, each operation's completed plus own and upstream process loss is converted to order units; the minimum becomes `material_transferred_for_manufacturing`, or 0 as soon as any operation has none. In other cases nothing is written.
+When a Work Order does not track semi finished goods, transfers material against job cards and does not skip transfer, its transferred quantity for manufacturing (`material_transferred_for_manufacturing`) is derived from operation progress. For each operation, the completed quantity plus its process loss plus the upstream process loss is multiplied by the Work Order quantity, divided by the operation quantity (equal to the Work Order quantity for such orders) and rounded to the precision of the card field `total_completed_qty`. The smallest result over all operations is written. If any operation yields zero, or there are no operations, 0 is written. The upstream loss is the sum, over earlier sequence groups, of the largest process loss in each group, each capped at what the previous group completed less what that row completed.
+
+**Conditions**
+
+- `transfer_material_against` is Job Card and `skip_transfer` is off.
+- Otherwise nothing is written to the Work Order.
+
+**Steps**
+
+1. Load the Work Order.
+2. Compute each operation's value and stop at the first zero.
+3. Write the minimum or 0 directly to the Work Order.
 
 **Open questions**
 
 - The stored value is derived from operation completion rather than from stock entry quantities; whether that is intended was not established.
 
-**Evidence** [job_card.py L1728–1749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1728-L1749) `JobCard.set_transferred_qty_in_work_order`; [work_order.py L4104–4130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4104-L4130) `get_upstream_process_loss`
+**Formula**
 
----
+operation value = round((completed_qty + process_loss_qty + upstream loss) * qty / operation qty); result = smallest operation value, or 0 if any operation value is 0
 
-<a id="e-mfg-wo-170"></a>
+**Evidence** [job_card.py L1728–1749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1728-L1749) `JobCard.set_transferred_qty_in_work_order`; [work_order.py L4104–4130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4104-L4130) `get_upstream_process_loss`; [work_order.py L4097–4101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4097-L4101) `get_operation_qty`; [job_card.py L1626–1629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1626-L1629) `JobCard.set_transferred_qty`
 
-### E-MFG-WO-170 · Upstream process loss
-
-`calculation` · trigger `called-by:card and order calculations` · applies to Work Order, Work Order Operation · confidence high
-
-0 when semi-finished goods are tracked. Otherwise operations are grouped by sequence; loss accumulates the largest loss of each earlier group, later groups' loss capped at what remained above their completed quantity, where remaining is the previous group's lowest completed quantity.
-
-**Evidence** [work_order.py L4104–4130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4104-L4130) `get_upstream_process_loss`
+**Tests cited** `TestJobCard.test_work_order_transferred_qty_with_multiple_job_cards`
 
 ---
 
@@ -724,11 +877,22 @@ When the order transfers against job cards and does not skip transfer, each oper
 
 ### E-MFG-WO-171 · Base card status by document state
 
-`state` · trigger `validate` · applies to Job Card · confidence high
+`state` · trigger `called-by:JobCard.validate, validate_on_hold, set_manufactured_qty, set_transferred_qty, set_transferred_qty_in_job_card_item and add_time_logs_for_employess` · applies to Job Card · confidence medium
 
-Status starts from the document state: Open draft, Submitted, Cancelled. A submitted card with a finished good is Completed when manufactured plus process loss reaches the quantity to produce, else Work In Progress if something was transferred or transfer is skipped. A draft with time logs is Work In Progress.
+The Job Card status is first set from the document state: Open for a draft, Submitted for a submitted card, Cancelled for a cancelled card. A submitted card with a finished good then becomes Completed when manufactured quantity plus process loss, rounded to the precision of `total_completed_qty`, is at least the quantity to produce. Otherwise it becomes Work In Progress when something was transferred or material transfer is skipped, and stays Submitted when neither holds. A draft with any time log becomes Work In Progress. Later steps of the same routine (see [E-MFG-WO-172](/kb/rules/e-mfg-wo-2/#e-mfg-wo-172)) can override this value.
 
-**Evidence** [job_card.py L1751–1764](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1751-L1764) `JobCard.set_status`
+**Edge cases**
+
+- A submitted card that tracks semi finished goods and has no finished good stays Submitted unless paused.
+- On cancel the recomputation is run without asking for a database write, and it runs after the framework has already written the card, so the lines read here set Cancelled on the in-memory card only.
+
+**Open questions**
+
+- Whether the stored status of a cancelled card is set to Cancelled by some other means was not established; the cancel path read here computes it without writing it.
+
+**Evidence** [job_card.py L1751–1764](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1751-L1764) `JobCard.set_status`; [job_card.py L1117–1121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1117-L1121) `JobCard.on_cancel`; [job_card.py L1623–1624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1623-L1624) `JobCard.set_transferred_qty`; [document.py L1758–1759](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1758-L1759) `Document.run_before_save_methods`; [document.py L862–866](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L862-L866) `Document._save`
+
+**Tests cited** `TestJobCard.test_job_card_statuses`
 
 ---
 
@@ -736,11 +900,32 @@ Status starts from the document state: Open draft, Submitted, Cancelled. A submi
 
 ### E-MFG-WO-172 · Material and completion status
 
-`state` · trigger `validate` · applies to Job Card · confidence high
+`state` · trigger `called-by:JobCard.validate, validate_on_hold, set_manufactured_qty, set_transferred_qty, set_transferred_qty_in_job_card_item and add_time_logs_for_employess` · applies to Job Card · confidence high
 
-Without semi-finished tracking and not cancelled: with components, Material Transferred when all rows meet required, Partially Transferred when any has some; without components, Material Transferred when transferred covers `for_quantity`. Time logs then give Work In Progress, and a submitted card is Completed when completed plus loss reaches the quantity to produce or it has no components. Paused overrides with On Hold. Status is stored when requested and the workstation status refreshed.
+After the base status (see [E-MFG-WO-171](/kb/rules/e-mfg-wo-2/#e-mfg-wo-171)), a card that does not track semi finished goods and is not cancelled is refined. With component rows, read from the stored card rows, it is Material Transferred when every row has transferred quantity at or above required, else Partially Transferred when any row has some, else unchanged. Without component rows it is Material Transferred when For Quantity is at or below Transferred Qty. Any time log then makes it Work In Progress. A submitted card becomes Completed when the quantity to produce is at or below total completed plus process loss (rounded), or when it has no component rows. For every card, a paused card is finally On Hold. The status is written to the database only when the caller asks, and when the card has a workstation the workstation status is recomputed on every run.
 
-**Evidence** [job_card.py L1766–1799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1766-L1799) `JobCard.set_status`
+**Conditions**
+
+- The material and completion steps run only when `track_semi_finished_goods` is off and `docstatus` is below 2.
+
+**Steps**
+
+1. Apply the material status.
+2. Apply Work In Progress when time logs exist.
+3. Apply Completed for a submitted card.
+4. Apply On Hold when paused.
+5. Store the status if asked.
+6. Refresh the workstation status.
+
+**Edge cases**
+
+- The row comparisons are not rounded.
+- A card without component rows and with zero For Quantity and zero Transferred Qty counts as Material Transferred.
+- A submitted card without component rows is Completed regardless of quantities.
+
+**Evidence** [job_card.py L1766–1799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1766-L1799) `JobCard.set_status`; [job_card.py L1801–1803](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1801-L1803) `JobCard.get_qty_to_produce`
+
+**Tests cited** `TestJobCard.test_job_card_statuses`
 
 ---
 
@@ -748,11 +933,11 @@ Without semi-finished tracking and not cancelled: with components, Material Tran
 
 ### E-MFG-WO-173 · Quantity to produce
 
-`calculation` · trigger `validate` · applies to Job Card · confidence high
+`calculation` · trigger `called-by:JobCard.set_status; called-by:JobCard.make_stock_entry_for_semi_fg_item` · applies to Job Card · confidence high
 
-The quantity a card must produce is `for_quantity` minus `pending_qty`, which is left to another card, rounded at total completed precision.
+The quantity a Job Card is expected to produce is its For Quantity (`for_quantity`) less its Pending Qty (`pending_qty`), which is left to another card. Missing values count as zero and the result is rounded to the precision of `total_completed_qty`. It drives the Completed status and the finished quantity of the semi finished goods Manufacture entry.
 
-**Evidence** [job_card.py L1801–1803](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1801-L1803) `JobCard.get_qty_to_produce`
+**Evidence** [job_card.py L1801–1803](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1801-L1803) `JobCard.get_qty_to_produce`; [job_card.py L1754–1759](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1754-L1759) `JobCard.set_status`; [job_card.py L2473–2475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2473-L2475) `JobCard.make_stock_entry_for_semi_fg_item`
 
 ---
 
@@ -772,16 +957,26 @@ Messages show quantities rounded at total completed precision followed by the st
 
 ### E-MFG-WO-175 · Resolving the operation row
 
-`validation` · trigger `validate` · applies to Job Card, Work Order · confidence high
+`validation` · trigger `validate` · applies to Job Card · confidence high
 
-With work order and operation (a submitted card keeps its row id): a given row id must be among the order's rows of that operation; with none, a single row is taken, and a draft whose operation appears several times must choose.
+On every validation the system resolves which Work Order Operation row (`operation_id`) a Job Card works on. Nothing happens without both a Work Order and an operation, or when a row id is already set on a submitted or cancelled card. The candidate rows are the Work Order's rows with that operation name. A row id given on a draft must be one of the candidates, if there are any. Without a row id, a single candidate is taken (for a submitted card too); several candidates on a draft force the user to choose; no candidate leaves the field empty.
+
+**Conditions**
+
+- `work_order` and `operation` are set.
 
 **Refused when**
 
-- The operation row does not belong to the work order.
-- The operation appears several times; select the row.
+- A draft names a row id that is not among the Work Order rows of the operation: the user is told the operation does not belong to the work order.
+- A draft has no row id and the operation appears several times in the work order: the user is asked to select the operation row.
+
+**Edge cases**
+
+- When the Work Order has no row at all for the operation name, a given row id is accepted without complaint.
 
 **Evidence** [job_card.py L1821–1848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1821-L1848) `JobCard.set_operation_id`
+
+**Tests cited** `TestJobCard.test_set_operation_id`
 
 ---
 
@@ -791,9 +986,13 @@ With work order and operation (a submitted card keeps its row id): a given row i
 
 `defaulting` · trigger `validate` · applies to Job Card · confidence high
 
-The card's operation row index is copied from the work order operation row whenever a row id is set.
+On every validation, when the Job Card has an operation row id (`operation_id`), its operation row index (`operation_row_id`) is copied from the position (`idx`) of that Work Order Operation row, so that materials are matched on the current row. Without a row id the index is left as it is.
 
-**Evidence** [job_card.py L1850–1853](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1850-L1853) `JobCard.set_operation_row_id`
+**Edge cases**
+
+- A row id that no longer exists empties the index.
+
+**Evidence** [job_card.py L1850–1853](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1850-L1853) `JobCard.set_operation_row_id`; [job_card.py L179–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L179-L180) `JobCard.validate`
 
 ---
 
@@ -801,51 +1000,35 @@ The card's operation row index is copied from the work order operation row whene
 
 ### E-MFG-WO-177 · Pausing a job
 
-`state` · trigger `whitelisted` · applies to Job Card · confidence high
+`state` · trigger `api:JobCard.pause_job` · applies to Job Card · confidence high
 
-Pausing needs write permission on the job card and a card that is still a draft, so a cancelled or submitted card is refused, and so is a card that is already paused. The paused flag (`is_paused`) is stored and the open time logs are closed at the given end time (default the current time) with a completed quantity of 0. The action is reached from the card and also through the workstation screen, whose allowed job card methods include `pause_job`.
+Pausing a Job Card needs write permission on it, a draft card and a card that is not already paused. The paused flag (`is_paused`) is written directly, then time logs are booked with the given end time (default now) and a completed quantity of 0 for the employees on the card (see [E-MFG-WO-192](/kb/rules/e-mfg-wo-2/#e-mfg-wo-192) and [E-MFG-WO-193](/kb/rules/e-mfg-wo-2/#e-mfg-wo-193)), and the card is saved with its normal validations. The pause does not stick when the card has no time logs or nothing left to make: validation then clears the flag again.
 
-**Refused when**
+**Conditions**
 
-- The action is refused when the job card is already paused; the user is told the named card is already paused.
-- The action is refused when the job card is cancelled (document status 2); the user is told a cancelled card cannot be processed.
-- The action is refused when the job card is submitted (document status 1); the user is told a submitted card cannot be processed.
-
-**Evidence** [job_card.py L1855–1871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1855-L1871) `JobCard.pause_job`; [job_card.py L2339–2344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2339-L2344) `JobCard.validate_docstatus`; [workstation.py L536–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L536-L552) `<module>`
-
----
-
-<a id="e-mfg-wo-178"></a>
-
-### E-MFG-WO-178 · Resuming a job
-
-`state` · trigger `whitelisted` · applies to Job Card · confidence high
-
-Needs write permission and a draft. It is refused when not paused or when a log is still open. The flag is cleared and new logs are opened from the given start time (default now) for the card's employees.
+- The caller has write permission.
+- The card is a draft.
+- The card is not already paused.
 
 **Refused when**
 
-- The card is not paused.
-- A time log is still running.
+- The card is already paused: the user is told the named card is already paused.
+- The card is cancelled: the user is told a cancelled card cannot be processed.
+- The card is submitted: the user is told a submitted card cannot be processed.
 
-**Evidence** [job_card.py L1873–1897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1873-L1897) `JobCard.resume_job`; [job_card.py L2450–2452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2450-L2452) `JobCard.has_open_time_log`
+**Edge cases**
 
----
+- The action is reached from the job card form, the workstation screen and the job card list on the work order.
+- No raw material transfer check is made.
+- Nothing left to make means total completed quantity plus process loss is not below For Quantity.
 
-<a id="e-mfg-wo-179"></a>
+**Porting notes**
 
-### E-MFG-WO-179 · Only drafts accept timer actions
+- The flag is written before the save; if the save is refused, both must roll back together.
 
-`validation` · trigger `whitelisted` · applies to Job Card · confidence high
+**Evidence** [job_card.py L1855–1871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1855-L1871) `JobCard.pause_job`; [job_card.py L2339–2344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2339-L2344) `JobCard.validate_docstatus`; [job_card.py L307–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L307-L319) `JobCard.validate_on_hold`; [workstation.py L536–543](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L536-L543) `<module>`
 
-Cancelled and submitted cards are refused for timer actions.
-
-**Refused when**
-
-- Cancelled card cannot be processed.
-- Submitted card cannot be processed.
-
-**Evidence** [job_card.py L2339–2344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2339-L2344) `JobCard.validate_docstatus`
+**Tests cited** `TestJobCard.test_paused_job_card_is_released_once_all_qty_is_done`, `TestJobCard.test_job_card_timer_action_edge_cases`
 
 ---
 
@@ -853,17 +1036,31 @@ Cancelled and submitted cards are refused for timer actions.
 
 ### E-MFG-WO-180 · Operation sequence: previous must be done
 
-`validation` · trigger `validate` · applies to Job Card, Work Order · confidence high
+`validation` · trigger `validate (submitted card, or card with time logs or process loss); api:erpnext.manufacturing.doctype.job_card.job_card.make_time_log` · applies to Job Card · confidence high
 
-Skipped for new or corrective cards or without work order and sequence. Current quantity is what submitted cards completed plus this card's. Without semi-finished tracking each earlier operation must have completed quantity; an unfinished one below the current quantity is refused; even a Completed one may not be below it.
+For a Job Card of a Work Order that does not track semi finished goods, earlier operations must be far enough ahead. The current quantity is the total completed quantity of the submitted non corrective cards of the same operation row plus this card's total completed quantity. Every Work Order operation with a lower sequence number is then checked in sequence and row order. An operation with no completed quantity is refused, and so is one whose completed quantity is below the current quantity, whether or not its status is Completed (only the wording differs). The check is skipped for new cards, corrective cards and cards without a Work Order or sequence number.
+
+**Conditions**
+
+- The card is not new and not corrective.
+- `work_order` and `sequence_id` are set.
+- `track_semi_finished_goods` is off (the semi finished variant is [E-MFG-WO-181](/kb/rules/e-mfg-wo-2/#e-mfg-wo-181)).
+- In validation it runs only when the card is submitted, has time logs, or has a nonzero process loss.
 
 **Refused when**
 
-- An earlier operation has no completed quantity.
-- An unfinished earlier operation is behind this one.
-- Completed quantity exceeds that of a previous operation.
+- An earlier operation has no completed quantity: the user is told to complete it before this operation.
+- An earlier operation that is not Completed is behind the current quantity: the user is told to complete it first.
+- The current quantity exceeds the completed quantity of an earlier operation: the user is told both quantities and both operations.
 
-**Evidence** [job_card.py L1899–1953](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1899-L1953) `JobCard.validate_sequence_id`
+**Edge cases**
+
+- A draft card without time logs or loss can be saved and edited before earlier operations have progressed.
+- Process loss is not part of the current quantity, and the comparisons are not rounded.
+
+**Evidence** [job_card.py L1899–1953](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1899-L1953) `JobCard.validate_sequence_id`; [job_card.py L182–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L182-L185) `JobCard.validate`; [job_card.py L1470–1485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1470-L1485) `JobCard.get_current_operation_data`; [job_card.py L2680–2683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2680-L2683) `make_time_log`
+
+**Tests cited** `TestJobCard.test_earlier_operation_cannot_be_undone_after_the_next_one`
 
 ---
 
@@ -871,16 +1068,22 @@ Skipped for new or corrective cards or without work order and sequence. Current 
 
 ### E-MFG-WO-181 · Operation sequence with semi-finished goods
 
-`validation` · trigger `validate` · applies to Job Card · confidence high
+`validation` · trigger `called-by:JobCard.validate_sequence_id` · applies to Job Card · confidence high
 
-Every earlier operation needs a manufactured quantity, and the current quantity may not exceed it.
+For a Job Card that tracks semi finished goods, each operation with a lower sequence number must have manufactured output. Its manufactured quantity is the total over its submitted non corrective cards, converted to the current operation's units (see [E-MFG-WO-183](/kb/rules/e-mfg-wo-2/#e-mfg-wo-183)). A zero quantity is refused. A quantity below the current quantity of this operation (submitted cards' completed total plus this card's completed quantity) is also refused.
+
+**Conditions**
+
+- `track_semi_finished_goods` is on and the guards of [E-MFG-WO-180](/kb/rules/e-mfg-wo-2/#e-mfg-wo-180) are passed.
 
 **Refused when**
 
-- Submit the manufacturing entry of the earlier operation first.
-- Completed quantity exceeds its manufactured quantity.
+- An earlier operation has no manufactured quantity: the user is told to submit its manufacturing entry before this operation.
+- The current quantity exceeds the manufactured quantity of an earlier operation: the user is told both quantities and to submit the manufacturing entry of the earlier operation first.
 
-**Evidence** [job_card.py L2106–2133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2106-L2133) `JobCard.validate_previous_operation_manufactured_qty`; [job_card.py L1922–1925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1922-L1925) `JobCard.validate_sequence_id`
+**Evidence** [job_card.py L2106–2133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2106-L2133) `JobCard.validate_previous_operation_manufactured_qty`; [job_card.py L1906–1925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1906-L1925) `JobCard.validate_sequence_id`; [job_card.py L2025–2030](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2025-L2030) `JobCard.get_previous_operations`
+
+**Tests cited** `TestJobCard.test_semi_fg_sequence_needs_previous_operations_manufactured`
 
 ---
 
@@ -888,11 +1091,11 @@ Every earlier operation needs a manufactured quantity, and the current quantity 
 
 ### E-MFG-WO-182 · Manufactured quantity by operation
 
-`calculation` · trigger `called-by:sequence checks` · applies to Job Card · confidence high
+`calculation` · trigger `called-by:JobCard.get_previous_operations` · applies to Job Card · confidence high
 
-Manufactured quantity per operation row is summed over submitted non-corrective cards of the work order.
+To compare operations that track semi finished goods, the manufactured quantity (`manufactured_qty`) is summed per operation row over the submitted, non corrective Job Cards of the same Work Order, for the operation row ids asked for. An operation without such a card is absent and counts as zero.
 
-**Evidence** [job_card.py L1955–1970](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1955-L1970) `JobCard.get_manufactured_qty_per_operation`
+**Evidence** [job_card.py L1955–1970](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1955-L1970) `JobCard.get_manufactured_qty_per_operation`; [job_card.py L2025–2028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2025-L2028) `JobCard.get_previous_operations`
 
 ---
 
@@ -900,11 +1103,15 @@ Manufactured quantity per operation row is summed over submitted non-corrective 
 
 ### E-MFG-WO-183 · Previous operations
 
-`data-model` · trigger `called-by:sequence checks` · applies to Job Card, Work Order Operation · confidence high
+`data-model` · trigger `called-by:JobCard.validate_sequence_id, get_max_completable_qty and validate_input_from_previous_operations` · applies to Job Card · confidence high
 
-Earlier operations are submitted order rows with a smaller sequence, ordered by sequence and index. With semi-finished tracking their manufactured totals are attached and both quantities converted to this operation's units.
+The earlier operations of a Job Card are the submitted Work Order Operation rows of its Work Order with a lower sequence number, ordered by sequence number and then row position. When the card tracks semi finished goods, each row also gets the manufactured total of its job cards, and its completed and manufactured quantities are converted into the current operation's units. A row's operation quantity is its output quantity when nonzero, else the Work Order quantity. When that is nonzero and differs from the current operation quantity, each value is multiplied by the current operation quantity, divided by the row's operation quantity and rounded to the precision of `total_completed_qty`.
 
-**Evidence** [job_card.py L2009–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2009-L2032) `JobCard.get_previous_operations`
+**Formula**
+
+converted = round(value * current operation qty / row operation qty)
+
+**Evidence** [job_card.py L2009–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2009-L2032) `JobCard.get_previous_operations`; [job_card.py L436–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L436-L445) `JobCard.convert_to_current_operation_qty`; [job_card.py L423–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L423-L434) `JobCard.get_work_order_qty_details`; [work_order.py L4097–4101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4097-L4101) `get_operation_qty`
 
 ---
 
@@ -912,15 +1119,25 @@ Earlier operations are submitted order rows with a smaller sequence, ordered by 
 
 ### E-MFG-WO-184 · Later operations block submit and cancel
 
-`validation` · trigger `submit` · applies to Job Card, Work Order · confidence high
+`validation` · trigger `on_submit; on_cancel` · applies to Job Card · confidence high
 
-For non-corrective cards with sequence and row id, no later operation may have completed plus (without semi-finished tracking) lost more than this operation would have, after conversion and rounding. Checked on submit and on cancel.
+On submit and on cancel of a Job Card, no operation with a higher sequence number may have used more than this operation would then provide. This operation's quantity is, for semi finished goods tracking, the sum over its submitted cards of the larger of manufactured and completed quantity, else the total completed quantity of its submitted non corrective cards; it is rounded to the precision of `total_completed_qty`. For each later Work Order operation the used quantity is its completed quantity, converted to this operation's units when semi finished goods are tracked, plus its process loss when they are not, rounded. A used quantity above this operation's quantity is refused. Corrective cards and cards without Work Order, sequence number or operation row id are not checked.
+
+**Conditions**
+
+- The card is not corrective and has `work_order`, `sequence_id` and `operation_id`.
 
 **Refused when**
 
-- A later operation used more than this operation would provide.
+- A later operation has completed or lost more than this operation would have: the user is told both quantities and to cancel the later operation's job cards first.
 
-**Evidence** [job_card.py L1972–2007](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1972-L2007) `JobCard.validate_later_operations`
+**Edge cases**
+
+- At submit this card already counts as submitted; at cancel it no longer counts.
+
+**Evidence** [job_card.py L1972–2007](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1972-L2007) `JobCard.validate_later_operations`; [job_card.py L1458–1468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1458-L1468) `JobCard.get_submitted_operation_job_cards`; [job_card.py L2649–2654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2649-L2654) `get_semi_fg_completed_qty`; [job_card.py L1109–1115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1109-L1115) `JobCard.on_submit`; [job_card.py L1117–1121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1117-L1121) `JobCard.on_cancel`
+
+**Tests cited** `TestJobCard.test_earlier_operation_cannot_be_undone_after_the_next_one`
 
 ---
 
@@ -928,11 +1145,11 @@ For non-corrective cards with sequence and row id, no later operation may have c
 
 ### E-MFG-WO-185 · Operation quantity including this card
 
-`calculation` · trigger `called-by:sequence checks` · applies to Job Card · confidence high
+`calculation` · trigger `called-by:JobCard.get_max_completable_qty (semi finished goods tracking)` · applies to Job Card · confidence high
 
-Submitted non-corrective cards' completed total plus this card's completed quantity, rounded.
+The completed quantity of an operation including the current card is the total completed quantity of the submitted, non corrective Job Cards of the same Work Order and operation row plus this card's total completed quantity, rounded to the precision of `total_completed_qty`.
 
-**Evidence** [job_card.py L2034–2042](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2034-L2042) `JobCard.get_current_operation_completed_qty`
+**Evidence** [job_card.py L2034–2042](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2034-L2042) `JobCard.get_current_operation_completed_qty`; [job_card.py L1470–1485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1470-L1485) `JobCard.get_current_operation_data`; [job_card.py L2055–2059](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2055-L2059) `JobCard.get_max_completable_qty`
 
 ---
 
@@ -940,15 +1157,22 @@ Submitted non-corrective cards' completed total plus this card's completed quant
 
 ### E-MFG-WO-186 · Maximum completable quantity
 
-`calculation` · trigger `onload` · applies to Job Card · confidence high
+`calculation` · trigger `onload of a draft card` · applies to Job Card · confidence high
 
-None for corrective cards, without sequence or previous operations. Otherwise the smallest previous completed (manufactured, when tracked) quantity less this operation's use: completed including this card when tracked, else input used including losses. Can be negative.
+When a draft Job Card is opened, the system computes how much more it may complete given the operations before it. There is no limit for corrective cards, cards without Work Order or sequence number, or cards with no earlier operation. Otherwise the smallest completed quantity of the earlier operations (their manufactured quantity when semi finished goods are tracked) is taken, less what this operation has used, rounded to the precision of `total_completed_qty`. With tracking, used is the submitted completed total plus this card's completed quantity; without it, used also includes the submitted cards' process loss. The completion dialog proposes no more than this value, floored at zero.
+
+**Edge cases**
+
+- The result can be negative; the form floors it at zero.
+- This card's own process loss is not subtracted.
 
 **Formula**
 
-used = submitted completed + submitted loss + this card's total_completed_qty
+without tracking: max = min(previous completed_qty) - (submitted completed + submitted loss + this total_completed_qty)
 
-**Evidence** [job_card.py L2044–2060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2044-L2060) `JobCard.get_max_completable_qty`; [job_card.py L2062–2065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2062-L2065) `JobCard.get_operation_input_qty`
+**Evidence** [job_card.py L2044–2060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2044-L2060) `JobCard.get_max_completable_qty`; [job_card.py L2062–2065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2062-L2065) `JobCard.get_operation_input_qty`; [job_card.py L163–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L163-L164) `JobCard.onload`; [job_card.js L1157–1164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1157-L1164) `<module>`
+
+**Tests cited** `TestJobCard.test_max_completable_qty_excludes_process_loss_of_operation`, `TestJobCard.test_completion_qty_capped_by_previous_operation`
 
 ---
 
@@ -956,19 +1180,31 @@ used = submitted completed + submitted loss + this card's total_completed_qty
 
 ### E-MFG-WO-187 · Input limited by previous operation
 
-`validation` · trigger `submit` · applies to Job Card · confidence high
+`validation` · trigger `validate of a submitted card (at submit and update after submit)` · applies to Job Card · confidence high
 
-For sequenced, non-tracked, non-corrective cards: submitted completed and loss plus this card's completed and loss may not exceed the lowest previous completed quantity. If that previous operation is Completed and the excess is within this card's loss, the excess is deducted from the card's loss and `for_quantity`; otherwise submission is refused, suggesting a quantity.
+For a sequenced Job Card that is not corrective and does not track semi finished goods, the quantity it takes in cannot exceed what the slowest earlier operation completed. The input is the submitted cards' completed quantity and process loss for this operation plus this card's completed quantity and process loss, rounded to the precision of `total_completed_qty`; the excess is the input less the smallest earlier completed quantity. Nothing happens when the excess is zero or less. When that earlier operation is Completed and the excess is at most this card's process loss, the excess is deducted from both the card's process loss and its For Quantity, each rounded to its own precision. Otherwise the card is refused.
+
+**Conditions**
+
+- `docstatus` is 1.
+- `sequence_id` is set, the card is not corrective and `track_semi_finished_goods` is off.
+- At least one earlier operation exists.
 
 **Refused when**
 
-- Completed plus loss exceeds the previous operation's output.
+- Completed quantity plus process loss exceeds the earlier operation's completed quantity and cannot be absorbed by the loss: the user is told the input, the earlier operation's quantity and to reduce For Quantity to the current For Quantity less the input plus that earlier quantity.
+
+**Edge cases**
+
+- When the earlier operation is still in progress, loss is never trimmed and the card is refused.
 
 **Formula**
 
-excess = input + process_loss_qty - previous completed_qty
+excess = round(submitted completed + submitted loss + total_completed_qty + process_loss_qty) - min(previous completed_qty)
 
-**Evidence** [job_card.py L2067–2104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2067-L2104) `JobCard.validate_input_from_previous_operations`
+**Evidence** [job_card.py L2067–2104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2067-L2104) `JobCard.validate_input_from_previous_operations`; [job_card.py L2062–2065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2062-L2065) `JobCard.get_operation_input_qty`; [job_card.py L197–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L197-L198) `JobCard.validate`
+
+**Tests cited** `TestJobCard.test_job_card_input_limited_to_previous_operation_output`
 
 ---
 
@@ -976,15 +1212,17 @@ excess = input + process_loss_qty - previous completed_qty
 
 ### E-MFG-WO-188 · No changes after work order closes
 
-`validation` · trigger `validate` · applies to Job Card, Work Order · confidence high
+`validation` · trigger `validate; onload` · applies to Job Card · confidence high
 
-A card whose work order is Closed or Stopped cannot be saved; the same test feeds the form flag.
+A Job Card cannot be saved while its Work Order status is Closed or Stopped; because every timer, pause, completion and submit action saves the card, they are refused as well. The same test is passed to the form when the card is loaded, which then disables saving. A card without a Work Order is never treated as closed.
 
 **Refused when**
 
-- The work order is closed.
+- The Work Order is Closed or Stopped: the user is told the job card cannot be changed because the work order is closed.
 
-**Evidence** [job_card.py L2135–2137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2135-L2137) `JobCard.validate_work_order`; [job_card.py L2146–2153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2146-L2153) `JobCard.is_work_order_closed`
+**Evidence** [job_card.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L46-L46) `<module>`; [job_card.py L2135–2137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2135-L2137) `JobCard.validate_work_order`; [job_card.py L2146–2153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2146-L2153) `JobCard.is_work_order_closed`; [job_card.py L159–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L159-L159) `JobCard.onload`; [job_card.py L194–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L194-L194) `JobCard.validate`
+
+**Tests cited** `TestJobCard.test_no_timer_action_when_work_order_closed_or_stopped`
 
 ---
 
@@ -994,9 +1232,9 @@ A card whose work order is Closed or Stopped cannot be saved; the same test feed
 
 `defaulting` · trigger `validate` · applies to Job Card · confidence high
 
-The card's employee list is rebuilt on each validation as the distinct employees of its time logs, with completed quantity 0.
+On every validation the employee list of the Job Card (`employee`) is emptied and rebuilt from its time logs, one entry per distinct employee in first appearance order, each with completed quantity 0. Time logs without an employee contribute one entry with no employee.
 
-**Evidence** [job_card.py L2139–2144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2139-L2144) `JobCard.set_employees`
+**Evidence** [job_card.py L2139–2144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2139-L2144) `JobCard.set_employees`; [job_card.py L195–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L195-L195) `JobCard.validate`
 
 ---
 
@@ -1004,9 +1242,13 @@ The card's employee list is rebuilt on each validation as the distinct employees
 
 ### E-MFG-WO-190 · Setting a workstation status
 
-`posting` · trigger `called-by:helpers` · applies to Job Card, Workstation · confidence high
+`posting` · trigger `called-by:none found` · applies to Job Card, Workstation · confidence medium
 
-The card's workstation status is set to the given value when a workstation exists.
+A helper writes a given status directly to the card's workstation and does nothing when the card has no workstation. No caller of this helper was found in the applications searched; the workstation status that is actually maintained comes from [E-MFG-WO-191](/kb/rules/e-mfg-wo-2/#e-mfg-wo-191).
+
+**Open questions**
+
+- No caller was found; it may be kept for external code.
 
 **Evidence** [job_card.py L2155–2159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2155-L2159) `JobCard.update_status_in_workstation`
 
@@ -1016,11 +1258,18 @@ The card's workstation status is set to the given value when a workstation exist
 
 ### E-MFG-WO-191 · Workstation status from its cards
 
-`state` · trigger `validate` · applies to Job Card, Workstation · confidence high
+`state` · trigger `called-by:JobCard.set_status (every status recomputation of a card with a workstation)` · applies to Job Card, Workstation · confidence high
 
-From draft, not Completed cards of the workstation (this card with its new status): Production if any is Work In Progress, else Idle if any is On Hold, else Off. Written only when changed, with a notification.
+The workstation status is recomputed from the draft Job Cards of that workstation whose status is not Completed. The statuses of the other cards are read from the database and the current card contributes its new in-memory status when it is a draft. The result is Production if any is Work In Progress, else Idle if any is On Hold, else Off. It is written directly, with a change notification, only when it differs from the current value.
 
-**Evidence** [job_card.py L2226–2245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2226-L2245) `JobCard.update_workstation_status`
+**Edge cases**
+
+- A manually set workstation status such as Problem, Maintenance or Setup is overwritten by this computation, because only Production, Idle or Off can result.
+- A submitted or cancelled current card does not count.
+
+**Evidence** [job_card.py L2226–2245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2226-L2245) `JobCard.update_workstation_status`; [job_card.py L1798–1799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1798-L1799) `JobCard.set_status`; [workstation.py L525–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L525-L533) `get_color_map`
+
+**Tests cited** `TestJobCard.test_workstation_status_after_material_transfer_and_start`
 
 ---
 
@@ -1028,11 +1277,19 @@ From draft, not Completed cards of the workstation (this card with its new statu
 
 ### E-MFG-WO-192 · Writing timer actions
 
-`posting` · trigger `called-by:timer actions` · applies to Job Card, Job Card Time Log · confidence high
+`posting` · trigger `called-by:JobCard.pause_job, resume_job, start_timer and validate_complete_job_card_qty` · applies to Job Card · confidence high
 
-With no employee list and an end time, every open log with a start is closed with minutes, and quantity and loss when a quantity is supplied. Otherwise the per-employee routine runs. Totals are then recomputed (written directly if submitted) and the card saved.
+All timer actions write time logs through one routine. When no employee is passed and an end time is given, every log that has a start and no end is closed at that time and its duration in minutes is computed. If a completed quantity is supplied (zero included), it and the process loss, rounded to the row precision (0 when absent), are written on each of those logs. Each such row is written directly. In all other cases the per employee routine runs ([E-MFG-WO-193](/kb/rules/e-mfg-wo-2/#e-mfg-wo-193)). Then the card totals are recomputed from the logs, written directly when the card is already submitted, and the card is saved, which runs all its validations.
 
-**Evidence** [job_card.py L2161–2177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2161-L2177) `JobCard.add_time_logs`
+**Edge cases**
+
+- The sub operation chosen by the user is not recorded by the no employee path.
+
+**Porting notes**
+
+- Rows are written one by one before the card save; a refused save must roll all of them back.
+
+**Evidence** [job_card.py L2161–2177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2161-L2177) `JobCard.add_time_logs`; [job_card.py L522–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L522-L538) `JobCard.validate_time_logs`
 
 ---
 
@@ -1040,11 +1297,18 @@ With no employee list and an end time, every open log with a start is closed wit
 
 ### E-MFG-WO-193 · Per employee log opening and closing
 
-`posting` · trigger `called-by:timer actions` · applies to Job Card, Job Card Time Log · confidence high
+`posting` · trigger `called-by:JobCard.add_time_logs` · applies to Job Card · confidence high
 
-With neither time but a quantity, the last log's quantity is replaced and status stored. With only a start, a log per employee (or one blank) is added and the card becomes Work In Progress. Otherwise each employee's open logs are closed with minutes and sub operation; the cycle's quantity and loss go only on the latest open log.
+With neither a start nor an end time but a completed quantity, only the last log's quantity is replaced, the status is stored and nothing else happens here. Otherwise the employee list defaults to one blank employee, and the latest log without an end is remembered before anything is closed. With only a start time, one new log per employee is appended and the card status is written as Work In Progress; a supplied quantity (`qty`) is put on the new log. Otherwise each listed employee's logs without an end are closed at the end time with their duration and the chosen sub operation, and only the remembered latest open log receives the completed quantity and process loss. The status is recomputed after each employee and stored only in the closing case.
+
+**Edge cases**
+
+- If the remembered latest open log belongs to an employee who is not listed, the cycle quantity is written to no log.
+- Open logs of employees who are not listed stay open.
 
 **Evidence** [job_card.py L2179–2217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2179-L2217) `JobCard.add_time_logs_for_employess`
+
+**Tests cited** `TestJobCard.test_cycle_qty_goes_on_open_time_log_with_backdated_log_after_it`, `TestJobCard.test_complete_job_card_without_end_time_with_two_operators`
 
 ---
 
@@ -1052,11 +1316,13 @@ With neither time but a quantity, the last log's quantity is replaced and status
 
 ### E-MFG-WO-194 · Updating the latest log quantity
 
-`posting` · trigger `called-by:completion` · applies to Job Card, Job Card Time Log · confidence high
+`posting` · trigger `called-by:JobCard.add_time_logs_for_employess` · applies to Job Card, Job Card Time Log · confidence high
 
-The completed quantity of the last time log is overwritten and saved; nothing without logs.
+When a quantity is booked without any start or end time, the completed quantity (`completed_qty`) of the last time log in row order is overwritten and written directly. The log's process loss and times are not changed. Without time logs nothing is written.
 
-**Evidence** [job_card.py L2219–2224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2219-L2224) `JobCard.update_latest_time_log_qty`
+**Evidence** [job_card.py L2219–2224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2219-L2224) `JobCard.update_latest_time_log_qty`; [job_card.py L2180–2183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2180-L2183) `JobCard.add_time_logs_for_employess`
+
+**Tests cited** `TestJobCard.test_completion_overwrites_existing_completed_qty_with_zero`
 
 ---
 
@@ -1066,13 +1332,15 @@ The completed quantity of the last time log is overwritten and saved; nothing wi
 
 `state` · trigger `whitelisted` · applies to Job Card · confidence high
 
-Needs write permission, a draft, transferred materials and a card that is not paused. A single employee name is turned into a list. A second open log for the same employee is refused, then logs open at the given start (default now).
+Needs write permission, a draft, transferred materials and a card that is not paused. A single employee name is turned into a list. A second open log for the same employee is refused, then logs open at the given start (default now). A card that makes no finished good, is not corrective and has components is refused while its transferred quantity is below `for_quantity` or a row is short of transferred material; cards tracking semi-finished goods that skip transfer are exempt. The order list reaches this method through `update_job_card`, which permits only the four job actions.
 
 **Refused when**
 
 - The card is paused.
+- An employee to be started already has an open time log (or, with no employee given, any log is open).
+- Materials have not been moved to the card.
 
-**Evidence** [job_card.py L2247–2265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2247-L2265) `JobCard.start_timer`; [workstation.py L536–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L536-L552) `<module>`
+**Evidence** [job_card.py L2247–2265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2247-L2265) `JobCard.start_timer`; [workstation.py L536–552](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L536-L552) `<module>`; [job_card.py L2267–2282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2267-L2282) `JobCard.validate_not_already_started`; [job_card.py L1187–1197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1187-L1197) `JobCard.validate_transfer_qty`
 
 ---
 
@@ -1098,6 +1366,8 @@ Before the timer is started, the system collects the employees of every time log
 
 **Evidence** [job_card.py L2267–2282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2267-L2282) `JobCard.validate_not_already_started`; [job_card.py L2260–2265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2260-L2265) `JobCard.start_timer`
 
+**Tests cited** `TestJobCard.test_repeated_start_is_refused`
+
 ---
 
 <a id="e-mfg-wo-197"></a>
@@ -1106,11 +1376,11 @@ Before the timer is started, the system collects the employees of every time log
 
 `permission` · trigger `api:JobCard.complete_job_card` · applies to Job Card · confidence high
 
-The completion action requires write permission on the Job Card. It then refuses cancelled or submitted cards, applies the raw material transfer check (`validate_transfer_qty`), refuses completion of a sub operation card that has no running time log, raises the card's For Quantity for the new cycle (`set_for_quantity`), and finally validates and books the quantities (`validate_complete_job_card_qty`). Each step runs only if the earlier ones did not refuse.
+The completion action requires write permission on the Job Card. It then refuses cancelled or submitted cards, applies the raw material transfer check, refuses completion of a sub operation card that has an end time but no running time log, raises the card's For Quantity for the new cycle, and finally validates and books the quantities. The transfer check refuses a card without finished good that is not corrective, has component rows and either has Transferred Qty below For Quantity or short material ([E-MFG-WO-165](/kb/rules/e-mfg-wo-2/#e-mfg-wo-165)); cards that track semi finished goods and skip transfer are exempt. Each step runs only if the earlier ones did not refuse.
 
 **Conditions**
 
-- The workstation dashboard reaches this method through a generic update method that only allows a fixed list of job card actions and checks write permission
+- The workstation screen reaches this method through a generic update method that only allows a fixed list of job card actions and checks write permission.
 
 **Steps**
 
@@ -1121,11 +1391,15 @@ The completion action requires write permission on the Job Card. It then refuses
 5. Set the For Quantity of the cycle.
 6. Validate and book the quantities.
 
+**Refused when**
+
+- Raw materials that must be moved first have not been moved: the user is told to move them and which rows are still short (see [E-MFG-WO-146](/kb/rules/e-mfg-wo-2/#e-mfg-wo-146)).
+
 **Porting notes**
 
-- The method is a remotely callable document method, so its arguments arrive as untyped request values. The workstation dashboard converts a text `qty` to a number before calling it.
+- The method is a remotely callable document method, so its arguments arrive as untyped request values. The generic workstation update method converts a text `qty` to a number before calling it.
 
-**Evidence** [job_card.py L2285–2298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2285-L2298) `JobCard.complete_job_card`
+**Evidence** [job_card.py L2285–2298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2285-L2298) `JobCard.complete_job_card`; [job_card.py L1187–1197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1187-L1197) `JobCard.validate_transfer_qty`; [workstation.py L546–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L546-L567) `update_job_card`
 
 ---
 
@@ -1133,20 +1407,18 @@ The completion action requires write permission on the Job Card. It then refuses
 
 ### E-MFG-WO-198 · A cancelled or submitted job card cannot be processed
 
-`validation` · trigger `called-by:JobCard.complete_job_card` · applies to Job Card · confidence high
+`validation` · trigger `called-by:JobCard.start_timer, pause_job, resume_job, complete_job_card and make_time_log` · applies to Job Card · confidence high
 
-Timer and completion actions are allowed only on a draft Job Card. A card with document status 2 (cancelled) is refused, and a card with document status 1 (submitted) is refused with its own message.
+Timer, manual time log and completion actions are allowed only on a draft Job Card. A card with document status 2 (cancelled) is refused, and a card with document status 1 (submitted) is refused with its own message.
 
 **Refused when**
 
 - The job card is cancelled: the user is told a cancelled job card cannot be processed
 - The job card is submitted: the user is told a submitted job card cannot be processed
 
-**Porting notes**
+**Evidence** [job_card.py L2339–2344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2339-L2344) `JobCard.validate_docstatus`; [job_card.py L2680–2683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2680-L2683) `make_time_log`
 
-- The same check guards the start, pause, resume and manual time log actions.
-
-**Evidence** [job_card.py L2339–2344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2339-L2344) `JobCard.validate_docstatus`
+**Tests cited** `TestJobCard.test_make_time_log_refuses_submitted_job_card`
 
 ---
 
@@ -1160,20 +1432,21 @@ The Qty to Manufacture entered in the completion dialog covers only the current 
 
 **Conditions**
 
-- A nonzero cycle quantity was supplied
+- A nonzero cycle quantity was supplied.
 
 **Edge cases**
 
 - When the chosen sub operation has processed less than the furthest sub operation, the For Quantity is not changed, because a lagging sub operation only works on quantity the card already took in.
 - A sub operation name that matches no row of the card is treated as if no sub operation was chosen.
+- The new value is persisted by the later save of the same request; a changed For Quantity then rebuilds the component rows ([E-MFG-WO-135](/kb/rules/e-mfg-wo-2/#e-mfg-wo-135)) and is checked against the operation limit on update.
 
 **Formula**
 
 new for_quantity = round(processed + cycle for_quantity); processed = total_completed_qty + process_loss_qty, or the chosen sub operation's completed_qty + process_loss_qty
 
-**Evidence** [job_card.py L2300–2313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2300-L2313) `JobCard.set_for_quantity`; [job_card.py L2315–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2315-L2316) `JobCard.get_sub_operation_processed_qty`; [job_card.py L2333–2337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2333-L2337) `JobCard.get_cycle_sub_operation`
+**Evidence** [job_card.py L2300–2313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2300-L2313) `JobCard.set_for_quantity`; [job_card.py L2315–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2315-L2316) `JobCard.get_sub_operation_processed_qty`; [job_card.py L2333–2337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2333-L2337) `JobCard.get_cycle_sub_operation`; [job_card.py L1004–1015](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1004-L1015) `JobCard.reset_required_items`
 
-**Tests cited** `TestJobCard.test_partial_sub_operation_cycles_keep_job_card_qty`, `TestJobCard.test_loss_of_lagging_sub_operation_does_not_grow_job_card_qty`, `TestJobCard.test_completion_keeps_process_loss_across_cycles`
+**Tests cited** `TestJobCard.test_completion_qty_keeps_for_quantity_across_cycles`, `TestJobCard.test_loss_of_lagging_sub_operation_does_not_grow_job_card_qty`, `TestJobCard.test_partial_sub_operation_cycles_keep_job_card_qty`
 
 ---
 
@@ -1192,9 +1465,13 @@ Before booking a completion, the system refuses a negative completed quantity (`
 - The process loss quantity is below zero
 - The pending quantity is greater than the job card's For Quantity
 
-**Evidence** [job_card.py L2346–2359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2346-L2359) `JobCard.validate_complete_job_card_qty`
+**Edge cases**
 
-**Tests cited** `TestJobCard.test_complete_job_card_qty_guards`, `TestJobCard.test_pending_qty_cannot_exceed_what_is_left`
+- The comparison of pending quantity with For Quantity is not rounded.
+
+**Evidence** [job_card.py L2346–2359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2346-L2359) `JobCard.validate_complete_job_card_qty`; [job_card.py L2296–2298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2296-L2298) `JobCard.complete_job_card`
+
+**Tests cited** `TestJobCard.test_complete_job_card_qty_guards`
 
 ---
 
@@ -1204,54 +1481,32 @@ Before booking a completion, the system refuses a negative completed quantity (`
 
 `validation` · trigger `called-by:JobCard.validate_complete_job_card_qty` · applies to Job Card · confidence high
 
-When a cycle For Quantity is supplied, the completed, pending and process loss quantities are each rounded to the precision of `total_completed_qty`, added, and compared with the rounded cycle quantity. A difference is refused unless it is an allowed overproduction. For the overproduction test the already processed quantity is added to both sides, and the loss considered is the card's existing process loss plus the cycle's loss. If no cycle For Quantity is supplied, this check is skipped.
+When a cycle For Quantity is supplied, the completed, pending and process loss quantities are each rounded to the precision of `total_completed_qty`, added, and compared with the rounded cycle quantity. A difference is allowed only as overproduction: the card does not track semi finished goods, the cycle pending quantity is zero, the card's earlier process loss plus the cycle loss is zero, and the processed quantity plus the sum is above the processed quantity plus the cycle quantity but no more than that figure raised by the overproduction percentage (rounded). The processed quantity is that of the chosen sub operation, else the card's total completed quantity plus process loss. Without a cycle For Quantity the check is skipped.
 
 **Conditions**
 
 - A nonzero cycle For Quantity was supplied
 
+**Settings**
+
+- Manufacturing Settings `overproduction_percentage_for_work_order`: how far above the cycle total the completion may go.
+
 **Refused when**
 
-- The three quantities do not add up to the cycle quantity and the excess is not an allowed overproduction; the message lists all four quantities with the stock unit and, when overproduction is configured, adds how much may be completed
+- The three quantities do not add up to the cycle quantity and the excess is not an allowed overproduction: the user is told all four quantities with the stock unit and, when an overproduction percentage is set and semi finished goods are not tracked, the largest completed quantity allowed.
 
 **Edge cases**
 
-- The completion action of the workstation dashboard sends no cycle For Quantity, so this check does not apply to it.
+- A shortfall (sum below the cycle quantity) is always refused.
+- The workstation screen's completion action sends no cycle For Quantity, so this check does not apply to it.
 
 **Formula**
 
-required: round(qty) + round(pending_qty) + round(process_loss_qty) = round(for_quantity)
+allowed when round(for) &lt; round(sum) &lt;= round(for * (1 + percentage / 100)), with processed added to both
 
-**Evidence** [job_card.py L2391–2422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2391-L2422) `JobCard.validate_completion_qty_split`; [job_card.py L2424–2428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2424-L2428) `JobCard.get_processed_qty`
+**Evidence** [job_card.py L2391–2422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2391-L2422) `JobCard.validate_completion_qty_split`; [job_card.py L2424–2428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2424-L2428) `JobCard.get_processed_qty`; [job_card.py L398–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L398-L408) `JobCard.is_within_overproduction`; [job_card.py L395–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L395-L396) `JobCard.get_qty_with_overproduction`; [job_card.py L390–393](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L390-L393) `JobCard.overproduction_percentage`; [job_card.py L1261–1273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1261-L1273) `JobCard.get_overproduction_hint`; [workstation.js L306–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L306-L310) `<module>`
 
-**Tests cited** `TestJobCard.test_completion_past_qty_to_manufacture_is_blocked_without_overproduction`, `TestJobCard.test_overproduction_over_two_completion_cycles`
-
----
-
-<a id="e-mfg-wo-202"></a>
-
-### E-MFG-WO-202 · When a quantity above the card quantity counts as allowed overproduction
-
-`validation` · trigger `called-by:JobCard.validate_completion_qty_split` · applies to Job Card · confidence high
-
-An excess quantity is accepted as overproduction only if the card does not track semi finished goods, the cycle has no pending quantity, and there is no process loss. The accounted quantity, rounded to the precision of `total_completed_qty`, must be greater than the target quantity and not greater than the target plus the overproduction allowance. The allowance is the Overproduction Percentage For Work Order of Manufacturing Settings, read as zero when blank. The refusal hint states the largest completed quantity allowed for the cycle: target with allowance, less the already processed quantity.
-
-**Conditions**
-
-- No pending quantity and no process loss
-- The job card does not track semi finished goods
-
-**Settings**
-
-- Manufacturing Settings `overproduction_percentage_for_work_order`: size of the allowance
-
-**Formula**
-
-allowed when round(target) &lt; round(accounted) &lt;= round(target + target * percentage / 100)
-
-**Evidence** [job_card.py L398–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L398-L408) `JobCard.is_within_overproduction`; [job_card.py L389–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L389-L396) `JobCard.overproduction_percentage`; [job_card.py L1261–1273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1261-L1273) `JobCard.get_overproduction_hint`
-
-**Tests cited** `TestJobCard.test_completion_within_overproduction_keeps_qty_to_manufacture`, `TestJobCard.test_completion_past_overproduction_is_blocked`, `TestJobCard.test_overproduction_is_blocked_with_pending_qty`, `TestJobCard.test_overproduction_is_blocked_with_process_loss`, `TestJobCard.test_overproduction_is_blocked_for_semi_finished_goods_job_card`
+**Tests cited** `TestJobCard.test_completion_qty_split_must_add_up`, `TestJobCard.test_completion_within_overproduction_keeps_qty_to_manufacture`, `TestJobCard.test_overproduction_is_blocked_with_pending_qty`
 
 ---
 
@@ -1261,17 +1516,21 @@ allowed when round(target) &lt; round(accounted) &lt;= round(target + target * p
 
 `calculation` · trigger `called-by:JobCard.validate_complete_job_card_qty` · applies to Job Card · confidence high
 
-After the checks pass, the cycle's process loss is added to the card's Process Loss Qty (`process_loss_qty`) and the Pending Qty is recomputed. Without a sub operation, the pending quantity is simply the value entered for this cycle (zero when blank). With a sub operation, each sub operation's completed quantity is taken, the cycle's completed quantity is added to the chosen one, and the smallest of these is used: pending is For Quantity less that smallest value less the card's process loss, rounded to the precision of `pending_qty` and never below zero.
+After the checks pass, the cycle's process loss is added to the card's Process Loss Qty (`process_loss_qty`) and the Pending Qty is replaced, not added to. Without a chosen sub operation the pending quantity is the value entered for this cycle, zero when blank. With one, the entered pending quantity is ignored: each sub operation's completed quantity is taken, the cycle's completed quantity is added to the chosen one, and pending is For Quantity less the smallest of these less the card's process loss, rounded to the precision of `pending_qty` and never below zero.
 
-**Porting notes**
+**Edge cases**
 
-- A later validation of the card may recompute the process loss quantity; see the rule that owns `set_process_loss`.
+- The workstation screen sends no pending or loss value, so its completion without a sub operation sets the pending quantity to zero.
+- Sub operation process loss is not counted in the smallest sub operation quantity.
+- A later validation of the card may recompute the process loss quantity (see the rule on recomputing process loss before save).
 
 **Formula**
 
 pending_qty = max(round(for_quantity - min(completed per sub operation, chosen one plus cycle qty) - process_loss_qty), 0)
 
-**Evidence** [job_card.py L2361–2362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2361-L2362) `JobCard.validate_complete_job_card_qty`; [job_card.py L2318–2331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2318-L2331) `JobCard.get_pending_qty_after_cycle`; [job_card.py L2333–2337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2333-L2337) `JobCard.get_cycle_sub_operation`
+**Evidence** [job_card.py L2361–2362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2361-L2362) `JobCard.validate_complete_job_card_qty`; [job_card.py L2318–2331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2318-L2331) `JobCard.get_pending_qty_after_cycle`; [job_card.py L2333–2337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2333-L2337) `JobCard.get_cycle_sub_operation`; [workstation.js L306–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L306-L310) `<module>`
+
+**Tests cited** `TestJobCard.test_completion_keeps_process_loss_across_cycles`, `TestJobCard.test_partial_sub_operation_cycles_keep_job_card_qty`
 
 ---
 
@@ -1281,13 +1540,14 @@ pending_qty = max(round(for_quantity - min(completed per sub operation, chosen o
 
 `state` · trigger `called-by:JobCard.validate_complete_job_card_qty` · applies to Job Card · confidence medium
 
-If an End Time is supplied and the card has an open time log, the open logs of the card's assigned employees are closed at that time with the cycle's completed quantity, process loss and sub operation. Otherwise no log is closed: the latest time log receives the completed quantity and the card is saved. In that second case, when an End Time was supplied and logs exist, the cycle quantity is added to the latest log's existing completed quantity and rounded to that field's precision; in all other cases the latest log's quantity is replaced by the entered quantity.
+If an End Time is supplied and the card has an open time log, the logs are closed at that time with the cycle's completed quantity, process loss and sub operation, for the card's assigned employees. Otherwise no log is closed: the latest time log receives a completed quantity and the card is saved; the cycle's process loss is not written to any log. When an End Time was supplied and logs exist, the written quantity is the latest log's existing quantity plus the cycle quantity, rounded to that field's precision; otherwise it is the entered quantity, replacing the old one.
 
 **Edge cases**
 
-- With several open logs closed at once, only the latest open log receives the cycle quantity.
-- If the card has no employees assigned, all open logs are closed and each receives the same completed quantity and process loss.
-- The code also refreshes the Work Order if the card is already submitted, but this path cannot be reached because submitted cards are refused earlier.
+- With several open logs closed at once, only the latest open log receives the cycle quantity ([E-MFG-WO-193](/kb/rules/e-mfg-wo-2/#e-mfg-wo-193)).
+- If the card has no employees assigned, all open logs are closed, each receives the same completed quantity and process loss, and the sub operation is not recorded.
+- The code also refreshes the Work Order if the card is already submitted, but submitted cards are refused earlier.
+- Without an End Time an open log stays open even though the latest log receives the quantity.
 
 **Open questions**
 
@@ -1295,7 +1555,7 @@ If an End Time is supplied and the card has an open time log, the open logs of t
 
 **Evidence** [job_card.py L2364–2378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2364-L2378) `JobCard.validate_complete_job_card_qty`; [job_card.py L2442–2448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2442-L2448) `JobCard.get_completion_qty`; [job_card.py L2451–2452](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2451-L2452) `JobCard.has_open_time_log`; [job_card.py L2161–2177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2161-L2177) `JobCard.add_time_logs`; [job_card.py L2179–2217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2179-L2217) `JobCard.add_time_logs_for_employess`; [job_card.py L2219–2224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2219-L2224) `JobCard.update_latest_time_log_qty`
 
-**Tests cited** `TestJobCard.test_complete_job_card_without_end_time_keeps_earlier_cycles`, `TestJobCard.test_complete_job_card_without_end_time_with_two_operators`
+**Tests cited** `TestJobCard.test_completion_with_end_time_and_no_open_time_log`, `TestJobCard.test_second_completion_with_end_time_keeps_earlier_cycle_qty`, `TestJobCard.test_cycle_qty_goes_on_latest_time_log_when_operators_change`
 
 ---
 
@@ -1310,9 +1570,9 @@ When the completion request asks for automatic submission (`auto_submit`), the J
 **Porting notes**
 
 - Submission of the card and creation of the Stock Entry belong to one request and should succeed or fail together.
-- The workstation dashboard's completion action always asks for automatic submission.
+- The workstation screen's completion action always asks for automatic submission.
 
-**Evidence** [job_card.py L2380–2389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2380-L2389) `JobCard.validate_complete_job_card_qty`
+**Evidence** [job_card.py L2380–2389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2380-L2389) `JobCard.validate_complete_job_card_qty`; [workstation.js L306–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L306-L310) `<module>`
 
 ---
 
@@ -1328,7 +1588,7 @@ When an End Time is supplied and the Job Card has sub operations, at least one t
 
 - The card has sub operations, an End Time is given and no time log is running; the user is told to start the job or add a time log with a From Time first
 
-**Evidence** [job_card.py L2430–2440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2430-L2440) `JobCard.validate_sub_operation_has_open_time_log`
+**Evidence** [job_card.py L2430–2440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2430-L2440) `JobCard.validate_sub_operation_has_open_time_log`; [job_card.py L2295–2298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2295-L2298) `JobCard.complete_job_card`
 
 **Tests cited** `TestJobCard.test_sub_operation_completion_with_end_time_needs_open_time_log`
 
@@ -1338,9 +1598,15 @@ When an End Time is supplied and the Job Card has sub operations, at least one t
 
 ### E-MFG-WO-207 · Manufacture entry for a semi finished good: guards and quantities
 
-`integration` · trigger `api:JobCard.make_stock_entry_for_semi_fg_item` · applies to Job Card, Stock Entry · confidence high
+`integration` · trigger `api:JobCard.make_stock_entry_for_semi_fg_item (the Record Output button, or completion with automatic submission)` · applies to Job Card, Stock Entry · confidence high
 
 Creating the Manufacture Stock Entry of a Job Card needs write permission on the card, create permission on Stock Entry, and a submitted card. The finished quantity of the entry is the card's quantity to produce (For Quantity less Pending Qty, rounded to the precision of `total_completed_qty`), less the Manufactured Qty, less the process loss already recorded by submitted Manufacture entries of this card. The entry's process loss is the card's process loss less that recorded loss, never below zero.
+
+**Conditions**
+
+- The caller has write permission on the card and create permission on Stock Entry.
+- The card is submitted.
+- The form offers the button only for a submitted card that tracks semi finished goods, is not subcontracted, skips material transfer or has transferred quantity above zero, and whose manufactured quantity plus process loss is below For Quantity less Pending Qty; the server does not check these.
 
 **Refused when**
 
@@ -1349,6 +1615,8 @@ Creating the Manufacture Stock Entry of a Job Card needs write permission on the
 **Edge cases**
 
 - This method does not itself refuse a zero or negative finished quantity; limits are left to the Stock Entry's own validation.
+- The recorded loss is the sum of `process_loss_qty` over submitted Manufacture entries of the card, 0 when there are none.
+- The finished quantity is not rounded again after the two subtractions.
 
 **Porting notes**
 
@@ -1358,9 +1626,9 @@ Creating the Manufacture Stock Entry of a Job Card needs write permission on the
 
 finished qty = round(for_quantity - pending_qty) - manufactured_qty - recorded loss; entry loss = max(process_loss_qty - recorded loss, 0)
 
-**Evidence** [job_card.py L2463–2488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2463-L2488) `JobCard.make_stock_entry_for_semi_fg_item`; [job_card.py L2657–2663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2657-L2663) `validate_job_card_submitted_for_manufacture`; [job_card.py L1801–1803](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1801-L1803) `JobCard.get_qty_to_produce`; [job_card.py L2454–2461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2454-L2461) `JobCard.get_consumed_process_loss`
+**Evidence** [job_card.py L2463–2488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2463-L2488) `JobCard.make_stock_entry_for_semi_fg_item`; [job_card.py L2657–2663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2657-L2663) `validate_job_card_submitted_for_manufacture`; [job_card.py L1801–1803](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1801-L1803) `JobCard.get_qty_to_produce`; [job_card.py L2454–2461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2454-L2461) `JobCard.get_consumed_process_loss`; [job_card.js L101–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L101-L119) `<module>`
 
-**Tests cited** `TestJobCard.test_process_loss_booked_once_across_partial_entries`, `TestJobCard.test_semi_fg_produced_qty_across_split_job_cards`
+**Tests cited** `TestJobCard.test_manufacture_entry_needs_a_submitted_job_card`
 
 ---
 
@@ -1370,7 +1638,7 @@ finished qty = round(for_quantity - pending_qty) - manufactured_qty - recorded l
 
 `calculation` · trigger `called-by:JobCard.make_stock_entry_for_semi_fg_item` · applies to Job Card, Stock Entry · confidence high
 
-The entry header uses the semi finished good BOM when one is set. Each raw material is taken from the work in progress warehouse, except that a card which skips material transfer and does not backflush from that warehouse uses the source warehouse on its own item row. The consumption basis is the BOM's `backflush_based_on`, else the Manufacturing Settings value. When the basis is not BOM and transfer is not skipped, the quantity is transferred less consumed and a negative result is refused; otherwise it is the required quantity times the entry's share of the card's For Quantity (at most 1), capped at required less consumed, and materials with nothing left are omitted.
+The entry header uses the semi finished good BOM when one is set. The raw materials are the card's item rows merged by item code: required quantities are added, but transferred and consumed quantities are those of the first row read. Each is taken from the work in progress warehouse, except that a card which skips material transfer and does not backflush from that warehouse uses the source warehouse on its own item row. The consumption basis is the BOM's `backflush_based_on`, else the Manufacturing Settings value. When the basis is not BOM and transfer is not skipped, the quantity is transferred less consumed and a negative result is refused; otherwise it is the required quantity times the entry's share of the card's For Quantity (at most 1), capped at required less consumed, and materials with nothing left are omitted.
 
 **Settings**
 
@@ -1383,9 +1651,14 @@ The entry header uses the semi finished good BOM when one is set. Each raw mater
 **Edge cases**
 
 - A card with a zero For Quantity uses a share of 1.
-- Serial numbers and batches are picked from what was transferred when the basis is not BOM; when transfer is skipped, output of the previous operation is pulled in.
+- When the basis is not BOM, serial numbers and batches are picked from what was transferred; when transfer is skipped, output of the previous operation is pulled in.
+- A zero transferred less consumed quantity is not removed by this routine.
 
-**Evidence** [stock_entry_type.py L87–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L87-L106) `ManufactureEntry.make_stock_entry`; [stock_entry_type.py L108–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L108-L119) `ManufactureEntry.prepare_source_warehouse`; [stock_entry_type.py L121–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L121-L169) `ManufactureEntry.add_raw_materials`; [stock_entry_type.py L171–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L171-L179) `ManufactureEntry.get_production_share`; [job_card.py L2472–2490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2472-L2490) `JobCard.make_stock_entry_for_semi_fg_item`
+**Formula**
+
+share = min(entry for_quantity / card for_quantity, 1); qty = min(required * share, max(required - consumed, 0)) or transferred - consumed
+
+**Evidence** [stock_entry_type.py L87–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L87-L106) `ManufactureEntry.make_stock_entry`; [stock_entry_type.py L108–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L108-L119) `ManufactureEntry.prepare_source_warehouse`; [stock_entry_type.py L121–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L121-L169) `ManufactureEntry.add_raw_materials`; [stock_entry_type.py L171–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L171-L179) `ManufactureEntry.get_production_share`; [stock_entry_type.py L306–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry_type/stock_entry_type.py#L306-L332) `ManufactureEntry.get_items_from_job_card`; [job_card.py L2472–2490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2472-L2490) `JobCard.make_stock_entry_for_semi_fg_item`
 
 ---
 
@@ -1422,7 +1695,7 @@ Mandatory field checks are relaxed on the new entry. The Work Order's operating 
 
 `validation` · trigger `called-by:JobCard.make_stock_entry_for_semi_fg_item` · applies to Job Card, Stock Entry · confidence high
 
-Any Manufacture entry for a Job Card requires the card to be submitted (document status 1). The check runs when the entry is created from the card and again when such an entry is itself submitted.
+A Manufacture entry is created from a Job Card only when the card is submitted (document status 1); this applies to every card using that action. When a Manufacture entry naming a job card is itself submitted, the same requirement is checked again, but there corrective and subcontracted job cards are exempt, as is an update after submission.
 
 **Refused when**
 
@@ -1430,21 +1703,11 @@ Any Manufacture entry for a Job Card requires the card to be submitted (document
 
 **Edge cases**
 
-- On the Stock Entry side, corrective and subcontracted job cards are exempt, as is an update after submission.
+- A draft Manufacture entry saved by hand is not checked for the card state until it is submitted.
 
-**Evidence** [job_card.py L2657–2663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2657-L2663) `validate_job_card_submitted_for_manufacture`; [stock_entry.py L4777–4792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4777-L4792) `StockEntry.validate_job_card_pending_production`
+**Evidence** [job_card.py L2657–2663](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2657-L2663) `validate_job_card_submitted_for_manufacture`; [job_card.py L2465–2467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2465-L2467) `JobCard.make_stock_entry_for_semi_fg_item`; [stock_entry.py L4777–4792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L4777-L4792) `StockEntry.validate_job_card_pending_production`
 
----
-
-<a id="e-mfg-wo-211"></a>
-
-### E-MFG-WO-211 · On hand quantity map used for shortage detection
-
-`calculation` · trigger `called-by:JobCard.get_material_shortages` · applies to Job Card · confidence high
-
-To find material shortages, the system reads the actual quantity (`actual_qty`) from the stock balance record (Bin) for every combination of the item codes and source warehouses of the rows passed in. The result is keyed by item and warehouse, and a missing balance counts as zero later. With no rows, nothing is read and the result is empty.
-
-**Evidence** [job_card.py L2515–2528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2515-L2528) `get_actual_qty_map`; [job_card.py L278–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L278-L287) `JobCard.get_material_shortages`
+**Tests cited** `TestJobCard.test_manufacture_entry_needs_a_submitted_job_card`
 
 ---
 
@@ -1467,6 +1730,8 @@ A draft subcontracted Purchase Order is mapped from a Job Card. The finished goo
 **Edge cases**
 
 - A zero or missing service item quantity or finished good quantity on the Subcontracting BOM counts as 1; a missing conversion factor counts as 1.
+- Both the unit and the stock unit of the order line are the service item unit of the Subcontracting BOM, and no supplier is filled in.
+- The server method does not check the card status or that the card is subcontracted.
 
 **Open questions**
 
@@ -1494,6 +1759,7 @@ The system takes all Purchase Order Item rows linked to the Job Card on orders t
 
 - With no matching purchase order rows the result is zero.
 - Draft purchase orders count, so a second order cannot be raised for quantity already on a draft.
+- A closed subcontracting order counts its whole ordered quantity as settled, so what it did not deliver is no longer awaited and can be ordered again.
 
 **Formula**
 
@@ -1515,9 +1781,9 @@ Before counting how many workstation slots are taken, time logs are merged per j
 
 **Porting notes**
 
-- The caller is the capacity overlap check of the job card, which counts the merged intervals.
+- The caller is the capacity overlap check of the job card, used when the workstation capacity is above 1 (see [E-MFG-WO-123](/kb/rules/e-mfg-wo-2/#e-mfg-wo-123), which covers the lane counting).
 
-**Evidence** [job_card.py L2609–2618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2609-L2618) `merge_time_logs_per_job_card`
+**Evidence** [job_card.py L2609–2618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2609-L2618) `merge_time_logs_per_job_card`; [job_card.py L663–671](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L663-L671) `JobCard.has_overlap`
 
 **Tests cited** `TestJobCard.test_two_operators_on_one_card_take_one_workstation_slot`
 
@@ -1527,7 +1793,7 @@ Before counting how many workstation slots are taken, time logs are merged per j
 
 ### E-MFG-WO-215 · Workstation minutes of a set of time logs count parallel work once
 
-`calculation` · trigger `called-by:JobCard.set_time_for_child_table` · applies to Job Card · confidence high
+`calculation` · trigger `called-by:JobCard.validate_time_logs, JobCard.set_time_for_child_table and the cost of poor quality report` · applies to Job Card · confidence high
 
 Time spent on a workstation is the length of the union of the time log intervals, not the sum per operator. A log with a From Time and either a To Time or nonzero minutes becomes an interval; a missing To Time is replaced by From Time plus those minutes. Any other log contributes its minutes directly. Intervals that overlap or touch are merged, and the lengths of the merged intervals are added.
 
@@ -1545,8 +1811,9 @@ Time spent on a workstation is the length of the union of the time log intervals
 **Porting notes**
 
 - The same function also feeds the cost of poor quality report.
+- Callers round the result to the precision of the total time field.
 
-**Evidence** [job_card.py L2621–2646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2621-L2646) `get_workstation_minutes`; [job_card.py L2861–2862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2861-L2862) `time_diff_in_minutes`; [job_card.py L1306–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1306-L1309) `JobCard.set_time_for_child_table`
+**Evidence** [job_card.py L2621–2646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2621-L2646) `get_workstation_minutes`; [job_card.py L2861–2862](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2861-L2862) `time_diff_in_minutes`; [job_card.py L1306–1309](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1306-L1309) `JobCard.set_time_for_child_table`; [job_card.py L532–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L532-L534) `JobCard.validate_time_logs`
 
 **Tests cited** `TestJobCard.test_two_operators_on_one_job_charge_the_workstation_once`
 
@@ -1556,7 +1823,7 @@ Time spent on a workstation is the length of the union of the time log intervals
 
 ### E-MFG-WO-216 · Completed quantity of semi finished good cards includes subcontracted receipts
 
-`calculation` · trigger `called-by:JobCard.update_work_order` · applies to Job Card, Work Order · confidence high
+`calculation` · trigger `called-by:JobCard.update_work_order, update_semi_finished_good_details and validate_later_operations` · applies to Job Card, Work Order · confidence high
 
 For work that tracks semi finished goods, the completed quantity of an operation is the sum over its job cards of the larger of Manufactured Qty and Total Completed Qty, rounded to the precision of the Work Order Operation field `completed_qty`. The reason is that a subcontracted job card records its output as manufactured quantity only.
 
@@ -1564,7 +1831,7 @@ For work that tracks semi finished goods, the completed quantity of an operation
 
 - The callers pass the submitted, non corrective job cards of the same work order operation
 
-**Evidence** [job_card.py L2649–2654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2649-L2654) `get_semi_fg_completed_qty`; [job_card.py L1458–1468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1458-L1468) `JobCard.get_submitted_operation_job_cards`
+**Evidence** [job_card.py L2649–2654](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2649-L2654) `get_semi_fg_completed_qty`; [job_card.py L1458–1468](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1458-L1468) `JobCard.get_submitted_operation_job_cards`; [job_card.py L1976–1977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1976-L1977) `JobCard.validate_later_operations`
 
 **Tests cited** `TestJobCard.test_subcontracted_job_card_received_qty_counts_for_later_operations`
 
@@ -1584,6 +1851,12 @@ A POST request adds a time log to the Job Card named by `job_card_id`; arguments
 2. Otherwise, with a start time, one new log with zero completed quantity is appended per listed employee, or a single log when no employee is listed.
 3. With neither, no log is added.
 
+**Edge cases**
+
+- An employee list given as JSON text is parsed.
+- If the last log row already has an end time, the completed quantity is stored on no row.
+- A completion time sent when the card has no logs is ignored and the start time, if any, is used instead.
+
 **Evidence** [job_card.py L2673–2685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2673-L2685) `make_time_log`; [job_card.py L905–938](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L905-L938) `JobCard.add_time_log`
 
 ---
@@ -1594,9 +1867,11 @@ A POST request adds a time log to the Job Card named by `job_card_id`; arguments
 
 `integration` · trigger `api:erpnext.manufacturing.doctype.job_card.job_card.get_operation_details` · applies to Job Card, Work Order · confidence high
 
-When the operation of a Job Card changes, the client asks for the rows of the chosen Work Order that carry that operation. The caller needs read permission on the Work Order. The result lists each matching row's name and position; with no work order or no operation the result is empty. The client fills `operation_id` when exactly one row matches and asks the user to pick a row when there are several.
+When the operation of a Job Card changes, the client clears the chosen row (`operation_id`) and, when both a work order and an operation are set, asks for the rows of that Work Order that carry the operation. The server first requires read permission on the named Work Order, before it tests that both a Work Order and an operation were given; when either is missing it returns nothing. The result lists each matching row's name and position, with no ordering set by the query. The client fills `operation_id` when exactly one row matches, asks the user to pick a row when there are several, and ignores a reply that arrives after the work order or operation has changed.
 
 **Evidence** [job_card.py L2688–2697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2688-L2697) `get_operation_details`; [job_card.js L734–776](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L734-L776) `<module>`
+
+**Tests cited** `TestJobCard.test_job_card_lookups_follow_work_order_user_permissions`
 
 ---
 
@@ -1606,7 +1881,11 @@ When the operation of a Job Card changes, the client asks for the rows of the ch
 
 `integration` · trigger `api:erpnext.manufacturing.doctype.job_card.job_card.get_operations` · applies to Job Card · confidence high
 
-The operation field of a Job Card searches only the operations listed in the selected Work Order. Without a Work Order the user is asked to select one first and nothing is returned. With one, the caller needs read permission on it; the search matches the typed text anywhere in the operation name, returns distinct operations ordered by their row number, and is paged by the given start and page length.
+The operation field of a Job Card searches only the operations listed in the selected Work Order. Without a Work Order in the filters the server shows a message asking to select one and returns an empty list; no error is raised and no permission is checked on that path. With one, the caller needs read permission on it; the search matches the typed text anywhere in the operation name, returns distinct operations ordered by their row number, and is paged by the given start and page length. The document type and search field arguments received do not change the query.
+
+**Refused when**
+
+- No Work Order in the filters: the user is asked to select a work order first and an empty list is returned.
 
 **Evidence** [job_card.py L2700–2720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2700-L2720) `get_operations`
 
@@ -1618,7 +1897,7 @@ The operation field of a Job Card searches only the operations listed in the sel
 
 `integration` · trigger `api:erpnext.manufacturing.doctype.job_card.job_card.make_material_request` · applies to Job Card, Material Request · confidence high
 
-A draft Material Request of type Material Transfer is mapped from a Job Card, carrying the card's name in `job_card` and each source row's name in `job_card_item`. The required quantity becomes the request quantity and the warehouse is the card's work in progress warehouse. A row is included only if its open quantity to request is above zero, unless Manufacturing Settings allows excess transfer on job cards.
+A draft Material Request of type Material Transfer is mapped from a Job Card, carrying the card name in `job_card` and each source row name in `job_card_item`, with the warehouse of each row set to the card work in progress warehouse. The request quantity starts as the required quantity, or the shortage when limited to shortages, and is capped at the open quantity when that is positive ([E-MFG-WO-221](/kb/rules/e-mfg-wo-2/#e-mfg-wo-221)). A row is included only if its open quantity to request is above zero, unless Manufacturing Settings `job_card_excess_transfer` is on; in shortage mode ([E-MFG-WO-223](/kb/rules/e-mfg-wo-2/#e-mfg-wo-223)) rows without a shortage are left out in either case.
 
 **Conditions**
 
@@ -1632,7 +1911,7 @@ A draft Material Request of type Material Transfer is mapped from a Job Card, ca
 
 - The mapping does not itself check the document status of the job card.
 
-**Evidence** [job_card.py L2723–2765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2723-L2765) `make_material_request`
+**Evidence** [job_card.py L2723–2765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2723-L2765) `make_material_request`; [job_card.py L2724–2750](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2724-L2750) `make_material_request`
 
 **Tests cited** `TestJobCard.test_job_card_material_request_is_not_capped_with_excess_transfer`
 
@@ -1652,7 +1931,7 @@ qty = min(shortage or required_qty, open qty) when open qty &gt; 0
 
 **Evidence** [job_card.py L2729–2734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2729-L2734) `make_material_request.update_item`; [job_card.py L2736–2739](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2736-L2739) `make_material_request.can_request`; [job_card.py L2725–2727](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2725-L2727) `make_material_request`; [job_card.py L2754–2758](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2754-L2758) `make_material_request`
 
-**Tests cited** `TestJobCard.test_job_card_material_request_prefills_only_pending_qty`, `TestJobCard.test_material_request_for_shortage_asks_only_missing_qty`, `TestJobCard.test_job_card_material_request_prefills_pending_qty_with_excess_transfer`
+**Tests cited** `TestJobCard.test_job_card_material_request_prefills_only_pending_qty`, `TestJobCard.test_job_card_material_request_prefills_pending_qty_with_excess_transfer`
 
 ---
 
@@ -1714,11 +1993,16 @@ A draft Stock Entry with purpose Material Transfer for Manufacture is mapped fro
 - The card has a finished good but no target warehouse
 - The work in progress warehouse is not set although transfer is needed or backflush is from that warehouse
 
+**Edge cases**
+
+- The finished quantity first mapped from For Quantity is replaced by the never negative remainder.
+- The server method does not check the card's document status.
+
 **Formula**
 
 fg_completed_qty = max(for_quantity - transferred_qty, 0)
 
-**Evidence** [job_card.py L2797–2819](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2797-L2819) `make_stock_entry.set_missing_values`
+**Evidence** [job_card.py L2797–2819](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2797-L2819) `make_stock_entry.set_missing_values`; [job_card.py L2833–2858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2833-L2858) `make_stock_entry`; [job_card.js L1083–1088](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1083-L1088) `<module>`; [workstation.js L404–412](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L404-L412) `<module>`
 
 **Tests cited** `TestJobCard.test_second_material_transfer_maps_only_pending_rows`
 
@@ -1735,6 +2019,11 @@ A Job Card item becomes a transfer row only if its required quantity is above ze
 **Settings**
 
 - Manufacturing Settings `job_card_excess_transfer`: fully transferred rows are offered again with their full required quantity
+
+**Edge cases**
+
+- When no row passes the condition the entry is created without rows.
+- Rows with a required quantity of zero are never offered, even with excess transfer.
 
 **Formula**
 
@@ -1766,14 +2055,18 @@ On each transfer row, alternative items are allowed only if both the Work Order 
 
 ### E-MFG-WO-227 · Job card calendar events
 
-`report` · trigger `api:erpnext.manufacturing.doctype.job_card.job_card.get_job_details` · applies to Job Card · confidence high
+`report` · trigger `api:erpnext.manufacturing.doctype.job_card.job_card.get_job_details` · applies to Job Card · confidence medium
 
-The Job Card calendar shows one event per card that has at least one time log, spanning from its earliest From Time to its latest To Time. The list respects the caller's filters and record level permission conditions. The title joins the card name, work order and remarks that are present. The colour depends on status, with separate colours for Completed, Material Transferred, Partially Transferred and Work In Progress, and a default colour for all others.
+The Job Card calendar shows one event per card that has at least one time log, spanning from the earliest From Time to the latest To Time among its logs; logs without a To Time are ignored for the end, so a card whose logs are all open has no end. The list respects the caller's filters and record level permission conditions. The title joins the card name and the work order, each when present, on separate lines. The code also means to add the remarks, but the query selects them without the name `remarks`, so the lookup by that name finds nothing and, by reading the code, remarks never appear. The colour depends on status, with separate colours for Completed, Material Transferred, Partially Transferred and Work In Progress, and a default colour for all others.
 
 **Edge cases**
 
-- The requested start and end of the calendar window are accepted but not used to filter the events.
-- Cards of any document status are included, subject to the filters.
+- The requested start and end of the calendar window are accepted but not used to filter the events, so matching cards of any date are returned.
+- There is no document status condition, so cancelled cards appear, subject to the filters.
+
+**Open questions**
+
+- That remarks never reach the title follows from the unnamed query column and was not confirmed by running.
 
 **Evidence** [job_card.py L2865–2911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2865-L2911) `get_job_details`
 
@@ -1801,15 +2094,19 @@ A return Stock Entry is built for a Job Card by a caller who has create permissi
 
 ### E-MFG-WO-229 · Rows of a job card component return
 
-`calculation` · trigger `called-by:make_stock_return_entry` · applies to Job Card, Stock Entry · confidence high
+`calculation` · trigger `called-by:make_stock_return_entry (job card)` · applies to Job Card, Stock Entry · confidence high
 
-The return rows are the materials still available from this Job Card's transfers. For a return each row takes the whole available quantity, rounded up when the stock unit must be a whole number, with available batches or serial numbers, and rows that round to zero are skipped. Each row is linked back to the job card item with the same item code, or with the original item code for an alternative item.
+The return rows are built from the materials still in place from this Job Card's own transfers. Submitted Material Transfer for Manufacture lines of the card add quantity per item, warehouse and original item; return, consumption and manufacture lines that take from that warehouse deduct it. Each remaining quantity (in stock units) is returned whole, rounded up when the stock unit must be a whole number, and a row is skipped when the quantity rounds to zero. The row moves from the warehouse holding the material back to the source warehouse of the transfer. Each row is linked to the card item with the same item code, or with the original item code for an alternative item.
 
 **Edge cases**
 
 - If the card lists the same item code twice, all return rows of that item point to the last such card row.
+- Only lines that have a source warehouse are read.
+- A negative remaining quantity is not filtered out by the zero test.
+- When nothing is available the entry is returned without rows and no message is raised.
+- Batch and serial numbers still available are attached to the rows.
 
-**Evidence** [job_card.py L2927–2935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2927-L2935) `make_stock_return_entry`; [stock_entry.py L5296–5348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5296-L5348) `StockEntry.add_transfered_raw_materials_in_items`
+**Evidence** [job_card.py L2927–2935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2927-L2935) `make_stock_return_entry`; [stock_entry.py L5296–5348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5296-L5348) `StockEntry.add_transfered_raw_materials_in_items`; [stock_entry.py L6951–7003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L6951-L7003) `get_available_materials`; [stock_entry.py L7086–7146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L7086-L7146) `get_stock_entry_data`; [stock_entry.py L5479–5505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L5479-L5505) `StockEntry.update_item_in_stock_entry_detail`
 
 **Tests cited** `TestJobCard.test_return_components_within_job_card_transfer`
 
@@ -1829,9 +2126,11 @@ A new draft Job Card is copied from a source card, marked as corrective (`is_cor
 
 **Edge cases**
 
-- The server method does not repeat those client conditions and performs no permission check of its own beyond what the document mapper applies.
+- The server method does not repeat those client conditions. The document mapper requires read permission on the source card and create permission for the new one.
+- The mapper also copies the source card's other fields and child tables that are not marked as never copied, so scheduled time logs, operation row id and quantities such as For Quantity and Transferred Qty carry over; secondary items, status, quality inspection and the serial and batch bundle do not.
+- Required items stay empty when the Work Order does not track semi finished goods and transfers against the Work Order or skips transfer ([E-MFG-WO-136](/kb/rules/e-mfg-wo-2/#e-mfg-wo-136)).
 
-**Evidence** [job_card.py L2945–2958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2945-L2958) `make_corrective_job_card.set_missing_values`; [job_card.py L2960–2975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2960-L2975) `make_corrective_job_card`; [job_card.py L410–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L410-L421) `JobCard.set_sub_operations`; [job_card.js L199–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L199-L202) `<module>`
+**Evidence** [job_card.py L2945–2958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2945-L2958) `make_corrective_job_card.set_missing_values`; [job_card.py L2960–2975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2960-L2975) `make_corrective_job_card`; [job_card.py L410–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L410-L421) `JobCard.set_sub_operations`; [job_card.js L199–202](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L199-L202) `<module>`; [mapper.py L92–102](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L92-L102) `get_mapped_doc`; [job_card.py L1025–1028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L1025-L1028) `JobCard.set_required_items`
 
 **Tests cited** `TestJobCard.test_corrective_costing`, `TestJobCard.test_corrective_job_card_after_process_loss`
 
@@ -1843,7 +2142,7 @@ A new draft Job Card is copied from a source card, marked as corrective (`is_cor
 
 `integration` · trigger `api:erpnext.manufacturing.doctype.job_card.timer.get_work_order_job_cards` · applies to Work Order, Job Card · confidence high
 
-The Work Order form lists its job cards with timer controls. The caller needs read permission on the Work Order. The list is filtered to that order and, when search text is given, to cards whose name, operation, workstation or status contains it. The page starts at `start`, and the page length is forced between 1 and 100.
+The Work Order form lists its job cards with timer controls. The caller needs read permission on the Work Order. The list is filtered to that order and, when search text is given, to cards whose name, operation, workstation or status contains it. The text is placed inside a contains pattern without escaping, so wildcard characters typed by the user act as wildcards. The page starts at `start` (default 0) and its length (`page_length`, default 20) is forced between 1 and 100; both are converted to whole numbers.
 
 **Evidence** [timer.py L34–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L34-L45) `get_work_order_job_cards`; [timer.py L29–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L29-L31) `<module>`
 
@@ -1923,7 +2222,7 @@ For each job card the time log rows of its `time_logs` table are summed by their
 
 `report` · trigger `called-by:attach_timer_summary` · applies to Job Card · confidence high
 
-An open time log is a row of the card's time log table that has a From Time and no To Time. The open rows of all listed cards are read with their row number and start time and grouped by card.
+An open time log is a row of the card's time log table that has a From Time and no To Time. The open rows of all listed cards are read with their row number and start time and grouped by card, keeping the order in which they were returned. A card without open rows yields an empty list.
 
 **Evidence** [timer.py L132–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L132-L141) `get_open_time_logs`; [timer.py L156–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L156-L160) `group_by_parent`
 
@@ -1938,18 +2237,6 @@ An open time log is a row of the card's time log table that has a From Time and 
 The employees shown on a timer row are those of the card's assigned employee table (`employee`), not those of its time logs. Rows without an employee are ignored and the names are listed in row order.
 
 **Evidence** [timer.py L144–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L144-L153) `get_assigned_employees`
-
----
-
-<a id="e-mfg-wo-238"></a>
-
-### E-MFG-WO-238 · Grouping of child rows by their job card
-
-`data-model` · trigger `called-by:get_open_time_logs` · applies to Job Card · confidence high
-
-Child rows read for several job cards at once are grouped by their parent card, keeping the order in which they were returned. A card with no rows yields an empty list rather than an error.
-
-**Evidence** [timer.py L156–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L156-L160) `group_by_parent`
 
 ---
 
@@ -1974,5 +2261,143 @@ A card is flagged when at least one row of a given child table belongs to it and
 The status of every distinct Work Order referenced by the listed cards is read once. Cards without a work order are left without a status, and if no card has one nothing is queried.
 
 **Evidence** [timer.py L182–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L182-L190) `get_work_order_statuses`
+
+---
+
+<a id="e-mfg-wo-241"></a>
+
+### E-MFG-WO-241 · Shape of a timer row
+
+`report` · trigger `called-by:get_timer_rows` · applies to Job Card · confidence high
+
+A timer row carries the card's name, status, document status, operation, workstation and For Quantity, plus elapsed seconds, whether it is running, the number of open logs, the assigned employees and the available timer action. The action is left empty for a user without write permission on the card.
+
+**Evidence** [timer.py L199–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L199-L208) `JobCardTimer.as_list_row`; [timer.py L14–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L14-L14) `<module>`
+
+---
+
+<a id="e-mfg-wo-242"></a>
+
+### E-MFG-WO-242 · Elapsed seconds and running flag of a timer row
+
+`calculation` · trigger `called-by:JobCardTimer.as_list_row` · applies to Job Card · confidence high
+
+Elapsed time is the logged minutes times 60 plus, for every open log, the seconds from its start until now, truncated to whole seconds. A card is shown as running when its last time log is open and it is not paused.
+
+**Edge cases**
+
+- Several operators working in parallel are each counted here, unlike the workstation time calculation, which counts overlapping work once.
+
+**Formula**
+
+elapsed = int(logged_minutes * 60 + sum(now - open start))
+
+**Evidence** [timer.py L210–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L210-L213) `JobCardTimer.get_elapsed_seconds`; [timer.py L215–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L215-L216) `JobCardTimer.is_running`
+
+---
+
+<a id="e-mfg-wo-243"></a>
+
+### E-MFG-WO-243 · When a timer row offers no action
+
+`state` · trigger `called-by:JobCardTimer.as_list_row` · applies to Job Card · confidence high
+
+No timer action is offered for a card that is not a draft, is subcontracted, belongs to a Closed or Stopped Work Order, has no remaining quantity, or is still waiting for materials. Quantity remains when For Quantity plus process loss is greater than the total completed quantity.
+
+**Edge cases**
+
+- The remaining quantity test adds the process loss to For Quantity, whereas the job card form compares For Quantity with completed quantity plus process loss.
+
+**Open questions**
+
+- Whether the difference from the form's remaining quantity test is intended was not established.
+
+**Evidence** [timer.py L218–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L218-L225) `JobCardTimer.get_action`; [timer.py L234–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L234-L236) `JobCardTimer.has_remaining_qty`; [job_card.py L46–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L46-L46) `<module>`; [job_card.js L824–828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L824-L828) `<module>`
+
+**Tests cited** `TestJobCard.test_no_timer_action_when_work_order_closed_or_stopped`, `TestJobCard.test_job_card_timer_action_edge_cases`
+
+---
+
+<a id="e-mfg-wo-244"></a>
+
+### E-MFG-WO-244 · Which timer action is offered: resume, start or pause
+
+`state` · trigger `called-by:JobCardTimer.as_list_row` · applies to Job Card · confidence high
+
+For an eligible card, a paused card offers resume. Otherwise start is offered if the card can be started. Failing that, pause is offered if the quantity yet to manufacture is above zero, and nothing is offered otherwise.
+
+**Evidence** [timer.py L226–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L226-L232) `JobCardTimer.get_action`
+
+**Tests cited** `TestJobCard.test_timer_action_follows_last_time_log`
+
+---
+
+<a id="e-mfg-wo-245"></a>
+
+### E-MFG-WO-245 · Materials must be moved before a card can be timed
+
+`validation` · trigger `called-by:JobCardTimer.get_action` · applies to Job Card · confidence high
+
+Materials are treated as ready for a card that skips material transfer or is corrective. Any other card is ready only when no item row has transferred less than its required quantity.
+
+**Evidence** [timer.py L238–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L238-L241) `JobCardTimer.materials_ready`; [timer.py L94–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L94-L96) `attach_timer_summary`
+
+---
+
+<a id="e-mfg-wo-246"></a>
+
+### E-MFG-WO-246 · When a card can be started again
+
+`state` · trigger `called-by:JobCardTimer.get_action` · applies to Job Card · confidence high
+
+A card with no time log can always be started. A card with logs can be started again only if it has further cycles, meaning a pending quantity above zero or sub operations, and its last log is not open.
+
+**Evidence** [timer.py L243–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L243-L247) `JobCardTimer.can_start`
+
+---
+
+<a id="e-mfg-wo-247"></a>
+
+### E-MFG-WO-247 · Quantity yet to manufacture used by the timer
+
+`calculation` · trigger `called-by:JobCardTimer.get_action` · applies to Job Card · confidence high
+
+The quantity yet to manufacture is For Quantity less the processed quantity. Processed is the Manufactured Qty, or the Total Completed Qty when the manufactured quantity is zero or blank, plus the process loss.
+
+**Formula**
+
+for_quantity - ((manufactured_qty or total_completed_qty) + process_loss_qty)
+
+**Evidence** [timer.py L249–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/timer.py#L249-L252) `JobCardTimer.qty_yet_to_manufacture`
+
+---
+
+<a id="e-mfg-wo-248"></a>
+
+### E-MFG-WO-248 · Settings and derived values sent to the work order form
+
+`data-model` · trigger `onload` · applies to Work Order · confidence high
+
+When a Work Order is opened, the form receives these Manufacturing Settings: whether items and quantities may be edited, material consumption, the backflush basis, the work order overproduction percentage and the extra material transfer percentage. It also receives whether job cards can still be created, the target quantity of each operation, the process loss upstream of the finished good, and the Stock Settings flag for stock reservation. A `backflush_based_on` value on the BOM replaces the global backflush basis.
+
+**Evidence** [work_order.py L208–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L208-L227) `WorkOrder.onload`
+
+---
+
+<a id="e-mfg-wo-249"></a>
+
+### E-MFG-WO-249 · Target quantity of a work order
+
+`calculation` · trigger `called-by:WorkOrder.get_status` · applies to Work Order · confidence high
+
+The target quantity is the ordered quantity (`qty`). When the order is completed on the basis of Manufactured Qty, the recorded process loss quantity is added, so lost units must be made again.
+
+**Formula**
+
+target = qty + process_loss_qty when complete_work_order_based_on is Manufactured Qty, else qty
+
+**Evidence** [work_order.py L229–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L229-L233) `WorkOrder.target_qty`
+
+**Tests cited** `TestWorkOrder.test_work_order_completed_on_manufactured_qty_makes_lost_qty_again`
 
 ---

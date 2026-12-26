@@ -1,5 +1,5 @@
 ---
-title: "E-MFG-REST: rules 001 to 120"
+title: "E-MFG-REST: rules 001 to 123"
 description: "Rule catalogue for Remaining manufacturing documents and reports, part 1 of 4."
 sidebar:
   hidden: true
@@ -52,9 +52,9 @@ A Blanket Order is an agreement to buy or sell items at a fixed price over a per
 
 `data-model` · trigger `validate` · applies to Blanket Order · confidence high
 
-`currency` is mandatory. `conversion_rate` (document currency to company currency) is mandatory and kept with precision 9. Selling orders show `selling_price_list` and Purchasing orders show `buying_price_list`. `price_list_currency` is read-only, and `plc_conversion_rate` (price list currency to company currency) has precision 9.
+`currency` is mandatory. `conversion_rate` (document currency to company currency) is mandatory and kept with precision 9. Selling orders show `selling_price_list` and Purchasing orders show `buying_price_list`. `price_list_currency` is read-only, and `plc_conversion_rate` (price list currency to company currency) has precision 9. The currency and price list section is collapsible, and its expression for this is true when `currency` is set and differs from the company currency.
 
-**Evidence** [blanket_order.json L116–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.json#L116-L123) `<module>`; [blanket_order.json L128–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.json#L128-L168) `<module>`; [blanket_order.py L38–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L38-L70) `BlanketOrder`
+**Evidence** [blanket_order.json L116–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.json#L116-L123) `<module>`; [blanket_order.json L128–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.json#L128-L168) `<module>`; [blanket_order.py L38–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L38-L70) `BlanketOrder`; [blanket_order.json L110–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.json#L110-L116) `<module>`
 
 ---
 
@@ -76,7 +76,7 @@ The `items` table of Blanket Order Item rows is mandatory. Terms are held as an 
 
 `permission` · trigger `validate` · applies to Blanket Order · confidence medium
 
-System Manager has full rights on Blanket Order, including create, read, write, delete, submit, cancel, report, export, email, print and share. Maintenance Manager, Maintenance User, Purchase Manager, Purchase User, Sales Manager and Sales User are given only the select right, which lets them pick a Blanket Order in a link field without opening or editing it.
+System Manager has full rights on Blanket Order, including create, read, write, delete, submit, cancel, report, export, email, print and share. Maintenance Manager, Maintenance User, Purchase Manager, Purchase User, Sales Manager and Sales User are given only the select right, which lets them pick a Blanket Order in a link field without opening or editing it. No role is given the amend right.
 
 **Evidence** [blanket_order.json L228–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.json#L228-L265) `<module>`; [blanket_order.py L38–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L38-L70) `BlanketOrder`
 
@@ -236,7 +236,7 @@ Material Request Plan Item is a Production Plan child row. `item_code` and `ware
 
 `data-model` · trigger `validate` · applies to Material Request Plan Item · confidence high
 
-`quantity` is the only mandatory quantity and is not copied. The following are read-only: `required_bom_qty`, `projected_qty`, `actual_qty` (default 0), `requested_qty` (default 0, may change after submission), `ordered_qty`, `reserved_qty_for_production`, `stock_reserved_qty`, `min_order_qty` and `safety_stock`, the last fetched from the item.
+`quantity` is the only mandatory quantity and is not copied. The following are read-only: `required_bom_qty`, `projected_qty`, `actual_qty` (default 0), `requested_qty` (default 0, may change after submission), `ordered_qty`, `reserved_qty_for_production`, `stock_reserved_qty`, `min_order_qty` and `safety_stock`, the last fetched from the item. Besides `quantity`, the fields `actual_qty`, `requested_qty`, `ordered_qty`, `reserved_qty_for_production`, `required_bom_qty`, `stock_reserved_qty` and `safety_stock` are also not copied to duplicates or amendments.
 
 **Evidence** [material_request_plan_item.json L80–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json#L80-L112) `<module>`; [material_request_plan_item.json L126–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json#L126-L134) `<module>`; [material_request_plan_item.json L161–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json#L161-L191) `<module>`; [material_request_plan_item.json L223–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json#L223-L229) `<module>`; [material_request_plan_item.py L8–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.py#L8-L51) `MaterialRequestPlanItem`
 
@@ -296,9 +296,9 @@ Manufacturing User and Manufacturing Manager may create, read, write, delete, im
 
 `data-model` · trigger `validate` · applies to Plant Floor · confidence high
 
-A Plant Floor is named after its unique `floor_name` and may be renamed. `company` and `warehouse` can be set only once. The workstations dashboard tab appears once the record is saved, and the stock summary tab only when it is saved and has a warehouse.
+A Plant Floor is named after its unique `floor_name` and may be renamed. `company` and `warehouse` can be set only once. The workstations dashboard tab appears once the record is saved, and the stock summary tab only when it is saved and has a warehouse. `floor_name` is unique but not flagged mandatory, and the list view is the default view. The tabs hold the HTML areas `plant_dashboard` and `stock_summary`.
 
-**Evidence** [plant_floor.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L3-L4) `<module>`; [plant_floor.json L24–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L24-L40) `<module>`; [plant_floor.json L50–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L50-L74) `<module>`; [plant_floor.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L84-L84) `<module>`; [plant_floor.py L11–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L11-L23) `PlantFloor`
+**Evidence** [plant_floor.json L3–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L3-L4) `<module>`; [plant_floor.json L24–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L24-L40) `<module>`; [plant_floor.json L50–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L50-L74) `<module>`; [plant_floor.json L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L84-L84) `<module>`; [plant_floor.py L11–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L11-L23) `PlantFloor`; [plant_floor.json L35–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L35-L40) `<module>`; [plant_floor.json L62–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L62-L67) `<module>`; [plant_floor.json L6–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.json#L6-L6) `<module>`
 
 ---
 
@@ -344,7 +344,7 @@ Each Production Plan Item row, with a random name, requires `item_code`, `bom_no
 
 `data-model` · trigger `validate` · applies to Production Plan Item · confidence high
 
-A planned row can point to its source: `sales_order` with `sales_order_item` or `sales_order_packed_item`, or `material_request` with `material_request_item`. `product_bundle_item` records the bundle parent, and `item_reference` and `temporary_name` are hidden linking keys. The order, request and bundle links are read-only and the item row keys are hidden.
+A planned row can point to its source: `sales_order` with `sales_order_item` or `sales_order_packed_item`, or `material_request` with `material_request_item`. `product_bundle_item` records the bundle parent, and `item_reference` and `temporary_name` are hidden linking keys. The order, request and bundle links are read-only and the item row keys are hidden. `sales_order_item`, `sales_order_packed_item` and `product_bundle_item` are not copied to duplicates or amendments.
 
 **Evidence** [production_plan_item.json L175–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json#L175-L199) `<module>`; [production_plan_item.json L204–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json#L204-L238) `<module>`; [production_plan_item.py L8–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/production_plan_item/production_plan_item.py#L8-L40) `ProductionPlanItem`
 
@@ -488,9 +488,9 @@ A Sub Operation row of an Operation requires the linked `operation`, has `time_i
 
 `data-model` · trigger `validate` · applies to Workstation · confidence high
 
-A Workstation is a machine or place where operations are done. It is named by the unique mandatory `workstation_name`, may be renamed and imported, and tracks changes. It can link a `workstation_type`, a `plant_floor`, a `warehouse` and a `holiday_list`, and has a `description`. The dashboard tab appears once the record is saved.
+A Workstation is a machine or place where operations are done. It is named by the unique mandatory `workstation_name`, may be renamed and imported, and tracks changes. It can link a `workstation_type`, a `plant_floor`, a `warehouse` and a `holiday_list`, and has a `description`. The dashboard tab appears once the record is saved. The dashboard tab holds the HTML area `workstation_dashboard`.
 
-**Evidence** [workstation.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L3-L5) `<module>`; [workstation.json L45–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L45-L63) `<module>`; [workstation.json L90–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L90-L96) `<module>`; [workstation.json L116–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L116-L124) `<module>`; [workstation.json L129–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L129-L134) `<module>`; [workstation.json L170–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L170-L176) `<module>`; [workstation.json L182–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L182-L187) `<module>`; [workstation.json L199–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L199-L203) `<module>`; [workstation.json L236–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L236-L236) `<module>`; [workstation.json L257–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L257-L257) `<module>`; [workstation.py L39–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L39-L68) `Workstation`
+**Evidence** [workstation.json L3–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L3-L5) `<module>`; [workstation.json L45–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L45-L63) `<module>`; [workstation.json L90–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L90-L96) `<module>`; [workstation.json L116–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L116-L124) `<module>`; [workstation.json L129–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L129-L134) `<module>`; [workstation.json L170–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L170-L176) `<module>`; [workstation.json L182–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L182-L187) `<module>`; [workstation.json L199–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L199-L203) `<module>`; [workstation.json L236–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L236-L236) `<module>`; [workstation.json L257–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L257-L257) `<module>`; [workstation.py L39–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L39-L68) `Workstation`; [workstation.json L198–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.json#L198-L203) `<module>`
 
 ---
 
@@ -744,7 +744,7 @@ base_rate = round(round(rate) * conversion_rate, precision of base_rate)
 
 `data-model` · trigger `client` · applies to Blanket Order · confidence high
 
-`price_list_rate` and `rate` are labelled in the document currency (or the company currency when none), and the base columns in the company currency. The columns `base_price_list_rate` and `base_rate` and the `conversion_rate` field are shown only when document currency and company currency both exist and differ. `plc_conversion_rate` is shown only when `price_list_currency` differs from the company currency.
+`price_list_rate` and `rate` are labelled in the document currency (or the company currency when none), and the base columns in the company currency. The columns `base_price_list_rate` and `base_rate` and the `conversion_rate` field are shown only when document currency and company currency both exist and differ. `plc_conversion_rate` is shown only when `price_list_currency` differs from the company currency. While the base columns are shown, the description of `conversion_rate` shows the pattern of one document currency unit expressed in company currency; otherwise it is empty.
 
 **Evidence** [blanket_order.js L168–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.js#L168-L193) `<module>`
 
@@ -756,7 +756,7 @@ base_rate = round(round(rate) * conversion_rate, precision of base_rate)
 
 `automation` · trigger `client` · applies to Blanket Order · confidence high
 
-Pricing is skipped until both `company` and `blanket_order_type` are set. While one call to the server method `apply_price_list` is running, further requests are queued and run one after another afterwards. From the response, only parent values that differ from the current ones (empty values treated alike) are written, then each returned child row is matched by name and updated, and the labels are refreshed.
+Pricing is skipped until both `company` and `blanket_order_type` are set. While one call to the server method `apply_price_list` is running, further requests are queued and run one after another afterwards. From the response, only parent values that differ from the current ones (empty values treated alike) are written, then each returned child row is matched by name and updated, and the labels are refreshed. If the call fails, the queued requests are discarded; if it returns nothing, no value or label is changed.
 
 **Porting notes**
 
@@ -836,7 +836,7 @@ The form shows the visual workstation dashboard for this floor without its own f
 
 `report` · trigger `client` · applies to Plant Floor · confidence high
 
-When the floor has a `warehouse`, a stock summary is loaded from `get_stock_summary` for that warehouse starting at offset 0, and reloaded when the Item or Item Group filter changes.
+When the floor has a `warehouse`, a stock summary is loaded from `get_stock_summary` for that warehouse starting at offset 0, and reloaded when the Item or Item Group filter changes. The two filters are not combined: a change of one reloads with that filter only and drops the other. Without a `warehouse` no summary is loaded.
 
 **Evidence** [plant_floor.js L86–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.js#L86-L112) `<module>`; [plant_floor.js L123–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.js#L123-L189) `<module>`
 
@@ -924,13 +924,21 @@ The workstation dashboard loads its job cards from `get_job_cards`. Two scan box
 
 <a id="e-mfg-rest-075"></a>
 
-### E-MFG-REST-075 · Which job card actions are offered
+### E-MFG-REST-075 · Which job card buttons are shown on the dashboard
 
 `state` · trigger `client` · applies to Workstation, Job Card · confidence medium
 
-Start, resume, pause and complete are offered only while `for_quantity` plus `process_loss_qty` exceeds `total_completed_qty` and either material transfer is skipped, or `transferred_qty` covers `for_quantity` plus `process_loss_qty`, or there is no `finished_good`. Within that: without time logs, Start is shown; when paused, Resume; otherwise, if `for_quantity` minus `manufactured_qty` is above 0, Pause is shown. Complete is shown and enabled when time logs exist and the job is not paused in that last case.
+Each listed card is drawn with Start, Resume, Pause and Complete buttons, and the form script then hides Resume and Pause and disables Complete. The card is actionable only while `for_quantity` plus `process_loss_qty` exceeds `total_completed_qty` and either material transfer is skipped, or `transferred_qty` covers `for_quantity` plus `process_loss_qty`, or there is no `finished_good`. For an actionable card without time logs Start stays; for a paused one Start is hidden and Resume shown; for a running one with `for_quantity` minus `manufactured_qty` above 0, Start is hidden, Pause shown and Complete enabled. The script never hides Start in other cases, so a card that is not actionable, or has time logs and nothing left to manufacture, still shows Start beside a disabled Complete.
 
-**Evidence** [workstation.js L190–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L190-L221) `<module>`
+**Edge cases**
+
+- The Start button of a card that is not actionable is not disabled by this script; the server rules of the Job Card decide what happens when it is pressed.
+
+**Open questions**
+
+- No style that hides these buttons was found in the application stylesheets searched.
+
+**Evidence** [workstation.js L190–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L190-L221) `<module>`; [workstation_job_card.html L55–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation_job_card.html#L55-L75) `<module>`
 
 ---
 
@@ -964,13 +972,13 @@ Pause calls `update_job_card` with `pause_job` and the current system time as en
 
 `validation` · trigger `client` · applies to Workstation, Job Card · confidence high
 
-Complete asks for the completed quantity, defaulting to the quantity carried by the button. A value of 0 or less is refused. Otherwise `update_job_card` is called with `complete_job_card`, the quantity, the current time as end time and `auto_submit` 1.
+Complete asks for the completed quantity, defaulting to the quantity carried by the button. A value of 0 or less is refused. Otherwise `update_job_card` is called with `complete_job_card`, the quantity, the current time as end time and `auto_submit` 1. The quantity carried by the Complete button is the card's whole `for_quantity`, not what is still open; a scanned completion uses the `for_quantity` returned by the card check.
 
 **Refused when**
 
 - A completed quantity that is not above 0 is refused.
 
-**Evidence** [workstation.js L267–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L267-L272) `<module>`; [workstation.js L292–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L292-L315) `<module>`
+**Evidence** [workstation.js L267–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L267-L272) `<module>`; [workstation.js L292–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L292-L315) `<module>`; [workstation_job_card.html L71–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation_job_card.html#L71-L75) `<module>`
 
 ---
 
@@ -980,9 +988,9 @@ Complete asks for the completed quantity, defaulting to the quantity carried by 
 
 `automation` · trigger `client` · applies to Workstation, Job Card · confidence high
 
-Transfer Materials loads the job card's required materials with `get_raw_materials` and shows item, UOM, required, transferred, available quantity and availability, all read-only, with the warehouse and skip-transfer flag of the first row. Confirming calls the Job Card `make_stock_entry` method and opens the resulting document.
+Transfer Materials loads the job card's required materials with `get_raw_materials` and shows item, UOM, required, transferred, available quantity and availability, all read-only, with the warehouse and skip-transfer flag of the first row. Confirming calls the Job Card `make_stock_entry` method and opens the resulting document. The Transfer Materials menu entry is offered on every listed card.
 
-**Evidence** [workstation.js L243–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L243-L246) `<module>`; [workstation.js L394–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L394-L440) `<module>`; [workstation.js L442–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L442-L523) `<module>`
+**Evidence** [workstation.js L243–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L243-L246) `<module>`; [workstation.js L394–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L394-L440) `<module>`; [workstation.js L442–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L442-L523) `<module>`; [workstation_job_card.html L87–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation_job_card.html#L87-L97) `<module>`
 
 ---
 
@@ -1044,7 +1052,7 @@ The BOM Comparison Tool page takes two BOMs; each picker excludes the BOM chosen
 
 `report` · trigger `client` · applies to BOM · confidence high
 
-The comparison shows changed header values, changed rows grouped by table and item code, and rows added and removed (showing the list-view columns). A changed value is left out when both sides are equal after treating empty as blank, when the field has no definition, or when the field is hidden.
+The comparison shows changed header values, changed rows grouped by table and item code, and rows added and removed (showing the list-view columns). A changed value is left out when both sides are equal after treating empty as blank, when the field has no definition, or when the field is hidden. Because any empty value is turned into blank before comparing, a change between zero and blank is also left out.
 
 **Evidence** [bom_comparison_tool.js L121–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_comparison_tool/bom_comparison_tool.js#L121-L157) `<module>`; [bom_comparison_tool.js L174–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_comparison_tool/bom_comparison_tool.js#L174-L216) `<module>`; [bom_comparison_tool.js L219–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_comparison_tool/bom_comparison_tool.js#L219-L231) `<module>`
 
@@ -1080,7 +1088,11 @@ The BOM Explorer report requires one `bom` filter linking to a BOM.
 
 `report` · trigger `client` · applies to BOM Operations Time report · confidence high
 
-BOM Operations Time offers `item_code` (stock items only), `bom_id` (multi-select of submitted, active BOMs with operations) and `workstation`.
+BOM Operations Time offers `item_code` (stock items only), `bom_id` (multi-select of submitted, active BOMs with operations) and `workstation`. The `bom_id` filter fetches its choices by typed text alone, without passing the submitted, active and with operations conditions.
+
+**Open questions**
+
+- Whether the multi-select control still applies those conditions through its query setting is framework behaviour not present in the repository.
 
 **Evidence** [bom_operations_time.js L4–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.js#L4-L42) `<module>`
 
@@ -1158,18 +1170,6 @@ Job Card Summary requires `company`, `fiscal_year` (default current), `from_date
 
 ---
 
-<a id="e-mfg-rest-094"></a>
-
-### E-MFG-REST-094 · MRP report filters and MPS dates
-
-`report` · trigger `client` · applies to Material Requirements Planning Report · confidence high
-
-The report requires `company`, `from_date` (default 7 days ahead), `to_date` (default 3 months ahead), `warehouse` and a Master Production Schedule `mps`. Choosing a schedule calls `get_mps_details` and copies its dates into the date filters. It also offers `item_code` (stock items), `type_of_material` (default All), `add_safety_stock` (on), `show_in_bucket_view`, and, only in bucket view, `bucket_view` (Delivery Date default, or Release Date) and `bucket_size` (Daily, Weekly, Monthly default).
-
-**Evidence** [material_requirements_planning_report.js L4–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js#L4-L73) `<module>`; [material_requirements_planning_report.js L74–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js#L74-L108) `<module>`
-
----
-
 <a id="e-mfg-rest-095"></a>
 
 ### E-MFG-REST-095 · MRP report cell display
@@ -1179,23 +1179,6 @@ The report requires `company`, `from_date` (default 7 days ahead), `to_date` (de
 Decimal cells of rows without an `item_code` are shown empty, and the table has row check boxes.
 
 **Evidence** [material_requirements_planning_report.js L109–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js#L109-L128) `<module>`
-
----
-
-<a id="e-mfg-rest-096"></a>
-
-### E-MFG-REST-096 · MRP report: making purchase or work orders
-
-`automation` · trigger `client` · applies to Material Requirements Planning Report · confidence high
-
-Make Purchase / Work Order needs at least one ticked row and is refused in bucket view. It asks whether to use default warehouses (default yes); when not, a warehouse is mandatory. It calls `make_order` with the rows, company, warehouse (none when defaults are used) and `mps`, then opens the list the server names.
-
-**Refused when**
-
-- Refused when no row is ticked.
-- Refused while Show in Bucket View is selected.
-
-**Evidence** [material_requirements_planning_report.js L130–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js#L130-L175) `<module>`
 
 ---
 
@@ -1245,7 +1228,11 @@ The report requires a submitted `production_plan`. The item link is red when the
 
 `report` · trigger `client` · applies to Production Planning Report · confidence high
 
-The report requires `company` and `based_on` (Sales Order default, Material Request, Work Order). It offers documents of the chosen kind (submitted, of the company), a raw material warehouse and Include Sub-assembly Raw Materials (both hidden for Work Order). `order_by` offers Delivery Date or Total Amount for sales orders, Required Date for material requests and Planned Start Date for work orders.
+The report requires `company` and `based_on` (Sales Order default, Material Request, Work Order). It offers documents of the chosen kind (submitted, of the company), a raw material warehouse and Include Sub-assembly Raw Materials (both hidden for Work Order). `order_by` offers Delivery Date or Total Amount for sales orders, Required Date for material requests and Planned Start Date for work orders. Changing `based_on` replaces the `order_by` choices, sets that input from the choice list and refreshes the report. The `docnames` choices are fetched by typed text alone, although a query for submitted documents of the company is also declared.
+
+**Open questions**
+
+- Which of the two the multi-select control applies is framework behaviour not present in the repository.
 
 **Evidence** [production_planning_report.js L4–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/production_planning_report/production_planning_report.js#L4-L62) `<module>`; [production_planning_report.js L63–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/production_planning_report/production_planning_report.js#L63-L92) `<module>`
 
@@ -1281,7 +1268,7 @@ The report requires `from_date` (default 12 months ago) and `to_date` (default t
 
 `report` · trigger `client` · applies to Work Order Consumed Materials report · confidence high
 
-The report requires `company`, `from_date` (default one month ago) and `to_date`. A work order filter offers orders In Process, Completed, Stopped or Closed; the production item filter is hidden once a work order is chosen; `status` offers the same four values; and Excess Materials Consumed is a check box. The raw material name is red when `extra_consumed_qty` is above 0.
+The report requires `company`, `from_date` (default one month ago) and `to_date`. A work order filter offers orders In Process, Completed, Stopped or Closed; the production item filter is hidden once a work order is chosen; `status` offers the same four values; and Excess Materials Consumed is a check box. The raw material name is red when `extra_consumed_qty` is above 0. `to_date` defaults to today and is mandatory.
 
 **Evidence** [work_order_consumed_materials.js L4–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.js#L4-L70) `<module>`
 
@@ -1305,7 +1292,7 @@ The Work Order Stock Report has a `warehouse` filter linking to Warehouse.
 
 `report` · trigger `client` · applies to Work Order Summary report · confidence high
 
-The report requires `company`, `from_date` (default 3 months ago) and `to_date` (default today). It offers `based_on` (Creation Date default, Planned Date, Actual Date), `status`, sales orders, production items, `age` (default 0) and `charts_based_on` (Status default, Age, Quantity).
+The report requires `company`, `from_date` (default 3 months ago) and `to_date` (default today). It offers `based_on` (Creation Date default, Planned Date, Actual Date), `status`, sales orders, production items, `age` (default 0) and `charts_based_on` (Status default, Age, Quantity). The `status` choices are blank, Not Started, In Process, Completed, Stopped and Closed.
 
 **Evidence** [work_order_summary.js L4–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/work_order_summary/work_order_summary.js#L4-L74) `<module>`
 
@@ -1339,11 +1326,11 @@ Blanket rates apply to Sales Order, Quotation and Purchase Order. Selling pricin
 
 ### E-MFG-REST-108 · Default capacity planning horizon constant
 
-`defaulting` · trigger `validate` · applies to Manufacturing Settings · confidence high
+`defaulting` · trigger `before_save of Manufacturing Settings; called-by:get_capacity_planning_days` · applies to Manufacturing Settings · confidence high
 
-The server keeps a default capacity planning horizon of 30 days, matching the default of the `capacity_planning_for_days` setting.
+The server's default capacity planning horizon is 30 days, the same as the default of `capacity_planning_for_days`. A blank or zero setting is replaced by 30 when the settings are saved, and reading the horizon also falls back to 30.
 
-**Evidence** [manufacturing_settings.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L11-L11) `<module>`; [manufacturing_settings.json L74–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L74-L81) `<module>`; [manufacturing_settings.py L14–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L14-L44) `ManufacturingSettings`
+**Evidence** [manufacturing_settings.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L11-L11) `<module>`; [manufacturing_settings.json L74–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L74-L81) `<module>`; [manufacturing_settings.py L14–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L14-L44) `ManufacturingSettings`; [manufacturing_settings.py L70–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L70-L74) `ManufacturingSettings.before_save`; [manufacturing_settings.py L87–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L87-L91) `get_capacity_planning_days`
 
 ---
 
@@ -1383,25 +1370,13 @@ Production Analytics tracks Work Orders under the statuses Not Started, Overdue,
 
 ---
 
-<a id="e-mfg-rest-112"></a>
-
-### E-MFG-REST-112 · Stock movements that change work in progress
-
-`calculation` · trigger `called-by:module` · applies to Work Order Stock Report · confidence high
-
-For the Work Order Stock Report, the movements counted as stock held in work in progress come from submitted (`docstatus` 1) Stock Entries of the work orders: a Material Transfer for Manufacture that is not a return (`is_return` 0) adds the quantity into the target warehouse (`t_warehouse`), one that is a return subtracts from the source warehouse (`s_warehouse`), and Manufacture and Material Consumption for Manufacture entries, returns or not, subtract from the source warehouse.
-
-**Evidence** [work_order_stock_report.py L95–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py#L95-L100) `<module>`; [work_order_stock_report.py L118–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py#L118-L138) `get_work_order_stock_moves`
-
----
-
 <a id="e-mfg-rest-113"></a>
 
-### E-MFG-REST-113 · Job card status colours on the dashboard
+### E-MFG-REST-113 · Unused job card status colour mapping
 
 `data-model` · trigger `client` · applies to Workstation, Job Card · confidence high
 
-The dashboard maps job card status to a background colour: Pending and Submitted blue, In Process yellow, Open gray, Closed green and Work In Progress orange.
+The dashboard class defines a routine mapping job card status to a background colour (Pending and Submitted blue, In Process yellow, Open gray, Closed green, Work In Progress orange), but nothing calls it, so these colours are not applied.
 
 **Evidence** [workstation.js L538–561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L538-L561) `<module>`
 
@@ -1415,6 +1390,10 @@ The dashboard maps job card status to a background colour: Pending and Submitted
 
 The manufacturing dashboard setup returns three groups: the dashboards, their charts and their number cards. The single dashboard is named Manufacturing and places the charts Produced Quantity, Completed Operation, Work Order Analysis, Quality Inspection Analysis, Pending Work Order, Last Month Downtime Analysis (half width) and Work Order Qty Analysis and Job Card Analysis (full width), with cards for monthly total and completed Work Orders, ongoing Job Cards and monthly Quality Inspections.
 
+**Open questions**
+
+- No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established.
+
 **Evidence** [dashboard_fixtures.py L13–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/dashboard_fixtures.py#L13-L20) `get_data`; [dashboard_fixtures.py L23–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/dashboard_fixtures.py#L23-L45) `get_dashboards`
 
 ---
@@ -1426,6 +1405,10 @@ The manufacturing dashboard setup returns three groups: the dashboards, their ch
 `report` · trigger `called-by:dashboard setup` · applies to Work Order, Work Order Operation · confidence high
 
 Produced Quantity is a monthly line chart over the last year summing `produced_qty` of Work Orders with `docstatus` 1, dated by the modified time. Completed Operation is a quarterly line chart over the last year summing `completed_qty` of Work Order Operation rows with `docstatus` 1, dated by creation.
+
+**Open questions**
+
+- No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established.
 
 **Evidence** [dashboard_fixtures.py L54–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/dashboard_fixtures.py#L54-L88) `get_charts`
 
@@ -1439,6 +1422,10 @@ Produced Quantity is a monthly line chart over the last year summing `produced_q
 
 The report charts use the default company, or else any non-group company. Work Order Summary supplies three charts grouped by Status (donut), Age (donut) and Quantity (stacked bar). Job Card Summary (stacked bar) is filtered by company, `docstatus` 1 and a Monthly `range`. Quality Inspection Summary (donut) and Downtime Analysis (bar) take no filters.
 
+**Open questions**
+
+- No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established.
+
 **Evidence** [dashboard_fixtures.py L48–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/dashboard_fixtures.py#L48-L54) `get_charts`; [dashboard_fixtures.py L89–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/dashboard_fixtures.py#L89-L147) `get_charts`; [dashboard_fixtures.py L148–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/dashboard_fixtures.py#L148-L178) `get_charts`
 
 ---
@@ -1450,6 +1437,10 @@ The report charts use the default company, or else any non-group company. Work O
 `report` · trigger `called-by:dashboard setup` · applies to Work Order, Job Card, Quality Inspection · confidence high
 
 Four count cards are defined with weekly percentage statistics. Three count submitted documents created between one month before today and today: all Work Orders, Work Orders with `status` Completed, and Quality Inspections. The ongoing Job Card card counts submitted Job Cards whose `status` is not Completed, without a date limit. The date bounds are fixed when the definitions are built.
+
+**Open questions**
+
+- No caller of these definitions was found in the checkout; the framework dashboard sync reads JSON files from the module dashboard, chart and number card folders, so whether these definitions are still used was not established.
 
 **Evidence** [dashboard_fixtures.py L181–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/dashboard_fixtures.py#L181-L248) `get_number_cards`
 
@@ -1479,7 +1470,11 @@ Only rows that have an `item_code` and no `rate` at all (missing or empty, not z
 
 - The save is refused when the user lacks select permission on the existing Customer or Supplier of the order.
 
-**Evidence** [blanket_order.py L81–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L81-L94) `BlanketOrder.set_missing_rates`; [pricing_rule.py L940–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L940-L944) `validate_pricing_parties`
+**Edge cases**
+
+- The price list rates of rows that already carry a rate are not refreshed here. A row for which no usable price exists gets `price_list_rate` 0 and still has no `rate`; the later base rate step writes that empty rate back as 0.
+
+**Evidence** [blanket_order.py L81–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L81-L94) `BlanketOrder.set_missing_rates`; [pricing_rule.py L940–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L940-L944) `validate_pricing_parties`; [blanket_order_pricing.py L156–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L156-L168) `get_price_list_rates`; [blanket_order_pricing.py L181–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L181-L185) `get_rate_and_base_amount`; [blanket_order_pricing.py L173–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L173-L178) `set_base_rates`
 
 ---
 
@@ -1492,5 +1487,54 @@ Only rows that have an `item_code` and no `rate` at all (missing or empty, not z
 A chosen terms template is checked first against the Selling side for a Selling order and the Buying side otherwise. With a blank type nothing else runs. Otherwise the order checks party, dates, duplicate items and quantities, sets party item codes and base rates, clears stale terms, and, when `tc_name` is set and `terms` is empty, renders the template text into `terms`.
 
 **Evidence** [blanket_order.py L96–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L96-L111) `BlanketOrder.validate`
+
+---
+
+<a id="e-mfg-rest-121"></a>
+
+### E-MFG-REST-121 · Terms template must be enabled and applicable
+
+`validation` · trigger `validate` · applies to Blanket Order · confidence high
+
+A terms template is refused when it is disabled, or when a side (selling or buying) is named and the template is not flagged for it. With no template nothing is checked.
+
+**Refused when**
+
+- Refused when the template is disabled.
+- Refused when the template is not applicable to the selling or buying side of the order.
+
+**Edge cases**
+
+- While the order type is blank, the template is still checked, against the buying side.
+
+**Evidence** [blanket_order.py L96–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L96-L99) `BlanketOrder.validate`; [terms_and_conditions.py L187–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L187-L198) `validate_terms_and_conditions`; [blanket_order.py L96–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L96-L101) `BlanketOrder.validate`
+
+---
+
+<a id="e-mfg-rest-122"></a>
+
+### E-MFG-REST-122 · Stale terms are cleared and re-rendered
+
+`defaulting` · trigger `validate` · applies to Blanket Order · confidence high
+
+When an existing order changes `tc_name` but its `terms` text is still the one saved before, the text is cleared so that the new template is rendered. Rendering requires permission on the template, returns nothing for an empty template, and refuses templates that contain a dot followed by two underscores. The text is rendered only after the user passes the permission check on the template and the template passes the enabled and applicability check again, for the selling side on a Selling order and the buying side otherwise.
+
+**Refused when**
+
+- Rendering is refused for a template containing the forbidden attribute pattern.
+
+**Evidence** [blanket_order.py L109–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L109-L111) `BlanketOrder.validate`; [terms_and_conditions.py L45–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L45-L60) `get_terms_and_conditions`; [terms_and_conditions.py L227–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L227-L232) `clear_stale_terms`; [terms_and_conditions.py L264–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L264-L265) `get_terms_module`
+
+---
+
+<a id="e-mfg-rest-123"></a>
+
+### E-MFG-REST-123 · Validity dates can be re-checked after submission
+
+`validation` · trigger `before_update_after_submit` · applies to Blanket Order · confidence high
+
+When a submitted Blanket Order is changed, only the date order check runs again.
+
+**Evidence** [blanket_order.py L113–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L113-L114) `BlanketOrder.before_update_after_submit`
 
 ---

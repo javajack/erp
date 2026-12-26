@@ -44,3 +44,11 @@ These are hand checks by the orchestrating model: for each entry the whole funct
 - They cover about a dozen functions out of roughly 14,500.
 - Agents report that helpers outside their chunk, framework internals and cited tests were often not re-read.
 - No rule was executed against a running system.
+
+## 35. E-MFG-BOM-PLAN after the second read: add_operations_cost (bom.py 2266-2335)
+
+Read the whole function against rules E-MFG-BOM-PLAN-263, 265, 266, 267, 268 and 269. Every branch is covered: the remaining-cost test, the split by workstation cost component, the fallback per operation or single row, the job card branch limited to the card's operation, the additional operating cost, and the corrective cost with its unguarded division and the semi-finished filter. No behaviour found without a rule. Verdict: faithful.
+
+## 36. E-MFG-WO after the second read: close_work_order (work_order.py 4066-4094)
+
+The chunk checker reported this function and its three refusals as uncovered in chunk 6; the agent said another chunk's rules already state them. Confirmed: the package-level checker passes with nothing uncovered, and rules E-MFG-WO-436 and 442 state the permission check, the allowed status, the already-closed refusal, the job card refusal (including that only job cards visible to the user are counted) and the closing side effects. Only the on-screen message and the refresh notice have no rule, which is acceptable. Verdict: faithful.

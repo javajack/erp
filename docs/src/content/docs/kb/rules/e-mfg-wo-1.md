@@ -16,9 +16,9 @@ Part 1 of 4 for [Work orders and job cards](/kb/manufacturing/e-mfg-wo/). Source
 
 `data-model` · trigger `validate` · applies to Work Order · confidence high
 
-On Work Order: `naming_series` is a choice among MFG-WO-.YYYY.- (mandatory; not copied to duplicates or amendments; fixed once saved). `status` is a choice among an empty value, Draft, Submitted, Not Started, In Process, Stock Reserved, Stock Partially Reserved, Completed, Stopped, Closed, Cancelled (mandatory; read-only; not copied to duplicates or amendments; default Draft; shown only when the record has been saved). `amended_from` is a link to Work Order (read-only; not copied to duplicates or amendments). `company` is a link to Company (mandatory).
+On Work Order: `naming_series` is a choice among MFG-WO-.YYYY.- (mandatory; not copied to duplicates or amendments; fixed once saved). `status` is a choice among an empty value, Draft, Submitted, Not Started, In Process, Stock Reserved, Stock Partially Reserved, Completed, Stopped, Closed, Cancelled (mandatory; read-only; not copied to duplicates or amendments; default Draft; shown only when the record has been saved). `amended_from` is a link to Work Order (read-only; not copied to duplicates or amendments). `company` is a link to Company (mandatory). The form remembers the last chosen `company` as the next default (`remember_last_selected_value`).
 
-**Evidence** [work_order.json L112–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L112-L135) `<module>`; [work_order.json L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L207-L216) `<module>`; [work_order.json L498–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L498-L508) `<module>`; [work_order.py L119–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L119-L119) `WorkOrder`
+**Evidence** [work_order.json L112–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L112-L135) `<module>`; [work_order.json L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L207-L216) `<module>`; [work_order.json L498–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L498-L508) `<module>`; [work_order.py L119–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L119-L119) `WorkOrder`; [work_order.json L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L207-L216) `<module>`
 
 ---
 
@@ -64,9 +64,9 @@ On Work Order: `skip_transfer` is a yes/no flag (default 0). `from_wip_warehouse
 
 `data-model` · trigger `validate` · applies to Work Order · confidence high
 
-On Work Order: `source_warehouse` is a link to Warehouse (read-only when the order is linked to a subcontracting inward order). `wip_warehouse` is a link to Warehouse (shown only when it is not the case that transfer is skipped on a subcontracting inward order; mandatory when material transfer is not skipped, or consumption is from the WIP warehouse). `fg_warehouse` is a link to Warehouse (read-only when a subcontracting inward order is linked). `scrap_warehouse` is a link to Warehouse.
+On Work Order: `source_warehouse` is a link to Warehouse (read-only when the order is linked to a subcontracting inward order). `wip_warehouse` is a link to Warehouse (shown only when it is not the case that transfer is skipped on a subcontracting inward order; mandatory when material transfer is not skipped, or consumption is from the WIP warehouse). `fg_warehouse` is a link to Warehouse (read-only when a subcontracting inward order is linked). `scrap_warehouse` is a link to Warehouse. The pickers of `source_warehouse`, `wip_warehouse`, `fg_warehouse` and `scrap_warehouse` each offers only enabled warehouses that are not group warehouses (a filter declared on the field): `disabled` is 0 and `is_group` is 0.
 
-**Evidence** [work_order.json L276–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L276-L302) `<module>`; [work_order.json L519–527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L519-L527) `<module>`; [work_order.py L119–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L119-L119) `WorkOrder`
+**Evidence** [work_order.json L276–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L276-L302) `<module>`; [work_order.json L519–527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L519-L527) `<module>`; [work_order.py L119–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L119-L119) `WorkOrder`; [work_order.json L519–527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L519-L527) `<module>`; [work_order.json L276–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L276-L285) `<module>`; [work_order.json L286–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L286-L294) `<module>`; [work_order.json L295–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.json#L295-L302) `<module>`
 
 ---
 
@@ -160,9 +160,9 @@ On Work Order Item: `required_qty` is a decimal number. `transferred_qty` is a d
 
 `data-model` · trigger `validate` · applies to Work Order Item · confidence high
 
-On Work Order Item: `source_warehouse` is a link to Warehouse (read-only when the order has a subcontracting inward order and the row is a customer provided item). `available_qty_at_source_warehouse` is a decimal number (read-only). `available_qty_at_wip_warehouse` is a decimal number (read-only). `allow_alternative_item` is a yes/no flag (default 0; shown only when the order has no subcontracting inward order). `include_item_in_manufacturing` is a yes/no flag (default 0). `is_additional_item` is a yes/no flag (read-only; not copied to duplicates or amendments; default 0). `voucher_detail_reference` is short text (read-only; not copied to duplicates or amendments; shown only when the row is an additional item). `is_customer_provided_item` is a yes/no flag (read-only; default 0; copied from `is_customer_provided_item` of the record in `item_code`).
+On Work Order Item: `source_warehouse` is a link to Warehouse (read-only when the order has a subcontracting inward order and the row is a customer provided item). `available_qty_at_source_warehouse` is a decimal number (read-only). `available_qty_at_wip_warehouse` is a decimal number (read-only). `allow_alternative_item` is a yes/no flag (default 0; shown only when the order has no subcontracting inward order). `include_item_in_manufacturing` is a yes/no flag (default 0). `is_additional_item` is a yes/no flag (read-only; not copied to duplicates or amendments; default 0). `voucher_detail_reference` is short text (read-only; not copied to duplicates or amendments; shown only when the row is an additional item). `is_customer_provided_item` is a yes/no flag (read-only; default 0; copied from `is_customer_provided_item` of the record in `item_code`). The `source_warehouse` picker offers only enabled warehouses that are not group warehouses (a filter declared on the field) (`disabled` 0 and `is_group` 0), and user permission restrictions are not applied to this field (`ignore_user_permissions`).
 
-**Evidence** [work_order_item.json L54–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L54-L63) `<module>`; [work_order_item.json L115–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L115-L127) `<module>`; [work_order_item.json L141–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L141-L152) `<module>`; [work_order_item.json L211–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L211-L234) `<module>`; [work_order_item.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.py#L9-L9) `WorkOrderItem`
+**Evidence** [work_order_item.json L54–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L54-L63) `<module>`; [work_order_item.json L115–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L115-L127) `<module>`; [work_order_item.json L141–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L141-L152) `<module>`; [work_order_item.json L211–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L211-L234) `<module>`; [work_order_item.py L9–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.py#L9-L9) `WorkOrderItem`; [work_order_item.json L54–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.json#L54-L63) `<module>`
 
 ---
 
@@ -268,9 +268,9 @@ On Job Card: `time_logs` is a child table of Job Card Time Log. `total_time_in_m
 
 `data-model` · trigger `validate` · applies to Job Card · confidence high
 
-On Job Card: `wip_warehouse` is a link to Warehouse (mandatory when no finished good is set, or material transfer is not skipped, or transfer is skipped while consumption is taken from the WIP warehouse). `source_warehouse` is a link to Warehouse. `target_warehouse` is a link to Warehouse (shown only when semi-finished goods are tracked; mandatory when semi-finished goods are tracked). `items` is a child table of Job Card Item. `skip_material_transfer` is a yes/no flag (default 0; shown only when a finished good is set). `backflush_from_wip_warehouse` is a yes/no flag (default 0; shown only when a finished good is set and material transfer is skipped).
+On Job Card: `wip_warehouse` is a link to Warehouse (mandatory when no finished good is set, or material transfer is not skipped, or transfer is skipped while consumption is taken from the WIP warehouse). `source_warehouse` is a link to Warehouse. `target_warehouse` is a link to Warehouse (shown only when semi-finished goods are tracked; mandatory when semi-finished goods are tracked). `items` is a child table of Job Card Item. `skip_material_transfer` is a yes/no flag (default 0; shown only when a finished good is set). `backflush_from_wip_warehouse` is a yes/no flag (default 0; shown only when a finished good is set and material transfer is skipped). The pickers of `source_warehouse`, `wip_warehouse` and `target_warehouse` each offers only enabled warehouses that are not group warehouses (a filter declared on the field) (`disabled` 0 and `is_group` 0).
 
-**Evidence** [job_card.json L171–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L171-L178) `<module>`; [job_card.json L217–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L217-L222) `<module>`; [job_card.json L514–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L514-L522) `<module>`; [job_card.json L528–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L528-L534) `<module>`; [job_card.json L575–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L575-L588) `<module>`; [job_card.py L66–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L66-L66) `JobCard`
+**Evidence** [job_card.json L171–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L171-L178) `<module>`; [job_card.json L217–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L217-L222) `<module>`; [job_card.json L514–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L514-L522) `<module>`; [job_card.json L528–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L528-L534) `<module>`; [job_card.json L575–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L575-L588) `<module>`; [job_card.py L66–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L66-L66) `JobCard`; [job_card.json L528–534](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L528-L534) `<module>`; [job_card.json L171–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L171-L178) `<module>`; [job_card.json L514–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.json#L514-L522) `<module>`
 
 ---
 
@@ -304,9 +304,9 @@ On Job Card: `quality_inspection` is a link to Quality Inspection (not copied to
 
 `data-model` · trigger `validate` · applies to Job Card Item · confidence high
 
-On Job Card Item: `item_code` is a link to Item (mandatory). `source_warehouse` is a link to Warehouse. `uom` is a link to UOM. `item_name` is short text (read-only). `description` is long text (read-only). `required_qty` is a decimal number. `allow_alternative_item` is a yes/no flag (default 0). `item_group` is a link to Item Group (read-only; copied from `item_group` of the record in `item_code`). `stock_uom` is a link to UOM (copied from `stock_uom` of the record in `item_code`). `transferred_qty` is a decimal number (read-only; not copied to duplicates or amendments). `consumed_qty` is a decimal number (read-only; not copied to duplicates or amendments).
+On Job Card Item: `item_code` is a link to Item (mandatory). `source_warehouse` is a link to Warehouse. `uom` is a link to UOM. `item_name` is short text (read-only). `description` is long text (read-only). `required_qty` is a decimal number. `allow_alternative_item` is a yes/no flag (default 0). `item_group` is a link to Item Group (read-only; copied from `item_group` of the record in `item_code`). `stock_uom` is a link to UOM (copied from `stock_uom` of the record in `item_code`). `transferred_qty` is a decimal number (read-only; not copied to duplicates or amendments). `consumed_qty` is a decimal number (read-only; not copied to duplicates or amendments). The `source_warehouse` picker offers only enabled warehouses that are not group warehouses (a filter declared on the field) (`disabled` 0 and `is_group` 0), and user permission restrictions are not applied to this field (`ignore_user_permissions`).
 
-**Evidence** [job_card_item.json L25–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L25-L47) `<module>`; [job_card_item.json L52–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L52-L63) `<module>`; [job_card_item.json L69–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L69-L74) `<module>`; [job_card_item.json L79–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L79-L114) `<module>`; [job_card_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.py#L8-L8) `JobCardItem`
+**Evidence** [job_card_item.json L25–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L25-L47) `<module>`; [job_card_item.json L52–63](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L52-L63) `<module>`; [job_card_item.json L69–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L69-L74) `<module>`; [job_card_item.json L79–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L79-L114) `<module>`; [job_card_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.py#L8-L8) `JobCardItem`; [job_card_item.json L33–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_item/job_card_item.json#L33-L41) `<module>`
 
 ---
 
@@ -352,9 +352,9 @@ On Job Card Secondary Item: `item_code` is a link to Item (mandatory). `item_nam
 
 `data-model` · trigger `validate` · applies to Job Card Time Log · confidence high
 
-On Job Card Time Log: `from_time` is a date and time. `to_time` is a date and time. `time_in_mins` is a decimal number. `completed_qty` is a decimal number (not negative; default 0). `process_loss_qty` is a decimal number (read-only; not negative; default 0). `employee` is a link to Employee. `operation` is a link to Operation (not copied to duplicates or amendments).
+On Job Card Time Log: `from_time` is a date and time. `to_time` is a date and time. `time_in_mins` is a decimal number. `completed_qty` is a decimal number (not negative; default 0). `process_loss_qty` is a decimal number (read-only; not negative; default 0). `employee` is a link to Employee. `operation` is a link to Operation (not copied to duplicates or amendments). The `employee` picker offers only employees whose `status` is Active (a filter declared on the field).
 
-**Evidence** [job_card_time_log.json L18–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.json#L18-L31) `<module>`; [job_card_time_log.json L36–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.json#L36-L74) `<module>`; [job_card_time_log.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.py#L8-L8) `JobCardTimeLog`
+**Evidence** [job_card_time_log.json L18–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.json#L18-L31) `<module>`; [job_card_time_log.json L36–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.json#L36-L74) `<module>`; [job_card_time_log.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.py#L8-L8) `JobCardTimeLog`; [job_card_time_log.json L58–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.json#L58-L66) `<module>`
 
 ---
 
@@ -536,7 +536,7 @@ Work orders in status Closed or Stopped count as closed for job cards. A running
 
 `data-model` · trigger `called-by:functions of the package` · applies to Work Order, BOM, Sales Order · confidence high
 
-When Sales Order item rows are read, the fields taken include item, stock quantity, reserved quantity, warehouse, parent order, delivered quantity and conversion factor; packed item rows give item, quantity, warehouse and parent. The operation fields carried from a work order into a BOM are `operation`, `workstation`, `workstation_type`, `description`, `hour_rate`, `sequence_id`, `batch_size` and `quality_inspection_required`.
+When Sales Order item rows are read, the fields taken include item, stock quantity, reserved quantity, warehouse, parent order, delivered quantity and conversion factor; packed item rows give item, quantity, warehouse and parent. The operation fields carried from a work order into a BOM are `operation`, `workstation`, `workstation_type`, `description`, `hour_rate`, `sequence_id`, `batch_size` and `quality_inspection_required`. The Sales Order item fields also include the row name and the parent type, and the packed item fields the row name and the parent type.
 
 **Evidence** [work_order.py L62–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L62-L80) `<module>`; [work_order.py L107–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L107-L116) `<module>`
 
@@ -562,7 +562,7 @@ The virtual Work Order Additional Item type implements list, count, statistics, 
 
 The Work Order dashboard links Stock Entry, Job Card, Pick List, Serial No, Batch, Material Request and Stock Reservation Entry by `work_order` (Batch by `reference_name`, reservations by `voucher_no`). The Job Card dashboard links Material Request, Stock Entry, Purchase Order, Subcontracting Order and Quality Inspection by `job_card` (inspections by `reference_name`).
 
-**Evidence** [work_order_dashboard.py L4–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_dashboard.py#L4-L17) `get_data`; [job_card_dashboard.py L4–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card_dashboard.py#L4-L14) `get_data`
+**Evidence** [work_order_dashboard.py L4–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_dashboard.py#L4-L16) `get_data`; [job_card_dashboard.py L4–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card_dashboard.py#L4-L13) `get_data`
 
 ---
 
@@ -574,7 +574,7 @@ The Work Order dashboard links Stock Entry, Job Card, Pick List, Serial No, Batc
 
 The Work Order Item table carries an index over `item_code` and `source_warehouse`.
 
-**Evidence** [work_order_item.py L51–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.py#L51-L52) `on_doctype_update`
+**Evidence** [work_order_item.py L50–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order_item/work_order_item.py#L50-L51) `on_doctype_update`
 
 ---
 
@@ -584,9 +584,9 @@ The Work Order Item table carries an index over `item_code` and `source_warehous
 
 `validation` · trigger `client` · applies to Job Card · confidence high
 
-The job card form offers only operations of the chosen work order (server query `get_operations`), work orders not Cancelled, Closed or Stopped, enabled items for secondary rows, sub operations of this card in time logs, Active employees of the company, warehouses of the company, and serial and batch bundles of the production item for this card that are not cancelled. Sub operation indicators are red when Pending, green when Complete and orange otherwise.
+The job card form offers only operations of the chosen work order (server query `get_operations`), work orders not Cancelled, Closed or Stopped, enabled items for secondary rows, sub operations of this card in time logs, Active employees of the company, warehouses of the company, and serial and batch bundles of the production item for this card that are not cancelled. Sub operation indicators are red when Pending, green when Complete and orange otherwise. The quality inspection picker of the card uses the inspection search filtered to the finished good, else the production item, with the card as the reference. A new serial and batch bundle opened from the card is pre-filled with the production item, the `wip_warehouse` and the card document type.
 
-**Evidence** [job_card.js L5–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L5-L54) `<module>`; [job_card.js L84–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L84-L88) `<module>`
+**Evidence** [job_card.js L5–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L5-L54) `<module>`; [job_card.js L84–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L84-L88) `<module>`; [job_card.js L203–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L203-L210) `<module>`; [job_card.js L231–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L231-L238) `<module>`
 
 ---
 
@@ -596,7 +596,7 @@ The job card form offers only operations of the chosen work order (server query 
 
 `calculation` · trigger `client` · applies to Job Card · confidence high
 
-Changing `pending_qty` is refused while `total_completed_qty` is 0 or less (the value is reset to 0), when it is negative, or when it exceeds `for_quantity` minus `total_completed_qty` (reset to 0). Otherwise `process_loss_qty` becomes that remainder minus the pending quantity, not below 0.
+Changing `pending_qty` on the job card form checks it in this order. When `total_completed_qty` is 0 or less, the value is reset to 0 and the change is refused. When the value is negative it is refused, and the form does not reset it. When it exceeds the remainder, which is `for_quantity` minus `total_completed_qty`, it is reset to 0 and refused. Otherwise `process_loss_qty` is replaced by the remainder minus the pending quantity, not below 0, whatever loss was recorded before. No rounding is applied.
 
 **Refused when**
 
@@ -619,6 +619,10 @@ process_loss_qty = max(for_quantity - total_completed_qty - pending_qty, 0)
 `calculation` · trigger `client` · applies to Job Card, Job Card Time Log · confidence high
 
 Editing `for_quantity` calls the server to rebuild the component rows. Clearing a time log's completed quantity zeroes its minutes and end time. A completed quantity edit re-sums `total_completed_qty` from the logs and, when that is non-zero and below `for_quantity`, sets `process_loss_qty` to the difference at quantity precision. Choosing a header `source_warehouse` copies it to every component row.
+
+**Edge cases**
+
+- When the completed total is zero or reaches `for_quantity`, the form leaves the previous `process_loss_qty` as it is.
 
 **Evidence** [job_card.js L1064–1071](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1064-L1071) `<module>`; [job_card.js L1103–1141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1103-L1141) `<module>`
 
@@ -706,9 +710,9 @@ accounted = total_completed_qty + process_loss_qty + pending_qty &gt;= for_quant
 
 `state` · trigger `client` · applies to Job Card · confidence high
 
-On a saved draft, when `for_quantity` exceeds completed plus process loss: if materials are not ready (transfer not skipped, not corrective, some row under-transferred) only Move Materials is offered. Otherwise Start is offered when there are no time logs, or a pending or sub operation cycle has ended, and the card is not paused; else Resume when paused; else Pause and Complete while the quantity not yet made is above 0.
+On a saved draft, when `for_quantity` exceeds completed plus process loss: if materials are not ready (transfer not skipped, not corrective, some row under-transferred) only Move Materials is offered. Otherwise Start is offered when there are no time logs, or a pending or sub operation cycle has ended, and the card is not paused; else Resume when paused; else Pause and Complete while the quantity not yet made is above 0. The quantity not yet made is `for_quantity` minus the sum of process loss and `manufactured_qty`, using `total_completed_qty` when `manufactured_qty` is zero. The action panel is drawn only for a saved draft card.
 
-**Evidence** [job_card.js L802–909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L802-L909) `<module>`
+**Evidence** [job_card.js L802–909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L802-L909) `<module>`; [job_card.js L802–818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L802-L818) `<module>`; [job_card.js L860–863](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L860-L863) `<module>`
 
 ---
 
@@ -730,9 +734,9 @@ Start uses the card's employees or, when it has none, prompts for Active employe
 
 `calculation` · trigger `client` · applies to Job Card · confidence high
 
-Elapsed time is the length of the union of all time log intervals, so overlapping logs of several employees count once; a log with no end runs to now. It refreshes every second only while a log is open and the card is neither On Hold nor paused.
+Elapsed time is the length of the union of all time log intervals, so overlapping logs of several employees count once, and a log with no end runs to the current system time. The display refreshes every second only while the last time log row has no end time and the card is neither On Hold nor paused. It is shown only on a draft card.
 
-**Evidence** [job_card.js L1001–1054](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1001-L1054) `<module>`; [job_card.js L845–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L845-L852) `<module>`
+**Evidence** [job_card.js L1001–1054](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1001-L1054) `<module>`; [job_card.js L845–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L845-L852) `<module>`; [job_card.js L845–852](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L845-L852) `<module>`; [job_card.js L1013–1015](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1013-L1015) `<module>`
 
 ---
 
@@ -742,7 +746,7 @@ Elapsed time is the length of the union of all time log intervals, so overlappin
 
 `calculation` · trigger `client` · applies to Job Card · confidence high
 
-Complete Job asks for the cycle quantity (default: pending quantity when set, else `for_quantity` minus completed and process loss), completed, pending and process loss quantities. The default completed quantity is limited by the server's `max_completable_qty` (not below 0) when one is supplied. Changing the cycle quantity recomputes completed and pending and zeroes process loss. Editing completed or process loss sets pending to the remainder; editing pending sets process loss to it.
+Complete Job asks for the cycle quantity (default: pending quantity when set, else `for_quantity` minus completed and process loss), completed, pending and process loss quantities. The default completed quantity is limited by the server's `max_completable_qty` (not below 0) when one is supplied. Changing the cycle quantity recomputes completed and pending and zeroes process loss. Editing completed or process loss sets pending to the remainder; editing pending sets process loss to it. The default pending quantity of the cycle is `for_quantity` minus `total_completed_qty` minus `process_loss_qty` at quantity precision, replaced by the card `pending_qty` when that is above 0.
 
 **Formula**
 
@@ -758,7 +762,7 @@ for_quantity = completed + pending + process_loss
 
 `validation` · trigger `client` · applies to Job Card · confidence high
 
-A negative remainder is refused with the edited value capped or reset: completed above cycle quantity minus process loss, pending above cycle minus completed, or process loss above that. Over-completion is allowed without refusal when the overproduction percentage is above 0 and no process loss is entered (pending becomes 0). A negative completed quantity is refused on submit of the dialog.
+In the completion dialog, a negative remainder (cycle quantity minus the other two entered quantities) is handled by the edited field. For completed quantity: when the overproduction percentage is above 0 and no process loss is entered, pending is set to 0 and the value is kept; otherwise completed is capped to the cycle quantity minus process loss and a refusal is shown. For pending quantity: it is accepted silently only when overproduction is allowed and the entered pending quantity is zero; otherwise pending is reset to 0 and refused, the message naming the larger of cycle quantity minus completed and 0. For process loss: a zero or empty loss is accepted silently whatever the settings; otherwise loss is reset to 0 and refused. Submitting the dialog refuses only a negative completed quantity; negative pending or loss quantities are not checked by the browser.
 
 **Refused when**
 
@@ -777,9 +781,9 @@ A negative remainder is refused with the edited value capped or reset: completed
 
 `state` · trigger `client` · applies to Job Card · confidence high
 
-With sub operations one must be chosen among those whose completed quantity is below `for_quantity` minus process loss. An end time (default now) is asked for unless the last log already has one. The dialog calls `complete_job_card` with the quantities, end time and sub operation and reloads.
+With sub operations on the card, the completion dialog requires one, offered from those whose completed quantity is below `for_quantity` minus process loss. An End Time field, defaulting to the current system time, is shown when the card has no sub operations, when no time log has an end time, or when the last log has none; it is omitted only when the card has sub operations and its last time log already has an end. The dialog calls `complete_job_card` with the completed quantity, cycle quantity, pending quantity, process loss, end time and sub operation, and reloads the card.
 
-**Evidence** [job_card.js L574–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L574-L607) `<module>`; [job_card.js L615–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L615-L634) `<module>`; [job_card.js L1144–1151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1144-L1151) `<module>`
+**Evidence** [job_card.js L574–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L574-L607) `<module>`; [job_card.js L615–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L615-L634) `<module>`; [job_card.js L1144–1151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L1144-L1151) `<module>`; [job_card.js L594–607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L594-L607) `<module>`
 
 ---
 
@@ -837,9 +841,9 @@ The list shows drafts with their status, coloured by status (Work In Progress or
 
 `validation` · trigger `client` · applies to Work Order · confidence high
 
-The form limits warehouses to the company, sales orders to those not Closed or On Hold (by production item through `query_sales_order` when one is set), BOMs to the production item (with a message asking for the item first), production items to stock items, projects to those not Completed or Cancelled, and row operations to those of the BOM.
+The form limits warehouses to the company, sales orders, when a production item is set, to those returned by `query_sales_order` for that item (a first filter excluding Closed and On Hold orders is declared but replaced by this second registration, so it never applies, and with no production item the list is not filtered), BOMs to the production item (with a message asking for the item first), production items to stock items, projects to those not Completed or Cancelled, and row operations to those of the BOM. Operation indicators are green when Completed and orange otherwise. The non-stock items grid hides the secondary item type column and the secondary items grid hides the rate column.
 
-**Evidence** [work_order.js L12–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L12-L85) `<module>`
+**Evidence** [work_order.js L12–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L12-L85) `<module>`; [work_order.js L28–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L28-L34) `<module>`; [work_order.js L75–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L75-L85) `<module>`; [work_order.js L86–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L86-L92) `<module>`; [form.js L2038–2050](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/form/form.js#L2038-L2050) `<module>`
 
 ---
 
@@ -849,9 +853,9 @@ The form limits warehouses to the company, sales orders to those not Closed or O
 
 `defaulting` · trigger `client` · applies to Work Order, Company · confidence high
 
-A new order gets status Draft, empty actual dates, and, when a company is set and no WIP warehouse is chosen, the default WIP and scrap warehouses of that company. The project follows the sales order. When the BOM requires a scrap warehouse the field becomes mandatory.
+A new order gets status Draft, empty actual dates, and, when a company is set and no WIP warehouse is chosen, the default WIP and scrap warehouses of that company. The project follows the sales order. When the BOM requires a scrap warehouse the field becomes mandatory. The default warehouses are fetched again when the company changes, only while the WIP warehouse is empty, and a reply for a company that has since changed is ignored.
 
-**Evidence** [work_order.js L105–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L105-L132) `<module>`; [work_order.js L1059–1077](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1059-L1077) `<module>`
+**Evidence** [work_order.js L105–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L105-L132) `<module>`; [work_order.js L1059–1077](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1059-L1077) `<module>`; [work_order.js L143–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L143-L145) `<module>`; [work_order.js L1059–1077](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1059-L1077) `<module>`
 
 ---
 
@@ -861,7 +865,7 @@ A new order gets status Draft, empty actual dates, and, when a company is set an
 
 `defaulting` · trigger `client` · applies to Work Order, Item, BOM · confidence high
 
-Choosing the item clears the sales order and fills description, stock unit, project, BOM, alternative item flag, transfer basis and item name from the server. A BOM change clears the source warehouse unless the order is from a subcontracting inward order and reloads items and operations; so do changes of quantity and, with a BOM, of the multi level option. A project change re-runs the item lookup only when no BOM is set.
+Choosing the item clears the sales order and fills description, stock unit, project, BOM, alternative item flag, transfer basis and item name from the server. A BOM change clears the source warehouse unless the order is from a subcontracting inward order and reloads items and operations; so do changes of quantity and, with a BOM, of the multi level option. A project change re-runs the item lookup only when no BOM is set. Both the item lookup and the reload from the BOM mark the scrap warehouse as mandatory when the server answers that it is required.
 
 **Evidence** [work_order.js L614–691](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L614-L691) `<module>`
 
@@ -941,13 +945,13 @@ A submitted order not Closed or Completed offers Close (after a confirmation tha
 
 `state` · trigger `client` · applies to Work Order, Stock Entry, Material Request, Pick List · confidence high
 
-Without semi-finished goods tracking, when transfer is neither skipped nor done against job cards: if some required item has less transferred than required times target over order quantity and the order is not Stopped, Start, Material Request and Create Pick List are offered. Otherwise, when a transfer extra percentage is set and target plus that percentage of `qty` exceeds the transferred quantity, Additional Material Transfer is offered for that allowance minus transferred and additional transferred, if positive.
+Without semi-finished goods tracking, when transfer is neither skipped nor done against job cards: if some required item has less transferred than required times target over order quantity and the order is not Stopped, Start, Material Request and Create Pick List are offered. Otherwise, when a transfer extra percentage is set and target plus that percentage of `qty` exceeds the transferred quantity, Additional Material Transfer is offered for that allowance minus transferred and additional transferred, if positive. The additional transfer test compares the allowed quantity with the transferred quantity first, and this branch is not limited by status, so a Stopped order with nothing left to transfer can still show it. The resulting entry is flagged `is_additional_transfer_entry`.
 
 **Formula**
 
 allowed = target + percentage / 100 * qty; extra = allowed - (material_transferred_for_manufacturing + additional_transferred_qty)
 
-**Evidence** [work_order.js L841–922](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L841-L922) `<module>`
+**Evidence** [work_order.js L841–922](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L841-L922) `<module>`; [work_order.js L893–910](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L893-L910) `<module>`
 
 ---
 
@@ -969,7 +973,7 @@ For a not Stopped order without semi-finished goods tracking and with `material_
 
 `state` · trigger `client` · applies to Work Order, Stock Entry · confidence high
 
-Without skip transfer, Finish appears when transferred minus produced minus process loss (at quantity precision) is positive, highlighted once transferred reaches `qty`; otherwise, with a positive overproduction percentage, while produced is below `qty` plus that percentage. With skip transfer it appears while produced is below `qty`.
+The Finish button is offered only on a submitted order that is not Closed, Completed or Stopped and does not track semi-finished goods. Without `skip_transfer` it needs material transferred above 0: it appears when transferred minus produced minus process loss, at quantity precision, is positive, highlighted once transferred reaches `qty`; otherwise it appears when the overproduction percentage is above 0 and produced is below `qty` plus that percentage of `qty`. With `skip_transfer` it appears while produced is below `qty`.
 
 **Evidence** [work_order.js L957–1000](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L957-L1000) `<module>`
 
@@ -981,7 +985,7 @@ Without skip transfer, Finish appears when transferred minus produced minus proc
 
 `calculation` · trigger `client` · applies to Work Order · confidence high
 
-The target quantity is `qty`, plus process loss when completion is based on Manufactured Qty only. The maximum transferable quantity is target minus produced when transfer is skipped; otherwise transferred minus produced for manufacture and target minus transferred for transfer. For disassembly it is produced minus disassembled.
+The target quantity is `qty`, plus process loss when completion is based on Manufactured Qty only. The maximum transferable quantity is target minus produced when transfer is skipped; otherwise transferred minus produced for manufacture and target minus transferred for transfer. For disassembly it is produced minus disassembled. The transferable maximum for manufacture and transfer is rounded to quantity precision; the disassembly figure is not rounded.
 
 **Evidence** [work_order.js L1079–1102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1079-L1102) `<module>`
 
@@ -1009,7 +1013,7 @@ factor = max over items of (required * target / qty - covered) / required; max =
 
 `validation` · trigger `client` · applies to Work Order, Stock Entry · confidence high
 
-The prompted maximum is the transferable maximum (less process loss, not below 0, for manufacture). Without a supplied quantity an allowance of `qty` times a percentage is added: the transfer extra percentage, else overproduction, for transfers; overproduction otherwise. The entry must be above 0, not above the allowed quantity, and above the pending operation process loss.
+The prompted maximum is the transferable maximum (less process loss, not below 0, for manufacture). Without a supplied quantity an allowance of `qty` times a percentage is added: the transfer extra percentage, else overproduction, for transfers; overproduction otherwise. The entry must be above 0, not above the allowed quantity, and above the pending operation process loss. For manufacture the recorded process loss is subtracted from the maximum even when the caller supplies it. The prompt defaults to the maximum, or to the allowed quantity when the maximum is zero.
 
 **Refused when**
 
@@ -1051,13 +1055,13 @@ A given quantity, or a material transfer with nothing left in quantity terms, ca
 
 `validation` · trigger `client` · applies to Work Order, Stock Entry · confidence high
 
-A submitted Closed or Completed order with produced above disassembled offers Disassemble. The prompt defaults to produced minus disassembled; choosing a source manufacture entry replaces this with that entry's available quantity. A quantity of 0 or less is refused; otherwise a Disassemble stock entry is requested.
+A submitted Closed or Completed order with produced above disassembled offers Disassemble. The prompt defaults to produced minus disassembled; choosing a source manufacture entry replaces this with that entry's available quantity. A quantity of 0 or less is refused; otherwise a Disassemble stock entry is requested. The source entry picker is limited to submitted Manufacture entries of this order.
 
 **Refused when**
 
 - The disassemble quantity is zero or less.
 
-**Evidence** [work_order.js L224–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L224-L236) `<module>`; [work_order.js L475–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L475-L496) `<module>`; [work_order.js L1137–1180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1137-L1180) `<module>`
+**Evidence** [work_order.js L224–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L224-L236) `<module>`; [work_order.js L475–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L475-L496) `<module>`; [work_order.js L1137–1180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1137-L1180) `<module>`; [work_order.js L1137–1155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1137-L1155) `<module>`
 
 ---
 
@@ -1119,7 +1123,7 @@ A Completed order whose backflush basis is material transferred offers creating 
 
 `report` · trigger `client` · applies to Work Order · confidence high
 
-Items progress shows produced minus disassembled over `qty` (at least half a percent wide), then, unless transfer is skipped, transferred minus produced minus process loss as in progress (to return or returned once Closed), then process loss and disassembled quantities. Operation progress groups operations by status, each contributing completed plus process loss over its target, capped at 1.
+Items progress shows produced minus disassembled over `qty` (a bar of exactly zero width is widened to 0.5 percent), then, unless transfer is skipped, transferred minus produced minus process loss as in progress (to return or returned once Closed), then process loss and disassembled quantities. Operation progress groups operations by status, each contributing completed plus process loss over its target, capped at 1. The in-progress bar does not subtract disassembled quantity, is narrowed by the 0.5 percent added to the first bar, and is shown as 99.5 percent wide when it would exceed 100. On a Closed order it reads returned when any required item has a returned quantity, else to return.
 
 **Evidence** [work_order.js L498–570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L498-L570) `<module>`; [work_order.js L572–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L572-L611) `<module>`
 
@@ -1131,9 +1135,9 @@ Items progress shows produced minus disassembled over `qty` (at least half a per
 
 `state` · trigger `client` · applies to Work Order, Stock Reservation Entry · confidence high
 
-A submitted order with `reserve_stock` offers Reserve when not Closed or Completed, some item has unreserved quantity and transfer is skipped or incomplete; Unreserve when some row has reserved quantity; and Reserved Stock to view reservations.
+A submitted order with `reserve_stock` offers Reserve when not Closed or Completed, some item has unreserved quantity and transfer is skipped or incomplete; Unreserve when some row has reserved quantity; and Reserved Stock to view reservations. The unreserved quantity of a row is `required_qty` minus `subcontracted_qty` minus the larger of reserved plus consumed quantity and transferred quantity, at the precision of `required_qty`.
 
-**Evidence** [work_order.js L280–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L280-L292) `<module>`; [work_order.js L1006–1033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1006-L1033) `<module>`
+**Evidence** [work_order.js L280–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L280-L292) `<module>`; [work_order.js L1006–1033](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.js#L1006-L1033) `<module>`; [stock_reservation.js L189–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/stock_reservation.js#L189-L200) `<module>`
 
 ---
 
@@ -1195,9 +1199,9 @@ Cards in progress keep their action buttons visible; with none, only the first s
 
 `report` · trigger `client` · applies to Work Order · confidence high
 
-The list hides Stopped orders by default and shows status Submitted as Not Started in orange, otherwise the status with its colour. The calendar and Gantt use planned start and end, progress as produced over `qty` times 100, and colour bars by status.
+The list hides Stopped orders by default and shows status Submitted as Not Started in orange, otherwise the status with its colour. The calendar and Gantt use planned start and end, progress as produced over `qty` times 100, and colour bars by status. The calendar colours Completed orders as success, In Process as warning and all others as danger. The Gantt view colours bars by status: Draft, Stopped and Not Started red, In Process and Stock Partially Reserved orange, Completed green, Stock Reserved blue and Cancelled gray; other statuses keep the default.
 
-**Evidence** [work_order_list.js L1–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_list.js#L1-L34) `<module>`; [work_order_calendar.js L4–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_calendar.js#L4-L26) `<module>`; [work_order_calendar.js L50–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_calendar.js#L50-L59) `<module>`
+**Evidence** [work_order_list.js L1–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_list.js#L1-L34) `<module>`; [work_order_calendar.js L4–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_calendar.js#L4-L26) `<module>`; [work_order_calendar.js L50–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_calendar.js#L50-L59) `<module>`; [work_order_calendar.js L18–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_calendar.js#L18-L26) `<module>`; [work_order_calendar.js L50–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order_calendar.js#L50-L59) `<module>`
 
 ---
 
@@ -1209,7 +1213,11 @@ The list hides Stopped orders by default and shows status Submitted as Not Start
 
 Opening a card sends the form: `job_card_excess_transfer` and `enforce_time_logs` from Manufacturing Settings, whether its work order is closed, whether a stock entry exists, the overproduction percentage (only when semi-finished goods are not tracked) and, for a draft only, `max_completable_qty`.
 
-**Evidence** [job_card.py L153–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L153-L164) `JobCard.onload`
+**Settings**
+
+- Manufacturing Settings `job_card_excess_transfer` and `enforce_time_logs` (both off by default), and `overproduction_percentage_for_work_order`
+
+**Evidence** [job_card.py L153–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L153-L164) `JobCard.onload`; [manufacturing_settings.json L185–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L185-L190) `<module>`; [manufacturing_settings.json L220–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L220-L225) `<module>`; [manufacturing_settings.json L95–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L95-L99) `<module>`
 
 ---
 
@@ -1233,7 +1241,11 @@ A card counts as having a stock entry when any Stock Entry names it in `job_card
 
 Discarding a draft card writes status Cancelled directly to the stored record.
 
-**Evidence** [job_card.py L166–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L166-L167) `JobCard.on_discard`
+**Edge cases**
+
+- The framework's discard also sets the document status of the record to cancelled and needs write permission, so a discarded card drops out of the quantity, sibling and overlap queries that ignore cancelled cards.
+
+**Evidence** [job_card.py L166–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L166-L167) `JobCard.on_discard`; [document.py L1696–1713](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1696-L1713) `Document.discard`
 
 ---
 
@@ -1294,6 +1306,10 @@ A positive `pending_qty` may not exceed `for_quantity` minus `total_completed_qt
 
 - Pending quantity exceeds what is left after the completed quantity.
 
+**Edge cases**
+
+- A zero or negative pending quantity is not checked by this rule.
+
 **Formula**
 
 remaining = for_quantity - total_completed_qty; require pending_qty &lt;= remaining when pending_qty &gt; 0
@@ -1349,29 +1365,56 @@ For a tracked, not subcontracted card: if it has components, does not skip mater
 
 `validation` · trigger `submit` · applies to Job Card, Stock Entry · confidence high
 
-The refusal names the WIP warehouse and the card and lists every component whose transferred quantity is below required, with both quantities in the component's stock unit. It is raised by the semi-finished check, by the transfer check on submit and by starting a timer.
+The refusal names the WIP warehouse and the card and lists every component whose transferred quantity is below required, with both quantities in the component's stock unit. It is raised by the semi-finished check at submit, and by the material transfer check that runs on submit, on starting a timer and on completing a job from the card.
 
 **Refused when**
 
 - Materials must be moved to WIP first.
 
-**Evidence** [job_card.py L255–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L255-L272) `JobCard.throw_materials_not_moved`; [job_card.py L274–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L274-L275) `JobCard.get_rows_to_move`
+**Evidence** [job_card.py L255–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L255-L272) `JobCard.throw_materials_not_moved`; [job_card.py L274–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L274-L275) `JobCard.get_rows_to_move`; [job_card.py L2247–2251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2247-L2251) `JobCard`; [job_card.py L2285–2291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2285-L2291) `JobCard`
 
 ---
 
 <a id="e-mfg-wo-106"></a>
 
-### E-MFG-WO-106 · Material shortage preview
+### E-MFG-WO-106 · Material shortage preview for a job card
 
-`report` · trigger `whitelisted` · applies to Job Card, Bin · confidence high
+`report` · trigger `api:JobCard.get_material_shortages; called-by:get_shortages_to_request; client (the Move Materials button)` · applies to Job Card, Bin · confidence high
 
-The server method looks at under-transferred component rows that have a source warehouse. It reads actual stock per item and warehouse, never below 0, and consumes it row by row in order, so rows sharing an item and warehouse compete. A row is short when available is below required minus transferred; each shortage reports row, item, warehouse, quantity to move, available, shortage and unit.
+The system lists the raw material rows of a Job Card that cannot be moved from their source warehouse with the stock on hand. It considers only rows whose transferred quantity is below the required quantity and that have a source warehouse (`source_warehouse`). It reads the actual quantity (`actual_qty`) of the stock balance records (Bin) whose item is one of those rows' items and whose warehouse is one of those rows' warehouses, then walks the rows in order. Each row sees the remaining quantity of its item and warehouse floored at zero and then consumes its own quantity to move, so later rows of the same item and warehouse compete for what is left. A row is reported when the available quantity is below the quantity to move. The method only reads: it writes nothing and returns the list.
+
+**Conditions**
+
+- The row has transferred quantity below required quantity.
+- The row has a source warehouse.
+
+**Steps**
+
+1. Select the rows still to move that have a source warehouse.
+2. Read the stock balances for those items and warehouses.
+3. For each row in order, take available as the remaining balance floored at zero, then reduce the balance by the quantity to move.
+4. Report the row when available is below the quantity to move.
+
+**Edge cases**
+
+- Rows without a source warehouse are never reported, even when they still need material.
+- A missing stock balance record counts as zero stock; a negative balance is shown as zero.
+- No rounding or precision is applied to any of the quantities.
+- With no candidate rows no stock is read and the list is empty.
+- Each reported entry carries the row name, item, warehouse, quantity to move, available quantity, shortage quantity and unit (the stock unit, else the row unit).
+- Because nothing is rounded, a very small floating point remainder can be listed as a shortage.
+
+**Porting notes**
+
+- Decide the precision of the shortage comparison explicitly.
 
 **Formula**
 
-shortage_qty = (required_qty - transferred_qty) - max(actual_qty - taken by earlier rows, 0)
+qty_to_move = required_qty - transferred_qty; available = max(remaining balance, 0); shortage_qty = qty_to_move - available
 
-**Evidence** [job_card.py L277–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L277-L302) `JobCard.get_material_shortages`; [job_card.py L2515–2528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2515-L2528) `get_actual_qty_map`
+**Evidence** [job_card.py L274–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L274-L275) `JobCard.get_rows_to_move`; [job_card.py L277–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L277-L302) `JobCard.get_material_shortages`; [job_card.py L2515–2528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L2515-L2528) `get_actual_qty_map`; [job_card.js L350–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.js#L350-L359) `<module>`
+
+**Tests cited** `TestJobCard.test_material_shortages_list_only_short_raw_materials`
 
 ---
 
@@ -1383,15 +1426,24 @@ shortage_qty = (required_qty - transferred_qty) - max(actual_qty - taken by earl
 
 After each save of a non-corrective card with work order and operation row, the sum of `for_quantity` minus `pending_qty` over all non-cancelled, non-corrective cards of that row must not exceed the operation quantity increased by `overproduction_percentage_for_work_order`, compared at `for_quantity` precision.
 
+**Settings**
+
+- Manufacturing Settings `overproduction_percentage_for_work_order` (read as zero when blank): raises the allowed total
+
 **Refused when**
 
 - Card quantities exceed the work order quantity for the operation.
+
+**Edge cases**
+
+- Discarded cards are excluded because they are cancelled documents.
+- Each card counts its quantity less the quantity it left pending.
 
 **Formula**
 
 allowed = operation_qty * (1 + percentage / 100)
 
-**Evidence** [job_card.py L304–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L304-L305) `JobCard.on_update`; [job_card.py L352–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L352-L387) `JobCard.validate_job_card_qty`
+**Evidence** [job_card.py L304–305](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L304-L305) `JobCard.on_update`; [job_card.py L352–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L352-L387) `JobCard.validate_job_card_qty`; [manufacturing_settings.json L95–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.json#L95-L99) `<module>`
 
 ---
 
@@ -1426,6 +1478,10 @@ The paused flag stays only while the card has time logs and quantity left to mak
 `calculation` · trigger `called-by:card checks` · applies to Job Card, Manufacturing Settings · confidence high
 
 The card-level tolerance is `overproduction_percentage_for_work_order` (0 when unset); an allowed quantity is the quantity plus that percentage of it.
+
+**Settings**
+
+- Manufacturing Settings `overproduction_percentage_for_work_order`
 
 **Formula**
 
@@ -1515,6 +1571,10 @@ qty = for_quantity * work order qty / operation_qty
 
 When the card has a BOM, any secondary row with no BOM row link, or whose item or type no longer matches the linked row, is re-linked to the BOM row with the same item and `secondary_item_type`, or unlinked when none matches. If no row has a link at all, all rows are processed.
 
+**Edge cases**
+
+- When the BOM lists the same item and type on more than one secondary row, the row read last wins.
+
 **Evidence** [job_card.py L481–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L481-L500) `JobCard.link_secondary_items_to_bom`; [job_card.py L502–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L502-L520) `JobCard.get_secondary_items_without_bom_row`
 
 ---
@@ -1562,6 +1622,10 @@ After the employee check, a log with a From Time is compared with other cards' l
 **Refused when**
 
 - The time slot overlaps another job card.
+
+**Edge cases**
+
+- The overlap search can fill in an empty workstation on a card that has only a workstation type.
 
 **Evidence** [job_card.py L552–568](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L552-L568) `JobCard.validate_overlap_in_time_log`
 

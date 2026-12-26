@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,523**. Audit after the line-by-line re-read (13 core packages, a fresh random sample of 30 rules each): **347 of 390** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 430** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,518**. Audit after the line-by-line re-read (13 core packages, a fresh random sample of 30 rules each): **347 of 390** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 430** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -38,9 +38,9 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-STK-RPT-1](/kb/inventory/e-stk-rpt-1/) | Stock reports (part 1) | 6849 | 246 | pass | single pass | not run | not run | not run | not run |
 | [E-STK-RPT-2](/kb/inventory/e-stk-rpt-2/) | Stock reports (part 2) | 7455 | 312 | pass | single pass | not run | not run | not run | not run |
 | [E-STK-REST](/kb/inventory/e-stk-rest/) | Remaining stock documents, pages and helpers | 2266 | 154 | pass | single pass | not run | not run | not run | not run |
-| [E-MFG-WO](/kb/manufacturing/e-mfg-wo/) | Work orders and job cards | 8315 | 475 | pass | single pass | not run | not run | not run | not run |
-| [E-MFG-BOM-PLAN](/kb/manufacturing/e-mfg-bom-plan/) | Bills of material, production planning and scheduling | 10338 | 653 | pass | single pass | not run | not run | not run | not run |
-| [E-MFG-REST](/kb/manufacturing/e-mfg-rest/) | Remaining manufacturing documents and reports | 7845 | 389 | pass | single pass | not run | not run | not run | not run |
+| [E-MFG-WO](/kb/manufacturing/e-mfg-wo/) | Work orders and job cards | 8315 | 470 | pass | single pass | not run | not run | not run | not run |
+| [E-MFG-BOM-PLAN](/kb/manufacturing/e-mfg-bom-plan/) | Bills of material, production planning and scheduling | 10338 | 647 | pass | single pass | not run | not run | not run | not run |
+| [E-MFG-REST](/kb/manufacturing/e-mfg-rest/) | Remaining manufacturing documents and reports | 7845 | 395 | pass | single pass | not run | not run | not run | not run |
 | [E-SUBCON](/kb/inventory/e-subcon/) | Subcontracting | 4653 | 299 | pass | single pass | not run | not run | not run | not run |
 | [E-BUY](/kb/trade/e-buy/) | Buying | 7878 | 431 | pass | single pass | not run | not run | not run | not run |
 | [E-SELL-ORDER](/kb/trade/e-sell-order/) | Sales orders, quotations and related selling documents | 6397 | 437 | pass | single pass | not run | not run | not run | not run |

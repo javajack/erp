@@ -1,5 +1,5 @@
 ---
-title: "E-MFG-REST: rules 121 to 240"
+title: "E-MFG-REST: rules 124 to 243"
 description: "Rule catalogue for Remaining manufacturing documents and reports, part 2 of 4."
 sidebar:
   hidden: true
@@ -9,51 +9,6 @@ pagefind: true
 
 
 Part 2 of 4 for [Remaining manufacturing documents and reports](/kb/manufacturing/e-mfg-rest/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-mfg-rest-121"></a>
-
-### E-MFG-REST-121 · Terms template must be enabled and applicable
-
-`validation` · trigger `validate` · applies to Blanket Order · confidence high
-
-A terms template is refused when it is disabled, or when a side (selling or buying) is named and the template is not flagged for it. With no template nothing is checked.
-
-**Refused when**
-
-- Refused when the template is disabled.
-- Refused when the template is not applicable to the selling or buying side of the order.
-
-**Evidence** [blanket_order.py L96–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L96-L99) `BlanketOrder.validate`; [terms_and_conditions.py L187–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L187-L198) `validate_terms_and_conditions`
-
----
-
-<a id="e-mfg-rest-122"></a>
-
-### E-MFG-REST-122 · Stale terms are cleared and re-rendered
-
-`defaulting` · trigger `validate` · applies to Blanket Order · confidence high
-
-When an existing order changes `tc_name` but its `terms` text is still the one saved before, the text is cleared so that the new template is rendered. Rendering requires permission on the template, returns nothing for an empty template, and refuses templates that contain a dot followed by two underscores.
-
-**Refused when**
-
-- Rendering is refused for a template containing the forbidden attribute pattern.
-
-**Evidence** [blanket_order.py L109–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L109-L111) `BlanketOrder.validate`; [terms_and_conditions.py L45–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L45-L60) `get_terms_and_conditions`; [terms_and_conditions.py L227–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L227-L232) `clear_stale_terms`
-
----
-
-<a id="e-mfg-rest-123"></a>
-
-### E-MFG-REST-123 · Validity dates can be re-checked after submission
-
-`validation` · trigger `before_update_after_submit` · applies to Blanket Order · confidence high
-
-When a submitted Blanket Order is changed, only the date order check runs again.
-
-**Evidence** [blanket_order.py L113–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L113-L114) `BlanketOrder.before_update_after_submit`
-
----
 
 <a id="e-mfg-rest-124"></a>
 
@@ -127,7 +82,11 @@ A row whose `qty` is below 0 is refused; zero or empty quantity is accepted.
 
 For a Selling order the other party's item code comes from Item Customer Detail rows of the listed items whose `customer_name` equals the order customer (`ref_code`). For any other type it comes from Item Supplier rows for the supplier (`supplier_part_no`). When no codes are found nothing changes; when some are found every row is overwritten, rows without a match becoming empty.
 
-**Evidence** [blanket_order.py L242–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L242-L253) `BlanketOrder.set_party_item_code`; [blanket_order.py L255–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L255-L265) `BlanketOrder.get_customer_items_ref`; [blanket_order.py L267–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L267-L277) `BlanketOrder.get_supplier_items_ref`
+**Edge cases**
+
+- When several reference rows match the same item and party, the rows are read in the default order of the child records and the last one read supplies the code.
+
+**Evidence** [blanket_order.py L242–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L242-L253) `BlanketOrder.set_party_item_code`; [blanket_order.py L255–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L255-L265) `BlanketOrder.get_customer_items_ref`; [blanket_order.py L267–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L267-L277) `BlanketOrder.get_supplier_items_ref`; [blanket_order.py L267–277](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L267-L277) `BlanketOrder.get_supplier_items_ref`
 
 ---
 
@@ -139,11 +98,15 @@ For a Selling order the other party's item code comes from Item Customer Detail 
 
 On every save with a type, each row has `price_list_rate` and `rate` rounded to their field precision, and `base_price_list_rate` and `base_rate` set to the rounded value times the header `conversion_rate`, rounded to the base field precision.
 
+**Edge cases**
+
+- An empty `rate` or `price_list_rate` is converted to 0 and written back, so a row without a rate is saved with rate 0.
+
 **Formula**
 
 rate = round(rate); base_rate = round(rate * conversion_rate)
 
-**Evidence** [blanket_order.py L318–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L318-L319) `BlanketOrder.set_base_rates`; [blanket_order_pricing.py L173–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L173-L178) `set_base_rates`; [blanket_order_pricing.py L181–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L181-L185) `get_rate_and_base_amount`; [blanket_order_pricing.py L108–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L108-L113) `clear_price_list`
+**Evidence** [blanket_order.py L318–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L318-L319) `BlanketOrder.set_base_rates`; [blanket_order_pricing.py L173–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L173-L178) `set_base_rates`; [blanket_order_pricing.py L181–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L181-L185) `get_rate_and_base_amount`; [blanket_order_pricing.py L108–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L108-L113) `clear_price_list`; [blanket_order_pricing.py L181–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L181-L185) `get_rate_and_base_amount`
 
 ---
 
@@ -181,7 +144,7 @@ When the order currency equals the company currency, `conversion_rate` is forced
 
 `integration` · trigger `called-by:get_exchange_rate_to_company` · applies to Currency Exchange · confidence medium
 
-The lookup returns 1 for equal currencies and refuses unknown currencies or an invalid date. It uses the latest stored rate, limited to `stale_days` before the date unless Accounts Settings `allow_stale` is on, then the inverse of a stored opposite rate with selling and buying swapped. If none exists it returns 0 when Currency Exchange Settings is disabled, then tries a pegged currency rate if allowed, and otherwise asks the external provider, which only system users may do.
+The lookup returns 1 for equal currencies and refuses an unknown currency or an invalid date. It takes the newest stored rate dated on or before the date, preferring on the same date a record meant only for the requested side and then the greatest record name; unless Accounts Settings `allow_stale` is on, the record must also be dated after the date minus `stale_days`. Without one it uses the inverse of a non-zero stored rate of the opposite direction with selling and buying swapped. If none exists it returns 0 when Currency Exchange Settings is disabled, then tries a pegged currency rate if allowed, and otherwise a cached or external provider rate; only a system user may trigger an external fetch. A failed fetch is logged, shows a message asking for a manual Currency Exchange record and returns 0.
 
 **Refused when**
 
@@ -191,13 +154,9 @@ The lookup returns 1 for equal currencies and refuses unknown currencies or an i
 
 **Porting notes**
 
-- The external result is cached; the request timeout defaults to 10 seconds.
+- A fetched rate is cached for 21600 seconds; the request timeout defaults to 10 seconds.
 
-**Open questions**
-
-- The exact ordering of stored rate records is decided in a helper not read here.
-
-**Evidence** [utils.py L101–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L101-L180) `get_exchange_rate`; [blanket_order_pricing.py L53–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L53-L60) `get_exchange_rate_to_company`
+**Evidence** [utils.py L101–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L101-L180) `get_exchange_rate`; [blanket_order_pricing.py L53–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L53-L60) `get_exchange_rate_to_company`; [utils.py L66–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L66-L97) `get_stored_exchange_rate`; [utils.py L199–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L199-L210) `get_exchange_rate`; [utils.py L186–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L186-L188) `get_exchange_rate`
 
 ---
 
@@ -257,7 +216,16 @@ With no price list, `price_list_currency` becomes empty, `plc_conversion_rate` 0
 
 The default is the party's own enabled default price list; for a customer without one, the enabled default of the customer group. When neither applies, or there is no party, the Selling Settings `selling_price_list` or Buying Settings `buying_price_list` is used.
 
-**Evidence** [blanket_order_pricing.py L116–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L116-L125) `get_default_price_list`; [blanket_order_pricing.py L18–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L18-L37) `<module>`; [party.py L417–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L417-L428) `get_default_price_list`
+**Refused when**
+
+- Refused when the defaulted price list is disabled or does not exist.
+- Refused when the defaulted price list is not flagged for the side of the order.
+
+**Edge cases**
+
+- The Settings fallback is not tested for being enabled or for its side at this point; the price list check that follows refuses the save if it is disabled or of the wrong side.
+
+**Evidence** [blanket_order_pricing.py L116–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L116-L125) `get_default_price_list`; [blanket_order_pricing.py L18–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L18-L37) `<module>`; [party.py L417–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L417-L428) `get_default_price_list`; [blanket_order_pricing.py L76–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L76-L87) `set_price_list`
 
 ---
 
@@ -267,13 +235,13 @@ The default is the party's own enabled default price list; for a customer withou
 
 `calculation` · trigger `called-by:apply_price_list` · applies to Blanket Order · confidence high
 
-Rows without an `item_code` are ignored, and a row name limits the work to that row. Without a price list, price list rates are returned as 0. Otherwise the stock unit price of each item is converted as price list rate times `plc_conversion_rate` divided by `conversion_rate`, and the company currency value derived from it. The row `rate` is replaced only when a reset is requested or the row rate is zero. A row with no usable price returns zero price list rates and keeps its rate.
+Rows without an `item_code` are ignored, and a row name limits the work to that row. Without a price list, price list rates are returned as 0. Otherwise the stock unit price of each item is converted as price list rate times `plc_conversion_rate` divided by `conversion_rate`, and the company currency value derived from it. The row `rate` is replaced only when a reset is requested or the row rate is zero. A row with no usable price returns zero price list rates and keeps its rate. The replaced `rate` is the converted price before rounding, rounded to the precision of `rate`, and `base_rate` is that rounded value times `conversion_rate`, rounded to its own precision.
 
 **Formula**
 
 price_list_rate = round(item_price * plc_conversion_rate / conversion_rate)
 
-**Evidence** [blanket_order_pricing.py L128–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L128-L170) `get_price_list_rates`
+**Evidence** [blanket_order_pricing.py L128–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L128-L170) `get_price_list_rates`; [blanket_order_pricing.py L181–185](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L181-L185) `get_rate_and_base_amount`
 
 ---
 
@@ -285,7 +253,11 @@ price_list_rate = round(item_price * plc_conversion_rate / conversion_rate)
 
 An Item Price is used only if it has no `packing_unit` or the row quantity (taken as 1 when empty or zero) is an exact multiple of it.
 
-**Evidence** [blanket_order_pricing.py L146–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L146-L155) `get_price_list_rates`
+**Edge cases**
+
+- Only the single top ranked price of the item is tested: when its packing unit does not fit, no other price is tried and the price list rates are 0.
+
+**Evidence** [blanket_order_pricing.py L146–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L146-L155) `get_price_list_rates`; [blanket_order_pricing.py L156–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L156-L157) `get_price_list_rates`
 
 ---
 
@@ -295,13 +267,13 @@ An Item Price is used only if it has no `packing_unit` or the row quantity (take
 
 `calculation` · trigger `called-by:get_price_list_rates` · applies to Blanket Order · confidence medium
 
-Candidate prices are those of the price list for the item with no unit or the stock unit, no batch, valid on the order `from_date`, and either specific to the party or with neither customer nor supplier. A party-specific price ranks first, then the latest `valid_from`, and the top one per item is used.
+Candidate prices are those of the price list for the item with no unit or the stock unit, no batch, valid on the order `from_date`, and either specific to the party or with neither customer nor supplier. A party-specific price ranks first, then the latest `valid_from`, and the top one per item is used. Among prices equal on party and `valid_from`, one for the stock unit is ranked above one without a unit. A missing `valid_from` counts as 2000-01-01 and a missing `valid_upto` as 2500-12-31, both bounds inclusive.
 
 **Open questions**
 
 - With a party-specific price and an empty batch context the batch filter matches only prices without a batch.
 
-**Evidence** [blanket_order_pricing.py L138–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L138-L145) `get_price_list_rates`; [get_item_details.py L1499–1532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1499-L1532) `get_item_prices_for_stock_uom`; [get_item_details.py L1541–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1541-L1585) `_get_item_price_query`
+**Evidence** [blanket_order_pricing.py L138–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L138-L145) `get_price_list_rates`; [get_item_details.py L1499–1532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1499-L1532) `get_item_prices_for_stock_uom`; [get_item_details.py L1541–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1541-L1585) `_get_item_price_query`; [get_item_details.py L1575–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1575-L1585) `_order_item_prices`; [get_item_details.py L1566–1570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1566-L1570) `_get_item_price_query`
 
 ---
 
@@ -311,9 +283,9 @@ Candidate prices are those of the price list for the item with no unit or the st
 
 `integration` · trigger `api:erpnext.manufacturing.doctype.blanket_order.blanket_order.apply_price_list` · applies to Blanket Order · confidence high
 
-The whitelisted method rebuilds the unsaved order from the posted values, checks read permission and party select permission, and optionally resets values: `reset_party_values` empties currency, conversion rates and both price lists; otherwise `reset_conversion_rate` and `reset_plc_conversion_rate` zero the respective rate. It then sets currency, conversion rate and price list (defaulting and forcing exchange rate refresh as requested) and returns the header currency fields and row rates. Nothing is saved.
+The whitelisted method rebuilds the unsaved order from the posted values, checks read permission and party select permission, and optionally resets values: `reset_party_values` empties currency, conversion rates and both price lists; otherwise `reset_conversion_rate` and `reset_plc_conversion_rate` zero the respective rate. It then sets currency, conversion rate and price list (defaulting and forcing exchange rate refresh as requested) and returns the header currency fields and row rates. Nothing is saved. Select permission is checked for both a posted `customer` and a posted `supplier` that exist. A reset of party values or `reset_rate` also overwrites rates the user typed. The method does not test that an order type is set.
 
-**Evidence** [blanket_order.py L322–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L322-L338) `apply_price_list`; [blanket_order_pricing.py L188–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L188-L233) `apply_price_list`
+**Evidence** [blanket_order.py L322–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L322-L338) `apply_price_list`; [blanket_order_pricing.py L188–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L188-L233) `apply_price_list`; [pricing_rule.py L940–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L940-L944) `validate_pricing_parties`; [blanket_order_pricing.py L232–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L232-L232) `apply_price_list`
 
 ---
 
@@ -321,11 +293,11 @@ The whitelisted method rebuilds the unsaved order from the posted values, checks
 
 ### E-MFG-REST-141 · Effective base rate of an order row priced from a Blanket Order
 
-`calculation` · trigger `called-by:item pricing` · applies to Sales Order, Quotation, Purchase Order · confidence high
+`calculation` · trigger `called-by:calculate_taxes_and_totals item rate calculation; called-by:set_item_rate_and_discounts` · applies to Sales Order, Quotation, Purchase Order · confidence high
 
-On a Sales Order, Quotation or Purchase Order row with a `blanket_order_rate`, the base rate used for pricing is that rate times the row `conversion_factor` (1 when empty), rounded to the `price_list_rate` precision. Otherwise the price list rate is used.
+On a Sales Order, Quotation or Purchase Order row with a non-zero `blanket_order_rate`, the base rate from which margin and discount are applied is that rate times the row `conversion_factor` (1 when empty), rounded to the `price_list_rate` precision; otherwise it is the price list rate. The totals calculation uses the plain `price_list_rate` instead when pricing rules apply to the row. The step that applies fetched item details to a row always uses the effective rate.
 
-**Evidence** [blanket_order_pricing.py L40–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L40-L46) `get_effective_base_rate`; [blanket_order_pricing.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L16-L16) `<module>`
+**Evidence** [blanket_order_pricing.py L40–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L40-L46) `get_effective_base_rate`; [blanket_order_pricing.py L16–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L16-L16) `<module>`; [taxes_and_totals.py L214–222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L214-L222) `calculate_taxes_and_totals.calculate_item_rate`; [transaction_base.py L668–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L668-L670) `TransactionBase.set_item_rate_and_discounts`
 
 ---
 
@@ -363,9 +335,17 @@ Making an order requires read permission on the Blanket Order. The requested doc
 
 `automation` · trigger `api:erpnext.manufacturing.doctype.blanket_order.blanket_order.make_order` · applies to Blanket Order · confidence high
 
-The new document copies the header except `naming_series`. A Quotation gets `quotation_to` Customer and `party_name` from the order customer. Rows are included when their quantity is zero (open-ended) or exceeds `ordered_qty`; the row `rate` becomes `blanket_order_rate` and the parent name `blanket_order`. A Purchase Order also has its missing values filled. The result is returned unsaved.
+The new document copies the header fields of the same name except `naming_series` and fields marked not to be copied. A Quotation gets `quotation_to` Customer and `party_name` from the order customer. Rows are included when their `qty` is zero (open-ended) or exceeds `ordered_qty`; fields of the same name are copied, so the row keeps the blanket `rate`, and in addition that rate is written to `blanket_order_rate` and the Blanket Order name to `blanket_order`. A Purchase Order also has its missing values filled. The result is returned unsaved.
 
-**Evidence** [blanket_order.py L352–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L352-L355) `make_order.update_doc`; [blanket_order.py L367–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L367-L391) `make_order`
+**Refused when**
+
+- Refused when the requested document type is not allowed for the order type (the allowed types are stated in [E-MFG-REST-143](/kb/rules/e-mfg-rest-2/#e-mfg-rest-143)).
+
+**Edge cases**
+
+- The method tests neither that the Blanket Order is submitted nor its validity dates; the form buttons that call it are the only place where such conditions are applied.
+
+**Evidence** [blanket_order.py L352–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L352-L355) `make_order.update_doc`; [blanket_order.py L367–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L367-L391) `make_order`; [mapper.py L192–230](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L192-L230) `map_fields`; [blanket_order.py L343–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L343-L350) `make_order`
 
 ---
 
@@ -375,7 +355,12 @@ The new document copies the header except `naming_series`. A Quotation gets `quo
 
 `calculation` · trigger `api:erpnext.manufacturing.doctype.blanket_order.blanket_order.make_order` · applies to Blanket Order · confidence high
 
-The row quantity is `qty` minus `ordered_qty`, never below 0. When item defaults are found, the item name and description are copied, the unit is set to the item's stock unit and `against_blanket_order` is set to 1. Item defaults of the source company override the item values.
+On each mapped row the quantity is the blanket `qty` minus `ordered_qty`, set to 0 when that is negative. The item name and description are taken again from the Item, the unit is set to the item's stock unit and `against_blanket_order` is set to 1.
+
+**Edge cases**
+
+- An open-ended row (blanket quantity zero) is mapped with quantity 0.
+- The function does not set a conversion factor itself.
 
 **Formula**
 
@@ -405,11 +390,15 @@ Before validating a Sales Order, Quotation or Purchase Order, each row without `
 
 On validation of a supported order, ticked rows with a blanket order are totalled per blanket order and item in stock units (`qty` times `conversion_factor`, 1 when empty). Each blanket order, taken in name order and locked for update, checks that the order matches it, checks the remaining allowance (not for a Quotation) and compares rates. Other document types return at once.
 
+**Edge cases**
+
+- This check does not itself test that the Blanket Order is submitted, that it belongs to the order company, or that the order date is inside its validity dates.
+
 **Porting notes**
 
 - The row lock serialises concurrent orders against the same Blanket Order.
 
-**Evidence** [blanket_order.py L401–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L401-L417) `validate_against_blanket_order`; [sales_order.py L308–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L308-L308) `SalesOrder.validate`
+**Evidence** [blanket_order.py L401–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L401-L417) `validate_against_blanket_order`; [sales_order.py L308–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L308-L308) `SalesOrder.validate`; [blanket_order.py L412–417](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L412-L417) `validate_against_blanket_order`; [quotation.py L160–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L160-L160) `Quotation.validate`; [purchase_order.py L235–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L235-L235) `PurchaseOrder.validate`
 
 ---
 
@@ -419,7 +408,7 @@ On validation of a supported order, ticked rows with a blanket order are totalle
 
 `validation` · trigger `validate` · applies to Sales Order, Quotation, Purchase Order · confidence high
 
-The Blanket Order type must be the one for the document (Selling for Sales Order and Quotation, Purchasing for Purchase Order). The party must equal the order's `customer`, `party_name` or `supplier`; for a Quotation the party name is first resolved to a customer. The `currency` must be the same. The items are then checked.
+The Blanket Order type must be the one for the document (Selling for Sales Order and Quotation, Purchasing for Purchase Order). The party must equal the order's `customer`, `party_name` or `supplier`; for a Quotation the party name is first resolved to a customer. The `currency` must be the same. The items are then checked. For a Quotation to a Customer the party name is the customer; for a Lead, Prospect or CRM Deal it is the Customer linked through `lead_name`, `prospect_name` or `crm_deal`; with no such customer, or another kind of party, the comparison fails and the order is refused.
 
 **Refused when**
 
@@ -427,7 +416,7 @@ The Blanket Order type must be the one for the document (Selling for Sales Order
 - Refused when the party differs.
 - Refused when the currency differs.
 
-**Evidence** [blanket_order.py L150–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L150-L182) `BlanketOrder.validate_order_matches`; [blanket_order.py L31–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L31-L35) `<module>`
+**Evidence** [blanket_order.py L150–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L150-L182) `BlanketOrder.validate_order_matches`; [blanket_order.py L31–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L31-L35) `<module>`; [quotation.py L684–695](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L684-L695) `get_existing_customer_name`
 
 ---
 
@@ -487,11 +476,11 @@ Each linked row receives `blanket_order_rate` from the blanket order row. When t
 
 ### E-MFG-REST-152 · Reopening a closed order re-checks the allowance
 
-`validation` · trigger `called-by:update_status` · applies to Sales Order, Purchase Order · confidence high
+`validation` · trigger `called-by:SalesOrder.update_status, PurchaseOrder.update_status, including the bulk close or reopen actions` · applies to Sales Order, Purchase Order · confidence high
 
-When a Closed Sales Order or Purchase Order is reopened, the undelivered or unreceived quantity of its rows that are not closed (`qty` minus `delivered_qty` or `received_qty`, times `conversion_factor`, not below 0) is checked against each blanket order's allowance, under a row lock.
+When a Closed Sales Order or Purchase Order is reopened, the pending quantity of each row that is not closed and names a `blanket_order` (whether or not `against_blanket_order` is ticked) is computed as `qty` minus `delivered_qty` (Sales Order) or `received_qty` (Purchase Order), times `conversion_factor` (1 when empty), not below 0. The totals per blanket order and item are checked against the allowance, taking blanket orders in name order under a row lock. The check runs before the new status is written.
 
-**Evidence** [blanket_order.py L420–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L420-L436) `validate_reopen_against_blanket_order`; [blanket_order.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L24-L24) `<module>`; [sales_order.py L706–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L706-L718) `SalesOrder.update_status`; [purchase_order.py L558–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L558-L560) `PurchaseOrder.update_status`
+**Evidence** [blanket_order.py L420–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L420-L436) `validate_reopen_against_blanket_order`; [blanket_order.py L24–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L24-L24) `<module>`; [sales_order.py L706–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L706-L718) `SalesOrder.update_status`; [purchase_order.py L558–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L558-L560) `PurchaseOrder.update_status`; [sales_order.py L1284–1293](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1284-L1293) `close_or_unclose_sales_orders`; [purchase_order.py L873–882](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L873-L882) `close_or_unclose_purchase_orders`
 
 ---
 
@@ -499,15 +488,20 @@ When a Closed Sales Order or Purchase Order is reopened, the undelivered or unre
 
 ### E-MFG-REST-153 · Editing items of a submitted order re-checks the allowance
 
-`validation` · trigger `called-by:validate_blanket_order_changes` · applies to Sales Order, Purchase Order · confidence medium
+`validation` · trigger `called-by:update_child_qty_rate` · applies to Sales Order, Purchase Order · confidence medium
 
-When the items of a submitted Sales Order or Purchase Order are updated, only the net increase of stock quantity per blanket order and item over the existing ticked rows is checked against the allowance; removed rows count as zero and reductions are not checked.
+When the items of a submitted Sales Order or Purchase Order are updated, each existing row with a `blanket_order` and `against_blanket_order` contributes its new stock quantity minus its old `stock_qty`, summed per blanket order and item. The new quantity is the posted `qty` times the posted `conversion_factor` (else the row one, else 1), rounded to the `stock_qty` precision; a removed row counts as 0, and a posted row without an `item_code` is skipped. Only a positive net change is checked against the allowance, under a lock on each blanket order in key order.
 
 **Refused when**
 
 - Refused when the increase exceeds the remaining allowed quantity.
 
-**Evidence** [accounts_controller.py L4752–4778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4752-L4778) `validate_blanket_order_changes`; [blanket_order.py L116–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L116-L134) `BlanketOrder.validate_qty_can_be_ordered`
+**Edge cases**
+
+- Rows newly added by the update have no existing row and are not counted by this check.
+- Reductions are not checked.
+
+**Evidence** [accounts_controller.py L4752–4778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4752-L4778) `validate_blanket_order_changes`; [blanket_order.py L116–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L116-L134) `BlanketOrder.validate_qty_can_be_ordered`; [accounts_controller.py L5210–5210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5210-L5210) `update_child_qty_rate`
 
 ---
 
@@ -531,11 +525,11 @@ When the items of a submitted Sales Order or Purchase Order are updated, only th
 
 ### E-MFG-REST-155 · When ordered quantity is refreshed by orders
 
-`automation` · trigger `on_submit` · applies to Sales Order, Purchase Order · confidence medium
+`automation` · trigger `on_submit, on_cancel, called-by:update_status, called-by:update_child_qty_rate` · applies to Sales Order, Purchase Order, Blanket Order · confidence medium
 
-Submitting a Sales Order or Purchase Order, and changing its status, refreshes `ordered_qty` on the blanket orders of its rows, each locked and processed in name order.
+Submitting, cancelling or changing the status of a Sales Order or Purchase Order, including the bulk close and reopen actions, recalculates `ordered_qty` on every blanket order named on its rows, ticked or not, each locked and processed in name order. Updating the items of a submitted order does the same and also covers the blanket orders of removed rows.
 
-**Evidence** [blanket_order.py L286–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L286-L288) `BlanketOrder.update_ordered_qty`; [stock_controller.py L2162–2166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2162-L2166) `StockController.update_blanket_order`; [sales_order.py L611–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L611-L611) `SalesOrder.on_submit`; [purchase_order.py L569–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L569-L593) `PurchaseOrder.on_submit`
+**Evidence** [blanket_order.py L286–288](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L286-L288) `BlanketOrder.update_ordered_qty`; [stock_controller.py L2162–2166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2162-L2166) `StockController.update_blanket_order`; [sales_order.py L611–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L611-L611) `SalesOrder.on_submit`; [sales_order.py L653–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L653-L653) `SalesOrder.on_cancel`; [sales_order.py L729–729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L729-L729) `SalesOrder.update_status`; [purchase_order.py L569–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L569-L569) `PurchaseOrder.update_status`; [purchase_order.py L593–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L593-L593) `PurchaseOrder.on_submit`; [purchase_order.py L634–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L634-L634) `PurchaseOrder.on_cancel`; [accounts_controller.py L5468–5470](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5468-L5470) `update_child_qty_rate`; [sales_order.py L1294–1294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1294-L1294) `close_or_unclose_sales_orders`; [purchase_order.py L883–883](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L883-L883) `close_or_unclose_purchase_orders`
 
 ---
 
@@ -543,9 +537,9 @@ Submitting a Sales Order or Purchase Order, and changing its status, refreshes `
 
 ### E-MFG-REST-156 · Deliveries and receipts refresh closed-order quantities
 
-`automation` · trigger `called-by:status updater` · applies to Delivery Note, Purchase Receipt · confidence high
+`automation` · trigger `called-by:StatusUpdater.update_qty` · applies to Blanket Order, Sales Order, Purchase Order · confidence high
 
-After a transaction updates `delivered_qty` or `received_qty` on Sales Order Item or Purchase Order Item rows, the blanket orders of those order rows are recalculated, each locked and in name order. Updaters for other targets are ignored.
+After any transaction runs its status updaters, those that write `delivered_qty` or `received_qty` on Sales Order Item or Purchase Order Item rows are collected. The order rows linked from the transaction rows are looked up, and each blanket order they name is locked and has its `ordered_qty` recalculated, in name order. Updaters for other targets are ignored.
 
 **Evidence** [blanket_order.py L439–463](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L439-L463) `refresh_blanket_orders_of_fulfilled_rows`; [status_updater.py L651–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L651-L655) `StatusUpdater.update_qty`
 
@@ -639,7 +633,11 @@ When `enable_operations_and_job_cards` changed, the cached boot information is d
 
 If the backflush basis is not BOM, `validate_components_quantities_per_bom` is switched off. `capacity_planning_for_days` that is empty or zero becomes 30.
 
-**Evidence** [manufacturing_settings.py L70–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L70-L74) `ManufacturingSettings.before_save`; [manufacturing_settings.py L76–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L76-L78) `ManufacturingSettings.reset_values`; [manufacturing_settings.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L11-L11) `<module>`
+**Edge cases**
+
+- A non-zero number of planning days is kept as it is, including a negative one.
+
+**Evidence** [manufacturing_settings.py L70–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L70-L74) `ManufacturingSettings.before_save`; [manufacturing_settings.py L76–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L76-L78) `ManufacturingSettings.reset_values`; [manufacturing_settings.py L11–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L11-L11) `<module>`; [manufacturing_settings.py L72–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py#L72-L74) `ManufacturingSettings.before_save`
 
 ---
 
@@ -647,7 +645,7 @@ If the backflush basis is not BOM, `validate_components_quantities_per_bom` is s
 
 ### E-MFG-REST-163 · Gap between operations and planning horizon readers
 
-`defaulting` · trigger `called-by:capacity planning` · applies to Manufacturing Settings · confidence high
+`defaulting` · trigger `called-by:JobCard scheduling, WorkOrder capacity planning` · applies to Manufacturing Settings · confidence high
 
 The gap between operations is `mins_between_operations` minutes, 0 when empty. The planning horizon is `capacity_planning_for_days`, or 30 when empty or zero.
 
@@ -749,7 +747,11 @@ The method accepts the values as a mapping or JSON text and builds an unsaved St
 
 The row takes the item's name, stock unit, group and description, the requested `qty`, `uom` equal to the stock unit with `conversion_factor` 1, `s_warehouse` from the source and `t_warehouse` from the target.
 
-**Evidence** [plant_floor.py L71–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L71-L86) `PlantFloor.get_item_details`
+**Edge cases**
+
+- When `item_code` is missing or names no item, the lookup returns nothing and the call fails with a programming error instead of a message.
+
+**Evidence** [plant_floor.py L71–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L71-L86) `PlantFloor.get_item_details`; [plant_floor.py L72–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L72-L75) `PlantFloor.get_item_details`
 
 ---
 
@@ -773,7 +775,11 @@ The caller needs permission on the warehouse, and on the item and item group whe
 
 The query joins Bin to Item for the warehouse and returns actual, projected, reserved, production reserved, subcontracting reserved, production plan reserved and reserved stock quantities with item name, group and image. An item filter matches exactly and an item group filter includes all groups inside its tree range.
 
-**Evidence** [plant_floor.py L118–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L118-L159) `get_stock_details`
+**Edge cases**
+
+- No test is made on quantities or on the item being enabled: bins holding zero and disabled items are listed too.
+
+**Evidence** [plant_floor.py L118–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L118-L159) `get_stock_details`; [plant_floor.py L122–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L122-L144) `get_stock_details`
 
 ---
 
@@ -783,13 +789,13 @@ The query joins Bin to Item for the warehouse and returns actual, projected, res
 
 `calculation` · trigger `called-by:get_stock_summary` · applies to Plant Floor · confidence high
 
-For each row, `actual_or_pending` is projected plus reserved, production reserved and subcontracting reserved quantity, `total_reserved` is the sum of the three reserved figures, and `pending_qty` is `actual_or_pending` minus `actual_qty` when positive, else 0. `max_count` is the running maximum across the rows so far of these figures and the actual quantity.
+For each row, `actual_or_pending` is projected plus reserved, production reserved and subcontracting reserved quantity, `total_reserved` is the sum of the three reserved figures, and `pending_qty` is `actual_or_pending` minus `actual_qty` when positive, else 0. `max_count` is the running maximum across the rows so far of these figures and the actual quantity. Production plan reserved and reserved stock quantities are not part of any of these figures. Each row also gets a link to its item, and `max_count` only spans the rows of the page returned.
 
 **Formula**
 
 pending_qty = max(actual_or_pending - actual_qty, 0)
 
-**Evidence** [plant_floor.py L101–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L101-L115) `get_stock_summary`
+**Evidence** [plant_floor.py L101–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L101-L115) `get_stock_summary`; [plant_floor.py L140–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/plant_floor/plant_floor.py#L140-L141) `get_stock_details`
 
 ---
 
@@ -799,7 +805,7 @@ pending_qty = max(actual_or_pending - actual_qty, 0)
 
 `automation` · trigger `validate` · applies to Routing · confidence high
 
-Validation computes operating costs and then sequence numbers. Saving also recalculates operating costs after the update.
+Validating a Routing computes the operating cost of every row and then the sequence numbers. After the record has been written, the operating costs are computed once more; that second pass changes only the document in memory and the function writes nothing to the database.
 
 **Evidence** [routing.py L27–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L27-L29) `Routing.validate`; [routing.py L31–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L31-L32) `Routing.on_update`
 
@@ -829,7 +835,11 @@ operating_cost = round(hour_rate * time_in_mins / 60)
 
 A row takes the workstation's `hour_rate` when its own rate is empty or zero, or when its workstation changed since the last save while the rate stayed the same. A rate the user changed is kept. Rows without a workstation are unaffected.
 
-**Evidence** [routing.py L42–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L42-L58) `Routing.set_workstation_hour_rates`; [routing.py L60–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L60-L72) `Routing.get_rows_without_workstation_rate`
+**Edge cases**
+
+- A row that names only a workstation type receives no rate from the type. An empty or zero rate is replaced even by a workstation rate of zero.
+
+**Evidence** [routing.py L42–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L42-L58) `Routing.set_workstation_hour_rates`; [routing.py L60–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L60-L72) `Routing.get_rows_without_workstation_rate`; [routing.py L42–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L42-L58) `Routing.set_workstation_hour_rates`
 
 ---
 
@@ -845,7 +855,11 @@ A row without `sequence_id` gets the previous value plus 1. A row whose number i
 
 - Refused when a sequence id is smaller than that of the previous row.
 
-**Evidence** [routing.py L74–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L74-L86) `Routing.set_routing_id`
+**Edge cases**
+
+- The first row without a number gets 1. Numbers are compared as integers, and a first row with any number is accepted.
+
+**Evidence** [routing.py L74–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L74-L86) `Routing.set_routing_id`; [routing.py L74–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/routing/routing.py#L74-L86) `Routing.set_routing_id`
 
 ---
 
@@ -923,9 +937,13 @@ Each `operating_component` may appear only once in `workstation_costs`.
 
 `automation` · trigger `before_save` · applies to Workstation · confidence high
 
-Before saving, a changed `workstation_type` reloads the costs from the type, then the hour rate and total working hours are computed, and a disabled workstation gets status Off.
+Before saving, a changed `workstation_type` reloads the costs from the type, then the hour rate and total working hours are computed, and a disabled workstation gets status Off. On a new workstation the type counts as changed, so cost rows entered by the user are replaced whenever the type has cost rows of its own.
 
-**Evidence** [workstation.py L89–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L89-L95) `Workstation.before_save`; [workstation.py L97–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L97-L99) `Workstation.disabled_workstation`
+**Edge cases**
+
+- Re-enabling a disabled workstation does not restore an earlier status; the status stays Off until changed.
+
+**Evidence** [workstation.py L89–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L89-L95) `Workstation.before_save`; [workstation.py L97–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L97-L99) `Workstation.disabled_workstation`; [document.py L958–961](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L958-L961) `Document.has_value_changed`; [workstation.py L135–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L135-L136) `Workstation._set_data_based_on_workstation_type`
 
 ---
 
@@ -937,11 +955,15 @@ Before saving, a changed `workstation_type` reloads the costs from the type, the
 
 Each working hour row is checked, its `hours` set to the difference between end and start time rounded to the field precision, and `total_working_hours` is the sum of hours of enabled rows only.
 
+**Edge cases**
+
+- The start before end test is called for every row, ahead of the test that both times are present, so a row with a missing time is not skipped by it.
+
 **Formula**
 
 total_working_hours = sum(hours where enabled)
 
-**Evidence** [workstation.py L101–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L101-L109) `Workstation.set_total_working_hours`
+**Evidence** [workstation.py L101–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L101-L109) `Workstation.set_total_working_hours`; [workstation.py L103–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L103-L108) `Workstation.set_total_working_hours`
 
 ---
 
@@ -957,7 +979,11 @@ A working hour row whose start time is equal to or later than its end time is re
 
 - Refused when Start Time is not before End Time, naming the row.
 
-**Evidence** [workstation.py L111–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L111-L113) `Workstation.validate_working_hours`
+**Edge cases**
+
+- The test applies to disabled rows as well.
+
+**Evidence** [workstation.py L111–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L111-L113) `Workstation.validate_working_hours`; [workstation.py L103–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L103-L108) `Workstation.set_total_working_hours`
 
 ---
 
@@ -969,11 +995,15 @@ A working hour row whose start time is equal to or later than its end time is re
 
 `hour_rate` is the sum of the non-empty `operating_cost` values of the `workstation_costs` rows.
 
+**Edge cases**
+
+- The sum is not rounded here; a workstation without cost amounts gets an `hour_rate` of 0, replacing any typed value.
+
 **Formula**
 
 hour_rate = sum(operating_cost)
 
-**Evidence** [workstation.py L115–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L115-L119) `Workstation.set_hour_rate`
+**Evidence** [workstation.py L115–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L115-L119) `Workstation.set_hour_rate`; [workstation.py L116–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L116-L119) `Workstation.set_hour_rate`
 
 ---
 
@@ -983,13 +1013,13 @@ hour_rate = sum(operating_cost)
 
 `defaulting` · trigger `api:erpnext.manufacturing.doctype.workstation.workstation.Workstation.set_data_based_on_workstation_type` · applies to Workstation · confidence high
 
-With a `workstation_type`, the type's Workstation Cost rows (component, cost and row order) replace the workstation's cost rows. If the type has no rows, existing rows are kept. The callable form requires write permission.
+With a `workstation_type`, the type's Workstation Cost rows (component, cost and row order) replace the workstation's cost rows. If the type has no rows, existing rows are kept. The callable form requires write permission. The call changes only the document in hand and saves nothing; the form calls it when `workstation_type` is changed.
 
 **Refused when**
 
 - Refused without write permission on the workstation.
 
-**Evidence** [workstation.py L121–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L121-L124) `Workstation.set_data_based_on_workstation_type`; [workstation.py L126–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L126-L146) `Workstation._set_data_based_on_workstation_type`
+**Evidence** [workstation.py L121–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L121-L124) `Workstation.set_data_based_on_workstation_type`; [workstation.py L126–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L126-L146) `Workstation._set_data_based_on_workstation_type`; [workstation.js L42–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.js#L42-L50) `<module>`
 
 ---
 
@@ -1001,7 +1031,11 @@ With a `workstation_type`, the type's Workstation Cost rows (component, cost and
 
 After saving, working hour overlaps are checked and then BOM Operation rates are updated.
 
-**Evidence** [workstation.py L148–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L148-L150) `Workstation.on_update`
+**Edge cases**
+
+- Both steps run on every save, whether or not working hours or the rate changed; a refused overlap undoes the save together with the request.
+
+**Evidence** [workstation.py L148–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L148-L150) `Workstation.on_update`; [workstation.py L148–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L148-L150) `Workstation.on_update`
 
 ---
 
@@ -1025,16 +1059,20 @@ For each enabled slot, another enabled slot of the same workstation that starts 
 
 ### E-MFG-REST-190 · Hour rate pushed into routing operations
 
-`posting` · trigger `on_update` · applies to Workstation · confidence high
+`automation` · trigger `on_update` · applies to Workstation · confidence high
 
 For every parent of type Routing that has BOM Operation rows on this workstation, the rows for the workstation get the new `hour_rate` and `operating_cost` equal to rate times `time_in_mins` divided by 60, by direct update without rounding, whether or not the user had overridden the rate. BOM rows are not selected by this query as a parent type.
+
+**Edge cases**
+
+- Only the hour rate and operating cost columns are written; no company currency columns of the row are updated.
 
 **Porting notes**
 
 - The type name is written in lower case in the query and relies on case insensitive comparison.
 - The second update is not restricted by parent type.
 
-**Evidence** [workstation.py L178–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L178-L191) `Workstation.update_bom_operation`
+**Evidence** [workstation.py L178–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L178-L191) `Workstation.update_bom_operation`; [workstation.py L186–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L186-L190) `Workstation.update_bom_operation`
 
 ---
 
@@ -1042,11 +1080,11 @@ For every parent of type Routing that has BOM Operation rows on this workstation
 
 ### E-MFG-REST-191 · Moving a schedule date off a holiday
 
-`calculation` · trigger `called-by:capacity planning` · applies to Workstation · confidence high
+`calculation` · trigger `called-by:JobCard.adjust_start_date_for_holiday` · applies to Workstation · confidence high
 
 Without a `holiday_list`, or when `allow_production_on_holidays` is set, the date is unchanged. Otherwise, while the date is in the holiday list, one day is added.
 
-**Evidence** [workstation.py L193–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L193-L204) `Workstation.validate_workstation_holiday`; [issue.py L585–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L585-L588) `get_holidays`
+**Evidence** [workstation.py L193–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L193-L204) `Workstation.validate_workstation_holiday`; [issue.py L585–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/support/doctype/issue/issue.py#L585-L588) `get_holidays`; [job_card.py L878–888](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/job_card/job_card.py#L878-L888) `JobCard.adjust_start_date_for_holiday`
 
 ---
 
@@ -1056,9 +1094,15 @@ Without a `holiday_list`, or when `allow_production_on_holidays` is set, the dat
 
 `state` · trigger `api:erpnext.manufacturing.doctype.workstation.workstation.Workstation.start_job` · applies to Workstation · confidence high
 
-A POST call adds a time log with the given `from_time` and `employee` to a draft Job Card of this workstation and saves it. Write permission on the Job Card is required.
+A POST call adds a time log with the given `from_time` and `employee` to a draft Job Card of this workstation and saves it. Write permission on the Job Card is required. The card must be a draft (`docstatus` 0) and belong to this workstation.
 
-**Evidence** [workstation.py L206–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L206-L212) `Workstation.start_job`
+**Refused when**
+
+- The user lacks the required permission on the Job Card.
+- The Job Card is not a draft.
+- The Job Card belongs to another workstation.
+
+**Evidence** [workstation.py L206–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L206-L212) `Workstation.start_job`; [workstation.py L229–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L229-L245) `Workstation.get_open_job_card`
 
 ---
 
@@ -1068,13 +1112,19 @@ A POST call adds a time log with the given `from_time` and `employee` to a draft
 
 `state` · trigger `api:erpnext.manufacturing.doctype.workstation.workstation.Workstation.complete_job` · applies to Workstation · confidence high
 
-A POST call requiring submit permission closes every time log without `to_time` at the given time. The first of them receives the whole quantity and the rest 0. The Job Card is saved and submitted.
+A POST call requiring submit permission closes every time log without `to_time` at the given time. The first of them receives the whole quantity and the rest 0. The Job Card is saved and submitted. The card must be a draft (`docstatus` 0) and belong to this workstation.
+
+**Refused when**
+
+- The user lacks the required permission on the Job Card.
+- The Job Card is not a draft.
+- The Job Card belongs to another workstation.
 
 **Edge cases**
 
 - With no open time log the given quantity is not recorded.
 
-**Evidence** [workstation.py L214–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L214-L227) `Workstation.complete_job`
+**Evidence** [workstation.py L214–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L214-L227) `Workstation.complete_job`; [workstation.py L229–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L229-L245) `Workstation.get_open_job_card`
 
 ---
 
@@ -1082,7 +1132,7 @@ A POST call requiring submit permission closes every time log without `to_time` 
 
 ### E-MFG-REST-194 · The Job Card must be a draft of this workstation
 
-`validation` · trigger `called-by:start_job` · applies to Workstation · confidence high
+`validation` · trigger `called-by:Workstation.start_job (write permission), Workstation.complete_job (submit permission)` · applies to Workstation · confidence high
 
 The Job Card must pass the permission check, have `docstatus` 0 and belong to this workstation.
 
@@ -1092,7 +1142,7 @@ The Job Card must pass the permission check, have `docstatus` 0 and belong to th
 - Refused when the Job Card is not a draft.
 - Refused when the Job Card is for another workstation.
 
-**Evidence** [workstation.py L229–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L229-L243) `Workstation.get_open_job_card`
+**Evidence** [workstation.py L229–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L229-L243) `Workstation.get_open_job_card`; [workstation.py L208–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L208-L208) `Workstation.start_job`; [workstation.py L216–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L216-L216) `Workstation.complete_job`
 
 ---
 
@@ -1128,7 +1178,11 @@ Status Open is renamed Not Started before the colour is chosen. The finished goo
 
 Pending and Submitted are blue, In Process yellow, Open gray, Closed green and Work In Progress orange; any other status, including Not Started, is blue.
 
-**Evidence** [workstation.py L317–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L317-L327) `get_status_color`
+**Edge cases**
+
+- A job card with status Open reaches this function as Not Started, so the gray entry is not used by the dashboard list.
+
+**Evidence** [workstation.py L317–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L317-L327) `get_status_color`; [workstation.py L291–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L291-L297) `get_job_cards`
 
 ---
 
@@ -1155,7 +1209,7 @@ The caller needs read permission on the Job Card. Its item rows are returned; wh
 
 `calculation` · trigger `api:erpnext.manufacturing.doctype.workstation.workstation.get_raw_materials` · applies to Job Card · confidence high
 
-Each row is checked in its `source_warehouse`, or in the work in progress warehouse when both `skip_material_transfer` and `backflush_from_wip_warehouse` are set. `stock_qty` is the Bin actual quantity (0 without a Bin). The material is available when transfer is skipped and stock covers `required_qty`, or otherwise when `transferred_qty` covers it.
+Each row is checked in its `source_warehouse`, or in the work in progress warehouse when both `skip_material_transfer` and `backflush_from_wip_warehouse` are set. `stock_qty` is the Bin actual quantity there (0 without a Bin). A row is available when transfer is skipped and that stock covers `required_qty`; failing that, and also when transfer is not skipped, it is available when `transferred_qty` covers `required_qty`.
 
 **Evidence** [workstation.py L355–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L355-L380) `get_raw_materials`
 
@@ -1177,13 +1231,17 @@ Time logs of the listed cards are read with employee, times and minutes, ordered
 
 ### E-MFG-REST-201 · Operating window checks for a scheduled operation
 
-`validation` · trigger `called-by:job scheduling` · applies to Workstation · confidence high
+`validation` · trigger `no production caller found` · applies to Workstation · confidence high
 
 Only when both times are given: unless `allow_production_on_holidays` is set, holidays are checked, and unless `allow_overtime` is set, the working hours are checked.
 
 **Settings**
 
 - Manufacturing Settings `allow_production_on_holidays` and `allow_overtime`
+
+**Open questions**
+
+- No production caller of this check was found in the checkout; only tests call it.
 
 **Evidence** [workstation.py L421–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L421-L427) `check_if_within_operating_hours`
 
@@ -1201,7 +1259,17 @@ A workstation without working hours accepts anything. Otherwise at least one slo
 
 - Refused when the operation is longer than every working slot, asking to split it.
 
-**Evidence** [workstation.py L430–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L430-L450) `is_within_operating_hours`
+**Edge cases**
+
+- When the workstation has working hour rows but none with both a start and an end time, the operation is refused.
+
+**Open questions**
+
+- No production caller of this check was found in the checkout; only tests call it.
+
+**Evidence** [workstation.py L430–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L430-L450) `is_within_operating_hours`; [workstation.py L434–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L434-L450) `is_within_operating_hours`
+
+**Tests cited** `TestWorkstation.test_validate_timings`
 
 ---
 
@@ -1217,7 +1285,13 @@ With a holiday list, any holiday from the start date to the end date inclusive r
 
 - Refused when the workstation is closed on one of the dates.
 
+**Open questions**
+
+- No production caller of this check was found in the checkout; only tests call it.
+
 **Evidence** [workstation.py L453–472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L453-L472) `check_workstation_for_holiday`
+
+**Tests cited** `TestWorkstation.test_validate_timings`
 
 ---
 
@@ -1243,7 +1317,7 @@ Read permission on Workstation is required, and without a plant floor nothing is
 
 `report` · trigger `api:erpnext.manufacturing.doctype.workstation.workstation.get_workstations` · applies to Workstation · confidence high
 
-Each workstation gets a colour by status (red when the status is unknown or blank), links, and the on image when in Production or the off image with an off style otherwise.
+Each workstation gets a colour by status (red when the status is unknown or blank), links, and the on image when in Production or the off image with an off style otherwise. The colours are green for Production, gray for Off and Idle, red for Problem, yellow for Maintenance and blue for Setup.
 
 **Evidence** [workstation.py L510–522](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L510-L522) `get_workstations`; [workstation.py L525–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation/workstation.py#L525-L533) `get_color_map`
 
@@ -1324,7 +1398,11 @@ Each entered `expense_account` must be a non-group account with `root_type` Expe
 
 - Refused when the account is a group, not an expense account or of another company.
 
-**Evidence** [workstation_operating_component.py L41–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py#L41-L65) `WorkstationOperatingComponent.validate_accounts`
+**Edge cases**
+
+- Whether the account is disabled is not tested.
+
+**Evidence** [workstation_operating_component.py L41–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py#L41-L65) `WorkstationOperatingComponent.validate_accounts`; [workstation_operating_component.py L49–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py#L49-L60) `WorkstationOperatingComponent.validate_accounts`
 
 ---
 
@@ -1352,11 +1430,15 @@ Each `operating_component` may appear only once in the cost rows of a Workstatio
 
 `hour_rate` is the sum of the non-empty `operating_cost` values of the type's cost rows.
 
+**Edge cases**
+
+- Without cost rows the rate is set to 0; the sum is not rounded here.
+
 **Formula**
 
 hour_rate = sum(operating_cost)
 
-**Evidence** [workstation_type.py L42–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L42-L43) `WorkstationType.before_save`; [workstation_type.py L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L45-L50) `WorkstationType.set_hour_rate`
+**Evidence** [workstation_type.py L42–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L42-L43) `WorkstationType.before_save`; [workstation_type.py L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L45-L50) `WorkstationType.set_hour_rate`; [workstation_type.py L46–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L46-L50) `WorkstationType.set_hour_rate`
 
 ---
 
@@ -1366,9 +1448,16 @@ hour_rate = sum(operating_cost)
 
 `automation` · trigger `on_update` · applies to Workstation Type · confidence high
 
-On an update (not on first save) where the map of component to cost changed, every workstation of the type whose costs still equal the type's old costs has its cost rows replaced by the new ones and is saved. Workstations with their own costs are left alone.
+On an update (not on first save) where the map of component to cost changed, every workstation of the type whose costs still equal the type's old costs has its cost rows replaced by the new ones and is saved. Workstations with their own costs are left alone. Each such workstation is saved as the current user, so its own permission check and save validations run and a refusal there fails the type save.
 
-**Evidence** [workstation_type.py L52–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L52-L53) `WorkstationType.on_update`; [workstation_type.py L55–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L55-L72) `WorkstationType.update_workstation_costs`
+**Edge cases**
+
+- When the type had no costs before, the workstations that have no cost rows match and receive the new ones.
+- A change that leaves the map of component to cost the same, such as reordering rows, changes nothing.
+
+**Evidence** [workstation_type.py L52–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L52-L53) `WorkstationType.on_update`; [workstation_type.py L55–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L55-L72) `WorkstationType.update_workstation_costs`; [workstation_type.py L86–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L86-L92) `WorkstationType.get_workstations_with_costs`
+
+**Tests cited** `TestWorkstationType.test_type_cost_change_reaches_its_workstations`
 
 ---
 
@@ -1388,11 +1477,13 @@ All workstations of the type are read with their cost rows, including disabled o
 
 ### E-MFG-REST-215 · Enabled workstations of a type
 
-`report` · trigger `called-by:capacity planning` · applies to Workstation Type · confidence high
+`report` · trigger `called-by:JobCard scheduling of an operation that names only a workstation type` · applies to Workstation Type · confidence high
 
 The helper returns the names of enabled workstations (`disabled` 0) of a type, oldest first by creation.
 
 **Evidence** [workstation_type.py L99–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/workstation_type/workstation_type.py#L99-L104) `get_workstations`
+
+**Tests cited** `TestWorkstationType.test_disabled_workstation_not_picked_for_type_only_operation`
 
 ---
 
@@ -1447,7 +1538,7 @@ The result holds the root BOM with its actual stock, the company currency, the n
 
 `calculation` · trigger `called-by:as_dict` · applies to BOM · confidence high
 
-Component rows are read, ordered by parent and row number, for readable BOMs of the current level; their sub BOMs not yet seen form the next level. Unreadable sub BOMs stay closed.
+Component rows are read, ordered by parent and row number, for readable BOMs of the current level; their sub BOMs not yet seen form the next level. Unreadable sub BOMs stay closed. Operations of those BOMs are read in the same way. No filter on the status or active flag of a sub BOM is applied.
 
 **Evidence** [bom_browser.py L96–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L96-L114) `BOMTree.load`; [bom_browser.py L116–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L116-L134) `BOMTree.load_boms`
 
@@ -1461,7 +1552,11 @@ Component rows are read, ordered by parent and row number, for readable BOMs of 
 
 Each component node carries the parent BOM quantity and unit and the item's stock. It is expanded only when its sub BOM was loaded and is not already among its ancestors. Quantities are per parent BOM quantity and are not multiplied down the levels.
 
-**Evidence** [bom_browser.py L136–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L136-L151) `BOMTree.get_children`
+**Edge cases**
+
+- Any row naming a loaded sub BOM is expanded, whatever its `do_not_explode` or `is_phantom_item` flags.
+
+**Evidence** [bom_browser.py L136–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L136-L151) `BOMTree.get_children`; [bom_browser.py L147–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L147-L148) `BOMTree.get_children`; [bom_browser.py L30–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L30-L31) `<module>`
 
 ---
 
@@ -1473,7 +1568,11 @@ Each component node carries the parent BOM quantity and unit and the item's stoc
 
 Without read permission on Bin no stock is shown. Otherwise the actual quantity of each item is summed over the non-group warehouses of the root BOM's company, applying user permissions.
 
-**Evidence** [bom_browser.py L153–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L153-L174) `BOMTree.get_stock`
+**Edge cases**
+
+- An item with no Bin in those warehouses shows 0, and so does every item when the company has no such warehouse.
+
+**Evidence** [bom_browser.py L153–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L153-L174) `BOMTree.get_stock`; [bom_browser.py L163–164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L163-L164) `BOMTree.get_stock`; [bom_browser.py L144–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/page/bom_browser/bom_browser.py#L144-L144) `BOMTree.get_children`
 
 ---
 
@@ -1485,7 +1584,11 @@ Without read permission on Bin no stock is shown. Otherwise the actual quantity 
 
 The report explodes the BOM given in the filter. Columns are item code, item name, BOM, phantom flag, quantity, unit, BOM level and description.
 
-**Evidence** [bom_explorer.py L9–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L9-L13) `execute`; [bom_explorer.py L16–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L16-L17) `get_data`; [bom_explorer.py L63–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L63-L84) `get_columns`
+**Edge cases**
+
+- The report itself makes no permission or status check on the chosen BOM or its sub BOMs.
+
+**Evidence** [bom_explorer.py L9–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L9-L13) `execute`; [bom_explorer.py L16–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L16-L17) `get_data`; [bom_explorer.py L63–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L63-L84) `get_columns`; [bom_explorer.py L21–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L21-L37) `get_exploded_items`
 
 ---
 
@@ -1503,6 +1606,8 @@ shown quantity = qty * factor; factor for the sub BOM = factor * stock_qty / sub
 
 **Evidence** [bom_explorer.py L20–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_explorer/bom_explorer.py#L20-L60) `get_exploded_items`
 
+**Tests cited** `TestBOMExplorer.test_nested_bom_normalizes_and_accumulates_qty`
+
 ---
 
 <a id="e-mfg-rest-224"></a>
@@ -1513,7 +1618,11 @@ shown quantity = qty * factor; factor for the sub BOM = factor * stock_qty / sub
 
 Operations of submitted, active BOMs are joined to their BOM, optionally narrowed by produced item, a list of BOMs and workstation.
 
-**Evidence** [bom_operations_time.py L10–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py#L10-L13) `execute`; [bom_operations_time.py L47–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py#L47-L78) `get_filtered_data`
+**Edge cases**
+
+- The query adds no user permission filter and no sort order.
+
+**Evidence** [bom_operations_time.py L10–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py#L10-L13) `execute`; [bom_operations_time.py L47–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py#L47-L78) `get_filtered_data`; [bom_operations_time.py L51–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py#L51-L78) `get_filtered_data`
 
 ---
 
@@ -1538,6 +1647,8 @@ Rows are grouped by BOM in first-seen order. The first row of a BOM shows its it
 `used_as_subassembly_items` is the number of distinct submitted, active parent BOMs that use the BOM as a component sub BOM, 0 when none.
 
 **Evidence** [bom_operations_time.py L81–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py#L81-L102) `get_bom_count`; [bom_operations_time.py L41–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py#L41-L41) `get_data`
+
+**Tests cited** `TestBOMOperationsTime.test_sub_assembly_bom_count_on_every_row`
 
 ---
 
@@ -1604,8 +1715,9 @@ The producible count is the smallest whole number of units any component with a 
 **Edge cases**
 
 - When components exist but all have a zero per unit quantity the minimum has no input and the report fails.
+- A component with negative stock gives a negative count, which then is the minimum.
 
-**Evidence** [bom_stock_analysis.py L71–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L71-L100) `get_data_with_qty_to_make`; [bom_stock_analysis.py L337–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L337-L338) `get_producible_qty`
+**Evidence** [bom_stock_analysis.py L71–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L71-L100) `get_data_with_qty_to_make`; [bom_stock_analysis.py L337–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L337-L338) `get_producible_qty`; [bom_stock_analysis.py L47–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L47-L47) `get_data_with_qty_to_make`
 
 ---
 
@@ -1681,7 +1793,13 @@ The rate shown is the `last_purchase_rate` stored on each component Item.
 
 Available stock is the Bin `actual_qty` summed per item. With a `warehouse` filter it covers that warehouse and everything inside its tree range. Without one it covers the warehouses of the company of the top BOM that the user is permitted to see.
 
-**Evidence** [bom_stock_analysis.py L199–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L199-L232) `get_stock_qty_by_item`; [bom_stock_analysis.py L235–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L235-L239) `get_permitted_warehouses`
+**Edge cases**
+
+- A selected warehouse is not checked against the user permissions or the company; if the warehouse record is not found the name is matched exactly.
+
+**Evidence** [bom_stock_analysis.py L199–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L199-L232) `get_stock_qty_by_item`; [bom_stock_analysis.py L235–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L235-L239) `get_permitted_warehouses`; [bom_stock_analysis.py L208–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L208-L226) `get_stock_qty_by_item`
+
+**Tests cited** `TestBOMStockAnalysis.test_stock_without_warehouse_is_limited_to_permitted_company_warehouses`
 
 ---
 
@@ -1693,11 +1811,15 @@ Available stock is the Bin `actual_qty` summed per item. With a `warehouse` filt
 
 Components come from BOM Explosion Item when `show_exploded_view` is set, else from BOM Item. They are grouped by item, their `stock_qty` summed and divided by the BOM `quantity` (1 when empty or zero). Items without stock show 0. Exploded data is returned as is; direct items have phantom components expanded.
 
+**Edge cases**
+
+- Grouping is by item only, so for an item on several rows the description, `bom_no` and `is_phantom_item` come from one of them, not a defined one. The BOM filtered on is not checked for permission or status.
+
 **Formula**
 
 qty_per_unit = sum(stock_qty) / bom_quantity
 
-**Evidence** [bom_stock_analysis.py L242–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L242-L272) `get_bom_data`
+**Evidence** [bom_stock_analysis.py L242–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L242-L272) `get_bom_data`; [bom_stock_analysis.py L259–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L259-L265) `get_bom_data`
 
 ---
 
@@ -1709,7 +1831,13 @@ qty_per_unit = sum(stock_qty) / bom_quantity
 
 Each component flagged `is_phantom_item` is replaced, in place, by the components of its sub BOM, recursively, their per unit quantity multiplied by the phantom row's. Stock is still taken from the top BOM company's warehouses.
 
-**Evidence** [bom_stock_analysis.py L275–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L275-L297) `explode_phantom_boms`
+**Edge cases**
+
+- There is no guard against a BOM that contains itself.
+
+**Evidence** [bom_stock_analysis.py L275–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L275-L297) `explode_phantom_boms`; [bom_stock_analysis.py L284–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L284-L286) `explode_phantom_boms`
+
+**Tests cited** `TestBOMStockAnalysis.test_default_view_explodes_phantom_boms`
 
 ---
 
@@ -1722,5 +1850,41 @@ Each component flagged `is_phantom_item` is replaced, in place, by the component
 Only when something was expanded, rows of the same item are merged by adding the per unit quantities; the first row's other values are kept.
 
 **Evidence** [bom_stock_analysis.py L297–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L297-L297) `explode_phantom_boms`; [bom_stock_analysis.py L300–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L300-L310) `merge_rows_by_item`
+
+---
+
+<a id="e-mfg-rest-241"></a>
+
+### E-MFG-REST-241 · Manufacturer details per item
+
+`report` · trigger `report:BOM Stock Analysis` · applies to BOM Stock Analysis report · confidence high
+
+All Item Manufacturer records are collected per item: the list of manufacturers and the list of part numbers.
+
+**Evidence** [bom_stock_analysis.py L313–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py#L313-L322) `get_manufacturer_records`
+
+---
+
+<a id="e-mfg-rest-242"></a>
+
+### E-MFG-REST-242 · BOM Variance Report columns
+
+`report` · trigger `report:BOM Variance Report` · applies to BOM Variance Report · confidence high
+
+Columns are work order, BOM No (only when no `bom_no` filter), finished good, ordered quantity, produced quantity, raw material, required quantity and consumed quantity.
+
+**Evidence** [bom_variance_report.py L15–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py#L15-L19) `execute`; [bom_variance_report.py L22–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py#L22-L69) `get_columns`
+
+---
+
+<a id="e-mfg-rest-243"></a>
+
+### E-MFG-REST-243 · Work orders in the variance report
+
+`report` · trigger `report:BOM Variance Report` · applies to BOM Variance Report · confidence high
+
+Only submitted Work Orders with `produced_qty` above 0 that the user may read are listed. A `work_order` filter selects one; otherwise a `bom_no` filter selects those of that BOM.
+
+**Evidence** [bom_variance_report.py L72–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py#L72-L82) `get_data`; [bom_variance_report.py L108–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py#L108-L114) `get_work_order_query`
 
 ---

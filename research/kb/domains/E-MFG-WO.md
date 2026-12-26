@@ -13,7 +13,7 @@ The package covers creating and validating both documents, their status, materia
 | Entity | What it represents | Key data | Relations | Lifecycle flags | Rules |
 |---|---|---|---|---|---|
 | Work Order | Order to manufacture one item | `production_item`, `bom_no`, `qty`, warehouses, progress quantities, costs, dates | BOM, Sales Order, Production Plan, Material Request, Subcontracting Inward Order, Project, Company | Submittable; `status`; amendable | E-MFG-WO-001 to 010, 030, 032 |
-| Work Order Item | Required material row | `item_code`, `required_qty`, transferred, consumed, returned, requested, picked and reserved quantities, `source_warehouse`, `rate` | Child of Work Order (`required_items`); Operation | None of its own | E-MFG-WO-011 to 013, 040, 047, 475 |
+| Work Order Item | Required material row | `item_code`, `required_qty`, transferred, consumed, returned, requested, picked and reserved quantities, `source_warehouse`, `rate` | Child of Work Order (`required_items`); Operation | None of its own | E-MFG-WO-011 to 013, 040, 047 |
 | Work Order Operation | One routing step of the order | operation, `sequence_id`, workstation, times, quantities, costs, `status` | Child of Work Order (`operations`); BOM, Job Card | Status Pending, Work in Progress, Completed | E-MFG-WO-014 to 016, 041 |
 | Work Order Additional Item | Virtual row for non stock cost items and secondary items | item, type, quantity, rate, amount | Child of Work Order (`non_stock_items`, `secondary_items`) | Never stored | E-MFG-WO-017, 039, 045 |
 | Job Card | Execution record of an operation | `work_order`, `operation`, `operation_id`, `for_quantity`, completed, loss and pending quantities, workstation, warehouses | Work Order, Operation, Workstation, BOM, Quality Inspection, corrective source card (`for_job_card`) | Submittable; `status`; `is_paused` | E-MFG-WO-018 to 024, 031, 033 |
@@ -43,19 +43,19 @@ The stored status is recomputed for submitted orders and saved only when it chan
 
 ### Job Card
 
-Status starts from the document state (Open, Submitted, Cancelled) and is then refined: Work In Progress when there are time logs or, for a finished good card, material moved; Partially Transferred and Material Transferred from component rows; Completed when the quantity is reached on a submitted card; On Hold while paused (E-MFG-WO-171, 172). Discarding writes Cancelled (E-MFG-WO-097). The paused flag is released when no logs or no quantity remain (E-MFG-WO-108). The workstation's status is derived from its draft cards: Production, Idle or Off (E-MFG-WO-190, 191).
+Status starts from the document state (Open, Submitted, Cancelled) and is then refined: Work In Progress when a draft has time logs or a submitted finished good card has material moved or skips transfer; Partially Transferred and Material Transferred from component rows; Completed when the quantity is reached on a submitted card, or a submitted card outside semi-finished tracking has no component rows; On Hold while paused (E-MFG-WO-171, 172). Discarding writes Cancelled (E-MFG-WO-097). The paused flag is released when no logs or no quantity remain (E-MFG-WO-108). The workstation's status is derived from its draft cards that are not Completed: Production, Idle or Off (E-MFG-WO-190, 191).
 
-Timer actions are allowed only on drafts (E-MFG-WO-179, 198): start (E-MFG-WO-195, 196), pause (E-MFG-WO-177), resume (E-MFG-WO-178), complete (E-MFG-WO-197). A submitted card is not editable by timer actions.
+Timer actions are allowed only on drafts (E-MFG-WO-198): start (E-MFG-WO-195, 196), pause (E-MFG-WO-177), resume (E-MFG-WO-482), complete (E-MFG-WO-197). A submitted card is not editable by timer actions.
 
 ## Main flows
 
 ### Creating and submitting a Work Order
 
-1. The user picks the item; the server returns item details and a default BOM (E-MFG-WO-410, 411). An order can also be built from a BOM, including variant substitutions (E-MFG-WO-412 to 415).
+1. The user picks the item; the server returns item details and a default BOM (E-MFG-WO-410, 411). An order can also be built from a BOM, including variant substitutions (E-MFG-WO-412 to 414); a default BOM must still exist even when a BOM is passed (E-MFG-WO-490).
 2. Required items and operations are loaded from the BOM (E-MFG-WO-336 to 342, 355, 357 to 359).
-3. Each save runs the fixed validation order (E-MFG-WO-255): item, sales order, warehouses, operation resync, cost, quantity, transfer basis, status, reservation, dates, required items.
+3. Each save runs the fixed validation order (E-MFG-WO-255): item, sales order, warehouses, operation resync, cost, quantity, transfer basis, status, reservation, dates, required items. A header source warehouse fills empty rows on the server (E-MFG-WO-266), while choosing it on the form overwrites every row (E-MFG-WO-476).
 4. Before submission the plan row limit is checked and serial numbers and batches may be created (E-MFG-WO-307, 308, 316 to 323).
-5. On submission linked quantities are updated, job cards are created and stock is reserved (E-MFG-WO-309).
+5. On submission linked quantities are updated, including the completed quantity of a named material request line (E-MFG-WO-488), job cards are created and stock is reserved (E-MFG-WO-309).
 
 ### Job cards
 
@@ -63,15 +63,15 @@ Timer actions are allowed only on drafts (E-MFG-WO-179, 198): start (E-MFG-WO-19
 2. Further cards can be requested for the pending quantity (E-MFG-WO-254, 439 to 441).
 3. Components are loaded from the Work Order in proportion to the card quantity (E-MFG-WO-135 to 140).
 4. Materials are requested or transferred (E-MFG-WO-220 to 226), checking shortages first (E-MFG-WO-055, 106).
-5. The operator starts, pauses, resumes and completes the card (E-MFG-WO-192 to 206).
-6. Submission runs inspection, material, time log, quantity and sequence checks, then updates the Work Order (E-MFG-WO-142, 155, 159).
+5. The operator starts, pauses, resumes and completes the card (E-MFG-WO-192 to 201, 203 to 206, 482). A time log can also be added by hand, without the material transfer and pause checks (E-MFG-WO-217, 480).
+6. Submission runs inspection, material, time log, quantity and sequence checks, then updates the Work Order (E-MFG-WO-142, 155, 159). A card of a Stopped order or a paused card cannot be submitted (E-MFG-WO-147, 148).
 7. For semi-finished goods a Manufacture entry is made per card (E-MFG-WO-207 to 210).
 
 ### Material to production
 
-1. Demand can be met by material request (E-MFG-WO-464, 465), pick list (E-MFG-WO-452, 459) or direct stock entry (E-MFG-WO-418, 419). Allocation logic is shared (E-MFG-WO-453 to 458).
+1. Demand can be met by material request (E-MFG-WO-464, 465), pick list (E-MFG-WO-452, 459) or direct stock entry (E-MFG-WO-418, 419), which may pre-fill finished good serial or batch numbers (E-MFG-WO-489). The form offers requests and pick lists up to the maximum requestable quantity (E-MFG-WO-079, 478). Allocation logic is shared (E-MFG-WO-453 to 458).
 2. Submitted stock entries update transferred, consumed and returned quantities per row (E-MFG-WO-353, 363 to 367, 375) and the order totals (E-MFG-WO-295, 368, 369).
-3. Reservations follow each movement (E-MFG-WO-370, 371, 376 to 378, 386 to 390).
+3. Reservations follow each movement (E-MFG-WO-370, 371, 376 to 378, 386 to 390); an order that skips transfer and draws from work in progress reserves in its `wip_warehouse` (E-MFG-WO-491).
 4. Unused material is returned (E-MFG-WO-228, 229, 466).
 
 ### Stop, close, cancel
@@ -87,21 +87,24 @@ Timer actions are allowed only on drafts (E-MFG-WO-179, 198): start (E-MFG-WO-19
 | Calculation | Summary | Rules |
 |---|---|---|
 | Target quantity | `qty`, plus process loss when completion is based on Manufactured Qty | E-MFG-WO-078, 249 |
-| Scaled material quantity | Row quantity raised in proportion to target over `qty`; rounded up for whole number units | E-MFG-WO-250, 427, 428, 462 |
+| Scaled material quantity | Row quantity raised in proportion to target over `qty`; rounded up for whole number units | E-MFG-WO-250, 427, 462 |
 | Operation time and output quantity | Scaled across BOM levels and batch sizes, then by order quantity | E-MFG-WO-337, 339, 340, 342, 433 |
 | Rescaling on quantity change | Unedited operation times and outputs rescaled | E-MFG-WO-267 to 270 |
-| Operating cost | Hour rate times minutes over 60; actual from job cards; total adds additional and corrective cost | E-MFG-WO-072, 281 to 284, 157, 473 |
-| Process loss | Operation loss converted to finished units, or summed from Manufacture entries; upstream loss reduces later targets | E-MFG-WO-154, 170, 303, 304, 444, 445 |
+| Operating cost | Hour rate times minutes over 60; actual from job cards; total adds additional and corrective cost | E-MFG-WO-072, 281 to 284, 157 |
+| Process loss | Operation loss converted to finished units, or summed from Manufacture entries; upstream loss reduces later targets | E-MFG-WO-154, 303, 304, 444, 445 |
 | Transferred quantity of the order | From entry finished quantities, else from the least supplied material; from job cards when transferring per card | E-MFG-WO-169, 294, 368, 369 |
-| Distribution over rows | Proportional to required quantity, last row takes the remainder, preferring matching operation and warehouse | E-MFG-WO-364, 422 to 425 |
-| Quantity against a sales order | Larger of produced and quantity less loss; produced only when Closed | E-MFG-WO-285 to 287, 434, 435 |
+| Distribution over rows | Proportional to required quantity, last row takes the remainder, preferring matching operation and warehouse | E-MFG-WO-364, 423 to 425 |
+| Quantity against a sales order | Larger of produced and quantity less loss; produced only when Closed | E-MFG-WO-285, 287, 434, 435 |
 | Reserved for production (Bin) | Unmet demand of open orders, net of subcontracted quantity | E-MFG-WO-354, 460 to 463 |
 | Planned quantity (Bin) | Unproduced quantity of open orders | E-MFG-WO-329 |
 | Card quantity and component share | Running total rounding so differences fall on later cards | E-MFG-WO-137 to 139, 173, 446 |
-| Time on a card | Union of intervals, so parallel operators count once | E-MFG-WO-117, 153, 214, 215 |
-| Quantities at completion | Completed, pending and loss must equal the cycle quantity | E-MFG-WO-199 to 204 |
+| Time on a card | Union of intervals, so parallel operators count once | E-MFG-WO-117, 214, 215 |
+| Quantities at completion | Completed, pending and loss must equal the cycle quantity, apart from allowed overproduction | E-MFG-WO-199 to 201, 203, 204, 111 |
 | Sequence limits | A card may not process more than earlier operations completed | E-MFG-WO-180 to 187 |
 | Lead time | Hours between actual start and end times 60 | E-MFG-WO-345 to 347 |
+| Requested quantity of a card | Smallest requested to required ratio of the rows, times the card quantity | E-MFG-WO-167 |
+| Maximum requestable quantity | Largest uncovered share of any item, rounded up, in order units | E-MFG-WO-079 |
+| Non stock cost | Shown list is scaled by the ordered quantity; the charged cost by the finished quantity of the entry | E-MFG-WO-253, 487 |
 | Disassembly available | Finished quantity less loss less already disassembled | E-MFG-WO-300, 420 |
 
 ## Ledger postings
@@ -137,6 +140,7 @@ This package writes no general ledger or stock ledger entries itself. It builds 
 | Consumption within reservation | E-MFG-WO-378 |
 | Status change guard, stop, close, cancel | E-MFG-WO-310, 328, 436, 437, 442 |
 | Job card request quantity | E-MFG-WO-441 |
+| Default BOM required when creating from a BOM | E-MFG-WO-490 |
 | Browser filters and required fields | E-MFG-WO-067, 070, 080, 083 |
 
 ### Job Card
@@ -151,11 +155,12 @@ This package writes no general ledger or stock ledger entries itself. It builds 
 | Sequence: earlier and later operations, input limit | E-MFG-WO-180, 181, 184, 187 |
 | At submit: hold, time logs, quantity reconciliation, material transferred, inspection | E-MFG-WO-104, 105, 144 to 150 |
 | Over-completion tolerance and hints | E-MFG-WO-110, 111, 151 |
-| Completion: negative or inconsistent quantities, running sub-operation log | E-MFG-WO-200 to 202, 206 |
-| Start twice, pause or resume in the wrong state | E-MFG-WO-177, 178, 195, 196 |
+| Completion: negative or inconsistent quantities, running sub-operation log | E-MFG-WO-200, 201, 206 |
+| Start twice, pause or resume in the wrong state | E-MFG-WO-177, 482, 195, 196 |
 | Manufacture entry only for a submitted card; negative consumption | E-MFG-WO-208, 210 |
-| Excess transfer, returns above transfers, excess material request | E-MFG-WO-161 to 163, 168 |
+| Excess transfer, returns above transfers, excess material request | E-MFG-WO-161, 162, 168 |
 | Cancel blocked by booked production | E-MFG-WO-158 |
+| Manual time log: write permission, draft, sequence; no material or pause check | E-MFG-WO-217, 480 |
 | Browser checks | E-MFG-WO-049, 061 |
 
 ## Configuration switches
@@ -167,7 +172,7 @@ Settings are in Manufacturing Settings unless stated.
 | `allow_editing_of_items_and_quantities_in_work_order` | Keeps hand edited required items instead of regenerating them | E-MFG-WO-073, 256, 360 |
 | `material_consumption` | Offers a separate consumption entry | E-MFG-WO-076, 248 |
 | `backflush_raw_materials_based_on` (BOM `backflush_based_on` overrides) | Basis of consumption quantities | E-MFG-WO-208, 248 |
-| `overproduction_percentage_for_work_order` | Tolerance for output and card quantities | E-MFG-WO-107, 110, 202, 296, 308, 344 |
+| `overproduction_percentage_for_work_order` | Tolerance for output and card quantities | E-MFG-WO-107, 110, 111, 296, 308, 344 |
 | `overproduction_percentage_for_sales_order` | Tolerance over the sales order quantity | E-MFG-WO-285 |
 | `transfer_extra_materials_percentage` | Tolerance for extra material transfer and demand | E-MFG-WO-075, 296, 298, 372, 427 |
 | `complete_work_order_based_on` | Whether process loss must be made again | E-MFG-WO-352 |
@@ -175,7 +180,7 @@ Settings are in Manufacturing Settings unless stated.
 | `capacity_planning_for_days` | Scheduling horizon, default when zero | E-MFG-WO-326 |
 | `mins_between_operations` | Gap between operations | E-MFG-WO-131, 327 |
 | `allow_overtime`, `allow_production_on_holidays` | Ignore working hour slots or holidays | E-MFG-WO-129, 130 |
-| `make_serial_no_batch_from_work_order` | Create serial numbers and batches at submission | E-MFG-WO-316, 323 |
+| `make_serial_no_batch_from_work_order` | Create serial numbers and batches at submission | E-MFG-WO-316, 323, 489 |
 | `validate_components_quantities_per_bom` | Extra transferred items are not added to the order | E-MFG-WO-402 |
 | `add_corrective_operation_cost_in_finished_good_valuation` | Corrective cards feed the order cost | E-MFG-WO-155 |
 | `job_card_excess_transfer` | Allows transfer beyond card requirement | E-MFG-WO-162, 168, 220, 225 |
@@ -194,26 +199,27 @@ No rule records a scheduled job or queued background job in this package, and th
 |---|---|---|
 | `make_work_order` | Draft order from a BOM | E-MFG-WO-412 |
 | `get_item_details` | Item and BOM defaults | E-MFG-WO-410, 411 |
+| `JobCard.get_material_shortages` | Read-only shortage preview | E-MFG-WO-106 |
 | `WorkOrder.get_items_and_operations_from_bom` | Load items and operations | E-MFG-WO-336, 355 |
 | `set_work_order_ops` | Reload operations of a saved order | E-MFG-WO-417 |
 | `check_if_scrap_warehouse_mandatory`, `get_default_warehouse` | Warehouse requirements and defaults | E-MFG-WO-416, 421 |
-| `get_bom_operations`, `query_sales_order` | Searches | E-MFG-WO-409, 438 |
+| `get_bom_operations`, `query_sales_order` | Searches | E-MFG-WO-409, 493, 438 |
 | `make_stock_entry` (work order), `get_disassembly_available_qty` | Stock entries and disassembly | E-MFG-WO-418 to 420 |
 | `make_stock_return_entry` (work order) | Return unconsumed material | E-MFG-WO-466 |
-| `make_material_request` (work order), `create_pick_list` | Demand documents | E-MFG-WO-452, 464 |
+| `make_material_request` (work order), `create_pick_list` | Demand documents | E-MFG-WO-452, 464, 457 |
 | `make_job_card` | Cards on request | E-MFG-WO-439 |
 | `stop_unstop`, `close_work_order` | Status actions | E-MFG-WO-437, 442 |
-| `make_stock_reservation_entries`, `cancel_stock_reservation_entries` | Reserve and unreserve | E-MFG-WO-403, 405 |
+| `make_stock_reservation_entries`, `cancel_stock_reservation_entries` | Reserve and unreserve | E-MFG-WO-403, 492, 405 |
 | `WorkOrder.make_bom` | BOM from actual consumption and operations | E-MFG-WO-380 |
-| `work_order_dashboard.get_data` | Dashboard links | E-MFG-WO-474 |
-| `start_timer`, `pause_job`, `resume_job`, `complete_job_card` (Job Card) | Timer and completion | E-MFG-WO-177, 178, 195, 197 |
+| `work_order_dashboard.get_data` | Dashboard links | E-MFG-WO-046 |
+| `start_timer`, `pause_job`, `resume_job`, `complete_job_card` (Job Card) | Timer and completion | E-MFG-WO-177, 482, 195, 197 |
 | `update_job_card` (workstation) | Runs only the four job card actions above | E-MFG-WO-091, 177 |
 | `JobCard.make_stock_entry_for_semi_fg_item` | Semi-finished Manufacture entry | E-MFG-WO-207 |
 | `make_stock_entry`, `make_stock_return_entry`, `make_material_request` (job card) | Material movement | E-MFG-WO-220, 224, 228 |
 | `make_subcontracting_po` | Subcontracting purchase order | E-MFG-WO-212, 213 |
 | `make_corrective_job_card` | Corrective card | E-MFG-WO-230 |
-| `make_time_log`, `get_operation_details`, `get_operations`, `get_job_details` | Time log, operation lookup, calendar | E-MFG-WO-217 to 219, 227 |
-| `get_work_order_job_cards`, `get_job_card_timer` | Timer list and row | E-MFG-WO-231, 232 |
+| `make_time_log`, `get_operation_details`, `get_operations`, `get_job_details` | Time log, operation lookup, calendar | E-MFG-WO-217 to 219, 227, 480 |
+| `get_work_order_job_cards`, `get_job_card_timer` | Timer list and row | E-MFG-WO-231, 232, 486 |
 
 ## India-specific behaviour
 
@@ -225,16 +231,16 @@ The package defines no standalone report. It provides these views.
 
 | View | Answers | Filters | Content and computation | Rules |
 |---|---|---|---|---|
-| Job card timer list on the Work Order | State of each card and next action | Work order; text over name, operation, workstation, status; paged, at most 100 | Ordered by sequence, unsequenced last; elapsed seconds, running flag, employees, action | E-MFG-WO-093, 231 to 247 |
-| Job card calendar, list, Gantt | When work ran or is expected | Caller filters, employee | Earliest start to latest end of time logs; colour by status | E-MFG-WO-066, 227 |
+| Job card timer list on the Work Order | State of each card and next action | Work order; text over name, operation, workstation, status; paged, at most 100 | Ordered by sequence, unsequenced last; elapsed seconds, running flag, employees, action | E-MFG-WO-093, 231 to 237, 239 to 247, 486 |
+| Job card calendar, list, Gantt | When work ran or is expected | Caller filters, employee; the requested date range is ignored by the calendar query | Earliest start to latest end of time logs; colour by status; cancelled cards included | E-MFG-WO-066, 227 |
 | Work order list, calendar, Gantt | Order status and progress | Stopped hidden by default | Progress is produced over `qty` | E-MFG-WO-094 |
 | Progress bars and linked tabs on Work Order | Material, output and operation progress | Order | Shares of `qty` and of operation targets | E-MFG-WO-088, 090 |
-| Secondary items and cost items | What by-products and non stock costs arose or are expected | Order | Actual from stock entries, else estimated from the BOM | E-MFG-WO-251 to 253 |
+| Secondary items and cost items | What by-products and non stock costs arose or are expected | Order | Actual from stock entries, else estimated from the BOM; the label says which | E-MFG-WO-251 to 253, 477, 487 |
 | Available stock on required items | Stock at source and WIP warehouse | Row | Actual quantity including child warehouses | E-MFG-WO-356 |
-| Material shortage preview | Which card components are short | Card | Stock consumed row by row in order | E-MFG-WO-106, 211 |
-| Dashboards | Linked documents | Order or card | Links by reference field | E-MFG-WO-046, 474 |
+| Material shortage preview | Which card components are short | Card | Stock consumed row by row in order | E-MFG-WO-106 |
+| Dashboards | Linked documents | Order or card | Links by reference field | E-MFG-WO-046 |
 
-Client behaviour of the two forms (buttons, dialogs, defaults and browser calculations) is in E-MFG-WO-048 to 094; form load data in E-MFG-WO-095, 096, 186 and 248. Master data helpers used by the calculations are E-MFG-WO-098, 099, 102, 103, 109, 112 to 116, 121 to 134, 141, 152, 156, 160, 164 to 167, 174, 176, 182, 183, 185, 189, 194, 216, 262, 266, 274 to 279, 297, 301, 302, 305, 315, 330 to 335, 338, 341, 343, 361, 362, 373, 374, 379, 381 to 385, 391 to 397, 400, 401, 404, 406 to 408, 426, 429 to 432, 448, 451 and 467.
+Client behaviour of the two forms (buttons, dialogs, defaults and browser calculations) is in E-MFG-WO-048 to 094 and 476 to 478; form load data in E-MFG-WO-095, 096, 186 and 248. Master data helpers used by the calculations are E-MFG-WO-098, 099, 102, 103, 109, 112 to 116, 121 to 132, 134, 141, 152, 156, 160, 164 to 167, 174, 176, 182, 183, 185, 189, 194, 216, 262, 266, 274 to 279, 297, 301, 302, 305, 315, 330 to 335, 338, 341, 343, 361, 362, 373, 374, 378, 381 to 385, 391 to 395, 397, 400, 401, 404, 406 to 408, 426, 429 to 432, 448, 451 and 467.
 
 ## Porting notes
 
@@ -242,11 +248,14 @@ Client behaviour of the two forms (buttons, dialogs, defaults and browser calcul
 - Many updates write directly to stored fields, or save an already submitted Work Order, bypassing validations and events (E-MFG-WO-159, 315, 322, 402).
 - Concurrency: status refresh uses a locked read (E-MFG-WO-293); the production plan row must be locked before the order row to avoid deadlocks (E-MFG-WO-302, 308); excess material requests lock the card row (E-MFG-WO-168).
 - Capacity scheduling loops over time logs and working days and is a likely hot spot (E-MFG-WO-122 to 132). Timer list lookups are batched and the client depends on their ordering (E-MFG-WO-233, 234).
+- Decide the precision of the shortage comparison; the code does not round (E-MFG-WO-106).
+- Non stock costs shown on the order and costs charged on manufacture are computed differently (E-MFG-WO-487).
+- Timer search text is not escaped (E-MFG-WO-231).
 - Remote methods receive untyped values that must be converted (E-MFG-WO-197).
 - Work order operating cost is recalculated in memory, without saving, when a card Manufacture entry is built (E-MFG-WO-209).
-- Several checks trust the client or omit an explicit check: the pending quantity of requested job cards (E-MFG-WO-439), and permission is left to the save when reloading operations (E-MFG-WO-417).
+- Several checks trust the client or omit an explicit check: the pending quantity of requested job cards (E-MFG-WO-441), and permission is left to the save when reloading operations (E-MFG-WO-417).
 - Fragile text values: operation status is written as "Work in Progress" while the card uses "Work In Progress" (E-MFG-WO-014, 018, 344).
-- Apparently unused functions: E-MFG-WO-343, 397, 407, 417, 451.
+- Apparently unused functions: E-MFG-WO-190, 307, 343, 397, 407, 451.
 
 ## Open questions
 
@@ -258,4 +267,8 @@ Client behaviour of the two forms (buttons, dialogs, defaults and browser calcul
 - Whether rows rebuilt after the reservation flag is copied carry the flag on first save (E-MFG-WO-261).
 - Whether any path other than the operations override can replace a Stopped status (E-MFG-WO-291).
 - Consumption totals exclude returns only through the purpose list (E-MFG-WO-426).
-- The server does not recompute the pending quantity sent for requested job cards (E-MFG-WO-439).
+- The server does not recompute the pending quantity sent for requested job cards (E-MFG-WO-441).
+- Cancelling a job card computes Cancelled without clearly writing it (E-MFG-WO-171).
+- Whether a card with neither workstation nor workstation type can reach capacity planning (E-MFG-WO-131).
+- The product bundle divisor is escaped twice by reading the code, so it normally stays 1; not confirmed by running (E-MFG-WO-333, 334).
+- Remarks appear never to reach the calendar title; not confirmed by running (E-MFG-WO-227).

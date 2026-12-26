@@ -1,23 +1,22 @@
 {
  "package": "E-MFG-REST",
  "source": "erpnext",
- "rules": 389,
+ "rules": 395,
  "by_kind": {
   "naming": 1,
   "data-model": 48,
-  "permission": 15,
+  "permission": 21,
   "defaulting": 26,
-  "automation": 25,
-  "validation": 42,
-  "calculation": 106,
+  "automation": 26,
+  "validation": 45,
+  "calculation": 102,
   "integration": 8,
-  "report": 113,
-  "state": 4,
-  "posting": 1
+  "report": 114,
+  "state": 4
  },
  "india_specific": 0,
  "confidence": {
-  "high": 383,
+  "high": 389,
   "medium": 6
  },
  "dispositions": 0,
@@ -30,7 +29,7 @@
  "doctypes": 21,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 766,
+ "citations": 915,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],
