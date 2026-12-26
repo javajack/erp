@@ -7,20 +7,20 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **24,072**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
+Generated from the verification and audit files. Rules in total: **25,174**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
 
 | Package | Area | Lines | Rules | Mechanical check | Audit 1 faithful | Audit 2 faithful | Behaviours missed in whole-function checks |
 |---|---|---:|---:|---|---|---|---|
-| [E-CTL-ACC](/kb/accounting/e-ctl-acc/) | Accounts controller and tax totals | 7387 | 464 | pass | 39 of 70 | 7 of 20 | 14 of 73 |
+| [E-CTL-ACC](/kb/accounting/e-ctl-acc/) | Accounts controller and tax totals | 7387 | 483 | pass | 39 of 70 | 7 of 20 | 14 of 73 |
 | [E-CTL-TRADE](/kb/trade/e-ctl-trade/) | Buying, selling, returns and status tracking controllers | 7002 | 499 | pass | 48 of 70 | not run | 9 of 78 (round 1) |
 | [E-CTL-STOCK](/kb/inventory/e-ctl-stock/) | Stock and subcontracting controllers | 7462 | 435 | pass | 48 of 70 | not run | 7 of 72 (round 1) |
 | [E-ACC-BUDGET](/kb/accounting/e-acc-budget/) | Budgets, subscriptions, dunning, statements and report templates | 7537 | 385 | pass | not run | not run | not run |
 | [E-CTL-MISC](/kb/trade/e-ctl-misc/) | Link queries, trends, item variants and other shared controllers | 3303 | 167 | pass | not run | not run | not run |
 | [E-ACC-GL](/kb/accounting/e-acc-gl/) | General ledger, payment ledger, party and deferred accounting | 6607 | 486 | pass | 40 of 70 | 7 of 20 | 6 of 57 |
 | [E-ACC-STRUCT](/kb/accounting/e-acc-struct/) | Accounts, periods, cost centres, dimensions, closing and reposting | 6838 | 434 | pass | not run | not run | not run |
-| [E-ACC-SINV](/kb/accounting/e-acc-sinv/) | Sales invoice and point of sale | 8542 | 814 | pass | 38 of 70 | not run | 9 of 86 (round 1) |
-| [E-ACC-PINV-JE](/kb/accounting/e-acc-pinv-je/) | Purchase invoice, journal entry, revaluation and related | 7015 | 759 | pass | 40 of 70 | not run | 48 of 145 (round 1) |
-| [E-ACC-PAY](/kb/accounting/e-acc-pay/) | Payments, reconciliation, payment requests and terms | 8739 | 537 | pass | 40 of 70 | not run | 16 of 115 (round 1) |
+| [E-ACC-SINV](/kb/accounting/e-acc-sinv/) | Sales invoice and point of sale | 8542 | 922 | pass | 38 of 70 | not run | 9 of 86 (round 1) |
+| [E-ACC-PINV-JE](/kb/accounting/e-acc-pinv-je/) | Purchase invoice, journal entry, revaluation and related | 7015 | 782 | pass | 40 of 70 | not run | 48 of 145 (round 1) |
+| [E-ACC-PAY](/kb/accounting/e-acc-pay/) | Payments, reconciliation, payment requests and terms | 8739 | 545 | pass | 40 of 70 | not run | 16 of 115 (round 1) |
 | [E-ACC-BANK](/kb/accounting/e-acc-bank/) | Banking, statement import and bank reconciliation | 6498 | 387 | pass | not run | not run | not run |
 | [E-ACC-PRICE-TAX](/kb/accounting/e-acc-price-tax/) | Pricing rules, promotions, tax rules, tax templates and tax withholding | 6225 | 516 | pass | not run | not run | not run |
 | [E-ACC-RPT-CORE-1](/kb/accounting/e-acc-rpt-core-1/) | Financial statements, ledgers and receivable or payable reports (part 1) | 7244 | 307 | pass | not run | not run | not run |
@@ -46,9 +46,9 @@ Generated from the verification and audit files. Rules in total: **24,072**. Fir
 | [E-ASSETS](/kb/assets-projects/e-assets/) | Fixed assets | 8737 | 276 | pass | not run | not run | not run |
 | [E-PROJECTS](/kb/assets-projects/e-projects/) | Projects and timesheets | 6479 | 332 | pass | not run | not run | not run |
 | [E-SETUP](/kb/setup-crm/e-setup/) | Company, masters, authorisation and setup | 8175 | 496 | pass | not run | not run | not run |
-| [E-CRM](/kb/setup-crm/e-crm/) | CRM | 5744 | 441 | fail | not run | not run | not run |
-| [E-SUPPORT-ETC](/kb/setup-crm/e-support-etc/) | Support, maintenance, quality and telephony | 5545 | 0 | not run | not run | not run | not run |
-| [E-MISC](/kb/setup-crm/e-misc/) | Regional, utilities, integrations, portal and root modules | 10625 | 0 | not run | not run | not run | not run |
+| [E-CRM](/kb/setup-crm/e-crm/) | CRM | 5744 | 441 | pass | not run | not run | not run |
+| [E-SUPPORT-ETC](/kb/setup-crm/e-support-etc/) | Support, maintenance, quality and telephony | 5545 | 365 | pass | not run | not run | not run |
+| [E-MISC](/kb/setup-crm/e-misc/) | Regional, utilities, integrations, portal and root modules | 10625 | 579 | pass | not run | not run | not run |
 | [H-LEAVE](/kb/hr/h-leave/) | Leave management and holidays | 5860 | 398 | pass | not run | not run | not run |
 | [H-ATTEND](/kb/hr/h-attend/) | Attendance, shifts, check-ins and overtime | 4584 | 347 | pass | not run | not run | not run |
 | [H-CLAIMS-LIFECYCLE](/kb/hr/h-claims-lifecycle/) | Expense claims, advances, full and final settlement and employee lifecycle | 5803 | 614 | pass | not run | not run | not run |

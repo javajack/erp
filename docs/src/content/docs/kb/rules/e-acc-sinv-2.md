@@ -1,6 +1,6 @@
 ---
-title: "E-ACC-SINV: rules 121 to 240"
-description: "Rule catalogue for Sales invoice and point of sale, part 2 of 7."
+title: "E-ACC-SINV: rules 121 to 245"
+description: "Rule catalogue for Sales invoice and point of sale, part 2 of 8."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 2 of 7 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 2 of 8 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-acc-sinv-121"></a>
 
@@ -74,20 +74,17 @@ Only outside validation copy profile currency, letterhead, terms template, compa
 
 `defaulting` · trigger `called-by:POSInvoice.set_missing_values` · applies to POS Invoice · confidence high
 
-With a customer prefer customer default price list then cached group default then profile selling list. Without a customer use the profile list. Set the list only when resolved and override currency only for a populated customer currency different from the profile’s.
+While applying a POS profile to a POS Invoice that has a customer, the price list is the customer default price list, else the default price list of the customer group, else the selling price list of the profile. Without a customer the profile price list is used. The price list is written only when one is found, and the invoice currency is replaced by the customer default currency only when that currency is set and differs from the profile currency. Unlike the copying of the other profile fields, this runs during validation too.
 
 **Conditions**
 
-- Without a customer use the profile list.
-- Set the list only when resolved and override currency only for a populated customer currency different from the profile’s.
+- A POS profile was loaded.
 
-**Steps**
+**Edge cases**
 
-1. With a customer prefer customer default price list then cached group default then profile selling list.
-2. Without a customer use the profile list.
-3. Set the list only when resolved and override currency only for a populated customer currency different from the profile’s.
+- On validation a manually chosen price list or currency can therefore be overwritten.
 
-**Evidence** [pos_invoice.py L745–762](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L745-L762) `POSInvoice.set_pos_fields`
+**Evidence** [pos_invoice.py L745–762](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L745-L762) `POSInvoice.set_pos_fields`; [pos_invoice.py L717–719](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L717-L719) `POSInvoice.set_pos_fields`
 
 ---
 
@@ -404,7 +401,7 @@ Require select on POS Profile for select-only users and read otherwise. If allow
 
 ### E-ACC-SINV-136 · Stock lookup tuple
 
-`calculation` · trigger `api:erpnext.accounts.doctype.pos_invoice.pos_invoice.get_stock_availability` · applies to POS Invoice · confidence high
+`calculation` · trigger `api:erpnext.accounts.doctype.pos_invoice.pos_invoice.get_stock_availability; called-by the point of sale page item listing and barcode search` · applies to POS Invoice · confidence high
 
 For stock items return free quantity, true and the negative-stock decision. For enabled product bundles among other items return bundle availability, true and false. Remaining items return zero and two false flags.
 
@@ -414,11 +411,15 @@ For stock items return free quantity, true and the negative-stock decision. For 
 2. For enabled product bundles among other items return bundle availability, true and false.
 3. Remaining items return zero and two false flags.
 
+**Edge cases**
+
+- The availability value of a stock item may be negative.
+
 **Formula**
 
 Free quantity equals `actual_qty` less `reserved_stock` less POS reserved quantity.
 
-**Evidence** [pos_invoice.py L982–1000](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L982-L1000) `get_stock_availability`
+**Evidence** [pos_invoice.py L982–1000](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L982-L1000) `get_stock_availability`; [point_of_sale.py L241–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L241-L241) `get_items`
 
 **Tests cited** `TestPOSClosingEntry.test_pos_qty_for_item`, `TestPOSInvoice.test_pos_screen_checks_reserved_stock_for_item_allowing_negative_stock`
 
@@ -447,7 +448,9 @@ Start capacity at 1000000. Divide each component’s available bin quantity by i
 
 **Edge cases**
 
-- Division precedes the stock-item check and has no zero guard.
+- A bundle without any stock component keeps the starting capacity of 1000000 before reservations are subtracted.
+- The capacity is not rounded down to a whole number of bundles.
+- A component with zero quantity makes the division fail.
 
 **Formula**
 
@@ -696,9 +699,9 @@ Decode JSON text or use the list directly. Create a log dated today. Convert eac
 
 ### E-ACC-SINV-147 · Supplement refund modes
 
-`defaulting` · trigger `called-by:POSInvoice.set_pos_fields` · applies to POS Invoice · confidence high
+`defaulting` · trigger `called-by:POSInvoice.set_pos_fields, when the invoice is a return and the call is not for validation` · applies to POS Invoice · confidence high
 
-For each profile method allowed in returns and absent by mode name, fetch mode information for the company. Append default indicator, parent mode, default account and type from the first result. Existing rows remain.
+For a POS return, every payment method of the POS Profile that is allowed in returns and is not yet among the invoice payment rows is appended as a new payment row. The data comes from the accounts of the mode for the company, restricted to an enabled mode; the row gets the default flag, mode name, default account and type, and no amount. Existing rows are kept.
 
 **Conditions**
 
@@ -712,9 +715,9 @@ For each profile method allowed in returns and absent by mode name, fetch mode i
 
 **Edge cases**
 
-- An empty lookup has no guarded first row.
+- A mode allowed in returns that is disabled, or has no account row for the company, yields an empty lookup whose first element is read without a guard, so the operation fails with an unhandled error.
 
-**Evidence** [pos_invoice.py L1173–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1173-L1188) `add_return_modes`; [pos_invoice.py L1174–1179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1174-L1179) `add_return_modes.append_payment`
+**Evidence** [pos_invoice.py L1173–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1173-L1188) `add_return_modes`; [pos_invoice.py L1174–1179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1174-L1179) `add_return_modes.append_payment`; [pos_invoice.py L714–715](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L714-L715) `POSInvoice.set_pos_fields`; [sales_invoice.py L3824–3832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3824-L3832) `get_mode_of_payment_info`
 
 **Tests cited** `TestPOSInvoice.test_pos_returns_with_repayment`
 
@@ -726,14 +729,20 @@ For each profile method allowed in returns and absent by mode name, fetch mode i
 
 `permission` · trigger `api:erpnext.accounts.doctype.pos_invoice.pos_invoice.item_query` · applies to POS Invoice · confidence high
 
-Remove the profile condition from filters and resolve an authorized profile. When it supplies item groups replace the group filter with the deduplicated configured roots and descendants. Otherwise retain the other filters. Pass search arguments, paging and response shape to the shared item query.
+The POS item search removes the profile condition from the filters and resolves it to a profile the user may select ([E-ACC-SINV-149](/kb/rules/e-acc-sinv-2/#e-acc-sinv-149)). If that profile lists item groups, the item group filter is replaced by those groups plus their descendants, without duplicates. Without a profile or without item groups the other filters are left as sent. The search itself is the shared item query with the same search text, paging and response shape.
 
 **Conditions**
 
 - When it supplies item groups replace the group filter with the deduplicated configured roots and descendants.
 - Otherwise retain the other filters.
 
-**Evidence** [pos_invoice.py L1191–1198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1191-L1198) `item_query`; [pos_invoice.py L1217–1225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1217-L1225) `get_item_group`
+**Edge cases**
+
+- A caller-supplied item group filter is overwritten when the profile lists groups.
+- The descendant lookup applies the session user permissions on Item Group and returns nothing for a leaf group, whose own name is still included.
+- Unlike the scope used by the point of sale page ([E-ACC-SINV-020](/kb/rules/e-acc-sinv-1/#e-acc-sinv-020)), this list is not intersected with permitted item groups beyond what that lookup filters, and the listed groups themselves are always kept.
+
+**Evidence** [pos_invoice.py L1191–1198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1191-L1198) `item_query`; [pos_invoice.py L1217–1225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1217-L1225) `get_item_group`; [nestedset.py L455–470](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L455-L470) `get_descendants_of`; [pos_invoice.js L44–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.js#L44-L55) `<module>`
 
 **Tests cited** `TestPOSInvoice.test_item_query_checks_pos_profile`
 
@@ -807,7 +816,11 @@ Ask the scanner for a match and return nothing without a result or item. Default
 2. Default missing item code to the search term and serial, batch and barcode to empty.
 3. Include description, stock flag, code, group, image, name and stock unit as the initial selling unit.
 
-**Evidence** [point_of_sale.py L18–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L18-L46) `search_by_term`
+**Edge cases**
+
+- A scan that resolves only to a warehouse carries no item code, so the typed text is used as the item code and loading that Item fails unless such an item exists.
+
+**Evidence** [point_of_sale.py L18–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L18-L46) `search_by_term`; [utils.py L887–891](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L887-L891) `scan_barcode`
 
 ---
 
@@ -880,7 +893,11 @@ Check profile access and read warehouse and availability preference. For nonempt
 - If profile groups exist filter returned items by group.
 - A nonempty result mapping returns immediately even if its item list becomes empty.
 
-**Evidence** [point_of_sale.py L115–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L115-L121) `filter_result_items`; [point_of_sale.py L164–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L164-L178) `get_items`
+**Edge cases**
+
+- The filter for scan results uses the groups listed on the profile together with all their descendants, without the user permission restriction that the ordinary catalogue search applies.
+
+**Evidence** [point_of_sale.py L115–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L115-L121) `filter_result_items`; [point_of_sale.py L164–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L164-L178) `get_items`; [pos_invoice.py L1217–1225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1217-L1225) `get_item_group`
 
 ---
 
@@ -910,7 +927,7 @@ Use select permission for users limited to profile selection and read otherwise.
 
 `defaulting` · trigger `api:erpnext.selling.page.point_of_sale.point_of_sale.get_parent_item_group` · applies to Point of Sale · confidence high
 
-After profile access validation find the minimum left and maximum right bounds over eligible groups. Choose the enclosing node having greatest left bound, allowing equality on both sides. Without eligible groups take the first group at left boundary 1. The ancestor query takes one result without requiring a group flag. The root fallback requires that flag. Neither first-row access guards against empty results.
+After the profile access check the eligible groups are the profile's item groups expanded to their child nodes and limited to groups the user is permitted to see; when that gives nothing but the user has permitted groups, those permitted groups are used. If there are eligible groups, the initial group is their closest common ancestor: the enclosing Item Group with the greatest left bound that covers the smallest left and largest right bounds. Without eligible groups the initial group is the first group node with left bound 1. Neither lookup guards against an empty result.
 
 **Conditions**
 
@@ -923,7 +940,7 @@ After profile access validation find the minimum left and maximum right bounds o
 2. Choose the enclosing node having greatest left bound, allowing equality on both sides.
 3. Without eligible groups take the first group at left boundary 1.
 
-**Evidence** [point_of_sale.py L138–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L138-L148) `get_parent_item_group`; [point_of_sale.py L151–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L151-L161) `get_common_ancestor_item_group`
+**Evidence** [point_of_sale.py L138–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L138-L148) `get_parent_item_group`; [point_of_sale.py L151–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L151-L161) `get_common_ancestor_item_group`; [pos_profile.py L249–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L249-L271) `get_item_groups`
 
 **Tests cited** `TestPointOfSaleGetItems.test_get_parent_item_group_returns_common_ancestor`
 
@@ -942,7 +959,11 @@ Replace an unknown group with the tree root. Include enabled sales items without
 - Include enabled sales items without variants or fixed asset status under the selected inclusive subtree, satisfying search criteria.
 - Also restrict to eligible profile groups when nonempty.
 
-**Evidence** [point_of_sale.py L180–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L180-L217) `get_items`; [point_of_sale.py L334–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L334-L342) `get_item_group_condition`
+**Edge cases**
+
+- The eligible profile groups are the profile's groups with their child nodes, limited to the user's permitted groups; with none from the profile, the permitted groups are used.
+
+**Evidence** [point_of_sale.py L180–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L180-L217) `get_items`; [point_of_sale.py L334–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L334-L342) `get_item_group_condition`; [pos_profile.py L249–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L249-L271) `get_item_groups`
 
 **Tests cited** `TestPointOfSaleGetItems.test_matching_search_term_returns_item`, `TestPointOfSaleGetItems.test_non_matching_search_term_excludes_item`, `TestPointOfSaleGetItems.test_partial_search_term_matches_on_item_name`, `TestPointOfSaleGetItems.test_disabled_item_is_excluded`, `TestPointOfSaleGetItems.test_non_sales_item_is_excluded`
 
@@ -1120,55 +1141,21 @@ On POST verify profile access then parse balances as JSON. Submit an opening for
 
 ### E-ACC-SINV-166 · Browse past orders
 
-`report` · trigger `api:erpnext.selling.page.point_of_sale.point_of_sale.get_past_order_list` · applies to Point of Sale · confidence high
+`report` · trigger `api:erpnext.selling.page.point_of_sale.point_of_sale.get_past_order_list; point of sale past order list` · applies to Point of Sale · confidence high
 
-With a status fetch both invoice types through permission-aware lists, limiting each query separately to 20 by default. With search text concatenate customer name or key substring results and invoice name substring results per type without deduplication. Otherwise fetch once per type. Tag type and sort descending by combined date and time. Include name, grand total, currency, customer key and display name and posting date and time. The status filters differ by type. The combined sort starts with receipt results before direct sales and applies no further limit.
-
-**Conditions**
-
-- A truthy status is required to populate either result list.
-- With search text concatenate customer name or key substring results and invoice name substring results per type without deduplication.
-- Otherwise fetch once per type.
-
-**Edge cases**
-
-- With no status the per-type lists are uninitialized.
-
-**Evidence** [point_of_sale.py L410–478](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L410-L478) `get_past_order_list`; [point_of_sale.py L575–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L575-L579) `add_doctype_to_results`; [point_of_sale.py L582–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L582-L587) `order_results_by_posting_date`; [point_of_sale.py L590–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L590-L620) `get_invoice_filters`
-
----
-
-<a id="e-acc-sinv-167"></a>
-
-### E-ACC-SINV-167 · Receipt status filter
-
-`report` · trigger `called-by:get_past_order_list` · applies to Point of Sale · confidence high
-
-Use optional invoice name substring and exact POS status. Partly Paid broadens to include Overdue and Unpaid.
-
-**Evidence** [point_of_sale.py L590–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L590-L599) `get_invoice_filters`
-
----
-
-<a id="e-acc-sinv-168"></a>
-
-### E-ACC-SINV-168 · Direct invoice history filters
-
-`report` · trigger `called-by:get_past_order_list` · applies to Point of Sale · confidence high
-
-Require checkout origin and no consolidation flag. Consolidated means a populated closing link. All other choices require an absent link. Draft requires draft state, Partly Paid includes overdue and unpaid by status, and remaining choices require submission. Paid selects nonreturns and Return selects returns.
+The past orders list needs a status. It reads `POS Invoice` and `Sales Invoice` through permission-aware list queries using the filters in [E-ACC-SINV-731](/kb/rules/e-acc-sinv-6/#e-acc-sinv-731) and [E-ACC-SINV-732](/kb/rules/e-acc-sinv-7/#e-acc-sinv-732), each query limited to `limit` rows, 20 by default. With a search term, each type is queried twice, once matching the customer name or customer key as a substring and once matching the invoice name as a substring, and the two result sets are joined without removing duplicates. Without a search term each type is queried once. Every row is tagged with its `doctype`, carries name, grand total, currency, customer, customer name, posting date and posting time, and the combined list is sorted by posting date and time, newest first, with no further limit.
 
 **Conditions**
 
-- Require checkout origin and no consolidation flag.
-- All other choices require an absent link.
-- Draft requires draft state, Partly Paid includes overdue and unpaid by status, and remaining choices require submission.
+- A non-empty `status` is required. With none, neither branch fills the lists and the call fails, whether or not a search term is given.
 
 **Edge cases**
 
-- Paid does not additionally test the balance.
+- The same invoice appears twice when both the customer and the name query match it.
+- The page shows the status filter with Draft preselected and sends the search text and status on each refresh.
+- Rows with the same posting date and time keep POS Invoice rows ahead of Sales Invoice rows.
 
-**Evidence** [point_of_sale.py L601–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L601-L620) `get_invoice_filters`
+**Evidence** [point_of_sale.py L410–478](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L410-L478) `get_past_order_list`; [point_of_sale.py L575–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L575-L579) `add_doctype_to_results`; [point_of_sale.py L582–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L582-L587) `order_results_by_posting_date`; [point_of_sale.py L590–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L590-L620) `get_invoice_filters`; [pos_past_order_list.js L80–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_past_order_list.js#L80-L95) `<module>`
 
 ---
 
@@ -1176,21 +1163,25 @@ Require checkout origin and no consolidation flag. Consolidated means a populate
 
 ### E-ACC-SINV-169 · Edit customer at checkout
 
-`permission` · trigger `api:erpnext.selling.page.point_of_sale.point_of_sale.set_customer_info` · applies to Point of Sale · confidence high
+`permission` · trigger `api:erpnext.selling.page.point_of_sale.point_of_sale.set_customer_info; point of sale customer panel field blur` · applies to Point of Sale · confidence high
 
-On POST require customer write rights. For `loyalty_program` set the supplied value directly. Otherwise prefer the primary contact, then the first dynamically linked customer contact ordered primary first. If missing save a new primary contact named from the customer with a customer link. Assign the contact to the customer on this path and save the customer for either operation. The fallback requires Contact parents in the links field pointing to Customer by type and name. No tie breaker or limit is supplied. The new contact uses the customer key as first name and the input value defaults to empty text.
+A POST request from the checkout customer panel changes one customer field. The user needs write permission on the Customer. For `loyalty_program` the supplied value is set on the customer directly. For any other field the contact used is the customer's primary contact; if there is none, it is the first Contact linked to the customer, contacts flagged as primary coming first; if there is still none, a new primary contact is saved whose first name is the customer key and which links to the customer. That contact is stored as `customer_primary_contact`. In both cases the Customer is then saved with full validation, which also refreshes the mobile number and email copied from the contact.
 
 **Conditions**
 
-- On POST require customer write rights.
-- Otherwise prefer the primary contact, then the first dynamically linked customer contact ordered primary first.
-- If missing save a new primary contact named from the customer with a customer link.
+- The request is a POST and the user may write the Customer.
+- The page sends a change only when the new value is non-empty, differs from the shown value and the field is not `loyalty_points`.
 
 **Refused when**
 
 - Missing customer write rights prevent the change.
 
-**Evidence** [point_of_sale.py L481–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L481-L519) `set_customer_info`; [point_of_sale.py L551–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L551-L556) `set_customer_info`
+**Edge cases**
+
+- The server value defaults to empty text.
+- The contact lookup has no tie breaker beyond the primary flag.
+
+**Evidence** [point_of_sale.py L481–519](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L481-L519) `set_customer_info`; [point_of_sale.py L551–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L551-L556) `set_customer_info`; [pos_item_cart.js L992–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/pos_item_cart.js#L992-L1014) `<module>`
 
 ---
 
@@ -1200,11 +1191,11 @@ On POST require customer write rights. For `loyalty_program` set the supplied va
 
 `state` · trigger `api:erpnext.selling.page.point_of_sale.point_of_sale.set_customer_info` · applies to Point of Sale · confidence high
 
-Mark the selected contact primary. For email or mobile, promote only the first equal value in its table and demote all other rows. Append a primary row when none matches. Other field names skip these child updates. Save the contact. This branch requires customer write access and a field other than the loyalty program. After saving the contact, store its key as the customer primary contact and save the customer.
+For every field other than the loyalty program, the chosen Contact is flagged `is_primary_contact`. For `email_id` the email table and for `mobile_no` the phone table are updated: the first row whose value equals the new value becomes primary and all other rows are demoted, using `is_primary` for email and `is_primary_mobile_no` for phone. When no row matches, a new primary row is appended and existing rows are kept. Other field names change no child rows. The Contact is saved before the Customer.
 
 **Conditions**
 
-- Only nonprogram edits touch contacts. Only email and mobile choices touch child values.
+- The field being edited is not `loyalty_program` and the user may write the Customer.
 
 **Steps**
 
@@ -1216,9 +1207,9 @@ Mark the selected contact primary. For email or mobile, promote only the first e
 
 **Refused when**
 
-- A user without customer write permission cannot make this change.
+- A user without write permission on the customer is refused before any change.
 
-**Evidence** [point_of_sale.py L521–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L521-L539) `set_customer_info.set_primary_phone_no_email`; [point_of_sale.py L481–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L481-L489) `<module>`; [point_of_sale.py L541–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L541-L556) `set_customer_info`
+**Evidence** [point_of_sale.py L521–539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L521-L539) `set_customer_info.set_primary_phone_no_email`; [point_of_sale.py L481–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L481-L489) `<module>`; [point_of_sale.py L541–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L541-L556) `set_customer_info`; [point_of_sale.py L483–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L483-L484) `set_customer_info`
 
 ---
 
@@ -1265,22 +1256,17 @@ Combine up to 20 submitted POS invoices and up to 20 submitted Sales Invoices fo
 
 `state` · trigger `on_submit/on_cancel` · applies to Sales Invoice · confidence high
 
-Configure billing overflow checks and order billing status and percentage from invoice item amounts joined by order detail against ordered amount. Include ordinary invoices and only returns opting into order billing adjustment.
+A Sales Invoice carries one status updater rule that feeds Sales Order billing: the `amount` of its item rows, joined to order items by `so_detail`, accumulates into `billed_amt`, is compared with the order item `amount` for over-billing, and drives `per_billed` and `billing_status` of the Sales Order. Only invoices that are not returns, or returns with `update_billed_amount_in_sales_order` set, are counted. For a return without that flag, submission and cancellation empty the updater list, so the order is not touched at all.
 
 **Conditions**
 
-- Include ordinary invoices and only returns opting into order billing adjustment.
-
-**Steps**
-
-1. Configure billing overflow checks and order billing status and percentage from invoice item amounts joined by order detail against ordered amount.
-2. Include ordinary invoices and only returns opting into order billing adjustment.
+- The empty-list bypass applies on submit and on cancel of a return whose `update_billed_amount_in_sales_order` is not set.
 
 **Settings**
 
 - The return flag `update_billed_amount_in_sales_order` controls inclusion.
 
-**Evidence** [sales_invoice.py L298–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L298-L318) `SalesInvoice.__init__`
+**Evidence** [sales_invoice.py L298–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L298-L318) `SalesInvoice.__init__`; [sales_invoice.py L572–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L572-L579) `SalesInvoice.on_submit`; [sales_invoice.py L739–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L739-L744) `SalesInvoice.on_cancel`
 
 **Tests cited** `TestSalesInvoice.test_non_stock_item_over_billing_against_so_is_blocked`, `TestSalesInvoice.test_return_against_over_billed_so_is_not_blocked`, `TestSalesInvoice.test_return_without_update_billed_amount_skips_over_billing_check`
 
@@ -1292,7 +1278,7 @@ Configure billing overflow checks and order billing status and percentage from i
 
 ### E-ACC-SINV-174 · Portal balance indicator
 
-`state` · trigger `called-by:SalesInvoice.set_indicator` · applies to Sales Invoice · confidence high
+`state` · trigger `called-by:portal list rows and the portal document page, when the document has set_indicator` · applies to Sales Invoice · confidence high
 
 Negative outstanding displays gray Credit Note Issued. Positive outstanding displays orange Unpaid if due today or later and red Overdue otherwise. For zero display gray Return if flagged, else green Paid. The return branch requires the integer flag to equal one.
 
@@ -1307,11 +1293,7 @@ Negative outstanding displays gray Credit Note Issued. Positive outstanding disp
 2. Positive outstanding displays orange Unpaid if due today or later and red Overdue otherwise.
 3. For zero display gray Return if flagged, else green Paid.
 
-**Porting notes**
-
-- The trigger names the callable helper itself. No specific production caller is established by this package.
-
-**Evidence** [sales_invoice.py L320–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L320-L336) `SalesInvoice.set_indicator`
+**Evidence** [sales_invoice.py L320–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L320-L336) `SalesInvoice.set_indicator`; [website_list_for_contact.py L239–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/website_list_for_contact.py#L239-L240) `post_process`; [order.py L28–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/order.py#L28-L29) `get_context`
 
 ---
 
@@ -1321,48 +1303,38 @@ Negative outstanding displays gray Credit Note Issued. Positive outstanding disp
 
 `defaulting` · trigger `onload` · applies to Sales Invoice · confidence high
 
-After inherited loading, if a customer exists expose its cached withholding category or failing that group as the `apply_tds` load value.
+When a sales invoice form is loaded, after the inherited load processing, and only if a customer is set, the server attaches the load value `apply_tds`: the customer tax withholding category, or if that is empty the tax withholding group. In the browser, a new document turns its `apply_tds` flag on when that value is non-empty and off otherwise; an existing document is not changed.
 
 **Conditions**
 
-- After inherited loading, if a customer exists expose its cached withholding category or failing that group as the `apply_tds` load value.
+- A customer is set on the invoice.
 
-**Evidence** [sales_invoice.py L338–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L338-L344) `SalesInvoice.onload`
+**Evidence** [sales_invoice.py L338–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L338-L344) `SalesInvoice.onload`; [sales_invoice.js L934–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L934-L937) `<module>`
 
 ---
 
 <a id="e-acc-sinv-176"></a>
 
-### E-ACC-SINV-176 · Prepare sales validation
+### E-ACC-SINV-176 · Start of sales invoice validation: consolidation flag and preparation order
 
-`validation` · trigger `validate` · applies to Sales Invoice · confidence medium
+`state` · trigger `validate` · applies to Sales Invoice · confidence medium
 
-Clear untrusted consolidation and validate posting time. For nonreturn debit notes preserve PO references, clear subcontracting and unlink order, delivery and inward details. Clear the cash discount flag off Grand Total. Set loyalty before inherited validation and determine subcontracting. Outside POS and debit notes, skip returns and require order or delivery references only for coded items under the corresponding Selling Settings mandate without customer exemption. Stock updates and drop-shipped order lines bypass delivery-note requirements. Then validate sales withholding. New amendments force explicit posting time. During unlinking retain a populated purchase order number, otherwise collect nonempty numbers from distinct linked orders and deliveries, split on commas, trim, deduplicate and join without guaranteed order. Both requirement selectors list No first and neither declares a separate default.
+At the start of validation a Sales Invoice is marked not consolidated (`is_consolidated` = 0) unless the caller set the runtime flag `flags.is_consolidated`, so only point of sale consolidation can create a consolidated invoice. The invoice then, in this order, validates the posting time, detaches the order links of a rate-adjustment debit note, clears a stale cash discount flag, values redeemed loyalty points, runs the inherited selling validation, determines whether it is subcontracted, checks required source documents unless it is a point of sale invoice or a debit note, and runs sales tax withholding validation. The individual steps are [E-ACC-SINV-239](/kb/rules/e-acc-sinv-2/#e-acc-sinv-239), [E-ACC-SINV-234](/kb/rules/e-acc-sinv-2/#e-acc-sinv-234), [E-ACC-SINV-233](/kb/rules/e-acc-sinv-2/#e-acc-sinv-233), [E-ACC-SINV-268](/kb/rules/e-acc-sinv-3/#e-acc-sinv-268) and [E-ACC-SINV-240](/kb/rules/e-acc-sinv-2/#e-acc-sinv-240).
 
 **Conditions**
 
-- The runtime consolidation flag must be absent or false for the reset.
-- Only new amendments force explicit posting time. Only nonreturn debit notes lose their links.
-- The order and delivery mandates apply to nonreturn, non-POS sales outside debit notes when the corresponding customer flag is false.
-- Each coded row needs the mandated reference except that stock updates and supplier-delivered order details bypass delivery requirements.
-
-**Settings**
-
-- Selling Settings `so_required` and `dn_required` independently activate their checks at Yes.
-
-**Refused when**
-
-- A coded row lacking the required order or delivery link stops validation and identifies the item and required document.
+- The consolidation reset applies when the runtime flag is absent or false.
+- The source document check is skipped when `is_pos` or `is_debit_note` is set.
 
 **Porting notes**
 
-- The inherited advance, payment and totals passes are described in [E-ACC-SINV-709](/kb/rules/e-acc-sinv-6/#e-acc-sinv-709) through [E-ACC-SINV-721](/kb/rules/e-acc-sinv-7/#e-acc-sinv-721).
+- The order matters: loyalty value must exist before the inherited totals pass counts it as paid.
 
 **Open questions**
 
-- Which additional checks, tax rounding rules and withholding computations are applied within the inherited selling and tax services beyond [E-ACC-SINV-709](/kb/rules/e-acc-sinv-6/#e-acc-sinv-709) through [E-ACC-SINV-721](/kb/rules/e-acc-sinv-7/#e-acc-sinv-721)?
+- The inherited validation and tax withholding services belong to other packages.
 
-**Evidence** [sales_invoice.py L346–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L346-L362) `SalesInvoice.validate`; [sales_invoice.py L1302–1306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1302-L1306) `SalesInvoice.clear_stale_cash_discount`; [sales_invoice.py L1307–1315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1307-L1315) `SalesInvoice.unlink_rate_adjustment_from_orders`; [sales_invoice.py L1372–1378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1372-L1378) `SalesInvoice.validate_auto_set_posting_time`; [sales_invoice.py L1379–1401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1379-L1401) `SalesInvoice.so_dn_required`; [sales_invoice.py L1402–1414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1402-L1414) `SalesInvoice`; [selling_controller.py L973–988](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L973-L988) `SellingController.set_po_nos`; [selling_controller.py L999–1006](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L999-L1006) `SellingController.get_po_nos`; [selling_settings.json L109–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/selling_settings/selling_settings.json#L109-L120) `<module>`
+**Evidence** [sales_invoice.py L346–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L346-L362) `SalesInvoice.validate`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_copy_of_consolidated_invoice_computes_its_own_change_amount`, `TestSalesInvoice.test_rate_adjustment_does_not_bill_order_or_delivery_note`
 
@@ -1386,6 +1358,10 @@ Check project customer, POS refund, source consistency, whole stock and transact
 **Refused when**
 
 - Orders on hold or closed prevent further processing and are listed with their states.
+
+**Edge cases**
+
+- The whole-unit check also refuses a disabled unit of measure on any child row, see [E-ACC-SINV-737](/kb/rules/e-acc-sinv-7/#e-acc-sinv-737). The currency exchange rate check is [E-ACC-SINV-912](/kb/rules/e-acc-sinv-8/#e-acc-sinv-912).
 
 **Evidence** [sales_invoice.py L364–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L364-L383) `SalesInvoice.validate`; [selling_controller.py L656–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L656-L659) `SellingController.check_sales_order_on_hold_or_close`; [stock_controller.py L2859–2893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2859-L2893) `StockController.check_for_on_hold_or_closed_status`
 
@@ -1456,36 +1432,6 @@ Check picking references and lines, take tracking bundles from picking and refre
 
 ---
 
-<a id="e-acc-sinv-181"></a>
-
-### E-ACC-SINV-181 · Value rewards before totals
-
-`defaulting` · trigger `validate` · applies to Sales Invoice · confidence high
-
-When redemption and points are truthy and consolidation is off, resolve the loyalty program and set the amount through its conversion service. Without a program or any prerequisite leave the amount unchanged.
-
-**Conditions**
-
-- When redemption and points are truthy and consolidation is off, resolve the loyalty program and set the amount through its conversion service.
-- Without a program or any prerequisite leave the amount unchanged.
-
-**Steps**
-
-1. When redemption and points are truthy and consolidation is off, resolve the loyalty program and set the amount through its conversion service.
-2. Without a program or any prerequisite leave the amount unchanged.
-
-**Edge cases**
-
-- [E-ACC-SINV-268](/kb/rules/e-acc-sinv-3/#e-acc-sinv-268) gives the conversion formula.
-
-**Evidence** [sales_invoice.py L454–460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L454-L460) `SalesInvoice.set_loyalty_amount`
-
-**Tests cited** `TestSalesInvoice.test_loyalty_points_redemption_with_shopping_cart`
-
-**Audit** round 1: faithful
-
----
-
 <a id="e-acc-sinv-182"></a>
 
 ### E-ACC-SINV-182 · Picking requires stock movement
@@ -1511,9 +1457,9 @@ Skip returns and stock-updating invoices. Otherwise inspect every item for a pic
 
 ### E-ACC-SINV-183 · Validate repost eligibility
 
-`validation` · trigger `on_update_after_submit` · applies to Sales Invoice · confidence high
+`validation` · trigger `validate, on_update_after_submit` · applies to Sales Invoice · confidence high
 
-Normal and repost checks validate write-off, change and income accounts in that order. Reposting additionally invokes voucher-type eligibility for Sales Invoice and deferred accounting eligibility for this invoice.
+Normal validation and repost validation both check, in this order, the write-off account, the change account and the income accounts. Before an accounting repost, the invoice additionally has to be an allowed voucher type for reposting and must have no deferred revenue lines.
 
 **Conditions**
 
@@ -1523,7 +1469,7 @@ Normal and repost checks validate write-off, change and income accounts in that 
 
 - For the shared service behavior see [E-ACC-SINV-667](/kb/rules/e-acc-sinv-6/#e-acc-sinv-667) and [E-ACC-SINV-668](/kb/rules/e-acc-sinv-6/#e-acc-sinv-668).
 
-**Evidence** [sales_invoice.py L474–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L474-L477) `SalesInvoice.validate_accounts`; [sales_invoice.py L479–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L479-L484) `SalesInvoice.validate_for_repost`
+**Evidence** [sales_invoice.py L474–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L474-L477) `SalesInvoice.validate_accounts`; [sales_invoice.py L479–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L479-L484) `SalesInvoice.validate_for_repost`; [sales_invoice.py L376–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L376-L376) `SalesInvoice.validate`
 
 ---
 
@@ -1648,17 +1594,21 @@ Compare each line’s cached cost center company to the supplied invoice company
 
 `validation` · trigger `validate` · applies to Sales Invoice · confidence high
 
-For every item validate the income head by row and company then check that it is not a party account. These checks are delegated to the accounts controller. Require the cached account company to match, reject groups and then reject Receivable and Payable classifications.
+For every item row, in row order, the income account (`income_account`) must belong to the invoice company, must not be a group account, and must not have account type Receivable or Payable. The checks run in that order for a row before the next row is examined, and the first failure refuses the save.
 
 **Conditions**
 
-- The income account checks apply to each invoice item.
+- Applies to every item row whenever the invoice accounts are validated, on validation and before an accounting repost.
 
 **Refused when**
 
 - A company mismatch identifies row and required company.
 - A group requires an individual account.
 - Receivable or Payable classification requires a different income account.
+
+**Porting notes**
+
+- The two checks run line by line in the order company, group, account type, so the first failing line and check is reported.
 
 **Evidence** [sales_invoice.py L547–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L547-L550) `SalesInvoice.validate_income_account`; [accounts_controller.py L4000–4016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4000-L4016) `validate_account_head`; [accounts_controller.py L4019–4027](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4019-L4027) `validate_account_is_not_party_account`
 
@@ -1694,7 +1644,7 @@ Before save compute paid amount then assign payment accounts. Before submission 
 
 `state` · trigger `on_submit` · applies to Sales Invoice · confidence high
 
-Validate POS payment presence and check cached Authorization Control against document type, company, base grand total and invoice. Check previous status. For returns not adjusting order billing clear the updater list. Submit withholding then extend updater rules, refresh previous documents and delivery billing and remove unallocated tenders. Only a POS invoice with positive numeric grand total requires a nonempty payment table at this step. After authorization check each item’s linked order and then its delivery note by cached document status, including on returns. Each populated reference must resolve to a submitted document.
+On submission, in this order, a point of sale invoice with a positive grand total must have a payment row ([E-ACC-SINV-197](/kb/rules/e-acc-sinv-2/#e-acc-sinv-197)), the approval rules of Authorization Control are applied to the invoice with its base grand total ([E-ACC-SINV-674](/kb/rules/e-acc-sinv-6/#e-acc-sinv-674) to [E-ACC-SINV-678](/kb/rules/e-acc-sinv-6/#e-acc-sinv-678)), and every linked Sales Order and Delivery Note on an item row must have document status 1 (submitted). A return that does not update billed amounts in the Sales Order then empties the list of source status updates. Tax withholding is submitted, the stock-related status updates are added, the source documents and Delivery Note billing are refreshed, and payment rows without an amount are removed.
 
 **Conditions**
 
@@ -1715,11 +1665,15 @@ Validate POS payment presence and check cached Authorization Control against doc
 - A missing or unsubmitted linked sales order fails with the order reference.
 - A missing or unsubmitted linked delivery note fails with the delivery reference.
 
+**Edge cases**
+
+- A stock-updating return that emptied the status update list still gets the delivery, pick list and returned quantity updates of [E-ACC-SINV-205](/kb/rules/e-acc-sinv-2/#e-acc-sinv-205) to [E-ACC-SINV-207](/kb/rules/e-acc-sinv-2/#e-acc-sinv-207), because they are added afterwards.
+
 **Porting notes**
 
 - For the shared service behavior see [E-ACC-SINV-674](/kb/rules/e-acc-sinv-6/#e-acc-sinv-674) through [E-ACC-SINV-678](/kb/rules/e-acc-sinv-6/#e-acc-sinv-678).
 
-**Evidence** [sales_invoice.py L563–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L563-L582) `SalesInvoice.on_submit`; [sales_invoice.py L673–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L673-L675) `SalesInvoice.validate_pos_paid_amount`; [sales_invoice.py L1806–1818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1806-L1818) `SalesInvoice.check_prev_docstatus`
+**Evidence** [sales_invoice.py L563–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L563-L582) `SalesInvoice.on_submit`; [sales_invoice.py L673–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L673-L675) `SalesInvoice.validate_pos_paid_amount`; [sales_invoice.py L1806–1818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1806-L1818) `SalesInvoice.check_prev_docstatus`; [sales_invoice.py L570–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L570-L582) `SalesInvoice.on_submit`
 
 **Tests cited** `TestSalesInvoice.test_return_against_over_billed_so_is_not_blocked`, `TestSalesInvoice.test_return_without_update_billed_amount_skips_over_billing_check`
 
@@ -1971,7 +1925,7 @@ Check deferred return cancellation, direct checkout closing and consolidated clo
 
 `state` · trigger `on_cancel` · applies to Sales Invoice · confidence high
 
-Check return payment links then invoke inherited cancellation and check order holds or closure. Clear updater rules on returns skipping order billing. Extend rules and refresh upstream status and delivery billing. Update zero-amount note and order billing only on nonreturns. Cancel withholding next. Only nonreturns check order status, collecting distinct linked orders in encounter order and refusing Closed or On Hold states.
+Check return payment links then invoke inherited cancellation and check order holds or closure. Clear updater rules on returns skipping order billing. Extend rules and refresh upstream status and delivery billing. Update zero-amount note and order billing only on nonreturns. Cancel withholding next. Only nonreturns check order status, collecting distinct linked orders in encounter order and refusing Closed or On Hold states. The inherited cancellation removes the invoice from bank transactions, cancels system-generated Credit Note journals that reference it, cancels its exchange gain or loss journal and common party journal, and, when Accounts Settings `unlink_payment_on_cancellation_of_invoice` is on, unlinks it from payment entries.
 
 **Conditions**
 
@@ -1985,11 +1939,15 @@ Check return payment links then invoke inherited cancellation and check order ho
 4. Update zero-amount note and order billing only on nonreturns.
 5. Cancel withholding next.
 
+**Settings**
+
+- Accounts Settings `unlink_payment_on_cancellation_of_invoice` enables unlinking payment entries.
+
 **Refused when**
 
 - Cancellation stops with the affected orders and their blocking statuses.
 
-**Evidence** [sales_invoice.py L732–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L732-L753) `SalesInvoice.on_cancel`; [selling_controller.py L656–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L656-L659) `SellingController.check_sales_order_on_hold_or_close`; [stock_controller.py L2859–2893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2859-L2893) `StockController.check_for_on_hold_or_closed_status`
+**Evidence** [sales_invoice.py L732–753](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L732-L753) `SalesInvoice.on_cancel`; [selling_controller.py L656–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L656-L659) `SellingController.check_sales_order_on_hold_or_close`; [stock_controller.py L2859–2893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2859-L2893) `StockController.check_for_on_hold_or_closed_status`; [accounts_controller.py L2410–2430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2410-L2430) `AccountsController.on_cancel`; [accounts_controller.py L2392–2408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2392-L2408) `AccountsController.cancel_system_generated_credit_debit_notes`
 
 **Tests cited** `TestSalesInvoice.test_serialized_cancel`, `TestSalesInvoice.test_return_without_update_billed_amount_skips_over_billing_check`
 
@@ -2159,44 +2117,19 @@ Each contribution equals negative quantity times `conversion_factor`.
 
 ---
 
-<a id="e-acc-sinv-208"></a>
-
-### E-ACC-SINV-208 · Customer exposure checks
-
-`validation` · trigger `on_submit` · applies to Sales Invoice · confidence high
-
-On nonopening nonreturns enforce customer credit if order credit checking was bypassed for customer and company or any line lacks both order and delivery references. Pass the bypass decision to the credit service. Always call the overdue billing service for these invoices.
-
-**Conditions**
-
-- On nonopening nonreturns enforce customer credit if order credit checking was bypassed for customer and company or any line lacks both order and delivery references.
-
-**Porting notes**
-
-- For the shared service behavior see [E-ACC-SINV-679](/kb/rules/e-acc-sinv-6/#e-acc-sinv-679) through [E-ACC-SINV-684](/kb/rules/e-acc-sinv-6/#e-acc-sinv-684).
-
-**Evidence** [sales_invoice.py L619–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L619-L624) `SalesInvoice.on_submit`; [sales_invoice.py L884–903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L884-L903) `SalesInvoice.check_credit_limit`; [sales_invoice.py L921–924](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L921-L924) `SalesInvoice.check_overdue_billing_threshold`
-
----
-
 <a id="e-acc-sinv-209"></a>
 
 ### E-ACC-SINV-209 · Remove timesheet invoice links
 
 `state` · trigger `on_cancel` · applies to Sales Invoice · confidence high
 
-For each timesheet reference load the sheet and unlink this invoice name. Bypass post-submission validation and persist all rows directly.
+On cancellation, for each time row of the invoice the Timesheet is loaded, every time log pointing at this invoice has its invoice link cleared, the sheet totals, billed percentage and status are recalculated, and all rows are written directly without the post-submission validation.
 
 **Conditions**
 
-- For each timesheet reference load the sheet and unlink this invoice name.
+- Runs for every row of the invoice timesheet table.
 
-**Steps**
-
-1. For each timesheet reference load the sheet and unlink this invoice name.
-2. Bypass post-submission validation and persist all rows directly.
-
-**Evidence** [sales_invoice.py L905–910](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L905-L910) `SalesInvoice.unlink_sales_invoice_from_timesheets`
+**Evidence** [sales_invoice.py L905–910](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L905-L910) `SalesInvoice.unlink_sales_invoice_from_timesheets`; [timesheet.py L426–434](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L426-L434) `Timesheet.unlink_sales_invoice`
 
 ---
 
@@ -2254,24 +2187,15 @@ Use profile print format or POS Invoice if that format is not disabled. Only wit
 
 ### E-ACC-SINV-212 · Subscription refresh
 
-`state` · trigger `called-by:SalesInvoice.refresh_subscription_status` · applies to Sales Invoice · confidence high
+`state` · trigger `called-by:PaymentEntry.trigger_invoice_update_for_subscriptions` · applies to Sales Invoice · confidence high
 
-Invoke the subscription status service for the linked subscription only. No subscription means no call.
+When the invoice has a `subscription`, the subscription status is recalculated and the Subscription is saved, bypassing permissions. A Payment Entry calls this for every referenced Sales Invoice that has a subscription; an error raised there is caught and logged. An invoice without a subscription does nothing.
 
 **Conditions**
 
-- Invoke the subscription status service for the linked subscription only.
+- `subscription` is set on the invoice.
 
-**Steps**
-
-1. Invoke the subscription status service for the linked subscription only.
-2. No subscription means no call.
-
-**Porting notes**
-
-- The trigger names the callable helper itself. No specific production caller is established by this package.
-
-**Evidence** [sales_invoice.py L962–964](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L962-L964) `SalesInvoice.refresh_subscription_status`
+**Evidence** [sales_invoice.py L962–964](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L962-L964) `SalesInvoice.refresh_subscription_status`; [utils.py L2953–2956](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2953-L2956) `refresh_subscription_status`; [payment_entry.py L606–618](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L606-L618) `PaymentEntry.trigger_invoice_update_for_subscriptions`
 
 ---
 
@@ -2297,7 +2221,7 @@ Only with a profile, use the cached profile to repopulate payment options and re
 
 `state` · trigger `on_submit/before_cancel` · applies to Sales Invoice · confidence high
 
-For each populated sheet link load the sheet, update its matching detail then recalculate amounts and billed percentage. Bypass post-submit validation, derive status and write all records directly.
+For each populated sheet link load the sheet, update its matching detail then recalculate amounts and billed percentage. Bypass post-submit validation, derive status and write all records directly. The billed percentage is billed amount times 100 divided by billable amount when both are positive, otherwise billed hours times 100 divided by billable hours when both are positive, otherwise 0. The sheet status becomes Billed at 100 or more, Partially Billed above 0 and below 100 (both compared at the precision of `per_billed`), and Completed when the sheet itself carries a sales invoice.
 
 **Conditions**
 
@@ -2308,7 +2232,7 @@ For each populated sheet link load the sheet, update its matching detail then re
 1. For each populated sheet link load the sheet, update its matching detail then recalculate amounts and billed percentage.
 2. Bypass post-submit validation, derive status and write all records directly.
 
-**Evidence** [sales_invoice.py L973–982](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L973-L982) `SalesInvoice.update_time_sheet`
+**Evidence** [sales_invoice.py L973–982](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L973-L982) `SalesInvoice.update_time_sheet`; [timesheet.py L173–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L173-L178) `Timesheet.calculate_percentage_billed`; [timesheet.py L184–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/timesheet/timesheet.py#L184-L194) `Timesheet.set_status`
 
 ---
 
@@ -2534,21 +2458,14 @@ Skip all POS defaults unless integer `is_pos` equals 1. Default missing change a
 
 `defaulting` · trigger `called-by:SalesInvoice.set_missing_values` · applies to Sales Invoice · confidence high
 
-Outside validation populate modes, tax category, missing customer and pricing bypass. Use populated profile change account and company address even in validation. Copy currency, letterhead, terms template, company, print heading, write-off account and center, charge template, discount basis and cost center, filling only false fields during validation. Reset conversion rate to zero if currency changed.
+Outside validation populate modes, tax category, missing customer and pricing bypass. Use populated profile change account and company address even in validation. Copy currency, letterhead, terms template, company, print heading, write-off account and center, charge template, discount basis and cost center, filling only false fields during validation. Reset conversion rate to zero if currency changed. Outside validation every field in that list, and the mode table, tax category and pricing rule bypass, take the profile value even when it is empty, so a previously entered value can be cleared. All of this happens only when a profile was loaded; with no profile the invoice keeps its values.
 
 **Conditions**
 
-- Copy currency, letterhead, terms template, company, print heading, write-off account and center, charge template, discount basis and cost center, filling only false fields during validation.
-- Reset conversion rate to zero if currency changed.
+- A POS Profile was loaded for an invoice with `is_pos`.
+- During validation only empty fields are filled from the copied field list.
 
-**Steps**
-
-1. Outside validation populate modes, tax category, missing customer and pricing bypass.
-2. Use populated profile change account and company address even in validation.
-3. Copy currency, letterhead, terms template, company, print heading, write-off account and center, charge template, discount basis and cost center, filling only false fields during validation.
-4. Reset conversion rate to zero if currency changed.
-
-**Evidence** [sales_invoice.py L1136–1169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1136-L1169) `SalesInvoice.set_pos_fields`
+**Evidence** [sales_invoice.py L1136–1169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1136-L1169) `SalesInvoice.set_pos_fields`; [sales_invoice.py L1132–1136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1132-L1136) `SalesInvoice.set_pos_fields`; [sales_invoice.py L1112–1113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1112-L1113) `SalesInvoice.set_pos_fields`
 
 ---
 
@@ -2582,24 +2499,18 @@ Prefer customer default price list then customer group default then profile, usi
 
 `defaulting` · trigger `called-by:SalesInvoice.set_missing_values` · applies to Sales Invoice · confidence high
 
-Outside validation force stock update off when any line has delivery detail, otherwise take the integer profile stock flag. Fill absent terms when a terms template exists and populate empty taxes for a charge template. Return the profile mapping.
+When a POS Profile was loaded and the caller is not validating, `update_stock` is forced to 0 if any item row has a delivery detail, otherwise it takes the profile `update_stock` converted to an integer. In both modes, when a profile was loaded, empty `terms` are read from the chosen terms template and an empty tax table is filled from the chosen tax template. The loaded profile (or an empty mapping) is returned.
 
 **Conditions**
 
-- Outside validation force stock update off when any line has delivery detail, otherwise take the integer profile stock flag.
-- Fill absent terms when a terms template exists and populate empty taxes for a charge template.
-
-**Steps**
-
-1. Outside validation force stock update off when any line has delivery detail, otherwise take the integer profile stock flag.
-2. Fill absent terms when a terms template exists and populate empty taxes for a charge template.
-3. Return the profile mapping.
+- A POS Profile was loaded.
+- The stock flag is changed only outside validation.
 
 **Settings**
 
 - POS Profile `update_stock` supplies the non-delivered default.
 
-**Evidence** [sales_invoice.py L1197–1209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1197-L1209) `SalesInvoice.set_pos_fields`
+**Evidence** [sales_invoice.py L1197–1209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1197-L1209) `SalesInvoice.set_pos_fields`; [sales_invoice.py L1132–1136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1132-L1136) `SalesInvoice.set_pos_fields`
 
 ---
 
@@ -2712,32 +2623,6 @@ Compare linked order and delivery headers by customer, company, project and curr
 
 ---
 
-<a id="e-acc-sinv-232"></a>
-
-### E-ACC-SINV-232 · Reference pricing
-
-`validation` · trigger `validate` · applies to Sales Invoice · confidence high
-
-Only with integer `maintain_same_sales_rate` enabled on a non-return invoke the shared rate comparison for order and delivery document and detail references.
-
-**Conditions**
-
-- Only with integer `maintain_same_sales_rate` enabled on a non-return invoke the shared rate comparison for order and delivery document and detail references.
-
-**Settings**
-
-- Selling Settings `maintain_same_sales_rate` activates comparison.
-
-**Porting notes**
-
-- For the shared service behavior see [E-ACC-SINV-672](/kb/rules/e-acc-sinv-6/#e-acc-sinv-672).
-
-**Evidence** [sales_invoice.py L1294–1300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1294-L1300) `SalesInvoice.validate_with_previous_doc`
-
-**Tests cited** `TestSalesInvoice.test_invalid_rate_without_override`
-
----
-
 <a id="e-acc-sinv-233"></a>
 
 ### E-ACC-SINV-233 · Clear inapplicable discount flag
@@ -2823,9 +2708,9 @@ Outside returns collect referenced delivery details with an originating invoice.
 
 ### E-ACC-SINV-237 · Income account summary
 
-`defaulting` · trigger `validate` · applies to Sales Invoice · confidence high
+`defaulting` · trigger `validate, called-by:RepostAccountingLedger` · applies to Sales Invoice · confidence high
 
-Collect distinct nonempty item income accounts in first occurrence order and join with commas without spaces. Forced refresh also writes the result directly to the invoice.
+Collect distinct nonempty item income accounts in first occurrence order and join with commas without spaces. Forced refresh also writes the result directly to the invoice. Validation only sets the field on the document. The forced variant, which the accounting repost uses, recalculates the list and writes it straight to the stored invoice.
 
 **Conditions**
 
@@ -2908,5 +2793,140 @@ For nonreturn, non-POS, non-debit sales check order then delivery requirements. 
 - A missing required source blocks saving and identifies the document type and item.
 
 **Evidence** [sales_invoice.py L359–360](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L359-L360) `SalesInvoice.validate`; [sales_invoice.py L1379–1401](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1379-L1401) `SalesInvoice.so_dn_required`; [sales_invoice.py L1403–1414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1403-L1414) `SalesInvoice.get_rows_without_delivery_note`
+
+---
+
+<a id="e-acc-sinv-241"></a>
+
+### E-ACC-SINV-241 · Project eligibility
+
+`validation` · trigger `validate` · applies to Sales Invoice · confidence high
+
+With project and customer set, require an existing project whose customer is the same, empty or null. Otherwise skip the lookup.
+
+**Conditions**
+
+- With project and customer set, require an existing project whose customer is the same, empty or null.
+- Otherwise skip the lookup.
+
+**Refused when**
+
+- No matching project causes a customer and project incompatibility error.
+
+**Evidence** [sales_invoice.py L1416–1425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1416-L1425) `SalesInvoice.validate_proj_cust`
+
+**Tests cited** `TestSalesInvoice.test_sales_invoice_with_project_link`
+
+---
+
+<a id="e-acc-sinv-242"></a>
+
+### E-ACC-SINV-242 · Tender enablement and absolute refund cap
+
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice · confidence high
+
+For a return, including a consolidated one, the absolute paid amount plus the absolute write-off amount must not exceed the absolute invoice total (rounded total, or grand total when that is zero) by more than 1.0 divided by 10.0 raised to the grand total precision plus 1.0. Payment modes are also checked for being enabled, see [E-ACC-SINV-673](/kb/rules/e-acc-sinv-6/#e-acc-sinv-673).
+
+**Conditions**
+
+- The cap applies to returns only.
+
+**Refused when**
+
+- Excess strictly above tolerance is rejected as an overpayment including write-off.
+
+**Edge cases**
+
+- See [E-ACC-SINV-673](/kb/rules/e-acc-sinv-6/#e-acc-sinv-673) for the disabled tender refusal.
+
+**Formula**
+
+The tolerated difference equals 1.0 divided by the result of raising 10.0 to the power (grand total precision + 1.0).
+
+**Evidence** [sales_invoice.py L1427–1438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1427-L1438) `SalesInvoice.validate_pos`
+
+**Tests cited** `TestSalesInvoice.test_pos_returns_with_repayment`, `TestSalesInvoice.test_partial_pos_return_refunds_total`
+
+---
+
+<a id="e-acc-sinv-243"></a>
+
+### E-ACC-SINV-243 · Mandatory checkout fields
+
+`validation` · trigger `before_submit` · applies to Sales Invoice, POS Invoice · confidence high
+
+Skip mismatched configured type and runtime-consolidated Sales Invoices. Query required POS Field children under POS Settings directly. Ignore checkbox controls and configured fields that are absent from invoice metadata. Treat null and empty list as empty, stringify other values and accept Text Editor content containing a lowercase image tag opener. Otherwise strip HTML and whitespace and collect empty labels. Sales Invoice calls this check only for a nonzero integer checkout origin flag (`is_created_using_pos`). POS Invoice always calls it.
+
+**Conditions**
+
+- The configured invoice type matches this document.
+- Sales Invoice also requires checkout origin and no runtime consolidation flag.
+- Only required children with POS Settings as both parent and parent type qualify. Skip checkboxes and absent fields.
+
+**Settings**
+
+- POS Settings `invoice_type` and POS Field reqd select the requirements.
+
+**Refused when**
+
+- Missing labels are listed together as mandatory checkout fields with singular or plural wording.
+
+**Evidence** [sales_invoice.py L1440–1474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1440-L1474) `SalesInvoice.validate_mandatory_pos_fields`; [sales_invoice.py L560–561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L560-L561) `SalesInvoice.before_submit`; [pos_invoice.py L243–245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L243-L245) `POSInvoice.before_submit`
+
+**Tests cited** `TestPOSSettings.test_mandatory_pos_field_is_required_on_submit`, `TestPOSSettings.test_mandatory_pos_field_is_required_on_pos_sales_invoice`, `TestPOSSettings.test_mandatory_pos_field_check_does_not_load_pos_settings_document`, `TestPOSSettings.test_required_invoice_field_cannot_be_empty`
+
+---
+
+<a id="e-acc-sinv-244"></a>
+
+### E-ACC-SINV-244 · Direct checkout authorization
+
+`validation` · trigger `validate` · applies to Sales Invoice · confidence high
+
+Require a profile when marked checkout-created. Read checkout invoice type and permit a return even in POS Invoice mode. Validate the opening after these checks. The configured POS invoice type is also stored on the invoice in `invoice_type_in_pos`.
+
+**Conditions**
+
+- Require a profile when marked checkout-created.
+- Validate the opening after these checks.
+
+**Settings**
+
+- POS Settings `invoice_type` controls direct sales.
+
+**Refused when**
+
+- Missing profile prevents marking a checkout transaction.
+- POS Invoice mode blocks direct checkout sales.
+
+**Evidence** [sales_invoice.py L1476–1484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1476-L1484) `SalesInvoice.validate_created_using_pos`
+
+**Tests cited** `TestSalesInvoice.test_pos_sales_invoice_creation_during_pos_invoice_mode`
+
+---
+
+<a id="e-acc-sinv-245"></a>
+
+### E-ACC-SINV-245 · Full payment policy
+
+`validation` · trigger `validate` · applies to Sales Invoice, POS Invoice · confidence high
+
+For submitted nonreturns whose profile disallows partial payment, round numeric paid plus write-off to grand total precision. Compare against nonzero rounded total or grand total. Equality passes. A shortfall prevents submission.
+
+**Conditions**
+
+- The invoice is submitted, is not a return and its profile does not allow partial payment.
+
+**Settings**
+
+- POS Profile `allow_partial_payment` waives the floor.
+
+**Refused when**
+
+- A smaller sum causes a partial-payment refusal.
+
+**Evidence** [sales_invoice.py L1486–1500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1486-L1500) `SalesInvoice.validate_full_payment`
+
+**Tests cited** `TestPOSInvoice.test_partial_payment`, `TestPOSInvoice.test_write_off_counts_as_paid`, `TestPOSInvoice.test_write_off_comparisons_are_rounded`, `TestPOSInvoice.test_split_payment_matching_total_is_full_payment`
 
 ---

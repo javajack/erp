@@ -1,0 +1,39 @@
+{
+ "package": "E-SUPPORT-ETC",
+ "source": "erpnext",
+ "rules": 365,
+ "by_kind": {
+  "naming": 39,
+  "data-model": 81,
+  "permission": 32,
+  "defaulting": 22,
+  "integration": 28,
+  "report": 28,
+  "state": 27,
+  "validation": 40,
+  "calculation": 41,
+  "automation": 27
+ },
+ "india_specific": 0,
+ "confidence": {
+  "high": 361,
+  "medium": 4
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 209,
+ "defs_cited_by_rules": 209,
+ "defs_uncovered": 0,
+ "throw_sites": 61,
+ "throws_uncovered": 0,
+ "doctypes": 39,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 752,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

@@ -1,6 +1,6 @@
 ---
-title: "E-CTL-ACC: rules 361 to 464"
-description: "Rule catalogue for Accounts controller and tax totals, part 4 of 4."
+title: "E-CTL-ACC: rules 365 to 502"
+description: "Rule catalogue for Accounts controller and tax totals, part 4 of 5."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,192 +8,65 @@ pagefind: true
 ---
 
 
-Part 4 of 4 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-ctl-acc-361"></a>
-
-### E-CTL-ACC-361 · Payment mode account
-
-`defaulting` · trigger `client` · applies to Forms with payment modes · confidence high
-
-On payment mode change require company before even checking for an empty mode. Skip an empty mode, otherwise request the cash or bank account by mode and company. Set the payment row account only on a nonempty response.
-
-**Conditions**
-
-- On payment mode change require company before even checking for an empty mode.
-- Skip an empty mode, otherwise request the cash or bank account by mode and company.
-- Set the payment row account only on a nonempty response.
-
-**Steps**
-
-1. On payment mode change require company before even checking for an empty mode.
-2. Skip an empty mode, otherwise request the cash or bank account by mode and company.
-3. Set the payment row account only on a nonempty response.
-
-**Refused when**
-
-- Block lookup without company and request company selection.
-
-**Edge cases**
-
-- On payment mode change require company before even checking for an empty mode.
-- Skip an empty mode, otherwise request the cash or bank account by mode and company.
-
-**Evidence** [accounts.js L259–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L259-L294) `erpnext.accounts.pos.setup`
-
----
-
-<a id="e-ctl-acc-362"></a>
-
-### E-CTL-ACC-362 · Load preview rounding
-
-`defaulting` · trigger `client` · applies to Transaction previews · confidence high
-
-At setup reset applicable rounding accounts. With a company query the regional list using company, empty list and document, appending returned accounts. Independently request the per-row rounding setting.
-
-**Conditions**
-
-- With a company query the regional list using company, empty list and document, appending returned accounts.
-
-**Steps**
-
-1. At setup reset applicable rounding accounts.
-2. With a company query the regional list using company, empty list and document, appending returned accounts.
-3. Independently request the per-row rounding setting.
-
-**Edge cases**
-
-- With a company query the regional list using company, empty list and document, appending returned accounts.
-
-**Porting notes**
-
-- Both requests complete asynchronously and this routine does not await them.
-
-**Evidence** [taxes_and_totals.js L12–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L12-L14) `TaxesAndTotals.setup`; [taxes_and_totals.js L342–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L342-L371) `TaxesAndTotals.fetch_round_off_accounts`
-
----
-
-<a id="e-ctl-acc-363"></a>
-
-### E-CTL-ACC-363 · Preview promotional price
-
-`calculation` · trigger `client` · applies to Transaction previews · confidence high
-
-Start client repricing from numeric list price on every applicable item. Only Sales Order, Quotation and Purchase Order substitute a truthy blanket rate times the conversion factor with a unity fallback. Increase the basis by the margin percentage or add the numeric margin otherwise. Round at margin-inclusive rate precision. A truthy percentage replaces the fixed discount at discount precision. Subtract any discount and write the rate at rate precision through the model.
-
-**Conditions**
-
-- Start client repricing from numeric list price on every applicable item.
-- Only Sales Order, Quotation and Purchase Order substitute a truthy blanket rate times the conversion factor with a unity fallback.
-- Increase the basis by the margin percentage or add the numeric margin otherwise.
-
-**Steps**
-
-1. Start client repricing from numeric list price on every applicable item.
-2. Only Sales Order, Quotation and Purchase Order substitute a truthy blanket rate times the conversion factor with a unity fallback.
-3. Increase the basis by the margin percentage or add the numeric margin otherwise.
-4. Round at margin-inclusive rate precision.
-5. A truthy percentage replaces the fixed discount at discount precision.
-6. Subtract any discount and write the rate at rate precision through the model.
-
-**Formula**
-
-rate = round(`rate_with_margin` − applicable `discount_amount`, rate precision). Percentage discount = `rate_with_margin` × `discount_percentage` / 100.
-
-**Evidence** [taxes_and_totals.js L16–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L16-L48) `TaxesAndTotals.apply_pricing_rule_on_item`; [transaction.js L991–1019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L991-L1019) `TransactionController.price_list_rate`
-
-**Audit** round 1: incomplete, then corrected
-
----
-
-<a id="e-ctl-acc-364"></a>
-
-### E-CTL-ACC-364 · Form recalculation
-
-`automation` · trigger `client` · applies to Transaction previews · confidence high
-
-Calculate discounted totals then await shipping. For sales, point-of-sale and purchase invoices below cancelled status without return calculate advances. For point-of-sale returns on Sales Invoice or POS Invoice await refund allocation then calculate paid amount. Calculate commission then contribution for Quotation, Sales Order, Delivery Note and Sales Invoice. On Purchase Invoice returns with negative grand total above paid amount replace payment with grand total rounded at grand precision. Refresh all fields.
-
-**Conditions**
-
-- For sales, point-of-sale and purchase invoices below cancelled status without return calculate advances.
-- For point-of-sale returns on Sales Invoice or POS Invoice await refund allocation then calculate paid amount.
-- Calculate commission then contribution for Quotation, Sales Order, Delivery Note and Sales Invoice.
-- On Purchase Invoice returns with negative grand total above paid amount replace payment with grand total rounded at grand precision.
-
-**Steps**
-
-1. Calculate discounted totals then await shipping.
-2. For sales, point-of-sale and purchase invoices below cancelled status without return calculate advances.
-3. For point-of-sale returns on Sales Invoice or POS Invoice await refund allocation then calculate paid amount.
-4. Calculate commission then contribution for Quotation, Sales Order, Delivery Note and Sales Invoice.
-5. On Purchase Invoice returns with negative grand total above paid amount replace payment with grand total rounded at grand precision.
-6. Refresh all fields.
-
-**Edge cases**
-
-- For sales, point-of-sale and purchase invoices below cancelled status without return calculate advances.
-- For point-of-sale returns on Sales Invoice or POS Invoice await refund allocation then calculate paid amount.
-- On Purchase Invoice returns with negative grand total above paid amount replace payment with grand total rounded at grand precision.
-
-**Evidence** [taxes_and_totals.js L50–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L50-L89) `TaxesAndTotals.calculate_taxes_and_totals`
-
----
+Part 4 of 5 for [Accounts controller and tax totals](/kb/accounting/e-ctl-acc/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-ctl-acc-365"></a>
 
-### E-CTL-ACC-365 · Preview discount sequence
+### E-CTL-ACC-365 · Preview calculation pipeline
 
 `automation` · trigger `client` · applies to Transaction previews · confidence high
 
-Reset discount flag and run core totals. Filter alternatives only for Quotation, validate conversion, calculate items, initialize taxes, extract exclusive prices, apply mapped discounts, sum items and taxes, reconcile inclusion, calculate totals and clean up. With discount metadata and no mapping set and apply discount. For Grand Total cash or nontrade subtract both discounts from corresponding grand totals, clear adjustments and reround.
+The browser marks the header discount as not yet applied, runs the core totals pipeline, and then applies the header discount when the document type has a `discount_amount` field and no item carries a mapped discount. The core pipeline works on the items of the document, except that for Quotation the totals use only rows that are not marked `is_alternative`.
 
 **Conditions**
 
-- Filter alternatives only for Quotation, validate conversion, calculate items, initialize taxes, extract exclusive prices, apply mapped discounts, sum items and taxes, reconcile inclusion, calculate totals and clean up.
-- With discount metadata and no mapping set and apply discount.
-- For Grand Total cash or nontrade subtract both discounts from corresponding grand totals, clear adjustments and reround.
+- Applying the discount repeats the whole core pipeline with the applied flag set ([E-CTL-ACC-386](/kb/rules/e-ctl-acc-4/#e-ctl-acc-386)).
 
 **Steps**
 
-1. Reset discount flag and run core totals.
-2. Filter alternatives only for Quotation, validate conversion, calculate items, initialize taxes, extract exclusive prices, apply mapped discounts, sum items and taxes, reconcile inclusion, calculate totals and clean up.
-3. With discount metadata and no mapping set and apply discount.
-4. For Grand Total cash or nontrade subtract both discounts from corresponding grand totals, clear adjustments and reround.
+1. Check the exchange rate ([E-CTL-ACC-368](/kb/rules/e-ctl-acc-4/#e-ctl-acc-368)).
+2. Compute item values ([E-CTL-ACC-369](/kb/rules/e-ctl-acc-4/#e-ctl-acc-369)).
+3. Reset tax rows ([E-CTL-ACC-371](/kb/rules/e-ctl-acc-4/#e-ctl-acc-371)).
+4. Extract inclusive taxes from item prices ([E-CTL-ACC-372](/kb/rules/e-ctl-acc-4/#e-ctl-acc-372)).
+5. Apply mapped item discounts ([E-CTL-ACC-366](/kb/rules/e-ctl-acc-4/#e-ctl-acc-366)).
+6. Sum net totals ([E-CTL-ACC-374](/kb/rules/e-ctl-acc-4/#e-ctl-acc-374)).
+7. Compute taxes ([E-CTL-ACC-376](/kb/rules/e-ctl-acc-4/#e-ctl-acc-376) to [E-CTL-ACC-380](/kb/rules/e-ctl-acc-4/#e-ctl-acc-380)).
+8. Reconcile the inclusive-tax difference ([E-CTL-ACC-381](/kb/rules/e-ctl-acc-4/#e-ctl-acc-381)).
+9. Compute grand and rounded totals ([E-CTL-ACC-382](/kb/rules/e-ctl-acc-4/#e-ctl-acc-382), [E-CTL-ACC-383](/kb/rules/e-ctl-acc-4/#e-ctl-acc-383)).
+10. Clear working fields ([E-CTL-ACC-384](/kb/rules/e-ctl-acc-4/#e-ctl-acc-384)).
 
-**Evidence** [taxes_and_totals.js L91–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L91-L130) `TaxesAndTotals.calculate_discounted_totals`; [taxes_and_totals.js L1423–1425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1423-L1425) `TaxesAndTotals.filtered_items`
+**Edge cases**
+
+- Item value computation and inclusive extraction iterate all document items, including Quotation alternatives; only the later totals and tax steps skip them.
+
+**Evidence** [taxes_and_totals.js L91–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L91-L97) `TaxesAndTotals.calculate_discounted_totals`; [taxes_and_totals.js L105–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L105-L130) `TaxesAndTotals._calculate_taxes_and_totals`; [taxes_and_totals.js L1423–1425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1423-L1425) `TaxesAndTotals.filtered_items`
 
 ---
 
 <a id="e-ctl-acc-366"></a>
 
-### E-CTL-ACC-366 · Preview mapped discounts
+### E-CTL-ACC-366 · Preview mapped item discounts
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Only before discount application outside consolidation with some working mapped discount, multiply per-unit amounts by quantity and conversion factor defaulting to unity and round at distributed precision. For nonzero shares reduce rounded net, divide by raw quantity at rate precision, discard raw net and convert. Force Net Total and zero additional percentage then convert the sum rounded at header discount precision.
+Items mapped from a source document may carry `mapped_additional_discount_amount`, a per-stock-unit discount. When the document is not consolidated and any working item has a non-zero value, and before any header discount pass, the browser sets each item `distributed_discount_amount` to that value times stock quantity (`qty` times `conversion_factor`, 1 if empty), rounded. For a non-zero share it lowers `net_amount` by the share, sets `net_rate` to `net_amount` divided by `qty`, discards the unrounded net and converts both to company currency. It then forces `apply_discount_on` to `Net Total`, sets `additional_discount_percentage` to zero and sets `discount_amount` to the sum of the shares, converted as well. The normal header discount step is skipped while any mapping exists.
 
 **Conditions**
 
-- Only before discount application outside consolidation with some working mapped discount, multiply per-unit amounts by quantity and conversion factor defaulting to unity and round at distributed precision.
-- For nonzero shares reduce rounded net, divide by raw quantity at rate precision, discard raw net and convert.
-- Force Net Total and zero additional percentage then convert the sum rounded at header discount precision.
-
-**Steps**
-
-1. Only before discount application outside consolidation with some working mapped discount, multiply per-unit amounts by quantity and conversion factor defaulting to unity and round at distributed precision.
-2. For nonzero shares reduce rounded net, divide by raw quantity at rate precision, discard raw net and convert.
-3. Force Net Total and zero additional percentage then convert the sum rounded at header discount precision.
+- `is_consolidated` is not set.
+- At least one working item has a non-zero mapped amount.
+- The header discount applied flag is off.
 
 **Edge cases**
 
-- Force Net Total and zero additional percentage then convert the sum rounded at header discount precision.
+- An item with a zero share is left unchanged.
+- Here the divisor is `qty`, not the billed quantity that includes rejected units.
 
 **Formula**
 
-`net_rate` = round(adjusted `net_amount` / `qty`, net rate precision).
+distributed_discount_amount = round(mapped_additional_discount_amount × qty × (conversion_factor or 1)). net_amount = round(net_amount − distributed_discount_amount). net_rate = round(net_amount / qty).
 
-**Evidence** [taxes_and_totals.js L132–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L132-L174) `TaxesAndTotals.apply_mapped_additional_discount`
+**Evidence** [taxes_and_totals.js L132–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L132-L174) `TaxesAndTotals.apply_mapped_additional_discount`; [taxes_and_totals.js L106–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L106-L113) `TaxesAndTotals.calculate_discount_amount`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -201,22 +74,17 @@ Only before discount application outside consolidation with some working mapped 
 
 <a id="e-ctl-acc-367"></a>
 
-### E-CTL-ACC-367 · Remove preview mappings
+### E-CTL-ACC-367 · Preview removal of mapped discounts
 
 `state` · trigger `client` · applies to Transaction previews · confidence high
 
-Dropping a nonzero row mapping clears it and zeros header discount only when no document item retains a mapping. Bulk clearing zeros every row mapping without directly touching the header.
+`drop_mapped_discount` acts on one row with a non-zero mapped discount: it zeroes that mapping and, if no row of the document still has one, zeroes the header `discount_amount`. The form calls it when an item code on a row changes and before a row is removed. `clear_mapped_discounts` zeroes the mapping on every row without touching the header; the form calls it when `apply_discount_on` changes to something other than `Net Total`, when a non-zero `additional_discount_percentage` is entered, and when `discount_amount` changes.
 
 **Conditions**
 
-- Dropping a nonzero row mapping clears it and zeros header discount only when no document item retains a mapping.
-- Bulk clearing zeros every row mapping without directly touching the header.
+- A row with no mapped amount is ignored by the single-row removal.
 
-**Edge cases**
-
-- Bulk clearing zeros every row mapping without directly touching the header.
-
-**Evidence** [taxes_and_totals.js L176–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L176-L189) `TaxesAndTotals.drop_mapped_discount`
+**Evidence** [taxes_and_totals.js L176–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L176-L189) `TaxesAndTotals.drop_mapped_discount`; [transaction.js L146–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L146-L187) `<module>`; [transaction.js L805–813](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L805-L813) `<module>`; [transaction.js L1983–1985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1983-L1985) `<module>`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -224,33 +92,23 @@ Dropping a nonzero row mapping clears it and zeros header discount only when no 
 
 <a id="e-ctl-acc-368"></a>
 
-### E-CTL-ACC-368 · Preview conversion
+### E-CTL-ACC-368 · Preview exchange rate check
 
 `validation` · trigger `client` · applies to Transaction previews · confidence high
 
-Round `conversion_rate` to field precision with a current form or nine places otherwise. Only if the result is zero default to unity for equal currencies. Preserve nonzero inputs.
+At the start of each browser calculation `conversion_rate` is rounded to its field precision (or to 9 places when there is no current form). If the result is zero and the document currency equals the company currency, the rate is set to 1. If it is zero for a foreign currency the calculation stops. A non-zero rate is kept as entered.
 
 **Conditions**
 
-- Round `conversion_rate` to field precision with a current form or nine places otherwise.
-- Only if the result is zero default to unity for equal currencies.
-- Preserve nonzero inputs.
-
-**Steps**
-
-1. Round `conversion_rate` to field precision with a current form or nine places otherwise.
-2. Only if the result is zero default to unity for equal currencies.
-3. Preserve nonzero inputs.
+- The fallback applies only when the rounded rate is zero.
 
 **Refused when**
 
-- Reject missing foreign conversion and suggest an exchange record for the currency pair.
+- A zero or missing rate on a foreign-currency document is refused; the user is told the rate is mandatory and that an exchange rate record may be missing for the currency pair.
 
 **Edge cases**
 
-- Round `conversion_rate` to field precision with a current form or nine places otherwise.
-- Only if the result is zero default to unity for equal currencies.
-- Preserve nonzero inputs.
+- The same-currency case is not forced to 1 when the rate is already non-zero.
 
 **Evidence** [taxes_and_totals.js L191–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L191-L215) `TaxesAndTotals.validate_conversion_rate`
 
@@ -258,43 +116,27 @@ Round `conversion_rate` to field precision with a current form or nine places ot
 
 <a id="e-ctl-acc-369"></a>
 
-### E-CTL-ACC-369 · Preview item fields
+### E-CTL-ACC-369 · Preview item amounts, weight and company-currency values
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Before discount application round each item’s Currency and Float fields selected from first-row metadata except `conversion_factor`. Reset the inclusive mapped amount and copy rate to net rate. Only a quantity still undefined after rounding defaults to negative unity on returns or unity otherwise. A missing Float quantity such as Sales Invoice Item quantity already becomes zero during rounding. Use negative unity for a return outside Purchase Receipt without accepted or rejected quantity, then unity for a zero-quantity debit note, otherwise billed quantity under [E-CTL-ACC-370](/kb/rules/e-ctl-acc-4/#e-ctl-acc-370). Multiply rate by that effective quantity and round the product at amount precision for both amount and net amount. Clear item tax and multiply unit weight by stock quantity for total weight. Convert list, ordinary and net rates and both amounts. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+Unless the header discount pass is running, the browser processes every document item. It rounds each Currency and Float field (the field list is taken from the first row type and excludes `conversion_factor`), resets the gross-up of the mapped discount, copies `rate` to `net_rate`, defaults an undefined quantity to -1 on returns and 1 otherwise, and sets `amount` and `net_amount` to `rate` times the effective quantity of [E-CTL-ACC-370](/kb/rules/e-ctl-acc-4/#e-ctl-acc-370) rounded at `amount` precision. It zeroes `item_tax_amount`, sets `total_weight` to `weight_per_unit` times `stock_qty`, and derives the company-currency list rate, rate, amount, net rate and net amount ([E-CTL-ACC-466](/kb/rules/e-ctl-acc-4/#e-ctl-acc-466)).
 
 **Conditions**
 
-- Before discount application round each item’s Currency and Float fields selected from first-row metadata except `conversion_factor`.
-- Only a quantity still undefined after rounding defaults to negative unity on returns or unity otherwise.
-- A missing Float quantity such as Sales Invoice Item quantity already becomes zero during rounding.
-- Use negative unity for a return outside Purchase Receipt without accepted or rejected quantity, then unity for a zero-quantity debit note, otherwise billed quantity under [E-CTL-ACC-370](/kb/rules/e-ctl-acc-4/#e-ctl-acc-370).
-- Multiply rate by that effective quantity and round the product at amount precision for both amount and net amount.
-- Clear item tax and multiply unit weight by stock quantity for total weight.
-- For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+- The header discount applied flag is off.
+- With no items the field list is empty and nothing is processed.
 
-**Steps**
+**Edge cases**
 
-1. Before discount application round each item’s Currency and Float fields selected from first-row metadata except `conversion_factor`.
-2. Reset the inclusive mapped amount and copy rate to net rate.
-3. Only a quantity still undefined after rounding defaults to negative unity on returns or unity otherwise.
-4. A missing Float quantity such as Sales Invoice Item quantity already becomes zero during rounding.
-5. Use negative unity for a return outside Purchase Receipt without accepted or rejected quantity, then unity for a zero-quantity debit note, otherwise billed quantity under [E-CTL-ACC-370](/kb/rules/e-ctl-acc-4/#e-ctl-acc-370).
-6. Multiply rate by that effective quantity and round the product at amount precision for both amount and net amount.
-7. Clear item tax and multiply unit weight by stock quantity for total weight.
-8. Convert list, ordinary and net rates and both amounts.
-9. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
-
-**Settings**
-
-- Both `set_valuation_rate_for_rejected_materials` and `bill_for_rejected_quantity_in_purchase_invoice` must be enabled.
+- The undefined-quantity default is applied after field rounding, and the framework rounding helper turns a missing numeric value into zero, so for a standard Float quantity the default normally never applies.
+- `total_weight` is not rounded here.
 
 **Formula**
 
-Base field = round(rounded source × `conversion_rate`, target precision).
+amount = net_amount = round(rate × effective quantity). total_weight = weight_per_unit × stock_qty.
 
-**Evidence** [taxes_and_totals.js L217–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L217-L229) `TaxesAndTotals.get_item_fields_to_round`; [taxes_and_totals.js L267–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L267-L304) `TaxesAndTotals.calculate_item_values`; [taxes_and_totals.js L231–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L231-L265) `TaxesAndTotals.get_billed_qty`; [model.js L818–831](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/model/model.js#L818-L831) `frappe.model.round_floats_in`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`; [sales_invoice_item.json L203–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json#L203-L204) `<module>`
+**Evidence** [taxes_and_totals.js L217–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L217-L229) `TaxesAndTotals.get_item_fields_to_round`; [taxes_and_totals.js L267–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L267-L294) `TaxesAndTotals.calculate_item_values`; [model.js L818–830](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/model/model.js#L818-L830) `round_floats_in`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -302,36 +144,23 @@ Base field = round(rounded source × `conversion_rate`, target precision).
 
 <a id="e-ctl-acc-370"></a>
 
-### E-CTL-ACC-370 · Preview billed units
+### E-CTL-ACC-370 · Preview billed and effective quantity
 
-`calculation` · trigger `client` · applies to Transaction previews · confidence high
+`calculation` · trigger `client` · applies to item rows · confidence high
 
-Use negative unity for returns outside Purchase Receipt with neither quantity nor rejected units, otherwise unity for zero-quantity debit notes. Normally add rejected units only for stock-updating Purchase Invoice outside internal same-company supply with both boot options enabled. Otherwise use numeric quantity.
-
-**Conditions**
-
-- Use negative unity for returns outside Purchase Receipt with neither quantity nor rejected units, otherwise unity for zero-quantity debit notes.
-- Normally add rejected units only for stock-updating Purchase Invoice outside internal same-company supply with both boot options enabled.
-- Otherwise use numeric quantity.
-
-**Steps**
-
-1. Use negative unity for returns outside Purchase Receipt with neither quantity nor rejected units, otherwise unity for zero-quantity debit notes.
-2. Normally add rejected units only for stock-updating Purchase Invoice outside internal same-company supply with both boot options enabled.
-3. Otherwise use numeric quantity.
+The billed quantity is `qty`, plus `rejected_qty` when all of these hold: the document is a Purchase Invoice with `update_stock`, it is not an internal supplier transfer within the same company (`is_internal_supplier` with `represents_company` equal to `company`), and both rejected-quantity boot defaults are on. The effective quantity used for item amounts is different in two cases: it is -1 for a return, other than a Purchase Receipt, on a row with neither quantity nor rejected quantity, and it is 1 for a zero-quantity row of a debit note (`is_debit_note`). Otherwise it equals the billed quantity.
 
 **Settings**
 
-- Both `set_valuation_rate_for_rejected_materials` and `bill_for_rejected_quantity_in_purchase_invoice` must be enabled.
+- `set_valuation_rate_for_rejected_materials` and `bill_for_rejected_quantity_in_purchase_invoice` (read from the browser system defaults) must both be on to bill rejected units.
 
 **Edge cases**
 
-- Use negative unity for returns outside Purchase Receipt with neither quantity nor rejected units, otherwise unity for zero-quantity debit notes.
-- Otherwise use numeric quantity.
+- The return case is tested before the debit note case.
 
 **Formula**
 
-Billed units = `qty` + eligible `rejected_qty`.
+billed quantity = qty + rejected_qty when eligible, else qty.
 
 **Evidence** [taxes_and_totals.js L231–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L231-L265) `TaxesAndTotals.get_billed_qty`
 
@@ -339,26 +168,15 @@ Billed units = `qty` + eligible `rejected_qty`.
 
 <a id="e-ctl-acc-371"></a>
 
-### E-CTL-ACC-371 · Preview tax reset
+### E-CTL-ACC-371 · Preview reset of tax rows
 
 `state` · trigger `client` · applies to Transaction previews · confidence high
 
-Clear `item_wise_tax_detail` unless `dont_recompute_tax`. Reset net, total, after-discount amount and current-item amount and fraction accumulators. Clear original tax unless Actual or applied Grand Total discount. Before discount application validate charge and inclusion after resets. Round each row.
+Before computing taxes the browser resets every tax row. It clears `item_wise_tax_detail` unless the row has `dont_recompute_tax`, and zeroes `net_amount`, `total`, `tax_amount_after_discount_amount` and the per-item working amounts and fractions. It also zeroes `tax_amount`, except for `Actual` rows and except during the header discount pass on `Grand Total`. On the first pass only it runs the reference and inclusive checks ([E-CTL-ACC-357](/kb/rules/e-ctl-acc-3/#e-ctl-acc-357), [E-CTL-ACC-359](/kb/rules/e-ctl-acc-3/#e-ctl-acc-359)) for each row. Finally it rounds every Currency and Float field of the row.
 
-**Conditions**
+**Refused when**
 
-- Clear `item_wise_tax_detail` unless `dont_recompute_tax`.
-- Reset net, total, after-discount amount and current-item amount and fraction accumulators.
-- Clear original tax unless Actual or applied Grand Total discount.
-- Before discount application validate charge and inclusion after resets.
-
-**Steps**
-
-1. Clear `item_wise_tax_detail` unless `dont_recompute_tax`.
-2. Reset net, total, after-discount amount and current-item amount and fraction accumulators.
-3. Clear original tax unless Actual or applied Grand Total discount.
-4. Before discount application validate charge and inclusion after resets.
-5. Round each row.
+- Any reference or inclusive-tax check of [E-CTL-ACC-357](/kb/rules/e-ctl-acc-3/#e-ctl-acc-357) or [E-CTL-ACC-359](/kb/rules/e-ctl-acc-3/#e-ctl-acc-359) that fails stops the calculation.
 
 **Evidence** [taxes_and_totals.js L306–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L306-L340) `TaxesAndTotals.initialize_taxes`
 
@@ -406,36 +224,20 @@ Raw net = (amount − sum of unit intercepts × `qty`) / (1 + total tax slope).
 
 <a id="e-ctl-acc-373"></a>
 
-### E-CTL-ACC-373 · Preview tax coefficients
+### E-CTL-ACC-373 · Preview inclusive-tax coefficients per tax row
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Prefer account override rounded at rate precision to row rate and preserve `N/A`. For excluded or exclusive charges use zero coefficients. Net percentage contributes slope only, previous amount or total scales the referenced row or cumulative coefficient pair, and quantity contributes rate as intercept. For custom charges use registered `taxable_base_resolvers` by charge type or net amount. Negate both coefficients for deductions.
+For each item and tax row the browser expresses an inclusive tax as a slope times the net amount plus a per-unit intercept. Exclusive rows and rows marked not applicable give zero for both. `On Net Total` gives slope rate over 100. `On Previous Row Amount` multiplies the referenced row slope and intercept by rate over 100, and `On Previous Row Total` does the same with the referenced cumulative slope and intercept. `On Item Quantity` gives intercept equal to the rate. Any other charge type gives an intercept of rate over 100 times the resolved base divided by `qty` (1 if zero). A `Deduct` row negates both.
 
 **Conditions**
 
-- Prefer account override rounded at rate precision to row rate and preserve `N/A`.
-- For excluded or exclusive charges use zero coefficients.
-- Net percentage contributes slope only, previous amount or total scales the referenced row or cumulative coefficient pair, and quantity contributes rate as intercept.
-- For custom charges use registered `taxable_base_resolvers` by charge type or net amount.
-- Negate both coefficients for deductions.
-
-**Steps**
-
-1. Prefer account override rounded at rate precision to row rate and preserve `N/A`.
-2. For excluded or exclusive charges use zero coefficients.
-3. Net percentage contributes slope only, previous amount or total scales the referenced row or cumulative coefficient pair, and quantity contributes rate as intercept.
-4. For custom charges use registered `taxable_base_resolvers` by charge type or net amount.
-5. Negate both coefficients for deductions.
-
-**Edge cases**
-
-- Prefer account override rounded at rate precision to row rate and preserve `N/A`.
-- For excluded or exclusive charges use zero coefficients.
+- `included_in_print_rate` is set on the tax row.
+- The rate is the item tax override for the account when the map has that account (rounded at `rate` precision, or the not-applicable marker `N/A`), otherwise the row rate.
 
 **Formula**
 
-Percentage multiplier = rate / 100. Custom intercept = multiplier × resolved base / (`qty` or 1).
+custom intercept = (rate / 100 × base) / (qty or 1).
 
 **Evidence** [taxes_and_totals.js L443–501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L443-L501) `TaxesAndTotals.get_current_tax_fraction`; [taxes_and_totals.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L4-L4) `<module>`
 
@@ -443,27 +245,26 @@ Percentage multiplier = rate / 100. Custom intercept = multiplier × resolved ba
 
 <a id="e-ctl-acc-374"></a>
 
-### E-CTL-ACC-374 · Preview totals before freight
+### E-CTL-ACC-374 · Preview net totals and shipping call
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Sum working quantity and gross and net amounts in both currencies from zero and round monetary totals. For shipping skip point-of-sale, otherwise round totals again and invoke shipping when the field is defined.
+The browser sets `total_qty`, `total`, `base_total`, `net_total` and `base_net_total` to the sums of `qty`, `amount`, `base_amount`, `net_amount` and `base_net_amount` over the working items and rounds the four money totals. After the discounted calculation, shipping is handled once: nothing happens on a point-of-sale document (`is_pos`); otherwise the four totals are rounded again and the form `shipping_rule` routine is called when the document type has a `shipping_rule` field.
 
 **Conditions**
 
-- Sum working quantity and gross and net amounts in both currencies from zero and round monetary totals.
-- For shipping skip point-of-sale, otherwise round totals again and invoke shipping when the field is defined.
+- Shipping is skipped when `is_pos` is set.
 
 **Edge cases**
 
-- Sum working quantity and gross and net amounts in both currencies from zero and round monetary totals.
-- For shipping skip point-of-sale, otherwise round totals again and invoke shipping when the field is defined.
+- `total_qty` is not rounded here.
+- Quotation alternative rows are not in the sums.
 
 **Formula**
 
-Each aggregate = sum of the matching working row values.
+net_total = Σ net_amount; total = Σ amount; total_qty = Σ qty.
 
-**Evidence** [taxes_and_totals.js L503–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L503-L533) `TaxesAndTotals.calculate_net_total`
+**Evidence** [taxes_and_totals.js L503–533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L503-L533) `TaxesAndTotals.calculate_net_total`; [taxes_and_totals.js L50–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L50-L52) `TaxesAndTotals.calculate_taxes_and_totals`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -471,34 +272,22 @@ Each aggregate = sum of the matching working row values.
 
 <a id="e-ctl-acc-375"></a>
 
-### E-CTL-ACC-375 · Preview item tax additions
+### E-CTL-ACC-375 · Preview adds tax rows from an item tax template
 
 `defaulting` · trigger `client` · applies to Transaction previews · confidence high
 
-With populated map and enabled default decode text if necessary. Skip `N/A` and existing accounts. Add missing On Net Total rows at zero rate with the item template marker.
-
-**Conditions**
-
-- With populated map and enabled default decode text if necessary.
-- Skip `N/A` and existing accounts.
-- Add missing On Net Total rows at zero rate with the item template marker.
-
-**Steps**
-
-1. With populated map and enabled default decode text if necessary.
-2. Skip `N/A` and existing accounts.
-3. Add missing On Net Total rows at zero rate with the item template marker.
+After item details or an item tax template are fetched, the browser adds missing tax rows for the accounts in the item tax map. It acts only when the map is present and the default `add_taxes_from_item_tax_template` is on, decoding the map if it is text. For every account that is not marked `N/A` and not already among the tax rows, it appends a row with `charge_type` `On Net Total`, that `account_head`, `rate` 0 and `set_by_item_tax_template` set.
 
 **Settings**
 
-- The `add_taxes_from_item_tax_template` default enables this step.
+- Default `add_taxes_from_item_tax_template` enables the step.
 
 **Edge cases**
 
-- Skip `N/A` and existing accounts.
-- Add missing On Net Total rows at zero rate with the item template marker.
+- The row rate stays 0; the effective rate comes from each item tax map.
+- The browser sets no category, deduction direction or description on the appended row, unlike the server insertion in [E-CTL-ACC-216](/kb/rules/e-ctl-acc-2/#e-ctl-acc-216).
 
-**Evidence** [taxes_and_totals.js L535–558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L535-L558) `TaxesAndTotals.add_taxes_from_item_tax_template`; [taxes_and_totals.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L4-L4) `<module>`
+**Evidence** [taxes_and_totals.js L535–558](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L535-L558) `TaxesAndTotals.add_taxes_from_item_tax_template`; [taxes_and_totals.js L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L4-L4) `<module>`; [transaction.js L885–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L885-L893) `<module>`
 
 ---
 
@@ -541,25 +330,15 @@ Actual share = rounded charge × item net / eligible net when denominator is non
 
 <a id="e-ctl-acc-377"></a>
 
-### E-CTL-ACC-377 · Preview reference fallback
+### E-CTL-ACC-377 · Preview previous-row reference default
 
 `defaulting` · trigger `client` · applies to Transaction previews · confidence high
 
-Return zero tax and taxable amount immediately for an excluded rate. For previous amount or total default a missing `row_id` to the immediately preceding index.
-
-**Conditions**
-
-- Return zero tax and taxable amount immediately for an excluded rate.
-- For previous amount or total default a missing `row_id` to the immediately preceding index.
+When the preview computes the tax of one item on one tax row, a row whose item tax map marks the account `N/A` returns zero tax and zero taxable amount before any other check. For `On Previous Row Amount` and `On Previous Row Total`, the first tax row is refused, and a row with no `row_id` is given the index of the row directly above, which is written back to the row.
 
 **Refused when**
 
-- Reject previous-row charges at index one even without a reference.
-
-**Edge cases**
-
-- Return zero tax and taxable amount immediately for an excluded rate.
-- For previous amount or total default a missing `row_id` to the immediately preceding index.
+- A previous-row charge type on tax row index 1 is refused, whatever its `row_id`.
 
 **Evidence** [taxes_and_totals.js L725–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L725-L746) `TaxesAndTotals.get_current_tax_amount`
 
@@ -567,35 +346,22 @@ Return zero tax and taxable amount immediately for an excluded rate. For previou
 
 <a id="e-ctl-acc-378"></a>
 
-### E-CTL-ACC-378 · Preview variable tax
+### E-CTL-ACC-378 · Preview tax amount by charge type
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-For net taxes use raw net if included and nonnull, otherwise item net, reporting taxable net only with a map entry. Use referenced item tax or cumulative item total for previous charges. Quantity charges leave taxable net zero. Custom charges report the resolved base.
-
-**Conditions**
-
-- For net taxes use raw net if included and nonnull, otherwise item net, reporting taxable net only with a map entry.
-- Use referenced item tax or cumulative item total for previous charges.
-- Quantity charges leave taxable net zero.
-
-**Steps**
-
-1. For net taxes use raw net if included and nonnull, otherwise item net, reporting taxable net only with a map entry.
-2. Use referenced item tax or cumulative item total for previous charges.
-3. Quantity charges leave taxable net zero.
-4. Custom charges report the resolved base.
+For one item and tax row the browser computes the tax and the taxable amount by charge type. `On Net Total` uses the unrounded net of the item when the tax is inclusive and that value exists, otherwise `net_amount`; the taxable amount is reported only when the account appears in the item tax map. `On Previous Row Amount` applies the rate to the referenced row tax on this item. `On Previous Row Total` applies it to the referenced row running total for this item. `On Item Quantity` is rate times `qty` with no taxable amount. Other charge types apply the rate to the resolved base ([E-CTL-ACC-467](/kb/rules/e-ctl-acc-4/#e-ctl-acc-467)), which is also the taxable amount. `Actual` distribution is [E-CTL-ACC-376](/kb/rules/e-ctl-acc-4/#e-ctl-acc-376).
 
 **Edge cases**
 
-- For net taxes use raw net if included and nonnull, otherwise item net, reporting taxable net only with a map entry.
-- Quantity charges leave taxable net zero.
+- `On Item Quantity` uses `qty`, not billed quantity.
+- The referenced previous amount is the value stored before the `Valuation` and `Deduct` adjustments, so it is unsigned by those settings.
 
 **Formula**
 
-Tax = rate × basis / 100 except quantity where tax = rate × `qty`.
+tax = rate / 100 × base; for On Item Quantity, tax = rate × qty.
 
-**Evidence** [taxes_and_totals.js L758–787](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L758-L787) `TaxesAndTotals.get_current_tax_amount`
+**Evidence** [taxes_and_totals.js L758–787](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L758-L787) `TaxesAndTotals.get_current_tax_amount`; [taxes_and_totals.js L600–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L600-L635) `TaxesAndTotals.calculate_taxes`
 
 **Audit** round 1: faithful, then none-needed
 
@@ -603,30 +369,15 @@ Tax = rate × basis / 100 except quantity where tax = rate × `qty`.
 
 <a id="e-ctl-acc-379"></a>
 
-### E-CTL-ACC-379 · Preview tax direction
+### E-CTL-ACC-379 · Preview accumulation of item taxes and running totals
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Accumulate original tax and net except Actual or a discounted Grand Total pass. Save current item tax and add to discounted amount before sign changes. For item totals with category omit Valuation and negate Deduct. For cumulative document rows omit Valuation and negate Deduct regardless of category presence. Round cumulative row totals at row precision.
-
-**Conditions**
-
-- Accumulate original tax and net except Actual or a discounted Grand Total pass.
-- Save current item tax and add to discounted amount before sign changes.
-- For item totals with category omit Valuation and negate Deduct.
-- For cumulative document rows omit Valuation and negate Deduct regardless of category presence.
-
-**Steps**
-
-1. Accumulate original tax and net except Actual or a discounted Grand Total pass.
-2. Save current item tax and add to discounted amount before sign changes.
-3. For item totals with category omit Valuation and negate Deduct.
-4. For cumulative document rows omit Valuation and negate Deduct regardless of category presence.
-5. Round cumulative row totals at row precision.
+For each item and tax row the browser adds the item tax and taxable amount to the row `tax_amount` and `net_amount`, except for `Actual` rows and except during the header discount pass on `Grand Total`. It always records the item tax for later reference and adds it to `tax_amount_after_discount_amount`. When the row has a `category`, a `Valuation` tax then counts as zero and a `Deduct` tax is negated in the item running total; without a category neither adjustment happens there. The item running total is the item net plus this value on the first row, and the previous row running total plus it afterwards. The document-level `total` of each row is `net_total` (or the previous row `total`) plus the after-discount tax, with `Valuation` counted as zero and `Deduct` negated whether or not a category exists, rounded at `total` precision.
 
 **Formula**
 
-Running total = preceding cumulative value or starting net plus signed charge.
+total[i] = round(total[i−1] (or net_total) + signed tax_amount_after_discount_amount[i]).
 
 **Evidence** [taxes_and_totals.js L600–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L600-L635) `TaxesAndTotals.calculate_taxes`; [taxes_and_totals.js L679–694](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L679-L694) `TaxesAndTotals.set_cumulative_total`
 
@@ -634,36 +385,24 @@ Running total = preceding cumulative value or starting net plus signed charge.
 
 <a id="e-ctl-acc-380"></a>
 
-### E-CTL-ACC-380 · Preview charge rounding
+### E-CTL-ACC-380 · Preview tax rounding and discount bookkeeping
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-For Grand Total with discount amount, percentage or applied flag, build cumulative totals, first rounding discounted tax at the first tax row’s tax amount precision on the applied pass. Save the final total before distribution or round the discrepancy at grand precision afterwards. In each build start at net, add discounted tax with valuation-only rows zeroed and deductions reversed, and round the running sum at each row’s total precision. For every row round both transaction taxes to integers for listed accounts, then both at `tax_amount` precision and net at its own precision for all accounts. Convert those fields, round both listed base taxes to integers, rebuild cumulative totals and convert them. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+After all items, when `apply_discount_on` is `Grand Total` and the discount pass is running or `discount_amount` or `additional_discount_percentage` is set, the browser first builds running totals. On the discount pass each row after-discount tax is rounded first at the `tax_amount` precision of the first tax row. Before distribution the last running total is stored as the distribution total; on the discount pass the discrepancy becomes the stored total minus `discount_amount` minus the new last total, rounded at grand total precision. Then every row is finalised in order: accounts on the round-off list have `tax_amount` and the after-discount amount rounded to integers with `Math.round`; all rows are rounded at field precision; amounts are converted to company currency; listed accounts have the two base amounts rounded to integers; the running `total` is rebuilt and converted.
 
-**Conditions**
+**Edge cases**
 
-- For Grand Total with discount amount, percentage or applied flag, build cumulative totals, first rounding discounted tax at the first tax row’s tax amount precision on the applied pass.
-- Save the final total before distribution or round the discrepancy at grand precision afterwards.
-- In each build start at net, add discounted tax with valuation-only rows zeroed and deductions reversed, and round the running sum at each row’s total precision.
-- For every row round both transaction taxes to integers for listed accounts, then both at `tax_amount` precision and net at its own precision for all accounts.
-- For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
-
-**Steps**
-
-1. For Grand Total with discount amount, percentage or applied flag, build cumulative totals, first rounding discounted tax at the first tax row’s tax amount precision on the applied pass.
-2. Save the final total before distribution or round the discrepancy at grand precision afterwards.
-3. In each build start at net, add discounted tax with valuation-only rows zeroed and deductions reversed, and round the running sum at each row’s total precision.
-4. For every row round both transaction taxes to integers for listed accounts, then both at `tax_amount` precision and net at its own precision for all accounts.
-5. Convert those fields, round both listed base taxes to integers, rebuild cumulative totals and convert them.
-6. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+- When any tax is inclusive, the discrepancy computed here is later replaced by the inclusive reconciliation of [E-CTL-ACC-381](/kb/rules/e-ctl-acc-4/#e-ctl-acc-381).
+- The round-off list comes from [E-CTL-ACC-362](/kb/rules/e-ctl-acc-3/#e-ctl-acc-362).
 
 **Porting notes**
 
-- Browser integer ties round toward positive infinity.
+- `Math.round` rounds ties toward positive infinity and ignores the configured rounding method.
 
 **Formula**
 
-Discrepancy = round(saved total − `discount_amount` − final total, grand precision).
+discrepancy = round(distribution total − discount_amount − last total, grand total precision).
 
 **Evidence** [taxes_and_totals.js L637–677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L637-L677) `TaxesAndTotals.calculate_taxes`; [taxes_and_totals.js L789–808](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L789-L808) `TaxesAndTotals.round_off_totals`; [taxes_and_totals.js L679–693](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L679-L693) `TaxesAndTotals.set_cumulative_total`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
 
@@ -673,31 +412,24 @@ Discrepancy = round(saved total − `discount_amount` − final total, grand pre
 
 <a id="e-ctl-acc-381"></a>
 
-### E-CTL-ACC-381 · Preview inclusive residual
+### E-CTL-ACC-381 · Preview inclusive-tax rounding reconciliation
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Require at least one numerically included tax, otherwise leave the adjustment unchanged. Select excluded rows by raw falsiness, reverse deductions and treat missing mapped amounts as zero. With included taxes start at total plus exclusive signed discounted taxes excluding valuation, subtract last total rounded at grand precision, inclusive mapped discounts and any applied discount. Round at adjustment precision and keep only nonzero differences within tolerance. Add to a truthy distribution total before discount. The legacy entry delegates here.
+If at least one tax is inclusive, the browser computes the difference between what the printed prices imply and the last running total: `total` plus the after-discount amounts of exclusive rows (`Valuation` as zero, `Deduct` negated), minus the last row `total` rounded at grand total precision, minus the grossed-up mapped discounts of the working items, and minus `discount_amount` on the discount pass. The difference is rounded at `rounding_adjustment` precision. If it is non-zero and its magnitude is at most 5 divided by 10 to the power of the last row `tax_amount` precision it becomes the grand total correction; otherwise the correction is set to zero. Before distribution, a truthy distribution total is increased by the correction. The old method name `manipulate_grand_total_for_inclusive_tax` only delegates here.
 
 **Conditions**
 
-- Require at least one numerically included tax, otherwise leave the adjustment unchanged.
-- With included taxes start at total plus exclusive signed discounted taxes excluding valuation, subtract last total rounded at grand precision, inclusive mapped discounts and any applied discount.
-- Round at adjustment precision and keep only nonzero differences within tolerance.
-- Add to a truthy distribution total before discount.
+- The document has taxes and at least one has `included_in_print_rate`.
 
-**Steps**
+**Edge cases**
 
-1. Require at least one numerically included tax, otherwise leave the adjustment unchanged.
-2. Select excluded rows by raw falsiness, reverse deductions and treat missing mapped amounts as zero.
-3. With included taxes start at total plus exclusive signed discounted taxes excluding valuation, subtract last total rounded at grand precision, inclusive mapped discounts and any applied discount.
-4. Round at adjustment precision and keep only nonzero differences within tolerance.
-5. Add to a truthy distribution total before discount.
-6. The legacy entry delegates here.
+- With no inclusive tax the discrepancy from [E-CTL-ACC-380](/kb/rules/e-ctl-acc-4/#e-ctl-acc-380) is left as it is.
+- An out-of-tolerance difference also discards that earlier discrepancy.
 
 **Formula**
 
-Tolerance = 5 / 10 raised to last tax amount precision.
+diff = round(total + Σ exclusive signed tax − round(last total) − Σ mapped gross discount − applied discount_amount). Accept when |diff| ≤ 5 / 10^precision.
 
 **Evidence** [taxes_and_totals.js L810–867](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L810-L867) `TaxesAndTotals.round_off_base_values`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`
 
@@ -705,35 +437,19 @@ Tolerance = 5 / 10 raised to last tax amount precision.
 
 <a id="e-ctl-acc-382"></a>
 
-### E-CTL-ACC-382 · Preview grand totals
+### E-CTL-ACC-382 · Preview grand total and tax totals
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Use final tax total plus correction or net without taxes. For Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice convert grand only with nonzero rounded charges. Else bucket Total and Valuation and Total discounted charges by Add versus others, round buckets and convert grand if either is nonzero. Fall back to base net in both branches. Convert charge totals, round both grand totals then apply payable rounding. On the separate-bucket path clear both amounts before summing, including with no taxes. Convert each bucket even when they cancel. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+`grand_total` is the last tax row `total` plus the correction, or `net_total` without taxes. `total_taxes_and_charges` is grand total minus net total minus the correction, rounded. On Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, `base_grand_total` is the converted grand total when the tax total is non-zero, otherwise `base_net_total`. On other documents the browser resets `taxes_and_charges_added` and `taxes_and_charges_deducted`, sums the after-discount amounts of rows of category `Total` or `Valuation and Total` into added (for `Add`) or deducted (otherwise), rounds both, sets the base grand total to the converted grand total if either is non-zero and `base_net_total` otherwise, and converts both sums. It then converts the tax total, rounds both grand totals and computes the rounded total ([E-CTL-ACC-383](/kb/rules/e-ctl-acc-4/#e-ctl-acc-383)).
 
-**Conditions**
+**Edge cases**
 
-- Use final tax total plus correction or net without taxes.
-- For Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice convert grand only with nonzero rounded charges.
-- Else bucket Total and Valuation and Total discounted charges by Add versus others, round buckets and convert grand if either is nonzero.
-- On the separate-bucket path clear both amounts before summing, including with no taxes.
-- Convert each bucket even when they cancel.
-- For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
-
-**Steps**
-
-1. Use final tax total plus correction or net without taxes.
-2. For Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice convert grand only with nonzero rounded charges.
-3. Else bucket Total and Valuation and Total discounted charges by Add versus others, round buckets and convert grand if either is nonzero.
-4. Fall back to base net in both branches.
-5. Convert charge totals, round both grand totals then apply payable rounding.
-6. On the separate-bucket path clear both amounts before summing, including with no taxes.
-7. Convert each bucket even when they cancel.
-8. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+- On purchase-type documents, equal non-zero additions and deductions still take the converted grand total because the test is on either bucket.
 
 **Formula**
 
-Charges = round(grand total − net − correction, charges precision).
+total_taxes_and_charges = round(grand_total − net_total − correction).
 
 **Evidence** [taxes_and_totals.js L869–934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L869-L934) `TaxesAndTotals.calculate_totals`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
 
@@ -741,37 +457,23 @@ Charges = round(grand total − net − correction, charges precision).
 
 <a id="e-ctl-acc-383"></a>
 
-### E-CTL-ACC-383 · Preview payable rounding
+### E-CTL-ACC-383 · Preview rounded total and rounding adjustment
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Prefer local `disable_rounded_total` metadata to system fallback. When rounded fields exist clear rounded and adjustment if disabled or use smallest currency fraction at rounded precision and round the difference at adjustment precision. Convert both then derive base adjustment from base rounded less base grand for nonzero adjustment. Otherwise for nonzero rounded derive base rounded from base grand plus base adjustment at destination precision.
+The browser takes `disable_rounded_total` from the document when the type has that field, otherwise from the system default. When the type has a `rounded_total` field: if disabled, `rounded_total` and `rounding_adjustment` are zero; otherwise `rounded_total` is the grand total rounded to the currency smallest fraction ([E-CTL-ACC-425](/kb/rules/e-ctl-acc-4/#e-ctl-acc-425)) and `rounding_adjustment` is rounded total minus grand total. Both are converted to company currency. If the adjustment is non-zero, `base_rounding_adjustment` is then replaced by `base_rounded_total` minus `base_grand_total`. If the adjustment is zero and the rounded total is non-zero, `base_rounded_total` is replaced by `base_grand_total` plus `base_rounding_adjustment`.
 
 **Conditions**
 
-- When rounded fields exist clear rounded and adjustment if disabled or use smallest currency fraction at rounded precision and round the difference at adjustment precision.
-- Convert both then derive base adjustment from base rounded less base grand for nonzero adjustment.
-- Otherwise for nonzero rounded derive base rounded from base grand plus base adjustment at destination precision.
-
-**Steps**
-
-1. Prefer local `disable_rounded_total` metadata to system fallback.
-2. When rounded fields exist clear rounded and adjustment if disabled or use smallest currency fraction at rounded precision and round the difference at adjustment precision.
-3. Convert both then derive base adjustment from base rounded less base grand for nonzero adjustment.
-4. Otherwise for nonzero rounded derive base rounded from base grand plus base adjustment at destination precision.
+- Nothing is computed for document types without `rounded_total`.
 
 **Settings**
 
-- System `disable_rounded_total` applies without a local field.
-
-**Edge cases**
-
-- Prefer local `disable_rounded_total` metadata to system fallback.
-- Otherwise for nonzero rounded derive base rounded from base grand plus base adjustment at destination precision.
+- System default `disable_rounded_total` applies to types without their own field.
 
 **Formula**
 
-Adjustment = `rounded_total` − `grand_total`.
+rounding_adjustment = round(rounded_total − grand_total). base_rounding_adjustment = round(base_rounded_total − base_grand_total) when adjustment ≠ 0.
 
 **Evidence** [taxes_and_totals.js L936–976](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L936-L976) `TaxesAndTotals.set_rounded_total`
 
@@ -781,23 +483,11 @@ Adjustment = `rounded_total` − `grand_total`.
 
 <a id="e-ctl-acc-384"></a>
 
-### E-CTL-ACC-384 · Clear preview working fields
+### E-CTL-ACC-384 · Preview clears words and temporary fields
 
 `state` · trigger `client` · applies to Transaction previews · confidence high
 
-Blank both amounts in words. Remove `item_tax_amount` from all rows if unsupported by first item metadata. Remove current-item tax, grand and fractional fields from every tax, also removing `tax_amount_after_discount_amount` if unsupported by first tax metadata.
-
-**Conditions**
-
-- Blank both amounts in words.
-- Remove `item_tax_amount` from all rows if unsupported by first item metadata.
-- Remove current-item tax, grand and fractional fields from every tax, also removing `tax_amount_after_discount_amount` if unsupported by first tax metadata.
-
-**Steps**
-
-1. Blank both amounts in words.
-2. Remove `item_tax_amount` from all rows if unsupported by first item metadata.
-3. Remove current-item tax, grand and fractional fields from every tax, also removing `tax_amount_after_discount_amount` if unsupported by first tax metadata.
+At the end of each pipeline run the browser blanks `in_words` and `base_in_words`. If the item document type has no `item_tax_amount` field, that property is removed from every item. From every tax row it removes the four per-item working values, and also `tax_amount_after_discount_amount` when the tax document type has no such field.
 
 **Evidence** [taxes_and_totals.js L978–1014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L978-L1014) `TaxesAndTotals._cleanup`
 
@@ -805,32 +495,23 @@ Blank both amounts in words. Remove `item_tax_amount` from all rows if unsupport
 
 <a id="e-ctl-acc-385"></a>
 
-### E-CTL-ACC-385 · Preview header discount
+### E-CTL-ACC-385 · Preview header discount amount
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Require discount metadata and no mapped working discount outside consolidation. For nonzero percentage compute the amount from the normalized selected field at discount precision. Reset base and distributed discounts first. Convert a nonzero amount at base precision and skip distribution for Grand Total cash or nontrade discounts.
-
-**Conditions**
-
-- Require discount metadata and no mapped working discount outside consolidation.
-- For nonzero percentage compute the amount from the normalized selected field at discount precision.
-- Convert a nonzero amount at base precision and skip distribution for Grand Total cash or nontrade discounts.
-
-**Steps**
-
-1. Require discount metadata and no mapped working discount outside consolidation.
-2. For nonzero percentage compute the amount from the normalized selected field at discount precision.
-3. Reset base and distributed discounts first.
-4. Convert a nonzero amount at base precision and skip distribution for Grand Total cash or nontrade discounts.
+When the document type has `discount_amount` and no mapped discount exists, a truthy `additional_discount_percentage` overwrites `discount_amount` with that percentage of the field named by `apply_discount_on` (grand or net total), rounded. The browser then zeroes `base_discount_amount` and every item `distributed_discount_amount`. For a non-zero discount it requires `apply_discount_on`, sets `base_discount_amount` to the converted amount, and stops without distributing when the basis is `Grand Total` with `is_cash_or_non_trade_discount` ([E-CTL-ACC-465](/kb/rules/e-ctl-acc-4/#e-ctl-acc-465)). Otherwise distribution follows ([E-CTL-ACC-386](/kb/rules/e-ctl-acc-4/#e-ctl-acc-386)).
 
 **Refused when**
 
-- Require a basis when discount amount is nonzero.
+- A non-zero discount with no `apply_discount_on` is refused and the user is asked to choose what the discount applies to.
+
+**Edge cases**
+
+- With a zero percentage a manually entered amount is kept.
 
 **Formula**
 
-Discount = selected value × `additional_discount_percentage` / 100.
+discount_amount = round(value of the apply_discount_on field × additional_discount_percentage / 100).
 
 **Evidence** [taxes_and_totals.js L1016–1045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1016-L1045) `TaxesAndTotals.set_discount_amount`; [taxes_and_totals.js L1110–1114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1110-L1114) `TaxesAndTotals.clear_distributed_discount`; [taxes_and_totals.js L105–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L105-L114) `TaxesAndTotals.calculate_discount_amount`; [taxes_and_totals.js L168–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L168-L174) `TaxesAndTotals.has_mapped_discount`
 
@@ -878,29 +559,20 @@ Adjusted net = net − `discount_amount` × net / distribution total.
 
 <a id="e-ctl-acc-387"></a>
 
-### E-CTL-ACC-387 · Preview fixed exclusions
+### E-CTL-ACC-387 · Preview basis for distributing a header discount
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-Use net for Net Total or no taxes. Otherwise track Actual and quantity charges and dependent percentages of their signed amount or cumulative contribution. Negate deductions and exclude Valuation from cumulative sums. Prefer a truthy stored distribution total over grand total. For tracked dependencies use the referenced signed amount only for previous-row amount, otherwise the cumulative contribution, multiplied by the dependent rate divided by one hundred.
+The basis for spreading the discount over item net amounts is `net_total` when the discount applies on `Net Total` or there are no taxes. Otherwise the browser subtracts fixed charges from the grand total. It tracks `Actual` and `On Item Quantity` rows by their `tax_amount`, and any row whose `row_id` points to a tracked row: a previous-amount row uses the tracked row amount and any other uses the tracked cumulative amount, times the row `rate` over 100. Each tracked amount is negated for `Deduct`, and added to the cumulative fixed total unless the category is `Valuation`. The basis is the stored pre-discount distribution total (or `grand_total` when that is empty) minus the cumulative fixed total.
 
-**Conditions**
+**Edge cases**
 
-- Use net for Net Total or no taxes.
-- Otherwise track Actual and quantity charges and dependent percentages of their signed amount or cumulative contribution.
-- For tracked dependencies use the referenced signed amount only for previous-row amount, otherwise the cumulative contribution, multiplied by the dependent rate divided by one hundred.
-
-**Steps**
-
-1. Use net for Net Total or no taxes.
-2. Otherwise track Actual and quantity charges and dependent percentages of their signed amount or cumulative contribution.
-3. Negate deductions and exclude Valuation from cumulative sums.
-4. Prefer a truthy stored distribution total over grand total.
-5. For tracked dependencies use the referenced signed amount only for previous-row amount, otherwise the cumulative contribution, multiplied by the dependent rate divided by one hundred.
+- The cumulative amount counts tracked fixed charges only, not percentage taxes on net.
+- The dependent rate is the row `rate`, not an item tax override.
 
 **Formula**
 
-Denominator = chosen grand total − accumulated fixed charges. Dependent charge = tracked basis × rate / 100.
+basis = (distribution total or grand_total) − Σ fixed and fixed-dependent charges.
 
 **Evidence** [taxes_and_totals.js L1116–1153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1116-L1153) `TaxesAndTotals.get_total_for_discount_amount`
 
@@ -908,102 +580,82 @@ Denominator = chosen grand total − accumulated fixed charges. Dependent charge
 
 <a id="e-ctl-acc-388"></a>
 
-### E-CTL-ACC-388 · Preview settlement guards
+### E-CTL-ACC-388 · Preview advance total and settlement order
 
-`state` · trigger `client` · applies to Sales Invoice, POS Invoice, Purchase Invoice · confidence high
+`calculation` · trigger `client` · applies to Sales Invoice, POS Invoice, Purchase Invoice · confidence high
 
-During totals preview invoke advance calculation only on nonreturns of Sales Invoice, POS Invoice or Purchase Invoice below cancelled status. Sum individually rounded advances and round at total advance precision. Clear automatic write-off before outstanding, then calculate write-off. Outstanding first recalculates payments for selling invoice returns including POS Invoice. Skip remaining outstanding work for any return, positive document status or sales or purchase invoice where company equals represented company.
+For a non-return Sales Invoice, POS Invoice or Purchase Invoice with `docstatus` below 2, the browser rounds each advance `allocated_amount`, sums them into `total_advance`, zeroes `write_off_amount` when `write_off_outstanding_amount_automatically` is on, computes outstanding ([E-CTL-ACC-389](/kb/rules/e-ctl-acc-4/#e-ctl-acc-389)) and then the automatic write-off ([E-CTL-ACC-394](/kb/rules/e-ctl-acc-4/#e-ctl-acc-394)).
 
 **Conditions**
 
-- During totals preview invoke advance calculation only on nonreturns of Sales Invoice, POS Invoice or Purchase Invoice below cancelled status.
-- Clear automatic write-off before outstanding, then calculate write-off.
-- Outstanding first recalculates payments for selling invoice returns including POS Invoice.
-- Skip remaining outstanding work for any return, positive document status or sales or purchase invoice where company equals represented company.
+- `docstatus` is below 2 and `is_return` is off.
 
-**Steps**
+**Settings**
 
-1. During totals preview invoke advance calculation only on nonreturns of Sales Invoice, POS Invoice or Purchase Invoice below cancelled status.
-2. Sum individually rounded advances and round at total advance precision.
-3. Clear automatic write-off before outstanding, then calculate write-off.
-4. Outstanding first recalculates payments for selling invoice returns including POS Invoice.
-5. Skip remaining outstanding work for any return, positive document status or sales or purchase invoice where company equals represented company.
+- Document field `write_off_outstanding_amount_automatically`.
 
-**Evidence** [taxes_and_totals.js L1155–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1155-L1188) `TaxesAndTotals.calculate_total_advance`; [taxes_and_totals.js L50–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L50-L61) `TaxesAndTotals.calculate_taxes_and_totals`
+**Edge cases**
+
+- A submitted document (`docstatus` 1) still has `total_advance` recomputed and, with automatic write-off, `write_off_amount` reset and refilled from the stored `outstanding_amount`, because the outstanding routine returns early for it.
+
+**Formula**
+
+total_advance = round(Σ round(allocated_amount)).
+
+**Evidence** [taxes_and_totals.js L1155–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1155-L1188) `TaxesAndTotals.calculate_total_advance`; [taxes_and_totals.js L54–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L54-L61) `TaxesAndTotals.calculate_taxes_and_totals`; [taxes_and_totals.js L1408–1419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1408-L1419) `TaxesAndTotals.calculate_write_off_amount`
 
 ---
 
 <a id="e-ctl-acc-389"></a>
 
-### E-CTL-ACC-389 · Preview outstanding
+### E-CTL-ACC-389 · Preview outstanding amount
 
 `calculation` · trigger `client` · applies to Sales Invoice, POS Invoice, Purchase Invoice · confidence high
 
-Skip returns, positive document status and internal sales or purchase invoices where company equals represented company. For sales, purchase and point-of-sale invoices round totals, advances and write-off. Prefer rounded totals and use base amounts when party currency differs, rounding due at matching grand precision. Round, convert and refresh paid amounts. For selling invoices reduce default payment target for redeemed loyalty, dividing loyalty by rate for matching party and transaction currencies and rounding reduced target at base grand precision. Recompute payments then change. Round final outstanding at its precision. For differing currencies round the selected base total at base grand precision before subtraction. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+For a Sales Invoice or POS Invoice return the payments are first re-totalled; then every return, every document with `docstatus` above 0 and every internal Sales or Purchase Invoice (`company` equal to `represents_company`) stops. Otherwise `grand_total`, `total_advance` and `write_off_amount` are rounded. The amount to pay uses the rounded total, or the grand total when there is none. When the party account currency equals the document currency it is that total minus advances minus `write_off_amount`; otherwise it is the company-currency total, rounded, minus advances minus `base_write_off_amount`. `paid_amount` is rounded and converted. Sales and POS invoices then set the default tender for the amount to pay, reduced by loyalty when `redeem_loyalty_points` and `loyalty_amount` are set ([E-CTL-ACC-391](/kb/rules/e-ctl-acc-4/#e-ctl-acc-391), [E-CTL-ACC-392](/kb/rules/e-ctl-acc-4/#e-ctl-acc-392)). Change is computed ([E-CTL-ACC-393](/kb/rules/e-ctl-acc-4/#e-ctl-acc-393)), and outstanding is the amount to pay minus paid plus change, taken in company currency when the currencies differ.
 
 **Conditions**
 
-- Skip returns, positive document status and internal sales or purchase invoices where company equals represented company.
-- For sales, purchase and point-of-sale invoices round totals, advances and write-off.
-- Prefer rounded totals and use base amounts when party currency differs, rounding due at matching grand precision.
-- For selling invoices reduce default payment target for redeemed loyalty, dividing loyalty by rate for matching party and transaction currencies and rounding reduced target at base grand precision.
-- For differing currencies round the selected base total at base grand precision before subtraction.
-- For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+- The document is one of the three invoice types, is not a return, has `docstatus` 0 and is not internal.
 
-**Steps**
+**Edge cases**
 
-1. Skip returns, positive document status and internal sales or purchase invoices where company equals represented company.
-2. For sales, purchase and point-of-sale invoices round totals, advances and write-off.
-3. Prefer rounded totals and use base amounts when party currency differs, rounding due at matching grand precision.
-4. Round, convert and refresh paid amounts.
-5. For selling invoices reduce default payment target for redeemed loyalty, dividing loyalty by rate for matching party and transaction currencies and rounding reduced target at base grand precision.
-6. Recompute payments then change.
-7. Round final outstanding at its precision.
-8. For differing currencies round the selected base total at base grand precision before subtraction.
-9. For each conversion round the source at its own precision before multiplying by the conversion rate and round the result at the corresponding base field precision.
+- The internal-invoice test does not include POS Invoice and does not look at any internal-party flag.
+- For Purchase Invoice the entered `paid_amount` is used as is, without building tenders.
 
 **Formula**
 
-Outstanding = selected total − advances − selected write-off − selected paid + selected change.
+outstanding_amount = round(amount to pay − paid + change). Loyalty is divided by conversion_rate when the party currency equals the document currency.
 
-**Evidence** [taxes_and_totals.js L1190–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1190-L1244) `TaxesAndTotals.calculate_outstanding_amount`; [taxes_and_totals.js L1171–1178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1171-L1178) `TaxesAndTotals.is_internal_invoice`; [taxes_and_totals.js L1180–1189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1180-L1189) `TaxesAndTotals.calculate_outstanding_amount`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
+**Evidence** [taxes_and_totals.js L1171–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1171-L1244) `TaxesAndTotals.calculate_outstanding_amount`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
 
 ---
 
 <a id="e-ctl-acc-390"></a>
 
-### E-CTL-ACC-390 · Preview refund selection
+### E-CTL-ACC-390 · Preview refund tender allocation on point-of-sale returns
 
 `calculation` · trigger `client` · applies to Sales Invoice, POS Invoice · confidence high
 
-On a return marked point-of-sale for Sales Invoice or POS Invoice use rounded or fallback grand total less advances and write-off at grand precision, dividing advances by rate when party currency differs. Preserve payments if the sum rounded at grand precision matches. Otherwise for a linked return look up authorized original payment rows under [E-CTL-ACC-418](/kb/rules/e-ctl-acc-4/#e-ctl-acc-418), including zero amounts and repeated modes. Only if exactly one row is returned give the full payable to every matching current mode and zero all others. For no link or any other row count assign the full payable to each default row and zero the others. Refresh after changes and recalculate paid totals after the refund check.
+On a point-of-sale return the amount to refund is the rounded total (or grand total) minus advances minus `write_off_amount`, rounded at grand total precision; advances are divided by `conversion_rate` when the party account currency differs from the document currency. If the current payment rows already add up, after rounding, to that amount, the user tender choice is kept. Otherwise, for a return with `return_against`, the original payment rows are fetched ([E-CTL-ACC-418](/kb/rules/e-ctl-acc-4/#e-ctl-acc-418)); if exactly one row comes back, every current row with that mode gets the full amount and the others zero. In all other cases every row marked default gets the full amount and the others zero. Fields are refreshed after a change.
 
 **Conditions**
 
-- On a return marked point-of-sale for Sales Invoice or POS Invoice use rounded or fallback grand total less advances and write-off at grand precision, dividing advances by rate when party currency differs.
-- Preserve payments if the sum rounded at grand precision matches.
-- Otherwise for a linked return look up authorized original payment rows under [E-CTL-ACC-418](/kb/rules/e-ctl-acc-4/#e-ctl-acc-418), including zero amounts and repeated modes.
-- Only if exactly one row is returned give the full payable to every matching current mode and zero all others.
-- For no link or any other row count assign the full payable to each default row and zero the others.
-- Refresh after changes and recalculate paid totals after the refund check.
-
-**Steps**
-
-1. On a return marked point-of-sale for Sales Invoice or POS Invoice use rounded or fallback grand total less advances and write-off at grand precision, dividing advances by rate when party currency differs.
-2. Preserve payments if the sum rounded at grand precision matches.
-3. Otherwise for a linked return look up authorized original payment rows under [E-CTL-ACC-418](/kb/rules/e-ctl-acc-4/#e-ctl-acc-418), including zero amounts and repeated modes.
-4. Only if exactly one row is returned give the full payable to every matching current mode and zero all others.
-5. For no link or any other row count assign the full payable to each default row and zero the others.
-6. Refresh after changes and recalculate paid totals after the refund check.
+- The document is a Sales Invoice or POS Invoice with `is_pos` and `is_return`.
 
 **Refused when**
 
-- Reject another parent type as invalid.
-- Deny retrieval without access to the original invoice.
+- The original invoice lookup refuses a parent document type other than Sales Invoice or POS Invoice.
+- The original invoice lookup refuses a user without access to that invoice.
+
+**Edge cases**
+
+- With several default rows each receives the full amount; with none, all rows become zero.
+- A single-row original whose mode is not among current rows leaves every current row at zero.
 
 **Formula**
 
-Refund = round(selected invoice total − invoice-currency advances − write-off, grand precision).
+refund = round((rounded_total or grand_total) − invoice-currency advances − write_off_amount).
 
 **Evidence** [taxes_and_totals.js L1246–1310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1246-L1310) `TaxesAndTotals.set_total_amount_to_default_mop`; [sales_and_purchase_return.py L1892–1892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1892-L1892) `<module>`; [sales_and_purchase_return.py L1896–1909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1896-L1909) `get_payment_data`; [taxes_and_totals.js L63–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L63-L69) `TaxesAndTotals.calculate_taxes_and_totals`
 
@@ -1013,58 +665,45 @@ Refund = round(selected invoice total − invoice-currency advances − write-of
 
 <a id="e-ctl-acc-391"></a>
 
-### E-CTL-ACC-391 · Preview default tender
+### E-CTL-ACC-391 · Preview fills the default tender
 
-`defaulting` · trigger `client` · applies to Transaction previews · confidence high
+`defaulting` · trigger `client` · applies to Sales Invoice, POS Invoice · confidence high
 
-Require `is_pos`, enabled form `set_default_payment` and `update_paid_amount` omitted or truthy. Put a positive due amount into the first default row. For matching party and invoice currencies multiply by conversion rate for base, otherwise divide for transaction. Round at row amount precisions. Clear other transaction payments only when `paid_amount` is truthy.
+On a point-of-sale document, when the form flag `set_default_payment` is on and `update_paid_amount` is either not given or truthy, the browser walks the payment rows. The first default row receives the amount to pay if it is positive. When the party account currency equals the document currency, `amount` is that value and `base_amount` is it times `conversion_rate`; otherwise `base_amount` is that value and `amount` is it divided by `conversion_rate`; both are rounded at the row precisions. Every other row has `amount` set to zero when the document `paid_amount` is truthy. The form flag is loaded from the POS Profile option `set_grand_total_to_default_mop`.
 
 **Conditions**
 
-- Require `is_pos`, enabled form `set_default_payment` and `update_paid_amount` omitted or truthy.
-- For matching party and invoice currencies multiply by conversion rate for base, otherwise divide for transaction.
-- Clear other transaction payments only when `paid_amount` is truthy.
+- `is_pos` is set.
+- The form flag is a truthy integer.
 
-**Steps**
+**Settings**
 
-1. Require `is_pos`, enabled form `set_default_payment` and `update_paid_amount` omitted or truthy.
-2. Put a positive due amount into the first default row.
-3. For matching party and invoice currencies multiply by conversion rate for base, otherwise divide for transaction.
-4. Round at row amount precisions.
-5. Clear other transaction payments only when `paid_amount` is truthy.
+- POS Profile `set_grand_total_to_default_mop` enables automatic filling of the default tender.
 
 **Edge cases**
 
-- For matching party and invoice currencies multiply by conversion rate for base, otherwise divide for transaction.
+- When the amount to pay is not positive no row is filled, and all rows are zeroed if `paid_amount` is truthy.
+- Automatic write-off passes `update_paid_amount` false, so tenders are not refilled then.
 
-**Evidence** [taxes_and_totals.js L1312–1350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1312-L1350) `TaxesAndTotals.set_default_payment`
+**Evidence** [taxes_and_totals.js L1312–1350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1312-L1350) `TaxesAndTotals.set_default_payment`; [sales_invoice.js L66–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L66-L69) `<module>`; [pos_invoice.js L60–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.js#L60-L65) `<module>`; [taxes_and_totals.js L1412–1419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1412-L1419) `TaxesAndTotals.calculate_write_off_amount`
 
 ---
 
 <a id="e-ctl-acc-392"></a>
 
-### E-CTL-ACC-392 · Preview payment aggregation
+### E-CTL-ACC-392 · Preview paid totals from tenders and loyalty
 
-`calculation` · trigger `client` · applies to Transaction previews · confidence high
+`calculation` · trigger `client` · applies to Sales Invoice, POS Invoice · confidence high
 
-For point-of-sale payments write each tender times the conversion rate back to the row’s `base_amount` at that row’s base amount precision. Sum tenders and stored base amounts separately from zero. Outside point-of-sale clear payment rows unless returning, without summing them. Add redeemed nonzero loyalty to base and its value divided by conversion rate rounded at paid precision to transaction paid. Set both totals through the form at their respective precisions.
+On a point-of-sale document the browser writes `base_amount` of each payment row as `amount` times `conversion_rate`, rounded, and sums both columns. On a document that is neither point-of-sale nor a return it empties the `payments` table. Redeemed loyalty (`redeem_loyalty_points` with non-zero `loyalty_amount`) is added to the company-currency paid sum as is, and to the transaction sum divided by `conversion_rate` and rounded. `paid_amount` and `base_paid_amount` are then set, rounded, through the form.
 
-**Conditions**
+**Edge cases**
 
-- For point-of-sale payments write each tender times the conversion rate back to the row’s `base_amount` at that row’s base amount precision.
-- Outside point-of-sale clear payment rows unless returning, without summing them.
-
-**Steps**
-
-1. For point-of-sale payments write each tender times the conversion rate back to the row’s `base_amount` at that row’s base amount precision.
-2. Sum tenders and stored base amounts separately from zero.
-3. Outside point-of-sale clear payment rows unless returning, without summing them.
-4. Add redeemed nonzero loyalty to base and its value divided by conversion rate rounded at paid precision to transaction paid.
-5. Set both totals through the form at their respective precisions.
+- A non-point-of-sale return keeps its payment rows but they are not counted.
 
 **Formula**
 
-Transaction paid = tender sum + round(eligible `loyalty_amount` / `conversion_rate`, payment precision).
+paid_amount = round(Σ amount + round(loyalty_amount / conversion_rate)). base_paid_amount = round(Σ base_amount + loyalty_amount).
 
 **Evidence** [taxes_and_totals.js L1352–1378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1352-L1378) `TaxesAndTotals.calculate_paid_amount`
 
@@ -1074,24 +713,20 @@ Transaction paid = tender sum + round(eligible `loyalty_amount` / `conversion_ra
 
 <a id="e-ctl-acc-393"></a>
 
-### E-CTL-ACC-393 · Preview cash excess
+### E-CTL-ACC-393 · Preview change for cash overpayment
 
 `calculation` · trigger `client` · applies to Sales Invoice, POS Invoice · confidence high
 
-Reset both change fields. Only for nonreturn Sales Invoice or POS Invoice with a Cash row and transaction payment above rounded or fallback grand amount compute each currency's excess independently.
-
-**Conditions**
-
-- Reset both change fields.
-- Only for nonreturn Sales Invoice or POS Invoice with a Cash row and transaction payment above rounded or fallback grand amount compute each currency's excess independently.
+The browser zeroes `change_amount` and `base_change_amount`. It computes change only for a Sales Invoice or POS Invoice that is not a return, when `paid_amount` exceeds the rounded total (or grand total) and at least one payment row has `type` Cash. Change is paid minus total, and base change is base paid minus the base rounded (or base grand) total, each rounded at its own precision.
 
 **Edge cases**
 
-- Only for nonreturn Sales Invoice or POS Invoice with a Cash row and transaction payment above rounded or fallback grand amount compute each currency's excess independently.
+- Both amounts are gated on the transaction-currency comparison only.
+- Without a cash row an overpayment yields no change.
 
 **Formula**
 
-Change = round(payment − corresponding rounded or fallback grand amount, matching change precision).
+change_amount = round(paid_amount − (rounded_total or grand_total)). base_change_amount = round(base_paid_amount − (base_rounded_total or base_grand_total)).
 
 **Evidence** [taxes_and_totals.js L1380–1406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1380-L1406) `TaxesAndTotals.calculate_change_amount`
 
@@ -1099,31 +734,25 @@ Change = round(payment − corresponding rounded or fallback grand amount, match
 
 <a id="e-ctl-acc-394"></a>
 
-### E-CTL-ACC-394 · Preview write-off
+### E-CTL-ACC-394 · Preview automatic write-off of the outstanding amount
 
-`calculation` · trigger `client` · applies to Transaction previews · confidence high
+`calculation` · trigger `client` · applies to Sales Invoice, POS Invoice, Purchase Invoice · confidence high
 
-When automatic write-off is active round outstanding at write-off precision and convert the result at base write-off precision. Repeat outstanding calculation with default tender assignment disabled. Paid-field updates and tender calculations still run where eligible under [E-CTL-ACC-388](/kb/rules/e-ctl-acc-4/#e-ctl-acc-388) and [E-CTL-ACC-389](/kb/rules/e-ctl-acc-4/#e-ctl-acc-389). Otherwise preserve current values.
+When `write_off_outstanding_amount_automatically` is on, the browser sets `write_off_amount` to the current `outstanding_amount` rounded, sets `base_write_off_amount` to it times `conversion_rate` rounded, and recomputes outstanding with default tender filling switched off.
 
-**Conditions**
+**Settings**
 
-- When automatic write-off is active round outstanding at write-off precision and convert the result at base write-off precision.
-- Repeat outstanding calculation with default tender assignment disabled.
-- Paid-field updates and tender calculations still run where eligible under [E-CTL-ACC-388](/kb/rules/e-ctl-acc-4/#e-ctl-acc-388) and [E-CTL-ACC-389](/kb/rules/e-ctl-acc-4/#e-ctl-acc-389).
-- Otherwise preserve current values.
+- Document field `write_off_outstanding_amount_automatically`.
 
-**Steps**
+**Edge cases**
 
-1. When automatic write-off is active round outstanding at write-off precision and convert the result at base write-off precision.
-2. Repeat outstanding calculation with default tender assignment disabled.
-3. Paid-field updates and tender calculations still run where eligible under [E-CTL-ACC-388](/kb/rules/e-ctl-acc-4/#e-ctl-acc-388) and [E-CTL-ACC-389](/kb/rules/e-ctl-acc-4/#e-ctl-acc-389).
-4. Otherwise preserve current values.
+- When the party account currency differs from the document currency, `outstanding_amount` is a company-currency figure but is copied into `write_off_amount` without conversion and then multiplied by `conversion_rate` again.
 
 **Formula**
 
-Base write-off = round(`write_off_amount` × `conversion_rate`, base write-off precision).
+write_off_amount = round(outstanding_amount). base_write_off_amount = round(write_off_amount × conversion_rate).
 
-**Evidence** [taxes_and_totals.js L1408–1421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1408-L1421) `TaxesAndTotals.calculate_write_off_amount`; [taxes_and_totals.js L1155–1188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1155-L1188) `TaxesAndTotals.calculate_total_advance`; [taxes_and_totals.js L50–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L50-L61) `TaxesAndTotals.calculate_taxes_and_totals`; [taxes_and_totals.js L1190–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1190-L1244) `TaxesAndTotals.calculate_outstanding_amount`; [taxes_and_totals.js L1171–1178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1171-L1178) `TaxesAndTotals.is_internal_invoice`; [taxes_and_totals.js L1180–1189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1180-L1189) `TaxesAndTotals.calculate_outstanding_amount`; [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`; [taxes_and_totals.js L1312–1350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1312-L1350) `TaxesAndTotals.set_default_payment`; [taxes_and_totals.js L1352–1378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1352-L1378) `TaxesAndTotals.calculate_paid_amount`
+**Evidence** [taxes_and_totals.js L1408–1421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1408-L1421) `TaxesAndTotals.calculate_write_off_amount`; [taxes_and_totals.js L1198–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1198-L1244) `TaxesAndTotals.calculate_outstanding_amount`
 
 **Audit** round 1: inaccurate, then corrected
 
@@ -1131,32 +760,28 @@ Base write-off = round(`write_off_amount` × `conversion_rate`, base write-off p
 
 <a id="e-ctl-acc-395"></a>
 
-### E-CTL-ACC-395 · Fiscal year precedence
+### E-CTL-ACC-395 · Transaction date must fall in an enabled fiscal year
 
 `validation` · trigger `validate` · applies to Accounts transactions · confidence high
 
-Choose `posting_date` if defined by metadata, otherwise `transaction_date` if supported. Skip when the chosen field or its value is absent. Use cached enabled fiscal years by company. When company is specified include its explicit years before unrestricted years and exclude other company restrictions. Within each priority prefer later starts. Select the first interval containing the date inclusively. With a fiscal year field replace an unmatched value with that selected year.
+The date checked is `posting_date` if the type has that field, otherwise `transaction_date`. When the type has neither, or the chosen field is empty, nothing is checked. Enabled fiscal years are read for the company: years that list the company come first, years with no company list follow, years listing only other companies are excluded, and each group is ordered by latest start date. The first year containing the date (both ends included) is selected. If the type has `fiscal_year` and its value is not that selected year, it is overwritten with it. Without the field the date only has to match some year.
 
 **Conditions**
 
-- Choose `posting_date` if defined by metadata, otherwise `transaction_date` if supported.
-- Skip when the chosen field or its value is absent.
-- When company is specified include its explicit years before unrestricted years and exclude other company restrictions.
-- With a fiscal year field replace an unmatched value with that selected year.
-
-**Steps**
-
-1. Choose `posting_date` if defined by metadata, otherwise `transaction_date` if supported.
-2. Skip when the chosen field or its value is absent.
-3. Use cached enabled fiscal years by company.
-4. When company is specified include its explicit years before unrestricted years and exclude other company restrictions.
-5. Within each priority prefer later starts.
-6. Select the first interval containing the date inclusively.
-7. With a fiscal year field replace an unmatched value with that selected year.
+- A date field with a value exists.
 
 **Refused when**
 
-- Reject a date outside all eligible years and give its label, date and company if supplied.
+- No eligible fiscal year contains the date: the message gives the field label, date and company and the save is refused.
+
+**Edge cases**
+
+- A stored fiscal year that also covers the date is replaced when another year has higher priority.
+- An empty `posting_date` does not fall back to `transaction_date`.
+
+**Porting notes**
+
+- The year list is cached per company.
 
 **Evidence** [accounts_controller.py L1050–1073](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1050-L1073) `AccountsController.validate_date_with_fiscal_year`; [utils.py L99–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L99-L144) `get_fiscal_years`; [utils.py L147–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L147-L170) `_get_fiscal_years`; [utils.py L191–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L191-L195) `validate_fiscal_year`; [utils.py L66–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L66-L96) `get_fiscal_year`
 
@@ -1166,74 +791,36 @@ Choose `posting_date` if defined by metadata, otherwise `transaction_date` if su
 
 <a id="e-ctl-acc-396"></a>
 
-### E-CTL-ACC-396 · Credit term deadline
+### E-CTL-ACC-396 · Due date limits from dates and payment terms
 
-`validation` · trigger `validate` · applies to Accounts transactions · confidence high
+`validation` · trigger `validate` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-Outside the early-date import correction use the invoice date basis as lower bound. With a template start at bill or posting date. For each term advance from the running date by credit days, by credit days from month end or otherwise to month end after credit months, never moving backwards. Later maturity requires the configured role and then warns of excess days.
+A due date before the base date is refused. With a payment terms template, a latest allowed date is computed starting from `bill_date` or else `posting_date` and applying every term in turn to the running date: a credit-days term adds the days, an end-of-invoice-month term adds the days to the month end, and any other term takes the month end after the credit months; the running date never moves back. A later due date is refused unless the user holds the credit controller role, in which case only a message with the excess days is shown.
 
 **Conditions**
 
-- Outside the early-date import correction use the invoice date basis as lower bound.
-- With a template start at bill or posting date.
-- For each term advance from the running date by credit days, by credit days from month end or otherwise to month end after credit months, never moving backwards.
-- Later maturity requires the configured role and then warns of excess days.
+- The upper limit applies only when a template is set.
 
 **Steps**
 
-1. Outside the early-date import correction use the invoice date basis as lower bound.
-2. With a template start at bill or posting date.
-3. For each term advance from the running date by credit days, by credit days from month end or otherwise to month end after credit months, never moving backwards.
-4. Later maturity requires the configured role and then warns of excess days.
+1. Refuse a due date before the base date.
+2. Compute the template limit term by term.
+3. Compare and refuse or warn.
 
 **Settings**
 
-- Accounts Settings.`credit_controller` permits extended maturity.
+- Accounts Settings `credit_controller` names the role that may exceed the limit.
 
 **Refused when**
 
-- Reject a due date before the applicable posting or supplier invoice date.
-- Without the authorized role reject a due date after the calculated template limit.
+- The due date is before the posting date (Sales Invoice) or supplier invoice date (Purchase Invoice).
+- The due date is after the template limit and the user lacks the role.
 
 **Edge cases**
 
-- For each term advance from the running date by credit days, by credit days from month end or otherwise to month end after credit months, never moving backwards.
+- With several terms the offsets accumulate one on another.
 
 **Evidence** [accounts_controller.py L1250–1273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1250-L1273) `AccountsController.validate_due_date`; [party.py L799–810](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L799-L810) `validate_due_date`; [party.py L813–832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L813-L832) `validate_due_date_with_template`; [party.py L778–796](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L778-L796) `get_due_date_from_template`
-
----
-
-<a id="e-ctl-acc-397"></a>
-
-### E-CTL-ACC-397 · Discount date ordering
-
-`validation` · trigger `validate` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation · confidence high
-
-Outside point-of-sale Sales Invoice clear `discount_date` when the discount is zero. Skip comparison if either date is missing. Otherwise compare calendar days.
-
-**Conditions**
-
-- Outside point-of-sale Sales Invoice clear `discount_date` when the discount is zero.
-- Skip comparison if either date is missing.
-- Otherwise compare calendar days.
-
-**Steps**
-
-1. Outside point-of-sale Sales Invoice clear `discount_date` when the discount is zero.
-2. Skip comparison if either date is missing.
-3. Otherwise compare calendar days.
-
-**Refused when**
-
-- Reject a discount date later than due date and identify the schedule row.
-
-**Edge cases**
-
-- Outside point-of-sale Sales Invoice clear `discount_date` when the discount is zero.
-- Skip comparison if either date is missing.
-- Otherwise compare calendar days.
-
-**Evidence** [accounts_controller.py L3325–3331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3325-L3331) `AccountsController.validate_payment_schedule_dates`; [document.py L2272–2297](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2297) `Document.validate_from_to_dates`
 
 ---
 
@@ -1271,30 +858,24 @@ Read Party Specific Item rules ignoring permission filters for the exact party a
 
 ### E-CTL-ACC-399 · Promotion test price
 
-`calculation` · trigger `called-by:AccountsController.validate_applied_pricing_rules` · applies to Accounts transactions · confidence high
+`calculation` · trigger `called-by:is_pricing_rule_given` · applies to Accounts transactions · confidence high
 
-Normalize the pricing rule unit. Apply a Rate adjustment before the rule margin or other adjustments after the margin. Return no comparison when the resulting margin-inclusive basis is zero. Otherwise deduct the computed amount discount. The check passes when there is no comparison rate or the numeric item rate is at most the comparison rate rounded at item rate precision.
+The rule rate starts from the item `price_list_rate`. A rule of type Rate replaces that list rate with its own `rate` only when the rule currency equals the document currency and the rate is non-zero, multiplying by the row `conversion_factor` when no matching rule unit is found. The rule margin is then applied: a Percentage margin in any currency, an Amount margin only in the matching currency. A Discount Amount rule subtracts its `discount_amount` without a currency test, and a Discount Percentage rule subtracts that percentage of the rate including margin. If the rate including margin is zero, no rule rate exists.
 
 **Conditions**
 
-- Apply a Rate adjustment before the rule margin or other adjustments after the margin.
-- Return no comparison when the resulting margin-inclusive basis is zero.
-- Otherwise deduct the computed amount discount.
-- The check passes when there is no comparison rate or the numeric item rate is at most the comparison rate rounded at item rate precision.
+- A matching rule unit is one on an item, item group or brand row of the rule that matches the item (or its template, or an ancestor group) and the row unit.
 
-**Steps**
+**Edge cases**
 
-1. Normalize the pricing rule unit.
-2. Apply a Rate adjustment before the rule margin or other adjustments after the margin.
-3. Return no comparison when the resulting margin-inclusive basis is zero.
-4. Otherwise deduct the computed amount discount.
-5. The check passes when there is no comparison rate or the numeric item rate is at most the comparison rate rounded at item rate precision.
+- The result is not rounded here; the caller rounds it.
+- A Rate rule in another currency leaves the item list rate in place.
 
 **Formula**
 
-Comparison rate = rate with rule margin − `discount_amount`.
+rule rate = list rate with margin - discount amount; percentage discount amount = list rate with margin x discount_percentage / 100
 
-**Evidence** [accounts_controller.py L4503–4515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4503-L4515) `is_pricing_rule_given`; [pricing_rule.py L812–828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L812-L828) `get_rate_by_pricing_rule`
+**Evidence** [accounts_controller.py L4503–4515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4503-L4515) `is_pricing_rule_given`; [pricing_rule.py L459–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L459-L475) `update_pricing_rule_uom`; [pricing_rule.py L743–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L743-L799) `apply_price_discount_rule`; [pricing_rule.py L802–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L802-L809) `get_rate_with_rule_margin`; [pricing_rule.py L812–828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L812-L828) `get_rate_by_pricing_rule`; [pricing_rule.py L831–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L831-L850) `apply_pricing_rule_margin`
 
 ---
 
@@ -1302,100 +883,61 @@ Comparison rate = rate with rule margin − `discount_amount`.
 
 ### E-CTL-ACC-400 · Shipping charge amount
 
-`calculation` · trigger `called-by:ShippingRule.apply` · applies to Accounts transactions · confidence high
+`calculation` · trigger `called-by:ShippingRule.apply` · applies to all transactions · confidence high
 
-With a selected rule and shipping address, check the permitted countries before computing shipping. For a selected shipping rule use fixed amount, base net total bands or total net weight bands. Take the first band with no upper limit regardless of lower limit or both bounds inclusive. Unmatched bands yield zero. Convert only for foreign documents and apply to the tax table. After application through the controller, recalculate taxes and totals.
+The charge starts at zero. The rule basis Net Total compares `base_net_total` with the bands, Net Weight compares `total_net_weight`, and Fixed takes `shipping_amount`. For a band basis the first band that has no upper value, or whose lower and upper values include the figure, gives the amount; with no matching band the amount is zero. When the document currency differs from the company currency the amount is divided by `conversion_rate` and rounded to 2 decimals. The result is then written to the tax table ([E-CTL-ACC-402](/kb/rules/e-ctl-acc-4/#e-ctl-acc-402)).
 
 **Conditions**
 
-- With a selected rule and shipping address, check the permitted countries before computing shipping.
-- For a selected shipping rule use fixed amount, base net total bands or total net weight bands.
-- Take the first band with no upper limit regardless of lower limit or both bounds inclusive.
-- Convert only for foreign documents and apply to the tax table.
-- After application through the controller, recalculate taxes and totals.
-
-**Steps**
-
-1. With a selected rule and shipping address, check the permitted countries before computing shipping.
-2. For a selected shipping rule use fixed amount, base net total bands or total net weight bands.
-3. Take the first band with no upper limit regardless of lower limit or both bounds inclusive.
-4. Unmatched bands yield zero.
-5. Convert only for foreign documents and apply to the tax table.
-6. After application through the controller, recalculate taxes and totals.
-
-**Refused when**
-
-- Require a country if absent from that shipping address.
-- Reject a country outside the configured list and identify it.
+- A shipping rule is selected.
 
 **Formula**
 
-Foreign shipping = round(company shipping / `conversion_rate`, 2 decimals).
+document-currency charge = round(company charge / `conversion_rate`, 2) for foreign-currency documents
 
-**Evidence** [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`; [taxes_and_totals.py L548–557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L548-L557) `calculate_taxes_and_totals.calculate_shipping_charges`; [shipping_rule.py L102–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L102-L131) `ShippingRule.apply`; [shipping_rule.py L133–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L133-L138) `ShippingRule.get_shipping_amount_from_rules`; [shipping_rule.py L140–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L140-L153) `ShippingRule.validate_countries`
+**Evidence** [shipping_rule.py L102–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L102-L131) `ShippingRule.apply`; [shipping_rule.py L133–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L133-L138) `ShippingRule.get_shipping_amount_from_rules`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`
 
 ---
 
 <a id="e-ctl-acc-401"></a>
 
-### E-CTL-ACC-401 · Freight country
+### E-CTL-ACC-401 · Shipping destination country restriction
 
-`validation` · trigger `called-by:ShippingRule.apply` · applies to Accounts transactions · confidence high
+`validation` · trigger `called-by:ShippingRule.apply` · applies to all transactions · confidence high
 
-Check country only with a shipping address and a nonempty rule country list. Otherwise skip geographic restrictions.
+The country is checked only when the document has a shipping address. When the rule lists countries, the address must have a country and that country must be in the list. A rule without a country list, or a document without a shipping address, is not restricted.
 
 **Conditions**
 
-- Check country only with a shipping address and a nonempty rule country list.
-- Otherwise skip geographic restrictions.
+- The document has a shipping address.
 
 **Refused when**
 
-- Require a country if absent from that shipping address.
-- Reject a country outside the configured list and identify it.
+- A shipping address without a country is refused when the rule restricts countries.
+- A country outside the rule list is refused and named.
 
-**Edge cases**
-
-- Otherwise skip geographic restrictions.
-
-**Evidence** [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`; [shipping_rule.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L108-L110) `ShippingRule.apply`; [shipping_rule.py L140–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L140-L153) `ShippingRule.validate_countries`
+**Evidence** [shipping_rule.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L108-L110) `ShippingRule.apply`; [shipping_rule.py L140–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L140-L153) `ShippingRule.validate_countries`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`
 
 ---
 
 <a id="e-ctl-acc-402"></a>
 
-### E-CTL-ACC-402 · Shipping tax upsert
+### E-CTL-ACC-402 · Writing the shipping charge into the tax table
 
-`state` · trigger `api:erpnext.controllers.accounts_controller.AccountsController.apply_shipping_rule` · applies to Accounts transactions · confidence high
+`posting` · trigger `called-by:ShippingRule.apply` · applies to all transactions · confidence high
 
-Skip application and recalculation without a selected shipping rule. Require matching sales or purchase tax metadata. Use Actual with the shipping account and center and the tax child type for the rule direction. Buying requires direction Add. Use category Valuation and Total when any stock or asset item exists, or Total otherwise. Match these attributes allowing null, empty or company default center when unconfigured. Replace the last matching amount, otherwise append with the rule label. Recalculate taxes and totals after successful application.
+A selling rule needs a document type with sales taxes and a buying rule one with purchase taxes. The charge row is of type Actual with the rule account and cost center; a buying rule also sets direction Add and category Valuation and Total when any item is a stock or asset item, else Total. Existing rows are matched on these values, where an unconfigured cost center matches empty, null or the company default. The amount of the last matching row is replaced; with no match a new row labelled with the rule is appended. When the rule is applied through the controller method, a rule must be selected and taxes and totals are recalculated afterwards.
 
 **Conditions**
 
-- Skip application and recalculation without a selected shipping rule.
-- Require matching sales or purchase tax metadata.
-- Use Actual with the shipping account and center and the tax child type for the rule direction.
-- Buying requires direction Add. Use category Valuation and Total when any stock or asset item exists, or Total otherwise.
-- Match these attributes allowing null, empty or company default center when unconfigured.
-- Replace the last matching amount, otherwise append with the rule label.
-- Recalculate taxes and totals after successful application.
-
-**Steps**
-
-1. Skip application and recalculation without a selected shipping rule.
-2. Require matching sales or purchase tax metadata.
-3. Use Actual with the shipping account and center and the tax child type for the rule direction.
-4. Buying requires direction Add. Use category Valuation and Total when any stock or asset item exists, or Total otherwise.
-5. Match these attributes allowing null, empty or company default center when unconfigured.
-6. Replace the last matching amount, otherwise append with the rule label.
-7. Recalculate taxes and totals after successful application.
+- A shipping rule is selected.
 
 **Refused when**
 
-- Reject a Selling rule without sales tax metadata.
-- Reject a buying rule without purchase tax metadata.
+- A selling rule is refused on a document without sales tax rows.
+- A buying rule is refused on a document without purchase tax rows.
 
-**Evidence** [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`; [shipping_rule.py L155–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L155-L191) `ShippingRule.add_shipping_rule_to_tax_table`; [accounts_controller.py L2784–2792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2792) `AccountsController.get_stock_items`; [accounts_controller.py L2794–2802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2794-L2802) `AccountsController.get_asset_items`
+**Evidence** [shipping_rule.py L155–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L155-L191) `ShippingRule.add_shipping_rule_to_tax_table`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`; [accounts_controller.py L2784–2802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2784-L2802) `AccountsController.get_stock_items`; [accounts_controller.py L1885–1889](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1885-L1889) `AccountsController.apply_shipping_rule`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -1403,38 +945,22 @@ Skip application and recalculation without a selected shipping rule. Require mat
 
 <a id="e-ctl-acc-403"></a>
 
-### E-CTL-ACC-403 · Rounding defaults
+### E-CTL-ACC-403 · Resolving the round-off account and cost center
 
-`validation` · trigger `called-by:get_gl_entries` · applies to Sales Invoice, Purchase Invoice · confidence high
+`defaulting` · trigger `called-by:AccountsController.make_precision_loss_gl_entry` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-Read company `round_off_account` and `round_off_cost_center` before testing the residual. Fall back to `default_expense_account` for a missing account. Unless company defaults are forced prefer a populated stored Purchase Invoice center where supported.
-
-**Conditions**
-
-- Read company `round_off_account` and `round_off_cost_center` before testing the residual.
-- Fall back to `default_expense_account` for a missing account.
-- Unless company defaults are forced prefer a populated stored Purchase Invoice center where supported.
-
-**Steps**
-
-1. Read company `round_off_account` and `round_off_cost_center` before testing the residual.
-2. Fall back to `default_expense_account` for a missing account.
-3. Unless company defaults are forced prefer a populated stored Purchase Invoice center where supported.
+The company `round_off_account` is used, or else `default_expense_account`, and the company `round_off_cost_center`. Unless company defaults are forced, a cost center stored on the Purchase Invoice with the current document name takes precedence, so for a Sales Invoice no stored center is normally found. Both values are resolved before the difference is tested, so a missing setup stops posting even when there is no precision loss.
 
 **Settings**
 
-- Company.`round_off_account` and `round_off_cost_center` supply the defaults.
+- Company.`round_off_account`, `default_expense_account` and `round_off_cost_center` supply the defaults.
 
 **Refused when**
 
-- If both accounts are absent request a rounding account on company.
-- If no center resolves request a rounding center on company.
+- Posting is refused when neither a round-off account nor a default expense account is configured.
+- Posting is refused when no round-off cost center can be resolved.
 
-**Edge cases**
-
-- Fall back to `default_expense_account` for a missing account.
-
-**Evidence** [accounts_controller.py L2086–2093](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2086-L2093) `AccountsController.make_precision_loss_gl_entry`; [general_ledger.py L694–725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L694-L725) `get_round_off_account_and_cost_center`; [sales_invoice.py L2015–2022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2015-L2022) `SalesInvoice.get_gl_entries`; [purchase_invoice.py L1114–1120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1114-L1120) `PurchaseInvoice.get_gl_entries`
+**Evidence** [general_ledger.py L694–725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L694-L725) `get_round_off_account_and_cost_center`; [accounts_controller.py L2086–2093](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2086-L2093) `AccountsController.make_precision_loss_gl_entry`
 
 ---
 
@@ -1497,28 +1023,22 @@ On cancellation find Bank Transaction parents through payment rows matching vouc
 
 <a id="e-ctl-acc-406"></a>
 
-### E-CTL-ACC-406 · Common journal cancellation
+### E-CTL-ACC-406 · Cancel the common party journal
 
-`state` · trigger `on_cancel` · applies to Accounts transactions · confidence high
+`automation` · trigger `on_cancel (sales and purchase invoices)` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-Only for sales and purchase invoices with common accounting enabled and an existing party link, look up one submitted journal account referencing the invoice. Cancel its parent only if submitted and system-generated. No subtype filter is applied.
+When Accounts Settings `enable_common_party_accounting` is on and the invoice party has a Party Link as secondary party, one submitted journal account row referencing the invoice is looked up. Its journal is cancelled only if it is submitted and system-generated. No journal type filter is applied and only that first row is examined, so if it belongs to a manual journal nothing is cancelled here.
 
 **Conditions**
 
-- Only for sales and purchase invoices with common accounting enabled and an existing party link, look up one submitted journal account referencing the invoice.
-- Cancel its parent only if submitted and system-generated.
-
-**Steps**
-
-1. Only for sales and purchase invoices with common accounting enabled and an existing party link, look up one submitted journal account referencing the invoice.
-2. Cancel its parent only if submitted and system-generated.
-3. No subtype filter is applied.
+- The document is a Sales Invoice or Purchase Invoice.
+- Common party accounting is enabled and a party link exists.
 
 **Settings**
 
-- Accounts Settings.`enable_common_party_accounting` gates cancellation too.
+- Accounts Settings.`enable_common_party_accounting` gates the cancellation.
 
-**Evidence** [accounts_controller.py L2427–2427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2427-L2427) `AccountsController.on_cancel`; [utils.py L949–986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L949-L986) `cancel_common_party_journal`
+**Evidence** [accounts_controller.py L2427–2427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2427-L2427) `AccountsController.on_cancel`; [utils.py L949–986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L949-L986) `cancel_common_party_journal`; [accounts_controller.py L3462–3469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3462-L3469) `AccountsController.get_common_party_link`
 
 **Tests cited** `TestSalesInvoice.test_sales_invoice_cancel_with_common_party_advance_jv`
 
@@ -1591,43 +1111,32 @@ On cancellation require the invoice unlink setting for Sales Invoice, Purchase I
 
 <a id="e-ctl-acc-409"></a>
 
-### E-CTL-ACC-409 · Rebalance unlinked payments
+### E-CTL-ACC-409 · Recalculate payments whose references were removed
 
-`state` · trigger `on_cancel` · applies to Sales Invoice, Purchase Invoice, Journal Entry, Payment Entry, Sales Order, Purchase Order · confidence high
+`posting` · trigger `on_cancel, when payment unlinking is enabled for the cancelled document` · applies to Payment Entry · confidence high
 
-On cancellation require the invoice unlink setting for Sales Invoice, Purchase Invoice, Journal Entry or Payment Entry, or the advance unlink setting for Sales Order or Purchase Order. Cancel request allocations only on nontransferred rows. Zero removed allocations and stamp user and time. Recalculate each payment, temporarily restoring each removed amount to reverse its advance entries then zeroing it, clearing unused references and validating direction. Repost advance ledger for submitted payments without separate booking. Write both allocated totals and unallocated amount, refresh affected advance vouchers and notify.
+Matching payment references that are not cancelled have their payment request allocations reversed (except rows moved back to an order) and are set to zero with a new modification stamp. Each affected payment recalculates its amounts; for each removed reference the advance ledger posting is partially reversed using the original amount, which only produces rows when advances are booked in a separate party account. Unused rows are cleared and the payment type is validated against outstanding. A submitted payment without separate booking then has its advance payment ledger rebuilt. The allocated totals and unallocated amount are written directly, order balances of advance vouchers are refreshed, and the user is told which payments were unlinked.
 
 **Conditions**
 
-- On cancellation require the invoice unlink setting for Sales Invoice, Purchase Invoice, Journal Entry or Payment Entry, or the advance unlink setting for Sales Order or Purchase Order.
-- Cancel request allocations only on nontransferred rows.
-- Repost advance ledger for submitted payments without separate booking.
-
-**Steps**
-
-1. On cancellation require the invoice unlink setting for Sales Invoice, Purchase Invoice, Journal Entry or Payment Entry, or the advance unlink setting for Sales Order or Purchase Order.
-2. Cancel request allocations only on nontransferred rows.
-3. Zero removed allocations and stamp user and time.
-4. Recalculate each payment, temporarily restoring each removed amount to reverse its advance entries then zeroing it, clearing unused references and validating direction.
-5. Repost advance ledger for submitted payments without separate booking.
-6. Write both allocated totals and unallocated amount, refresh affected advance vouchers and notify.
+- Payment references to the cancelled document exist.
 
 **Settings**
 
-- Accounts Settings.`unlink_payment_on_cancellation_of_invoice` enables unlinking for this whole group.
-- Accounts Settings.`unlink_advance_payment_on_cancelation_of_order` enables payment removal and advance refresh.
+- Accounts Settings.`unlink_payment_on_cancellation_of_invoice` (invoices, payments, journals).
+- Accounts Settings.`unlink_advance_payment_on_cancelation_of_order` (sales and purchase orders).
 
 **Refused when**
 
-- If recalculation, reversal, clearing or validation fails stop unlinking and request manual payment cancellation.
+- If any step of recalculating one payment fails, unlinking stops with a payment unlink error asking to cancel that payment entry manually first.
 
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| payment | Original advance entry counterpart | Original advance entry counterpart | Original amount of each removed reference | The payment service reverses each removed advance reference. |
+| general | Counterpart of the original advance entry | Counterpart of the original advance entry | Original amount of each removed reference, only with separate advance booking | Partial reversal of the advance posting. |
 
-**Evidence** [accounts_controller.py L2429–2435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2429-L2435) `AccountsController.on_cancel`; [utils.py L1207–1274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1207-L1274) `remove_ref_doc_link_from_pe`; [accounts_controller.py L2410–2430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2410-L2430) `AccountsController.on_cancel`; [accounts_controller.py L2432–2438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2432-L2438) `AccountsController.on_cancel`
+**Evidence** [utils.py L1211–1274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1211-L1274) `remove_ref_doc_link_from_pe`; [payment_entry.py L1688–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1688-L1700) `PaymentEntry.add_advance_gl_entries`; [accounts_controller.py L2429–2435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2429-L2435) `AccountsController.on_cancel`
 
 ---
 
@@ -1675,25 +1184,15 @@ On cancellation require the invoice unlink setting for Sales Invoice, Purchase I
 
 ### E-CTL-ACC-411 · Open reservation keys
 
-`calculation` · trigger `called-by:validate_and_delete_children` · applies to Sales Order · confidence high
+`calculation` · trigger `called-by:get_rows_with_kept_reservation` · applies to Sales Order · confidence high
 
-For a picked sales order restrict to submitted reservations matching voucher and type with `delivered_qty` strictly below `reserved_qty`. Aggregate by `voucher_detail_no` before mapping packed rows to parents.
-
-**Conditions**
-
-- For a picked sales order restrict to submitted reservations matching voucher and type with `delivered_qty` strictly below `reserved_qty`.
-- Aggregate by `voucher_detail_no` before mapping packed rows to parents.
-
-**Steps**
-
-1. For a picked sales order restrict to submitted reservations matching voucher and type with `delivered_qty` strictly below `reserved_qty`.
-2. Aggregate by `voucher_detail_no` before mapping packed rows to parents.
+Open reservations are the submitted Stock Reservation Entries of the voucher type and number whose `delivered_qty` is strictly below `reserved_qty`, grouped by `voucher_detail_no`. A detail row therefore keeps its reservation as long as one of its entries is not fully delivered.
 
 **Formula**
 
-Remaining = sum of `reserved_qty` − sum of `delivered_qty`.
+open quantity = sum of reserved_qty - sum of delivered_qty per detail row
 
-**Evidence** [accounts_controller.py L4673–4684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4673-L4684) `get_rows_with_kept_reservation`; [stock_reservation_entry.py L1066–1085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1066-L1085) `get_sre_reserved_qty_details_for_voucher`
+**Evidence** [accounts_controller.py L4683–4684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4683-L4684) `get_rows_with_kept_reservation`; [stock_reservation_entry.py L1066–1085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1066-L1085) `get_sre_reserved_qty_details_for_voucher`
 
 ---
 
@@ -1701,34 +1200,28 @@ Remaining = sum of `reserved_qty` − sum of `delivered_qty`.
 
 ### E-CTL-ACC-412 · Blanket increase limit
 
-`validation` · trigger `called-by:update_child_qty_rate` · applies to Sales Order, Purchase Order · confidence high
+`validation` · trigger `called-by:validate_blanket_order_changes` · applies to Sales Order, Purchase Order · confidence high
 
-Only for Sales Order or Purchase Order edits, process net increases in sorted blanket order and item order and lock each affected blanket for update before validation. For positive aggregated changes on matching blanket item codes with nonzero blanket quantity, compare the increase and remaining allowance after rounding each at blanket quantity precision. Equality passes.
-
-**Conditions**
-
-- Only for Sales Order or Purchase Order edits, process net increases in sorted blanket order and item order and lock each affected blanket for update before validation.
-- For positive aggregated changes on matching blanket item codes with nonzero blanket quantity, compare the increase and remaining allowance after rounding each at blanket quantity precision.
-
-**Steps**
-
-1. Only for Sales Order or Purchase Order edits, process net increases in sorted blanket order and item order and lock each affected blanket for update before validation.
-2. For positive aggregated changes on matching blanket item codes with nonzero blanket quantity, compare the increase and remaining allowance after rounding each at blanket quantity precision.
-3. Equality passes.
+The Blanket Order tests each of its item rows whose item code has a positive increase. The allowance percentage comes from Selling Settings for a Sales Order and from Buying Settings for a Purchase Order. The remaining quantity is the blanket quantity plus the allowance less the quantity already ordered, rounded at the precision of the blanket `qty`. The update is refused when that row has a non-zero `qty` and the remaining quantity is below the increase rounded at the same precision; equality passes.
 
 **Settings**
 
-- Selling Settings.`blanket_order_allowance` applies to sales orders and Buying Settings.`blanket_order_allowance` otherwise.
+- Selling Settings `blanket_order_allowance` applies to sales orders and Buying Settings `blanket_order_allowance` to purchase orders; empty counts as zero.
 
 **Refused when**
 
-- Reject excess with code, allowable amount and blanket order.
+- The increase exceeds the remaining quantity; the message names the item, the remaining quantity and the blanket order.
+
+**Edge cases**
+
+- A blanket row with zero `qty` imposes no limit.
+- Several blanket rows for the same item are each tested against the whole increase.
 
 **Formula**
 
-Remaining = `qty` + `qty` × `blanket_order_allowance` / 100 − `ordered_qty`.
+remaining = qty + qty x blanket_order_allowance / 100 - ordered_qty
 
-**Evidence** [blanket_order.py L116–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L116-L134) `BlanketOrder.validate_qty_can_be_ordered`; [accounts_controller.py L4752–4778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4752-L4778) `validate_blanket_order_changes`
+**Evidence** [accounts_controller.py L4774–4778](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4774-L4778) `validate_blanket_order_changes`; [blanket_order.py L116–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L116-L134) `BlanketOrder.validate_qty_can_be_ordered`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -1760,7 +1253,7 @@ For nonopening Italian Sales Invoice check each company and customer address for
 
 `validation` · trigger `called-by:calculate_taxes_and_totals._calculate` · applies to Accounts transactions · confidence high
 
-Determine validity date using bill then posting then transaction date. Require enabled same-company template with `valid_from` no later than that date, treating absent start as earliest possible date. Ignore both price limits for zero maximum. Otherwise require `base_net_rate` between `minimum_net_rate` and `maximum_net_rate` inclusive.
+A tax row of an item or item group is applicable only if its Item Tax Template is enabled and belongs to the document's company, its `valid_from` is not after the validity date (an empty start counts as the earliest date), and its net rate band admits the row. The validity date is the bill date, else posting date, else transaction date, else today. A zero `maximum_net_rate` means no band; otherwise `base_net_rate` must lie between `minimum_net_rate` and `maximum_net_rate` inclusive.
 
 **Conditions**
 
@@ -1768,20 +1261,13 @@ Determine validity date using bill then posting then transaction date. Require e
 - Ignore both price limits for zero maximum.
 - Otherwise require `base_net_rate` between `minimum_net_rate` and `maximum_net_rate` inclusive.
 
-**Steps**
-
-1. Determine validity date using bill then posting then transaction date.
-2. Require enabled same-company template with `valid_from` no later than that date, treating absent start as earliest possible date.
-3. Ignore both price limits for zero maximum.
-4. Otherwise require `base_net_rate` between `minimum_net_rate` and `maximum_net_rate` inclusive.
-
 **Edge cases**
 
 - Require enabled same-company template with `valid_from` no later than that date, treating absent start as earliest possible date.
 - Ignore both price limits for zero maximum.
 - Otherwise require `base_net_rate` between `minimum_net_rate` and `maximum_net_rate` inclusive.
 
-**Evidence** [taxes_and_totals.py L112–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L112-L122) `calculate_taxes_and_totals.validate_item_tax_template`; [taxes_and_totals.py L138–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L138-L138) `calculate_taxes_and_totals.validate_item_tax_template`; [get_item_details.py L1050–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1050-L1065) `get_applicable_item_taxes`; [get_item_details.py L1084–1085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1084-L1085) `get_item_tax_valid_from`; [get_item_details.py L1089–1103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1089-L1103) `is_within_valid_range`
+**Evidence** [taxes_and_totals.py L112–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L112-L122) `calculate_taxes_and_totals.validate_item_tax_template`; [taxes_and_totals.py L138–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L138-L138) `calculate_taxes_and_totals.validate_item_tax_template`; [get_item_details.py L1050–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1050-L1065) `get_applicable_item_taxes`; [get_item_details.py L1084–1085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1084-L1085) `get_item_tax_valid_from`; [get_item_details.py L1089–1103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1089-L1103) `is_within_valid_range`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 **Tests cited** `TestSalesInvoice.test_item_tax_template_change_with_grand_total_discount`
 
@@ -1851,50 +1337,35 @@ Seed account rates from document taxes excluding `set_by_item_tax_template` rows
 
 <a id="e-ctl-acc-417"></a>
 
-### E-CTL-ACC-417 · Payment mode access
+### E-CTL-ACC-417 · Server permission checks for the payment mode account
 
-`permission` · trigger `client` · applies to Forms with payment modes · confidence high
+`permission` · trigger `api:erpnext.accounts.doctype.sales_invoice.sales_invoice.get_bank_cash_account` · applies to Mode of Payment, forms with payment modes · confidence high
 
-For the preview account lookup require company selection rights, a visible payment mode and selection rights on the resolved account. Resolve `default_account` by mode and company.
-
-**Conditions**
-
-- For the preview account lookup require company selection rights, a visible payment mode and selection rights on the resolved account.
+`get_bank_cash_account` requires select permission on the Company, then that the Mode of Payment appears in the user permitted list, then reads `default_account` from the Mode of Payment Account row of that mode and company, and finally requires select permission on that account before returning it.
 
 **Refused when**
 
-- Deny selection of an inaccessible company.
-- Deny a payment mode missing from the permitted list.
-- Require a configured default account if resolution fails.
-- Deny selection of the resolved account when unauthorized.
+- The user cannot select the company: a permission error is raised.
+- The mode of payment is not in the user permitted list: a permission error naming the mode is raised.
+- No default account is configured for the mode in the company: the user is asked to set a default cash or bank account in the mode of payment.
+- The user cannot select the resolved account: a permission error is raised.
 
-**Evidence** [accounts.js L280–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L280-L292) `erpnext.accounts.pos.get_payment_mode_account`; [sales_invoice.py L3047–3052](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3047-L3052) `get_bank_cash_account`; [sales_invoice.py L3055–3062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3055-L3062) `check_mode_of_payment_permission`; [sales_invoice.py L3065–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3065-L3076) `get_mode_of_payment_account`
+**Evidence** [sales_invoice.py L3046–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3046-L3076) `get_bank_cash_account`; [accounts.js L280–292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L280-L292) `erpnext.accounts.pos.get_payment_mode_account`
 
 ---
 
 <a id="e-ctl-acc-418"></a>
 
-### E-CTL-ACC-418 · Refund mode lookup
+### E-CTL-ACC-418 · Original payment modes for a point-of-sale refund
 
-`permission` · trigger `client` · applies to Sales Invoice, POS Invoice · confidence high
+`permission` · trigger `api:erpnext.controllers.sales_and_purchase_return.get_payment_data` · applies to Sales Invoice, POS Invoice · confidence high
 
-For a linked refund resolve parent type from Sales Invoice Payment by invoice name and return an empty list if absent. Require a Sales Invoice or POS Invoice with document access. Return mode and amount for each matching payment row without grouping.
-
-**Conditions**
-
-- For a linked refund resolve parent type from Sales Invoice Payment by invoice name and return an empty list if absent.
-- Require a Sales Invoice or POS Invoice with document access.
-- Return mode and amount for each matching payment row without grouping.
+`get_payment_data` finds the parent document type of the invoice from its Sales Invoice Payment rows and returns an empty list if there are none. It refuses parent types other than Sales Invoice and POS Invoice, requires permission on the named invoice, and returns `mode_of_payment` and `amount` of every payment row, without grouping or filtering out zero amounts.
 
 **Refused when**
 
-- Reject another parent type as invalid.
-- Deny retrieval without access to the original invoice.
-
-**Edge cases**
-
-- For a linked refund resolve parent type from Sales Invoice Payment by invoice name and return an empty list if absent.
-- Return mode and amount for each matching payment row without grouping.
+- A parent type other than Sales Invoice or POS Invoice is refused as an invalid document type.
+- A user without access to the original invoice gets a permission error.
 
 **Evidence** [taxes_and_totals.js L1279–1298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1279-L1298) `TaxesAndTotals.set_total_amount_to_default_mop`; [sales_and_purchase_return.py L1892–1892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1892-L1892) `<module>`; [sales_and_purchase_return.py L1896–1909](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1896-L1909) `get_payment_data`
 
@@ -2027,30 +1498,11 @@ Multiplier = 10 raised to precision.
 
 `calculation` · trigger `called-by:calculate_taxes_and_totals._set_in_company_currency` · applies to Accounts transactions · confidence high
 
-Round the source before conversion and the product at base precision. Use this algorithm only for nonlegacy banker rounding under System Settings.`rounding_method`. Other supported choices dispatch separately under [E-CTL-ACC-420](/kb/rules/e-ctl-acc-4/#e-ctl-acc-420). Return zero for zero input. Scale magnitude by ten to the requested power and round to twelve places. Return zero for zero scaled magnitude. When epsilon is below half and distance from half is strictly smaller than epsilon choose the even neighbor. Otherwise use nearest integer with even ties. Undo scaling and restore sign.
+Under nonlegacy Banker's Rounding, chosen by System Settings.`rounding_method` (an empty setting means the legacy variant of [E-CTL-ACC-421](/kb/rules/e-ctl-acc-4/#e-ctl-acc-421), and an unknown value is refused), zero rounds to zero. Otherwise the absolute value is scaled by ten to the precision and rounded to 12 places, returning zero if nothing remains. With epsilon equal to 2 raised to (log base 2 of the scaled value minus 52), a value whose fraction is within epsilon of one half, while epsilon is below one half, goes to the even neighbour; other values round to nearest with ties to even. The result is unscaled and the sign restored.
 
 **Conditions**
 
-- Round the source before conversion and the product at base precision.
-- Use this algorithm only for nonlegacy banker rounding under System Settings.`rounding_method`.
-- Other supported choices dispatch separately under [E-CTL-ACC-420](/kb/rules/e-ctl-acc-4/#e-ctl-acc-420).
-- Return zero for zero input.
-- Return zero for zero scaled magnitude.
-- When epsilon is below half and distance from half is strictly smaller than epsilon choose the even neighbor.
-- Otherwise use nearest integer with even ties.
-- An unrecognized method stops rounding. An empty setting selects legacy banker rounding.
-
-**Steps**
-
-1. Round the source before conversion and the product at base precision.
-2. Use this algorithm only for nonlegacy banker rounding under System Settings.`rounding_method`.
-3. Other supported choices dispatch separately under [E-CTL-ACC-420](/kb/rules/e-ctl-acc-4/#e-ctl-acc-420).
-4. Return zero for zero input.
-5. Scale magnitude by ten to the requested power and round to twelve places.
-6. Return zero for zero scaled magnitude.
-7. When epsilon is below half and distance from half is strictly smaller than epsilon choose the even neighbor.
-8. Otherwise use nearest integer with even ties.
-9. Undo scaling and restore sign.
+- System Settings.`rounding_method` is Banker's Rounding.
 
 **Settings**
 
@@ -2145,6 +1597,10 @@ If the currency has a nonzero smallest fraction, scale both operands by ten to t
 
 - Reject unknown methods and identify the invalid rounding choice.
 
+**Edge cases**
+
+- The remainder takes the sign of the fraction, so for a negative total an exact half is rounded away from zero, while for a positive total it is rounded down.
+
 **Formula**
 
 Result before final rounding = value − remainder + fraction only when above halfway, otherwise value − remainder.
@@ -2155,43 +1611,24 @@ Result before final rounding = value − remainder + fraction only when above ha
 
 <a id="e-ctl-acc-425"></a>
 
-### E-CTL-ACC-425 · Browser fraction arithmetic
+### E-CTL-ACC-425 · Browser rounding to the smallest currency fraction
 
-`calculation` · trigger `client` · applies to Accounts transactions · confidence high
+`calculation` · trigger `client` · applies to transaction previews · confidence high
 
-When a currency fraction exists scale value and increment equally, take the remainder and undo scaling. For a nonzero result with a different sign from the increment add the increment before rounding at field precision. Round the remainder at field precision and subtract it from the original value. Add the increment only when the rounded remainder strictly exceeds half the increment. Without a fraction apply integer rounding. Return this value without another field rounding pass. For remainder and integer fallback use boot `rounding_method`, defaulting to legacy banker rounding and rejecting unknown methods. The caller rounds the adjustment separately at adjustment precision.
-
-**Conditions**
-
-- When a currency fraction exists scale value and increment equally, take the remainder and undo scaling.
-- For a nonzero result with a different sign from the increment add the increment before rounding at field precision.
-- Round the remainder at field precision and subtract it from the original value. Add the increment only when the rounded remainder strictly exceeds half the increment.
-- Without a fraction apply integer rounding.
-- Return this value without another field rounding pass.
-- For remainder and integer fallback use boot `rounding_method`, defaulting to legacy banker rounding and rejecting unknown methods.
-
-**Steps**
-
-1. When a currency fraction exists scale value and increment equally, take the remainder and undo scaling.
-2. For a nonzero result with a different sign from the increment add the increment before rounding at field precision.
-3. Round the remainder at field precision and subtract it from the original value. Add the increment only when the rounded remainder strictly exceeds half the increment.
-4. Without a fraction apply integer rounding.
-5. Return this value without another field rounding pass.
-6. For remainder and integer fallback use boot `rounding_method`, defaulting to legacy banker rounding and rejecting unknown methods.
-7. The caller rounds the adjustment separately at adjustment precision.
+`round_based_on_smallest_currency_fraction` reads `smallest_currency_fraction_value` of the currency. When it is set, the browser takes the remainder of the value by that increment (both scaled by 10 to the precision, with the sign aligned to the increment and the result rounded at the precision). A remainder strictly greater than half the increment rounds up by adding the increment minus the remainder; otherwise the remainder is subtracted. With no increment the value is rounded to an integer by the configured rounding method. No further field rounding is applied to the result.
 
 **Settings**
 
-- Currency.`smallest_currency_fraction_value` defines the increment.
-- Boot `rounding_method` controls the default.
+- Currency `smallest_currency_fraction_value`.
+- System default `rounding_method` governs the remainder and integer rounding ([E-CTL-ACC-426](/kb/rules/e-ctl-acc-4/#e-ctl-acc-426)).
 
 **Refused when**
 
-- Reject an unsupported rounding choice and identify the method.
+- An unknown rounding method raises an error naming it.
 
 **Formula**
 
-Scale = 10 raised to precision.
+r = value mod fraction; result = value + fraction − r if r &gt; fraction / 2, else value − r.
 
 **Evidence** [taxes_and_totals.js L949–957](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L949-L957) `TaxesAndTotals.set_rounded_total`; [number_format.js L287–303](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L287-L303) `remainder`; [number_format.js L305–321](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L305-L321) `round_based_on_smallest_currency_fraction`; [number_format.js L208–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L208-L265) `_round`; [number_format.js L272–281](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L272-L281) `precision`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`
 
@@ -2205,43 +1642,21 @@ Scale = 10 raised to precision.
 
 `calculation` · trigger `client` · applies to Transaction previews · confidence high
 
-With a form use field metadata precision, otherwise boot `float_precision`. Use explicit or boot rounding choice defaulting to legacy. Legacy rounds scaled magnitude to eight decimal places and uses even ties only at zero precision, otherwise nearest with positive halves up before sign restoration. Banker uses even ties within strict epsilon of half if epsilon is below half, otherwise exact half. Commercial adds epsilon to scaled magnitude only below one quarter and rounds halves up. Restore sign and unscale.
-
-**Conditions**
-
-- With a form use field metadata precision, otherwise boot `float_precision`.
-- Legacy rounds scaled magnitude to eight decimal places and uses even ties only at zero precision, otherwise nearest with positive halves up before sign restoration.
-- Banker uses even ties within strict epsilon of half if epsilon is below half, otherwise exact half.
-- Commercial adds epsilon to scaled magnitude only below one quarter and rounds halves up.
-
-**Steps**
-
-1. With a form use field metadata precision, otherwise boot `float_precision`.
-2. Use explicit or boot rounding choice defaulting to legacy.
-3. Legacy rounds scaled magnitude to eight decimal places and uses even ties only at zero precision, otherwise nearest with positive halves up before sign restoration.
-4. Banker uses even ties within strict epsilon of half if epsilon is below half, otherwise exact half.
-5. Commercial adds epsilon to scaled magnitude only below one quarter and rounds halves up.
-6. Restore sign and unscale.
-
-**Settings**
-
-- Boot `rounding_method` controls the default.
+Browser rounding uses the method passed in, else the system default `rounding_method`, else `Banker's Rounding (legacy)`. Legacy works on the absolute value scaled by 10 to the precision, first fixed to 8 decimals; only at zero precision does an exact half go to the even integer, and otherwise halves round up in magnitude. `Banker's Rounding` sends a value within a tiny tolerance of half to the even neighbour at any precision. `Commercial Rounding` adds the tolerance (dropped when it reaches 0.25) to the magnitude and rounds halves away from zero. Without a current form, field precision is the system default `float_precision`.
 
 **Refused when**
 
-- Reject an unsupported rounding choice and identify the method.
+- Any other method name raises an error naming it.
 
 **Edge cases**
 
-- With a form use field metadata precision, otherwise boot `float_precision`.
-- Legacy rounds scaled magnitude to eight decimal places and uses even ties only at zero precision, otherwise nearest with positive halves up before sign restoration.
-- Banker uses even ties within strict epsilon of half if epsilon is below half, otherwise exact half.
+- A call with no precision given returns the parsed number unrounded.
 
 **Formula**
 
-Magnitude scale = 10 raised to precision. Epsilon = 2 raised to (base two logarithm of scaled magnitude − 52).
+tolerance = 2^(log2(|scaled value|) − 52).
 
-**Evidence** [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`; [number_format.js L208–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L208-L265) `_round`; [number_format.js L272–281](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L272-L281) `precision`
+**Evidence** [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`; [number_format.js L208–265](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L208-L265) `_round`; [number_format.js L272–281](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L272-L281) `precision`; [number_format.js L8–28](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/public/js/frappe/utils/number_format.js#L8-L28) `flt`
 
 ---
 
@@ -2320,21 +1735,15 @@ After submission compare `cash_bank_account`, `write_off_account`, `unrealized_p
 
 <a id="e-ctl-acc-429"></a>
 
-### E-CTL-ACC-429 · Invoice recurrence
+### E-CTL-ACC-429 · Recurrence hook for invoices
 
 `state` · trigger `on_recurring` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-Run the shared rate refresh first. Sales Invoice additionally restores source write-off, purchase order number and terms template. Both invoice types clear due date then shift service dates.
+The invoice recurrence hook first runs the shared rate refresh ([E-CTL-ACC-065](/kb/rules/e-ctl-acc-1/#e-ctl-acc-065)). A Sales Invoice then copies `write_off_amount`, `po_no` and `payment_terms_template` from the reference document. Both invoice types clear `due_date`, so the schedule is rebuilt for the new posting date, and then shift service dates ([E-CTL-ACC-042](/kb/rules/e-ctl-acc-1/#e-ctl-acc-042)).
 
-**Conditions**
+**Edge cases**
 
-- Both invoice types clear due date then shift service dates.
-
-**Steps**
-
-1. Run the shared rate refresh first.
-2. Sales Invoice additionally restores source write-off, purchase order number and terms template.
-3. Both invoice types clear due date then shift service dates.
+- Sales Order and Quotation extend the same shared hook with their own date handling.
 
 **Evidence** [accounts_controller.py L840–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L840-L845) `AccountsController.shift_service_dates`; [accounts_controller.py L1322–1323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1322-L1323) `AccountsController.on_recurring`; [sales_invoice.py L2642–2649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2642-L2649) `SalesInvoice.on_recurring`; [purchase_invoice.py L2280–2283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2280-L2283) `PurchaseInvoice.on_recurring`
 
@@ -2413,106 +1822,77 @@ Billed quantity = ordinary quantity sum − min(debit quantity, max(0, returned 
 
 <a id="e-ctl-acc-432"></a>
 
-### E-CTL-ACC-432 · Return rate and sign
+### E-CTL-ACC-432 · Quantity and rate signs on invoice returns
 
 `validation` · trigger `validate` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-For each status update configuration with `target_ref_field` reset allowance caches and inspect all children. Returns may have negative or zero quantity. Check negative rates on rows supporting rate and item code against the respective side's setting.
+A Sales or Purchase Invoice return runs the status updater row check. For each status configuration that has `target_ref_field`, every child row with a quantity must not be positive, and rows with item code and rate must not have a negative rate unless that side allows negative rates. Zero quantity passes.
 
 **Conditions**
 
-- For each status update configuration with `target_ref_field` reset allowance caches and inspect all children.
-- Returns may have negative or zero quantity.
-- Check negative rates on rows supporting rate and item code against the respective side's setting.
-
-**Steps**
-
-1. For each status update configuration with `target_ref_field` reset allowance caches and inspect all children.
-2. Returns may have negative or zero quantity.
-3. Check negative rates on rows supporting rate and item code against the respective side's setting.
+- The invoice is a return.
+- At least one status configuration with a reference field exists; invoices define one for billing against their order from the start.
 
 **Settings**
 
-- Selling Settings.`allow_negative_rates_for_items` and Buying Settings.`allow_negative_rates_for_items` permit negative prices on their respective sides.
+- Selling Settings `allow_negative_rates_for_items` (sales documents).
+- Buying Settings `allow_negative_rates_for_items` (purchase documents).
 
 **Refused when**
 
-- Outside returns this shared validator rejects negative quantities and identifies the item.
-- Reject positive return quantity and identify the item.
-- When the side disallows negative rates reject a negative price and name the enabling option.
+- A row quantity is positive on a return: the item must have a negative quantity.
+- A row rate is negative and negative rates are not allowed for the side: the message names the setting to enable.
+- A negative quantity on a non-return is refused by the same shared check.
 
-**Edge cases**
-
-- Returns may have negative or zero quantity.
-- Check negative rates on rows supporting rate and item code against the respective side's setting.
-
-**Evidence** [accounts_controller.py L329–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L329-L331) `AccountsController.validate`; [status_updater.py L283–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L283-L330) `StatusUpdater.validate_qty`
+**Evidence** [accounts_controller.py L329–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L329-L331) `AccountsController.validate`; [status_updater.py L283–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L283-L330) `StatusUpdater.validate_qty`; [sales_invoice.py L300–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L300-L315) `SalesInvoice.__init__`
 
 ---
 
 <a id="e-ctl-acc-433"></a>
 
-### E-CTL-ACC-433 · Return billing overflow scope
+### E-CTL-ACC-433 · Over-billing check run by the return quantity validator
 
 `validation` · trigger `validate` · applies to Sales Invoice, Purchase Invoice · confidence medium
 
-Collect source-type children with the configured join key. For billing returns exclude all rows if the configured billing flag is off. Otherwise outside cancellation retain only rows whose quantity times rate is positive. Skip installation overflow on cancellation and skip any disabled or empty overflow check.
+In the same validator, rows of the configured source type that carry the order link are collected. For a billing configuration on a return, they are all discarded when the invoice does not update the order billed amount (`update_billed_amount_in_sales_order` or `update_billed_amount_in_purchase_order` off); otherwise, outside cancellation, only rows whose `qty` times `rate` is positive are kept. For the remaining rows, submitted order rows whose billed value already exceeds their amount are compared with the allowance: an excess of more than 0.01 percentage points beyond it is refused unless the user holds the over-billing role, who only gets a warning.
 
 **Conditions**
 
-- Collect source-type children with the configured join key.
-- For billing returns exclude all rows if the configured billing flag is off.
-- Otherwise outside cancellation retain only rows whose quantity times rate is positive.
-- Skip installation overflow on cancellation and skip any disabled or empty overflow check.
+- Overflow checking is not disabled for the configuration and rows remain.
 
-**Steps**
+**Settings**
 
-1. Collect source-type children with the configured join key.
-2. For billing returns exclude all rows if the configured billing flag is off.
-3. Otherwise outside cancellation retain only rows whose quantity times rate is positive.
-4. Skip installation overflow on cancellation and skip any disabled or empty overflow check.
+- Accounts Settings `role_allowed_to_over_bill`.
+
+**Refused when**
+
+- The billed amount exceeds the allowed amount and the user lacks the role.
 
 **Edge cases**
 
-- For billing returns exclude all rows if the configured billing flag is off.
-- Otherwise outside cancellation retain only rows whose quantity times rate is positive.
-- Skip installation overflow on cancellation and skip any disabled or empty overflow check.
+- Internal customers and suppliers are exempt from the amount limit.
+- Because return rows normally have negative quantity and positive rate, they are filtered out before any limit test.
 
-**Open questions**
-
-- Which downstream overflow limits apply under each status updater configuration?
-
-**Evidence** [accounts_controller.py L329–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L329-L331) `AccountsController.validate`; [status_updater.py L332–363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L332-L363) `StatusUpdater.validate_qty`
+**Evidence** [status_updater.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L345-L365) `StatusUpdater.validate_qty`; [status_updater.py L407–420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L407-L420) `StatusUpdater.validate_qty`; [status_updater.py L440–465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L440-L465) `StatusUpdater.fetch_items_with_pending_qty`; [status_updater.py L500–535](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L500-L535) `StatusUpdater.check_overflow_with_allowance`; [sales_invoice.py L313–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L313-L314) `SalesInvoice.__init__`; [purchase_invoice.py L271–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L271-L272) `PurchaseInvoice.__init__`; [accounts_controller.py L329–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L329-L331) `AccountsController.validate`
 
 ---
 
 <a id="e-ctl-acc-434"></a>
 
-### E-CTL-ACC-434 · Linked return identity
+### E-CTL-ACC-434 · Return must reference an existing document of the same party
 
 `validation` · trigger `validate` · applies to Accounts transactions · confidence high
 
-Only for supported returns with `return_against` check the original first, then item validation and warehouse availability. Look up the same type and compare customer for Sales Invoice and Delivery Note or supplier otherwise.
+For a return with `return_against`, the original must exist among documents of the same type and have the same party: `customer` for Sales Invoice and Delivery Note, `supplier` for other types. A return without `return_against` is not checked by the shared return validation.
 
 **Conditions**
 
-- Only for supported returns with `return_against` check the original first, then item validation and warehouse availability.
-- Look up the same type and compare customer for Sales Invoice and Delivery Note or supplier otherwise.
-
-**Steps**
-
-1. Only for supported returns with `return_against` check the original first, then item validation and warehouse availability.
-2. Look up the same type and compare customer for Sales Invoice and Delivery Note or supplier otherwise.
+- The type has `is_return`, it is set and `return_against` is filled.
 
 **Refused when**
 
-- Reject a missing source and name its reference.
-- Reject a different party and show both values and the original.
-
-**Edge cases**
-
-- Only for supported returns with `return_against` check the original first, then item validation and warehouse availability.
-- Look up the same type and compare customer for Sales Invoice and Delivery Note or supplier otherwise.
+- The referenced document does not exist.
+- The party differs from the original: both parties and the original are named.
 
 **Evidence** [accounts_controller.py L355–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L355-L364) `AccountsController.validate`; [sales_and_purchase_return.py L39–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L39-L47) `validate_return`; [sales_and_purchase_return.py L159–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L159-L177) `validate_return_against`
 
@@ -2520,38 +1900,26 @@ Only for supported returns with `return_against` check the original first, then 
 
 <a id="e-ctl-acc-435"></a>
 
-### E-CTL-ACC-435 · Return date and currency
+### E-CTL-ACC-435 · Return posting time, currency and rate
 
 `validation` · trigger `validate` · applies to Accounts transactions · confidence high
 
-For a submitted original matching company and party compare posting timestamps using midnight for missing times. Require currency and conversion rate equality. A sales return cannot introduce inventory movement. This branch has no independent rejection for a different company or an unsubmitted original.
+When the original is submitted and has the same company and party, the return posting date and time must not be earlier than the original (a missing time counts as midnight), and `currency` and `conversion_rate` must equal the original values. A Sales Invoice return may not have `update_stock` if the original did not.
 
 **Conditions**
 
-- For a submitted original matching company and party compare posting timestamps using midnight for missing times.
-- Require currency and conversion rate equality.
-- A sales return cannot introduce inventory movement.
-- This branch has no independent rejection for a different company or an unsubmitted original.
-
-**Steps**
-
-1. For a submitted original matching company and party compare posting timestamps using midnight for missing times.
-2. Require currency and conversion rate equality.
-3. A sales return cannot introduce inventory movement.
-4. This branch has no independent rejection for a different company or an unsubmitted original.
+- Same company, same party, original submitted; otherwise these four tests are skipped.
 
 **Refused when**
 
-- Reject earlier returns with the original timestamp.
-- Reject a changed currency and give the source currency.
-- Reject a changed rate and give the original rate.
-- Reject stock updating Sales Invoice returns when the original did not update stock.
+- The return is posted before the original.
+- The currency differs from the original.
+- The exchange rate differs from the original.
+- Stock update is selected although the original sales invoice did not deliver stock.
 
 **Edge cases**
 
-- For a submitted original matching company and party compare posting timestamps using midnight for missing times.
-- A sales return cannot introduce inventory movement.
-- The date comparison permits equal timestamps.
+- An identical timestamp is accepted.
 
 **Evidence** [accounts_controller.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L364) `AccountsController.validate`; [sales_and_purchase_return.py L39–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L39-L47) `validate_return`; [sales_and_purchase_return.py L179–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L179-L217) `validate_return_against`
 
@@ -2559,37 +1927,25 @@ For a submitted original matching company and party compare posting timestamps u
 
 <a id="e-ctl-acc-436"></a>
 
-### E-CTL-ACC-436 · Moved return stock
+### E-CTL-ACC-436 · Purchase return from a warehouse that did not receive the goods
 
-`validation` · trigger `validate` · applies to Purchase Invoice, Purchase Receipt · confidence medium
+`validation` · trigger `validate during submit` · applies to Purchase Receipt, Purchase Invoice · confidence medium
 
-For linked submitted Purchase Receipt returns and stock-updating Purchase Invoice returns process selected moved-stock consumers by item, warehouse and rounded original rate. Initialize available quantity at that rate once per key. Deduct absolute rounded stock quantities using unity for stock units or supplied factor defaulting to unity. Compare remaining stock at row stock precision.
+On submission of a linked Purchase Receipt return, or a stock-updating Purchase Invoice return, a row is "moved" when it has negative quantity, a stock item without serial or batch numbers valued by FIFO or LIFO, and a warehouse that is neither the accepted nor rejected warehouse of its source receipt row (any row of the same item when the return row has no reference). All negative rows of the same item and warehouse are then processed, rows from their receipt warehouse first. Each deducts its absolute stock quantity from the quantity that the warehouse queue holds at the rounded return rate just before the posting time. A moved row that leaves this negative is refused.
 
 **Conditions**
 
-- For linked submitted Purchase Receipt returns and stock-updating Purchase Invoice returns process selected moved-stock consumers by item, warehouse and rounded original rate.
-- Deduct absolute rounded stock quantities using unity for stock units or supplied factor defaulting to unity.
-
-**Steps**
-
-1. For linked submitted Purchase Receipt returns and stock-updating Purchase Invoice returns process selected moved-stock consumers by item, warehouse and rounded original rate.
-2. Initialize available quantity at that rate once per key.
-3. Deduct absolute rounded stock quantities using unity for stock units or supplied factor defaulting to unity.
-4. Compare remaining stock at row stock precision.
+- `docstatus` is 1; a Purchase Invoice also needs `update_stock`.
 
 **Refused when**
 
-- For a moved row with negative remaining stock identify the shortage and request returning from the original warehouse.
+- The warehouse does not hold enough of the item at the receipt rate: the user is asked to move the goods back to the receiving warehouse and return them from there.
 
-**Edge cases**
+**Formula**
 
-- For linked submitted Purchase Receipt returns and stock-updating Purchase Invoice returns process selected moved-stock consumers by item, warehouse and rounded original rate.
+stock quantity = |round(qty × conversion factor)|, with factor 1 when `uom` equals `stock_uom`.
 
-**Open questions**
-
-- Which other rows count as consumers of the relocated stock?
-
-**Evidence** [accounts_controller.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L364) `AccountsController.validate`; [sales_and_purchase_return.py L39–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L39-L47) `validate_return`; [sales_and_purchase_return.py L50–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L50-L85) `validate_return_warehouse_stock`
+**Evidence** [sales_and_purchase_return.py L50–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L50-L85) `validate_return_warehouse_stock`; [sales_and_purchase_return.py L88–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L88-L157) `get_receipt_warehouses_if_moved`; [accounts_controller.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L364) `AccountsController.validate`
 
 ---
 
@@ -2854,59 +2210,37 @@ At invoice submission skip returns of either type and point-of-sale sales invoic
 
 <a id="e-ctl-acc-444"></a>
 
-### E-CTL-ACC-444 · Invoice posting and reversal
+### E-CTL-ACC-444 · Ledger submission and reversal of invoices
 
-`state` · trigger `called-by:get_gl_entries` · applies to Sales Invoice, Purchase Invoice · confidence high
+`posting` · trigger `called-by:make_gl_entries of Sales Invoice and Purchase Invoice` · applies to Sales Invoice, Purchase Invoice · confidence high
 
-For sales build customer, tax, internal, item, precision and discount entries in order before regional processing and merging. Submit nonempty entries without a second merge and request exchange booking. Defer outstanding refresh for point-of-sale, write-off account or loyalty redemption, targeting the original on linked returns. Purchase defers for paid invoices or write-off account and cancels provisional entries before submission. On cancellation reverse by type and number for purchases and for sales with entries or stock movement under perpetual inventory. Purchases also cancel provisional entries and refresh supplier outstanding.
+A Sales Invoice builds its customer, tax, internal transfer, item, precision and discount rows, applies regional processing, merges them and then adds the later point of sale, write-off and rounding rows. On submit both invoice types post nonempty rows without a second merge and then call exchange booking, which does nothing for invoices ([E-CTL-ACC-489](/kb/rules/e-ctl-acc-4/#e-ctl-acc-489)). The outstanding update is deferred and run afterwards for a sales invoice with point of sale, write-off account or loyalty redemption, and for a purchase invoice that is paid or has a write-off account, targeting the original of a linked return. A Purchase Invoice cancels provisional entries on submit and cancel. Cancellation reverses rows by voucher type and number: always for purchases, and for sales when rows exist or when stock is updated under perpetual inventory.
 
 **Conditions**
 
-- For sales build customer, tax, internal, item, precision and discount entries in order before regional processing and merging.
-- Submit nonempty entries without a second merge and request exchange booking.
-- Defer outstanding refresh for point-of-sale, write-off account or loyalty redemption, targeting the original on linked returns.
-- Purchase defers for paid invoices or write-off account and cancels provisional entries before submission.
-- On cancellation reverse by type and number for purchases and for sales with entries or stock movement under perpetual inventory.
-
-**Steps**
-
-1. For sales build customer, tax, internal, item, precision and discount entries in order before regional processing and merging.
-2. Submit nonempty entries without a second merge and request exchange booking.
-3. Defer outstanding refresh for point-of-sale, write-off account or loyalty redemption, targeting the original on linked returns.
-4. Purchase defers for paid invoices or write-off account and cancels provisional entries before submission.
-5. On cancellation reverse by type and number for purchases and for sales with entries or stock movement under perpetual inventory.
-6. Purchases also cancel provisional entries and refresh supplier outstanding.
-
-**Edge cases**
-
-- Submit nonempty entries without a second merge and request exchange booking.
-- Defer outstanding refresh for point-of-sale, write-off account or loyalty redemption, targeting the original on linked returns.
+- The invoice is being submitted or cancelled.
 
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| general | Invoice debit rows | Invoice credit rows | Invoice ledger map | Request reversal by invoice type and number. |
+| general | Invoice debit rows | Invoice credit rows | Invoice ledger rows | Reversed by voucher type and number. |
 
-**Evidence** [accounts_controller.py L2086–2115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2086-L2115) `AccountsController.make_precision_loss_gl_entry`; [accounts_controller.py L2529–2542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2529-L2542) `AccountsController.make_discount_gl_entries`; [sales_invoice.py L1968–2007](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1968-L2007) `SalesInvoice.make_gl_entries`; [sales_invoice.py L2009–2027](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2009-L2027) `SalesInvoice.get_gl_entries`; [purchase_invoice.py L1048–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1048-L1067) `PurchaseInvoice.make_gl_entries`
+**Evidence** [sales_invoice.py L1968–2007](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1968-L2007) `SalesInvoice.make_gl_entries`; [sales_invoice.py L2012–2035](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2012-L2035) `SalesInvoice.get_gl_entries`; [purchase_invoice.py L1048–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1048-L1067) `PurchaseInvoice.make_gl_entries`; [purchase_invoice.py L1091–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1091-L1101) `PurchaseInvoice.update_supplier_outstanding`; [accounts_controller.py L2163–2164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2163-L2164) `AccountsController.make_exchange_gain_loss_journal`
 
 ---
 
 <a id="e-ctl-acc-445"></a>
 
-### E-CTL-ACC-445 · Quotation committed quantity
+### E-CTL-ACC-445 · Quotation ordered quantities and floors
 
 `defaulting` · trigger `api:erpnext.controllers.accounts_controller.update_child_qty_rate` · applies to Quotation, Supplier Quotation · confidence high
 
-Both quotation variants read submitted item rows of the named parent with strictly positive `ordered_qty`. Use each stored row name and that quantity directly for transacted stock comparisons. Before editing Supplier Quotation retain its requests for quotation and use them when refreshing supplier status after saving. Pass each quantity map into deletion validation, where only Quotation blocks removal for an ordered row. On retained coded rows of either type with a mapped quantity, reject a changed numeric rate first, then proposed quantity times the effective factor below the stored ordered quantity.
+For a Quotation or Supplier Quotation, the call first reads the parent's submitted rows whose `ordered_qty` is above zero, keyed by row name. The map is passed to row deletion, where only a Quotation refuses removing an ordered row. For a retained row found in the map, a changed numeric rate is refused first, then a proposed quantity times the effective factor that is strictly below the stored `ordered_qty`. A Supplier Quotation also remembers the requests for quotation on its rows before the edit, so their supplier status is refreshed afterwards even if the rows are gone.
 
 **Conditions**
 
-- Both quotation variants read submitted item rows of the named parent with strictly positive `ordered_qty`.
-- Use each stored row name and that quantity directly for transacted stock comparisons.
-- Before editing Supplier Quotation retain its requests for quotation and use them when refreshing supplier status after saving.
-- Pass each quantity map into deletion validation, where only Quotation blocks removal for an ordered row.
-- On retained coded rows of either type with a mapped quantity, reject a changed numeric rate first, then proposed quantity times the effective factor below the stored ordered quantity.
+- The parent is a Quotation or Supplier Quotation.
 
 **Refused when**
 
@@ -2914,382 +2248,14 @@ Both quotation variants read submitted item rows of the named parent with strict
 - Refuse to reprice a row already ordered or purchased against a quotation.
 - Refuse stock below the ordered or purchased quantity.
 
+**Edge cases**
+
+- Rows with no ordered quantity, and new rows, have no floor.
+- Rows skipped as unchanged are not tested.
+
 **Evidence** [accounts_controller.py L5220–5226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5220-L5226) `update_child_qty_rate`; [quotation.py L738–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L738-L746) `get_ordered_items`; [supplier_quotation.py L415–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/supplier_quotation/supplier_quotation.py#L415-L423) `get_ordered_items`; [accounts_controller.py L4723–4725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4723-L4725) `validate_child_on_delete`; [accounts_controller.py L4891–4893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4891-L4893) `validate_and_delete_children`; [accounts_controller.py L5458–5460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5458-L5460) `update_child_qty_rate`; [accounts_controller.py L5234–5239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5234-L5239) `update_child_qty_rate`; [accounts_controller.py L5251–5271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5251-L5271) `update_child_qty_rate`; [accounts_controller.py L5289–5289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5289-L5289) `update_child_qty_rate`; [accounts_controller.py L5067–5069](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5067-L5069) `update_child_qty_rate.validate_quantity_and_rate`; [accounts_controller.py L5096–5111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5096-L5111) `update_child_qty_rate.validate_quantity_and_rate`; [accounts_controller.py L5113–5127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5113-L5127) `update_child_qty_rate.get_new_conversion_factor`; [accounts_controller.py L5245–5249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5245-L5249) `update_child_qty_rate`
 
 **Audit** round 1: incomplete, then corrected
-
----
-
-<a id="e-ctl-acc-446"></a>
-
-### E-CTL-ACC-446 · Reset detail sums
-
-`state` · trigger `called-by:calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details` · applies to Transactions with items and taxes · confidence high
-
-Without item tax detail metadata or temporary rows, skip this pass. Before scanning, set the breakup total on every tax to zero even when the tax will have no qualifying details.
-
-**Conditions**
-
-- Without item tax detail metadata or temporary rows, skip this pass.
-- Before scanning, set the breakup total on every tax to zero even when the tax will have no qualifying details.
-
-**Evidence** [taxes_and_totals.py L678–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L678-L689) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`; [taxes_and_totals.py L1575–1580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1575-L1580) `ignore_item_wise_tax_details`
-
----
-
-<a id="e-ctl-acc-447"></a>
-
-### E-CTL-ACC-447 · Invalidate old detail positions
-
-`state` · trigger `called-by:calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details` · applies to Transactions with items and taxes · confidence high
-
-Without item tax detail metadata or temporary rows, skip this pass. Clear every tax’s last detail index before scanning. Skip correction when it remains absent, but accept a new index of zero.
-
-**Conditions**
-
-- Without item tax detail metadata or temporary rows, skip this pass.
-- Clear every tax’s last detail index before scanning.
-- Skip correction when it remains absent, but accept a new index of zero.
-
-**Evidence** [taxes_and_totals.py L678–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L678-L704) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`; [taxes_and_totals.py L1575–1580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1575-L1580) `ignore_item_wise_tax_details`
-
----
-
-<a id="e-ctl-acc-448"></a>
-
-### E-CTL-ACC-448 · Accumulate blank detail amounts
-
-`calculation` · trigger `called-by:calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details` · applies to Transactions with items and taxes · confidence high
-
-Without item tax detail metadata or temporary rows, skip this pass. For details with a linked tax, except Actual details with zero rate, add the amount to that tax using zero for a falsy value. Remember the position even when the contribution is zero.
-
-**Conditions**
-
-- Without item tax detail metadata or temporary rows, skip this pass.
-- For details with a linked tax, except Actual details with zero rate, add the amount to that tax using zero for a falsy value.
-- Remember the position even when the contribution is zero.
-
-**Steps**
-
-1. Without item tax detail metadata or temporary rows, skip this pass.
-2. For details with a linked tax, except Actual details with zero rate, add the amount to that tax using zero for a falsy value.
-3. Remember the position even when the contribution is zero.
-
-**Formula**
-
-New breakup = prior breakup + (detail amount or 0).
-
-**Evidence** [taxes_and_totals.py L678–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L678-L698) `calculate_taxes_and_totals.adjust_rounding_in_item_wise_tax_details`; [taxes_and_totals.py L1575–1580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1575-L1580) `ignore_item_wise_tax_details`
-
----
-
-<a id="e-ctl-acc-449"></a>
-
-### E-CTL-ACC-449 · Retain mapped target discounts
-
-`state` · trigger `called-by:AccountsController.set_discount_amount_after_mapping` · applies to Accounts transactions · confidence high
-
-After confirming the same transaction side, discount fields on both documents and a nonzero source discount, check mapped source items before testing percentages. When any source item carries a mapped discount, zero only the target header discount if no target item retains a mapped discount. Otherwise preserve the header in this branch. Recalculate taxes and totals and exit in either case.
-
-**Conditions**
-
-- After confirming the same transaction side, discount fields on both documents and a nonzero source discount, check mapped source items before testing percentages.
-- When any source item carries a mapped discount, zero only the target header discount if no target item retains a mapped discount.
-- Otherwise preserve the header in this branch.
-- The source must have a discount amount and share the target’s sales or purchase side.
-
-**Steps**
-
-1. After confirming the same transaction side, discount fields on both documents and a nonzero source discount, check mapped source items before testing percentages.
-2. When any source item carries a mapped discount, zero only the target header discount if no target item retains a mapped discount.
-3. Otherwise preserve the header in this branch.
-4. Recalculate taxes and totals and exit in either case.
-
-**Evidence** [accounts_controller.py L3753–3789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3753-L3789) `AccountsController.set_discount_amount_after_mapping`; [accounts_controller.py L3633–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3633-L3634) `AccountsController.has_mapped_discount`; [accounts_controller.py L3644–3646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3644-L3646) `AccountsController.clear_stale_mapped_discount_total`; [accounts_controller.py L3670–3674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3670-L3674) `AccountsController.is_same_transaction_side`; [party.py L38–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L38-L50) `<module>`
-
----
-
-<a id="e-ctl-acc-450"></a>
-
-### E-CTL-ACC-450 · Select the mapped child table
-
-`data-model` · trigger `called-by:AccountsController.set_discount_amount_after_mapping` · applies to Accounts transactions · confidence high
-
-Require the same sales or purchase side, discount amount fields on both documents and a nonzero source discount. For an unmapped source without an additional percentage, use the options of the target `items` field to identify its child table. For different types use this same table for standard Link discovery, distinct linked parents and the exclusion of parents with any mapped discount. Same-type returns use a header link instead and same-type nonreturns exit.
-
-**Conditions**
-
-- Require the same sales or purchase side, discount amount fields on both documents and a nonzero source discount.
-- For an unmapped source without an additional percentage, use the options of the target `items` field to identify its child table.
-- For different types use this same table for standard Link discovery, distinct linked parents and the exclusion of parents with any mapped discount.
-- The source must have a discount amount and share the target’s sales or purchase side.
-
-**Evidence** [accounts_controller.py L3791–3833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3791-L3833) `AccountsController.set_discount_amount_after_mapping`; [accounts_controller.py L3753–3789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3753-L3789) `AccountsController.set_discount_amount_after_mapping`; [accounts_controller.py L3633–3634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3633-L3634) `AccountsController.has_mapped_discount`; [accounts_controller.py L3644–3646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3644-L3646) `AccountsController.clear_stale_mapped_discount_total`; [accounts_controller.py L3670–3674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3670-L3674) `AccountsController.is_same_transaction_side`; [party.py L38–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L38-L50) `<module>`
-
----
-
-<a id="e-ctl-acc-451"></a>
-
-### E-CTL-ACC-451 · Distinguish inclusion tests
-
-`validation` · trigger `called-by:calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax` · applies to Transactions with items and taxes · confidence high
-
-Require taxes and at least one numerically included row. Otherwise leave the adjustment unchanged. Select excluded rows by raw falsiness, so a nonempty textual zero neither enables the pass nor qualifies as excluded.
-
-**Conditions**
-
-- Require taxes and at least one numerically included row.
-- Otherwise leave the adjustment unchanged.
-- Select excluded rows by raw falsiness, so a nonempty textual zero neither enables the pass nor qualifies as excluded.
-
-**Evidence** [taxes_and_totals.py L906–914](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L906-L914) `calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax`
-
----
-
-<a id="e-ctl-acc-452"></a>
-
-### E-CTL-ACC-452 · Sign excluded charges
-
-`calculation` · trigger `called-by:calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax` · applies to Transactions with items and taxes · confidence high
-
-Require taxes and at least one numerically included row. Use discounted tax on rows with a falsy raw inclusion flag. Treat Valuation as zero. Negate deductions only with a populated category on Purchase Order, Purchase Invoice, Purchase Receipt or Supplier Quotation. Add the resulting sum to gross.
-
-**Conditions**
-
-- Require taxes and at least one numerically included row.
-- Use discounted tax on rows with a falsy raw inclusion flag.
-- Negate deductions only with a populated category on Purchase Order, Purchase Invoice, Purchase Receipt or Supplier Quotation.
-
-**Steps**
-
-1. Require taxes and at least one numerically included row.
-2. Use discounted tax on rows with a falsy raw inclusion flag.
-3. Treat Valuation as zero.
-4. Negate deductions only with a populated category on Purchase Order, Purchase Invoice, Purchase Receipt or Supplier Quotation.
-5. Add the resulting sum to gross.
-
-**Formula**
-
-Adjusted gross = total + sum of signed excluded discounted amounts.
-
-**Evidence** [taxes_and_totals.py L906–917](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L906-L917) `calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax`; [taxes_and_totals.py L732–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L732-L744) `calculate_taxes_and_totals.get_tax_amount_if_for_valuation_or_deduction`
-
----
-
-<a id="e-ctl-acc-453"></a>
-
-### E-CTL-ACC-453 · Round the inclusive comparison total
-
-`calculation` · trigger `called-by:calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax` · applies to Transactions with items and taxes · confidence high
-
-Require taxes and at least one numerically included row. Subtract the last cumulative tax total rounded at that last row’s total precision from gross plus signed excluded charges. Do this before subtracting mapped discounts.
-
-**Conditions**
-
-- Require taxes and at least one numerically included row.
-- Do this before subtracting mapped discounts.
-
-**Formula**
-
-Initial gap = gross + signed excluded charges − round(last total, last total precision).
-
-**Evidence** [taxes_and_totals.py L906–919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L906-L919) `calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax`; [taxes_and_totals.py L732–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L732-L744) `calculate_taxes_and_totals.get_tax_amount_if_for_valuation_or_deduction`
-
----
-
-<a id="e-ctl-acc-454"></a>
-
-### E-CTL-ACC-454 · Coerce mapped inclusive discounts
-
-`calculation` · trigger `called-by:calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax` · applies to Transactions with items and taxes · confidence high
-
-Require taxes and at least one numerically included row. Convert each working item’s inclusive mapped amount to a number with zero for missing values. Subtract the sum before applying any document discount. Exclude alternative quotation items.
-
-**Conditions**
-
-- Require taxes and at least one numerically included row.
-- Convert each working item’s inclusive mapped amount to a number with zero for missing values.
-- Subtract the sum before applying any document discount.
-
-**Steps**
-
-1. Require taxes and at least one numerically included row.
-2. Convert each working item’s inclusive mapped amount to a number with zero for missing values.
-3. Subtract the sum before applying any document discount.
-4. Exclude alternative quotation items.
-
-**Formula**
-
-Remaining gap = initial gap − sum of numeric mapped inclusive amounts.
-
-**Evidence** [taxes_and_totals.py L906–924](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L906-L924) `calculate_taxes_and_totals.adjust_grand_total_for_inclusive_tax`; [taxes_and_totals.py L38–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L38-L46) `calculate_taxes_and_totals.__init__`; [taxes_and_totals.py L48–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L48-L51) `calculate_taxes_and_totals.filter_rows`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`
-
----
-
-<a id="e-ctl-acc-455"></a>
-
-### E-CTL-ACC-455 · Derive expected installment totals
-
-`calculation` · trigger `called-by:AccountsController.validate_payment_schedule_amount` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation · confidence high
-
-Skip opening entries marked Yes, point-of-sale Sales Invoices and empty schedules. Resolve missing party currency from a known party. Prefer nonzero rounded totals independently and subtract the respective write-offs only on sales and purchase invoices. With a nonzero advance and company-currency party, subtract the advance from base and divide by the conversion rate at grand total precision. For other party currencies subtract the advance from transaction total and multiply by the rate at base grand precision. Without advances keep both adjusted totals independently.
-
-**Conditions**
-
-- Skip opening entries marked Yes, point-of-sale Sales Invoices and empty schedules.
-- Prefer nonzero rounded totals independently and subtract the respective write-offs only on sales and purchase invoices.
-- With a nonzero advance and company-currency party, subtract the advance from base and divide by the conversion rate at grand total precision.
-- For other party currencies subtract the advance from transaction total and multiply by the rate at base grand precision.
-- Without advances keep both adjusted totals independently.
-
-**Steps**
-
-1. Skip opening entries marked Yes, point-of-sale Sales Invoices and empty schedules.
-2. Resolve missing party currency from a known party.
-3. Prefer nonzero rounded totals independently and subtract the respective write-offs only on sales and purchase invoices.
-4. With a nonzero advance and company-currency party, subtract the advance from base and divide by the conversion rate at grand total precision.
-5. For other party currencies subtract the advance from transaction total and multiply by the rate at base grand precision.
-6. Without advances keep both adjusted totals independently.
-
-**Formula**
-
-Recomputed opposite total = remaining base / conversion rate or remaining transaction total × conversion rate, rounded at destination grand precision.
-
-**Evidence** [accounts_controller.py L3351–3362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3351-L3362) `AccountsController.validate_payment_schedule_amount`; [accounts_controller.py L3380–3407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3380-L3407) `AccountsController.get_payment_schedule_grand_totals`
-
----
-
-<a id="e-ctl-acc-456"></a>
-
-### E-CTL-ACC-456 · Convert the tax total
-
-`calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_totals` · applies to Transactions with items and taxes · confidence high
-
-Even for zero charges, round total charges at source precision, multiply by the conversion rate and round at base total charge precision. Store the result even when there are no taxes.
-
-**Conditions**
-
-- Even for zero charges, round total charges at source precision, multiply by the conversion rate and round at base total charge precision.
-- Store the result even when there are no taxes.
-
-**Formula**
-
-Base charges = round(round(total charges, source precision) × conversion rate, destination precision).
-
-**Evidence** [taxes_and_totals.py L938–954](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L938-L954) `calculate_taxes_and_totals.calculate_totals`; [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`
-
----
-
-<a id="e-ctl-acc-457"></a>
-
-### E-CTL-ACC-457 · Clear both tax buckets
-
-`state` · trigger `called-by:calculate_taxes_and_totals.calculate_totals` · applies to Transactions with items and taxes · confidence high
-
-Outside Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, initialize added and deducted charges to zero before scanning taxes. Both stay zero without Total or Valuation and Total rows.
-
-**Conditions**
-
-- Outside Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, initialize added and deducted charges to zero before scanning taxes.
-- Both stay zero without Total or Valuation and Total rows.
-
-**Evidence** [taxes_and_totals.py L956–975](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L956-L975) `calculate_taxes_and_totals.calculate_totals`
-
-**Audit** round 2: incomplete
-
----
-
-<a id="e-ctl-acc-458"></a>
-
-### E-CTL-ACC-458 · Convert charge buckets independently
-
-`calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_totals` · applies to Transactions with items and taxes · confidence high
-
-Outside Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, convert added and deducted charges separately even if they cancel. After rounding each bucket at its own precision, multiply each by the conversion rate and round at its corresponding base precision.
-
-**Conditions**
-
-- Outside Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, convert added and deducted charges separately even if they cancel.
-- After rounding each bucket at its own precision, multiply each by the conversion rate and round at its corresponding base precision.
-
-**Steps**
-
-1. Outside Quotation, Sales Order, Delivery Note, Sales Invoice and POS Invoice, convert added and deducted charges separately even if they cancel.
-2. After rounding each bucket at its own precision, multiply each by the conversion rate and round at its corresponding base precision.
-
-**Formula**
-
-Each base bucket = round(round(bucket, source precision) × conversion rate, destination precision).
-
-**Evidence** [taxes_and_totals.py L956–985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L956-L985) `calculate_taxes_and_totals.calculate_totals`; [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`
-
----
-
-<a id="e-ctl-acc-459"></a>
-
-### E-CTL-ACC-459 · Choose advance payment searches
-
-`defaulting` · trigger `called-by:get_advance_payment_entries_for_regional` · applies to Accounts transactions · confidence high
-
-By default there is no order list, `against_all_orders` is false and `include_unallocated` is true. With neither a populated order list nor an all-orders request, skip allocated references. If unallocated payments are also disabled, return an empty list.
-
-**Conditions**
-
-- With neither a populated order list nor an all-orders request, skip allocated references.
-- If unallocated payments are also disabled, return an empty list.
-
-**Evidence** [accounts_controller.py L4183–4237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4183-L4237) `get_advance_payment_entries`
-
----
-
-<a id="e-ctl-acc-460"></a>
-
-### E-CTL-ACC-460 · Share payment search criteria
-
-`defaulting` · trigger `called-by:get_advance_payment_entries_for_regional` · applies to Accounts transactions · confidence high
-
-Build an independent query for each enabled search, allocated for a populated order list or all orders and unallocated when requested. Pass the same party type, party and candidate accounts to both. The default advance account, limit and filter conditions each default to absent. Apply any truthy limit independently after sorting by posting date.
-
-**Conditions**
-
-- Build an independent query for each enabled search, allocated for a populated order list or all orders and unallocated when requested.
-- Apply any truthy limit independently after sorting by posting date.
-
-**Evidence** [accounts_controller.py L4183–4237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4183-L4237) `get_advance_payment_entries`; [accounts_controller.py L4240–4287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4240-L4287) `get_common_query`; [accounts_controller.py L4289–4335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4289-L4335) `get_common_query`
-
----
-
-<a id="e-ctl-acc-461"></a>
-
-### E-CTL-ACC-461 · Restrict linked order names
-
-`validation` · trigger `called-by:get_advance_payment_entries_for_regional` · applies to Accounts transactions · confidence high
-
-With a populated order list or an all-orders request, always require the requested order type. Restrict the linked names to a nonempty list even in all-orders mode. All-orders mode with an empty or absent list leaves names unrestricted.
-
-**Conditions**
-
-- With a populated order list or an all-orders request, always require the requested order type.
-- All-orders mode with an empty or absent list leaves names unrestricted.
-
-**Evidence** [accounts_controller.py L4183–4237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4183-L4237) `get_advance_payment_entries`
-
----
-
-<a id="e-ctl-acc-462"></a>
-
-### E-CTL-ACC-462 · Keep individual payment references
-
-`defaulting` · trigger `called-by:get_advance_payment_entries_for_regional` · applies to Accounts transactions · confidence high
-
-When an order list or all-orders request enables the allocated search, append a separate record for every matching joined reference. Use its allocated amount even if zero or negative. Keep repeated payments and append any positive unallocated results afterwards.
-
-**Conditions**
-
-- When an order list or all-orders request enables the allocated search, append a separate record for every matching joined reference.
-- Use its allocated amount even if zero or negative.
-
-**Evidence** [accounts_controller.py L4183–4237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4183-L4237) `get_advance_payment_entries`
 
 ---
 
@@ -3391,5 +2357,684 @@ Outside separate payment advances, round each debit and credit at company GL deb
 Allowance = 5 / 10 raised to company debit precision for payments and journals.
 
 **Evidence** [accounts_controller.py L2381–2390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2381-L2390) `AccountsController.update_against_document_in_jv`; [utils.py L511–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L511-L582) `reconcile_against_document`; [general_ledger.py L510–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L510-L540) `process_debit_credit_difference`; [general_ledger.py L543–564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L543-L564) `get_debit_credit_difference`; [general_ledger.py L567–573](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L567-L573) `get_debit_credit_allowance`; [general_ledger.py L576–581](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L576-L581) `raise_debit_credit_not_equal_error`; [general_ledger.py L584–588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L584-L588) `has_opening_entries`; [general_ledger.py L591–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L591-L655) `make_round_off_gle`; [general_ledger.py L656–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L656-L661) `make_round_off_gle`; [general_ledger.py L694–725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L694-L725) `get_round_off_account_and_cost_center`
+
+---
+
+<a id="e-ctl-acc-465"></a>
+
+### E-CTL-ACC-465 · Preview cash or non-trade discount reduces the grand total only
+
+`calculation` · trigger `client` · applies to Sales and purchase transaction forms (browser preview) · confidence high
+
+After the header discount step, when `apply_discount_on` is `Grand Total` and `is_cash_or_non_trade_discount` is set, the browser subtracts `discount_amount` from `grand_total` and `base_discount_amount` from `base_grand_total`, zeroes `rounding_adjustment` and `base_rounding_adjustment`, and recomputes the rounded total. Items, taxes and net totals are not reduced, because the distribution is skipped for this combination.
+
+**Conditions**
+
+- `apply_discount_on` is `Grand Total`.
+- `is_cash_or_non_trade_discount` is truthy.
+
+**Evidence** [taxes_and_totals.js L91–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L91-L103) `TaxesAndTotals.calculate_discounted_totals`; [taxes_and_totals.js L1027–1045](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L1027-L1045) `TaxesAndTotals.apply_discount_amount`
+
+---
+
+<a id="e-ctl-acc-466"></a>
+
+### E-CTL-ACC-466 · Preview conversion to company currency
+
+`calculation` · trigger `client` · applies to Sales and purchase transaction forms (browser preview) · confidence high
+
+Every browser conversion of a transaction-currency field to its `base_` counterpart first rounds the source value at the source field precision, multiplies by the document `conversion_rate`, and rounds the product at the precision of the `base_` field.
+
+**Formula**
+
+company-currency value = round(round(value, its precision) × conversion_rate, base field precision).
+
+**Evidence** [taxes_and_totals.js L296–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L296-L304) `TaxesAndTotals.set_in_company_currency`
+
+---
+
+<a id="e-ctl-acc-467"></a>
+
+### E-CTL-ACC-467 · Preview custom charge type base resolvers
+
+`integration` · trigger `client` · applies to Sales and purchase transaction forms (browser preview) · confidence high
+
+A localisation can register a browser function per charge type in `taxable_base_resolvers`. For a charge type that is not one of the built-in calculation cases, the preview takes the taxable base of an item from the registered function, converted to a number, and falls back to the item `net_amount` when none is registered. The same base is used both for the inclusive-price extraction and for the tax amount. The registry mirrors the server hook `erpnext_taxable_base_resolvers` but is populated separately, so a localisation must register both to keep preview and saved values equal.
+
+**Conditions**
+
+- The registry is keyed by `charge_type`; an existing registry object is kept when the script loads.
+
+**Edge cases**
+
+- `On Paid Amount` rows fall through to this custom path in a transaction preview.
+
+**Evidence** [taxes_and_totals.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L6-L9) `<module>`; [taxes_and_totals.js L472–490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L472-L490) `TaxesAndTotals.get_item_taxable_base`; [taxes_and_totals.js L779–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/taxes_and_totals.js#L779-L786) `TaxesAndTotals.get_current_tax_amount`; [taxes_and_totals.py L802–829](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L802-L829) `calculate_taxes_and_totals.get_item_taxable_base`
+
+---
+
+<a id="e-ctl-acc-468"></a>
+
+### E-CTL-ACC-468 · Which forms get the shared tax, advance and payment behaviours
+
+`automation` · trigger `client` · applies to Sales Invoice, Purchase Invoice, POS Invoice, Sales Order, Purchase Order, Delivery Note, Purchase Receipt, Payment Entry, Sales Taxes and Charges Template, Purchase Taxes and Charges Template, Quotation · confidence medium
+
+The shared browser behaviours apply only where a form script registers them. Tax form validations (`setup_tax_validations`) are registered for Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Delivery Note, Purchase Receipt, Payment Entry and both tax templates. Row triggers (`setup_tax_filters`) are registered on the child types Sales Taxes and Charges, Purchase Taxes and Charges or Advance Taxes and Charges. Advance refetch triggers are registered for Sales and Purchase Invoice, and the payment mode handler for Sales Invoice and POS Invoice. The Quotation script registers the form validations under the sales template type, not under Quotation.
+
+**Edge cases**
+
+- The Quotation form therefore does not get the account and cost center filters or the grid-row mandatory toggle from its own registration.
+
+**Open questions**
+
+- Whether another loaded script supplies these filters on Quotation and POS Invoice forms.
+
+**Evidence** [sales_invoice.js L6–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.js#L6-L11) `<module>`; [purchase_invoice.js L6–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js#L6-L10) `<module>`; [sales_order.js L4–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.js#L4-L7) `<module>`; [purchase_order.js L7–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.js#L7-L10) `<module>`; [delivery_note.js L6–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L6-L13) `<module>`; [purchase_receipt.js L6–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/purchase_receipt/purchase_receipt.js#L6-L9) `<module>`; [payment_entry.js L5–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L5-L8) `<module>`; [quotation.js L4–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.js#L4-L7) `<module>`; [sales_taxes_and_charges_template.js L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.js#L4-L6) `<module>`; [purchase_taxes_and_charges_template.js L4–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js#L4-L6) `<module>`; [pos_invoice.js L7–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.js#L7-L7) `<module>`; [accounts.js L8–11](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L8-L11) `erpnext.accounts.taxes.setup_tax_validations`
+
+---
+
+<a id="e-ctl-acc-469"></a>
+
+### E-CTL-ACC-469 · Typed refusal errors of the accounts controller
+
+`data-model` · trigger `validate` · applies to all transactions · confidence high
+
+The accounts controller defines two distinct validation error types that callers can catch: `AccountMissingError`, raised when no default party account can be determined, and `InvalidQtyError`, raised when an item quantity is zero where that is not allowed. Both are subclasses of the framework validation error. The conditions are [E-CTL-ACC-137](/kb/rules/e-ctl-acc-2/#e-ctl-acc-137) and [E-CTL-ACC-089](/kb/rules/e-ctl-acc-1/#e-ctl-acc-089).
+
+**Refused when**
+
+- A required party account cannot be found: `AccountMissingError` with a message listing where to set it.
+- A row has zero quantity (returns early when `allow_zero_qty` is flagged, and skips stock receipt rows with rejected quantity): `InvalidQtyError` naming the row and item.
+
+**Evidence** [accounts_controller.py L102–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L102-L107) `AccountMissingError`; [accounts_controller.py L1845–1860](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1845-L1860) `AccountsController.validate_qty_is_not_zero`; [accounts_controller.py L2914–2914](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2914-L2914) `AccountsController.raise_missing_debit_credit_account_error`
+
+---
+
+<a id="e-ctl-acc-470"></a>
+
+### E-CTL-ACC-470 · Application wiring into the accounts controller and tax totals
+
+`integration` · trigger `scheduler:daily_maintenance` · applies to all transactions · confidence high
+
+The application configuration connects this package in two ways. The daily maintenance schedule runs `update_invoice_status`. Regional overrides replace, by company region, `validate_regional` for Italy (with the Italian sales invoice validation) and `update_itemised_tax_data` for Italy, the United Arab Emirates and Saudi Arabia (Saudi Arabia reuses the Emirates function). A function marked regional runs its own body unless the current region has an override for its path, in which case the last registered override runs instead.
+
+**Conditions**
+
+- An override applies only when the region returned for the current company lists the function path.
+
+**Evidence** [hooks.py L718–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L718-L735) `<module>`; [hooks.py L569–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L572) `<module>`; [__init__.py L136–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L136-L152) `allow_regional`; [accounts_controller.py L5551–5553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5551-L5553) `validate_regional`; [accounts_controller.py L4338–4341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4338-L4341) `update_invoice_status`; [taxes_and_totals.py L1500–1503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1500-L1503) `update_itemised_tax_data`
+
+---
+
+<a id="e-ctl-acc-471"></a>
+
+### E-CTL-ACC-471 · Print templates and compact item printing
+
+`report` · trigger `before_print` · applies to Transactions built on the accounts controller · confidence high
+
+For every document, after the type-specific steps, the item table and tax print templates are attached, using the print settings passed by the caller. The item step sets templates for quantity and serial and batch details and the compact field list description, qty, rate and amount. When `compact_item_print` is on, the description column also gets its own template and a column formatter that returns the display columns other than the compact fields, image, item code and item name. The tax step always attaches the total template, and attaches the separate taxes template only when taxes are not shown as a table. It also flags inclusive tax display when Accounts Settings `show_inclusive_tax_in_print` is on and at least one tax row is included in the print rate.
+
+**Settings**
+
+- Print setting `compact_item_print` enables compact item rows.
+- Accounts Settings `show_inclusive_tax_in_print` enables inclusive tax presentation.
+- Accounts Settings `show_taxes_as_table_in_print` suppresses the separate taxes template.
+
+**Evidence** [accounts_controller.py L912–913](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L912-L913) `AccountsController.before_print`; [print_settings.py L5–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/print_settings.py#L5-L51) `set_print_templates_for_item_table`; [print_settings.py L48–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/print_settings.py#L48-L54) `format_columns`; [accounts_controller.py L2036–2047](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2036-L2047) `AccountsController.is_inclusive_tax`
+
+---
+
+<a id="e-ctl-acc-472"></a>
+
+### E-CTL-ACC-472 · Default terms when a sales or purchase draft is loaded
+
+`defaulting` · trigger `onload` · applies to Selling documents, Buying documents · confidence high
+
+When a draft with a company and empty terms is loaded, a missing `tc_name` is taken from the company `default_selling_terms` (selling documents) or `default_buying_terms` (buying documents). The terms are then rendered for display only if the template exists, is not disabled and is marked for that side.
+
+**Conditions**
+
+- The document is a draft, has a company and no terms.
+
+**Settings**
+
+- Company `default_selling_terms` and `default_buying_terms`.
+
+**Edge cases**
+
+- The defaulted `tc_name` stays on the loaded document even when the template is disabled or for the other side.
+
+**Evidence** [selling_controller.py L53–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L53-L58) `SellingController.onload`; [buying_controller.py L145–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L145-L150) `BuyingController.onload`; [accounts_controller.py L937–950](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L937-L950) `AccountsController.set_missing_terms_for_display`
+
+---
+
+<a id="e-ctl-acc-473"></a>
+
+### E-CTL-ACC-473 · Terms are defaulted and rendered on every save
+
+`defaulting` · trigger `validate (document event set_terms)` · applies to Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Material Request, Request for Quotation · confidence high
+
+A document event runs after controller validation. For a new document with neither `tc_name` nor terms it selects the company default template for the document side, only if that template is enabled, applicable to the side and readable by the user. Then, if a template is selected and the user may read it, it first clears terms left over from a previous template (the template changed while the terms text did not) and renders missing terms with errors raised.
+
+**Conditions**
+
+- Rendering is skipped, keeping the existing terms, when the user cannot read the template.
+
+**Refused when**
+
+- The selected template fails to render with a template or type error: saving is refused.
+
+**Evidence** [hooks.py L512–540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L512-L540) `<module>`; [terms_and_conditions.py L201–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/terms_and_conditions/terms_and_conditions.py#L201-L241) `set_terms`; [accounts_controller.py L915–935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L915-L935) `AccountsController.set_missing_terms`
+
+---
+
+<a id="e-ctl-acc-474"></a>
+
+### E-CTL-ACC-474 · Return rows must correspond to the original rows
+
+`validation` · trigger `validate` · applies to Sales Invoice, Purchase Invoice, Delivery Note, Purchase Receipt, other returnable transactions · confidence high
+
+Return rows are matched with rows of the original by item, or by item and source row where the row carries the source link; for Delivery Note and Sales Invoice the packed items of the original also count. A row with a negative or zero quantity or received quantity whose key is not in the original is reported: it is refused when matched by source row or on a Delivery Note, otherwise only warned. A matched row passes the quantity limit of [E-CTL-ACC-475](/kb/rules/e-ctl-acc-4/#e-ctl-acc-475). On Delivery Note and Sales Invoice, unless the item is valued by Moving Average, its rate must not exceed the highest original rate per stock unit times the row conversion factor, both rounded at rate precision. Stock items need a warehouse, except on invoices without `update_stock`. At least one row must actually return something.
+
+**Conditions**
+
+- Runs for a return with `return_against`.
+
+**Refused when**
+
+- A referenced return item does not exist in the original.
+- The rate exceeds the original rate.
+- A warehouse is missing on a stock item where it is mandatory.
+- No item has a negative quantity (for the listed document types, a negative received or rejected quantity also counts).
+
+**Edge cases**
+
+- On Delivery Note all returns of an item are additionally held to its total delivered quantity, and returned product bundle components are limited to what is left of each delivered component.
+- A row without item code but with an item name counts as returned on sales documents, and on purchase documents only when its quantity is negative.
+- When the original rate is zero the rate ceiling is not applied.
+
+**Evidence** [sales_and_purchase_return.py L220–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L220-L300) `validate_returned_items`; [sales_and_purchase_return.py L302–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L302-L333) `validate_returned_items`; [sales_and_purchase_return.py L336–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L336-L392) `validate_returned_bundle_components`; [sales_and_purchase_return.py L499–504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L499-L504) `validate_delivery_note_item_qty`; [accounts_controller.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L364) `AccountsController.validate`
+
+---
+
+<a id="e-ctl-acc-475"></a>
+
+### E-CTL-ACC-475 · Cannot return more than what was billed or moved
+
+`validation` · trigger `validate` · applies to Returnable sales and purchase transactions · confidence high
+
+For each matched return row, the quantity already returned by other submitted returns against the same original, plus this row, plus earlier rows of this return, must not exceed the original quantity. Stock quantity is checked, and also received and rejected quantity on receipts and stock-updating purchase invoices. Invoices without `update_stock` are compared in the row unit, rounding the original quantity down; otherwise comparison is in the finer of row and stock unit. A positive quantity is refused.
+
+**Conditions**
+
+- A column is tested only when the original or the row has a non-zero quantity in it.
+
+**Refused when**
+
+- A quantity is not negative in the return.
+- The item has already been fully returned and the row returns nothing.
+- The row would return more than the remaining quantity: the maximum returnable is stated.
+
+**Edge cases**
+
+- A row returning from the rejected warehouse of a receipt is compared against the original rejected quantity.
+- A Delivery Note row without `dn_detail` counts at the stock quantity it stores.
+
+**Formula**
+
+returned so far + |this row| ≤ original quantity (in the checking unit).
+
+**Evidence** [sales_and_purchase_return.py L395–476](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L395-L476) `validate_quantity`; [sales_and_purchase_return.py L479–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L479-L496) `get_return_check_uom_factor`; [sales_and_purchase_return.py L507–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L507-L520) `add_returned_row`; [sales_and_purchase_return.py L585–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L585-L620) `get_already_returned_items`; [accounts_controller.py L364–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L364-L364) `AccountsController.validate`
+
+---
+
+<a id="e-ctl-acc-476"></a>
+
+### E-CTL-ACC-476 · Item lookup requires permission on the Item
+
+`permission` · trigger `called-by:AccountsController.set_missing_item_details` · applies to all transactions · confidence high
+
+The item detail lookup loads the Item from cache and checks that the current user has permission on it before returning any value, so filling missing item details fails for a user without that permission. The only exception is a Supplier Quotation document object saved with `ignore_permissions`, which is how the supplier portal saves it.
+
+**Conditions**
+
+- The row has an `item_code`.
+
+**Refused when**
+
+- The lookup is refused when the user lacks permission on the Item, except for the portal supplier quotation case.
+
+**Evidence** [accounts_controller.py L1397–1397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1397-L1397) `AccountsController.set_missing_item_details`; [get_item_details.py L135–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L135-L142) `_get_item_details`
+
+---
+
+<a id="e-ctl-acc-477"></a>
+
+### E-CTL-ACC-477 · A row saved without a rate is remembered as left out
+
+`state` · trigger `called-by:AccountsController.set_missing_item_details; reached from set_price_list_and_item_details of the selling and buying controllers, which run when missing values are set (server validation and client requests)` · applies to all transactions · confidence high
+
+Before looked-up values are written, a row whose `rate` is null is flagged `rate_left_out`. A later check that tells a deliberately entered zero rate from a missing one uses this flag: a row keeps its zero rate only if the rate is not null, the flag is absent, the rate is zero and none of `discount_percentage`, `discount_amount` or `margin_rate_or_amount` is nonzero.
+
+**Evidence** [accounts_controller.py L1403–1404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1403-L1404) `AccountsController.set_missing_item_details`; [accounts_controller.py L997–1008](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L997-L1008) `AccountsController.flag_zero_rates_entered`
+
+---
+
+<a id="e-ctl-acc-478"></a>
+
+### E-CTL-ACC-478 · Serial list replaced when its count does not match the stock quantity
+
+`defaulting` · trigger `called-by:AccountsController.set_missing_item_details; reached from set_price_list_and_item_details of the selling and buying controllers, which run when missing values are set (server validation and client requests)` · applies to all transactions · confidence high
+
+For a row that already holds `serial_no` and does not use `use_serial_batch_fields`, the system multiplies the absolute row quantity by `conversion_factor` (1.0 when falsy) and counts the parsed serial numbers. If the two numbers differ, the serial list on the row is replaced by the looked-up list; if they are equal the entered list is kept.
+
+**Conditions**
+
+- A non-null `serial_no` is returned by the lookup and the general overwrite policy did not apply.
+
+**Formula**
+
+serials replaced when abs(`qty`) × (`conversion_factor` or 1.0) ≠ number of serial numbers on the row
+
+**Evidence** [accounts_controller.py L1432–1438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1432-L1438) `AccountsController.set_missing_item_details`; [accounts_controller.py L1410–1415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1410-L1415) `AccountsController.set_missing_item_details`
+
+---
+
+<a id="e-ctl-acc-479"></a>
+
+### E-CTL-ACC-479 · Empty expense account is filled from the lookup
+
+`defaulting` · trigger `called-by:AccountsController.set_missing_item_details; reached from set_price_list_and_item_details of the selling and buying controllers, which run when missing values are set (server validation and client requests)` · applies to all transactions · confidence high
+
+A looked-up `expense_account` is written when the row `expense_account` is empty. This applies whether or not any pricing rule was removed.
+
+**Evidence** [accounts_controller.py L1457–1458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1457-L1458) `AccountsController.set_missing_item_details`
+
+---
+
+<a id="e-ctl-acc-480"></a>
+
+### E-CTL-ACC-480 · How the factor between two units is looked up
+
+`calculation` · trigger `called-by:AccountsController.set_missing_item_details (rows without an item code)` · applies to all transactions · confidence high
+
+The factor from one unit to the stock unit is 1.0 when both are the same. Otherwise the system takes, in this order: a positive UOM Conversion Factor defined from the unit to the stock unit; the reciprocal of a positive factor defined the opposite way, rounded to the precision of the factor field; the ratio of two positive factors of the same category that share a source unit; and the ratio of two such factors that share a target unit. Each ratio query takes one record ordered by the names of the two records.
+
+**Evidence** [item.py L1772–1797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1772-L1797) `get_uom_conv_factor`; [item.py L1804–1839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1804-L1839) `get_uom_conv_factor`; [accounts_controller.py L1490–1492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1490-L1492) `AccountsController.set_missing_item_details`
+
+---
+
+<a id="e-ctl-acc-481"></a>
+
+### E-CTL-ACC-481 · Purchase invoices resolve expense accounts after item details
+
+`defaulting` · trigger `called-by:AccountsController.set_missing_item_details; reached from set_price_list_and_item_details of the selling and buying controllers, which run when missing values are set (server validation and client requests)` · applies to Purchase Invoice · confidence high
+
+After item details of a Purchase Invoice with an `items` collection have been filled, the system always runs the expense account assignment of the purchase invoice (`set_expense_account`), passing on the validation flag, whether or not any pricing rule was removed.
+
+**Evidence** [accounts_controller.py L1510–1511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1510-L1511) `AccountsController.set_missing_item_details`
+
+---
+
+<a id="e-ctl-acc-482"></a>
+
+### E-CTL-ACC-482 · Adding or refreshing free items from a product discount
+
+`automation` · trigger `called-by:AccountsController.apply_pricing_rule_on_items` · applies to all transactions · confidence high
+
+For a result that is not a price discount and carries `free_item_data`, the free rows are matched by item code and pricing rule. An existing free row with a matching pair is updated with the new data except its name and description. Each pair not found on the document is appended as a new row when the document is new, or when its Pricing Rule does not have `dont_enforce_free_item_qty` set; otherwise it is not added back.
+
+**Conditions**
+
+- `validate_applied_rule` is not set on the result.
+- The result carries `free_item_data`.
+
+**Settings**
+
+- Pricing Rule.`dont_enforce_free_item_qty` stops a free row being added again on a saved document.
+
+**Evidence** [accounts_controller.py L1543–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1543-L1544) `AccountsController.apply_pricing_rule_on_items`; [utils.py L914–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L914-L933) `apply_pricing_rule_for_free_items`; [accounts_controller.py L1513–1514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1513-L1514) `AccountsController.apply_pricing_rule_on_items`
+
+---
+
+<a id="e-ctl-acc-483"></a>
+
+### E-CTL-ACC-483 · When a row counts as following a pricing rule
+
+`calculation` · trigger `called-by:AccountsController.validate_applied_pricing_rules` · applies to all transactions · confidence high
+
+The system computes the rate the pricing rule would give, using the row list rate, conversion factor (1 when zero or empty), unit, item, item group, brand and the document currency. The row follows the rule when the rule yields no rate at all (there is no list rate to work from) or when the row rate is not above the rule rate rounded to the row rate precision. A lower row rate therefore passes.
+
+**Formula**
+
+follows rule when rule rate is none, or `rate` ≤ round(rule rate, rate precision)
+
+**Evidence** [accounts_controller.py L4503–4515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4503-L4515) `is_pricing_rule_given`; [pricing_rule.py L812–828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L812-L828) `get_rate_by_pricing_rule`
+
+---
+
+<a id="e-ctl-acc-484"></a>
+
+### E-CTL-ACC-484 · Fiscal year refusals while building a ledger row
+
+`validation` · trigger `called-by:AccountsController.get_gl_dict, used by every document that builds general ledger rows` · applies to all transactions · confidence high
+
+With a posting date, the fiscal year list of the company (years restricted to it listed before unrestricted ones, then newest start date first, disabled years excluded) yields only the first year that contains the date, and a date inside no active year raises a fiscal year error. When neither the caller nor the document supplies a posting date, the lookup returns all active years, and more than one of them stops the posting. Overlapping years for one dated posting therefore do not raise here; the first in that order wins.
+
+**Conditions**
+
+- A ledger row is being built.
+
+**Refused when**
+
+- The posting is refused when more than one fiscal year is returned, telling the user to set the company in Fiscal Year.
+- The posting is refused when the date is in no active fiscal year of the company.
+
+**Evidence** [accounts_controller.py L1691–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1691-L1700) `AccountsController.get_gl_dict`; [utils.py L115–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L115-L144) `get_fiscal_years`; [utils.py L155–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L155-L167) `_get_fiscal_years`
+
+---
+
+<a id="e-ctl-acc-485"></a>
+
+### E-CTL-ACC-485 · Filling the account-currency side of a ledger row
+
+`calculation` · trigger `called-by:AccountsController.get_gl_dict, used by every document that builds general ledger rows` · applies to all transactions · confidence high
+
+The row is refused when no exchange rate is available and the account currency differs from the company currency. Otherwise the account currency is stored on the row. A debit that is nonzero in company currency and zero in account currency is copied to the account side when the account is in company currency, and otherwise divided by the exchange rate and rounded to 2 decimals. Credits are treated the same way. An account amount already supplied is not changed.
+
+**Conditions**
+
+- The row has an `account` and the document is not a Journal Entry, Period Closing Voucher or Payment Entry.
+
+**Refused when**
+
+- The row is refused, naming the account and its currency, when there is no exchange rate and the account is not in company currency.
+
+**Formula**
+
+`debit_in_account_currency` = `debit` (company-currency account) or round(`debit` / exchange rate, 2)
+
+**Evidence** [accounts_controller.py L4099–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4099-L4117) `set_balance_in_account_currency`; [accounts_controller.py L1761–1766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1761-L1766) `AccountsController.get_gl_dict`
+
+---
+
+<a id="e-ctl-acc-486"></a>
+
+### E-CTL-ACC-486 · Against-voucher inherited from the document
+
+`posting` · trigger `called-by:AccountsController.get_gl_dict, used by every document that builds general ledger rows` · applies to all transactions · confidence high
+
+When the caller passes no `against_voucher_type` and the document has one, the document value is put on the row. The same is done independently for `against_voucher`.
+
+**Evidence** [accounts_controller.py L1784–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1784-L1790) `AccountsController.get_gl_dict`
+
+---
+
+<a id="e-ctl-acc-487"></a>
+
+### E-CTL-ACC-487 · Rounding, account and switch reading of advance rows
+
+`calculation` · trigger `called-by:AccountsController._set_advances` · applies to Sales Invoice, Purchase Invoice, POS Invoice · confidence high
+
+The switch `only_include_allocated_payments` is read as an integer before it is negated, so empty or unreadable text means unallocated payments are searched. The running total adds each allocation after number conversion without the field precision, while the row keeps the computed minimum itself. `advance_amount` and `ref_exchange_rate` are number-converted, so a missing rate becomes 0. The advance `account` is taken from `paid_from` and then replaced by `paid_to` when present; journal entry candidates supply neither, so their rows get no account. The row type is the document type followed by the word Advance, appended to the `advances` table.
+
+**Evidence** [accounts_controller.py L1928–1953](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1928-L1953) `AccountsController._set_advances`; [accounts_controller.py L1938–1954](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1938-L1954) `AccountsController._set_advances`
+
+---
+
+<a id="e-ctl-acc-488"></a>
+
+### E-CTL-ACC-488 · Party account lookup inside the advance search
+
+`permission` · trigger `called-by:AccountsController.get_advance_entries` · applies to Sales Invoice, Purchase Invoice, POS Invoice · confidence high
+
+The party account lookup, asked to include the advance account, returns a list with the receivable or payable account and, when one is configured for separate advance booking, the advance account. The lookup checks that the user may select or read the account. The search only takes the first element, so an advance account is added only when the list holds two.
+
+**Evidence** [accounts_controller.py L1987–1995](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1987-L1995) `AccountsController.get_advance_entries`; [party.py L503–567](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L503-L567) `get_party_account`; [party.py L570–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L570-L576) `check_account_permission`
+
+---
+
+<a id="e-ctl-acc-489"></a>
+
+### E-CTL-ACC-489 · Exchange booking does nothing when called for an invoice
+
+`automation` · trigger `called-by:make_gl_entries of Sales Invoice and Purchase Invoice` · applies to Sales Invoice, Purchase Invoice · confidence high
+
+The exchange booking routine has work only for a Journal Entry and a Payment Entry. Called after posting a Sales Invoice or Purchase Invoice it derives dimension values and creates no journal. Exchange differences on invoice advances are booked through the reconciliation of the advance voucher.
+
+**Evidence** [accounts_controller.py L2163–2175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2163-L2175) `AccountsController.make_exchange_gain_loss_journal`; [accounts_controller.py L2229–2229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2229-L2229) `AccountsController.make_exchange_gain_loss_journal`; [sales_invoice.py L1991–1991](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1991-L1991) `SalesInvoice.make_gl_entries`; [purchase_invoice.py L1062–1062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1062-L1062) `PurchaseInvoice.make_gl_entries`
+
+---
+
+<a id="e-ctl-acc-490"></a>
+
+### E-CTL-ACC-490 · Form-side tax row reference checks
+
+`validation` · trigger `client: change of the row reference, rate, tax amount, charge type or inclusive flag on a tax row` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation, Delivery Note, Purchase Receipt, Payment Entry, Sales Taxes and Charges Template, Purchase Taxes and Charges Template · confidence high
+
+The form runs its own version of the tax row checks and repairs the row as well as refusing. A row with an account but no description gets the account name without its last dash-separated part. Without a charge type, a row reference, rate or tax amount is cleared. A reference on a charge type that does not take one is cleared. For previous-row charge types with a reference: on the first row the charge type is cleared, and a reference not before the current row is cleared.
+
+**Conditions**
+
+- The previous-row checks only run when a `row_id` is already entered, so a missing reference is not flagged by the form (the server check in [E-CTL-ACC-190](/kb/rules/e-ctl-acc-2/#e-ctl-acc-190) catches it).
+
+**Refused when**
+
+- Ask for the charge type first when a reference, rate or tax amount is entered without one.
+- Refuse a row reference on Actual, On Net Total or On Paid Amount.
+- Refuse a previous-row charge type on the first row.
+- Refuse a reference at or after the current row.
+
+**Evidence** [accounts.js L81–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L81-L128) `<module>`; [accounts.js L158–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L158-L168) `<module>`
+
+---
+
+<a id="e-ctl-acc-491"></a>
+
+### E-CTL-ACC-491 · Form-side inclusive tax check
+
+`validation` · trigger `client: change of the inclusive flag on a tax row` · applies to Sales Invoice, Purchase Invoice, Sales Order, Purchase Order, Quotation, Delivery Note, Purchase Receipt, Payment Entry, Sales Taxes and Charges Template, Purchase Taxes and Charges Template · confidence high
+
+When the user changes the inclusive flag on a tax row, the form runs the reference checks and then the inclusive checks. An inclusive Actual row is refused; an inclusive previous-row charge is refused unless the referenced row, or every row up to the reference for a previous-total charge, is also inclusive; an inclusive Valuation charge is refused. On any refusal the form unticks the inclusive flag before showing the error.
+
+**Conditions**
+
+- Checks apply only when `included_in_print_rate` is set.
+
+**Refused when**
+
+- Refuse an inclusive Actual charge.
+- Refuse when the referenced row or rows are not inclusive, naming the required rows.
+- Refuse an inclusive Valuation charge.
+
+**Evidence** [accounts.js L177–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L177-L186) `<module>`; [accounts.js L207–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/accounts.js#L207-L229) `<module>`
+
+---
+
+<a id="e-ctl-acc-492"></a>
+
+### E-CTL-ACC-492 · Tax rate map for an added order row
+
+`defaulting` · trigger `called-by:set_order_defaults through set_child_tax_template_and_map` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+
+The added row stores `item_tax_rate` as a serialized map from tax account to rate. The map starts with the account and rate of every parent tax row that was not created from an item tax template (`set_by_item_tax_template`). The selected template then adds or overrides an entry for each of its tax accounts that belongs to the parent company, storing the not-applicable marker N/A instead of a rate when the template line is marked `not_applicable`. Without a template the map holds only the parent rows.
+
+**Evidence** [accounts_controller.py L4548–4553](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4548-L4553) `set_child_tax_template_and_map`; [get_item_details.py L1114–1129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1114-L1129) `_get_item_tax_map`; [get_item_details.py L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L50-L50) `<module>`
+
+---
+
+<a id="e-ctl-acc-493"></a>
+
+### E-CTL-ACC-493 · Conversion factor of an added order row
+
+`calculation` · trigger `called-by:set_order_defaults` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+
+The looked-up conversion factor is 1 when the unit is the item stock unit. Otherwise it is read from the unit conversion rows of the item and of its variant template that share the item stock unit, taking a row of an item without variants first. When neither has one, the general unit conversion table is consulted, and if that also gives nothing the factor is 1. A non-zero factor submitted with the row overrides the lookup.
+
+**Evidence** [accounts_controller.py L4615–4616](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4615-L4616) `set_order_defaults`; [get_item_details.py L1884–1915](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1884-L1915) `get_conversion_factor`
+
+---
+
+<a id="e-ctl-acc-494"></a>
+
+### E-CTL-ACC-494 · Price and stock figures of an added order row
+
+`defaulting` · trigger `called-by:set_order_defaults` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+
+When the submitted row has no `rate` key, it is first priced from the price list ([E-CTL-ACC-218](/kb/rules/e-ctl-acc-2/#e-ctl-acc-218)). The row `price_list_rate` is then set to the submitted `price_list_rate` as a number, so a row sent with a rate but no list rate gets list rate zero. The row also receives projected, actual and reserved quantities summed from the Bin of its item and warehouse (zero without a warehouse) and, when the parent has a company, the total actual quantity of the item across that company warehouses. A Purchase Order Item or Supplier Quotation Item starts with `base_rate` and `base_amount` of 1, which later parent calculation replaces.
+
+**Evidence** [accounts_controller.py L4617–4626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4617-L4626) `set_order_defaults`; [get_item_details.py L1948–1971](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1948-L1971) `_get_bin_details`; [get_item_details.py L1974–1984](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1974-L1984) `get_company_total_stock`
+
+---
+
+<a id="e-ctl-acc-495"></a>
+
+### E-CTL-ACC-495 · Restore quotation ordered quantity for removed sales rows
+
+`calculation` · trigger `called-by:validate_and_delete_children` · applies to Sales Order, Quotation · confidence high
+
+For each removed Sales Order row that came from a quotation item, the quotation item `ordered_qty` is rewritten as the sum of `stock_qty` over submitted Sales Order Item rows that reference it, zero when there are none. Each affected Quotation then has its status recalculated and saved.
+
+**Formula**
+
+ordered_qty = sum of stock_qty of submitted Sales Order Item rows with this quotation_item
+
+**Evidence** [accounts_controller.py L4903–4904](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4903-L4904) `validate_and_delete_children`; [sales_order.py L567–592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L567-L592) `SalesOrder.update_ordered_qty_in_quotation_for_removed_items`
+
+---
+
+<a id="e-ctl-acc-496"></a>
+
+### E-CTL-ACC-496 · Restore sales order ordered quantity for removed purchase rows
+
+`calculation` · trigger `called-by:validate_and_delete_children` · applies to Purchase Order, Sales Order · confidence high
+
+When Update Items removes Purchase Order rows, the `ordered_qty` of the Sales Order Item and Packed Item rows linked to any row of that order, including the removed ones, is recalculated from submitted Purchase Order Item rows. Nothing is recalculated when no row was removed. With purchase stock quantity editing off, the sum of `stock_qty` is used without extra rounding. With it on, the sum is `qty` times `conversion_factor`; for Sales Order Items it is rounded at the target precision only when sales stock quantity editing is also on, and for Packed Items it is always rounded.
+
+**Settings**
+
+- Stock Settings `allow_to_edit_stock_uom_qty_for_purchase` selects the summed source; `allow_to_edit_stock_uom_qty_for_sales` selects rounding for Sales Order Items.
+
+**Evidence** [accounts_controller.py L4901–4902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4901-L4902) `validate_and_delete_children`; [purchase_order.py L818–825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L818-L825) `PurchaseOrder.update_ordered_qty_in_so_for_removed_items`; [purchase_order.py L641–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L641-L666) `PurchaseOrder.get_sales_order_status_updater`; [buying_controller.py L2281–2287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L2281-L2287) `get_stock_qty_status_args`; [status_updater.py L687–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L687-L720) `StatusUpdater._update_children`
+
+**Tests cited** `TestPurchaseOrder.test_removing_rows_ordered_for_a_sales_order_row_clears_its_ordered_qty`
+
+---
+
+<a id="e-ctl-acc-497"></a>
+
+### E-CTL-ACC-497 · Source document refresh after Update Items deletion step
+
+`state` · trigger `called-by:validate_and_delete_children, on every Update Items call for these orders, with or without removed rows` · applies to Sales Order, Purchase Order · confidence high
+
+After the deletion step, a parent other than a Quotation or Supplier Quotation refreshes its source documents, and only then are bins refreshed for removed rows. A Purchase Order runs the status updater, which updates source row quantities and validates them, then recalculates the status of each linked Supplier Quotation; a subcontracted order counts finished good quantity for rows that have one. A Sales Order, called without the quotation quantity flag, only recalculates the status of each linked Quotation and sets its opportunity to Quotation.
+
+**Refused when**
+
+- A linked Supplier Quotation of a purchase order is cancelled.
+- A linked Quotation of a sales order is cancelled.
+- The status updater may refuse an update that breaks a source quantity limit.
+
+**Evidence** [accounts_controller.py L4908–4911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4908-L4911) `validate_and_delete_children`; [purchase_order.py L533–550](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L533-L550) `PurchaseOrder.update_prevdoc_status`; [sales_order.py L552–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L552-L565) `SalesOrder.update_prevdoc_status`; [status_updater.py L211–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L211-L213) `StatusUpdater.update_prevdoc_status`
+
+---
+
+<a id="e-ctl-acc-498"></a>
+
+### E-CTL-ACC-498 · Update company details and address
+
+`permission` · trigger `api:erpnext.controllers.accounts_controller.update_company_master_and_address (POST only)` · applies to Company, Address, transactions that print company details · confidence high
+
+The save call for company details takes a document type and name, a company and a details map (or its JSON text). It refuses a caller without write permission on that document, then one without write permission on that company. A supplied `email` must be a valid address. Of `company_logo`, `website`, `phone_no` and `email`, only those with a non-empty value are written directly to the Company record; the address part ([E-CTL-ACC-272](/kb/rules/e-ctl-acc-3/#e-ctl-acc-272)) and the document update ([E-CTL-ACC-273](/kb/rules/e-ctl-acc-3/#e-ctl-acc-273)) follow.
+
+**Refused when**
+
+- No write permission on the named document.
+- No write permission on the company.
+- The supplied email is not a valid email address.
+
+**Edge cases**
+
+- Empty inputs cannot clear a stored company value.
+- The company is taken from the request and is not compared with the document's company in these lines.
+
+**Porting notes**
+
+- The company values are written by a direct database update; a later address refusal relies on transaction rollback.
+
+**Evidence** [accounts_controller.py L5648–5674](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5648-L5674) `update_company_master_and_address`
+
+---
+
+<a id="e-ctl-acc-499"></a>
+
+### E-CTL-ACC-499 · No document status gate on item edit
+
+`state` · trigger `api:erpnext.controllers.accounts_controller.update_child_qty_rate` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence medium
+
+The Update Items server call does not test the parent's `docstatus`. Only the status lists of [E-CTL-ACC-234](/kb/rules/e-ctl-acc-2/#e-ctl-acc-234) and [E-CTL-ACC-235](/kb/rules/e-ctl-acc-2/#e-ctl-acc-235), permissions, workflow and the row checks limit it; restricting the action to submitted documents is done by the form buttons ([E-CTL-ACC-503](/kb/rules/e-ctl-acc-5/#e-ctl-acc-503)). The same call saves the parent with the check on changes after submission bypassed.
+
+**Open questions**
+
+- Whether the framework itself rejects the child or parent writes for a cancelled or draft parent was not traced.
+
+**Evidence** [accounts_controller.py L5199–5211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5199-L5211) `update_child_qty_rate`; [accounts_controller.py L5376–5382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5376-L5382) `update_child_qty_rate`
+
+---
+
+<a id="e-ctl-acc-500"></a>
+
+### E-CTL-ACC-500 · Which row fields an edit writes
+
+`state` · trigger `api:erpnext.controllers.accounts_controller.update_child_qty_rate` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+
+On a processed existing row the incoming quantity, rate, description, unit and factor are applied, plus the finished good quantity and dates or bill of materials where [E-CTL-ACC-248](/kb/rules/e-ctl-acc-3/#e-ctl-acc-248) and [E-CTL-ACC-254](/kb/rules/e-ctl-acc-3/#e-ctl-acc-254) allow. The payload is treated as complete for quantity, rate and description: an omitted quantity or rate is read as zero and an omitted description is written as empty. Other incoming values such as `item_code` or `warehouse` are not applied to an existing row by these lines.
+
+**Porting notes**
+
+- A caller must resend current values it does not intend to change.
+
+**Evidence** [accounts_controller.py L5251–5253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5251-L5253) `update_child_qty_rate`; [accounts_controller.py L5307–5317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5307-L5317) `update_child_qty_rate`; [accounts_controller.py L5334–5343](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5334-L5343) `update_child_qty_rate`; [accounts_controller.py L5237–5239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5237-L5239) `update_child_qty_rate`
+
+---
+
+<a id="e-ctl-acc-501"></a>
+
+### E-CTL-ACC-501 · India GST checks after item edit
+
+`validation` · trigger `before_update_after_submit (India compliance)` · applies to Sales Order, Purchase Order · India-specific · confidence medium
+
+In India, saving or inserting an order item with the change check bypassed, as Update Items does, sets a request flag. When the order is then saved after submission and GST validation is not ignored for it, the flag makes the app re-run GST item treatment, item validation, HSN code validation (sales documents only), GST account checks, item-wise tax detail checks, taxable value and item GST detail updates and item tax template validation. Without the flag only address-dependent fields are synchronised.
+
+**Conditions**
+
+- The India compliance app is installed.
+- GST validations are not ignored for the document.
+
+**Edge cases**
+
+- An edit that only deletes rows saves no child, so it does not set the flag through this hook.
+
+**Evidence** [transaction.py L2104–2105](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2104-L2105) `on_change_item`; [transaction.py L2108–2126](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/overrides/transaction.py#L2108-L2126) `before_update_after_submit`; [hooks.py L283–291](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L283-L291) `<module>`; [hooks.py L239–248](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L239-L248) `<module>`; [accounts_controller.py L5364–5370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5364-L5370) `update_child_qty_rate`
+
+---
+
+<a id="e-ctl-acc-502"></a>
+
+### E-CTL-ACC-502 · Update Items dialog behaviour
+
+`defaulting` · trigger `client` · applies to Sales Order, Purchase Order, Quotation, Supplier Quotation · confidence high
+
+The dialog lists the current rows; the item of an existing row and its warehouse are read-only, and only new rows may choose a warehouse, limited to enabled non-group warehouses of the company. The item search is limited to sales items for selling documents (non-stock ones for a subcontracted Sales Order) and purchase items for buying documents (for a subcontracted Purchase Order, subcontracted items in the old flow and non-stock purchase items otherwise). Choosing an item fills empty quantity, unit, factor, rate and description from item details, and changing the unit fetches its conversion factor. Before sending, rows without an item code are removed; on a non-subcontracted, unpicked Sales Order with reserved stock the user must confirm that reservations will be released.
+
+**Conditions**
+
+- The user opens Update Items on a form.
+
+**Edge cases**
+
+- These filters and the confirmation have no identical server check.
+
+**Evidence** [utils.js L840–866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L840-L866) `erpnext.utils.update_child_items`; [utils.js L871–897](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L871-L897) `erpnext.utils.update_child_items`; [utils.js L922–940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L922-L940) `erpnext.utils.update_child_items`; [utils.js L999–1016](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L999-L1016) `erpnext.utils.update_child_items`; [utils.js L1072–1095](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1072-L1095) `erpnext.utils.update_child_items`; [utils.js L1090–1094](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L1090-L1094) `erpnext.utils.update_child_items`; [accounts_controller.py L4938–4940](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4938-L4940) `update_child_qty_rate`
 
 ---

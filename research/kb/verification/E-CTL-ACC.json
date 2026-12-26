@@ -1,22 +1,24 @@
 {
  "package": "E-CTL-ACC",
  "source": "erpnext",
- "rules": 464,
+ "rules": 483,
  "by_kind": {
-  "defaulting": 87,
-  "state": 74,
-  "automation": 12,
-  "validation": 126,
-  "posting": 11,
-  "calculation": 129,
-  "permission": 19,
-  "integration": 5,
-  "data-model": 1
+  "defaulting": 85,
+  "state": 65,
+  "automation": 22,
+  "validation": 124,
+  "integration": 7,
+  "posting": 19,
+  "calculation": 131,
+  "permission": 23,
+  "data-model": 2,
+  "naming": 1,
+  "report": 4
  },
- "india_specific": 0,
+ "india_specific": 1,
  "confidence": {
-  "high": 457,
-  "medium": 7
+  "high": 470,
+  "medium": 13
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -28,7 +30,7 @@
  "doctypes": 0,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1078,
+ "citations": 1370,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

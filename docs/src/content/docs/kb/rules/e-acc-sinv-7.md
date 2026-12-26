@@ -1,6 +1,6 @@
 ---
-title: "E-ACC-SINV: rules 721 to 814"
-description: "Rule catalogue for Sales invoice and point of sale, part 7 of 7."
+title: "E-ACC-SINV: rules 732 to 851"
+description: "Rule catalogue for Sales invoice and point of sale, part 7 of 8."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,256 +8,7 @@ pagefind: true
 ---
 
 
-Part 7 of 7 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-acc-sinv-721"></a>
-
-### E-ACC-SINV-721 · Resize a partial checkout refund
-
-`calculation` · trigger `called-by:set_total_amount_to_default_mop` · applies to Sales Invoice · confidence high
-
-On a POS Sales Invoice return outside runtime consolidation, convert advances to invoice currency by dividing by the conversion rate when party currency differs. At grand total precision compute the selected rounded or fallback grand total less converted advances and write-off. Subtract summed tenders and round the gap at that precision. Only for a positive gap, replace the sole nonzero tender amount with the obligation on a linked return. Otherwise for a positive gap and an available default profile method replace the entire table with that default mode and obligation. Without a default leave it unchanged.
-
-**Conditions**
-
-- The sale includes POS payments, is a return and lacks the runtime consolidation flag.
-- A positive rounded gap is required. A linked return with exactly one nonzero tender uses that tender. The fallback requires a default mode.
-
-**Steps**
-
-1. On a POS Sales Invoice return outside runtime consolidation, convert advances to invoice currency by dividing by the conversion rate when party currency differs.
-2. At grand total precision compute the selected rounded or fallback grand total less converted advances and write-off.
-3. Subtract summed tenders and round the gap at that precision.
-4. Only for a positive gap, replace the sole nonzero tender amount with the obligation on a linked return.
-5. Otherwise for a positive gap and an available default profile method replace the entire table with that default mode and obligation.
-6. Without a default leave it unchanged.
-
-**Formula**
-
-The refund gap is rounded signed obligation less the sum of tender amounts, rounded at grand total precision.
-
-**Evidence** [sales_invoice.py L355–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L355-L355) `SalesInvoice.validate`; [taxes_and_totals.py L1290–1297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1290-L1297) `calculate_taxes_and_totals.calculate_outstanding_amount`; [taxes_and_totals.py L1390–1428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1390-L1428) `calculate_taxes_and_totals.set_total_amount_to_default_mop`
-
-**Tests cited** `TestSalesInvoice.test_pos_returns_with_repayment`, `TestSalesInvoice.test_partial_pos_return_refunds_total`, `TestSalesInvoice.test_pos_returns_with_party_account_currency`
-
----
-
-<a id="e-acc-sinv-722"></a>
-
-### E-ACC-SINV-722 · Prepare Italian invoice identity
-
-`defaulting` · trigger `client, called-by:prepare_and_attach_invoice` · applies to Sales Invoice · confidence high
-
-On submitted form refresh offer generation. The action calls the permission-checked endpoint, which prepares and attaches private XML. During preparation set progressive and unamended numbers, load company and customer with addresses and optional shipping, preserve an existing type or default linked returns to TD04 with original unamended number and others to TD01. Remove the last hyphen segment only with both attributes and a truthy amendment link. Use FPA12 for public administration and FPR12 otherwise. The successful callback always reloads the form. Only the download depends on a returned URL.
-
-**Conditions**
-
-- The client offers manual generation on submitted Sales Invoices. The endpoint checks named invoice access.
-- Only a returned URL initiates download. Only a missing document type triggers default selection.
-
-**Refused when**
-
-- An inaccessible Sales Invoice prevents manual generation.
-
-**Evidence** [italy.js L1–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/regional/italy.js#L1-L23) `<module>`; [utils.py L49–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L49-L80) `prepare_invoice`; [utils.py L451–460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L451-L460) `get_unamended_name`; [utils.py L348–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L348-L375) `prepare_and_attach_invoice`; [utils.py L378–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L378-L384) `<module>`
-
-**Audit** round 1: incomplete
-
----
-
-<a id="e-acc-sinv-723"></a>
-
-### E-ACC-SINV-723 · Summarize Italian VAT by rate
-
-`calculation` · trigger `called-by:prepare_invoice` · applies to Sales Invoice · confidence high
-
-Start with invoice items and group item tax details by tax row. Skip Actual charges in the VAT summary. For each remaining tax accumulate its detail amounts and taxable amounts by rate converted to text. If the entire summary is still empty after the row, accumulate the tax total as taxable at zero rate with zero tax. Keep the exemption reason and law for the zero decimal rate key and copy its reason to items with both rate and amount zero. Take the first Actual charge of 2.0 as stamp duty and keep the first populated date for each populated customer order number.
-
-**Conditions**
-
-- Skip Actual charges in the VAT summary.
-- For each remaining tax accumulate its detail amounts and taxable amounts by rate converted to text.
-- If the entire summary is still empty after the row, accumulate the tax total as taxable at zero rate with zero tax.
-- Take the first Actual charge of 2.0 as stamp duty and keep the first populated date for each populated customer order number.
-
-**Steps**
-
-1. Start with invoice items and group item tax details by tax row.
-2. Skip Actual charges in the VAT summary.
-3. For each remaining tax accumulate its detail amounts and taxable amounts by rate converted to text.
-4. If the entire summary is still empty after the row, accumulate the tax total as taxable at zero rate with zero tax.
-5. Keep the exemption reason and law for the zero decimal rate key and copy its reason to items with both rate and amount zero.
-6. Take the first Actual charge of 2.0 as stamp duty and keep the first populated date for each populated customer order number.
-
-**Formula**
-
-Each rate accumulates tax and taxable amounts separately with no explicit rounding.
-
-**Evidence** [italy.js L1–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/regional/italy.js#L1-L23) `<module>`; [utils.py L82–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L82-L104) `prepare_invoice`; [utils.py L144–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L144-L172) `get_invoice_summary`; [utils.py L175–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L175-L192) `update_summary_details`
-
----
-
-<a id="e-acc-sinv-724"></a>
-
-### E-ACC-SINV-724 · Represent dependent Italian taxes as charge items
-
-`calculation` · trigger `called-by:get_invoice_summary` · applies to Sales Invoice · confidence high
-
-For tax on the previous row's total or amount find the first reference with index equal to the numeric row identifier or zero when absent. If found, append an item numbered after the current list using the reference description for code, name and description. Use one unit in the default stock unit and the reference tax amount as rate, amount, net and taxable basis. Record the dependent rate by account and add this charge to the summary before processing any item tax details. Without a matching reference skip the extra charge.
-
-**Conditions**
-
-- For tax on the previous row's total or amount find the first reference with index equal to the numeric row identifier or zero when absent.
-- If found, append an item numbered after the current list using the reference description for code, name and description.
-- Record the dependent rate by account and add this charge to the summary before processing any item tax details.
-- Without a matching reference skip the extra charge.
-
-**Steps**
-
-1. For tax on the previous row's total or amount find the first reference with index equal to the numeric row identifier or zero when absent.
-2. If found, append an item numbered after the current list using the reference description for code, name and description.
-3. Use one unit in the default stock unit and the reference tax amount as rate, amount, net and taxable basis.
-4. Record the dependent rate by account and add this charge to the summary before processing any item tax details.
-5. Without a matching reference skip the extra charge.
-
-**Formula**
-
-Tax on the extra item equals reference tax amount times dependent percentage divided by 100.
-
-**Evidence** [italy.js L1–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/regional/italy.js#L1-L23) `<module>`; [utils.py L159–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L159-L166) `get_invoice_summary`; [utils.py L195–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/italy/utils.py#L195-L217) `append_row_as_charges`
-
----
-
-<a id="e-acc-sinv-725"></a>
-
-### E-ACC-SINV-725 · Cancellation lookup boundary
-
-`automation` · trigger `called-by:unconsolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
-
-Before the test or production cancellation path starts, resolve the supplied log names by membership, latest creation first and descending name on ties. A lookup failure propagates without the later rollback, closing recovery, commit or notification.
-
-**Conditions**
-
-- The supplied list is resolved before any cancellation.
-
-**Evidence** [pos_invoice_merge_log.py L669–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L669-L676) `cancel_merge_logs`; [pos_invoice_merge_log.py L692–709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L692-L709) `cancel_merge_logs`
-
----
-
-<a id="e-acc-sinv-726"></a>
-
-### E-ACC-SINV-726 · Consume the last cancellation diagnostic
-
-`automation` · trigger `called-by:unconsolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
-
-After rollback outside tests, remove the last logged value if available or use the exception text. Extract its message member when possible and otherwise convert the value to text.
-
-**Conditions**
-
-- The protected cancellation failed outside tests.
-
-**Evidence** [pos_invoice_merge_log.py L692–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L692-L704) `cancel_merge_logs`; [pos_invoice_merge_log.py L762–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L762-L766) `get_error_message`
-
----
-
-<a id="e-acc-sinv-727"></a>
-
-### E-ACC-SINV-727 · Persist cancellation failure by stored state
-
-`automation` · trigger `called-by:unconsolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
-
-With a supplied closing, request Submitted after a cancellation error. Reread its stored document state and skip missing or draft records. Encode a list diagnostic as JSON and persist the error with Failed for a cancelled closing or Submitted otherwise. The exception still propagates.
-
-**Conditions**
-
-- The protected cancellation failed outside tests and a closing was supplied.
-
-**Evidence** [pos_invoice_merge_log.py L692–704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L692-L704) `cancel_merge_logs`; [pos_invoice_merge_log.py L712–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L712-L720) `set_closing_entry_status_after_failure`
-
----
-
-<a id="e-acc-sinv-728"></a>
-
-### E-ACC-SINV-728 · Numeric conversion and rounding for invoices and tills
-
-`calculation` · trigger `called-by:flt, called-by:cint` · applies to Sales Invoice, POS Invoice, POS Opening Entry, POS Closing Entry, POS Invoice Merge Log · confidence high
-
-Numeric conversion by `flt` strips commas from text and treats missing or unconvertible inputs as zero. Without precision it does not round. Integer conversion by `cint` tries direct truncation then truncation through a floating value, using the supplied default or zero on failure. With precision the numeric helper uses the explicit method, then System Settings, then legacy banker’s rounding.
-
-**Settings**
-
-- System Settings `rounding_method` defaults to legacy banker’s rounding.
-
-**Refused when**
-
-- An unknown method raises a rounding configuration error even inside numeric conversion.
-
-**Evidence** [pos_opening_entry.py L97–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L97-L100) `POSOpeningEntry.validate_balance_details`; [pos_invoice_merge_log.py L355–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L355-L357) `POSInvoiceMergeLog.merge_pos_invoice_into`; [taxes_and_totals.py L1375–1385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1375-L1385) `calculate_taxes_and_totals.calculate_write_off_amount`; [data.py L1123–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1123-L1163) `flt`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [data.py L1242–1260](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1260) `rounded`; [system_settings.json L575–580](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/system_settings/system_settings.json#L575-L580) `<module>`
-
----
-
-<a id="e-acc-sinv-729"></a>
-
-### E-ACC-SINV-729 · Resolve precision ties
-
-`calculation` · trigger `called-by:rounded` · applies to Sales Invoice, POS Invoice, POS Opening Entry, POS Closing Entry, POS Invoice Merge Log · confidence high
-
-For legacy banker’s rounding, scale by ten to the integer precision, round to eight decimal places and then to the nearest integer. Exact halves go to even at zero precision and toward positive infinity otherwise. For modern banker’s rounding scale the magnitude, round to twelve places and use even ties within a strict tolerance of two raised to the binary logarithm of the scaled value less fifty-two, provided that tolerance is below half. Otherwise round to nearest with even ties. Undo the scale and restore the sign for the magnitude method. Commercial rounding nudges the value one floating-point spacing away from zero before nearest rounding, except that finite values with spacing at least a quarter step use exact decimal half-away rounding instead.
-
-**Conditions**
-
-- The numeric conversion has a precision and a recognized method.
-
-**Edge cases**
-
-- Zero remains zero, including a magnitude that becomes zero on initial rounding.
-
-**Formula**
-
-The scale is ten raised to the precision. The rounding step is its reciprocal.
-
-**Evidence** [sales_invoice.py L293–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L293-L295) `SalesInvoice`; [taxes_and_totals.py L1375–1385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L1375-L1385) `calculate_taxes_and_totals.calculate_write_off_amount`; [data.py L1242–1256](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1256) `rounded`; [data.py L1263–1279](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1263-L1279) `_bankers_rounding_legacy`; [data.py L1282–1315](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1282-L1315) `_round_away_from_zero`; [data.py L1317–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1317-L1337) `_bankers_rounding`
-
----
-
-<a id="e-acc-sinv-730"></a>
-
-### E-ACC-SINV-730 · Normalize selected receipts in place
-
-`integration` · trigger `api:erpnext.accounts.doctype.pos_invoice.pos_invoice.make_merge_log` · applies to POS Invoice · confidence high
-
-For each selected receipt write its name back as text before checking access. Preserve text, turn null into empty text, decode bytes as UTF-8 and stringify other values. A caller passing a list observes the mutation even if the permission check fails. For JSON text only the decoded list changes.
-
-**Conditions**
-
-- The selection is nonempty.
-
-**Refused when**
-
-- A blank converted name or denied document read stops processing.
-
-**Evidence** [pos_invoice.py L1139–1143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1139-L1143) `make_merge_log`; [pos_invoice.py L1148–1153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L1148-L1153) `make_merge_log`; [data.py L1213–1215](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1213-L1215) `cstr`; [data.py L2956–2965](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2956-L2965) `as_unicode`
-
-**Tests cited** `TestPOSInvoice.test_make_merge_log_respects_customer_user_permission`
-
----
-
-<a id="e-acc-sinv-731"></a>
-
-### E-ACC-SINV-731 · Select receipt history by status
-
-`report` · trigger `api:erpnext.selling.page.point_of_sale.point_of_sale.get_past_order_list` · applies to POS Invoice · confidence high
-
-Apply the same POS Invoice status restriction to the customer and invoice name searches or the sole unsearched list before limiting each query. Match the requested status exactly except that Partly Paid also admits Overdue and Unpaid. Only the name search adds a name substring restriction.
-
-**Conditions**
-
-- A status is supplied.
-- A nonempty search term selects the two-query path.
-
-**Evidence** [point_of_sale.py L411–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L411-L436) `get_past_order_list`; [point_of_sale.py L459–466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L459-L466) `get_past_order_list`; [point_of_sale.py L590–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L590-L599) `get_invoice_filters`
-
----
+Part 7 of 8 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-acc-sinv-732"></a>
 
@@ -271,6 +22,10 @@ For each Sales Invoice query require checkout origin and a false consolidation f
 
 - A status is supplied.
 - A nonempty search term selects the customer and name queries.
+
+**Edge cases**
+
+- For statuses other than Draft, Partly Paid and Consolidated no restriction on the `status` field is applied, only submission and, for Paid and Return, the return flag.
 
 **Evidence** [point_of_sale.py L411–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L411-L415) `get_past_order_list`; [point_of_sale.py L438–456](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L438-L456) `get_past_order_list`; [point_of_sale.py L459–474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L459-L474) `get_past_order_list`; [point_of_sale.py L590–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L590-L594) `get_invoice_filters`; [point_of_sale.py L601–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L601-L620) `get_invoice_filters`
 
@@ -322,12 +77,12 @@ Query enabled, noncancelled items without variants whose end of life is absent, 
 
 `validation` · trigger `on_cancel` · applies to Sales Invoice · confidence high
 
-When invoice payment unlinking is enabled, process one result per matching negative reference on a submitted payment, without sorting, limiting or deduplicating names. Reload the entire payment for each match. A payment with multiple references can therefore appear repeatedly in the cancellation refusal.
+When Accounts Settings `unlink_payment_on_cancellation_of_invoice` is on, cancellation looks for submitted Payment Entries that have a negative allocation against one invoice: the original invoice (`return_against`) when the document being cancelled is a linked return, otherwise the document itself. Every such payment that has more than one reference row is listed and the cancellation is refused. One result is processed per matching reference row, without sorting or deduplication, so a payment can appear more than once in the refusal. A matching payment with a single reference does not block.
 
 **Conditions**
 
 - Automatic payment unlinking is enabled.
-- Only negative matching allocations on submitted payments trigger inspection. A payment with multiple references blocks cancellation.
+- Only negative allocations on submitted payments trigger inspection.
 
 **Refused when**
 
@@ -399,7 +154,7 @@ Process source then target. A changed nonempty header on an existing document pr
 
 - A failed permission recheck prevents the warehouse change.
 
-**Evidence** [sales_invoice.py L449–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L449-L450) `SalesInvoice.validate`; [transaction_base.py L254–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L254-L276) `TransactionBase.reset_default_field_value`; [transaction_base.py L277–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L277-L299) `TransactionBase`
+**Evidence** [sales_invoice.py L449–450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L449-L450) `SalesInvoice.validate`; [transaction_base.py L254–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L254-L276) `TransactionBase.reset_default_field_value`; [transaction_base.py L277–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L277-L300) `TransactionBase`
 
 ---
 
@@ -525,7 +280,7 @@ At each source deduct at most its nonnegative remaining stock and at most residu
 
 `calculation` · trigger `before_submit` · applies to Sales Invoice · confidence high
 
-For submitted returns with original detail links, process by posting date, time and note name. Convert absolute quantities and previously credited stock into original units, flooring each remaining return at zero. At delivery quantity precision round the sum per original and the original quantity less net invoiced quantity. For invoice-linked originals use linked invoice credits divided by original factor at that precision. Otherwise only when returns cover the uninvoiced amount take the nonnegative lesser amount, reduce by overbilled order quantity and floor at zero. Allocate earliest first up to each remaining quantity, then divide by the unit ratio and round at delivery quantity precision.
+For submitted returns with original detail links, process by posting date, time and note name. Convert absolute quantities and previously credited stock into original units, flooring each remaining return at zero. At delivery quantity precision round the sum per original and the original quantity less net invoiced quantity. For invoice-linked originals use linked invoice credits divided by original factor at that precision. Otherwise only when returns cover the uninvoiced amount take the nonnegative lesser amount, reduce by overbilled order quantity and floor at zero. Allocate earliest first up to each remaining quantity, then divide by the unit ratio and round at delivery quantity precision. The net invoiced quantity is the submitted invoice stock quantity linked to the delivery row (credits count only when they update delivery billing) divided by the row conversion factor. For rows made from a Sales Order it is replaced by the first-in first-out distribution, which also shares quantity billed directly against the order over the earliest deliveries with quantity still to bill.
 
 **Conditions**
 
@@ -535,7 +290,7 @@ For submitted returns with original detail links, process by posting date, time 
 
 Unit ratio equals return factor divided by original factor with each false factor replaced by one.
 
-**Evidence** [sales_invoice.py L556–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L556-L559) `SalesInvoice.before_submit`; [delivery_note.py L764–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L764-L767) `get_creditable_quantities`; [delivery_note.py L979–1058](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L979-L1058) `get_settled_return_qty`
+**Evidence** [sales_invoice.py L556–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L556-L559) `SalesInvoice.before_submit`; [delivery_note.py L764–767](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L764-L767) `get_creditable_quantities`; [delivery_note.py L979–1058](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L979-L1058) `get_settled_return_qty`; [delivery_note.py L1408–1426](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1408-L1426) `get_invoiced_qty_against_dn`; [delivery_note.py L1429–1464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1429-L1464) `get_invoiced_qty_based_on_so`; [delivery_note.py L1015–1019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.py#L1015-L1019) `get_settled_return_qty`
 
 ---
 
@@ -1525,7 +1280,7 @@ Source units before cancellation inversion equal the negative of the signed quan
 
 `posting` · trigger `on_submit, on_cancel` · applies to Sales Invoice · confidence high
 
-For a nonempty batch check stock closing and standard cost dates and mark affected closings outdated. On cancellation look up one submitted valuation repost for this voucher with recreation off. In Progress prevents cancellation. Mark a queued repost Skipped and cancel it bypassing permissions. Flag active voucher entries cancelled with user and timestamp. Negate each movement, filling a missing outgoing rate on negative or incoming rate on positive movements from the latest created entry for item, voucher type, number and detail, clearing the opposite rate when filling. Use the absolute value difference per unit or zero if no row or zero quantity, without filtering warehouse or cancellation state.
+For a nonempty batch check stock closing and standard cost dates and mark affected closings outdated. On cancellation look up one submitted valuation repost for this voucher with recreation off. In Progress prevents cancellation. Mark a queued repost Skipped and cancel it bypassing permissions. Flag active voucher entries cancelled with user and timestamp. Negate each movement, filling a missing outgoing rate on negative or incoming rate on positive movements from the latest created entry for item, voucher type, number and detail, clearing the opposite rate when filling. Use the absolute value difference per unit or zero if no row or zero quantity, without filtering warehouse or cancellation state. The same rate filling also runs on submission for any movement that arrives without the rate, where it takes the latest entry already posted for that voucher row, or zero.
 
 **Conditions**
 
@@ -1541,7 +1296,7 @@ For a nonempty batch check stock closing and standard cost dates and mark affect
 |---|---|---|---|---|
 | stock | Target on a sale or source on a return, where present | Source on a sale or target on a return, where present | Signed stock units by source and target. Ordinary unbundled returns can be limited to remaining posted units. | Invert quantities before submitting cancellation rows and refresh reservations after accounting reversal. |
 
-**Evidence** [sales_invoice.py L586–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L586-L599) `SalesInvoice.on_submit`; [sales_invoice.py L754–762](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L754-L762) `SalesInvoice.on_cancel`; [selling_controller.py L862–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L862-L893) `SellingController.update_stock_ledger`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [stock_ledger.py L275–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L308) `make_sl_entries`; [stock_ledger.py L401–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L401-L435) `validate_cancellation`; [utils.py L761–773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L761-L773) `get_incoming_outgoing_rate_for_cancel`
+**Evidence** [sales_invoice.py L586–599](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L586-L599) `SalesInvoice.on_submit`; [sales_invoice.py L754–762](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L754-L762) `SalesInvoice.on_cancel`; [selling_controller.py L862–893](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L862-L893) `SellingController.update_stock_ledger`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [stock_ledger.py L275–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L308) `make_sl_entries`; [stock_ledger.py L401–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L401-L435) `validate_cancellation`; [utils.py L761–773](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L761-L773) `get_incoming_outgoing_rate_for_cancel`; [stock_ledger.py L290–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L290-L304) `make_sl_entries`
 
 **Tests cited** `TestSalesInvoice.test_serialized_cancel`
 
@@ -1978,5 +1733,597 @@ Lock each distinct nonblank header or regular line project for update. Negate th
 Consumed material cost equals capitalised costs less signed stock value differences. Percentage margin is 100 times gross margin divided by billed amount when billed is truthy.
 
 **Evidence** [sales_invoice.py L614–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L614-L617) `SalesInvoice.on_submit`; [sales_invoice.py L761–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L761-L765) `SalesInvoice.on_cancel`; [stock_controller.py L2467–2472](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2467-L2472) `StockController.update_project_consumed_material_cost`; [project.py L1063–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L1063-L1067) `update_consumed_material_cost`; [project.py L213–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L213-L214) `Project.set_consumed_material_cost`; [project.py L393–404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L393-L404) `Project.calculate_gross_margin`; [project.py L406–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/project.py#L406-L415) `Project.db_set_cost`; [queries.py L12–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L12-L12) `<module>`; [queries.py L34–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L34-L38) `ProjectCostQueries.__init__`; [queries.py L59–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L59-L60) `ProjectCostQueries.material_cost`; [queries.py L154–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L154-L190) `ProjectCostQueries.stock_value_consumed`; [queries.py L219–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L219-L227) `ProjectCostQueries.keep_readable`; [queries.py L242–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L242-L247) `sum_amount`; [queries.py L259–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/projects/doctype/project/costing/queries.py#L259-L265) `combine`
+
+---
+
+<a id="e-acc-sinv-815"></a>
+
+### E-ACC-SINV-815 · POS Closing Entry · field definitions period_start_date to payment_reconciliation
+
+`data-model` · trigger `document definition` · applies to POS Closing Entry · confidence high
+
+The POS Closing Entry definition declares the following data fields in the group running from `period_start_date` to `payment_reconciliation`. They are `period_start_date` (date and time, mandatory, read-only); `period_end_date` (date and time, mandatory); `posting_date` (date, mandatory); `company` (link to Company, mandatory, read-only); `pos_profile` (link to POS Profile, mandatory, read-only); `user` (link to User, mandatory, read-only); `payment_reconciliation` (table of POS Closing Entry Detail rows).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_closing_entry.json L43–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L43-L59) `<module>`; [pos_closing_entry.json L64–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L64-L71) `<module>`; [pos_closing_entry.json L77–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L77-L86) `<module>`; [pos_closing_entry.json L91–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L91-L110) `<module>`; [pos_closing_entry.json L116–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L116-L121) `<module>`; [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`
+
+---
+
+<a id="e-acc-sinv-816"></a>
+
+### E-ACC-SINV-816 · POS Closing Entry · field definitions grand_total to status
+
+`data-model` · trigger `document definition` · applies to POS Closing Entry · confidence high
+
+The POS Closing Entry definition declares the following data fields in the group running from `grand_total` to `status`. They are `grand_total` (currency amount, read-only); `net_total` (currency amount, read-only); `total_quantity` (decimal number, read-only); `taxes` (table of POS Closing Entry Taxes rows, read-only); `amended_from` (link to POS Closing Entry, read-only); `pos_opening_entry` (link to POS Opening Entry, mandatory); `status` (choice of `Draft`, `Submitted`, `Queued`, `Failed`, `Cancelled`, read-only, hidden).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_closing_entry.json L128–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L128-L147) `<module>`; [pos_closing_entry.json L152–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L152-L158) `<module>`; [pos_closing_entry.json L168–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L168-L195) `<module>`; [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`
+
+---
+
+<a id="e-acc-sinv-817"></a>
+
+### E-ACC-SINV-817 · POS Closing Entry · field definitions error_message to total_taxes_and_charges
+
+`data-model` · trigger `document definition` · applies to POS Closing Entry · confidence high
+
+The POS Closing Entry definition declares the following data fields in the group running from `error_message` to `total_taxes_and_charges`. They are `error_message` (short multi-line text, read-only); `posting_time` (time, mandatory); `pos_invoices` (table of POS Invoice Reference rows, read-only); `sales_invoices` (table of Sales Invoice Reference rows, read-only); `total_taxes_and_charges` (currency amount, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_closing_entry.json L209–239](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L209-L239) `<module>`; [pos_closing_entry.json L250–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json#L250-L255) `<module>`; [pos_closing_entry.py L20–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L20-L21) `<module>`
+
+---
+
+<a id="e-acc-sinv-818"></a>
+
+### E-ACC-SINV-818 · POS Closing Entry Detail · field definitions mode_of_payment to closing_amount
+
+`data-model` · trigger `document definition` · applies to POS Closing Entry Detail · confidence high
+
+The POS Closing Entry Detail definition declares the following data fields in the group running from `mode_of_payment` to `closing_amount`. They are `mode_of_payment` (link to Mode of Payment, mandatory); `expected_amount` (currency amount in company currency, read-only); `difference` (currency amount in company currency, read-only); `opening_amount` (currency amount in company currency, mandatory, read-only); `closing_amount` (currency amount in company currency, mandatory).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_closing_entry_detail.json L15–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json#L15-L56) `<module>`; [pos_closing_entry_detail.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.py#L8-L9) `<module>`
+
+---
+
+<a id="e-acc-sinv-819"></a>
+
+### E-ACC-SINV-819 · POS Closing Entry Taxes · field definitions amount to account_head
+
+`data-model` · trigger `document definition` · applies to POS Closing Entry Taxes · confidence high
+
+The POS Closing Entry Taxes definition declares the following data fields in the group running from `amount` to `account_head`. They are `amount` (currency amount, read-only); `account_head` (link to Account, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_closing_entry_taxes.json L12–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_taxes/pos_closing_entry_taxes.json#L12-L26) `<module>`; [pos_closing_entry_taxes.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry_taxes/pos_closing_entry_taxes.py#L8-L9) `<module>`
+
+---
+
+<a id="e-acc-sinv-820"></a>
+
+### E-ACC-SINV-820 · POS Customer Group · field definitions customer_group
+
+`data-model` · trigger `document definition` · applies to POS Customer Group · confidence high
+
+The POS Customer Group definition declares the following data fields in the group running from `customer_group`. They are `customer_group` (link to Customer Group, mandatory).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_customer_group.json L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_customer_group/pos_customer_group.json#L11-L18) `<module>`; [pos_customer_group.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_customer_group/pos_customer_group.py#L8-L9) `<module>`
+
+---
+
+<a id="e-acc-sinv-821"></a>
+
+### E-ACC-SINV-821 · POS Field · field definitions fieldname to default_value
+
+`data-model` · trigger `document definition` · applies to POS Field · confidence high
+
+The POS Field definition declares the following data fields in the group running from `fieldname` to `default_value`. They are `fieldname` (selection list with no stored choices); `fieldtype` (text, read-only); `label` (text, read-only); `options` (long text, read-only); `reqd` (yes/no flag); `read_only` (yes/no flag); `default_value` (text).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_field.json L18–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.json#L18-L56) `<module>`; [pos_field.json L61–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.json#L61-L65) `<module>`; [pos_field.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_field/pos_field.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-822"></a>
+
+### E-ACC-SINV-822 · POS Invoice · field definitions naming_series to due_date
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `naming_series` to `due_date`. They are `naming_series` (choice of `ACC-PSINV-.YYYY.-`, mandatory, set only once); `customer` (link to Customer); `customer_name` (text, read-only, in global search); `tax_id` (text, read-only); `is_pos` (yes/no flag, mandatory, read-only); `pos_profile` (link to POS Profile); `is_return` (yes/no flag); `company` (link to Company, mandatory, remembers the last value chosen); `posting_date` (date, mandatory); `posting_time` (time); `set_posting_time` (yes/no flag); `due_date` (date).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L203–273](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L203-L273) `<module>`; [pos_invoice.json L279–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L279-L328) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-823"></a>
+
+### E-ACC-SINV-823 · POS Invoice · field definitions amended_from to po_date
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `amended_from` to `po_date`. They are `amended_from` (link to POS Invoice, read-only); `return_against` (link to POS Invoice, read-only); `update_billed_amount_in_sales_order` (yes/no flag); `project` (link to Project, in global search); `cost_center` (link to Cost Center); `po_no` (text); `po_date` (date).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L329–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L329-L358) `<module>`; [pos_invoice.json L365–374](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L365-L374) `<module>`; [pos_invoice.json L379–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L379-L384) `<module>`; [pos_invoice.json L392–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L392-L399) `<module>`; [pos_invoice.json L404–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L404-L409) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-824"></a>
+
+### E-ACC-SINV-824 · POS Invoice · field definitions customer_address to company_address_display
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `customer_address` to `company_address_display`. They are `customer_address` (link to Address); `address_display` (rich text, read-only); `contact_person` (link to Contact, in global search); `contact_display` (short multi-line text, read-only); `contact_mobile` (text of the Phone kind, read-only, hidden); `contact_email` (text of the Email kind, read-only, hidden); `territory` (link to Territory); `shipping_address_name` (link to Address); `shipping_address` (rich text, read-only); `company_address` (link to Address); `company_address_display` (rich text, read-only, hidden).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L415–465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L415-L465) `<module>`; [pos_invoice.json L470–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L470-L498) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-825"></a>
+
+### E-ACC-SINV-825 · POS Invoice · field definitions currency to set_warehouse
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `currency` to `set_warehouse`. They are `currency` (link to Currency, mandatory); `conversion_rate` (decimal number, mandatory, precision 9); `selling_price_list` (link to Price List, mandatory); `price_list_currency` (link to Currency, mandatory, read-only); `plc_conversion_rate` (decimal number, mandatory, precision 9); `ignore_pricing_rule` (yes/no flag, permission level 1); `set_warehouse` (link to Warehouse).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L507–527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L507-L527) `<module>`; [pos_invoice.json L533–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L533-L569) `<module>`; [pos_invoice.json L575–582](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L575-L582) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-826"></a>
+
+### E-ACC-SINV-826 · POS Invoice · field definitions update_stock to total_billing_amount
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `update_stock` to `total_billing_amount`. They are `update_stock` (yes/no flag); `scan_barcode` (text of the Barcode kind); `items` (table of POS Invoice Item rows, mandatory); `pricing_rules` (table of Pricing Rule Detail rows, read-only); `packed_items` (table of Packed Item rows); `product_bundle_help` (display-only HTML area); `timesheets` (table of Sales Invoice Timesheet rows); `total_billing_amount` (currency amount in document currency, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L590–614](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L590-L614) `<module>`; [pos_invoice.json L620–626](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L620-L626) `<module>`; [pos_invoice.json L635–648](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L635-L648) `<module>`; [pos_invoice.json L656–671](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L656-L671) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-827"></a>
+
+### E-ACC-SINV-827 · POS Invoice · field definitions total_qty to tax_category
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `total_qty` to `tax_category`. They are `total_qty` (decimal number, read-only); `base_total` (currency amount in company currency, read-only); `base_net_total` (currency amount in company currency, mandatory, read-only); `total` (currency amount in document currency, read-only); `net_total` (currency amount in document currency, read-only); `total_net_weight` (decimal number, read-only); `taxes_and_charges` (link to Sales Taxes and Charges Template); `shipping_rule` (link to Shipping Rule); `tax_category` (link to Tax Category).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L676–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L676-L700) `<module>`; [pos_invoice.json L705–726](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L705-L726) `<module>`; [pos_invoice.json L733–741](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L733-L741) `<module>`; [pos_invoice.json L746–760](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L746-L760) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-828"></a>
+
+### E-ACC-SINV-828 · POS Invoice · field definitions taxes to loyalty_redemption_cost_center
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `taxes` to `loyalty_redemption_cost_center`. They are `taxes` (table of Sales Taxes and Charges rows); `other_charges_calculation` (rich text, read-only); `base_total_taxes_and_charges` (currency amount in company currency, read-only); `total_taxes_and_charges` (currency amount in document currency, read-only); `loyalty_points` (integer); `loyalty_amount` (currency amount in company currency, read-only); `redeem_loyalty_points` (yes/no flag); `loyalty_program` (link to Loyalty Program, read-only); `loyalty_redemption_account` (link to Account); `loyalty_redemption_cost_center` (link to Cost Center).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L765–772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L765-L772) `<module>`; [pos_invoice.json L779–787](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L779-L787) `<module>`; [pos_invoice.json L792–801](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L792-L801) `<module>`; [pos_invoice.json L806–813](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L806-L813) `<module>`; [pos_invoice.json L820–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L820-L845) `<module>`; [pos_invoice.json L850–875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L850-L875) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-829"></a>
+
+### E-ACC-SINV-829 · POS Invoice · field definitions apply_discount_on to in_words
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `apply_discount_on` to `in_words`. They are `apply_discount_on` (choice of `Grand Total`, `Net Total` or blank); `base_discount_amount` (currency amount in company currency, read-only); `additional_discount_percentage` (decimal number); `discount_amount` (currency amount in document currency); `base_grand_total` (currency amount in company currency, mandatory, read-only); `base_rounding_adjustment` (currency amount in company currency, read-only); `base_rounded_total` (currency amount in company currency, read-only); `base_in_words` (text, read-only); `grand_total` (currency amount in document currency, mandatory, read-only); `rounding_adjustment` (currency amount in document currency, read-only); `rounded_total` (currency amount in document currency, read-only); `in_words` (text, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L883–898](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L883-L898) `<module>`; [pos_invoice.json L903–915](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L903-L915) `<module>`; [pos_invoice.json L923–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L923-L962) `<module>`; [pos_invoice.json L970–1009](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L970-L1009) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-830"></a>
+
+### E-ACC-SINV-830 · POS Invoice · field definitions total_advance to payment_schedule
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `total_advance` to `payment_schedule`. They are `total_advance` (currency amount in party account currency, read-only); `outstanding_amount` (currency amount in party account currency, read-only); `allocate_advances_automatically` (yes/no flag); `get_advances` (button); `advances` (table of Sales Invoice Advance rows); `payment_terms_template` (link to Payment Terms Template); `payment_schedule` (table of Payment Schedule rows).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L1010–1030](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1010-L1030) `<module>`; [pos_invoice.json L1041–1062](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1041-L1062) `<module>`; [pos_invoice.json L1069–1086](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1069-L1086) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-831"></a>
+
+### E-ACC-SINV-831 · POS Invoice · field definitions cash_bank_account to account_for_change_amount
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `cash_bank_account` to `account_for_change_amount`. They are `cash_bank_account` (link to Account, hidden); `payments` (table of Sales Invoice Payment rows); `base_paid_amount` (currency amount in company currency, read-only); `paid_amount` (currency amount in document currency, read-only); `base_change_amount` (currency amount in company currency, read-only); `change_amount` (currency amount in document currency); `account_for_change_amount` (link to Account).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L1094–1112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1094-L1112) `<module>`; [pos_invoice.json L1117–1125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1117-L1125) `<module>`; [pos_invoice.json L1130–1141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1130-L1141) `<module>`; [pos_invoice.json L1148–1157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1148-L1157) `<module>`; [pos_invoice.json L1162–1178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1162-L1178) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-832"></a>
+
+### E-ACC-SINV-832 · POS Invoice · field definitions write_off_amount to terms
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `write_off_amount` to `terms`. They are `write_off_amount` (currency amount in document currency); `base_write_off_amount` (currency amount in company currency, read-only); `write_off_outstanding_amount_automatically` (yes/no flag); `write_off_account` (link to Account); `write_off_cost_center` (link to Cost Center); `tc_name` (link to Terms and Conditions); `terms` (rich text).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L1188–1213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1188-L1213) `<module>`; [pos_invoice.json L1218–1231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1218-L1231) `<module>`; [pos_invoice.json L1239–1254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1239-L1254) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-833"></a>
+
+### E-ACC-SINV-833 · POS Invoice · field definitions letter_head to status
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `letter_head` to `status`. They are `letter_head` (link to Letter Head); `group_same_items` (yes/no flag); `language` (text, read-only); `select_print_heading` (link to Print Heading); `inter_company_invoice_reference` (link to Purchase Invoice, read-only); `customer_group` (link to Customer Group, hidden); `is_discounted` (yes/no flag, read-only); `status` (choice of `Draft`, `Return`, `Credit Note Issued`, `Consolidated`, `Submitted`, `Paid`, `Partly Paid`, `Unpaid`, `Partly Paid and Discounted`, `Unpaid and Discounted`, `Overdue and Discounted`, `Overdue`, `Cancelled` or blank, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L1261–1285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1261-L1285) `<module>`; [pos_invoice.json L1290–1301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1290-L1301) `<module>`; [pos_invoice.json L1309–1332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1309-L1332) `<module>`; [pos_invoice.json L1338–1348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1338-L1348) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-834"></a>
+
+### E-ACC-SINV-834 · POS Invoice · field definitions debit_to to total_commission
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `debit_to` to `total_commission`. They are `debit_to` (link to Account, mandatory); `party_account_currency` (link to Currency, read-only, hidden); `is_opening` (choice of `No`, `Yes`); `remarks` (short multi-line text); `sales_partner` (link to Sales Partner); `commission_rate` (decimal number); `total_commission` (currency amount in company currency).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L1358–1388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1358-L1388) `<module>`; [pos_invoice.json L1395–1403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1395-L1403) `<module>`; [pos_invoice.json L1414–1422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1414-L1422) `<module>`; [pos_invoice.json L1430–1446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1430-L1446) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-835"></a>
+
+### E-ACC-SINV-835 · POS Invoice · field definitions sales_team to utm_campaign
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `sales_team` to `utm_campaign`. They are `sales_team` (table of Sales Team rows); `from_date` (date); `to_date` (date); `auto_repeat` (link to Auto Repeat, read-only); `update_auto_repeat_reference` (button); `against_income_account` (short multi-line text, hidden); `consolidated_invoice` (link to Sales Invoice, read-only); `coupon_code` (link to Coupon Code); `amount_eligible_for_commission` (currency amount in company currency, read-only); `update_billed_amount_in_delivery_note` (yes/no flag); `utm_medium` (link to UTM Medium); `utm_campaign` (link to UTM Campaign).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L1455–1464](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1455-L1464) `<module>`; [pos_invoice.json L1470–1560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1470-L1560) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-836"></a>
+
+### E-ACC-SINV-836 · POS Invoice · field definitions utm_source to title
+
+`data-model` · trigger `document definition` · applies to POS Invoice · confidence high
+
+The POS Invoice definition declares the following data fields in the group running from `utm_source` to `title`. They are `utm_source` (link to UTM Source); `company_contact_person` (link to Contact); `last_scanned_warehouse` (text, not stored); `item_wise_tax_details` (table of Item Wise Tax Detail rows, hidden); `title` (text).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice.json L1561–1576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1561-L1576) `<module>`; [pos_invoice.json L1597–1612](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1597-L1612) `<module>`; [pos_invoice.json L1628–1635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.json#L1628-L1635) `<module>`; [pos_invoice.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L36-L37) `<module>`
+
+---
+
+<a id="e-acc-sinv-837"></a>
+
+### E-ACC-SINV-837 · POS Invoice Item · field definitions barcode to brand
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `barcode` to `brand`. They are `barcode` (text); `item_code` (link to Item); `item_name` (text, mandatory, in global search); `customer_item_code` (text, read-only, hidden); `description` (rich text); `item_group` (link to Item Group, read-only, hidden); `brand` (text, hidden).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L112–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L112-L129) `<module>`; [pos_invoice_item.json L134–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L134-L151) `<module>`; [pos_invoice_item.json L158–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L158-L186) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-838"></a>
+
+### E-ACC-SINV-838 · POS Invoice Item · field definitions image to stock_qty
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `image` to `stock_qty`. They are `image` (attached file, hidden); `image_view` (image preview of `image`); `qty` (decimal number); `stock_uom` (link to UOM, read-only); `uom` (link to UOM, mandatory); `conversion_factor` (decimal number, mandatory, precision 9); `stock_qty` (decimal number, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L193–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L193-L206) `<module>`; [pos_invoice_item.json L211–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L211-L227) `<module>`; [pos_invoice_item.json L232–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L232-L254) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-839"></a>
+
+### E-ACC-SINV-839 · POS Invoice Item · field definitions price_list_rate to base_rate_with_margin
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `price_list_rate` to `base_rate_with_margin`. They are `price_list_rate` (currency amount in document currency, read-only); `base_price_list_rate` (currency amount in company currency, read-only); `margin_type` (choice of `Percentage`, `Amount` or blank); `margin_rate_or_amount` (decimal number); `rate_with_margin` (currency amount in document currency, read-only); `discount_percentage` (percentage, precision 2); `discount_amount` (currency amount in document currency); `base_rate_with_margin` (currency amount in company currency, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L259–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L259-L278) `<module>`; [pos_invoice_item.json L285–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L285-L308) `<module>`; [pos_invoice_item.json L313–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L313-L338) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-840"></a>
+
+### E-ACC-SINV-840 · POS Invoice Item · field definitions rate to is_free_item
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `rate` to `is_free_item`. They are `rate` (currency amount in document currency, mandatory); `amount` (currency amount in document currency, mandatory, read-only); `item_tax_template` (link to Item Tax Template); `base_rate` (currency amount in company currency, mandatory, read-only); `base_amount` (currency amount in company currency, mandatory, read-only); `pricing_rules` (short multi-line text, read-only, hidden); `is_free_item` (yes/no flag, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L343–373](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L343-L373) `<module>`; [pos_invoice_item.json L378–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L378-L415) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-841"></a>
+
+### E-ACC-SINV-841 · POS Invoice Item · field definitions net_rate to expense_account
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `net_rate` to `expense_account`. They are `net_rate` (currency amount in document currency, read-only); `net_amount` (currency amount in document currency, read-only); `base_net_rate` (currency amount in company currency, read-only); `base_net_amount` (currency amount in company currency, read-only); `delivered_by_supplier` (yes/no flag, read-only); `income_account` (link to Account, mandatory); `is_fixed_asset` (yes/no flag, read-only, hidden); `asset` (link to Asset); `finance_book` (link to Finance Book); `expense_account` (link to Account).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L420–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L420-L435) `<module>`; [pos_invoice_item.json L440–455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L440-L455) `<module>`; [pos_invoice_item.json L463–470](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L463-L470) `<module>`; [pos_invoice_item.json L477–512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L477-L512) `<module>`; [pos_invoice_item.json L517–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L517-L524) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-842"></a>
+
+### E-ACC-SINV-842 · POS Invoice Item · field definitions deferred_revenue_account to weight_uom
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `deferred_revenue_account` to `weight_uom`. They are `deferred_revenue_account` (link to Account); `service_stop_date` (date); `enable_deferred_revenue` (yes/no flag); `service_start_date` (date); `service_end_date` (date); `weight_per_unit` (decimal number, read-only); `total_weight` (decimal number, read-only); `weight_uom` (link to UOM, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L531–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L531-L551) `<module>`; [pos_invoice_item.json L556–569](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L556-L569) `<module>`; [pos_invoice_item.json L576–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L576-L589) `<module>`; [pos_invoice_item.json L594–601](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L594-L601) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-843"></a>
+
+### E-ACC-SINV-843 · POS Invoice Item · field definitions warehouse to actual_qty
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `warehouse` to `actual_qty`. They are `warehouse` (link to Warehouse); `target_warehouse` (link to Warehouse, hidden); `quality_inspection` (link to Quality Inspection); `batch_no` (link to Batch); `incoming_rate` (currency amount in company currency, not negative); `allow_zero_valuation_rate` (yes/no flag); `serial_no` (long text); `item_tax_rate` (short multi-line text, read-only, hidden); `actual_batch_qty` (decimal number, read-only); `actual_qty` (decimal number, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L609–643](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L609-L643) `<module>`; [pos_invoice_item.json L648–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L648-L705) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-844"></a>
+
+### E-ACC-SINV-844 · POS Invoice Item · field definitions sales_order to mapped_additional_discount_amount
+
+`data-model` · trigger `document definition` · applies to POS Invoice Item · confidence high
+
+The POS Invoice Item definition declares the following data fields in the group running from `sales_order` to `mapped_additional_discount_amount`. They are `sales_order` (link to Sales Order, read-only); `so_detail` (text, read-only, hidden); `delivery_note` (link to Delivery Note, read-only); `dn_detail` (text, read-only, hidden); `delivered_qty` (decimal number, read-only); `cost_center` (link to Cost Center, mandatory); `page_break` (yes/no flag); `project` (link to Project); `pos_invoice_item` (text, read-only); `grant_commission` (yes/no flag, read-only); `has_item_scanned` (yes/no flag, read-only); `serial_and_batch_bundle` (link to Serial and Batch Bundle); `use_serial_batch_fields` (yes/no flag); `distributed_discount_amount` (currency amount in document currency); `mapped_additional_discount_amount` (currency amount in document currency, read-only, precision 9).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_item.json L712–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L712-L735) `<module>`; [pos_invoice_item.json L740–772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L740-L772) `<module>`; [pos_invoice_item.json L779–791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L779-L791) `<module>`; [pos_invoice_item.json L800–855](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L800-L855) `<module>`; [pos_invoice_item.json L865–881](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json#L865-L881) `<module>`; [pos_invoice_item.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-845"></a>
+
+### E-ACC-SINV-845 · POS Invoice Merge Log · field definitions posting_date to company
+
+`data-model` · trigger `document definition` · applies to POS Invoice Merge Log · confidence high
+
+The POS Invoice Merge Log definition declares the following data fields in the group running from `posting_date` to `company`. They are `posting_date` (date, mandatory); `customer` (link to Customer, mandatory); `pos_invoices` (table of POS Invoice Reference rows, mandatory); `amended_from` (link to POS Invoice Merge Log, read-only); `consolidated_invoice` (link to Sales Invoice, read-only); `consolidated_credit_note` (link to Sales Invoice, read-only); `pos_closing_entry` (link to POS Closing Entry); `merge_invoices_based_on` (choice of `Customer`, `Customer Group`, mandatory); `customer_group` (link to Customer Group); `posting_time` (time, mandatory); `company` (link to Company, mandatory, remembers the last value chosen).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_merge_log.json L26–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json#L26-L40) `<module>`; [pos_invoice_merge_log.json L45–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json#L45-L51) `<module>`; [pos_invoice_merge_log.json L58–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json#L58-L74) `<module>`; [pos_invoice_merge_log.json L79–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json#L79-L86) `<module>`; [pos_invoice_merge_log.json L91–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json#L91-L128) `<module>`; [pos_invoice_merge_log.py L24–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L24-L25) `<module>`
+
+---
+
+<a id="e-acc-sinv-846"></a>
+
+### E-ACC-SINV-846 · POS Invoice Reference · field definitions pos_invoice to return_against
+
+`data-model` · trigger `document definition` · applies to POS Invoice Reference · confidence high
+
+The POS Invoice Reference definition declares the following data fields in the group running from `pos_invoice` to `return_against`. They are `pos_invoice` (link to POS Invoice, mandatory); `customer` (link to Customer, mandatory, read-only); `posting_date` (date, mandatory); `grand_total` (currency amount, mandatory); `is_return` (yes/no flag, read-only); `return_against` (link to POS Invoice, read-only).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_invoice_reference.json L17–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_reference/pos_invoice_reference.json#L17-L24) `<module>`; [pos_invoice_reference.json L29–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_reference/pos_invoice_reference.json#L29-L69) `<module>`; [pos_invoice_reference.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_reference/pos_invoice_reference.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-847"></a>
+
+### E-ACC-SINV-847 · POS Item Group · field definitions item_group
+
+`data-model` · trigger `document definition` · applies to POS Item Group · confidence high
+
+The POS Item Group definition declares the following data fields in the group running from `item_group`. They are `item_group` (link to Item Group, mandatory).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_item_group.json L11–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_item_group/pos_item_group.json#L11-L18) `<module>`; [pos_item_group.py L8–9](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_item_group/pos_item_group.py#L8-L9) `<module>`
+
+---
+
+<a id="e-acc-sinv-848"></a>
+
+### E-ACC-SINV-848 · POS Opening Entry · field definitions period_start_date to balance_details
+
+`data-model` · trigger `document definition` · applies to POS Opening Entry · confidence high
+
+The POS Opening Entry definition declares the following data fields in the group running from `period_start_date` to `balance_details`. They are `period_start_date` (date and time, mandatory); `period_end_date` (date, read-only); `posting_date` (date, mandatory); `company` (link to Company, mandatory); `pos_profile` (link to POS Profile, mandatory); `user` (link to User, mandatory); `amended_from` (link to POS Opening Entry, read-only); `set_posting_date` (yes/no flag); `status` (choice of `Draft`, `Open`, `Closed`, `Cancelled`, read-only, hidden); `pos_closing_entry` (text, read-only); `balance_details` (table of POS Opening Entry Detail rows, mandatory).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_opening_entry.json L28–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L28-L41) `<module>`; [pos_opening_entry.json L46–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L46-L53) `<module>`; [pos_opening_entry.json L58–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L58-L72) `<module>`; [pos_opening_entry.json L77–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L77-L83) `<module>`; [pos_opening_entry.json L89–120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L89-L120) `<module>`; [pos_opening_entry.json L125–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json#L125-L131) `<module>`; [pos_opening_entry.py L12–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L12-L13) `<module>`
+
+---
+
+<a id="e-acc-sinv-849"></a>
+
+### E-ACC-SINV-849 · POS Opening Entry Detail · field definitions mode_of_payment to opening_amount
+
+`data-model` · trigger `document definition` · applies to POS Opening Entry Detail · confidence high
+
+The POS Opening Entry Detail definition declares the following data fields in the group running from `mode_of_payment` to `opening_amount`. They are `mode_of_payment` (link to Mode of Payment, mandatory); `opening_amount` (currency amount in company currency, mandatory).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_opening_entry_detail.json L12–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry_detail/pos_opening_entry_detail.json#L12-L28) `<module>`; [pos_opening_entry_detail.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry_detail/pos_opening_entry_detail.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-850"></a>
+
+### E-ACC-SINV-850 · POS Payment Method · field definitions default to allow_in_returns
+
+`data-model` · trigger `document definition` · applies to POS Payment Method · confidence high
+
+The POS Payment Method definition declares the following data fields in the group running from `default` to `allow_in_returns`. They are `default` (yes/no flag); `mode_of_payment` (link to Mode of Payment, mandatory); `allow_in_returns` (yes/no flag).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_payment_method.json L13–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_payment_method/pos_payment_method.json#L13-L35) `<module>`; [pos_payment_method.py L9–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_payment_method/pos_payment_method.py#L9-L10) `<module>`
+
+---
+
+<a id="e-acc-sinv-851"></a>
+
+### E-ACC-SINV-851 · POS Profile · field definitions disabled to payments
+
+`data-model` · trigger `document definition` · applies to POS Profile · confidence high
+
+The POS Profile definition declares the following data fields in the group running from `disabled` to `payments`. They are `disabled` (yes/no flag); `customer` (link to Customer); `company` (link to Company, mandatory, remembers the last value chosen); `country` (read-only value); `company_address` (link to Address); `applicable_for_users` (table of POS Profile User rows); `payments` (table of POS Payment Method rows, mandatory).
+
+**Porting notes**
+
+- Defaults, fetched values, visibility conditions and submission or copy behaviour are recorded in the other structure rules of this document type.
+
+**Evidence** [pos_profile.json L89–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.json#L89-L125) `<module>`; [pos_profile.json L135–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.json#L135-L140) `<module>`; [pos_profile.json L146–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.json#L146-L152) `<module>`; [pos_profile.py L17–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L17-L18) `<module>`
 
 ---

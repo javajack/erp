@@ -686,7 +686,7 @@ The contact primary phone and mobile are used; if neither is set but numbers exi
 
 `calculation` · trigger `called-by: update_lead_phone_numbers` · applies to Contact · confidence high
 
-A to-do belongs to the closed history of a record when its status is anything other than Open, so cancelled to-dos are included in that history.
+`had_phone_numbers` answers whether the contact had phone rows before the current save. It reads the stored previous version of the contact (`get_doc_before_save`) and is true only when that version exists and its `phone_nos` table is not empty. A new contact therefore counts as having had none.
 
 **Evidence** [utils.py L40–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L40-L42) `had_phone_numbers`
 
@@ -858,7 +858,7 @@ Closed history is every to-do whose status is not Open, including cancelled ones
 
 `calculation` · trigger `called-by: activities, link_open_tasks` · applies to ToDo · confidence high
 
-A document type has no source leads unless it overrides this method; opportunities and prospects provide their own lists, which are used when checking copied notes.
+The open tasks of a record are its to-dos with status Open, obtained from the shared to-do query (`get_filtered_todos`). To-dos in any other status are not included.
 
 **Evidence** [utils.py L199–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/crm/utils.py#L199-L200) `get_open_todos`
 

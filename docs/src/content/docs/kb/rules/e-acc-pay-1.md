@@ -36,8 +36,9 @@ Advance Payment Ledger Entry is a document without submission. The schema grants
 9. The Currency field `base_amount` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. Display this field when `base_amount`.
 10. The Data field `event` is optional by default. It is read-only.
 11. The Check field `delinked` is optional by default. It is read-only. It defaults to `0`.
+12. The type is flagged `in_create`, so users do not create these records from the form interface.
 
-**Evidence** [advance_payment_ledger_entry.py L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py#L1-L31) `<module>`; [advance_payment_ledger_entry.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json#L1-L140) `<module>`; [advance_payment_ledger_entry.json L141–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json#L141-L143) `<module>`
+**Evidence** [advance_payment_ledger_entry.py L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py#L1-L31) `<module>`; [advance_payment_ledger_entry.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json#L1-L140) `<module>`; [advance_payment_ledger_entry.json L141–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json#L141-L143) `<module>`; [advance_payment_ledger_entry.json L102–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json#L102-L102) `<module>`
 
 ---
 
@@ -55,8 +56,9 @@ Mode of Payment is a document without submission. Its naming rule is `field:mode
 2. The Check field `enabled` is optional by default. It defaults to `1`.
 3. The Select field `type` is optional by default and allows `Cash / Bank / General / Phone`.
 4. The Table field `accounts` is optional by default. Its schema option is `Mode of Payment Account`.
+5. Quick entry is enabled, names of this type are translated and appear in global search.
 
-**Evidence** [mode_of_payment.py L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py#L1-L28) `<module>`; [mode_of_payment.json L1–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json#L1-L115) `<module>`
+**Evidence** [mode_of_payment.py L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py#L1-L28) `<module>`; [mode_of_payment.json L1–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json#L1-L115) `<module>`; [mode_of_payment.json L108–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json#L108-L108) `<module>`; [mode_of_payment.json L110–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json#L110-L110) `<module>`; [mode_of_payment.json L114–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json#L114-L114) `<module>`
 
 ---
 
@@ -72,6 +74,7 @@ Mode of Payment Account is a child table. The schema grants no separate role per
 
 1. The Link field `company` is optional by default. Its schema option is `Company`.
 2. The Link field `default_account` is optional by default. Its schema option is `Account`.
+3. The help text of `default_account` states that it is filled in automatically on a POS Invoice when this payment mode is picked.
 
 **Evidence** [mode_of_payment_account.py L1–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment_account/mode_of_payment_account.py#L1-L24) `<module>`; [mode_of_payment_account.json L1–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment_account/mode_of_payment_account.json#L1-L39) `<module>`
 
@@ -107,140 +110,28 @@ Overdue Payment is a child table. The schema grants no separate role permissions
 13. The Currency field `paid_amount` is optional by default. Its schema option is `currency`. Display this field when `paid_amount`.
 14. The Currency field `discounted_amount` is optional by default. It is read-only. It defaults to `0`. Display this field when `discounted_amount`. Omit this field from print.
 15. The Currency field `interest` is optional by default. Its schema option is `currency`. It is read-only.
+16. Quick entry is enabled. The help text says `interest_from` is the due date, or the date of the latest earlier dunning that was paid, and that the description block is collapsible.
 
-**Evidence** [overdue_payment.py L1–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.py#L1-L37) `<module>`; [overdue_payment.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L1-L140) `<module>`; [overdue_payment.json L141–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L141-L179) `<module>`
+**Evidence** [overdue_payment.py L1–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.py#L1-L37) `<module>`; [overdue_payment.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L1-L140) `<module>`; [overdue_payment.json L141–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L141-L179) `<module>`; [overdue_payment.json L174–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L174-L174) `<module>`; [overdue_payment.json L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L17-L17) `<module>`; [overdue_payment.json L138–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L138-L138) `<module>`; [overdue_payment.json L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/overdue_payment/overdue_payment.json#L39-L39) `<module>`
 
 ---
 
 <a id="e-acc-pay-005"></a>
 
-### E-ACC-PAY-005 · Payment Entry schema
+### E-ACC-PAY-005 · Payment Entry document definition
 
 `data-model` · trigger `schema` · applies to Payment Entry · confidence high
 
-Payment Entry is a submittable document. Its naming rule is `naming_series:`. The schema grants these operations by role. Accounts User can amend, cancel, create, delete, email, export, import, print, read, report, share, submit, write. Accounts Manager can amend, cancel, create, delete, email, export, import, print, read, report, share, submit, write. The document permits import. The document supports automatic repetition. The document tracks changes.
-
-**Conditions**
-
-- The Link field `bank_account` is optional by default. Its schema option is `Bank Account`. Display this field when `payment_type` is one of ("Receive", "Pay").
-- The Section Break field `party_section` is optional by default. Display this field when `payment_type` is one of ("Receive", "Pay").
-- The Link field `party_type` is optional by default. Its schema option is `DocType`. Display this field when `payment_type` is one of ("Receive", "Pay") and `docstatus`=0.
-- The Dynamic Link field `party` is optional by default. Its schema option is `party_type`. Display this field when `payment_type` is one of ("Receive", "Pay") and `party_type`.
-- The Data field `party_name` is optional by default. It allows edits after submission. Display this field when `payment_type` is one of ("Receive", "Pay") and `party_type`.
-- The Check field `apply_tds` is optional by default. It defaults to `0`. Display this field when `party_type` = 'Supplier'.
-- The Link field `tax_withholding_category` is optional by default. Its schema option is `Tax Withholding Category`. Display this field when `apply_tds`. The field becomes required when `apply_tds`.
-- The Link field `party_bank_account` is optional by default. Its schema option is `Bank Account`. Display this field when `party`.
-- The Link field `contact_person` is optional by default. Its schema option is `Contact`. Display this field when `party` and `party_type` ≠ "Employee".
-- The Data field `contact_email` is optional by default. Its schema option is `Email`. It is read-only. Display this field when (`contact_person` or `party_type` = "Employee") and `contact_email`.
-- The Link field `paid_from` is required. Its schema option is `Account`. Display this field when (`payment_type` is one of ("Internal Transfer", "Pay") or `party`).
-- The Link field `paid_from_account_currency` is required. Its schema option is `Currency`. It is read-only. Display this field when `paid_from`.
-- The Data field `reference_no` is optional by default. Display this field when (`paid_from` and `paid_to`). The field becomes required when (`paid_from_account_type` = 'Bank' or `paid_to_account_type` = 'Bank').
-- The Link field `paid_to` is required. Its schema option is `Account`. Display this field when (`payment_type` is one of ("Internal Transfer", "Receive") or `party`).
-- The Link field `paid_to_account_currency` is required. Its schema option is `Currency`. It is read-only. Display this field when `paid_to`.
-- The Date field `reference_date` is optional by default. Display this field when (`paid_from` and `paid_to`). The field becomes required when (`paid_from_account_type` = 'Bank' or `paid_to_account_type` = 'Bank').
-- The Date field `clearance_date` is optional by default. It is read-only. It is excluded from copying. Display this field when `docstatus`=1.
-- The Section Break field `payment_amounts_section` is optional by default. Display this field when (`paid_to` and `paid_from`).
-- The Currency field `received_amount_after_tax` is optional by default. Its schema option is `paid_to_account_currency`. It is read-only. It is hidden. Display this field when `received_amount` and `payment_type` ≠ 'Internal Transfer'.
-- The Currency field `base_received_amount` is required. Its schema option is `Company:company:default_currency`. It is read-only. Display this field when `received_amount`.
-- The Currency field `base_received_amount_after_tax` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. It is hidden. Display this field when `received_amount`.
-- The Section Break field `section_break_14` is optional by default. Display this field when (`party` and `paid_from` and `paid_to` and `paid_amount` and `received_amount`).
-- The Button field `get_outstanding_invoices` is optional by default. Display this field when `docstatus`=0.
-- The Button field `get_outstanding_orders` is optional by default. Display this field when `docstatus`=0.
-- The Currency field `total_allocated_amount` is optional by default. It is read-only. Display this field when (`paid_amount` and `received_amount` and `references`).
-- The Currency field `unallocated_amount` is optional by default. Display this field when (`paid_amount` and `received_amount` and `references`).
-- The Currency field `difference_amount` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. Display this field when (`paid_amount` and `received_amount`).
-- The Button field `write_off_difference_amount` is optional by default. Display this field when `difference_amount`.
-- The Link field `purchase_taxes_and_charges_template` is optional by default. Its schema option is `Purchase Taxes and Charges Template`. Display this field when `party_type` = 'Supplier'.
-- The Link field `sales_taxes_and_charges_template` is optional by default. Its schema option is `Sales Taxes and Charges Template`. Display this field when `party_type` = 'Customer'.
-- The Table field `taxes` is optional by default. Its schema option is `Advance Taxes and Charges`. Display this field when `party_type` = 'Supplier' or `party_type` = 'Customer'.
-- The Section Break field `deductions_or_loss_section` is optional by default. Display this field when (`paid_amount` and `received_amount`).
-- The Section Break field `section_tax_withholding_entry` is optional by default. Display this field when `apply_tds`.
-- The Table field `tax_withholding_entries` is optional by default. Its schema option is `Tax Withholding Entry`. Editing is disabled when absent `override_tax_withholding_entries`.
-- The Section Break field `section_break_12` is optional by default. Display this field when (`paid_from` and `paid_to` and `paid_amount` and `received_amount`).
-- The Small Text field `remarks` is optional by default. It is excluded from copying. Editing is disabled when `custom_remarks` = 0.
-- The Select field `is_opening` is optional by default and allows `No / Yes`. It defaults to `No`. Display this field when `book_advance_payments_in_separate_party_account` = 1.
+Payment Entry is a submittable document named from its chosen naming series, with tracked changes, data import and auto repeat. Only Accounts User and Accounts Manager hold rights on it. Its fields are described in [E-ACC-PAY-540](/kb/rules/e-acc-pay-5/#e-acc-pay-540) to [E-ACC-PAY-546](/kb/rules/e-acc-pay-5/#e-acc-pay-546).
 
 **Steps**
 
-1. The Select field `naming_series` is required and allows `ACC-PAY-.YYYY.-`. Omit this field from print.
-2. The Select field `payment_type` is required and allows `Receive / Pay / Internal Transfer`. Omit this field from print.
-3. The Select field `payment_order_status` is optional by default and allows `Initiated / Payment Ordered`. It is read-only. It is hidden. It is excluded from copying.
-4. The Date field `posting_date` is required. It defaults to `Today`.
-5. The Link field `company` is required. Its schema option is `Company`. Omit this field from print. Remember the last selection.
-6. The Link field `mode_of_payment` is optional by default. Its schema option is `Mode of Payment`.
-7. The Link field `bank_account` is optional by default. Its schema option is `Bank Account`. Display this field when `payment_type` is one of ("Receive", "Pay").
-8. The Section Break field `party_section` is optional by default. Display this field when `payment_type` is one of ("Receive", "Pay").
-9. The Link field `party_type` is optional by default. Its schema option is `DocType`. Display this field when `payment_type` is one of ("Receive", "Pay") and `docstatus`=0. Omit this field from print.
-10. The Dynamic Link field `party` is optional by default. Its schema option is `party_type`. Display this field when `payment_type` is one of ("Receive", "Pay") and `party_type`.
-11. The Data field `party_name` is optional by default. It allows edits after submission. Display this field when `payment_type` is one of ("Receive", "Pay") and `party_type`.
-12. The Check field `book_advance_payments_in_separate_party_account` is optional by default. It is read-only. It is excluded from copying. It defaults to `0`. It fetches from `company.book_advance_payments_in_separate_party_account`.
-13. The Check field `reconcile_on_advance_payment_date` is optional by default. It is read-only. It is hidden. It is excluded from copying. It defaults to `0`. It fetches from `company.reconcile_on_advance_payment_date`.
-14. The Check field `apply_tds` is optional by default. It defaults to `0`. Display this field when `party_type` = 'Supplier'.
-15. The Link field `tax_withholding_category` is optional by default. Its schema option is `Tax Withholding Category`. Display this field when `apply_tds`. The field becomes required when `apply_tds`.
-16. The Link field `party_bank_account` is optional by default. Its schema option is `Bank Account`. Display this field when `party`.
-17. The Link field `contact_person` is optional by default. Its schema option is `Contact`. Display this field when `party` and `party_type` ≠ "Employee".
-18. The Data field `contact_email` is optional by default. Its schema option is `Email`. It is read-only. Display this field when (`contact_person` or `party_type` = "Employee") and `contact_email`.
-19. The Link field `paid_from` is required. Its schema option is `Account`. Display this field when (`payment_type` is one of ("Internal Transfer", "Pay") or `party`). Omit this field from print.
-20. The Data field `paid_from_account_type` is optional by default. It is hidden. It fetches from `paid_from.account_type`.
-21. The Link field `paid_from_account_currency` is required. Its schema option is `Currency`. It is read-only. Display this field when `paid_from`. Omit this field from print.
-22. The Data field `reference_no` is optional by default. Display this field when (`paid_from` and `paid_to`). The field becomes required when (`paid_from_account_type` = 'Bank' or `paid_to_account_type` = 'Bank').
-23. The Link field `paid_to` is required. Its schema option is `Account`. Display this field when (`payment_type` is one of ("Internal Transfer", "Receive") or `party`). Omit this field from print.
-24. The Data field `paid_to_account_type` is optional by default. It is hidden. It fetches from `paid_to.account_type`.
-25. The Link field `paid_to_account_currency` is required. Its schema option is `Currency`. It is read-only. Display this field when `paid_to`. Omit this field from print.
-26. The Date field `reference_date` is optional by default. Display this field when (`paid_from` and `paid_to`). The field becomes required when (`paid_from_account_type` = 'Bank' or `paid_to_account_type` = 'Bank').
-27. The Date field `clearance_date` is optional by default. It is read-only. It is excluded from copying. Display this field when `docstatus`=1. Omit this field from print.
-28. The Section Break field `payment_amounts_section` is optional by default. Display this field when (`paid_to` and `paid_from`).
-29. The Currency field `paid_amount` is required. Its schema option is `paid_from_account_currency`.
-30. The Currency field `paid_amount_after_tax` is optional by default. Its schema option is `paid_from_account_currency`. It is read-only. It is hidden.
-31. The Float field `source_exchange_rate` is required. It uses precision `9`. Omit this field from print.
-32. The Currency field `base_paid_amount` is required. Its schema option is `Company:company:default_currency`. It is read-only. Omit this field from print.
-33. The Currency field `base_paid_amount_after_tax` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. It is hidden.
-34. The Currency field `received_amount` is required. Its schema option is `paid_to_account_currency`. Omit this field from print.
-35. The Currency field `received_amount_after_tax` is optional by default. Its schema option is `paid_to_account_currency`. It is read-only. It is hidden. Display this field when `received_amount` and `payment_type` ≠ 'Internal Transfer'.
-36. The Float field `target_exchange_rate` is required. It uses precision `9`. Omit this field from print.
-37. The Currency field `base_received_amount` is required. Its schema option is `Company:company:default_currency`. It is read-only. Display this field when `received_amount`. Omit this field from print.
-38. The Currency field `base_received_amount_after_tax` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. It is hidden. Display this field when `received_amount`.
-39. The Section Break field `section_break_14` is optional by default. Display this field when (`party` and `paid_from` and `paid_to` and `paid_amount` and `received_amount`).
-40. The Button field `get_outstanding_invoices` is optional by default. Display this field when `docstatus`=0.
-41. The Button field `get_outstanding_orders` is optional by default. Display this field when `docstatus`=0.
-42. The Table field `references` is optional by default. Its schema option is `Payment Entry Reference`.
-43. The Check field `payment_term_discounts_calculated` is optional by default. It is read-only. It is hidden. It is excluded from copying. It defaults to `0`.
-44. The Currency field `total_allocated_amount` is optional by default. It is read-only. Display this field when (`paid_amount` and `received_amount` and `references`). Omit this field from print.
-45. The Currency field `base_total_allocated_amount` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. Omit this field from print.
-46. The Currency field `unallocated_amount` is optional by default. Display this field when (`paid_amount` and `received_amount` and `references`). Omit this field from print.
-47. The Currency field `difference_amount` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only. Display this field when (`paid_amount` and `received_amount`). Omit this field from print.
-48. The Button field `write_off_difference_amount` is optional by default. Display this field when `difference_amount`.
-49. The Link field `purchase_taxes_and_charges_template` is optional by default. Its schema option is `Purchase Taxes and Charges Template`. Display this field when `party_type` = 'Supplier'.
-50. The Link field `sales_taxes_and_charges_template` is optional by default. Its schema option is `Sales Taxes and Charges Template`. Display this field when `party_type` = 'Customer'.
-51. The Table field `taxes` is optional by default. Its schema option is `Advance Taxes and Charges`. Display this field when `party_type` = 'Supplier' or `party_type` = 'Customer'.
-52. The Currency field `base_total_taxes_and_charges` is optional by default. Its schema option is `Company:company:default_currency`. It is read-only.
-53. The Currency field `total_taxes_and_charges` is optional by default. It is read-only.
-54. The Section Break field `deductions_or_loss_section` is optional by default. Display this field when (`paid_amount` and `received_amount`).
-55. The Table field `deductions` is optional by default. Its schema option is `Payment Entry Deduction`.
-56. The Section Break field `section_tax_withholding_entry` is optional by default. Display this field when `apply_tds`.
-57. The Link field `tax_withholding_group` is optional by default. Its schema option is `Tax Withholding Group`.
-58. The Check field `ignore_tax_withholding_threshold` is optional by default. It defaults to `0`.
-59. The Check field `override_tax_withholding_entries` is optional by default. It defaults to `0`.
-60. The Table field `tax_withholding_entries` is optional by default. Its schema option is `Tax Withholding Entry`. Editing is disabled when absent `override_tax_withholding_entries`.
-61. The Link field `project` is optional by default. Its schema option is `Project`. It allows edits after submission. Omit this field from print.
-62. The Link field `cost_center` is optional by default. Its schema option is `Cost Center`. It allows edits after submission.
-63. The Section Break field `section_break_12` is optional by default. Display this field when (`paid_from` and `paid_to` and `paid_amount` and `received_amount`).
-64. The Select field `status` is optional by default and allows a blank or `Draft / Submitted / Cancelled`. It is read-only. It is excluded from copying. It defaults to `Draft`.
-65. The Check field `custom_remarks` is optional by default. It defaults to `0`.
-66. The Small Text field `remarks` is optional by default. It is excluded from copying. Editing is disabled when `custom_remarks` = 0.
-67. The Small Text field `base_in_words` is optional by default. It is read-only. Omit this field from print.
-68. The Select field `is_opening` is optional by default and allows `No / Yes`. It defaults to `No`. Display this field when `book_advance_payments_in_separate_party_account` = 1. Omit this field from print.
-69. The Data field `title` is optional by default. It is read-only. It is hidden. Omit this field from print.
-70. The Link field `letter_head` is optional by default. Its schema option is `Letter Head`. Omit this field from print.
-71. The Link field `print_heading` is optional by default. Its schema option is `Print Heading`. Omit this field from print.
-72. The Read Only field `bank` is optional by default. It fetches from `bank_account.bank`.
-73. The Read Only field `bank_account_no` is optional by default. It fetches from `bank_account.bank_account_no`.
-74. The Link field `payment_order` is optional by default. Its schema option is `Payment Order`. It is read-only. It is excluded from copying. Omit this field from print.
-75. The Small Text field `in_words` is optional by default. It is read-only. Omit this field from print.
-76. The Link field `amended_from` is optional by default. Its schema option is `Payment Entry`. It is read-only. It is excluded from copying. Omit this field from print.
-77. The Link field `auto_repeat` is optional by default. Its schema option is `Auto Repeat`. It is read-only. It is excluded from copying. It allows edits after submission. Omit this field from print.
+1. Both roles can amend, cancel, create, delete, email, export, import, print, read, report, share, submit and write.
+2. The list and links show the `title` field and the name appears in global search.
+3. An upload-first creation workflow is enabled.
+4. Payment Entry is linked from Bank Transaction child rows of type Bank Transaction Payments through their `payment_entry` field.
 
-**Evidence** [payment_entry.py L68–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L68-L157) `PaymentEntry`; [payment_entry.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L1-L140) `<module>`; [payment_entry.json L141–280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L141-L280) `<module>`; [payment_entry.json L281–420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L281-L420) `<module>`; [payment_entry.json L421–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L421-L560) `<module>`; [payment_entry.json L561–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L561-L700) `<module>`; [payment_entry.json L701–840](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L701-L840) `<module>`; [payment_entry.json L841–851](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L841-L851) `<module>`
+**Evidence** [payment_entry.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L5-L5) `<module>`; [payment_entry.json L793–793](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L793-L793) `<module>`; [payment_entry.json L4–4](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L4-L4) `<module>`; [payment_entry.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L3-L3) `<module>`; [payment_entry.json L850–850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L850-L850) `<module>`; [payment_entry.json L849–849](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L849-L849) `<module>`; [payment_entry.json L845–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L845-L845) `<module>`; [payment_entry.json L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L10-L10) `<module>`; [payment_entry.json L795–795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L795-L795) `<module>`; [payment_entry.json L799–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L799-L799) `<module>`; [payment_entry.json L810–810](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L810-L810) `<module>`; [payment_entry.json L810–849](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L810-L849) `<module>`; [payment_entry.json L795–804](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L795-L804) `<module>`; [payment_entry.py L68–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L68-L156) `PaymentEntry`
 
 ---
 
@@ -264,8 +155,9 @@ Payment Entry Deduction is a child table. The schema grants no separate role per
 4. The Check field `is_exchange_gain_loss` is optional by default. It is read-only. It defaults to `0`. Display this field when `is_exchange_gain_loss`.
 5. The Small Text field `description` is optional by default.
 6. The Link field `dunning` is optional by default. Its schema option is `Dunning`. It is read-only. It is excluded from copying. Omit this field from print.
+7. Quick entry is enabled.
 
-**Evidence** [payment_entry_deduction.py L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.py#L1-L28) `<module>`; [payment_entry_deduction.json L1–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.json#L1-L84) `<module>`
+**Evidence** [payment_entry_deduction.py L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.py#L1-L28) `<module>`; [payment_entry_deduction.json L1–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.json#L1-L84) `<module>`; [payment_entry_deduction.json L79–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.json#L79-L79) `<module>`
 
 ---
 
@@ -306,8 +198,9 @@ Payment Entry Reference is a child table. The schema grants no separate role per
 18. The Float field `payment_request_outstanding` is optional by default. It is read-only. Display this field when `payment_request` and `payment_request_outstanding`.
 19. The Link field `advance_voucher_type` is optional by default. Its schema option is `DocType`. It is read-only.
 20. The Dynamic Link field `advance_voucher_no` is optional by default. Its schema option is `advance_voucher_type`. It is read-only.
+21. Quick entry is enabled. `payment_request_outstanding` is a virtual field that is not stored. The help text of `payment_term_discount` says the discount is applied in the currency of the referenced document. Both reference fields are indexed.
 
-**Evidence** [payment_entry_reference.py L1–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.py#L1-L41) `<module>`; [payment_entry_reference.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L1-L140) `<module>`; [payment_entry_reference.json L141–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L141-L200) `<module>`
+**Evidence** [payment_entry_reference.py L1–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.py#L1-L41) `<module>`; [payment_entry_reference.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L1-L140) `<module>`; [payment_entry_reference.json L141–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L141-L200) `<module>`; [payment_entry_reference.json L194–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L194-L194) `<module>`; [payment_entry_reference.json L150–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L150-L150) `<module>`; [payment_entry_reference.json L177–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L177-L177) `<module>`; [payment_entry_reference.json L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json#L39-L39) `<module>`
 
 ---
 
@@ -391,8 +284,9 @@ Payment Order Reference is a child table. The schema grants no separate role per
 7. The Link field `bank_account` is required. Its schema option is `Bank Account`. It is read-only.
 8. The Link field `account` is optional by default. Its schema option is `Account`. It is read-only.
 9. The Data field `payment_reference` is optional by default. It is read-only. It is excluded from copying. Omit this field from print.
+10. Quick entry is enabled.
 
-**Evidence** [payment_order_reference.py L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order_reference/payment_order_reference.py#L1-L31) `<module>`; [payment_order_reference.json L1–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order_reference/payment_order_reference.json#L1-L122) `<module>`
+**Evidence** [payment_order_reference.py L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order_reference/payment_order_reference.py#L1-L31) `<module>`; [payment_order_reference.json L1–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order_reference/payment_order_reference.json#L1-L122) `<module>`; [payment_order_reference.json L117–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order_reference/payment_order_reference.json#L117-L117) `<module>`
 
 ---
 
@@ -443,8 +337,9 @@ Payment Reconciliation is a singleton. The schema grants these operations by rol
 25. The Table field `payments` is optional by default. Its schema option is `Payment Reconciliation Payment`.
 26. The Section Break field `sec_break2` is optional by default. Display this field when `allocation`.
 27. The Table field `allocation` is optional by default. Its schema option is `Payment Reconciliation Allocation`.
+28. The toolbar is hidden, copying the form content is allowed, and the two filter sections are collapsible and start open while the invoice grid is empty.
 
-**Evidence** [payment_reconciliation.py L1–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L1-L71) `<module>`; [payment_reconciliation.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L1-L140) `<module>`; [payment_reconciliation.json L141–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L141-L264) `<module>`
+**Evidence** [payment_reconciliation.py L1–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L1-L71) `<module>`; [payment_reconciliation.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L1-L140) `<module>`; [payment_reconciliation.json L141–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L141-L264) `<module>`; [payment_reconciliation.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L3-L3) `<module>`; [payment_reconciliation.json L233–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L233-L233) `<module>`; [payment_reconciliation.json L83–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json#L83-L83) `<module>`
 
 **Audit** round 1: incomplete, then corrected
 
@@ -498,8 +393,9 @@ Payment Reconciliation Invoice is a child table. The schema grants no separate r
 5. The Currency field `outstanding_amount` is optional by default. Its schema option is `currency`. It is read-only.
 6. The Link field `currency` is optional by default. Its schema option is `Currency`. It is hidden.
 7. The Float field `exchange_rate` is optional by default. It is hidden.
+8. Quick entry is enabled.
 
-**Evidence** [payment_reconciliation_invoice.py L1–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.py#L1-L29) `<module>`; [payment_reconciliation_invoice.json L1–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json#L1-L90) `<module>`
+**Evidence** [payment_reconciliation_invoice.py L1–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.py#L1-L29) `<module>`; [payment_reconciliation_invoice.json L1–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json#L1-L90) `<module>`; [payment_reconciliation_invoice.json L85–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json#L85-L85) `<module>`
 
 ---
 
@@ -524,8 +420,9 @@ Payment Reconciliation Payment is a child table. The schema grants no separate r
 9. The Link field `currency` is optional by default. Its schema option is `Currency`. It is hidden.
 10. The Float field `exchange_rate` is optional by default. It is hidden.
 11. The Link field `cost_center` is optional by default. Its schema option is `Cost Center`.
+12. Quick entry is enabled.
 
-**Evidence** [payment_reconciliation_payment.py L1–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_payment/payment_reconciliation_payment.py#L1-L33) `<module>`; [payment_reconciliation_payment.json L1–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_payment/payment_reconciliation_payment.json#L1-L123) `<module>`
+**Evidence** [payment_reconciliation_payment.py L1–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_payment/payment_reconciliation_payment.py#L1-L33) `<module>`; [payment_reconciliation_payment.json L1–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_payment/payment_reconciliation_payment.json#L1-L123) `<module>`; [payment_reconciliation_payment.json L119–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation_payment/payment_reconciliation_payment.json#L119-L119) `<module>`
 
 ---
 
@@ -552,79 +449,19 @@ Payment Reference is a child table. The schema grants no separate role permissio
 
 <a id="e-acc-pay-016"></a>
 
-### E-ACC-PAY-016 · Payment Request schema
+### E-ACC-PAY-016 · Payment Request document definition
 
 `data-model` · trigger `schema` · applies to Payment Request · confidence high
 
-Payment Request is a submittable document. Its naming rule is `naming_series:`. The schema grants these operations by role. Accounts User can create, delete, email, export, print, read, report, share, write. Accounts Manager can amend, cancel, create, delete, email, export, print, read, report, share, submit, write.
-
-**Conditions**
-
-- The Currency field `grand_total` is required. Its schema option is `currency`. It must be nonnegative. Editing is disabled when `payment_reference` count&gt;0.
-- The Currency field `outstanding_amount` is optional by default. Its schema option is `party_account_currency`. It must be nonnegative. It is read-only. Display this field when `docstatus` = 1.
-- The Section Break field `subscription_section` is optional by default. Display this field when `is_a_subscription`.
-- The Section Break field `recipient_and_message` is optional by default. Display this field when `payment_request_type` = 'Inward'.
-- The Select field `print_format` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`).
-- The Data field `subject` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`).
-- The Link field `payment_gateway_account` is optional by default. Its schema option is `Payment Gateway Account`. Display this field when `payment_request_type` = 'Inward'.
-- The Check field `make_sales_invoice` is optional by default. It is read-only. It is hidden. It defaults to `0`. Display this field when `reference_doctype`="Sales Order".
-- The Section Break field `section_break_10` is optional by default. Display this field when `payment_request_type` = 'Inward' or `payment_channel` = "Email" or (absent `payment_channel`).
-- The Text field `message` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`).
-- The HTML field `message_examples` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`).
-- The Section Break field `section_break_7` is optional by default. Display this field when `payment_request_type` = 'Inward'.
-- The Select field `payment_channel` is optional by default and allows a blank or `Email / Phone / Other`. It is read-only. It fetches from `payment_gateway_account.payment_channel`. Display this field when `payment_channel`="Phone".
+Payment Request is a submittable document named from its naming series. Accounts Manager can submit, cancel and amend it while Accounts User can only create and maintain records. Its fields are described in [E-ACC-PAY-547](/kb/rules/e-acc-pay-5/#e-acc-pay-547) to [E-ACC-PAY-550](/kb/rules/e-acc-pay-5/#e-acc-pay-550).
 
 **Steps**
 
-1. The Select field `payment_request_type` is required and allows `Outward / Inward`. It defaults to `Inward`.
-2. The Date field `transaction_date` is optional by default.
-3. The Data field `failed_reason` is optional by default. It is read-only. It is hidden. It is excluded from copying. Omit this field from print.
-4. The Select field `naming_series` is required and allows `ACC-PRQ-.YYYY.-`. It is excluded from copying. Omit this field from print.
-5. The Link field `company` is optional by default. Its schema option is `Company`. It is read-only.
-6. The Link field `mode_of_payment` is optional by default. Its schema option is `Mode of Payment`.
-7. The Link field `party_type` is optional by default. Its schema option is `DocType`.
-8. The Dynamic Link field `party` is optional by default. Its schema option is `party_type`.
-9. The Data field `party_name` is optional by default. It is read-only.
-10. The Link field `reference_doctype` is optional by default. Its schema option is `DocType`. It is read-only. It is excluded from copying. Omit this field from print.
-11. The Dynamic Link field `reference_name` is optional by default. Its schema option is `reference_doctype`. It is read-only. It is excluded from copying. Omit this field from print.
-12. The Table field `payment_reference` is optional by default. Its schema option is `Payment Reference`. It is read-only.
-13. The Currency field `grand_total` is required. Its schema option is `currency`. It must be nonnegative. Editing is disabled when `payment_reference` count&gt;0.
-14. The Link field `currency` is optional by default. Its schema option is `Currency`. It is read-only.
-15. The Check field `is_a_subscription` is optional by default. It defaults to `0`.
-16. The Currency field `outstanding_amount` is optional by default. Its schema option is `party_account_currency`. It must be nonnegative. It is read-only. Display this field when `docstatus` = 1.
-17. The Link field `party_account_currency` is optional by default. Its schema option is `Currency`. It is read-only.
-18. The Section Break field `subscription_section` is optional by default. Display this field when `is_a_subscription`.
-19. The Table field `subscription_plans` is optional by default. Its schema option is `Subscription Plan Detail`.
-20. The Link field `bank_account` is optional by default. Its schema option is `Bank Account`.
-21. The Link field `bank` is optional by default. Its schema option is `Bank`. It is read-only. It fetches from `bank_account.bank`.
-22. The Read Only field `bank_account_no` is optional by default. It fetches from `bank_account.bank_account_no`.
-23. The Read Only field `account` is optional by default. It fetches from `bank_account.account`.
-24. The Read Only field `iban` is optional by default. Its schema option is `IBAN`. It fetches from `bank_account.iban`.
-25. The Read Only field `branch_code` is optional by default. It fetches from `bank_account.branch_code`. Fetch the value only when empty.
-26. The Read Only field `swift_number` is optional by default. It fetches from `bank.swift_number`.
-27. The Link field `cost_center` is optional by default. Its schema option is `Cost Center`.
-28. The Link field `project` is optional by default. Its schema option is `Project`.
-29. The Section Break field `recipient_and_message` is optional by default. Display this field when `payment_request_type` = 'Inward'.
-30. The Select field `print_format` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`).
-31. The Data field `email_to` is optional by default.
-32. The Data field `subject` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`).
-33. The Link field `payment_gateway_account` is optional by default. Its schema option is `Payment Gateway Account`. Display this field when `payment_request_type` = 'Inward'.
-34. The Select field `status` is optional by default and allows a blank or `Draft / Requested / Initiated / Partially Paid / Payment Ordered / Paid / Failed / Cancelled`. It is read-only. It is hidden. It defaults to `Draft`.
-35. The Check field `make_sales_invoice` is optional by default. It is read-only. It is hidden. It defaults to `0`. Display this field when `reference_doctype`="Sales Order".
-36. The Section Break field `section_break_10` is optional by default. Display this field when `payment_request_type` = 'Inward' or `payment_channel` = "Email" or (absent `payment_channel`).
-37. The Text field `message` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`).
-38. The HTML field `message_examples` is optional by default. Display this field when `payment_channel` = "Email" or (absent `payment_channel`). Omit this field from print.
-39. The Check field `mute_email` is optional by default. It is read-only. It is hidden. It is excluded from copying. It defaults to `0`. Omit this field from print.
-40. The Section Break field `section_break_7` is optional by default. Display this field when `payment_request_type` = 'Inward'.
-41. The Read Only field `payment_gateway` is optional by default. It fetches from `payment_gateway_account.payment_gateway`.
-42. The Read Only field `payment_account` is optional by default. It is read-only. It fetches from `payment_gateway_account.payment_account`.
-43. The Select field `payment_channel` is optional by default and allows a blank or `Email / Phone / Other`. It is read-only. It fetches from `payment_gateway_account.payment_channel`. Display this field when `payment_channel`="Phone".
-44. The Link field `payment_order` is optional by default. Its schema option is `Payment Order`. It is read-only.
-45. The Link field `amended_from` is optional by default. Its schema option is `Payment Request`. It is read-only. It is excluded from copying. Omit this field from print.
-46. The Data field `payment_url` is optional by default. Its schema option is `URL`. It is read-only.
-47. The Data field `phone_number` is optional by default.
+1. Accounts User can create, delete, email, export, print, read, report, share and write.
+2. Accounts Manager can amend, cancel, create, delete, email, export, print, read, report, share, submit and write.
+3. The type is flagged `in_create`, so it is not created from the form interface, and it offers a preview popup.
 
-**Evidence** [payment_request.py L1–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1-L39) `<module>`; [payment_request.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L1-L140) `<module>`; [payment_request.json L141–280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L141-L280) `<module>`; [payment_request.json L281–420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L281-L420) `<module>`; [payment_request.json L421–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L421-L524) `<module>`
+**Evidence** [payment_request.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L3-L3) `<module>`; [payment_request.json L480–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L480-L480) `<module>`; [payment_request.json L482–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L482-L482) `<module>`; [payment_request.json L520–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L520-L520) `<module>`; [payment_request.json L490–525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.json#L490-L525) `<module>`; [payment_request.py L61–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L61-L128) `PaymentRequest`
 
 ---
 
@@ -704,8 +541,9 @@ Payment Term is a document without submission. Its naming rule is `field:payment
 9. The Select field `discount_validity_based_on` is optional by default and allows `Day(s) after invoice date / Day(s) after the end of the invoice month / Month(s) after the end of the invoice month`. It defaults to `Day(s) after invoice date`. Display this field when `discount`.
 10. The Int field `discount_validity` is optional by default. Display this field when `discount`. The field becomes required when `discount`.
 11. The Small Text field `description` is optional by default.
+12. Quick entry is enabled.
 
-**Evidence** [payment_term.py L1–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_term/payment_term.py#L1-L38) `<module>`; [payment_term.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_term/payment_term.json#L1-L140) `<module>`; [payment_term.json L141–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_term/payment_term.json#L141-L194) `<module>`
+**Evidence** [payment_term.py L1–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_term/payment_term.py#L1-L38) `<module>`; [payment_term.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_term/payment_term.json#L1-L140) `<module>`; [payment_term.json L141–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_term/payment_term.json#L141-L194) `<module>`; [payment_term.json L189–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_term/payment_term.json#L189-L189) `<module>`
 
 ---
 
@@ -722,8 +560,9 @@ Payment Terms Template is a document without submission. Its naming rule is `fie
 1. The Data field `template_name` is optional by default. It must be unique.
 2. The Check field `allocate_payment_based_on_payment_terms` is optional by default. It defaults to `0`.
 3. The Table field `terms` is required. Its schema option is `Payment Terms Template Detail`.
+4. The help text of `allocate_payment_based_on_payment_terms` says that the paid amount is split and allocated to each term according to the amounts in the payment schedule.
 
-**Evidence** [payment_terms_template.py L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template/payment_terms_template.py#L1-L28) `<module>`; [payment_terms_template.json L1–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template/payment_terms_template.json#L1-L125) `<module>`
+**Evidence** [payment_terms_template.py L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template/payment_terms_template.py#L1-L28) `<module>`; [payment_terms_template.json L1–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template/payment_terms_template.json#L1-L125) `<module>`; [payment_terms_template.json L33–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template/payment_terms_template.json#L33-L33) `<module>`
 
 ---
 
@@ -755,8 +594,9 @@ Payment Terms Template Detail is a child table. The schema grants no separate ro
 9. The Float field `discount` is optional by default. It fetches from `payment_term.discount`. Fetch the value only when empty.
 10. The Select field `discount_validity_based_on` is optional by default and allows `Day(s) after invoice date / Day(s) after the end of the invoice month / Month(s) after the end of the invoice month`. It defaults to `Day(s) after invoice date`. It fetches from `payment_term.discount_validity_based_on`. Display this field when `discount`. Fetch the value only when empty.
 11. The Int field `discount_validity` is optional by default. It fetches from `payment_term.discount_validity`. Display this field when `discount`. The field becomes required when `discount`. Fetch the value only when empty.
+12. Quick entry is enabled.
 
-**Evidence** [payment_terms_template_detail.py L1–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.py#L1-L41) `<module>`; [payment_terms_template_detail.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json#L1-L140) `<module>`; [payment_terms_template_detail.json L141–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json#L141-L167) `<module>`
+**Evidence** [payment_terms_template_detail.py L1–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.py#L1-L41) `<module>`; [payment_terms_template_detail.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json#L1-L140) `<module>`; [payment_terms_template_detail.json L141–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json#L141-L167) `<module>`; [payment_terms_template_detail.json L162–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json#L162-L162) `<module>`
 
 ---
 
@@ -789,8 +629,9 @@ Process Payment Reconciliation is a submittable document. Its naming rule is `fo
 12. The Select field `status` is optional by default and allows a blank or `Queued / Running / Paused / Completed / Partially Reconciled / Failed / Cancelled`. It is read-only. It allows edits after submission.
 13. The Long Text field `error_log` is optional by default. Display this field when `error_log`.
 14. The Link field `amended_from` is optional by default. Its schema option is `Process Payment Reconciliation`. It is read-only. It is excluded from copying. Omit this field from print.
+15. The record is titled by `company` and opens in list view by default. The help text of `default_advance_account` says only Payment Entries made against that advance account are supported.
 
-**Evidence** [process_payment_reconciliation.py L1–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L1-L40) `<module>`; [process_payment_reconciliation.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json#L1-L140) `<module>`; [process_payment_reconciliation.json L141–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json#L141-L196) `<module>`
+**Evidence** [process_payment_reconciliation.py L1–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L1-L40) `<module>`; [process_payment_reconciliation.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json#L1-L140) `<module>`; [process_payment_reconciliation.json L141–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json#L141-L196) `<module>`; [process_payment_reconciliation.json L195–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json#L195-L195) `<module>`; [process_payment_reconciliation.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json#L5-L5) `<module>`; [process_payment_reconciliation.json L148–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json#L148-L148) `<module>`
 
 ---
 
@@ -816,8 +657,9 @@ Process Payment Reconciliation Log is a document without submission. Its naming 
 6. The Int field `reconciled_entries` is optional by default. It is read-only.
 7. The Long Text field `error_log` is optional by default. It is read-only. Display this field when `error_log`.
 8. The Table field `allocations` is optional by default. Its schema option is `Process Payment Reconciliation Log Allocations`. It is read-only.
+9. Records are not created from the form interface, the list opens by default, and search covers `allocated`, `reconciled`, `total_allocations` and `reconciled_entries`.
 
-**Evidence** [process_payment_reconciliation_log.py L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.py#L1-L31) `<module>`; [process_payment_reconciliation_log.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L1-L140) `<module>`; [process_payment_reconciliation_log.json L141–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L141-L143) `<module>`
+**Evidence** [process_payment_reconciliation_log.py L1–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.py#L1-L31) `<module>`; [process_payment_reconciliation_log.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L1-L140) `<module>`; [process_payment_reconciliation_log.json L141–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L141-L143) `<module>`; [process_payment_reconciliation_log.json L110–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L110-L110) `<module>`; [process_payment_reconciliation_log.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L5-L5) `<module>`; [process_payment_reconciliation_log.json L139–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L139-L139) `<module>`
 
 ---
 
@@ -901,24 +743,15 @@ Unreconcile Payment Entries is a child table. The schema grants no separate role
 
 `state` · trigger `on_update` · applies to Advance Payment Ledger Entry · confidence medium
 
-On update, refresh the target voucher balance only for a supported advance target with `update_outstanding` set to Yes and no `is_reverse_depr_entry` flag. Otherwise leave the balance alone. Pass no account or party constraints. The eligible types combine both advance hook lists, each empty when absent. ERPNext supplies Sales Order and Purchase Order. See [E-ACC-PAY-449](/kb/rules/e-acc-pay-4/#e-acc-pay-449) through [E-ACC-PAY-451](/kb/rules/e-acc-pay-4/#e-acc-pay-451) for the resulting order updates.
+Whenever an advance payment ledger row is updated through its save or submit cycle, the voucher it points to has its advance balance refreshed only if `against_voucher_type` is a registered advance type, the row flag `update_outstanding` equals the text Yes and the global flag `is_reverse_depr_entry` is not set. The refresh passes no account or party, so it covers the whole voucher. The ledger writer copies its `update_outstanding` argument, which defaults to Yes, onto each row it submits, so a caller that passes No suppresses this refresh. Otherwise nothing is changed. Registered advance types combine the receivable and payable hook lists; ERPNext supplies Sales Order and Purchase Order, and installed applications may add more.
 
 **Conditions**
 
-- On update, refresh the target voucher balance only for a supported advance target with `update_outstanding` set to Yes and no `is_reverse_depr_entry` flag.
-- Otherwise leave the balance alone.
+- `against_voucher_type` is in the combined advance type lists.
+- The row flag `update_outstanding` is Yes.
+- The global flag `is_reverse_depr_entry` is not set.
 
-**Steps**
-
-1. On update, refresh the target voucher balance only for a supported advance target with `update_outstanding` set to Yes and no `is_reverse_depr_entry` flag.
-2. Otherwise leave the balance alone.
-3. Pass no account or party constraints.
-
-**Open questions**
-
-- Which additional voucher types do extensions register?
-
-**Evidence** [advance_payment_ledger_entry.py L32–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py#L32-L38) `AdvancePaymentLedgerEntry.on_update`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`
+**Evidence** [advance_payment_ledger_entry.py L32–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py#L32-L38) `AdvancePaymentLedgerEntry.on_update`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`; [utils.py L2290–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2290-L2316) `create_payment_ledger_entry`
 
 **Tests cited** `TestAdvancePaymentLedgerEntry.test_so_advance_paid_and_currency_with_payment`, `TestAdvancePaymentLedgerEntry.test_po_advance_paid_and_currency_with_payment`
 
@@ -970,15 +803,15 @@ Validate accounts first, then company uniqueness, then use in point of sale prof
 
 `validation` · trigger `called-by:ModeofPayment.validate` · applies to Mode of Payment · confidence high
 
-Look up each default account in cache. If it is missing or belongs to a different company, reject it and identify the mismatched account, company and mode.
+On saving a Mode of Payment, each account row's `default_account` is looked up (cached) for its company, group flag, type and disabled flag. If no account is found, which includes a row whose `default_account` is empty, or the account belongs to a company other than the row's company, the save is refused and the message names the account, the company and the mode. The rows are checked in table order and the first failing check stops the save.
 
 **Conditions**
 
-- If it is missing or belongs to a different company, reject it and identify the mismatched account, company and mode.
+- Runs for every account row on every save.
 
 **Refused when**
 
-- If it is missing or belongs to a different company, reject it and identify the mismatched account, company and mode.
+- The default account is empty or unknown, or belongs to another company than the row.
 
 **Evidence** [mode_of_payment.py L43–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py#L43-L56) `ModeofPayment.validate_accounts`
 
@@ -1039,11 +872,11 @@ If the default account on a payment mode row is disabled, validation stops and i
 
 `validation` · trigger `called-by:ModeofPayment.validate` · applies to Mode of Payment · confidence high
 
-For a disabled mode collect every POS Profile naming it through POS Payment Method. If any exist, block saving and list the profiles that must remove the mode.
+On saving a Mode of Payment that is not `enabled`, the system collects the parent of every POS Payment Method row under any POS Profile that names this mode, without filtering on the state of the profile. If at least one exists, the save is refused and the message lists those profiles, which must remove the mode first. An enabled mode skips this check.
 
 **Conditions**
 
-- If any exist, block saving and list the profiles that must remove the mode.
+- `enabled` is off.
 
 **Refused when**
 
@@ -1059,20 +892,20 @@ For a disabled mode collect every POS Profile naming it through POS Payment Meth
 
 ### E-ACC-PAY-033 · Transaction mode
 
-`validation` · trigger `validate` · applies to Mode of Payment, Payment Entry, Payment Request · confidence high
+`validation` · trigger `validate` · applies to Payment Entry, Payment Request, Sales Invoice, POS Invoice · confidence high
 
-Payment Entry and Payment Request validation skip this check when the mode of payment is empty. If a mode is supplied and the cached enabled flag is missing or false, validation rejects that mode and tells the user which mode is unavailable.
+A non-empty mode of payment whose cached `enabled` flag is false or missing is refused with a message naming the mode; an empty value passes. Payment Entry and Payment Request run this check in their validation. A Sales Invoice or POS Invoice that is flagged `is_pos` runs it for every row of `payments`, except when the invoice carries the `is_consolidated` flag, because consolidation reposts payments that were already accepted.
 
 **Conditions**
 
-- Payment Entry and Payment Request validation skip this check when the mode of payment is empty.
-- If a mode is supplied and the cached enabled flag is missing or false, validation rejects that mode and tells the user which mode is unavailable.
+- A mode of payment is supplied.
+- For invoices, `is_pos` is set and `is_consolidated` is not.
 
 **Refused when**
 
 - Reject a supplied mode whose cached enabled flag is false or absent and identify it as unavailable.
 
-**Evidence** [mode_of_payment.py L86–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py#L86-L88) `validate_enabled_mode_of_payment`; [payment_request.py L133–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L133-L133) `PaymentRequest.validate`; [payment_entry.py L179–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L179-L179) `PaymentEntry.validate`
+**Evidence** [mode_of_payment.py L86–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py#L86-L88) `validate_enabled_mode_of_payment`; [payment_request.py L133–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L133-L133) `PaymentRequest.validate`; [payment_entry.py L179–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L179-L179) `PaymentEntry.validate`; [sales_invoice.py L1427–1431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1427-L1431) `SalesInvoice.validate_pos`; [sales_invoice.py L385–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L385-L386) `SalesInvoice.validate`
 
 **Tests cited** `TestModeofPayment.test_disabled_mode_cannot_be_used_on_transactions`
 
@@ -1088,8 +921,7 @@ If there is a linked payment request, return its stored outstanding amount each 
 
 **Conditions**
 
-- If there is a linked payment request, return its stored outstanding amount each time the property is read.
-- Otherwise return no value.
+- The row has a `payment_request`.
 
 **Evidence** [payment_entry_reference.py L42–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.py#L42-L46) `PaymentEntryReference.payment_request_outstanding`
 
@@ -1103,13 +935,13 @@ If there is a linked payment request, return its stored outstanding amount each 
 
 `naming` · trigger `autoname` · applies to Payment Gateway Account · confidence high
 
-The gateway account name combines the payment gateway, currency and company abbreviation in that order. A hyphen with a space on each side separates adjacent values.
+The gateway account name combines the payment gateway, currency and company abbreviation in that order. A hyphen with a space on each side separates adjacent values. The currency is filled from `payment_account.account_currency` before the name is built. The name is set only when the record is created, so a later change of account or currency does not rename it.
 
 **Conditions**
 
 - A hyphen with a space on each side separates adjacent values.
 
-**Evidence** [payment_gateway_account.py L27–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py#L27-L29) `PaymentGatewayAccount.autoname`
+**Evidence** [payment_gateway_account.py L27–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.py#L27-L29) `PaymentGatewayAccount.autoname`; [payment_gateway_account.json L41–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.json#L41-L47) `<module>`; [document.py L732–734](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L732-L734) `Document.insert`
 
 ---
 
@@ -1119,18 +951,7 @@ The gateway account name combines the payment gateway, currency and company abbr
 
 `defaulting` · trigger `validate` · applies to Payment Gateway Account · confidence high
 
-Refresh currency from the cached payment account. When marked default, clear all other defaults in that company. If no other default exists there, force this record to be default even when the user tried to clear it.
-
-**Conditions**
-
-- When marked default, clear all other defaults in that company.
-- If no other default exists there, force this record to be default even when the user tried to clear it.
-
-**Steps**
-
-1. Refresh currency from the cached payment account.
-2. When marked default, clear all other defaults in that company.
-3. If no other default exists there, force this record to be default even when the user tried to clear it.
+On every save of a Payment Gateway Account the currency is refreshed from the cached payment account. When the record is marked default (`is_default`), the default flag is cleared on every other gateway account of the same company. Then, if no other record of that company is marked default, this record is marked default even when the user had cleared the flag. There is one default per company, not per gateway or currency.
 
 **Porting notes**
 
@@ -1158,6 +979,11 @@ Before checking individual terms, sum numeric invoice portions treating missing 
 **Refused when**
 
 - Reject the template if the sum rounded to two places differs from 100 and explain that the portions must cover the full invoice.
+
+**Edge cases**
+
+- A template with no term rows has a total of zero and is therefore rejected.
+- The portions of all rows are added before rounding; only the total is rounded, so individual portions are not rounded.
 
 **Formula**
 
@@ -1210,9 +1036,14 @@ Compare each term, credit days, credit months and due date basis together agains
 
 - Reject a repeated tuple as a possible duplicate and identify the later row.
 
+**Edge cases**
+
+- The invoice portion is not part of the compared values, so two rows that differ only in portion are rejected.
+- Two rows without a payment term that share the timing values are also rejected as duplicates.
+
 **Evidence** [payment_terms_template.py L47–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_terms_template/payment_terms_template.py#L47-L55) `PaymentTermsTemplate.validate_terms`
 
-**Tests cited** `TestPaymentTermsTemplate.test_duplicate_terms`
+**Tests cited** `TestPaymentTermsTemplate.test_duplicate_terms`, `TestPaymentTermsTemplate.test_duplicate_terms`
 
 ---
 
@@ -1264,9 +1095,9 @@ When the party type filter exists, restrict it on load to keys of the boot party
 
 `defaulting` · trigger `client` · applies to Payment Gateway Account · confidence high
 
-Filter payment accounts by company. On refresh check for the payments app and lock the gateway for saved records.
+Payment Gateway Account form: the payment account picker is limited to accounts of the chosen company. On every refresh the form checks whether the payments app is installed and shows a message with install links when the boot version list lacks it, and on saved records `payment_gateway` is made read-only.
 
-**Evidence** [payment_gateway_account.js L4–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.js#L4-L21) `<module>`
+**Evidence** [payment_gateway_account.js L4–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.js#L4-L21) `<module>`; [utils.js L498–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/utils.js#L498-L510) `<module>`
 
 ---
 
@@ -1312,17 +1143,13 @@ Check company bank, references and competing orders in that sequence. Use `payme
 
 **Conditions**
 
-- Use `payment_request` for request orders and `reference_name` otherwise.
-- Without type or distinct nonempty keys skip source lookup.
-- Otherwise fetch company and statuses for all keys, locking for update only at submitted status, and check every row including blank ones.
+- A payment order type and at least one nonempty source name are needed for the source lookup.
 
 **Steps**
 
-1. Check company bank, references and competing orders in that sequence.
-2. Use `payment_request` for request orders and `reference_name` otherwise.
-3. Without type or distinct nonempty keys skip source lookup.
-4. Otherwise fetch company and statuses for all keys, locking for update only at submitted status, and check every row including blank ones.
-5. Use request status or entry `payment_order_status` for the order marker.
+1. Check the company bank account.
+2. Check the source documents.
+3. Check that no other submitted order holds a source.
 
 **Evidence** [payment_order.py L45–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L45-L48) `PaymentOrder.validate`; [payment_order.py L51–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L51-L52) `PaymentOrder.reference_field`; [payment_order.py L54–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L54-L55) `PaymentOrder.get_reference_names`; [payment_order.py L57–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L57-L75) `PaymentOrder.validate_references`
 
@@ -1478,24 +1305,18 @@ Skip a blank company bank link here. If the cached bank account is absent or dis
 
 `validation` · trigger `called-by:PaymentOrder.validate` · applies to Payment Order · confidence high
 
-For an enabled bank account supplied on the order, the validator requires a company account owned by the order company. It refuses other accounts and identifies the required company. On success it copies the bank and ledger to the order.
+For an enabled bank account supplied on the order, the validator requires a company account owned by the order company. It refuses other accounts and identifies the required company. On success it copies the bank and ledger to the order. The copied fields are `company_bank` and `account`.
 
 **Conditions**
 
 - The order supplies a company bank account and the lookup has returned an enabled record.
 - For an enabled bank account supplied on the order, the validator requires a company account owned by the order company.
 
-**Steps**
-
-1. For an enabled bank account supplied on the order, the validator requires a company account owned by the order company.
-2. It refuses other accounts and identifies the required company.
-3. On success it copies the bank and ledger to the order.
-
 **Refused when**
 
 - Reject a noncompany account or one owned elsewhere and identify the required company.
 
-**Evidence** [payment_order.py L147–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L147-L155) `PaymentOrder.validate_company_bank_account`; [payment_order.py L134–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L134-L144) `PaymentOrder.validate_company_bank_account`
+**Evidence** [payment_order.py L147–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L147-L155) `PaymentOrder.validate_company_bank_account`; [payment_order.py L134–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L134-L144) `PaymentOrder.validate_company_bank_account`; [payment_order.py L154–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L154-L155) `PaymentOrder.validate_company_bank_account`
 
 ---
 
@@ -1505,11 +1326,7 @@ For an enabled bank account supplied on the order, the validator requires a comp
 
 `state` · trigger `on_submit` · applies to Payment Order · confidence high
 
-For request orders mark the distinct referenced requests Payment Ordered in bulk if present. For other orders set each source `payment_order_status` to Payment Ordered.
-
-**Conditions**
-
-- For request orders mark the distinct referenced requests Payment Ordered in bulk if present.
+Submitting a Payment Order of type Payment Request sets the status of all distinct referenced requests to Payment Ordered in one update, and does nothing when there are none. For any other order type, each row source (`reference_name`) gets `payment_order_status` Payment Ordered.
 
 **Evidence** [payment_order.py L157–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L157-L158) `PaymentOrder.on_submit`; [payment_order.py L163–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L163-L173) `PaymentOrder.update_payment_status`; [payment_order.py L193–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L193-L197) `set_payment_requests_as_ordered`
 
@@ -1523,9 +1340,13 @@ For request orders mark the distinct referenced requests Payment Ordered in bulk
 
 `state` · trigger `on_cancel` · applies to Payment Order · confidence high
 
-For request orders retrieve total requested per source and bulk reset each status using current outstanding, requested total and request outstanding precision. For other orders set each source order marker to Initiated.
+Cancelling a Payment Order of type Payment Request reloads each referenced request with its requested amount in party account currency ([E-ACC-PAY-218](/kb/rules/e-acc-pay-2/#e-acc-pay-218)) and writes a new status in bulk. If the requested total is above 0 and the outstanding amount is at least that total, both rounded at the request `outstanding_amount` precision, the status is Initiated for an Outward request and Requested otherwise. If not, it is Paid when outstanding is 0 or less, else Partially Paid. For other order types each row source gets `payment_order_status` Initiated, without checking other documents.
 
-**Evidence** [payment_order.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L160-L161) `PaymentOrder.on_cancel`; [payment_order.py L163–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L163-L173) `PaymentOrder.update_payment_status`; [payment_order.py L175–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L175-L190) `PaymentOrder.reset_payment_request_status`
+**Formula**
+
+reopened when total_requested &gt; 0 and round(outstanding) &gt;= round(total_requested)
+
+**Evidence** [payment_order.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L160-L161) `PaymentOrder.on_cancel`; [payment_order.py L163–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L163-L173) `PaymentOrder.update_payment_status`; [payment_order.py L175–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L175-L190) `PaymentOrder.reset_payment_request_status`; [payment_request.py L1311–1315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1311-L1315) `get_payment_request_status`; [payment_request.py L1305–1306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1305-L1306) `get_payment_requests_with_total_requested`
 
 **Tests cited** `TestPaymentOrder.test_payment_order_keeps_payment_request_status`
 
@@ -1537,24 +1358,17 @@ For request orders retrieve total requested per source and bulk reset each statu
 
 `permission` · trigger `called-by:get_mop_query,get_supplier_query` · applies to Payment Order · confidence high
 
-Return nothing for a missing or nonexistent parent. Check select permission for select-only users and read otherwise. Deny access if the user lacks that permission on this order.
+The payment order lookup helper takes the parent order name from the search filters. It returns nothing when the name is missing or no Payment Order with that name exists, and the calling lookup then answers with an empty list. Otherwise it checks the current user against that order, asking for select permission when the user holds select but not read on Payment Order and for read permission in every other case, and returns the order name when the check passes.
 
 **Conditions**
 
-- Check select permission for select-only users and read otherwise.
-- Deny access if the user lacks that permission on this order.
-
-**Steps**
-
-1. Return nothing for a missing or nonexistent parent.
-2. Check select permission for select-only users and read otherwise.
-3. Deny access if the user lacks that permission on this order.
+- The permission check runs only when the supplied parent exists.
 
 **Refused when**
 
-- When the user lacks the applicable select or read permission on this order, the lookup reports an access denial.
+- When the user lacks the applicable select or read permission on this order, the lookup is refused as an access denial.
 
-**Evidence** [payment_order.py L200–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L200-L212) `_readable_payment_order`
+**Evidence** [payment_order.py L200–212](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L200-L212) `_readable_payment_order`; [__init__.py L611–620](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L611-L620) `only_has_select_perm`
 
 ---
 
@@ -1562,16 +1376,24 @@ Return nothing for a missing or nonexistent parent. Check select permission for 
 
 ### E-ACC-PAY-057 · Search order modes
 
-`integration` · trigger `api:erpnext.accounts.doctype.payment_order.payment_order.get_mop_query` · applies to Payment Order · confidence high
+`integration` · trigger `api:erpnext.accounts.doctype.payment_order.payment_order.get_mop_query, client` · applies to Payment Order · confidence high
 
-Without an authorized parent return an empty list. Return a page from the supplied offset and length of its child modes containing the search pattern, without sorting or deduplication. The search puts the input between percent signs without escaping SQL pattern wildcards. Duplicate values can recur.
+The mode-of-payment search for an order dialog first passes the framework search-input wrapper, which validates the search field name, converts the start offset and page length to integers and answers with an empty list when the named `doctype` does not exist. It also answers with an empty list without an authorized parent order. Otherwise it returns the `mode_of_payment` values of that order's reference rows whose mode contains the typed text, paged by the offset and length, with no sorting and no deduplication. The listing does not exclude rows already paid by a journal and does not depend on the chosen supplier.
 
 **Conditions**
 
-- Without an authorized parent return an empty list.
-- Return a page from the supplied offset and length of its child modes containing the search pattern, without sorting or deduplication.
+- The caller supplies the parent order in the filters and is authorized as in [E-ACC-PAY-056](/kb/rules/e-acc-pay-1/#e-acc-pay-056).
+- The typed text is placed between percent signs without escaping, so percent and underscore typed by the user act as wildcards.
 
-**Evidence** [payment_order.py L217–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L217-L229) `get_mop_query`
+**Refused when**
+
+- A search field name that fails the framework sanitizer is refused as an invalid search field.
+
+**Edge cases**
+
+- The same mode appears once per matching row, so duplicates can occur.
+
+**Evidence** [payment_order.py L217–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L217-L229) `get_mop_query`; [__init__.py L1585–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1585-L1598) `validate_and_sanitize_search_inputs`
 
 ---
 
@@ -1579,16 +1401,24 @@ Without an authorized parent return an empty list. Return a page from the suppli
 
 ### E-ACC-PAY-058 · Search unpaid suppliers
 
-`integration` · trigger `api:erpnext.accounts.doctype.payment_order.payment_order.get_supplier_query` · applies to Payment Order · confidence high
+`integration` · trigger `api:erpnext.accounts.doctype.payment_order.payment_order.get_supplier_query, client` · applies to Payment Order · confidence high
 
-Without an authorized parent return an empty list. Page matching supplier substrings at the requested offset and length without sorting, including only children without `payment_reference`. The search puts the input between percent signs without escaping SQL pattern wildcards. Duplicate values can recur.
+The supplier search for an order dialog first passes the framework search-input wrapper, which validates the search field name, converts the start offset and page length to integers and answers with an empty list when the named `doctype` does not exist. It also answers with an empty list without an authorized parent order. Otherwise it returns the `supplier` of the order's reference rows that contain the typed text and have no `payment_reference` yet, paged by the offset and length, with no sorting and no deduplication. A supplier with several unpaid rows is therefore listed once per row.
 
 **Conditions**
 
-- Without an authorized parent return an empty list.
-- Page matching supplier substrings at the requested offset and length without sorting, including only children without `payment_reference`.
+- The caller supplies the parent order in the filters and is authorized as in [E-ACC-PAY-056](/kb/rules/e-acc-pay-1/#e-acc-pay-056).
+- Only rows with an unset `payment_reference` are offered.
 
-**Evidence** [payment_order.py L234–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L234-L250) `get_supplier_query`
+**Refused when**
+
+- A search field name that fails the framework sanitizer is refused as an invalid search field.
+
+**Edge cases**
+
+- Percent and underscore typed by the user act as wildcards.
+
+**Evidence** [payment_order.py L234–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L234-L250) `get_supplier_query`; [__init__.py L1585–1598](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L1585-L1598) `validate_and_sanitize_search_inputs`
 
 ---
 
@@ -1596,20 +1426,20 @@ Without an authorized parent return an empty list. Page matching supplier substr
 
 ### E-ACC-PAY-059 · Start supplier journal
 
-`permission` · trigger `api:erpnext.accounts.doctype.payment_order.payment_order.make_payment_records` · applies to Payment Order · confidence high
+`permission` · trigger `api:erpnext.accounts.doctype.payment_order.payment_order.make_payment_records, client` · applies to Payment Order · confidence high
 
-Accept POST, load the order by name and check document permission before starting a journal for the supplier and optional mode. Deny access if the document permission check fails.
+Creating supplier journals from a payment order is an externally callable action that accepts only POST requests. It loads the order by `name` and runs the document permission check with its default permission type, which is read. It then builds the journal for the given `supplier` and optional `mode_of_payment` and returns no value. The action itself tests neither the order's document status nor its order type.
 
 **Conditions**
 
-- Accept POST, load the order by name and check document permission before starting a journal for the supplier and optional mode.
-- Deny access if the document permission check fails.
+- The user must have read permission on the named Payment Order.
+- Saving the new journal is subject to Journal Entry permissions, see [E-ACC-PAY-062](/kb/rules/e-acc-pay-1/#e-acc-pay-062).
 
 **Refused when**
 
-- Deny access if the document permission check fails.
+- A user without read permission on the order is refused with a permission error.
 
-**Evidence** [payment_order.py L254–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L254-L257) `make_payment_records`; [payment_order.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L253-L254) `<module>`
+**Evidence** [payment_order.py L254–257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L254-L257) `make_payment_records`; [payment_order.py L253–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L253-L254) `<module>`; [document.py L650–653](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L650-L653) `Document.check_permission`
 
 ---
 
@@ -1619,12 +1449,11 @@ Accept POST, load the order by name and check document permission before startin
 
 `validation` · trigger `called-by:make_journal_entry` · applies to Payment Order · confidence high
 
-Select matching supplier rows with no payment reference and matching mode if supplied. Lock their database records and drop rows now carrying a payment reference. Missing keys survive the second check. If none remain, stop and report that journals already exist for that supplier.
+Before building a supplier journal the service selects the order rows whose `supplier` equals the requested supplier, that have no `payment_reference`, and, when a mode of payment was given, whose `mode_of_payment` equals it. It then reads those rows again from the database with a row lock and drops any that have acquired a `payment_reference` in the meantime, so two concurrent requests cannot claim the same row. A row for which the locked read returns nothing is kept. When no row remains, the action is refused.
 
 **Conditions**
 
-- Select matching supplier rows with no payment reference and matching mode if supplied.
-- If none remain, stop and report that journals already exist for that supplier.
+- The locked re-read happens only when the first selection is not empty.
 
 **Steps**
 
@@ -1635,7 +1464,11 @@ Select matching supplier rows with no payment reference and matching mode if sup
 
 **Refused when**
 
-- If none remain, stop and report that journals already exist for that supplier.
+- When no matching unpaid row remains, the user is told that journal entries already exist for that supplier. The same message appears when the supplier or mode simply matches no row on the order.
+
+**Porting notes**
+
+- The row lock is held until the surrounding database transaction ends, which is what protects the later write of `payment_reference`.
 
 **Evidence** [payment_order.py L294–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L294-L316) `get_unpaid_rows`
 
@@ -1669,27 +1502,36 @@ Use the unpaid rows and create a journal linked to the order in its company date
 
 `integration` · trigger `called-by:make_payment_records` · applies to Payment Order · confidence high
 
-The supplier journal debits the supplier account once per unpaid row in account currency, retaining the underlying reference type and name. It credits the order ledger once for their sum in account currency. The service saves the draft with mandatory checks bypassed, records its name on the selected order rows and announces the journal. The draft remains unsubmitted.
+The supplier journal gets one debit line per selected unpaid order row, for the row's `amount` in account currency, carrying the row's reference type and name. It gets a single credit line on the order's `account` for the unrounded sum of those amounts in account currency. The service saves it as a draft with mandatory-field checks bypassed and without bypassing permissions, writes the journal name into `payment_reference` of the selected order rows with a direct database update, and tells the user the document type and name. The service does not submit the journal.
 
 **Conditions**
 
-- It credits the order ledger once for their sum in account currency.
-- The service saves the draft with mandatory checks bypassed, records its name on the selected order rows and announces the journal.
+- At least one unpaid row remains after [E-ACC-PAY-060](/kb/rules/e-acc-pay-1/#e-acc-pay-060).
 
 **Steps**
 
-1. The supplier journal debits the supplier account once per unpaid row in account currency, retaining the underlying reference type and name.
-2. It credits the order ledger once for their sum in account currency.
-3. The service saves the draft with mandatory checks bypassed, records its name on the selected order rows and announces the journal.
-4. The draft remains unsubmitted.
+1. Append one supplier debit per unpaid row, see [E-ACC-PAY-494](/kb/rules/e-acc-pay-5/#e-acc-pay-494) and [E-ACC-PAY-495](/kb/rules/e-acc-pay-5/#e-acc-pay-495) for the account and party.
+2. Append one credit on the order account for the sum of the row amounts.
+3. Save the draft with `ignore_mandatory` set.
+4. Store the journal name on the selected order rows.
+5. Show the created journal.
+
+**Refused when**
+
+- A user without create permission on Journal Entry cannot save the draft and the whole action fails.
+
+**Edge cases**
+
+- The row amounts are the request outstanding in party account currency (see [E-ACC-PAY-222](/kb/rules/e-acc-pay-2/#e-acc-pay-222)) and the same figures are summed into the credit as account currency of the order account, with no currency conversion here.
+- The draft Bank Entry carries no reference number or date from this service, and journal submission refuses a Bank Entry without both, so the user has to add them first.
 
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| general | Supplier ledger | Order account | Each row amount in account currency against their sum | Journal lifecycle handles reversal |
+| general | Supplier account, one line per order row | Order account (the company bank account ledger) | Row amount in account currency; the credit is their sum | No ledger entry exists until the draft is submitted; reversal then follows journal cancellation |
 
-**Evidence** [payment_order.py L273–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L273-L291) `make_journal_entry`; [payment_order.py L319–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L319-L323) `set_payment_reference`; [payment_order.py L260–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L260-L272) `make_journal_entry`; [journal_entry.py L217–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L226) `JournalEntry.on_submit`
+**Evidence** [payment_order.py L273–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L273-L291) `make_journal_entry`; [payment_order.py L319–323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L319-L323) `set_payment_reference`; [payment_order.py L260–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L260-L272) `make_journal_entry`; [journal_entry.py L217–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L226) `JournalEntry.on_submit`; [payment_request.py L1366–1384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L1366-L1384) `make_payment_order`; [payment_order.py L134–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L134-L155) `PaymentOrder.validate_company_bank_account`; [document.py L730–730](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L730-L730) `Document.insert`; [journal_entry.py L683–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L683-L689) `JournalEntry.validate_cheque_info`; [journal_entry.py L217–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L218) `JournalEntry.on_submit`
 
 **Tests cited** `TestPaymentOrder.test_journal_entry_from_payment_order_updates_payment_request`, `TestPaymentOrder.test_partial_journal_entry_from_payment_order_updates_payment_request`
 
@@ -1701,20 +1543,26 @@ The supplier journal debits the supplier account once per unpaid row in account 
 
 `state` · trigger `called-by:JournalEntry.update_payment_order_requests` · applies to Payment Order · confidence high
 
-Without a payment order do nothing. Otherwise update requests from journal allocations with the cancellation flag. On cancellation additionally mark affected requests ordered again and clear payment references matching both this order and journal.
+When a journal with a `payment_order` is submitted or cancelled, the order rows that point at that journal and carry a payment request are turned into request allocations ([E-ACC-PAY-064](/kb/rules/e-acc-pay-1/#e-acc-pay-064)) and applied to the requests, subtracting on submit and adding back on cancel ([E-ACC-PAY-217](/kb/rules/e-acc-pay-2/#e-acc-pay-217)). On cancel the service then overwrites the status of every request that received a positive allocation with Payment Ordered, replacing the status just derived, and clears `payment_reference` on all rows of this order that point at this journal so they can be paid again. A journal without a payment order does nothing.
 
 **Conditions**
 
-- Without a payment order do nothing.
-- Otherwise update requests from journal allocations with the cancellation flag.
+- The journal has a `payment_order`.
+- The status override and the reference clearing happen only on cancellation.
 
 **Steps**
 
-1. Without a payment order do nothing.
-2. Otherwise update requests from journal allocations with the cancellation flag.
-3. On cancellation additionally mark affected requests ordered again and clear payment references matching both this order and journal.
+1. Build the allocations from the journal debits.
+2. Update request outstanding and status with the cancellation flag.
+3. On cancellation set the affected requests to Payment Ordered.
+4. On cancellation clear the journal name from the order rows.
 
-**Evidence** [payment_order.py L336–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L336-L345) `update_payment_requests_from_journal_entry`; [payment_order.py L326–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L326-L333) `clear_payment_reference`
+**Edge cases**
+
+- When no request received an allocation, no request status is written on cancellation, but matching rows are still cleared.
+- A submission that would drive a request outstanding below zero is refused by [E-ACC-PAY-217](/kb/rules/e-acc-pay-2/#e-acc-pay-217).
+
+**Evidence** [payment_order.py L336–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L336-L345) `update_payment_requests_from_journal_entry`; [payment_order.py L326–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L326-L333) `clear_payment_reference`; [payment_order.py L193–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.py#L193-L197) `set_payment_requests_as_ordered`
 
 **Tests cited** `TestPaymentOrder.test_journal_entry_from_payment_order_updates_payment_request`
 
@@ -1726,7 +1574,7 @@ Without a payment order do nothing. Otherwise update requests from journal alloc
 
 `calculation` · trigger `called-by:update_payment_requests_from_journal_entry` · applies to Payment Order · confidence high
 
-Sum account currency debits by complete reference type and name. Walk this order’s rows linked to this journal and a request in index order. Take the lesser of row amount and remaining debit for its key, subtract it from that pool and emit only positive allocations against the request. The query also requires Payment Order as parent type. Missing amounts become zero. Even a negative minimum changes the pool before the positive allocation test.
+To find what a journal paid on each payment request, the service first adds up `debit_in_account_currency` of every journal line that has both a reference type and a reference name, grouped by that pair. It then walks the order's reference rows that point at this journal and carry a payment request, in row order. Each row takes the smaller of its `amount` and the debit still unused for its reference pair, that value is removed from the pool, and an allocation against the row's request is produced only when the value is above zero. Missing amounts count as zero.
 
 **Conditions**
 
@@ -1737,6 +1585,13 @@ Sum account currency debits by complete reference type and name. Walk this order
 1. Sum account currency debits by complete reference type and name.
 2. Walk this order’s rows linked to this journal and a request in index order.
 3. Take the lesser of row amount and remaining debit for its key, subtract it from that pool and emit only positive allocations against the request.
+
+**Edge cases**
+
+- Debit beyond the sum of the matching order rows is applied to no request.
+- If the user lowers a debit in the draft journal before submitting, earlier rows are filled first and later rows receive less or nothing.
+- No rounding is applied in this step.
+- A negative minimum changes the pool even though no allocation is produced.
 
 **Formula**
 
@@ -1785,7 +1640,11 @@ Drafts offer both imports. A first row lacking a source name clears the whole gr
 4. For entries use the order status, exclude Receive, match company bank account and source ledger and use posting date.
 5. With rows and a type the removal attempt always reduces to the request label and targets a differently named group.
 
-**Evidence** [payment_order.js L25–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.js#L25-L45) `<module>`; [payment_order.js L54–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.js#L54-L115) `<module>`
+**Edge cases**
+
+- The import filters read `supplier` and `bank` from the order, but Payment Order declares `party` (labelled Supplier) and `company_bank` instead, so the party preset is always blank and the bank filter carries no value from this form.
+
+**Evidence** [payment_order.js L25–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.js#L25-L45) `<module>`; [payment_order.js L54–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.js#L54-L115) `<module>`; [payment_order.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_order/payment_order.json#L1-L140) `<module>`
 
 ---
 
@@ -1843,9 +1702,14 @@ Check the party ledger before the cash ledger. Reject a supplied receivable or p
 
 - Reject a supplied receivable or payable whose stored company differs and identify the required company and account.
 
+**Edge cases**
+
+- An account name that does not exist has no stored company and is refused the same way.
+- A blank receivable or payable field skips the check.
+
 **Evidence** [process_payment_reconciliation.py L44–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L44-L46) `ProcessPaymentReconciliation.validate`; [process_payment_reconciliation.py L48–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L48-L55) `ProcessPaymentReconciliation.validate_receivable_payable_account`
 
-**Tests cited** `TestProcessPaymentReconciliation.test_receivable_account_must_belong_to_company`
+**Tests cited** `TestProcessPaymentReconciliation.test_receivable_account_must_belong_to_company`, `TestProcessPaymentReconciliation.test_receivable_account_must_belong_to_company`
 
 ---
 
@@ -1865,9 +1729,13 @@ Reject a supplied bank or cash account whose stored company differs and tell the
 
 - Reject a supplied bank or cash account whose stored company differs and tell the user which account fails ownership.
 
+**Edge cases**
+
+- A blank bank or cash field skips the check, and an account name that does not exist is refused.
+
 **Evidence** [process_payment_reconciliation.py L57–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L57-L64) `ProcessPaymentReconciliation.validate_bank_cash_account`
 
-**Tests cited** `TestProcessPaymentReconciliation.test_bank_cash_account_must_belong_to_company`
+**Tests cited** `TestProcessPaymentReconciliation.test_bank_cash_account_must_belong_to_company`, `TestProcessPaymentReconciliation.test_bank_cash_account_must_belong_to_company`
 
 ---
 
@@ -1897,7 +1765,7 @@ Submission stores Queued and resets the error log to a null value.
 
 **Evidence** [process_payment_reconciliation.py L70–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L70-L72) `ProcessPaymentReconciliation.on_submit`
 
-**Tests cited** `TestProcessPaymentReconciliation.test_submit_sets_status_to_queued`
+**Tests cited** `TestProcessPaymentReconciliation.test_submit_sets_status_to_queued`, `TestProcessPaymentReconciliation.test_submit_sets_status_to_queued`
 
 ---
 
@@ -1908,6 +1776,11 @@ Submission stores Queued and resets the error log to a null value.
 `state` · trigger `on_cancel` · applies to Process Payment Reconciliation · confidence high
 
 Set the process to Cancelled and set a found log for that process to Cancelled too. No worker is stopped explicitly here.
+
+**Edge cases**
+
+- Cancellation changes only the two status values. It does not reverse reconciliations that were already made.
+- When no log exists only the process record changes.
 
 **Evidence** [process_payment_reconciliation.py L74–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L74-L78) `ProcessPaymentReconciliation.on_cancel`
 
@@ -1947,15 +1820,20 @@ With a name, check process read access and return reconciled entries as processe
 
 `defaulting` · trigger `called-by:fetch_and_allocate,reconcile` · applies to Process Payment Reconciliation · confidence high
 
-Load the reconciliation singleton and overwrite company, party type and party, party and advance ledgers, bank or cash ledger, cost center and both invoice and payment date bounds from the process. Set both selection limits to 1000.
+For a background run, the system builds an in-memory matching session of the `Payment Reconciliation` document and copies eleven values from the process record into it: `company`, `party_type`, `party`, `receivable_payable_account`, `default_advance_account`, `bank_cash_account`, `cost_center`, `from_invoice_date`, `to_invoice_date`, `from_payment_date` and `to_payment_date`. It then sets both `invoice_limit` and `payment_limit` to 1000. The session is rebuilt from blank values each time, so the minimum and maximum amount filters and the payment and invoice name filters stay empty, and nothing is saved.
 
 **Conditions**
 
-- The worker constructs the matching session using the supplied process.
+- A matching step of the background reconciliation asks for the session of an existing process record.
 
-**Evidence** [process_payment_reconciliation.py L101–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L101-L124) `get_pr_instance`
+**Edge cases**
 
-**Tests cited** `TestProcessPaymentReconciliation.test_get_pr_instance_copies_filters_and_caps_limits`, `TestProcessPaymentReconciliation.test_get_pr_instance_copies_bank_cash_and_cost_center`
+- A blank value on the process record is copied as blank.
+- No project or other accounting dimension is copied from the process record.
+
+**Evidence** [process_payment_reconciliation.py L101–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L101-L124) `get_pr_instance`; [payment_reconciliation.py L83–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L83-L110) `PaymentReconciliation.load_from_db`; [payment_reconciliation.py L111–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L111-L112) `PaymentReconciliation.save`
+
+**Tests cited** `TestProcessPaymentReconciliation.test_get_pr_instance_copies_filters_and_caps_limits`, `TestProcessPaymentReconciliation.test_get_pr_instance_copies_bank_cash_and_cost_center`, `TestProcessPaymentReconciliation.test_get_pr_instance_copies_filters_and_caps_limits`, `TestProcessPaymentReconciliation.test_get_pr_instance_copies_bank_cash_and_cost_center`
 
 ---
 
@@ -1963,17 +1841,21 @@ Load the reconciliation singleton and overwrite company, party type and party, p
 
 ### E-ACC-PAY-076 · Job identity
 
-`automation` · trigger `called-by:fetch_and_allocate,reconcile,reconcile_based_on_filters,trigger_job_for_doc` · applies to Process Payment Reconciliation · confidence high
+`automation` · trigger `called-by:trigger_job_for_doc,reconcile_based_on_filters,fetch_and_allocate,reconcile,process_period_closing_voucher` · applies to Process Payment Reconciliation · confidence high
 
-Consider a job active when its exact name occurs in the job names reported for the current site.
+A background job counts as active when its exact name occurs among the job names that the queue system reports for the current site. Both waiting jobs and running jobs of every queue are inspected, and jobs of other sites are ignored. The period-closing voucher process uses the same test.
 
 **Conditions**
 
-- Consider a job active when its exact name occurs in the job names reported for the current site.
+- The caller supplies the job name to look for.
 
-**Evidence** [process_payment_reconciliation.py L127–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L127-L128) `is_job_running`
+**Porting notes**
 
-**Tests cited** `TestProcessPaymentReconciliation.test_job_status_without_system_manager`
+- The test followed by an enqueue is not atomic, so two concurrent callers can both find no job and queue it twice.
+
+**Evidence** [process_payment_reconciliation.py L127–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L127-L128) `is_job_running`; [background_jobs.py L594–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/background_jobs.py#L594-L619) `get_jobs`; [process_period_closing_voucher.py L360–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L360-L368) `<module>`
+
+**Tests cited** `TestProcessPaymentReconciliation.test_job_status_without_system_manager`, `TestProcessPaymentReconciliation.test_job_status_without_system_manager`
 
 ---
 
@@ -2000,6 +1882,15 @@ Given a name and write permission, set the process and any located log to Paused
 
 - Refuse users lacking write permission.
 
+**Edge cases**
+
+- The action does not look at the document status, so a draft or cancelled process can also be marked Paused.
+- A job that is already executing is not stopped by this action itself; only the stored statuses change.
+
+**Porting notes**
+
+- The status values are written directly to the database without running document validation or events.
+
 **Evidence** [process_payment_reconciliation.py L132–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L132-L138) `pause_job_for_doc`
 
 ---
@@ -2008,7 +1899,7 @@ Given a name and write permission, set the process and any located log to Paused
 
 ### E-ACC-PAY-078 · Start authorization
 
-`permission` · trigger `api:erpnext.accounts.doctype.process_payment_reconciliation.process_payment_reconciliation.trigger_job_for_doc` · applies to Process Payment Reconciliation · confidence high
+`permission` · trigger `api:erpnext.accounts.doctype.process_payment_reconciliation.process_payment_reconciliation.trigger_job_for_doc; called-by:trigger_reconciliation_for_queued_docs` · applies to Process Payment Reconciliation · confidence high
 
 The POST action ignores a missing name and checks write permission before the automation switch. Refuse callers without write access to this process. If `auto_reconcile_payments` is off, refuse and direct the user to Accounts Settings.
 
@@ -2033,7 +1924,11 @@ The POST action ignores a missing name and checks write permission before the au
 - Refuse callers without write access to this process.
 - If `auto_reconcile_payments` is off, refuse and direct the user to Accounts Settings.
 
-**Evidence** [process_payment_reconciliation.py L142–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L142-L159) `trigger_job_for_doc`; [process_payment_reconciliation.py L141–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L141-L142) `<module>`
+**Edge cases**
+
+- The scheduled starter of queued processes calls this same function, so the same checks apply to it.
+
+**Evidence** [process_payment_reconciliation.py L142–159](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L142-L159) `trigger_job_for_doc`; [process_payment_reconciliation.py L141–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L141-L142) `<module>`; [process_payment_reconciliation.py L235–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L235-L237) `trigger_reconciliation_for_queued_docs`
 
 ---
 
@@ -2043,13 +1938,12 @@ The POST action ignores a missing name and checks write permission before the au
 
 `automation` · trigger `api:erpnext.accounts.doctype.process_payment_reconciliation.process_payment_reconciliation.trigger_job_for_doc` · applies to Process Payment Reconciliation · confidence high
 
-With an active scheduler, change Queued to Running or change Paused and its existing log to Running. Other states do nothing. Unless the process start job already exists, queue asynchronous filter processing on the long queue after commit for a fresh start and immediately for a resume. An inactive scheduler displays a warning and starts nothing. The named process requires write permission or access is denied. The name must be present, write access granted and automatic reconciliation enabled as in [E-ACC-PAY-078](/kb/rules/e-acc-pay-1/#e-acc-pay-078). The status changes precede the job check, even if no new job starts.
+When the scheduler is active, the start action looks at the stored status of the named process. A Queued process is set to Running. A Paused process is set to Running, and its reconciliation log, if one exists, is also set to Running. In both cases a job running `reconcile_based_on_filters` is queued on the long queue under the name `start_processing_` followed by the process name, unless a job with that name is already active. A fresh start queues the job after the database transaction commits, while a resume queues it at once. Any other status leaves everything unchanged without a message, and an inactive scheduler only shows a warning.
 
 **Conditions**
 
-- With an active scheduler, change Queued to Running or change Paused and its existing log to Running.
-- Unless the process start job already exists, queue asynchronous filter processing on the long queue after commit for a fresh start and immediately for a resume.
-- The named process requires write permission or access is denied.
+- The caller supplies a process name, has write permission on it and Accounts Settings `auto_reconcile_payments` is on ([E-ACC-PAY-078](/kb/rules/e-acc-pay-1/#e-acc-pay-078)).
+- The scheduler counts as inactive when the site is in maintenance mode, the scheduler is paused in the site configuration or the scheduler is disabled.
 
 **Steps**
 
@@ -2059,11 +1953,24 @@ With an active scheduler, change Queued to Running or change Paused and its exis
 4. An inactive scheduler displays a warning and starts nothing.
 5. The named process requires write permission or access is denied.
 
+**Settings**
+
+- Accounts Settings `auto_reconcile_payments` must be on.
+
 **Refused when**
 
-- The named process requires write permission or access is denied.
+- A caller without write permission on the process is refused.
+- When automatic reconciliation is switched off the action is refused and the user is directed to Accounts Settings.
 
-**Evidence** [process_payment_reconciliation.py L142–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L142-L149) `trigger_job_for_doc`; [process_payment_reconciliation.py L160–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L160-L191) `trigger_job_for_doc`; [process_payment_reconciliation.py L146–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L146-L151) `trigger_job_for_doc`
+**Edge cases**
+
+- The status is changed before the job check, so a process can show Running even when no new job is queued.
+
+**Porting notes**
+
+- A resume enqueues before commit, so a worker may start before the Running status is visible.
+
+**Evidence** [process_payment_reconciliation.py L142–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L142-L191) `trigger_job_for_doc`; [scheduler.py L153–167](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/scheduler.py#L153-L167) `is_scheduler_inactive`
 
 ---
 
@@ -2073,24 +1980,19 @@ With an active scheduler, change Queued to Running or change Paused and its exis
 
 `automation` · trigger `scheduler:configured minutes` · applies to Process Payment Reconciliation · confidence high
 
-Serialize registration by locking the Scheduler Event metadata. Find or insert the process event by method and target, then update or create a logged, enabled cron job by method ignoring permissions. Step the minute field from zero by the argument, default 15, falling back for false values to Accounts Settings `auto_reconciliation_job_trigger` then 15. Disabled `auto_reconcile_payments` warns and skips dispatch.
-
-**Conditions**
-
-- Disabled `auto_reconcile_payments` warns and skips dispatch.
-
-**Steps**
-
-1. Serialize registration by locking the Scheduler Event metadata.
-2. Find or insert the process event by method and target, then update or create a logged, enabled cron job by method ignoring permissions.
-3. Step the minute field from zero by the argument, default 15, falling back for false values to Accounts Settings `auto_reconciliation_job_trigger` then 15.
-4. Disabled `auto_reconcile_payments` warns and skips dispatch.
+Register the queued-process dispatcher as a cron job. The interval is the value passed in (default 15); a false value falls back to Accounts Settings `auto_reconciliation_job_trigger` and then to 15. A row lock on the Scheduler Event metadata serializes concurrent registrations. One Scheduler Event per target and method is found or inserted. The Scheduled Job Type for the method is updated or created with that event, a `cron_format` stepping the minute field from zero by the interval, frequency Cron, logging on and not stopped, ignoring permissions.
 
 **Settings**
 
-- Accounts Settings `auto_reconciliation_job_trigger` controls minute spacing.
+- Accounts Settings `auto_reconciliation_job_trigger` sets the minute step when no true value is passed.
 
-**Evidence** [process_payment_reconciliation.py L194–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L194-L206) `trigger_reconciliation_for_queued_docs`; [utils.py L2857–2900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2857-L2900) `sync_auto_reconcile_config`
+**Edge cases**
+
+- Saving Accounts Settings with automation disabled neither stops nor removes an existing job; the dispatcher's own setting check is what then skips work.
+- An interval that does not divide an hour evenly gives an uneven gap at the hour boundary, because cron steps restart every hour.
+- A migration patch re-registers the job with the stored interval when `auto_reconcile_payments` is on.
+
+**Evidence** [utils.py L2857–2902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2857-L2902) `sync_auto_reconcile_config`; [restore_auto_reconciliation_job.py L6–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/restore_auto_reconciliation_job.py#L6-L10) `execute`; [accounts_settings.py L193–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L193-L194) `AccountsSettings.validate_and_sync_auto_reconcile_config`; [process_payment_reconciliation.py L194–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L194-L198) `trigger_reconciliation_for_queued_docs`
 
 ---
 
@@ -2100,27 +2002,31 @@ Serialize registration by locking the Scheduler Event metadata. Find or insert t
 
 `automation` · trigger `scheduler:configured minutes` · applies to Process Payment Reconciliation · confidence high
 
-When automatic reconciliation and scheduling are active, the dispatcher scans submitted Queued processes from newest to oldest. It takes the first process for each combination of company, party type, party, party ledger and advance ledger, treating missing key values as blank. It stops at `reconciliation_queue_size` or five if that value is false and triggers each selected name. Inactive scheduling or disabled automation produces a warning and no dispatch. Only exact equality to the queue size ends collection early. Each selected process still goes through the write and setting checks of [E-ACC-PAY-078](/kb/rules/e-acc-pay-1/#e-acc-pay-078).
+The dispatcher does nothing but warn when `auto_reconcile_payments` is off or the scheduler is inactive. Otherwise it walks submitted Queued processes from newest to oldest and keeps the first for each combination of company, party type, party, receivable or payable account and default advance account, with blank values treated as empty text. It stops once the list length equals `reconciliation_queue_size` (5 if false) and then triggers each selected process.
 
 **Conditions**
 
-- Accounts Settings must allow automatic reconciliation for the scheduled dispatcher to select jobs.
-- When automatic reconciliation and scheduling are active, the dispatcher scans submitted Queued processes from newest to oldest.
-- It takes the first process for each combination of company, party type, party, party ledger and advance ledger, treating missing key values as blank.
-- It stops at `reconciliation_queue_size` or five if that value is false and triggers each selected name.
+- `auto_reconcile_payments` is enabled.
+- The scheduler is active.
 
 **Steps**
 
-1. When automatic reconciliation and scheduling are active, the dispatcher scans submitted Queued processes from newest to oldest.
-2. It takes the first process for each combination of company, party type, party, party ledger and advance ledger, treating missing key values as blank.
-3. It stops at `reconciliation_queue_size` or five if that value is false and triggers each selected name.
-4. Inactive scheduling or disabled automation produces a warning and no dispatch.
+1. List submitted Queued processes by creation, newest first.
+2. Load each one and build its five-field key, keeping the first per key up to the queue size.
+3. Trigger each kept name; a triggered Queued process is marked Running and a `start_processing_` job is queued after commit unless one of that name exists.
 
 **Settings**
 
-- Accounts Settings `reconciliation_queue_size` limits distinct groups.
+- Accounts Settings `auto_reconcile_payments` gates dispatch.
+- Accounts Settings `reconciliation_queue_size` caps the processes started per run.
 
-**Evidence** [process_payment_reconciliation.py L208–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L208-L240) `trigger_reconciliation_for_queued_docs`; [process_payment_reconciliation.py L223–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L223-L224) `trigger_reconciliation_for_queued_docs.get_filters_as_tuple`; [process_payment_reconciliation.py L194–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L194-L206) `trigger_reconciliation_for_queued_docs`
+**Edge cases**
+
+- Bank or cash account, cost center and date filters are not part of the key, so processes differing only in them count as duplicates in one run.
+- Running or Paused processes are not considered when building keys, so a Queued process can start while another with the same key is still running.
+- The cap counts per run only, not the number of processes already running.
+
+**Evidence** [process_payment_reconciliation.py L194–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L194-L240) `trigger_reconciliation_for_queued_docs`; [process_payment_reconciliation.py L160–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L160-L172) `trigger_job_for_doc`
 
 ---
 
@@ -2130,21 +2036,17 @@ When automatic reconciliation and scheduling are active, the dispatcher scans su
 
 `automation` · trigger `called-by:trigger_job_for_doc` · applies to Process Payment Reconciliation · confidence high
 
-Given a process, create a Running log bypassing permissions if absent. For new or unallocated logs enqueue asynchronous fetch and allocation after commit on the long queue with timeout 3600 unless already running. The existing-log job name uses two underscores after the process prefix instead of one.
+Starting or resuming a supplied process looks up its log by `process_pr` only. When none exists it creates one with status Running, ignoring permissions, and queues fetch-and-allocate under the job name `process_{doc}_fetch_and_allocate`. When a log exists but is not allocated it queues the same function under `process__{doc}_fetch_and_allocate`, with two underscores. Each job is queued after commit on the long queue with timeout 3600, unless a queued or running job already has that exact name.
 
 **Conditions**
 
-- Given a process, create a Running log bypassing permissions if absent.
-- For new or unallocated logs enqueue asynchronous fetch and allocation after commit on the long queue with timeout 3600 unless already running.
-- The existing-log job name uses two underscores after the process prefix instead of one.
+- A process name is supplied; otherwise nothing happens.
 
-**Steps**
+**Edge cases**
 
-1. Given a process, create a Running log bypassing permissions if absent.
-2. For new or unallocated logs enqueue asynchronous fetch and allocation after commit on the long queue with timeout 3600 unless already running.
-3. The existing-log job name uses two underscores after the process prefix instead of one.
+- Because the two job names differ, resuming before the first fetch job has finished does not detect it and can queue a second fetch job.
 
-**Evidence** [process_payment_reconciliation.py L243–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L243-L286) `reconcile_based_on_filters`
+**Evidence** [process_payment_reconciliation.py L243–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L243-L286) `reconcile_based_on_filters`; [process_payment_reconciliation.py L127–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L127-L128) `is_job_running`; [background_jobs.py L594–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/background_jobs.py#L594-L619) `get_jobs`
 
 ---
 
@@ -2154,17 +2056,7 @@ Given a process, create a Running log bypassing permissions if absent. For new o
 
 `automation` · trigger `called-by:trigger_job_for_doc` · applies to Process Payment Reconciliation · confidence high
 
-For an allocated but unreconciled log name the reconciliation job by process and first and last pending batch indices, omitting indices for no rows. Unless active, enqueue asynchronously after commit on the long queue with timeout 3600. A reconciled log marks its process Completed.
-
-**Conditions**
-
-- Unless active, enqueue asynchronously after commit on the long queue with timeout 3600.
-
-**Steps**
-
-1. For an allocated but unreconciled log name the reconciliation job by process and first and last pending batch indices, omitting indices for no rows.
-2. Unless active, enqueue asynchronously after commit on the long queue with timeout 3600.
-3. A reconciled log marks its process Completed.
+For a log that is allocated but not reconciled, resuming names the reconcile job from the process and the first and last row indices of the next pending group, or `process_{doc}_reconcile` when no row is pending, and queues it after commit on the long queue with timeout 3600 unless that name is already queued or running. For a log already flagged reconciled it sets the process status to Completed and leaves the log status unchanged.
 
 **Evidence** [process_payment_reconciliation.py L287–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L287-L306) `reconcile_based_on_filters`
 
@@ -2192,21 +2084,27 @@ For a log select the lowest index unreconciled row and return all unreconciled r
 
 `automation` · trigger `called-by:reconcile_based_on_filters` · applies to Process Payment Reconciliation · confidence high
 
-Only for a supplied process with an existing unallocated log, load filters and outstanding entries. If both sides have rows, allocate them and append each result under the log with cleared name and false reconciliation flag. Even with no pairs mark allocated, count all children, zero the processed count and save bypassing permissions.
-
-**Conditions**
-
-- Only for a supplied process with an existing unallocated log, load filters and outstanding entries.
-- If both sides have rows, allocate them and append each result under the log with cleared name and false reconciliation flag.
-- Even with no pairs mark allocated, count all children, zero the processed count and save bypassing permissions.
+Fetch-and-allocate runs only for a supplied process whose log exists and is not yet allocated. It copies the process filters into a reconciliation tool with invoice and payment limits of 1000, loads unreconciled entries and, only when both lists are non-empty, allocates them first in, first out. Each result row is appended to the log with its name cleared and reconciled false. In every case the log is then marked allocated, its total is the row count, its processed count is zero, and it is saved ignoring permissions.
 
 **Steps**
 
-1. Only for a supplied process with an existing unallocated log, load filters and outstanding entries.
-2. If both sides have rows, allocate them and append each result under the log with cleared name and false reconciliation flag.
-3. Even with no pairs mark allocated, count all children, zero the processed count and save bypassing permissions.
+1. Load payments, sorted by posting date after the limit is applied, and outstanding invoices, sorted by posting date.
+2. For each payment consume invoices in that order, allocating the smaller of the remaining payment and the invoice outstanding.
+3. Drop zero allocations, append the rest to the log and save it.
 
-**Evidence** [process_payment_reconciliation.py L337–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L337-L371) `fetch_and_allocate`
+**Settings**
+
+- The limit of 1000 invoices and 1000 payments is fixed for background processing.
+
+**Edge cases**
+
+- An exception while fetching or allocating is not caught here: the log stays unallocated and the process stays Running with no error recorded on it.
+- The payment limit truncates the concatenation of payment entries, journal entries and credit or debit notes before sorting, so payment entries are favoured over older documents of the other kinds.
+- An empty plan is still saved as allocated with a total of zero.
+
+**Evidence** [process_payment_reconciliation.py L337–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L337-L371) `fetch_and_allocate`; [process_payment_reconciliation.py L121–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L121-L124) `get_pr_instance`; [payment_reconciliation.py L163–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L163-L170) `PaymentReconciliation.get_nonreconciled_payment_entries`; [payment_reconciliation.py L420–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L420-L424) `PaymentReconciliation.get_invoice_entries`; [payment_reconciliation.py L503–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L503-L544) `PaymentReconciliation.allocate_entries`
+
+**Tests cited** `TestProcessPaymentReconciliation.test_worker_rejects_allocation_after_invoice_balance_changes`
 
 ---
 
@@ -2216,14 +2114,13 @@ Only for a supplied process with an existing unallocated log, load filters and o
 
 `automation` · trigger `called-by:reconcile_based_on_filters` · applies to Process Payment Reconciliation · confidence high
 
-Name the job using the first and last indices of the next allocation group when present, otherwise use a process-wide reconciliation name. Unless already running, enqueue asynchronous reconciliation after commit on the long queue with timeout 3600. This step follows the allocation log save and also runs for an empty plan.
+After saving the plan, fetch-and-allocate names the reconcile job from the first and last row indices of the next pending group, or `process_{doc}_reconcile` when there is none, and queues it after commit on the long queue with timeout 3600 unless that name is already queued or running. This also happens for an empty plan, so the reconcile step can close the process.
 
-**Conditions**
+**Edge cases**
 
-- Name the job using the first and last indices of the next allocation group when present, otherwise use a process-wide reconciliation name.
-- Unless already running, enqueue asynchronous reconciliation after commit on the long queue with timeout 3600.
+- The process status is not read here, so a process paused or cancelled during allocation still gets its first reconcile job queued.
 
-**Evidence** [process_payment_reconciliation.py L373–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L373-L391) `fetch_and_allocate`; [process_payment_reconciliation.py L342–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L342-L346) `fetch_and_allocate`; [process_payment_reconciliation.py L368–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L368-L371) `fetch_and_allocate`
+**Evidence** [process_payment_reconciliation.py L368–391](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L368-L391) `fetch_and_allocate`
 
 ---
 
@@ -2233,21 +2130,31 @@ Name the job using the first and last indices of the next allocation group when 
 
 `automation` · trigger `called-by:fetch_and_allocate,reconcile_based_on_filters,reconcile` · applies to Process Payment Reconciliation · confidence high
 
-With process and log and unequal processed and total counts, append the next batch to a configured reconciliation instance. Reload payments and invoices for the explicit invoice keys and validate before reconciling, passing the currency mismatch result as the skip flag. For a Payment Entry reload it, bypass submitted-edit validation, fill missing details only for batch references and save. Only the invoice lookup receives the explicit voucher list. Payment lookup uses the ordinary process filters. There is no status gate at batch entry.
+A reconcile job with a log whose processed count differs from its total loads the next pending group into a reconciliation tool built from the process filters. It reloads unreconciled payments and only the invoices named in the group, without the invoice limit, validates the stored rows against them and posts the reconciliation, telling the posting step to skip reference detail updates when the account currencies of any pair differ. When the group's source is a Payment Entry it then reloads it, allows the submitted document to change, fills missing details for the group's invoices only and saves it.
 
 **Conditions**
 
-- With process and log and unequal processed and total counts, append the next batch to a configured reconciliation instance.
-- Reload payments and invoices for the explicit invoice keys and validate before reconciling, passing the currency mismatch result as the skip flag.
-- For a Payment Entry reload it, bypass submitted-edit validation, fill missing details only for batch references and save.
+- The processed count and total on the log differ.
 
 **Steps**
 
-1. With process and log and unequal processed and total counts, append the next batch to a configured reconciliation instance.
-2. Reload payments and invoices for the explicit invoice keys and validate before reconciling, passing the currency mismatch result as the skip flag.
-3. For a Payment Entry reload it, bypass submitted-edit validation, fill missing details only for batch references and save.
+1. Append the pending log rows as allocation rows.
+2. Reload payments and the named invoices.
+3. Validate allocations, then reconcile.
+4. For a Payment Entry source, refresh the new references and save.
 
-**Evidence** [process_payment_reconciliation.py L394–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L394-L438) `reconcile`; [process_payment_reconciliation.py L394–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L394-L408) `reconcile`
+**Refused when**
+
+- A row whose allocated amount exceeds the remaining payment amount stored on it stops the batch.
+- A row whose allocation exceeds the freshly loaded invoice outstanding by more than 0.009 stops the batch; an invoice no longer outstanding counts as zero.
+- A batch with no row carrying an invoice and an allocated amount stops.
+
+**Edge cases**
+
+- The worker does not call the manual reconcile action, so no running-job check applies, and it reads no process status or docstatus before posting.
+- The remaining payment amount is the one stored at planning time; a changed payment is only caught by the posting step's own recheck.
+
+**Evidence** [process_payment_reconciliation.py L394–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L394-L438) `reconcile`; [payment_reconciliation.py L394–406](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L394-L406) `PaymentReconciliation.get_invoice_entries`; [payment_reconciliation.py L757–792](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L757-L792) `PaymentReconciliation.validate_allocation`
 
 **Tests cited** `TestProcessPaymentReconciliation.test_worker_rejects_allocation_after_invoice_balance_changes`, `TestProcessPaymentReconciliation.test_worker_reconciles_queued_invoice_outside_selection_limit`
 
@@ -2277,12 +2184,11 @@ Flag the batch children by name as reconciled and replace the log count with the
 
 `state` · trigger `called-by:fetch_and_allocate,reconcile_based_on_filters,reconcile` · applies to Process Payment Reconciliation · confidence high
 
-On any batch exception roll back, then write a contextual traceback if available to log and process. Mark both Partially Reconciled when prior counts are both nonzero and processed is below total, otherwise Failed.
+Any exception in a batch rolls back the transaction, undoing that batch's postings and row flags while earlier batches stay committed. A traceback with context, when available, is written to the error log of both the log and the process. Both are then marked Partially Reconciled if the count read before the batch was non-zero and below the total, otherwise Failed.
 
-**Conditions**
+**Edge cases**
 
-- On any batch exception roll back, then write a contextual traceback if available to log and process.
-- Mark both Partially Reconciled when prior counts are both nonzero and processed is below total, otherwise Failed.
+- The status is written without looking at the current one, so it can overwrite Paused or Cancelled.
 
 **Evidence** [process_payment_reconciliation.py L454–485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L454-L485) `reconcile`
 
@@ -2296,25 +2202,19 @@ On any batch exception roll back, then write a contextual traceback if available
 
 `automation` · trigger `called-by:fetch_and_allocate,reconcile_based_on_filters,reconcile` · applies to Process Payment Reconciliation · confidence high
 
-Equal initial counts, including zero, mark the log Reconciled with its flag true and the process Completed. Otherwise the finalizer still compares the original counts. Unless Paused it schedules the next indexed or empty reconciliation batch asynchronously after commit on the long queue with timeout 3600 if that job is absent. Failure and cancellation alone do not suppress continuation. The next invocation reads the new count.
+A reconcile job whose processed count equals the total, including zero, marks the log Reconciled with its flag set and the process Completed. A job that runs a batch does not complete the process itself: its final step compares the counts read before the batch and, unless the process status is Paused, computes the next job name and queues it if absent. After a successful batch the name differs and the chain continues. After a failed batch the rolled-back rows give the same name as the running job, so the duplicate check finds it and nothing is queued.
 
 **Conditions**
 
-- Equal initial counts, including zero, mark the log Reconciled with its flag true and the process Completed.
-- Otherwise the finalizer still compares the original counts.
-- Unless Paused it schedules the next indexed or empty reconciliation batch asynchronously after commit on the long queue with timeout 3600 if that job is absent.
+- Only Paused stops continuation.
 
-**Steps**
+**Edge cases**
 
-1. Equal initial counts, including zero, mark the log Reconciled with its flag true and the process Completed.
-2. Otherwise the finalizer still compares the original counts.
-3. Unless Paused it schedules the next indexed or empty reconciliation batch asynchronously after commit on the long queue with timeout 3600 if that job is absent.
+- A process cancelled while the chain is running is not stopped: the next batch still runs, and the closing job overwrites the Cancelled status with Completed and the log status with Reconciled.
+- The equal-counts branch inside the batch path's final step cannot be reached, because the counts it tests are not updated during the batch.
+- A process left Failed or Partially Reconciled gets no automatic retry.
 
-**Porting notes**
-
-- Failure and cancellation do not suppress this continuation. A currently running name can also prevent retry.
-
-**Evidence** [process_payment_reconciliation.py L486–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L486-L514) `reconcile`; [process_payment_reconciliation.py L394–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L394-L407) `reconcile`
+**Evidence** [process_payment_reconciliation.py L394–407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L394-L407) `reconcile`; [process_payment_reconciliation.py L486–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L486-L514) `reconcile`; [process_payment_reconciliation.py L127–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L127-L128) `is_job_running`; [background_jobs.py L594–619](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/background_jobs.py#L594-L619) `get_jobs`; [process_payment_reconciliation.py L74–78](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L74-L78) `ProcessPaymentReconciliation.on_cancel`
 
 ---
 
@@ -2344,22 +2244,16 @@ Skip flag = any unequal currency pair.
 
 `integration` · trigger `api:erpnext.accounts.doctype.process_payment_reconciliation.process_payment_reconciliation.is_any_doc_running` · applies to Process Payment Reconciliation · confidence high
 
-Decode string filters as JSON. With filters return a submitted Running or Paused process matching company, party type, party and party ledger. Without filters seek only submitted Running work. Return no name if absent.
+The lookup accepts filters as a mapping or JSON text. With filters it returns one submitted process in Running or Paused state matching company, party type, party and receivable or payable account. Without filters it returns any submitted Running process. It returns nothing when none matches.
 
-**Conditions**
+**Edge cases**
 
-- With filters return a submitted Running or Paused process matching company, party type, party and party ledger.
-- Without filters seek only submitted Running work.
-- Return no name if absent.
+- The method is whitelisted and performs no permission check.
+- A filter key left out is matched as an empty value rather than ignored.
+- The advance account, cost center and date filters are not compared.
+- [E-ACC-PAY-135](/kb/rules/e-acc-pay-2/#e-acc-pay-135) describes its use to block manual reconciliation.
 
-**Steps**
-
-1. Decode string filters as JSON.
-2. With filters return a submitted Running or Paused process matching company, party type, party and party ledger.
-3. Without filters seek only submitted Running work.
-4. Return no name if absent.
-
-**Evidence** [process_payment_reconciliation.py L549–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L549-L571) `is_any_doc_running`
+**Evidence** [process_payment_reconciliation.py L548–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L548-L571) `is_any_doc_running`
 
 ---
 
@@ -2481,11 +2375,15 @@ Show progress only for Completed, Running, Paused and Partially Reconciled. Zero
 - Show progress only for Completed, Running, Paused and Partially Reconciled.
 - Zero reconciled rows give zero except Completed with no allocations gives 100 percent.
 
+**Edge cases**
+
+- The status list tested for the progress bar includes Completed, which a log never has, and omits Reconciled, Failed and Cancelled, which it can have. A fully reconciled log therefore shows no progress bar.
+
 **Formula**
 
 For nonzero reconciled entries use 100 times reconciled entries divided by total allocations.
 
-**Evidence** [process_payment_reconciliation_log.js L4–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.js#L4-L16) `<module>`
+**Evidence** [process_payment_reconciliation_log.js L4–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.js#L4-L16) `<module>`; [process_payment_reconciliation_log.json L1–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json#L1-L140) `<module>`
 
 ---
 
@@ -2507,16 +2405,15 @@ Use orange for partial or paused, green for reconciled, red for failed or cancel
 
 `validation` · trigger `validate` · applies to Unreconcile Payment · confidence high
 
-Reject a voucher type other than Payment Entry or Journal Entry and list those choices. Otherwise proceed to voucher permissions.
-
-**Conditions**
-
-- Reject a voucher type other than Payment Entry or Journal Entry and list those choices.
-- Otherwise proceed to voucher permissions.
+Validation rejects a voucher type other than Payment Entry or Journal Entry and names the permitted choices, then checks voucher permissions.
 
 **Refused when**
 
-- Reject a voucher type other than Payment Entry or Journal Entry and list those choices.
+- Only Payment Entry and Journal Entry vouchers can be unreconciled.
+
+**Edge cases**
+
+- The server does not check that the voucher is submitted or belongs to the chosen company; only the form's voucher picker filters on these.
 
 **Evidence** [unreconcile_payment.py L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L45-L50) `UnreconcilePayment.validate`; [unreconcile_payment.py L22–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L22-L22) `<module>`
 
@@ -2560,25 +2457,21 @@ Skip these checks only under `ignore_permissions`. Require write access to the p
 
 `validation` · trigger `before_submit` · applies to Unreconcile Payment · confidence high
 
-Before submission index live links by reference type and name with later duplicates winning. Reject a selected row absent from the lookup and identify the unlinked pair and row. For matches overwrite account, party type, party, allocation and account currency even if fetched values are missing.
-
-**Conditions**
-
-- Before submission index live links by reference type and name with later duplicates winning.
-- Reject a selected row absent from the lookup and identify the unlinked pair and row.
-- For matches overwrite account, party type, party, allocation and account currency even if fetched values are missing.
-
-**Steps**
-
-1. Before submission index live links by reference type and name with later duplicates winning.
-2. Reject a selected row absent from the lookup and identify the unlinked pair and row.
-3. For matches overwrite account, party type, party, allocation and account currency even if fetched values are missing.
+Before submission the live links of the voucher are indexed by reference type and name, a later duplicate replacing an earlier one. A selected row with no live link is rejected. For each match the account, party type, party, allocated amount and account currency are overwritten from the lookup, so values supplied by the client are discarded.
 
 **Refused when**
 
-- Reject a selected row absent from the lookup and identify the unlinked pair and row.
+- A selected reference that is not currently allocated against the voucher is rejected, naming the row, reference and voucher.
 
-**Evidence** [unreconcile_payment.py L61–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L61-L62) `UnreconcilePayment.before_submit`; [unreconcile_payment.py L64–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L64-L80) `UnreconcilePayment.set_allocations_from_ledger`
+**Edge cases**
+
+- Links that come only from advance records supply no account, party or account currency, so those fields are cleared.
+- With no company on the document the lookup is empty and every row is rejected.
+- A document with no rows passes this check and submits.
+- Two rows naming the same reference are both accepted and processed.
+- The live lookup still checks the current user's permission on the voucher, even when the document ignores permissions.
+
+**Evidence** [unreconcile_payment.py L61–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L61-L62) `UnreconcilePayment.before_submit`; [unreconcile_payment.py L64–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L64-L80) `UnreconcilePayment.set_allocations_from_ledger`; [unreconcile_payment.py L370–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L370-L383) `get_linked_advances`; [unreconcile_payment.py L295–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L295-L296) `get_linked_payments_for_doc`
 
 **Tests cited** `TestUnreconcilePayment.test_01_unreconcile_invoice`
 
@@ -2590,13 +2483,9 @@ Before submission index live links by reference type and name with later duplica
 
 `integration` · trigger `api:erpnext.accounts.doctype.unreconcile_payment.unreconcile_payment.UnreconcilePayment.get_allocations_from_payment` · applies to Unreconcile Payment · confidence high
 
-Fetch linked payments using this company and voucher identity. The reference population helper appends every result without clearing earlier rows.
+The document method returns the live linked references for its company and voucher. The population helper appends every result to the allocations table without removing existing rows. The form's button clears the table before adding the returned rows.
 
-**Conditions**
-
-- The reference population helper appends every result without clearing earlier rows.
-
-**Evidence** [unreconcile_payment.py L83–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L83-L88) `UnreconcilePayment.get_allocations_from_payment`; [unreconcile_payment.py L90–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L90-L94) `UnreconcilePayment.add_references`
+**Evidence** [unreconcile_payment.py L82–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L82-L88) `UnreconcilePayment.get_allocations_from_payment`; [unreconcile_payment.py L90–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L90-L94) `UnreconcilePayment.add_references`; [unreconcile_payment.js L23–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.js#L23-L40) `<module>`
 
 ---
 
@@ -2606,15 +2495,22 @@ Fetch linked payments using this company and voucher identity. The reference pop
 
 `state` · trigger `on_submit` · applies to Unreconcile Payment · confidence high
 
-Handle legacy return exchange cancellation first. For each allocation load its target, unlink it for the specified voucher number, cancel linked exchange journals for the pair and refresh outstanding by target, account and party including schedule updates. Mark the child unlinked in storage.
+On submission the legacy return exchange check runs first. Then each selected row is processed in order: load the referenced document, unlink the voucher from it, cancel exchange journals linking the pair, refresh the referenced document's outstanding or advance total including its payment schedule, and mark the row unlinked. [E-ACC-PAY-461](/kb/rules/e-acc-pay-4/#e-acc-pay-461) to [E-ACC-PAY-465](/kb/rules/e-acc-pay-4/#e-acc-pay-465) detail these steps and [E-ACC-PAY-105](/kb/rules/e-acc-pay-1/#e-acc-pay-105) to [E-ACC-PAY-108](/kb/rules/e-acc-pay-1/#e-acc-pay-108) the legacy check.
 
 **Steps**
 
-1. Handle legacy return exchange cancellation first.
-2. For each allocation load its target, unlink it for the specified voucher number, cancel linked exchange journals for the pair and refresh outstanding by target, account and party including schedule updates.
-3. Mark the child unlinked in storage.
+1. Cancel a qualifying legacy exchange journal.
+2. For each row unlink journal, payment, ledger and invoice advance references.
+3. Cancel linked exchange journals.
+4. Refresh the reference and flag the row unlinked.
 
-**Evidence** [unreconcile_payment.py L96–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L96-L114) `UnreconcilePayment.on_submit`
+**Edge cases**
+
+- The controller defines no cancel handler, so the unlinking is not reversed by the document itself.
+- A document submitted with no rows changes nothing except for the legacy check.
+- A referenced order gets no exchange journal cancellation and has its advance paid total recomputed instead of an outstanding amount.
+
+**Evidence** [unreconcile_payment.py L96–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L96-L114) `UnreconcilePayment.on_submit`; [utils.py L878–878](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L878-L878) `cancel_exchange_gain_loss_journal`; [utils.py L2327–2330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2327-L2330) `update_voucher_outstanding`
 
 **Tests cited** `TestUnreconcilePayment.test_01_unreconcile_invoice`, `TestUnreconcilePayment.test_02_unreconcile_one_payment_among_multi_payments`, `TestUnreconcilePayment.test_03_unreconciliation_on_multi_currency_invoice`, `TestUnreconcilePayment.test_04_unreconciliation_on_multi_currency_invoice`, `TestUnreconcilePayment.test_05_unreconcile_order`, `TestUnreconcilePayment.test_unreconcile_advance_from_journal_entry`
 
@@ -2626,15 +2522,11 @@ Handle legacy return exchange cancellation first. For each allocation load its t
 
 `validation` · trigger `called-by:UnreconcilePayment.on_submit` · applies to Unreconcile Payment · confidence high
 
-Proceed only for a submitted system-generated Journal Entry of type Credit Note or Debit Note with exactly two rows. Require journal write access. Exactly one row must name a return sales or purchase invoice and the selection must include it. Use the other row as invoice and proceed to uniqueness checks only with legacy candidates. Deny the operation if journal write access fails.
+Legacy handling applies only when the voucher is a submitted, system-generated Journal Entry of type Credit Note or Debit Note with exactly two rows. Write permission on it is required. Exactly one row must name a return sales or purchase invoice and the selected references must include it. The other row is taken as the invoice side, and the uniqueness checks run only when legacy exchange journal candidates are found.
 
 **Conditions**
 
-- Proceed only for a submitted system-generated Journal Entry of type Credit Note or Debit Note with exactly two rows.
-- Require journal write access.
-- Exactly one row must name a return sales or purchase invoice and the selection must include it.
-- Use the other row as invoice and proceed to uniqueness checks only with legacy candidates.
-- Deny the operation if journal write access fails.
+- The voucher being unreconciled is a Journal Entry.
 
 **Steps**
 
@@ -2646,7 +2538,13 @@ Proceed only for a submitted system-generated Journal Entry of type Credit Note 
 
 **Refused when**
 
-- Deny the operation if journal write access fails.
+- A user without write permission on the legacy journal is refused.
+
+**Edge cases**
+
+- The write check on this journal applies even when the unreconcile document ignores permissions.
+- A journal that fails any structural test is skipped silently and normal unlinking continues.
+- The matched exchange journal is cancelled under the user's own cancel permission.
 
 **Evidence** [unreconcile_payment.py L116–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L116-L153) `UnreconcilePayment.cancel_legacy_return_exchange_journal`
 
@@ -2807,27 +2705,22 @@ Allocated = absolute value of summed account currency amounts.
 
 `calculation` · trigger `api:erpnext.accounts.doctype.unreconcile_payment.unreconcile_payment.get_linked_payments_for_doc` · applies to Unreconcile Payment · confidence high
 
-For a supplied company and non-invoice voucher identity group linked payment ledger rows from that number against other numbers by target number. Return target identity, company, account, party and account currency with absolute net amounts including zero and append advances. Missing input yields no rows. Refuse access without permission on the named voucher. The source type is not a filter and the query sets neither ordering nor a limit.
-
-**Conditions**
-
-- Return target identity, company, account, party and account currency with absolute net amounts including zero and append advances.
-- Refuse access without permission on the named voucher.
-
-**Steps**
-
-1. For a supplied company and non-invoice voucher identity group linked payment ledger rows from that number against other numbers by target number.
-2. Return target identity, company, account, party and account currency with absolute net amounts including zero and append advances.
-3. Missing input yields no rows.
-4. Refuse access without permission on the named voucher.
+For a voucher other than a sales or purchase invoice, the lookup groups the company's live payment ledger rows from that voucher against other documents by target number and returns target type and name, company, account, party type, party, account currency and the absolute summed account currency amount, keeping zero sums. Advance links for the voucher are appended.
 
 **Refused when**
 
-- Refuse access without permission on the named voucher.
+- A user without permission on the named voucher is refused.
+
+**Edge cases**
+
+- The voucher type is not part of the query filter.
+- No ordering or row limit is set.
+- The same target can appear twice, once from the payment ledger and once from advance records.
+- Missing company, type or name returns an empty list.
 
 **Formula**
 
-Allocated = absolute value of summed account currency amounts.
+Allocated = absolute value of the summed account currency amounts.
 
 **Evidence** [unreconcile_payment.py L292–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L292-L301) `get_linked_payments_for_doc`; [unreconcile_payment.py L328–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L328-L358) `get_linked_payments_for_doc`
 
@@ -2841,16 +2734,16 @@ Allocated = absolute value of summed account currency amounts.
 
 `calculation` · trigger `called-by:get_linked_payments_for_doc` · applies to Unreconcile Payment · confidence high
 
-Group linked Submit advances for the company and voucher number by target number without filtering source type. Return only positive absolute totals with target identity, company and currency without an account field. The result supplies currency under the advance field rather than the account currency key, so [E-ACC-PAY-102](/kb/rules/e-acc-pay-1/#e-acc-pay-102) may write a missing account currency.
+Advance links are the company's live advance ledger rows of event Submit from the voucher, summed by target number, returning only positive absolute totals with company, target type and name and currency. No account, party or account currency is returned.
 
-**Conditions**
+**Edge cases**
 
-- Group linked Submit advances for the company and voucher number by target number without filtering source type.
-- Return only positive absolute totals with target identity, company and currency without an account field.
+- The currency is returned as `currency`, not under the account currency key the submit step copies, so [E-ACC-PAY-102](/kb/rules/e-acc-pay-1/#e-acc-pay-102) leaves that field empty.
+- The source voucher type is not filtered.
 
 **Formula**
 
-Allocated = absolute value of summed advance amounts.
+Allocated = absolute value of the summed advance amounts.
 
 **Evidence** [unreconcile_payment.py L361–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L361-L383) `get_linked_advances`; [unreconcile_payment.py L79–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L79-L80) `UnreconcilePayment.set_allocations_from_ledger`
 
@@ -2864,26 +2757,18 @@ Allocated = absolute value of summed advance amounts.
 
 `permission` · trigger `api:erpnext.accounts.doctype.unreconcile_payment.unreconcile_payment.create_unreconcile_doc_for_selection` · applies to Unreconcile Payment · confidence high
 
-For nonempty POST selections decode JSON strings and validate every row before creation. Reject types outside Payment Entry and Journal Entry and list supported choices. Refuse a blank stringified voucher number or missing write permission with an access denial.
-
-**Conditions**
-
-- For nonempty POST selections decode JSON strings and validate every row before creation.
-- Reject types outside Payment Entry and Journal Entry and list supported choices.
-- Refuse a blank stringified voucher number or missing write permission with an access denial.
-
-**Steps**
-
-1. For nonempty POST selections decode JSON strings and validate every row before creation.
-2. Reject types outside Payment Entry and Journal Entry and list supported choices.
-3. Refuse a blank stringified voucher number or missing write permission with an access denial.
+The POST method ignores an empty selection and decodes JSON text. It checks every row before creating anything: the voucher type must be Payment Entry or Journal Entry, the voucher number is converted to text and written back into the row, and it must be non-empty and writable by the user.
 
 **Refused when**
 
-- Reject types outside Payment Entry and Journal Entry and list supported choices.
-- Refuse a blank stringified voucher number or missing write permission with an access denial.
+- Only Payment Entry and Journal Entry vouchers are accepted.
+- A blank voucher number or missing write permission on the voucher is refused.
 
-**Evidence** [unreconcile_payment.py L387–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L387-L399) `create_unreconcile_doc_for_selection`; [unreconcile_payment.py L386–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L386-L387) `<module>`; [unreconcile_payment.py L22–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L22-L22) `<module>`
+**Edge cases**
+
+- A caller passing a list sees the converted voucher numbers in that list, including when a later row fails.
+
+**Evidence** [unreconcile_payment.py L386–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L386-L398) `create_unreconcile_doc_for_selection`; [unreconcile_payment.py L22–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L22-L22) `<module>`
 
 **Tests cited** `TestUnreconcilePayment.test_create_unreconcile_doc_for_selection_respects_user_permission`
 
@@ -2895,21 +2780,14 @@ For nonempty POST selections decode JSON strings and validate every row before c
 
 `state` · trigger `api:erpnext.accounts.doctype.unreconcile_payment.unreconcile_payment.create_unreconcile_doc_for_selection` · applies to Unreconcile Payment · confidence high
 
-Create one unlink document per selection with its company and source identity. Populate live allocations and retain only exact target type and number matches. Save and submit even if filtering leaves no rows.
+After all rows pass, one unreconcile document is created per selection, without grouping, with the row's company and voucher. It loads the live allocations, keeps only those whose reference type and name equal the row's against-voucher type and number, then saves and submits, even when none remains.
 
-**Conditions**
+**Edge cases**
 
-- Create one unlink document per selection with its company and source identity.
-- Populate live allocations and retain only exact target type and number matches.
-- Save and submit even if filtering leaves no rows.
+- A selection that matches no live allocation still produces a submitted document that unlinks no reference.
+- The company comes from the request; without it the live lookup is empty.
 
-**Steps**
-
-1. Create one unlink document per selection with its company and source identity.
-2. Populate live allocations and retain only exact target type and number matches.
-3. Save and submit even if filtering leaves no rows.
-
-**Evidence** [unreconcile_payment.py L401–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L401-L415) `create_unreconcile_doc_for_selection`
+**Evidence** [unreconcile_payment.py L401–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L401-L415) `create_unreconcile_doc_for_selection`; [unreconcile_payment.py L295–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py#L295-L295) `get_linked_payments_for_doc`
 
 **Tests cited** `TestUnreconcilePayment.test_create_unreconcile_doc_for_selection_respects_user_permission`
 
@@ -2935,19 +2813,17 @@ On refresh restrict types to Payment Entry and Journal Entry and names to submit
 
 ### E-ACC-PAY-116 · Transient reconciliation
 
-`defaulting` · trigger `called-by:PaymentReconciliation.__init__,PaymentReconciliation.load_from_db` · applies to Payment Reconciliation · confidence high
+`defaulting` · trigger `called-by:PaymentReconciliation.__init__, PaymentReconciliation.load_from_db` · applies to Payment Reconciliation · confidence high
 
-After superclass construction initialize empty common, dimension and date filters and load dimensions including cost center and project. Loading creates blank party, company, accounts, dates, names, cost center and amount bounds with both limits 50. Save, insert, update and delete do nothing. Loading also resets the modification timestamp to null for document calls. Only enabled dimensions are loaded before appending cost center and project. The list, count and statistics methods return no result.
+Payment Reconciliation is a working document that is never stored. When an instance is constructed it creates three empty filter lists (common, accounting dimension and ledger posting date) and loads the enabled accounting dimensions plus `cost_center` and `project`. Loading it returns a blank record in which company, party, party type, both ledgers, cash ledger, dates, names, cost center, amount bounds and the modification timestamp are empty and `invoice_limit` and `payment_limit` are 50. Saving, database insert, database update and delete do nothing, and the list, count and statistics queries return nothing.
 
 **Conditions**
 
-- The constructor initializes filters after its superclass call. Loading resets the transient data. Persistence operations are stubs.
+- Every value the user sees comes from the request payload, not from the database.
 
-**Steps**
+**Porting notes**
 
-1. Initialize empty common, dimension and date filters and load dimensions including cost center and project.
-2. Loading creates blank party, company, accounts, dates, names, cost center and amount bounds with both limits 50.
-3. Save, insert, update and delete do nothing.
+- The persisted-document interface is stubbed out, so all state lives in the client between calls.
 
 **Evidence** [payment_reconciliation.py L72–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L72-L77) `PaymentReconciliation.__init__`; [payment_reconciliation.py L83–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L83-L109) `PaymentReconciliation.load_from_db`; [payment_reconciliation.py L111–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L111-L112) `PaymentReconciliation.save`; [payment_reconciliation.py L126–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L126-L127) `PaymentReconciliation.db_insert`; [payment_reconciliation.py L129–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L129-L130) `PaymentReconciliation.db_update`; [payment_reconciliation.py L132–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L132-L133) `PaymentReconciliation.delete`; [accounting_dimension.py L349–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L349-L382) `get_dimensions`; [payment_reconciliation.py L114–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L114-L124) `PaymentReconciliation`
 
@@ -2959,28 +2835,25 @@ After superclass construction initialize empty common, dimension and date filter
 
 ### E-ACC-PAY-117 · Selection limits
 
-`validation` · trigger `api:erpnext.accounts.doctype.payment_reconciliation.payment_reconciliation.PaymentReconciliation.get_unreconciled_entries` · applies to Payment Reconciliation · confidence high
+`validation` · trigger `api:erpnext.accounts.doctype.payment_reconciliation.payment_reconciliation.PaymentReconciliation.get_unreconciled_entries, called-by:PaymentReconciliation.reconcile, called-by:fetch_and_allocate` · applies to Payment Reconciliation · confidence high
 
-Validate payment then invoice limits before loading payments then invoices. Ignore false values and replace other inputs by integer conversion. Reject a converted negative limit and identify which limit needs a nonnegative integer. On conversion type or value failure report the same requirement for that field.
+When unreconciled entries are fetched, the service checks `payment_limit` and then `invoice_limit` before loading payments and invoices. A false value such as zero or empty is left as it is. Any other value is converted to a whole number and stored back, and a converted value below zero or a value that cannot be converted is refused with a message naming the field.
 
 **Conditions**
 
-- Validate payment then invoice limits before loading payments then invoices.
-- Reject a converted negative limit and identify which limit needs a nonnegative integer.
-
-**Steps**
-
-1. Validate payment then invoice limits before loading payments then invoices.
-2. Ignore false values and replace other inputs by integer conversion.
-3. Reject a converted negative limit and identify which limit needs a nonnegative integer.
-4. On conversion type or value failure report the same requirement for that field.
+- Payments are loaded first and invoices second.
 
 **Refused when**
 
-- Reject a converted negative limit and identify which limit needs a nonnegative integer.
-- On conversion type or value failure report the same requirement for that field.
+- A limit that converts to a negative whole number is refused, saying that field must be a non-negative integer.
+- A limit that raises a type or value error on conversion is refused with the same message.
 
-**Evidence** [payment_reconciliation.py L136–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L136-L139) `PaymentReconciliation.get_unreconciled_entries`; [payment_reconciliation.py L141–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L141-L150) `PaymentReconciliation.validate_limits`
+**Edge cases**
+
+- A fractional number between minus one and one truncates to zero, which later means no limit.
+- The fetch also runs again after a manual reconciliation ([E-ACC-PAY-135](/kb/rules/e-acc-pay-2/#e-acc-pay-135)) and inside the automatic reconciliation job, whose instance has both limits set to 1000.
+
+**Evidence** [payment_reconciliation.py L136–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L136-L139) `PaymentReconciliation.get_unreconciled_entries`; [payment_reconciliation.py L141–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L141-L150) `PaymentReconciliation.validate_limits`; [process_payment_reconciliation.py L121–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L121-L123) `get_pr_instance`; [process_payment_reconciliation.py L348–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L348-L349) `fetch_and_allocate`; [payment_reconciliation.py L623–623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L623-L623) `PaymentReconciliation.reconcile`
 
 **Tests cited** `TestPaymentReconciliation.test_payment_reconciliation_limits_validation`
 
@@ -2990,22 +2863,27 @@ Validate payment then invoice limits before loading payments then invoices. Igno
 
 ### E-ACC-PAY-118 · Payment priority
 
-`defaulting` · trigger `called-by:PaymentReconciliation.get_unreconciled_entries` · applies to Payment Reconciliation · confidence high
+`defaulting` · trigger `called-by:PaymentReconciliation.get_unreconciled_entries, called-by:reconcile` · applies to Payment Reconciliation · confidence high
 
-Check mandatory filters, concatenate payment entries then journals then return notes only for Customer or Supplier. Apply a truthy payment limit before sorting ascending by posting date with today for missing dates. Replace the payment grid and overwrite each advance indicator from `book_advance_payments_in_separate_party_account`.
+To list unmatched payments the service first checks the mandatory selections ([E-ACC-PAY-137](/kb/rules/e-acc-pay-2/#e-acc-pay-137)). It then joins, in this order, payment entry candidates, journal candidates and, only when the party type is Customer or Supplier, return invoice candidates. When `payment_limit` is set, the joined list is cut to that many entries before it is sorted, so payment entries take precedence over journals and journals over returns. The kept entries are sorted by posting date ascending, using today for a missing date, and replace the payments grid. Each grid row gets `is_advance` from the candidate's `book_advance_payments_in_separate_party_account` value.
 
 **Conditions**
 
-- Check mandatory filters, concatenate payment entries then journals then return notes only for Customer or Supplier.
-- Apply a truthy payment limit before sorting ascending by posting date with today for missing dates.
+- Return notes are sought only for Customer and Supplier.
 
 **Steps**
 
-1. Check mandatory filters, concatenate payment entries then journals then return notes only for Customer or Supplier.
-2. Apply a truthy payment limit before sorting ascending by posting date with today for missing dates.
-3. Replace the payment grid and overwrite each advance indicator from `book_advance_payments_in_separate_party_account`.
+1. Check the mandatory selections.
+2. Collect payment entries, then journals, then return notes.
+3. Cut to the payment limit.
+4. Sort by posting date.
+5. Rebuild the payments grid.
 
-**Evidence** [payment_reconciliation.py L152–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L152-L172) `PaymentReconciliation.get_nonreconciled_payment_entries`; [payment_reconciliation.py L376–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L376-L382) `PaymentReconciliation.add_payment_entries`
+**Edge cases**
+
+- Journal and return candidates carry no `book_advance_payments_in_separate_party_account` value, so their rows end with an empty `is_advance`, discarding the advance marker the journal query returned.
+
+**Evidence** [payment_reconciliation.py L152–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L152-L172) `PaymentReconciliation.get_nonreconciled_payment_entries`; [payment_reconciliation.py L376–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L376-L382) `PaymentReconciliation.add_payment_entries`; [payment_reconciliation.py L279–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L279-L279) `PaymentReconciliation.get_jv_entries`; [process_payment_reconciliation.py L418–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L418-L418) `reconcile`
 
 **Tests cited** `TestPaymentReconciliation.test_cr_note_payment_limit_filter`
 

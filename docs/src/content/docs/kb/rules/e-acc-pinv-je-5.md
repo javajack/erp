@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PINV-JE: rules 481 to 600"
+title: "E-ACC-PINV-JE: rules 485 to 604"
 description: "Rule catalogue for Purchase invoice, journal entry, revaluation and related, part 5 of 7."
 sidebar:
   hidden: true
@@ -9,62 +9,6 @@ pagefind: true
 
 
 Part 5 of 7 for [Purchase invoice, journal entry, revaluation and related](/kb/accounting/e-acc-pinv-je/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-acc-pinv-je-481"></a>
-
-### E-ACC-PINV-JE-481 · Purchase Invoice access for Manufacturing Manager, Quality Manager, Stock Manager
-
-`permission` · trigger `metadata` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice permission table grants select at the default permission level to Manufacturing Manager, Quality Manager, Stock Manager.
-
-**Conditions**
-
-- The applicable role is Manufacturing Manager or Quality Manager or Stock Manager.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L1724–1795](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L1724-L1795) `<module>`
-
----
-
-<a id="e-acc-pinv-je-482"></a>
-
-### E-ACC-PINV-JE-482 · Purchase Invoice · naming series
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `naming_series` (Select, choices ACC-PINV-.YYYY.-, ACC-PINV-RET-.YYYY.-, required, excluded from copying, set once).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L216–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L216-L227) `<module>`
-
----
-
-<a id="e-acc-pinv-je-483"></a>
-
-### E-ACC-PINV-JE-483 · Purchase Invoice · supplier name
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `supplier_name` (Data, read-only, fetched from supplier.`supplier_name`). Display this field when supplier is set.
-
-**Conditions**
-
-- Display this field when supplier is set.
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L240–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L240-L251) `<module>`
-
----
-
-<a id="e-acc-pinv-je-484"></a>
-
-### E-ACC-PINV-JE-484 · Purchase Invoice · tax id
-
-`data-model` · trigger `client` · applies to Purchase Invoice · confidence high
-
-The Purchase Invoice form defines `tax_id` (Read Only, read-only, fetched from supplier.`tax_id`).
-
-**Evidence** [purchase_invoice.py L86–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L86-L86) `<module>`; [purchase_invoice.json L252–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json#L252-L259) `<module>`
-
----
 
 <a id="e-acc-pinv-je-485"></a>
 
@@ -1761,5 +1705,65 @@ The Purchase Invoice Item form defines `base_rate_with_margin` (Currency, curren
 - Display this field when `margin_type` is set and `price_list_rate` is set and `margin_rate_or_amount` is set.
 
 **Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L892–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L892-L900) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-601"></a>
+
+### E-ACC-PINV-JE-601 · Purchase Invoice Item · apply tds
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `apply_tds` (Check, default 1).
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L908–914](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L908-L914) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-602"></a>
+
+### E-ACC-PINV-JE-602 · Purchase Invoice Item · serial and batch bundle
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `serial_and_batch_bundle` (Link, target Serial and Batch Bundle, excluded from copying). Display this field when `use_serial_batch_fields` is 0 or docstatus is 1.
+
+**Conditions**
+
+- Display this field when `use_serial_batch_fields` is 0 or docstatus is 1.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L915–924](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L915-L924) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-603"></a>
+
+### E-ACC-PINV-JE-603 · Purchase Invoice Item · rejected serial and batch bundle
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `rejected_serial_and_batch_bundle` (Link, target Serial and Batch Bundle, excluded from copying). Display this field when `use_serial_batch_fields` is 0 or docstatus is 1.
+
+**Conditions**
+
+- Display this field when `use_serial_batch_fields` is 0 or docstatus is 1.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L925–934](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L925-L934) `<module>`
+
+---
+
+<a id="e-acc-pinv-je-604"></a>
+
+### E-ACC-PINV-JE-604 · Purchase Invoice Item · add serial batch bundle
+
+`data-model` · trigger `client` · applies to Purchase Invoice Item · confidence high
+
+The Purchase Invoice Item form defines `add_serial_batch_bundle` (Button). Display this field when `use_serial_batch_fields` is 0 and docstatus is 0.
+
+**Conditions**
+
+- Display this field when `use_serial_batch_fields` is 0 and docstatus is 0.
+
+**Evidence** [purchase_invoice_item.py L8–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.py#L8-L8) `<module>`; [purchase_invoice_item.json L942–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json#L942-L947) `<module>`
 
 ---

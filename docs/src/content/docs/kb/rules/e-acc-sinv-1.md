@@ -1,6 +1,6 @@
 ---
 title: "E-ACC-SINV: rules 001 to 120"
-description: "Rule catalogue for Sales invoice and point of sale, part 1 of 7."
+description: "Rule catalogue for Sales invoice and point of sale, part 1 of 8."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 7 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 8 for [Sales invoice and point of sale](/kb/accounting/e-acc-sinv/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-acc-sinv-001"></a>
 
@@ -58,17 +58,19 @@ When the invoice type changes, any submitted opening marked Open blocks either d
 
 `validation` · trigger `validate` · applies to POS Settings · confidence high
 
-Before switching to Sales Invoice, find up to 10 submitted POS invoices without `consolidated_invoice`. An empty result permits the change.
+Before the POS Settings invoice type is switched to Sales Invoice, the system looks up, across all companies, at most 10 submitted POS invoices whose `consolidated_invoice` is not set. If none is found the change is permitted; otherwise the save is refused and the found invoices are listed by name. A switch in the other direction, to POS Invoice, does not run this lookup.
 
 **Conditions**
 
-- Before switching to Sales Invoice, find up to 10 submitted POS invoices without `consolidated_invoice`.
+- The invoice type differs from the previously saved value.
+- No submitted POS Opening Entry has status Open.
+- The new `invoice_type` is Sales Invoice.
 
 **Refused when**
 
-- If any remain, identify them and require consolidation through closing or a merge log first.
+- If any submitted POS invoice is still unconsolidated, the save is refused; the user is told to consolidate the listed invoices through a POS Closing Entry or a POS Invoice Merge Log first.
 
-**Evidence** [pos_settings.py L90–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L90-L91) `POSSettings.validate_invoice_type`; [pos_settings.py L93–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L93-L108) `POSSettings.validate_unconsolidated_pos_invoices`
+**Evidence** [pos_settings.py L90–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L90-L91) `POSSettings.validate_invoice_type`; [pos_settings.py L93–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L93-L108) `POSSettings.validate_unconsolidated_pos_invoices`; [pos_settings.py L78–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L78-L91) `POSSettings.validate_invoice_type`
 
 **Tests cited** `TestPOSClosingEntry.test_invoice_type_switch_requires_all_pos_invoices_to_be_consolidated`, `TestPOSSettings.test_invoice_type_cannot_switch_to_sales_invoice_with_unconsolidated_pos_invoices`
 
@@ -168,11 +170,11 @@ Resolve each stored field name against eligible Item fields. The option must exa
 
 ### E-ACC-SINV-008 · Eligible Item metadata
 
-`permission` · trigger `called-by:get_pos_search_field_options` · applies to POS Settings · confidence high
+`permission` · trigger `called-by:get_pos_search_field_options and POSSettings.validate_pos_search_fields` · applies to POS Settings · confidence high
 
 Keep Item fields of type Data, Link, Dynamic Link, Long Text, Select, Small Text, Text or Text Editor in metadata order. Exclude `naming_series`, `item_code`, `item_name`, `stock_uom`, `asset_naming_series`, `default_material_request_type`, `valuation_method`, `warranty_period`, `weight_uom`, `batch_number_series`, `serial_no_series`, `purchase_uom`, `customs_tariff_number`, `sales_uom`, `deferred_revenue_account`, `deferred_expense_account`, `quality_inspection_template`, route, slideshow, `website_image_alt`, thumbnail and `web_long_description`.
 
-**Evidence** [pos_settings.py L11–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L11-L46) `<module>`; [pos_settings.py L179–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L179-L184) `get_searchable_item_fields`
+**Evidence** [pos_settings.py L11–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L11-L46) `<module>`; [pos_settings.py L179–184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L179-L184) `get_searchable_item_fields`; [pos_settings.py L152–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L152-L156) `POSSettings.validate_pos_search_fields`; [pos_settings.py L193–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_settings/pos_settings.py#L193-L199) `get_pos_search_field_options`
 
 **Tests cited** `TestPOSSettings.test_excluded_search_field_is_not_allowed`, `TestPOSSettings.test_search_field_of_unsearchable_type_is_not_allowed`
 
@@ -273,20 +275,25 @@ Check only an existing profile changing to disabled. Look for an Open opening by
 
 `validation` · trigger `validate` · applies to POS Profile · confidence high
 
-For each user row find other enabled profiles in the company marking that user default. A nondefault row with no alternative generates a warning suggesting the row be marked default. Otherwise leave the choice alone. A user marked as default cannot have another enabled default in the same company. The error identifies the first matching alternative without explicit ordering or a limit.
+For every user row of a POS Profile, the system looks for other profiles of the same company (excluding this one, and only those not disabled) in which that user is marked as default. If the row is marked default and such a profile exists, the save is refused, naming the first profile returned by the query. If the row is not marked default and no such profile exists, only a warning is shown, asking to check the default box on that row. In the two other combinations nothing happens.
 
 **Conditions**
 
-- For each user row find other enabled profiles in the company marking that user default.
-- Otherwise leave the choice alone.
+- Runs for each row of `applicable_for_users`; there is no condition on whether the profile being saved is itself disabled.
 
 **Refused when**
 
 - A default row with an existing alternative fails and identifies that profile and user.
 
+**Edge cases**
+
+- A row with a blank user matches no other row in the equality lookup, so a blank row not marked default always raises the warning, and a blank row marked default is never refused.
+- The same user listed twice as default inside the profile being saved is not detected by this check, because that profile is excluded from the lookup.
+
 **Porting notes**
 
-- Separate reads do not serialize concurrent default assignments.
+- The read is not locked, so two concurrent saves can both make a profile the default for the same user.
+- The query has no ordering, so which conflicting profile is named is unspecified.
 
 **Evidence** [pos_profile.py L121–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L121-L145) `POSProfile.validate_default_profile`
 
@@ -409,21 +416,22 @@ Look up each mode’s default account for the profile company and collect links 
 
 `defaulting` · trigger `on_update/on_trash` · applies to POS Profile · confidence high
 
-On update or deletion clear the `is_pos` default and read all default profile user rows. Set it to 1 for each named user and globally for a blank user. Deletion requests exclusion of the current profile.
+After a POS Profile is saved (including first creation) and when one is deleted, the system first removes every stored `is_pos` default and then reads the user of every POS Profile User row marked default, across all profiles. For each non-blank user it stores the user default `is_pos` as 1; a blank user on such a row stores the global default `is_pos` as 1. On deletion the code tries to leave out the profile being deleted.
 
 **Conditions**
 
-- Set it to 1 for each named user and globally for a blank user.
+- No condition on company or on whether a profile is disabled: rows of disabled profiles also count.
 
 **Steps**
 
-1. On update or deletion clear the `is_pos` default and read all default profile user rows.
-2. Set it to 1 for each named user and globally for a blank user.
-3. Deletion requests exclusion of the current profile.
+1. Clear the `is_pos` default for all users and globally.
+2. Select the user of all POS Profile User rows whose default flag is 1.
+3. On deletion only, add the filter that the row name differs from the profile name.
+4. Store `is_pos` = 1 per selected user, or globally for a blank user.
 
 **Edge cases**
 
-- The deletion predicate compares the child name to the profile name. The query does not filter disabled profiles.
+- The deletion filter compares the child row name (`pfu.name`) with the profile name, so it excludes nothing in practice: users who had the deleted profile as default, whose rows still exist while the deletion hook runs, keep `is_pos` set.
 
 **Evidence** [pos_profile.py L224–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L224-L225) `POSProfile.on_update`; [pos_profile.py L227–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L227-L228) `POSProfile.on_trash`; [pos_profile.py L230–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L230-L246) `POSProfile.set_defaults`
 
@@ -435,20 +443,20 @@ On update or deletion clear the `is_pos` default and read all default profile us
 
 ### E-ACC-SINV-020 · Resolve profile item scope
 
-`permission` · trigger `called-by:get_item_group_condition` · applies to POS Profile · confidence high
+`permission` · trigger `called-by:get_parent_item_group, get_item_group_condition and item_group_query on the point of sale page` · applies to POS Profile · confidence high
 
-Load the cached profile and collect nodes under each configured item group, intersecting with the permitted nodes only when permissions supply a nonempty list. If the result is empty but permitted nodes exist, use all permitted nodes. Return distinct raw names with no guaranteed order.
+The item groups in scope for a POS Profile are computed as follows. For every item group row of the cached profile, the group itself and all its descendants are collected; when the session user has permitted item groups, only the collected names inside that permitted list are kept. If nothing was collected (no rows on the profile, or no overlap) and the user has a permitted list, the whole permitted list is used. The result is a de-duplicated list of raw names in no guaranteed order, and it is empty when the profile has no item groups and the user has no restriction.
 
 **Conditions**
 
-- Load the cached profile and collect nodes under each configured item group, intersecting with the permitted nodes only when permissions supply a nonempty list.
-- If the result is empty but permitted nodes exist, use all permitted nodes.
+- The permitted list is empty when the user has no document-level permission on Item Group, in which case no intersection is applied.
 
 **Edge cases**
 
-- Even a disjoint configured scope falls back to the permitted list.
+- A profile scope that does not overlap the permitted groups at all falls back to everything the user is permitted, not to nothing.
+- An empty result is how callers learn that no item group restriction applies.
 
-**Evidence** [pos_profile.py L249–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L249-L271) `get_item_groups`
+**Evidence** [pos_profile.py L249–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L249-L271) `get_item_groups`; [point_of_sale.py L338–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L338-L338) `get_item_group_condition`; [point_of_sale.py L144–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L144-L144) `get_parent_item_group`; [point_of_sale.py L352–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L352-L355) `item_group_query`
 
 ---
 
@@ -456,16 +464,15 @@ Load the cached profile and collect nodes under each configured item group, inte
 
 ### E-ACC-SINV-021 · Expand group permissions
 
-`permission` · trigger `called-by:get_item_groups` · applies to POS Profile · confidence high
+`permission` · trigger `called-by:get_item_groups; get_child_nodes is also called by api:erpnext.selling.page.point_of_sale.point_of_sale.get_pos_profile_data to expand the profile customer groups` · applies to POS Profile · confidence high
 
-Return an empty list when no documents are expressly permitted. For each permitted leaf append its name. For a group include every node whose left bound is at least the root’s and right bound at most the root’s, ordered by ascending left bound, including the root.
+The permitted nodes of a tree type are built from the documents the session user is explicitly permitted to see. With no such permissions the list is empty. A permitted leaf contributes its own name; a permitted group contributes itself and every node inside its left and right bounds, ordered by left bound. The same expansion of a root into itself and its descendants is used to replace the POS Profile customer group rows when the point of sale page loads the profile.
 
 **Conditions**
 
-- Return an empty list when no documents are expressly permitted.
-- For each permitted leaf append its name.
+- Each permitted node is expanded only if its group flag is set.
 
-**Evidence** [pos_profile.py L274–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L274-L287) `get_permitted_nodes`; [pos_profile.py L290–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L290-L296) `get_child_nodes`
+**Evidence** [pos_profile.py L274–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L274-L287) `get_permitted_nodes`; [pos_profile.py L290–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_profile/pos_profile.py#L290-L296) `get_child_nodes`; [point_of_sale.py L561–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/page/point_of_sale/point_of_sale.py#L561-L572) `get_pos_profile_data`
 
 ---
 
@@ -496,7 +503,7 @@ Use the session user and supplied company or user default. Return an empty mappi
 
 `state` · trigger `validate/on_submit/on_cancel` · applies to POS Opening Entry · confidence high
 
-Validate the profile and cashier, exclusive assignments, balances and accounts before deriving status. Draft is the baseline. Submitted openings are Open without a closing link and Closed with one. Cancellation means Cancelled. Submission and cancellation request persistence and cancellation broadcasts the operation on the opening-specific channel.
+A POS Opening Entry is validated for profile and cashier, exclusive assignment, balance rows and payment accounts, and then its status is derived: Draft before submission, Open when submitted without a `pos_closing_entry`, Closed when submitted with one, and Cancelled when cancelled. Submission and cancellation write the status straight to the database. A change of status on an already saved entry also adds a timeline label comment, except for the change to Cancelled. Cancellation additionally publishes a realtime message with operation Cancelled on the channel named after the opening entry.
 
 **Conditions**
 
@@ -511,7 +518,11 @@ Validate the profile and cashier, exclusive assignments, balances and accounts b
 4. Cancellation means Cancelled.
 5. Submission and cancellation request persistence and cancellation broadcasts the operation on the opening-specific channel.
 
-**Evidence** [pos_opening_entry.py L38–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L38-L44) `POSOpeningEntry.validate`; [pos_opening_entry.py L133–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L133-L134) `POSOpeningEntry.on_submit`; [pos_opening_entry.py L139–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L139-L145) `POSOpeningEntry.on_cancel`; [status_updater.py L167–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L167-L172) `<module>`
+**Edge cases**
+
+- A brand-new unsaved document keeps its current status, and is set to Draft explicitly only when it is an amendment.
+
+**Evidence** [pos_opening_entry.py L38–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L38-L44) `POSOpeningEntry.validate`; [pos_opening_entry.py L133–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L133-L134) `POSOpeningEntry.on_submit`; [pos_opening_entry.py L139–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L139-L145) `POSOpeningEntry.on_cancel`; [status_updater.py L167–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L167-L172) `<module>`; [status_updater.py L215–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L215-L234) `StatusUpdater.set_status`
 
 **Tests cited** `TestPOSOpeningEntry.test_pos_opening_entry`, `TestPOSOpeningEntry.test_cancel_pos_opening_entry_without_invoices`
 
@@ -667,17 +678,27 @@ For every named opening mode require a default account for the opening company. 
 
 `validation` · trigger `before_cancel` · applies to POS Opening Entry · confidence high
 
-Query the session invoice service from the opening timestamp through the current instant for the opening profile and user. Permit cancellation only when its invoice list is empty. The service checks profile and Sales Invoice access first and also checks POS Invoice access in receipt mode.
+Cancelling a POS Opening Entry is refused while its session still has invoices that no closing has taken. The invoices counted are those owned by the entry user, submitted, flagged as point of sale, for the same POS Profile, whose posting date and time lie between the opening `period_start_date` and the current moment, both bounds included. Sales invoices count only when `is_created_using_pos` is set and `pos_closing_entry` is empty; POS invoices count only when the POS Settings invoice type is POS Invoice and `consolidated_invoice` is empty.
 
 **Conditions**
 
-- Permit cancellation only when its invoice list is empty.
+- Runs before cancellation.
+- The session user needs access to the POS Profile and to Sales Invoice, and also to POS Invoice in POS Invoice mode, because the invoice lookup checks these permissions.
+
+**Settings**
+
+- POS Settings `invoice_type` decides whether POS invoices are counted in addition to sales invoices.
 
 **Refused when**
 
 - If invoices remain, tell the operator that unconsolidated transactions block cancellation.
 
-**Evidence** [pos_opening_entry.py L136–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L136-L137) `POSOpeningEntry.before_cancel`; [pos_opening_entry.py L147–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L147-L157) `POSOpeningEntry.check_poe_is_cancellable`; [pos_closing_entry.py L323–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L323-L332) `<module>`
+**Edge cases**
+
+- An invoice back-dated before the period start, or one owned by another user, does not block the cancellation.
+- The company is not part of the invoice filter.
+
+**Evidence** [pos_opening_entry.py L136–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L136-L137) `POSOpeningEntry.before_cancel`; [pos_opening_entry.py L147–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py#L147-L157) `POSOpeningEntry.check_poe_is_cancellable`; [pos_closing_entry.py L323–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L323-L332) `<module>`; [pos_closing_entry.py L493–532](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L493-L532) `build_invoice_query`
 
 **Tests cited** `TestPOSOpeningEntry.test_cancel_pos_opening_entry_without_invoices`, `TestPOSOpeningEntry.test_cancel_pos_opening_entry_with_invoice`
 
@@ -868,6 +889,11 @@ Compare session results through the current instant, starting at the closing per
 
 - Missing names block submission. Show the first 10, the remaining count if positive and instructions to rebuild the closing.
 
+**Edge cases**
+
+- The comparison is by invoice name only, with the names from both reference tables merged, so a name present in either table counts for a session invoice of either document type.
+- Extra rows that are not session invoices are not rejected by this check.
+
 **Porting notes**
 
 - Names are compared without document types. Sales after this read can race the close.
@@ -884,20 +910,23 @@ Compare session results through the current instant, starting at the closing per
 
 `state` · trigger `on_submit` · applies to POS Closing Entry · confidence high
 
-Start consolidation, then broadcast Closed with the closing document on the linked opening channel. Directly set each referenced Sales Invoice closing link to this closing name. This hook does not wait for a queued merge.
+When a POS Closing Entry is submitted, the system first starts consolidation of its invoices. It then publishes a realtime message on the channel of the linked POS Opening Entry saying the session is Closed, and finally writes this closing name into the `pos_closing_entry` field of every Sales Invoice listed in `sales_invoices`, directly in the database. When the list handed to consolidation holds 10 or more invoices, consolidation is only queued and the closing is marked Queued, so the message and the Sales Invoice links are written before the merge has run.
 
 **Conditions**
 
-- The closing has reached submission.
-- Only the listed direct invoices receive closing links.
+- The POS Closing Entry is being submitted.
 
 **Steps**
 
-1. Start consolidation, then broadcast Closed with the closing document on the linked opening channel.
-2. Directly set each referenced Sales Invoice closing link to this closing name.
-3. This hook does not wait for a queued merge.
+1. Consolidate the invoices, at once or as a queued job.
+2. Publish the Closed message with the closing document.
+3. Set the closing link on each listed Sales Invoice.
 
-**Evidence** [pos_closing_entry.py L235–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L235-L243) `POSClosingEntry.on_submit`; [pos_closing_entry.py L293–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L293-L297) `POSClosingEntry.update_sales_invoices_closing_entry`
+**Porting notes**
+
+- The direct field write runs no Sales Invoice validation and does not wait for a queued merge.
+
+**Evidence** [pos_closing_entry.py L235–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L235-L243) `POSClosingEntry.on_submit`; [pos_closing_entry.py L293–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L293-L297) `POSClosingEntry.update_sales_invoices_closing_entry`; [pos_invoice_merge_log.py L569–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L569-L580) `consolidate_pos_invoices`
 
 **Tests cited** `TestPOSClosingEntry.test_pos_closing_entry`, `TestPOSClosingEntry.test_closing_entries_with_sales_invoice`
 
@@ -938,17 +967,26 @@ Expose the stuck flag on load only for Queued status with no running merge job. 
 
 `validation` · trigger `before_cancel/on_cancel` · applies to POS Closing Entry · confidence high
 
-Before cancellation skip the profile check only for retryable closings. On cancellation invoke unconsolidation and directly clear each referenced Sales Invoice closing link.
+Before a POS Closing Entry is cancelled, the system checks that no POS Opening Entry with status Open exists for the same POS profile; this check is skipped for a closing that may be retried. On cancellation it reverses the consolidation through the merge logs that point to this closing and then clears the `pos_closing_entry` field of every listed Sales Invoice. When `pos_invoices` has 10 or more rows the reversal is queued and the closing is marked Queued, yet the Sales Invoice links are still cleared at once.
 
 **Conditions**
 
-- Before cancellation skip the profile check only for retryable closings.
+- The POS Closing Entry is being cancelled.
+- The open-session check applies only when the closing is not eligible for retry.
 
 **Refused when**
 
-- For an ordinary cancellation an Open session on the profile requires closing or cancelling that opening first.
+- An ordinary cancellation is refused while the POS profile has an Open POS Opening Entry, and the user is told to close the POS or cancel that opening entry first.
 
-**Evidence** [pos_closing_entry.py L248–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L248-L250) `POSClosingEntry.before_cancel`; [pos_closing_entry.py L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L252-L255) `POSClosingEntry.on_cancel`; [pos_closing_entry.py L293–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L293-L297) `POSClosingEntry.update_sales_invoices_closing_entry`; [pos_closing_entry.py L299–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L299-L306) `POSClosingEntry.check_pce_is_cancellable`
+**Edge cases**
+
+- The open-session lookup filters only by profile and status, not by user or company.
+
+**Porting notes**
+
+- The queued path lets the cancellation ignore the links from POS Invoice Merge Log and Sales Invoice.
+
+**Evidence** [pos_closing_entry.py L248–250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L248-L250) `POSClosingEntry.before_cancel`; [pos_closing_entry.py L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L252-L255) `POSClosingEntry.on_cancel`; [pos_closing_entry.py L293–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L293-L297) `POSClosingEntry.update_sales_invoices_closing_entry`; [pos_closing_entry.py L299–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L299-L306) `POSClosingEntry.check_pce_is_cancellable`; [pos_invoice_merge_log.py L583–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L583-L593) `unconsolidate_pos_invoices`
 
 **Tests cited** `TestPOSClosingEntry.test_cancelling_of_pos_closing_entry`, `TestPOSClosingEntry.test_failed_cancel_keeps_closing_entry_submitted`
 
@@ -958,7 +996,7 @@ Before cancellation skip the profile check only for retryable closings. On cance
 
 ### E-ACC-SINV-042 · Retry a failed close or reversal
 
-`automation` · trigger `api:erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry.POSClosingEntry.retry` · applies to POS Closing Entry · confidence high
+`automation` · trigger `api:erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry.POSClosingEntry.retry (POST, from the Retry button of the form)` · applies to POS Closing Entry · confidence high
 
 On POST reload the closing. A cancelled document requires cancel permission and a cancellable profile before unconsolidation. Other eligible documents require submit permission and a new completeness check before consolidation. Retry does not directly repeat the opening broadcast or update the closing references on direct sales.
 
@@ -978,7 +1016,7 @@ On POST reload the closing. A cancelled document requires cancel permission and 
 - A draft or ineligible status is refused with the failed or abandoned queue requirement.
 - Lack of the relevant cancel or submit right denies the retry.
 
-**Evidence** [pos_closing_entry.py L257–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L257-L272) `POSClosingEntry.retry`; [pos_closing_entry.py L235–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L235-L243) `POSClosingEntry.on_submit`; [pos_closing_entry.py L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L252-L255) `POSClosingEntry.on_cancel`
+**Evidence** [pos_closing_entry.py L257–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L257-L272) `POSClosingEntry.retry`; [pos_closing_entry.py L235–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L235-L243) `POSClosingEntry.on_submit`; [pos_closing_entry.py L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L252-L255) `POSClosingEntry.on_cancel`; [pos_closing_entry.js L36–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.js#L36-L65) `<module>`
 
 **Tests cited** `TestPOSClosingEntry.test_retry_runs_only_on_failed_closing_entry`, `TestPOSClosingEntry.test_retry_refuses_session_invoices_sold_after_failed_consolidation`, `TestPOSClosingEntry.test_failed_background_cancel_is_marked_failed_and_can_be_retried`
 
@@ -986,22 +1024,23 @@ On POST reload the closing. A cancelled document requires cancel permission and 
 
 <a id="e-acc-sinv-043"></a>
 
-### E-ACC-SINV-043 · Maintain opening backlink
+### E-ACC-SINV-043 · Maintain opening backlink and session status
 
-`state` · trigger `called-by:create_merge_logs` · applies to POS Closing Entry · confidence high
+`state` · trigger `called-by:create_merge_logs and cancel_merge_logs` · applies to POS Closing Entry · confidence high
 
-Load the linked opening, set its closing reference to this name or clear it when `for_cancel` is true. Recompute status and save the opening.
+After consolidation succeeds, the linked POS Opening Entry receives this closing name in its `pos_closing_entry` field. After the consolidation has been reversed (`for_cancel` true) the field is emptied. In both cases the opening entry recomputes its status and is saved: a submitted opening with a closing link is Closed and a submitted opening without one is Open.
 
 **Conditions**
 
-- Load the linked opening, set its closing reference to this name or clear it when `for_cancel` is true.
+- The call comes from the step that finishes consolidation or its reversal for a closing entry.
 
 **Steps**
 
-1. Load the linked opening, set its closing reference to this name or clear it when `for_cancel` is true.
-2. Recompute status and save the opening.
+1. Load the linked opening entry.
+2. Set or empty the closing link.
+3. Recompute the status and save.
 
-**Evidence** [pos_closing_entry.py L287–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L287-L291) `POSClosingEntry.update_opening_entry`
+**Evidence** [pos_closing_entry.py L287–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L287-L291) `POSClosingEntry.update_opening_entry`; [status_updater.py L167–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/status_updater.py#L167-L172) `<module>`; [pos_invoice_merge_log.py L644–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L644-L647) `create_merge_logs.merge_and_close`; [pos_invoice_merge_log.py L687–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L687-L690) `cancel_merge_logs.merge_cancel_and_close`
 
 **Tests cited** `TestPOSClosingEntry.test_pos_closing_entry`, `TestPOSClosingEntry.test_cancelling_of_pos_closing_entry`
 
@@ -1097,7 +1136,7 @@ Read payment children for either invoice type and any requested parent name, ord
 
 ### E-ACC-SINV-048 · Select the source of change
 
-`defaulting` · trigger `called-by:get_payments` · applies to POS Closing Entry · confidence high
+`defaulting` · trigger `called-by:get_payments and get_change_by_payment_row (return mapping)` · applies to POS Closing Entry · confidence high
 
 Prefer the first cash row on the change account. Otherwise take the first row on that account, then the first cash row anywhere. Return no row if neither matches.
 
@@ -1112,7 +1151,7 @@ Prefer the first cash row on the change account. Otherwise take the first row on
 2. Otherwise take the first row on that account, then the first cash row anywhere.
 3. Return no row if neither matches.
 
-**Evidence** [pos_closing_entry.py L392–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L392-L400) `get_change_payment_row`
+**Evidence** [pos_closing_entry.py L392–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L392-L400) `get_change_payment_row`; [sales_and_purchase_return.py L1986–1999](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/sales_and_purchase_return.py#L1986-L1999) `get_change_by_payment_row`
 
 **Tests cited** `TestPOSClosingEntry.test_change_is_taken_once_from_modes_sharing_an_account`, `TestPOSClosingEntry.test_change_is_taken_from_the_mode_on_the_change_account`, `TestPOSClosingEntry.test_change_is_taken_after_the_cash_account_changes`, `TestPOSClosingEntry.test_change_is_taken_when_the_change_account_differs`
 
@@ -1136,6 +1175,12 @@ For each invoice with nonzero numeric change subtract it once from the selected 
 1. For each invoice with nonzero numeric change subtract it once from the selected tender if available.
 2. Sum numeric adjusted amounts by mode across all groups without rounding or conversion.
 3. Empty input yields an empty list.
+
+**Edge cases**
+
+- When an invoice has change but no tender row qualifies to carry it, nothing is deducted for that invoice.
+- A mode whose rows net to zero still appears with a zero amount.
+- The change is deducted even if it exceeds the selected row, leaving a negative amount for that row.
 
 **Formula**
 
@@ -1192,7 +1237,8 @@ Create an unsaved closing with opening reference, start, profile, user and compa
 
 **Edge cases**
 
-- This server builder does not add the opening float.
+- The server builder does not add the opening float to the expected amounts and sets no closing amount.
+- Within the application the only callers found are tests; the form fills the same tables in the browser.
 
 **Porting notes**
 
@@ -1283,7 +1329,7 @@ Use group validation only when grouping by Customer Group. Otherwise each child 
 
 `validation` · trigger `validate` · applies to POS Invoice Merge Log · confidence high
 
-Require a selected customer group and expand it to include all descendants. Find customers from the distinct row customer names whose stored group lies outside that set. Reject the first corresponding row. Only customers returned by the exclusion query can fail this check. A missing customer record is not itself reported here.
+When invoices are merged by Customer Group, a customer group must be selected. The allowed groups are that group plus its descendants; the descendant lookup returns nothing for a leaf and applies the session user read permissions on Customer Group. Among the distinct customers of the rows, those whose stored customer group is outside the allowed groups are found, and the first row carrying such a customer is refused.
 
 **Conditions**
 
@@ -1294,7 +1340,12 @@ Require a selected customer group and expand it to include all descendants. Find
 - An absent group requires a selection.
 - An out-of-scope customer is reported with the row, invoice and required group.
 
-**Evidence** [pos_invoice_merge_log.py L81–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L81-L103) `POSInvoiceMergeLog.validate_customer_group`
+**Edge cases**
+
+- Because the descendant lookup is permission filtered, a descendant group the user cannot see is treated as outside the group and its customers are refused.
+- Only customers returned by the exclusion query fail; a customer record that does not exist is not reported by this check.
+
+**Evidence** [pos_invoice_merge_log.py L81–103](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L81-L103) `POSInvoiceMergeLog.validate_customer_group`; [nestedset.py L455–470](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L455-L470) `get_descendants_of`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_customer_group_merge_refuses_invoice_of_customer_outside_group`
 
@@ -1349,20 +1400,25 @@ For a return with an original outside the current reference list require the ori
 
 `state` · trigger `on_submit` · applies to POS Invoice Merge Log · confidence high
 
-Load cached receipts and separate exact return flags 0 and 1. Process sales first when present, then partition and post returns when present. Save the log before updating source links.
+On submission of a merge log, the referenced POS invoices are loaded (from the document cache) and divided into sales (`is_return` 0) and returns (`is_return` 1). Sales, if any, are first merged into one consolidated Sales Invoice. Returns, if any, are then grouped and posted as credit notes. The merge log is saved to keep the references to the created documents, and finally every source POS invoice is linked to the document that absorbed it; when there were no sales the sales invoice name passed on is empty.
 
 **Conditions**
 
-- Process sales first when present, then partition and post returns when present.
-- Save the log before updating source links.
+- Each half runs only when it has at least one receipt.
 
 **Steps**
 
-1. Load cached receipts and separate exact return flags 0 and 1.
-2. Process sales first when present, then partition and post returns when present.
-3. Save the log before updating source links.
+1. Load the referenced POS invoices and split them by return flag.
+2. Create and submit the consolidated sale for the sales, if any.
+3. Group and create the credit notes for the returns, if any.
+4. Save the merge log.
+5. Write `consolidated_invoice` and status to every source invoice.
 
-**Evidence** [pos_invoice_merge_log.py L143–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L143-L160) `POSInvoiceMergeLog.on_submit`
+**Porting notes**
+
+- All documents are created inside the submission of the merge log, so a failure in any one of them must undo all of them (framework transaction).
+
+**Evidence** [pos_invoice_merge_log.py L143–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L143-L160) `POSInvoiceMergeLog.on_submit`; [pos_invoice_merge_log.py L421–421](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L421-L421) `POSInvoiceMergeLog.update_pos_invoices`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_consolidated_invoice_creation`, `TestPOSInvoiceMergeLog.test_consolidated_credit_note_creation`
 
@@ -1395,7 +1451,7 @@ Create a new Sales Invoice for the log customer with `is_pos` enabled. Clear bot
 
 `state` · trigger `on_submit` · applies to POS Invoice Merge Log · confidence high
 
-Merge the sales into a new invoice and mark both the document and runtime flag consolidated. Enable explicit posting time and fill missing date and time independently from the log. Save, submit and retain the resulting invoice name on the log.
+The sales of a merge log are merged into one new Sales Invoice, which is marked `is_consolidated` both on the document and as a runtime flag and has explicit posting time switched on; an empty posting date or time is filled from the merge log, each independently. The invoice is then saved and submitted through the ordinary Sales Invoice validation and posting, without any permission bypass set on it, and its name is kept on the log as `consolidated_invoice`. The runtime flag matters because Sales Invoice validation resets `is_consolidated` to 0 on any invoice that lacks it.
 
 **Steps**
 
@@ -1403,7 +1459,11 @@ Merge the sales into a new invoice and mark both the document and runtime flag c
 2. Enable explicit posting time and fill missing date and time independently from the log.
 3. Save, submit and retain the resulting invoice name on the log.
 
-**Evidence** [pos_invoice_merge_log.py L171–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L171-L189) `POSInvoiceMergeLog.process_merging_into_sales_invoice`
+**Edge cases**
+
+- The session user therefore needs the right to create and submit the Sales Invoice even though the merge log itself may have been saved with permission checks skipped.
+
+**Evidence** [pos_invoice_merge_log.py L171–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L171-L189) `POSInvoiceMergeLog.process_merging_into_sales_invoice`; [sales_invoice.py L346–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L346-L349) `SalesInvoice.validate`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_consolidated_invoice_creation`, `TestPOSInvoiceMergeLog.test_company_in_pos_invoice_merge_log`
 
@@ -1428,6 +1488,12 @@ Seed an empty bucket for the newly merged sale or null if absent. For each retur
 1. Seed an empty bucket for the newly merged sale or null if absent.
 2. For each return use its original receipt’s consolidated invoice as key when available.
 3. Otherwise append to the seeded bucket, including standalone returns.
+
+**Edge cases**
+
+- The original of a return that is merged in the same log has no consolidated invoice yet at this point, because the links are written after all invoices are created, so the return falls into the bucket of the new sale.
+- When the log contains no sales, returns without a consolidated original share a bucket with an empty key, and their credit note gets no `return_against`.
+- A return without `return_against` finds no consolidated invoice, so it also goes to the seeded bucket.
 
 **Evidence** [pos_invoice_merge_log.py L216–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L216-L233) `POSInvoiceMergeLog.distinguish_return_pos_invoices`
 
@@ -1467,15 +1533,24 @@ Skip empty buckets. For each other bucket create a return Sales Invoice, merge r
 
 `defaulting` · trigger `on_submit` · applies to POS Invoice Merge Log · confidence high
 
-Map each source onto the same target in input order and start fresh item and tax lookup maps for that source. Whenever a source has a posting date replace target date and time with that source’s converted values. Thus the last dated receipt supplies both.
+The source invoices are mapped one after another, in the order given, onto the same target invoice. Each mapping copies every header field of the same name that is not a table and not marked no-copy in the source, but only when the source value is neither missing nor an empty string; so a later receipt overwrites an earlier one, while an empty value in a later receipt leaves the earlier value in place and a numeric zero does overwrite. Posting date and time are then replaced from each source that has a posting date, so the last dated receipt supplies both.
+
+**Conditions**
+
+- The posting date and time replacement applies only to a source that has a posting date.
 
 **Steps**
 
-1. Map each source onto the same target in input order and start fresh item and tax lookup maps for that source.
-2. Whenever a source has a posting date replace target date and time with that source’s converted values.
-3. Thus the last dated receipt supplies both.
+1. Start fresh item and tax lookup maps for the source.
+2. Copy the non-empty header fields of the source onto the target.
+3. If the source has a posting date, set the target posting date and time from it.
 
-**Evidence** [pos_invoice_merge_log.py L235–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L235-L249) `POSInvoiceMergeLog.merge_pos_invoice_into`
+**Edge cases**
+
+- The merge log posting date and time are only a fallback used when no receipt supplies them.
+- Header values such as terms, price list or warehouse that differ between receipts are resolved purely by row order.
+
+**Evidence** [pos_invoice_merge_log.py L235–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L235-L249) `POSInvoiceMergeLog.merge_pos_invoice_into`; [mapper.py L192–220](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L192-L220) `map_fields`
 
 **Tests cited** `TestPOSClosingEntry.test_backdated_pos_session`
 
@@ -1556,9 +1631,14 @@ With no original names return an empty mapping. Otherwise join non-return sales 
 
 **Edge cases**
 
-- There is no document status filter or ordering here.
+- The lookup has no document status filter and no ordering: after an earlier consolidation was cancelled and repeated, rows of the cancelled non-return invoice match too, and whichever row comes last for a POS item row wins.
+- Sales merged by the same log have already been created when the returns are merged, so their rows are found.
 
-**Evidence** [pos_invoice_merge_log.py L489–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L489-L508) `get_reversed_rows`
+**Open questions**
+
+- Which of several matching rows wins depends on database return order; the code does not fix it.
+
+**Evidence** [pos_invoice_merge_log.py L489–508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L489-L508) `get_reversed_rows`; [pos_invoice_merge_log.py L151–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L151-L157) `POSInvoiceMergeLog.on_submit`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_consolidating_returns_priced_off_a_rounded_invoice_discount`
 
@@ -1581,6 +1661,12 @@ Group by account and cost center together. The first occurrence becomes an Actua
 1. Group by account and cost center together.
 2. The first occurrence becomes an Actual charge with consecutive index starting at one, no row dependency, excluded from printed rate and protected from recomputation.
 3. Use post-discount amounts for both currencies, adding subsequent values numerically without further rounding.
+
+**Edge cases**
+
+- Only the amounts are added: the rate, description and other attributes of a combined tax row are those of the first source row with that account and cost center.
+- Two rows of one receipt with the same account and cost center are also combined.
+- A difference in rate or charge type does not keep rows apart.
 
 **Formula**
 
@@ -1676,18 +1762,20 @@ Each target field equals the sum of its numerically converted source values with
 
 `defaulting` · trigger `on_submit` · applies to POS Invoice Merge Log · confidence high
 
-Zero additional discount percentage and discount amount, clear the tax template and bypass pricing rules. Set customer from the log and read the integer rounding-disable choice from the mapped profile.
+After merging, the consolidated invoice has additional discount percentage and discount amount set to zero, the tax template cleared and pricing rules switched off, so that no discount or rule is applied a second time. The customer is taken from the merge log. Whether rounded totals are disabled is read, as an integer, from `disable_rounded_total` of the POS Profile carried over from the mapped receipts (the last non-empty one).
 
 **Steps**
 
-1. Zero additional discount percentage and discount amount, clear the tax template and bypass pricing rules.
-2. Set customer from the log and read the integer rounding-disable choice from the mapped profile.
+1. Set `additional_discount_percentage` and `discount_amount` to zero.
+2. Clear `taxes_and_charges` and set `ignore_pricing_rule`.
+3. Set the customer from the log.
+4. Set `disable_rounded_total` from the POS Profile.
 
 **Settings**
 
 - POS Profile `disable_rounded_total` controls consolidated rounding.
 
-**Evidence** [pos_invoice_merge_log.py L350–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L350-L357) `POSInvoiceMergeLog.merge_pos_invoice_into`
+**Evidence** [pos_invoice_merge_log.py L350–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L350-L357) `POSInvoiceMergeLog.merge_pos_invoice_into`; [mapper.py L205–210](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/mapper.py#L205-L210) `map_fields`
 
 **Tests cited** `TestPOSInvoiceMerging.test_merging_into_sales_invoice_with_discount`, `TestPOSInvoiceMerging.test_merging_with_validate_selling_price`
 
@@ -1719,6 +1807,12 @@ For each accounting dimension use the first receipt’s truthy value or the prof
 
 - A dimension missing from both sources when mandatory for either statement blocks the merge and points to the profile.
 
+**Edge cases**
+
+- A dimension that has detail rows for several companies is examined once per row, and a mandatory flag on any of those rows, even for another company, makes an empty value fatal.
+- The dimension value, cost center and project come from the first receipt only; values on later receipts are ignored, and an empty result overwrites what the mapping had copied.
+- The fallback values are read from the profile named on the merged invoice before a Customer Group merge blanks it.
+
 **Evidence** [pos_invoice_merge_log.py L358–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L358-L389) `POSInvoiceMergeLog.merge_pos_invoice_into`; [accounting_dimension.py L318–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L318-L332) `get_checks_for_pl_and_bs_accounts`
 
 **Tests cited** `TestPOSClosingEntry.test_pos_closing_for_required_accounting_dimension_in_pos_profile`, `TestPOSInvoiceMergeLog.test_separate_consolidated_invoice_for_different_accounting_dimensions`
@@ -1748,7 +1842,7 @@ In Customer Group mode disable profile processing and blank the profile. In ever
 
 `state` · trigger `on_submit/on_cancel` · applies to POS Invoice Merge Log · confidence high
 
-Reload each source and default its consolidation link to the sales invoice. For returns with a credit mapping substitute the first credit containing that receipt. On a cancelled log clear the link regardless. Persist recomputed status then save each source.
+After a merge, and again when a merge log is cancelled, each source POS invoice is reloaded from the database and given `consolidated_invoice`: the consolidated sale by default, or for a return the first created credit note whose source list contains it. When the merge log is cancelled the link is cleared instead. The status is then recomputed and written (Consolidated for a submitted invoice that has a link; otherwise the normal outstanding-based status of the POS invoice), and the invoice is saved. No permission bypass is set for this save.
 
 **Steps**
 
@@ -1757,7 +1851,15 @@ Reload each source and default its consolidation link to the sales invoice. For 
 3. On a cancelled log clear the link regardless.
 4. Persist recomputed status then save each source.
 
-**Evidence** [pos_invoice_merge_log.py L412–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L412-L423) `POSInvoiceMergeLog.update_pos_invoices`
+**Edge cases**
+
+- Clearing the link on cancellation returns a submitted POS invoice to a payment-based status such as Paid or Return, which makes it available for a new merge.
+
+**Porting notes**
+
+- Saving a submitted invoice runs the framework rules for changes after submission.
+
+**Evidence** [pos_invoice_merge_log.py L412–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L412-L423) `POSInvoiceMergeLog.update_pos_invoices`; [pos_invoice.py L632–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L632-L645) `POSInvoice.set_status`; [pos_invoice.py L669–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L669-L690) `POSInvoice.set_status`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_consolidated_invoice_creation`, `TestPOSInvoiceMergeLog.test_cancel_cancels_every_consolidated_credit_note`, `TestPOSClosingEntry.test_closing_with_disabled_sales_person`, `TestPOSClosingEntry.test_closing_consolidates_sale_of_batch_disabled_after_sale`
 
@@ -1769,7 +1871,7 @@ Reload each source and default its consolidation link to the sales invoice. For 
 
 `state` · trigger `on_cancel` · applies to POS Invoice Merge Log · confidence high
 
-Before updating sources collect distinct populated consolidated references of return receipts on the log. Update the sources first, then cancel those credits followed by the consolidated sale, skipping blank names and bypassing invoice validation. Restore source bundle references before cleaning ledger links.
+When a merge log is cancelled, the distinct consolidated documents linked from its return receipts are collected first. The source POS invoices are then unlinked, and afterwards those credit notes and finally the consolidated sale are cancelled, skipping empty names. Each is cancelled with validation switched off, which makes the framework skip the Sales Invoice pre-cancellation hook, including the refusal that otherwise forces a consolidated invoice to be cancelled through its POS Closing Entry; the cancellation postings and checks that run after that point still apply. Finally the serial and batch bundles are given back to the POS invoices ([E-ACC-SINV-076](/kb/rules/e-acc-sinv-1/#e-acc-sinv-076)) and detached from cancelled stock ledger rows ([E-ACC-SINV-909](/kb/rules/e-acc-sinv-8/#e-acc-sinv-909)).
 
 **Conditions**
 
@@ -1778,11 +1880,17 @@ Before updating sources collect distinct populated consolidated references of re
 
 **Steps**
 
-1. Before updating sources collect distinct populated consolidated references of return receipts on the log.
-2. Update the sources first, then cancel those credits followed by the consolidated sale, skipping blank names and bypassing invoice validation.
-3. Restore source bundle references before cleaning ledger links.
+1. Collect the credit note names from the return receipts.
+2. Clear the link and recompute the status of every source invoice.
+3. Cancel the credit notes, then the consolidated sale.
+4. Restore bundle ownership.
+5. Detach bundles from cancelled stock ledger rows.
 
-**Evidence** [pos_invoice_merge_log.py L162–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L162-L169) `POSInvoiceMergeLog.on_cancel`; [pos_invoice_merge_log.py L463–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L463-L473) `POSInvoiceMergeLog.get_consolidated_credit_notes`; [pos_invoice_merge_log.py L475–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L475-L481) `POSInvoiceMergeLog.cancel_linked_invoices`
+**Porting notes**
+
+- The order matters: credit notes that refer to the consolidated sale are cancelled before it, and the sources are unlinked before any cancellation.
+
+**Evidence** [pos_invoice_merge_log.py L162–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L162-L169) `POSInvoiceMergeLog.on_cancel`; [pos_invoice_merge_log.py L463–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L463-L473) `POSInvoiceMergeLog.get_consolidated_credit_notes`; [pos_invoice_merge_log.py L475–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L475-L481) `POSInvoiceMergeLog.cancel_linked_invoices`; [sales_invoice.py L723–729](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L723-L729) `SalesInvoice.before_cancel`; [document.py L1749–1759](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1749-L1759) `Document.run_before_save_methods`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_cancel_cancels_every_consolidated_credit_note`, `TestPOSInvoiceMergeLog.test_every_consolidated_credit_note_needs_the_closing_entry_cancelled`
 
@@ -1790,32 +1898,26 @@ Before updating sources collect distinct populated consolidated references of re
 
 <a id="e-acc-sinv-076"></a>
 
-### E-ACC-SINV-076 · Restore bundle ownership
+### E-ACC-SINV-076 · Give bundles back to the receipts
 
-`state` · trigger `on_cancel` · applies to POS Invoice Merge Log · confidence medium
+`state` · trigger `on_cancel` · applies to POS Invoice Merge Log · confidence high
 
-For each source reset bundle references for regular and packed lines. Collect populated bundle names from submitted POS Invoice Item rows of the referenced receipts. If any exist, clear bundle links on matching stock ledger entries under the cancellation predicate. For both tables load each present ordinary, current or rejected bundle and supply the corresponding quantity, current quantity or rejected quantity for the row.
+After the consolidated documents are cancelled, each source POS invoice is read afresh and, for its item rows and packed item rows, every serial and batch bundle named on a row (ordinary, current or rejected, with `qty`, `current_qty` or `rejected_qty` respectively) is re-attached to that row. The bundle and its entries are marked not cancelled, take the POS invoice as voucher type and number, the row as voucher detail (for a packed item with `parent_detail_docname`, that value), and the invoice posting date and time, and the bundle total quantity is recalculated.
 
 **Conditions**
 
-- For each source reset bundle references for regular and packed lines.
-- If any exist, clear bundle links on matching stock ledger entries under the cancellation predicate.
+- Runs on cancellation of a merge log, after the linked sales invoices are cancelled.
+- Only row fields that hold a bundle are processed.
 
-**Steps**
+**Refused when**
 
-1. For each source reset bundle references for regular and packed lines.
-2. Collect populated bundle names from submitted POS Invoice Item rows of the referenced receipts.
-3. If any exist, clear bundle links on matching stock ledger entries under the cancellation predicate.
+- The cancellation is refused when a bundle currently belongs to a different voucher that is still a draft; the user is told to select or create another bundle.
 
 **Edge cases**
 
-- The query combines membership and a cancellation flag comparison without explicit grouping around the equality.
+- The posting date and time are written only when the invoice has both.
 
-**Open questions**
-
-- Does the query builder evaluate the cancellation predicate as intended on every supported database?
-
-**Evidence** [pos_invoice_merge_log.py L425–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L425-L429) `POSInvoiceMergeLog.serial_and_batch_bundle_reference_for_pos_invoice`; [pos_invoice_merge_log.py L431–443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L431-L443) `POSInvoiceMergeLog.delink_serial_and_batch_bundle`; [pos_invoice_merge_log.py L445–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L445-L461) `POSInvoiceMergeLog.get_serial_and_batch_bundles`; [stock_controller.py L1401–1416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1401-L1416) `StockController.set_serial_and_batch_bundle`
+**Evidence** [pos_invoice_merge_log.py L425–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L425-L429) `POSInvoiceMergeLog.serial_and_batch_bundle_reference_for_pos_invoice`; [stock_controller.py L1401–1416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1401-L1416) `StockController.set_serial_and_batch_bundle`; [serial_and_batch_bundle.py L1120–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1120-L1160) `SerialandBatchBundle.set_serial_and_batch_values`; [serial_and_batch_bundle.py L1172–1192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L1172-L1192) `SerialandBatchBundle.validate_not_linked_to_another_draft`
 
 **Tests cited** `TestPOSClosingEntry.test_cancelling_pos_closing_entry_restores_batch_qty`, `TestPOSClosingEntry.test_closing_again_after_cancel_keeps_bundle_entries_in_sync`
 
@@ -1825,11 +1927,15 @@ For each source reset bundle references for regular and packed lines. Collect po
 
 ### E-ACC-SINV-077 · Unmerged receipt inventory
 
-`report` · trigger `called-by:consolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
+`report` · trigger `called-by:consolidate_pos_invoices (test runs only)` · applies to POS Invoice Merge Log · confidence high
 
-Select submitted receipts with empty or null consolidation reference and status other than Consolidated. Return name as POS reference, posting date, grand total, customer and return flag and original.
+The list of unmerged receipts consists of all submitted POS invoices, of every company, whose `consolidated_invoice` is empty or missing and whose status is not Consolidated. For each it returns the name (as `pos_invoice`), posting date, grand total, customer, return flag and returned-against invoice. It is used only as the fallback of automatic consolidation during test execution, when no receipts were supplied.
 
-**Evidence** [pos_invoice_merge_log.py L511–530](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L511-L530) `get_all_unconsolidated_invoices`
+**Conditions**
+
+- Production callers never reach this query; the only call is guarded by the test flag.
+
+**Evidence** [pos_invoice_merge_log.py L511–530](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L511-L530) `get_all_unconsolidated_invoices`; [pos_invoice_merge_log.py L569–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L569-L572) `consolidate_pos_invoices`
 
 ---
 
@@ -1865,9 +1971,9 @@ The dimension key is the hexadecimal SHA-256 digest of the encoded JSON mapping.
 
 ### E-ACC-SINV-079 · Dispatch consolidation
 
-`automation` · trigger `on_submit` · applies to POS Invoice Merge Log · confidence high
+`automation` · trigger `called-by:POSClosingEntry.on_submit and POSClosingEntry.retry` · applies to POS Closing Entry, POS Invoice Merge Log · confidence high
 
-Prefer nonempty explicit receipts, otherwise the closing’s receipt list. In tests only, fall back to all unconsolidated receipts if empty. Group by customer. With a closing and at least 10 receipts persist Queued and enqueue creation. Otherwise run creation directly. Outside tests the caller must supply an iterable directly or through a closing. A missing collection has no further fallback.
+Consolidation takes the explicitly passed receipts if that list is not empty, otherwise the receipt rows of the POS Closing Entry, and groups them by customer and accounting dimensions. When there is a closing entry and there are 10 or more receipts, the closing entry status is written as Queued and the creation of merge logs is handed to a background job; in every other case the merge logs are created immediately, inside the current request.
 
 **Conditions**
 
@@ -1882,7 +1988,11 @@ Prefer nonempty explicit receipts, otherwise the closing’s receipt list. In te
 4. With a closing and at least 10 receipts persist Queued and enqueue creation.
 5. Otherwise run creation directly.
 
-**Evidence** [pos_invoice_merge_log.py L569–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L569-L580) `consolidate_pos_invoices`
+**Edge cases**
+
+- With no receipt rows, as when the point of sale works directly with sales invoices, no merge log is created but the closing entry is still completed ([E-ACC-SINV-082](/kb/rules/e-acc-sinv-1/#e-acc-sinv-082)).
+
+**Evidence** [pos_invoice_merge_log.py L569–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L569-L580) `consolidate_pos_invoices`; [pos_closing_entry.py L235–236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L235-L236) `POSClosingEntry.on_submit`; [pos_closing_entry.py L269–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L269-L272) `POSClosingEntry.retry`
 
 **Tests cited** `TestPOSClosingEntry.test_pos_closing_entry`, `TestPOSInvoiceMergeLog.test_consolidated_invoice_creation`
 
@@ -1892,9 +2002,9 @@ Prefer nonempty explicit receipts, otherwise the closing’s receipt list. In te
 
 ### E-ACC-SINV-080 · Dispatch reversal
 
-`automation` · trigger `on_cancel` · applies to POS Invoice Merge Log · confidence high
+`automation` · trigger `called-by:POSClosingEntry.on_cancel and POSClosingEntry.retry` · applies to POS Closing Entry, POS Invoice Merge Log · confidence high
 
-Find all logs by closing link. With at least 10 POS references ignore merge log and Sales Invoice backlinks, persist Queued and enqueue cancellation. Below that threshold run directly and retain link checks.
+Reversal of a POS Closing Entry finds all merge logs that name it. When the closing entry has 10 or more POS invoice rows, the system tells the framework to ignore back-links from merge logs and sales invoices, sets the status of the closing entry to Queued (but see [E-ACC-SINV-910](/kb/rules/e-acc-sinv-8/#e-acc-sinv-910) for what is actually stored) and hands the cancellation to a background job. With fewer rows the logs are cancelled immediately and the normal link checks remain.
 
 **Conditions**
 
@@ -1906,7 +2016,7 @@ Find all logs by closing link. With at least 10 POS references ignore merge log 
 2. With at least 10 POS references ignore merge log and Sales Invoice backlinks, persist Queued and enqueue cancellation.
 3. Below that threshold run directly and retain link checks.
 
-**Evidence** [pos_invoice_merge_log.py L583–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L583-L593) `unconsolidate_pos_invoices`
+**Evidence** [pos_invoice_merge_log.py L583–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L583-L593) `unconsolidate_pos_invoices`; [pos_closing_entry.py L252–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L252-L253) `POSClosingEntry.on_cancel`; [pos_closing_entry.py L265–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L265-L268) `POSClosingEntry.retry`
 
 **Tests cited** `TestPOSClosingEntry.test_cancel_with_ten_invoices_unconsolidates_after_commit`, `TestPOSClosingEntry.test_cancel_without_queue_keeps_back_link_check`
 
@@ -1942,7 +2052,7 @@ Index references by receipt name, retaining the last duplicate. Fetch matching r
 
 `automation` · trigger `called-by:consolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
 
-Flatten the customer and dimension partitions while retaining a receipt-to-group lookup. In each chronological run regroup by customer and dimension. For each group create a log with customer and receipt names using closing date, time, company and link or current date and time and null company and link without a closing. Save ignoring permissions then submit. After all groups mark any closing Submitted, clear its error and update its opening.
+The customer and dimension groups are flattened and then cut into chronological runs of sales or returns ([E-ACC-SINV-081](/kb/rules/e-acc-sinv-1/#e-acc-sinv-081)). Within each run the receipts are regrouped by customer and dimension, keeping chronological order, and one merge log is created per group, dated and timed from the closing entry (or now), with its company, customer and link, and with the receipts as rows. Each log is saved with permission checks skipped and submitted. The code never sets the merge basis, so a new log takes the first option, Customer. After all logs, a supplied closing entry is marked Submitted, its error message cleared, and its opening entry is linked to it and saved, which makes the opening Closed.
 
 **Conditions**
 
@@ -1958,7 +2068,13 @@ Flatten the customer and dimension partitions while retaining a receipt-to-group
 4. Save ignoring permissions then submit.
 5. After all groups mark any closing Submitted, clear its error and update its opening.
 
-**Evidence** [pos_invoice_merge_log.py L611–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L611-L647) `create_merge_logs`; [pos_invoice_merge_log.py L612–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L612-L647) `create_merge_logs.merge_and_close`
+**Edge cases**
+
+- Each automatically created log holds only sales or only returns, and one customer can receive several consolidated documents from one closing.
+- A closing entry with no receipts creates no log but is still marked Submitted and closes its opening entry.
+- Without a closing entry the code passes no company and no closing link; the framework fills unset values of a new document from its defaults on insert.
+
+**Evidence** [pos_invoice_merge_log.py L611–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L611-L647) `create_merge_logs`; [pos_invoice_merge_log.py L612–647](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L612-L647) `create_merge_logs.merge_and_close`; [pos_closing_entry.py L287–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L287-L291) `POSClosingEntry.update_opening_entry`; [pos_invoice_merge_log.json L96–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json#L96-L104) `<module>`; [create_new.py L117–118](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L117-L118) `get_static_default_value`; [document.py L1365–1371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1365-L1371) `Document._set_defaults`
 
 **Tests cited** `TestPOSInvoiceMergeLog.test_consolidated_invoice_creation`, `TestPOSInvoiceMergeLog.test_consolidation_preserves_stock_returned_before_resale`, `TestPOSInvoiceMergeLog.test_separate_consolidated_invoice_for_different_accounting_dimensions`, `TestPOSInvoiceMergeLog.test_company_in_pos_invoice_merge_log`, `TestPOSClosingEntry.test_merging_into_sales_invoice_for_batched_item`
 
@@ -1989,8 +2105,10 @@ In tests run the operation directly. Otherwise roll back on exception, extract t
 **Porting notes**
 
 - The explicit commit also runs on the synchronous path.
+- When fewer than 10 receipts are merged this runs inside the submission of the closing entry, so the commit in the handler also commits that submission and the rollback undoes it.
+- After a rollback of a first submission the closing is a draft again, so no Failed status is written ([E-ACC-SINV-086](/kb/rules/e-acc-sinv-1/#e-acc-sinv-086)).
 
-**Evidence** [pos_invoice_merge_log.py L649–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L649-L666) `create_merge_logs`
+**Evidence** [pos_invoice_merge_log.py L649–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L649-L666) `create_merge_logs`; [pos_invoice_merge_log.py L576–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L576-L580) `consolidate_pos_invoices`
 
 **Tests cited** `TestPOSClosingEntry.test_failed_submit_keeps_closing_entry_draft`
 
@@ -2002,7 +2120,7 @@ In tests run the operation directly. Otherwise roll back on exception, extract t
 
 `automation` · trigger `called-by:unconsolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
 
-Read matching logs ordered by descending creation then descending name. Skip cancelled logs and cancel the others with permission checks bypassed. If supplied, mark the closing Cancelled, clear its error and update its opening for cancellation.
+Cancellation of merge logs processes the logs newest first (creation time descending, then name descending), so that later resales are undone before the returns and sales that fed them. A log already cancelled is skipped; every other one is cancelled with permission checks skipped. A supplied closing entry is then marked Cancelled, its error message cleared, and its opening entry is unlinked from it and saved, which makes a submitted opening Open again.
 
 **Conditions**
 
@@ -2015,7 +2133,12 @@ Read matching logs ordered by descending creation then descending name. Skip can
 2. Skip cancelled logs and cancel the others with permission checks bypassed.
 3. If supplied, mark the closing Cancelled, clear its error and update its opening for cancellation.
 
-**Evidence** [pos_invoice_merge_log.py L669–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L669-L690) `cancel_merge_logs`; [pos_invoice_merge_log.py L678–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L678-L690) `cancel_merge_logs.merge_cancel_and_close`
+**Edge cases**
+
+- Only logs with document status 2 are skipped, so a draft log carrying the closing link would be sent to cancellation too.
+- No check is made here that another opening for the same profile is already open.
+
+**Evidence** [pos_invoice_merge_log.py L669–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L669-L690) `cancel_merge_logs`; [pos_invoice_merge_log.py L678–690](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L678-L690) `cancel_merge_logs.merge_cancel_and_close`; [pos_closing_entry.py L287–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L287-L291) `POSClosingEntry.update_opening_entry`
 
 **Tests cited** `TestPOSClosingEntry.test_cancelling_of_pos_closing_entry`, `TestPOSClosingEntry.test_cancelling_pos_closing_entry_restores_batch_qty`, `TestPOSClosingEntry.test_cancel_with_ten_invoices_unconsolidates_after_commit`
 
@@ -2027,7 +2150,7 @@ Read matching logs ordered by descending creation then descending name. Skip can
 
 `automation` · trigger `called-by:unconsolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
 
-In test flag mode execute directly. Otherwise roll back on failure, use the last logged message or exception text and request Submitted for any closing. Commit and publish completion to the session user even after an error. The initial lookup is outside this handler. Failure after entering the protected operation is rethrown after recovery.
+Cancellation of merge logs first resolves the supplied log names, outside any error handling, so a failure of that lookup is raised without rollback, status recovery, commit or notification. With the test flag the cancellation then runs directly. Otherwise, on any exception the transaction is rolled back and the diagnostic is taken from the last message in the message log, which is removed from it, or from the exception text when there is none. For a supplied closing entry the status Submitted is requested together with that diagnostic, and the exception is raised again. In all cases after entering the protected step the transaction is committed and `closing_process_complete` is published to the session user.
 
 **Conditions**
 
@@ -2036,15 +2159,20 @@ In test flag mode execute directly. Otherwise roll back on failure, use the last
 
 **Steps**
 
-1. In test flag mode execute directly.
-2. Otherwise roll back on failure, use the last logged message or exception text and request Submitted for any closing.
-3. Commit and publish completion to the session user even after an error.
+1. Resolve and order the log names.
+2. Cancel the logs inside the protected step.
+3. On failure roll back, record the diagnostic and raise again.
+4. Commit and publish the completion event.
 
 **Refused when**
 
 - The original cancellation failure is raised again after recording it.
 
-**Evidence** [pos_invoice_merge_log.py L692–709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L692-L709) `cancel_merge_logs`; [pos_invoice_merge_log.py L669–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L669-L676) `cancel_merge_logs`
+**Edge cases**
+
+- The status actually written follows the closing document state ([E-ACC-SINV-086](/kb/rules/e-acc-sinv-1/#e-acc-sinv-086)): a draft or missing closing is left alone and a cancelled one is marked Failed.
+
+**Evidence** [pos_invoice_merge_log.py L692–709](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L692-L709) `cancel_merge_logs`; [pos_invoice_merge_log.py L669–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L669-L676) `cancel_merge_logs`; [pos_invoice_merge_log.py L669–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L669-L676) `cancel_merge_logs`; [pos_invoice_merge_log.py L712–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L712-L720) `set_closing_entry_status_after_failure`; [pos_invoice_merge_log.py L762–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L762-L766) `get_error_message`
 
 **Tests cited** `TestPOSClosingEntry.test_failed_cancel_keeps_closing_entry_submitted`, `TestPOSClosingEntry.test_failed_background_cancel_is_marked_failed_and_can_be_retried`
 
@@ -2054,7 +2182,7 @@ In test flag mode execute directly. Otherwise roll back on failure, use the last
 
 ### E-ACC-SINV-086 · Recover after rollback
 
-`state` · trigger `called-by:create_merge_logs` · applies to POS Invoice Merge Log · confidence high
+`state` · trigger `called-by:create_merge_logs and cancel_merge_logs` · applies to POS Invoice Merge Log · confidence high
 
 Extract the message member when possible and otherwise stringify the input. Reread closing document status. Leave missing or draft closings alone. Serialize list errors as JSON, then store the error and force Failed for cancelled documents or use the requested status otherwise.
 
@@ -2070,7 +2198,7 @@ Extract the message member when possible and otherwise stringify the input. Rere
 3. Leave missing or draft closings alone.
 4. Serialize list errors as JSON, then store the error and force Failed for cancelled documents or use the requested status otherwise.
 
-**Evidence** [pos_invoice_merge_log.py L712–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L712-L720) `set_closing_entry_status_after_failure`; [pos_invoice_merge_log.py L762–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L762-L766) `get_error_message`
+**Evidence** [pos_invoice_merge_log.py L712–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L712-L720) `set_closing_entry_status_after_failure`; [pos_invoice_merge_log.py L762–766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L762-L766) `get_error_message`; [pos_invoice_merge_log.py L699–703](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L699-L703) `cancel_merge_logs`; [pos_invoice_merge_log.py L659–660](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L659-L660) `create_merge_logs`
 
 **Tests cited** `TestPOSClosingEntry.test_failed_cancel_keeps_closing_entry_submitted`, `TestPOSClosingEntry.test_failed_submit_keeps_closing_entry_draft`, `TestPOSClosingEntry.test_failed_background_cancel_is_marked_failed_and_can_be_retried`
 
@@ -2082,7 +2210,7 @@ Extract the message member when possible and otherwise stringify the input. Rere
 
 `automation` · trigger `called-by:consolidate_pos_invoices` · applies to POS Invoice Merge Log · confidence high
 
-After checking the scheduler derive the same job key for either operation by appending the closing name to the `pos_invoice_merge` prefix with two colons. Running means that key is enqueued. If absent enqueue on the long queue after commit with timeout 10000 seconds and event `processing_merge_logs`, requesting immediate execution in developer mode or tests. Alert the operator to the direction only for a new job.
+Queuing merge work first checks the scheduler, then builds the job key `pos_invoice_merge::` followed by the closing entry name, the same key for consolidation and reversal. If a job with that key is already queued or started, nothing is queued and no message is shown. Otherwise the job goes to the long queue with timeout 10000 and event `processing_merge_logs`, to be enqueued after commit (run immediately in developer mode or tests), and the user gets an alert saying consolidation or unconsolidation runs in the background. The same key is what decides whether a Queued closing entry still has a job behind it, and hence may be retried.
 
 **Conditions**
 
@@ -2092,10 +2220,10 @@ After checking the scheduler derive the same job key for either operation by app
 
 **Steps**
 
-1. After checking the scheduler derive the same job key for either operation by appending the closing name to the `pos_invoice_merge` prefix with two colons.
-2. Running means that key is enqueued.
-3. If absent enqueue on the long queue after commit with timeout 10000 seconds and event `processing_merge_logs`, requesting immediate execution in developer mode or tests.
-4. Alert the operator to the direction only for a new job.
+1. Check the scheduler.
+2. Build the job key from the closing entry name.
+3. Skip if a job with that key is queued or started.
+4. Enqueue and show the alert for the direction.
 
 **Settings**
 
@@ -2105,7 +2233,7 @@ After checking the scheduler derive the same job key for either operation by app
 
 - Check and enqueue are separate operations.
 
-**Evidence** [pos_invoice_merge_log.py L723–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L723-L746) `enqueue_job`; [pos_invoice_merge_log.py L749–750](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L749-L750) `is_merge_job_running`; [pos_invoice_merge_log.py L753–754](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L753-L754) `get_merge_job_id`
+**Evidence** [pos_invoice_merge_log.py L723–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L723-L746) `enqueue_job`; [pos_invoice_merge_log.py L749–750](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L749-L750) `is_merge_job_running`; [pos_invoice_merge_log.py L753–754](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py#L753-L754) `get_merge_job_id`; [background_jobs.py L792–793](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/background_jobs.py#L792-L793) `is_job_enqueued`; [pos_closing_entry.py L283–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py#L283-L285) `POSClosingEntry.is_stuck_in_queue`
 
 **Tests cited** `TestPOSClosingEntry.test_cancel_with_ten_invoices_unconsolidates_after_commit`, `TestPOSClosingEntry.test_failed_background_cancel_is_marked_failed_and_can_be_retried`
 
@@ -2121,7 +2249,8 @@ Check scheduler availability before queuing merge work. Tests bypass the inactiv
 
 **Conditions**
 
-- Check scheduler availability before queuing merge work.
+- Reached only when merge work is being queued, that is on the background path.
+- The restriction is skipped during test execution.
 
 **Refused when**
 
@@ -2159,15 +2288,15 @@ Require a customer before testing the integer payment-inclusion flag `is_pos`. B
 
 `validation` · trigger `validate` · applies to POS Invoice · confidence high
 
-Invoke the ancestor beyond Sales Invoice, then check posting time, opening, mode, payment table, stock and selling unit integrality, receivable and write-off accounts and loyalty. Recompute paid amount before checking change and its account. Check cost centers, warehouse, supplier delivery, tracking identifiers, stock and return quantities in order.
+Validation of a POS Invoice first runs the validation that Sales Invoice itself inherits, not the Sales Invoice validation. It then runs, in this order: the posting time check ([E-ACC-SINV-239](/kb/rules/e-acc-sinv-2/#e-acc-sinv-239)), the open session check ([E-ACC-SINV-246](/kb/rules/e-acc-sinv-3/#e-acc-sinv-246) and [E-ACC-SINV-247](/kb/rules/e-acc-sinv-3/#e-acc-sinv-247)), the POS invoice type check, the payment row check, whole-unit checks on `stock_qty` and `qty`, the receivable and write-off account checks, the loyalty check, recomputation of the paid amount ([E-ACC-SINV-219](/kb/rules/e-acc-sinv-2/#e-acc-sinv-219)), change amount, change account, item cost centers, warehouse, drop shipping, serial and batch selection, stock availability and return quantities. A refusal stops the later steps.
 
 **Conditions**
 
-- Recompute paid amount before checking change and its account.
+- A customer is selected and `is_pos` is set.
 
 **Porting notes**
 
-- Inheritance deliberately skips the Sales Invoice validation override.
+- Because the inherited validation fills missing values first, the later checks see profile defaults already applied.
 
 **Evidence** [pos_invoice.py L214–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L214-L233) `POSInvoice.validate`
 
@@ -2244,7 +2373,7 @@ For a non-return with a loyalty program create the earning entry. For a linked r
 
 `state` · trigger `on_submit` · applies to POS Invoice · confidence high
 
-Check phone payments, persist status and refresh the original. Prepare return bundles, convert legacy fields on both regular and packed tables, create packed bundles then submit bundles in both tables. Count a coupon as used only if present and eligible. Finally remove unallocated payment rows.
+On submission, after the loyalty steps, a POS Invoice checks its phone payments, stores its status and refreshes the status of the invoice it returns. It then prepares the return serial and batch bundles, converts old serial and batch fields on `items` and `packed_items`, creates packed item bundles and submits the draft bundles of both tables. It counts the coupon as used when a coupon code is present and counts, and finally removes payment rows without an amount. The POS Invoice submission itself posts no general ledger or stock ledger entries and does not run the Sales Invoice submission steps.
 
 **Conditions**
 
@@ -2257,7 +2386,11 @@ Check phone payments, persist status and refresh the original. Prepare return bu
 3. Count a coupon as used only if present and eligible.
 4. Finally remove unallocated payment rows.
 
-**Evidence** [pos_invoice.py L257–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L257-L272) `POSInvoice.on_submit`
+**Edge cases**
+
+- A return made while the POS invoice type is Sales Invoice is consolidated immediately after these steps ([E-ACC-SINV-094](/kb/rules/e-acc-sinv-1/#e-acc-sinv-094)).
+
+**Evidence** [pos_invoice.py L257–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L257-L272) `POSInvoice.on_submit`; [pos_invoice.py L247–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L247-L275) `POSInvoice.on_submit`
 
 **Tests cited** `TestPOSInvoice.test_packed_row_gets_a_bundle_at_submit`, `TestPOSInvoice.test_consolidation_does_not_count_coupon_again`
 
@@ -2280,7 +2413,12 @@ Only a return in Sales Invoice mode immediately creates and links a consolidated
 1. Only a return in Sales Invoice mode immediately creates and links a consolidated Sales Invoice and refreshes receipt status.
 2. Map onto a new POS return, mark checkout origin and both consolidation flags and take the original receipt’s consolidated invoice as return target.
 
-**Evidence** [pos_invoice.py L274–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L274-L275) `POSInvoice.on_submit`; [pos_invoice.py L331–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L331-L334) `POSInvoice.create_and_add_consolidated_sales_invoice`; [pos_invoice.py L336–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L336-L346) `POSInvoice.create_return_sales_invoice`
+**Edge cases**
+
+- If the original receipt has no consolidated invoice, the new credit note has an empty `return_against`.
+- The credit note is saved and submitted with the normal permissions of the submitting user.
+
+**Evidence** [pos_invoice.py L274–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L274-L275) `POSInvoice.on_submit`; [pos_invoice.py L331–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L331-L334) `POSInvoice.create_and_add_consolidated_sales_invoice`; [pos_invoice.py L336–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L336-L346) `POSInvoice.create_return_sales_invoice`; [pos_invoice.py L365–371](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L365-L371) `POSInvoice.create_return_sales_invoice`
 
 **Tests cited** `TestPOSInvoice.test_cancel_return_made_in_sales_invoice_mode`, `TestPOSClosingEntry.test_pos_invoice_in_sales_invoice_mode`
 
@@ -2422,6 +2560,10 @@ For each regular line with a bundle, if the receipt lacks a consolidation link f
 
 1. For each regular line with a bundle, if the receipt lacks a consolidation link first mark the bundle cancelled and empty its voucher number.
 2. Regardless of consolidation cancel the bundle document and clear the line reference.
+
+**Edge cases**
+
+- Only the `items` table is processed; bundles recorded on packed item rows are not detached by this step.
 
 **Evidence** [pos_invoice.py L373–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L373-L384) `POSInvoice.delink_serial_and_batch_bundle`
 
@@ -2720,6 +2862,11 @@ Zero both change amounts. Prefer nonzero rounded total to grand total. Only if t
 
 - Nonzero numeric change without an account requires a change account.
 
+**Edge cases**
+
+- The same comparison applies to returns: a return whose refund is smaller in size than the invoice total has a paid amount above the negative total, so a change amount is computed and a change account is required.
+- Both change amounts are zero when the paid amount plus write-off does not exceed the total.
+
 **Formula**
 
 Change equals paid plus write-off less selected total on excess. Base change equals change times `conversion_rate`.
@@ -2811,6 +2958,11 @@ Use nonzero rounded total or grand total less write-off. Round this result and p
 1. Use nonzero rounded total or grand total less write-off.
 2. Round this result and paid amount separately at outstanding precision.
 3. Round their difference again only when the first exceeds the second, otherwise set zero.
+
+**Edge cases**
+
+- A return with a refund smaller in size than the credit stores zero outstanding, because the negative total does not exceed the negative paid amount.
+- A sale paid in full or above stores zero outstanding.
 
 **Formula**
 

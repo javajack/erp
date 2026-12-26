@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PINV-JE: rules 001 to 120"
+title: "E-ACC-PINV-JE: rules 001 to 122"
 description: "Rule catalogue for Purchase invoice, journal entry, revaluation and related, part 1 of 7."
 sidebar:
   hidden: true
@@ -168,6 +168,10 @@ Before basic checks and folio validation, load a shareholder matching company an
 1. Before basic checks and folio validation, load a shareholder matching company and `is_company` enabled.
 2. If none exists, insert a company holder titled with the company and return it.
 
+**Edge cases**
+
+- Submission and cancellation of issues and buybacks call the same lookup, so a missing company holder is also created there.
+
 **Porting notes**
 
 - The lookup and insertion are separate operations. Serialize creation per company if uniqueness matters.
@@ -176,7 +180,7 @@ Before basic checks and folio validation, load a shareholder matching company an
 
 - Can concurrent validation insert duplicate company holders?
 
-**Evidence** [share_transfer.py L157–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L157-L160) `ShareTransfer.validate`; [share_transfer.py L331–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L331-L345) `ShareTransfer.get_company_shareholder`
+**Evidence** [share_transfer.py L157–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L157-L160) `ShareTransfer.validate`; [share_transfer.py L331–345](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L331-L345) `ShareTransfer.get_company_shareholder`; [share_transfer.py L46–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L46-L47) `ShareTransfer.on_submit`; [share_transfer.py L101–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L101-L107) `ShareTransfer.on_cancel`
 
 ---
 
@@ -267,6 +271,10 @@ Every transfer requires an equity or liability account, distinct parties and an 
 - Identical parties require different endpoints.
 - A count mismatch requires correction of the share numbers or quantity.
 
+**Edge cases**
+
+- This method does not test that share numbers or quantity are positive, or the root type or company of the accounts; the account restriction is applied only by the form pickers ([E-ACC-PINV-JE-809](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-809)).
+
 **Formula**
 
 `no_of_shares` = `to_no` − `from_no` + 1
@@ -342,13 +350,18 @@ Visit sender then recipient, skipping blanks. Resolve each by name and load its 
 
 `naming` · trigger `called-by:basic_validations` · applies to Share Transfer · confidence high
 
-Use the company holder when `is_company` is requested and the named holder otherwise. Assign the FN.##### series, save and return the new folio.
+Load the named holder, or the company holder when `is_company` is requested, assign it a new folio from the FN.##### series, save it and return the number. Validation calls this whenever the document lacks the destination folio, so a holder that already has a folio gets it replaced.
 
 **Conditions**
 
 - Use the company holder when `is_company` is requested and the named holder otherwise.
 
-**Evidence** [share_transfer.py L246–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L246-L253) `ShareTransfer.autoname_folio`
+**Edge cases**
+
+- A missing folio on the document overwrites the holder's existing folio with a new one.
+- No caller in this file requests the company holder through `is_company`.
+
+**Evidence** [share_transfer.py L246–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L246-L253) `ShareTransfer.autoname_folio`; [share_transfer.py L188–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L188-L189) `ShareTransfer.basic_validations`; [share_transfer.py L195–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L195-L196) `ShareTransfer.basic_validations`
 
 ---
 
@@ -453,6 +466,7 @@ Cancellation of Issue removes the range from company then recipient. Cancellatio
 **Edge cases**
 
 - The repurchase undo does not explicitly restore the company or issued flags on the replacement company holding.
+- Cancellation does not check current ownership: after later movements, removal takes only whatever still overlaps and restoration appends the full range anyway, which can duplicate shares.
 
 **Evidence** [share_transfer.py L100–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L100-L138) `ShareTransfer.on_cancel`
 
@@ -471,6 +485,10 @@ For Transfer cancellation remove the recipient range, append the range to the se
 **Conditions**
 
 - For Transfer cancellation remove the recipient range, append the range to the sender at transfer terms and save with `from_share_transfer` enabled.
+
+**Edge cases**
+
+- No check confirms the recipient still holds the range; after a later movement the range is still appended to the sender, which can duplicate shares.
 
 **Evidence** [share_transfer.py L140–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.py#L140-L155) `ShareTransfer.on_cancel`
 
@@ -614,13 +632,17 @@ Offer journal creation only on submitted transfers with both accounts. Transfer 
 4. Otherwise debit sender financing and credit the asset without party.
 5. Use shareholder parties, send company and amount and open the returned draft.
 
+**Edge cases**
+
+- The button needs `asset_account` to be filled, while the form definition hides `asset_account` when `transfer_type` is Transfer, so a Transfer normally offers the button only if a value was already stored.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Asset or sender financing | Recipient financing or asset | Transfer amount | Proposed journal only. No posting occurs during preparation. |
 
-**Evidence** [share_transfer.js L17–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L17-L21) `<module>`; [share_transfer.js L72–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L72-L119) `<module>`
+**Evidence** [share_transfer.js L17–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L17-L21) `<module>`; [share_transfer.js L72–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.js#L72-L119) `<module>`; [share_transfer.json L83–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/share_transfer/share_transfer.json#L83-L89) `<module>`
 
 ---
 
@@ -788,6 +810,11 @@ Load summary, maxima and temporary account. With no visible companies return nul
 - With no visible companies return null summary and maxima.
 - For each sales and purchase invoice type group submitted opening invoices by visible company, count invoices and total outstanding in company currency.
 
+**Refused when**
+
+- Loading the tool with a selected company is refused when the user may not read that company.
+- Loading the tool with a selected company is refused when the company has no account of type Temporary.
+
 **Edge cases**
 
 - When the user cannot see any companies, both summary and maxima are absent.
@@ -796,7 +823,7 @@ Load summary, maxima and temporary account. With no visible companies return nul
 
 Sum `outstanding_amount` unchanged when `party_account_currency` equals `default_currency`, otherwise sum `outstanding_amount` × `conversion_rate`.
 
-**Evidence** [opening_invoice_creation_tool.py L43–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L43-L48) `OpeningInvoiceCreationTool.onload`; [opening_invoice_creation_tool.py L76–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L76-L114) `OpeningInvoiceCreationTool.get_opening_invoice_summary`
+**Evidence** [opening_invoice_creation_tool.py L43–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L43-L48) `OpeningInvoiceCreationTool.onload`; [opening_invoice_creation_tool.py L76–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L76-L114) `OpeningInvoiceCreationTool.get_opening_invoice_summary`; [opening_invoice_creation_tool.py L385–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L385-L394) `get_temporary_opening_account`
 
 **Tests cited** `TestOpeningInvoiceCreationTool.test_explicit_foreign_currency_and_summary`, `TestOpeningInvoiceCreationTool.test_summary_does_not_convert_company_currency_receivable_twice`, `TestOpeningInvoiceCreationTool.test_invoice_summary_shows_permitted_companies`
 
@@ -902,7 +929,7 @@ For each opening row the tool substitutes one for a null or empty quantity. It c
 
 `validation` · trigger `called-by:get_invoices` · applies to Opening Invoice Creation Tool · confidence high
 
-With `create_missing_party` enabled use the name when ID is absent and resolve a nonexistent ID as a name. Otherwise require an existing ID. The tool saves each resolved ID back to the row and independently tests the resulting ID for existence before checking outstanding amount.
+When `create_missing_party` is enabled, a row needs a party ID or a party name. A missing ID is resolved from the name, and the resulting ID is saved on the row. Any populated ID, including one just resolved, is then checked for existence in the party type; if it does not exist it is treated as a display name and resolved again. Party resolution can create and save a new party ([E-ACC-PINV-JE-040](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-040)) before the outstanding amount and temporary account of the row are checked. When the option is off, the ID is mandatory and must exist.
 
 **Conditions**
 
@@ -915,7 +942,7 @@ With `create_missing_party` enabled use the name when ID is absent and resolve a
 - Creation disabled without ID requires an ID.
 - Creation disabled with an unknown ID reports the missing party.
 
-**Evidence** [opening_invoice_creation_tool.py L133–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L133-L152) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`; [opening_invoice_creation_tool.py L153–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L153-L156) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`
+**Evidence** [opening_invoice_creation_tool.py L133–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L133-L152) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`; [opening_invoice_creation_tool.py L153–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L153-L156) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`; [opening_invoice_creation_tool.py L133–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L133-L142) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`; [opening_invoice_creation_tool.py L134–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L134-L134) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`; [opening_invoice_creation_tool.py L138–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L138-L142) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`
 
 **Tests cited** `TestOpeningInvoiceCreationTool.test_existing_party_name_is_reused`, `TestOpeningInvoiceCreationTool.test_ambiguous_party_name_requires_party_id`
 
@@ -1044,7 +1071,7 @@ Use row cost center or company default. Use the temporary account as customer in
 
 `calculation` · trigger `called-by:get_invoice_dict` · applies to Opening Invoice Creation Tool · confidence high
 
-Round outstanding to invoice item amount precision in row currency. Round the quotient by quantity to rate precision in that currency. If quantity changes at quantity precision or rounded extended value differs from the rounded target, put original quantity in the description and use one unit at target value. Otherwise retain quantity and rounded rate.
+Round outstanding to invoice item amount precision in row currency. Round the quotient by quantity to rate precision in that currency. If quantity changes at quantity precision or rounded extended value differs from the rounded target, put original quantity in the description and use one unit at target value. Otherwise retain quantity and rounded rate. The final unit rate is written as numeric zero when it is falsy.
 
 **Conditions**
 
@@ -1066,7 +1093,7 @@ Round outstanding to invoice item amount precision in row currency. Round the qu
 
 rate = round(round(`outstanding_amount`, amount precision) / qty, rate precision)
 
-**Evidence** [opening_invoice_creation_tool.py L238–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L238-L249) `OpeningInvoiceCreationTool.get_invoice_dict`; [opening_invoice_creation_tool.py L238–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L238-L249) `OpeningInvoiceCreationTool.get_invoice_dict.get_item_dict`
+**Evidence** [opening_invoice_creation_tool.py L238–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L238-L249) `OpeningInvoiceCreationTool.get_invoice_dict`; [opening_invoice_creation_tool.py L238–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L238-L249) `OpeningInvoiceCreationTool.get_invoice_dict.get_item_dict`; [opening_invoice_creation_tool.py L240–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L240-L256) `OpeningInvoiceCreationTool.get_invoice_dict.get_item_dict`
 
 **Tests cited** `TestOpeningInvoiceCreationTool.test_quantity_rounding_preserves_opening_amount`
 
@@ -1172,7 +1199,7 @@ For each invoice create a savepoint with an eight-character random suffix. Use s
 
 `automation` · trigger `called-by:start_import` · applies to Opening Invoice Creation Tool · confidence high
 
-On exception increment failures, roll back without specifying the savepoint, log against the document and publish progress. Report one-based count, total and invoice type to the session user, including cumulative errors only on the last item. Warn with error count and log link after failures and return successful names.
+When inserting or submitting one opening invoice raises an error, the importer counts it, rolls back the whole open transaction (the savepoint created for the invoice is not named in the rollback), logs the error against the document and publishes progress. Progress carries the one-based count, total and invoice type to the session user, with the cumulative error count only on the last item. After the loop, if there were errors, a warning gives their number and points to the error log. The names of the successful invoices are returned.
 
 **Conditions**
 
@@ -1189,12 +1216,14 @@ On exception increment failures, roll back without specifying the savepoint, log
 **Edge cases**
 
 - There is no targeted rollback here, so uncommitted prior work may be lost.
+- Outside tests each success is committed, so the rollback discards the failed invoice and anything else not yet committed, such as parties created while the rows were prepared or error logs of earlier failures.
+- The logging step refers to the document variable; if building the very first document fails, that variable does not exist and the whole batch aborts, and if a later document cannot be built the error is logged against the previous one.
 
 **Porting notes**
 
 - The savepoint name is never passed to rollback. A failure before document construction can also leave the error handler without a current document.
 
-**Evidence** [opening_invoice_creation_tool.py L354–367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L354-L367) `start_import`; [opening_invoice_creation_tool.py L370–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L370-L381) `publish`
+**Evidence** [opening_invoice_creation_tool.py L354–367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L354-L367) `start_import`; [opening_invoice_creation_tool.py L370–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L370-L381) `publish`; [opening_invoice_creation_tool.py L339–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L339-L358) `start_import`; [opening_invoice_creation_tool.py L138–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L138-L142) `OpeningInvoiceCreationTool.validate_mandatory_invoice_fields`; [opening_invoice_creation_tool.py L302–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py#L302-L304) `OpeningInvoiceCreationTool.make_invoices`
 
 ---
 
@@ -1335,7 +1364,7 @@ Validate `rounding_loss_allowance` before totaling results. Allow zero and all p
 
 `calculation` · trigger `validate` · applies to Exchange Rate Revaluation · confidence high
 
-For ordinary rows subtract old from new base balance after rounding each to its own field precision. Preserve supplied gains on `zero_balance` rows. Sum gains at row gain precision into booked for flagged rows and unbooked otherwise, starting at zero. Round the combined sum to header precision.
+For ordinary rows subtract old from new base balance after rounding each to its own field precision. Preserve supplied gains on `zero_balance` rows. Sum gains at row gain precision into booked for flagged rows and unbooked otherwise, starting at zero. Round the combined sum to header precision. The booked and unbooked figures (`gain_loss_booked`, `gain_loss_unbooked`) are stored as the plain sums and are not rounded again at header precision. For a row that is not flagged, any `gain_loss` value held before validation is overwritten.
 
 **Conditions**
 
@@ -1411,19 +1440,22 @@ On cancellation exclude general and payment ledger entries from linked document 
 
 `calculation` · trigger `api:erpnext.accounts.doctype.exchange_rate_revaluation.exchange_rate_revaluation.ExchangeRateRevaluation.check_journal_and_reversal` · applies to Exchange Rate Revaluation · confidence high
 
-Resolve unrealized account and find distinct journals with submitted child rows referencing this revaluation and null `reversal_of`. With no matches report false. Otherwise count as posted only if the uncancelled journal ledger net on that account equals `total_gain_loss` exactly.
+Resolve the unrealized gain and loss account and find the distinct journals with submitted child rows referencing this revaluation and a null `reversal_of`. With no such journal `journals_posted` is false. Otherwise it is true only if the uncancelled ledger net of those journals on that account equals `total_gain_loss` exactly. Separately, `reversals_posted` is true as soon as any journal with a submitted row referencing this revaluation has `reversal_of` set, and false otherwise. Both flags are returned.
 
 **Conditions**
 
-- Resolve unrealized account and find distinct journals with submitted child rows referencing this revaluation and null `reversal_of`.
-- With no matches report false.
-- Otherwise count as posted only if the uncancelled journal ledger net on that account equals `total_gain_loss` exactly.
+- Original journals are those with a null `reversal_of`.
+- Reversal journals are those with `reversal_of` set.
 
 **Steps**
 
-1. Resolve unrealized account and find distinct journals with submitted child rows referencing this revaluation and null `reversal_of`.
-2. With no matches report false.
-3. Otherwise count as posted only if the uncancelled journal ledger net on that account equals `total_gain_loss` exactly.
+1. Find the submitted originals and, if any, compare their ledger net on the unrealized account with `total_gain_loss`.
+2. Find submitted reversals by the same reference.
+3. Return `journals_posted` and `reversals_posted`.
+
+**Edge cases**
+
+- A single submitted reversal journal marks reversals as posted even when other originals are not reversed.
 
 **Porting notes**
 
@@ -1433,7 +1465,7 @@ Resolve unrealized account and find distinct journals with submitted child rows 
 
 Net = sum of credit − sum of debit.
 
-**Evidence** [exchange_rate_revaluation.py L95–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L95-L136) `ExchangeRateRevaluation.check_journal_and_reversal`
+**Evidence** [exchange_rate_revaluation.py L95–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L95-L156) `ExchangeRateRevaluation.check_journal_and_reversal`
 
 **Tests cited** `TestExchangeRateRevaluation.test_05_revaluation_journal_reversal`
 
@@ -1508,29 +1540,31 @@ For Daily, Weekly or Monthly matches enqueue each enabled company on the long qu
 
 `integration` · trigger `api:erpnext.accounts.doctype.exchange_rate_revaluation.exchange_rate_revaluation.ExchangeRateRevaluation.get_accounts_data` · applies to Exchange Rate Revaluation · confidence high
 
-Require company and posting date. Fetch ledger balances without account or party restriction using the supplied allowance and calculate replacement balances. Return the result even when empty, distinguishing no balances from balances needing no adjustment by notification.
+The bulk fetch requires the company and the posting date (`posting_date`). It reads ledger balances with no account or party restriction, using the document allowance (`rounding_loss_allowance`), and calculates replacement balances. The calculation returns one row for every balance it receives, so an empty result can only mean that no balance was found. In that case the user is told that nothing outstanding was found, and the empty list is still returned. The other message, saying that found balances need no revaluation, can never be shown.
 
 **Conditions**
 
-- Require company and posting date.
-- Fetch ledger balances without account or party restriction using the supplied allowance and calculate replacement balances.
-- Return the result even when empty, distinguishing no balances from balances needing no adjustment by notification.
+- Company and posting date are both present.
 
 **Steps**
 
-1. Require company and posting date.
-2. Fetch ledger balances without account or party restriction using the supplied allowance and calculate replacement balances.
-3. Return the result even when empty, distinguishing no balances from balances needing no adjustment by notification.
+1. Refuse when company or posting date is missing.
+2. Read the balances and calculate the replacement balances.
+3. When the result is empty, show the message and return the empty list.
 
 **Refused when**
 
 - Missing company or posting date requires both before retrieval.
 
+**Edge cases**
+
+- A result whose rows all have zero gain or loss is returned unchanged and without a message.
+
 **Porting notes**
 
 - The framework exposes this method to remote callers. Apply the documented permission checks on the server.
 
-**Evidence** [exchange_rate_revaluation.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L73-L75) `ExchangeRateRevaluation.validate_mandatory`; [exchange_rate_revaluation.py L165–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L165-L183) `ExchangeRateRevaluation.get_accounts_data`; [exchange_rate_revaluation.py L351–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L351-L356) `ExchangeRateRevaluation.throw_invalid_response_message`
+**Evidence** [exchange_rate_revaluation.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L73-L75) `ExchangeRateRevaluation.validate_mandatory`; [exchange_rate_revaluation.py L165–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L165-L183) `ExchangeRateRevaluation.get_accounts_data`; [exchange_rate_revaluation.py L351–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L351-L356) `ExchangeRateRevaluation.throw_invalid_response_message`; [exchange_rate_revaluation.py L283–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L283-L285) `ExchangeRateRevaluation.calculate_new_account_balance`; [exchange_rate_revaluation.py L310–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L310-L311) `ExchangeRateRevaluation.calculate_new_account_balance`
 
 **Tests cited** `TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance`
 
@@ -1567,7 +1601,7 @@ Without company or posting date there is no search. A supplied account bypasses 
 
 `calculation` · trigger `called-by:get_account_balance_from_gle` · applies to Exchange Rate Revaluation · confidence high
 
-For selected accounts include uncancelled entries through posting date, applying supplied party and type independently. Group by account and party identity, treating empty party fields as null. Keep only unequal balances with at least one nonzero and order by account. Initially flag exactly one zero.
+For selected accounts include uncancelled entries through posting date, applying supplied party and type independently. Group by account and party identity, treating empty party fields as null. Keep only unequal balances with at least one nonzero and order by account. Initially flag exactly one zero. The ledger query has no filter on finance book, company or opening flag, so entries of every finance book and opening entries count towards the balances of the selected accounts.
 
 **Conditions**
 
@@ -1588,11 +1622,15 @@ For selected accounts include uncancelled entries through posting date, applying
 
 - Preserve null and empty identity grouping and evaluate the aggregate filter before tolerances.
 
+**Open questions**
+
+- The account selection excludes the type Stock with a not-equal test. Whether accounts whose type is stored as null rather than empty text are also excluded depends on the database.
+
 **Formula**
 
 In each currency balance equals summed debits minus summed credits.
 
-**Evidence** [exchange_rate_revaluation.py L214–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L214-L253) `ExchangeRateRevaluation.get_account_balance_from_gle`
+**Evidence** [exchange_rate_revaluation.py L214–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L214-L253) `ExchangeRateRevaluation.get_account_balance_from_gle`; [exchange_rate_revaluation.py L201–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L201-L208) `ExchangeRateRevaluation.get_account_balance_from_gle`
 
 **Tests cited** `TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance`, `TestExchangeRateRevaluation.test_02_accounts_only_with_base_currency_balance`, `TestExchangeRateRevaluation.test_03_accounts_only_with_account_currency_balance`
 
@@ -1645,7 +1683,7 @@ When company, posting date and candidate accounts are present, convert the round
 
 `calculation` · trigger `called-by:calculate_new_account_balance` · applies to Exchange Rate Revaluation · confidence high
 
-Process unflagged balances first. Use base divided by account balance as current rate, falling back to zero on a zero divisor. Fetch account-to-company rate for posting date and preserve foreign balance. Multiply that balance by the new rate and subtract old base after rounding each base figure at the new base field's company-currency precision. The stored new base balance is the product before comparison rounding. Apply the dated rate selection in [E-ACC-PINV-JE-657](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-657) through [E-ACC-PINV-JE-659](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-659).
+Process unflagged balances first. Use base divided by account balance as current rate, falling back to zero on a zero divisor. Fetch account-to-company rate for posting date and preserve foreign balance. Multiply that balance by the new rate and subtract old base after rounding each base figure at the new base field's company-currency precision. The stored new base balance is the product before comparison rounding. Apply the dated rate selection in [E-ACC-PINV-JE-657](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-657) through [E-ACC-PINV-JE-659](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-659). No guard protects against a rate of zero. The shared lookup returns zero when fetching from a provider is disabled or fails after no stored or pegged rate was found. The new base balance is then zero and the whole old base balance is reported as a loss, or as a gain when it was negative. The lookup is called without a buying or selling side.
 
 **Conditions**
 
@@ -1658,11 +1696,15 @@ Process unflagged balances first. Use base divided by account balance as current
 3. Fetch account-to-company rate for posting date and preserve foreign balance.
 4. Multiply that balance by the new rate and subtract old base after rounding each base figure at the new base field's company-currency precision.
 
+**Edge cases**
+
+- A failed or disabled rate lookup values the foreign balance at zero.
+
 **Formula**
 
 `gain_loss` = round(`balance_in_account_currency` × `new_exchange_rate`) − round(balance)
 
-**Evidence** [exchange_rate_revaluation.py L275–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L275-L308) `ExchangeRateRevaluation.calculate_new_account_balance`
+**Evidence** [exchange_rate_revaluation.py L275–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L275-L308) `ExchangeRateRevaluation.calculate_new_account_balance`; [utils.py L136–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L136-L137) `get_exchange_rate`; [utils.py L203–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L203-L210) `get_exchange_rate`
 
 **Tests cited** `TestExchangeRateRevaluation.test_01_revaluation_of_forex_balance`
 
@@ -1676,7 +1718,7 @@ Process unflagged balances first. Use base divided by account balance as current
 
 `calculation` · trigger `called-by:calculate_new_account_balance` · applies to Exchange Rate Revaluation · confidence high
 
-For flagged rows reset both new balances and the new rate to zero. If base remains, use zero current rate and negate base rounded at new base precision. Otherwise obtain last ledger rate or zero and negate its product with account balance without further explicit rounding.
+For flagged rows reset both new balances and the new rate to zero. If base remains, use zero current rate and negate base rounded at new base precision. Otherwise obtain last ledger rate or zero and negate its product with account balance without further explicit rounding. A flagged row whose two balances were both cleared by the tolerance still goes through the last-rate lookup and ends with a gain of zero.
 
 **Conditions**
 
@@ -1689,11 +1731,15 @@ For flagged rows reset both new balances and the new rate to zero. If base remai
 2. If base remains, use zero current rate and negate base rounded at new base precision.
 3. Otherwise obtain last ledger rate or zero and negate its product with account balance without further explicit rounding.
 
+**Edge cases**
+
+- The lookup failure described in [E-ACC-PINV-JE-064](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-064) can also be raised by a row whose gain would be zero.
+
 **Formula**
 
 For zero base, `gain_loss` = −`current_exchange_rate` × `balance_in_account_currency`.
 
-**Evidence** [exchange_rate_revaluation.py L275–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L275-L281) `ExchangeRateRevaluation.calculate_new_account_balance`; [exchange_rate_revaluation.py L310–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L310-L349) `ExchangeRateRevaluation.calculate_new_account_balance`
+**Evidence** [exchange_rate_revaluation.py L275–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L275-L281) `ExchangeRateRevaluation.calculate_new_account_balance`; [exchange_rate_revaluation.py L310–349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L310-L349) `ExchangeRateRevaluation.calculate_new_account_balance`; [exchange_rate_revaluation.py L318–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L318-L330) `ExchangeRateRevaluation.calculate_new_account_balance`
 
 **Tests cited** `TestExchangeRateRevaluation.test_02_accounts_only_with_base_currency_balance`, `TestExchangeRateRevaluation.test_03_accounts_only_with_account_currency_balance`
 
@@ -1705,7 +1751,7 @@ For zero base, `gain_loss` = −`current_exchange_rate` × `balance_in_account_c
 
 `calculation` · trigger `called-by:calculate_new_account_balance` · applies to Exchange Rate Revaluation · confidence high
 
-Without company or account return null. Find latest uncancelled company and account voucher with a positive side in each currency, filtering supplied party and type. Requery by voucher type, number and account alone. Both searches take the first row by descending posting date then creation, without valuation cutoff. Both queries index their first result directly. An empty result can fail before the caller's zero fallback, and the second calculation has no explicit divisor guard.
+Without company or account return null. Find latest uncancelled company and account voucher with a positive side in each currency, filtering supplied party and type. Requery by voucher type, number and account alone. Both searches take the first row by descending posting date then creation, without valuation cutoff. Both queries index their first result directly. An empty result can fail before the caller's zero fallback, and the second calculation has no explicit divisor guard. The second query, which computes the rate, filters only by voucher and account. It does not exclude cancelled rows and does not require positive amounts.
 
 **Conditions**
 
@@ -1736,7 +1782,7 @@ Without company or account return null. Find latest uncancelled company and acco
 
 Rate = (debit − credit) / (`debit_in_account_currency` − `credit_in_account_currency`).
 
-**Evidence** [exchange_rate_revaluation.py L642–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L642-L684) `calculate_exchange_rate_using_last_gle`
+**Evidence** [exchange_rate_revaluation.py L642–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L642-L684) `calculate_exchange_rate_using_last_gle`; [exchange_rate_revaluation.py L672–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L672-L682) `calculate_exchange_rate_using_last_gle`
 
 **Tests cited** `TestExchangeRateRevaluation.test_06_last_gle_rate_follows_creation_on_same_day`
 
@@ -1748,7 +1794,7 @@ Rate = (debit − credit) / (`debit_in_account_currency` − `credit_in_account_
 
 `permission` · trigger `api:erpnext.accounts.doctype.exchange_rate_revaluation.exchange_rate_revaluation.get_account_details` · applies to Exchange Rate Revaluation · confidence high
 
-Return nothing without account. Check access, company and posting date and obtain cached currency and type. Trade accounts require both party fields. Fetch balances with the supplied filters and tolerance. Return currency alone unless the first balance has a nonzero side and calculation returns rows, then add the first calculated balances, rates, zero flag and gain. This tests the first queried balance but returns the first calculated row, which can change because ordinary rows precede residuals.
+Return nothing without account. Check access, company and posting date and obtain cached currency and type. Trade accounts require both party fields. Fetch balances with the supplied filters and tolerance. Return currency alone unless the first balance has a nonzero side and calculation returns rows, then add the first calculated balances, rates, zero flag and gain. This tests the first queried balance but returns the first calculated row, which can change because ordinary rows precede residuals. Unlike the bulk fetch, the preview does not require the account to be a foreign-currency balance sheet account, and the ledger query it uses does not filter by company.
 
 **Conditions**
 
@@ -1771,7 +1817,7 @@ Return nothing without account. Check access, company and posting date and obtai
 
 - The framework exposes this method to remote callers. Apply the documented permission checks on the server.
 
-**Evidence** [exchange_rate_revaluation.py L687–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L687-L738) `get_account_details`; [exchange_rate_revaluation.py L282–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L282-L287) `ExchangeRateRevaluation.calculate_new_account_balance`; [exchange_rate_revaluation.py L310–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L310-L314) `ExchangeRateRevaluation.calculate_new_account_balance`
+**Evidence** [exchange_rate_revaluation.py L687–738](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L687-L738) `get_account_details`; [exchange_rate_revaluation.py L282–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L282-L287) `ExchangeRateRevaluation.calculate_new_account_balance`; [exchange_rate_revaluation.py L310–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L310-L314) `ExchangeRateRevaluation.calculate_new_account_balance`; [exchange_rate_revaluation.py L195–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L195-L196) `ExchangeRateRevaluation.get_account_balance_from_gle`; [exchange_rate_revaluation.py L219–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L219-L230) `ExchangeRateRevaluation.get_account_balance_from_gle`
 
 **Tests cited** `TestExchangeRateRevaluation.test_04_get_account_details_function`
 
@@ -1830,7 +1876,7 @@ Require journal write permission. Attempt the zero-balance journal first and reg
 
 `state` · trigger `called-by:make_jv_entries` · applies to Exchange Rate Revaluation · confidence high
 
-Skip if booked net is zero or no flagged rows exist. Otherwise prepare a multicurrency Exchange Gain Or Loss journal dated and scoped like the revaluation. Use account party and currency, rounded account balance, zero rate, default cost center and source reference. Total the constructed rows and save the draft. A flagged row satisfying neither clearing condition contributes no pair. There is no further check for an empty generated table before totaling and saving.
+Skip if booked net is zero or no flagged rows exist. Otherwise prepare a multicurrency Exchange Gain Or Loss journal dated and scoped like the revaluation. Use account party and currency, rounded account balance, zero rate, default cost center and source reference. Total the constructed rows and save the draft. A flagged row satisfying neither clearing condition contributes no pair. There is no further check for an empty generated table before totaling and saving. The builder does not call the company-currency conversion and saving runs the normal journal validation. The draft is skipped silently when it is not needed, and it is never submitted by this builder.
 
 **Conditions**
 
@@ -1845,11 +1891,15 @@ Skip if booked net is zero or no flagged rows exist. Otherwise prepare a multicu
 3. Use account party and currency, rounded account balance, zero rate, default cost center and source reference.
 4. Total the constructed rows and save the draft.
 
+**Refused when**
+
+- A missing unrealized gain or loss account in the company refuses creation, as described in [E-ACC-PINV-JE-066](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-066).
+
 **Edge cases**
 
 - Offsetting residuals with a zero booked net produce no draft.
 
-**Evidence** [exchange_rate_revaluation.py L386–419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L386-L419) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L494–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L494-L497) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L421–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L421-L425) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L462–466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L462-L466) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L494–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L494-L497) `ExchangeRateRevaluation.make_jv_for_zero_balance`
+**Evidence** [exchange_rate_revaluation.py L386–419](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L386-L419) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L494–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L494-L497) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L421–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L421-L425) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L462–466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L462-L466) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L494–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L494-L497) `ExchangeRateRevaluation.make_jv_for_zero_balance`; [exchange_rate_revaluation.py L395–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py#L395-L395) `ExchangeRateRevaluation.make_jv_for_zero_balance`
 
 **Tests cited** `TestExchangeRateRevaluation.test_02_accounts_only_with_base_currency_balance`, `TestExchangeRateRevaluation.test_03_accounts_only_with_account_currency_balance`
 
@@ -1861,7 +1911,7 @@ Skip if booked net is zero or no flagged rows exist. Otherwise prepare a multicu
 
 `posting` · trigger `called-by:make_jv_for_zero_balance` · applies to Exchange Rate Revaluation · confidence high
 
-When account balance is nonzero and its replacement zero, credit positive balances and debit negative ones at absolute account balance field precision. Pair with unrealized gain or loss at unit rate for absolute gain, debit negative or credit positive. Keep base amounts zero on both rows. Reference the revaluation and use default cost center. Populate the unrealized row balance from the account balance lookup with no explicit date.
+When account balance is nonzero and its replacement zero, credit positive balances and debit negative ones at absolute account balance field precision. Pair with unrealized gain or loss at unit rate for absolute gain, debit negative or credit positive. Keep base amounts zero on both rows. Reference the revaluation and use default cost center. Populate the unrealized row balance from the account balance lookup with no explicit date. The unrealized gain or loss row carries the gain only in its account-currency debit or credit, using the stored `gain_loss` without further rounding, while its company-currency `debit` and `credit` are zero. The pair therefore changes the foreign balance of the revalued account and moves no company-currency amount.
 
 **Conditions**
 
@@ -1968,7 +2018,7 @@ Skip zero unbooked net or no ordinary accounts. In a multicurrency revaluation j
 
 `posting` · trigger `called-by:make_jv_for_revaluation` · applies to Exchange Rate Revaluation · confidence high
 
-Convert rows to company currency and total them. Replace unbooked gain with the journal difference by adding the discrepancy. Append a referenced default-cost-center unrealized account row at unit rate, crediting positive difference and debiting negative magnitude. Reconvert, retotal and save. Populate the unrealized row balance from the account balance lookup with no explicit date.
+Convert rows to company currency and total them. Replace unbooked gain with the journal difference by adding the discrepancy. Append a referenced default-cost-center unrealized account row at unit rate, crediting positive difference and debiting negative magnitude. Reconvert, retotal and save. Populate the unrealized row balance from the account balance lookup with no explicit date. The changed `gain_loss_unbooked` value is held in memory for this run only, because the revaluation document is not saved again. When the unbooked value is negative the row is debited with its magnitude.
 
 **Conditions**
 
@@ -1981,6 +2031,10 @@ Convert rows to company currency and total them. Replace unbooked gain with the 
 2. Replace unbooked gain with the journal difference by adding the discrepancy.
 3. Append a referenced default-cost-center unrealized account row at unit rate, crediting positive difference and debiting negative magnitude.
 4. Reconvert, retotal and save.
+
+**Edge cases**
+
+- The unrealized account row is appended without a test for a zero difference, so it can carry no amount on either side.
 
 **Ledger effects**
 
@@ -2086,7 +2140,7 @@ Check allowance on change and validation. Bulk retrieval clears the table on res
 
 `calculation` · trigger `client` · applies to Exchange Rate Revaluation · confidence high
 
-Changing rate sets new base to account balance times rate at new base precision then subtracts old base for gain. Retotal after edits or removals unless no rows remain, which leaves the prior total.
+When the new exchange rate of a row is edited, the form sets the new base balance to the account-currency balance times that rate, rounded at the precision of `new_balance_in_base_currency`, and sets `gain_loss` to the new base balance minus the old base balance. The header `total_gain_loss` is then recomputed by rounding each row gain at the `gain_loss` precision, adding them, and rounding the sum at the header precision. It is recomputed after rate edits and row removals unless no rows remain, in which case the previous total is left unchanged.
 
 **Conditions**
 
@@ -2225,7 +2279,7 @@ Sum numeric outstanding amounts over all selected invoices with no explicit curr
 
 `state` · trigger `validate` · applies to Invoice Discounting · confidence high
 
-Without explicit status use Draft, Sanctioned for submitted and Cancelled for cancelled documents. On cancellation persist with modification timestamp update. With explicit status persist immediately and refresh each linked sales invoice status without changing its modification timestamp.
+Without explicit status use Draft, Sanctioned for submitted and Cancelled for cancelled documents. On cancellation persist with modification timestamp update. With explicit status persist immediately and refresh each linked sales invoice status without changing its modification timestamp. The automatic branch runs at validation and at cancellation, and it does not refresh the linked sales invoices, so submitting or cancelling a discounting by itself leaves their statuses as they were. When a status is refreshed (explicit status only), a submitted invoice that is Unpaid, Partly Paid or Overdue and marked `is_discounted` gets a discounted suffix on its status, but only while a submitted discounting that contains it is Disbursed. The cancellation of an Invoice Discounting does not call the shared parent cancellation.
 
 **Conditions**
 
@@ -2239,7 +2293,11 @@ Without explicit status use Draft, Sanctioned for submitted and Cancelled for ca
 2. On cancellation persist with modification timestamp update.
 3. With explicit status persist immediately and refresh each linked sales invoice status without changing its modification timestamp.
 
-**Evidence** [invoice_discounting.py L94–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L94-L97) `InvoiceDiscounting.on_cancel`; [invoice_discounting.py L99–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L99-L115) `InvoiceDiscounting.set_status`
+**Porting notes**
+
+- Journals that reference a cancelled Invoice Discounting are not cancelled or unlinked by its own cancellation code.
+
+**Evidence** [invoice_discounting.py L94–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L94-L97) `InvoiceDiscounting.on_cancel`; [invoice_discounting.py L99–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L99-L115) `InvoiceDiscounting.set_status`; [sales_invoice.py L2871–2876](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2871-L2876) `SalesInvoice.set_status`; [sales_invoice.py L2930–2950](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2930-L2950) `get_discounting_status`
 
 **Tests cited** `TestInvoiceDiscounting.test_loan_on_submit`, `TestInvoiceDiscounting.test_on_disbursed`, `TestInvoiceDiscounting.test_on_close_after_loan_period`
 
@@ -2273,12 +2331,24 @@ Before ledger work set `is_discounted` on every referenced sales invoice at subm
 
 `posting` · trigger `on_submit,on_cancel` · applies to Invoice Discounting · confidence high
 
-On submission or cancellation fetch each sales invoice's receivable, party currency, conversion rate, cost center and enabled dimensions before testing outstanding. For nonzero outstanding credit that receivable and debit the credit-stage receivable against one another, both with the row customer, sales invoice reference, invoice center and dimensions. Round outstanding times the invoice rate at child outstanding precision for both base amounts. In each account currency use that result for company currency and the original outstanding otherwise. The credit-stage lookup requests the field `currency`. Dispatch the map with outstanding updates off and cancellation requested only for cancelled documents.
+On submission and on cancellation the code reads, for every invoice row, the sales invoice receivable (`debit_to`), `party_account_currency`, `conversion_rate`, cost center and enabled accounting dimensions. A row whose `outstanding_amount` is zero produces nothing. Otherwise the base amount is the row outstanding multiplied by the invoice `conversion_rate`, rounded at the precision of the row `outstanding_amount` field. The invoice receivable is credited and the receivable credit account (`accounts_receivable_credit`) is debited with that base amount, both for the row customer, with the sales invoice as against voucher, the invoice cost center and dimensions. The entries are handed to the general ledger with invoice outstanding updates switched off, and as a reversal when the document is cancelled.
 
 **Conditions**
 
-- Submit and cancel dispatch the ledger map.
-- Only truthy outstanding amounts create a pair.
+- The document is being submitted or cancelled.
+- The row outstanding amount is not zero.
+
+**Steps**
+
+1. Read the invoice fields and dimensions.
+2. Compute the base amount from outstanding and conversion rate.
+3. Build the credit to the invoice receivable and the debit to the receivable credit account.
+4. Post, or reverse on cancellation, without updating outstanding.
+
+**Edge cases**
+
+- The account-currency amount of the credit row is the base amount when the invoice receivable is in company currency, otherwise the raw outstanding. Currency restrictions and the conversion of an outstanding that is already in company currency are described in [E-ACC-PINV-JE-773](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-773).
+- When every row has zero outstanding, an empty list is passed to the ledger.
 
 **Formula**
 
@@ -2288,7 +2358,7 @@ Base = round(`outstanding_amount` × `conversion_rate`, outstanding precision)
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| general | Credit-stage receivable | Invoice receivable | Converted outstanding in base | Pass cancellation for cancelled documents |
+| general | receivable credit account (`accounts_receivable_credit`) | invoice receivable (`debit_to`) | row outstanding times invoice conversion rate, rounded at the outstanding precision | cancellation reverses the same pair |
 
 **Evidence** [invoice_discounting.py L128–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L128-L188) `InvoiceDiscounting.make_gl_entries`; [invoice_discounting.py L90–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L90-L97) `InvoiceDiscounting.on_submit`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `get_accounting_dimensions`
 
@@ -2300,9 +2370,9 @@ Base = round(`outstanding_amount` × `conversion_rate`, outstanding precision)
 
 ### E-ACC-PINV-JE-084 · Fund loan
 
-`posting` · trigger `api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.create_disbursement_entry` · applies to Invoice Discounting · confidence high
+`posting` · trigger `client, api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.create_disbursement_entry` · applies to Invoice Discounting · confidence high
 
-Return an unsaved company journal using default cost center. Debit bank for net proceeds and charges account only for nonzero charges. Credit short-term loan for full principal with discounting reference. Set an ordinary journal type and a disbursement remark identifying the discounting. The builder has no status test.
+Return an unsaved company journal using default cost center. Debit bank for net proceeds and charges account only for nonzero charges. Credit short-term loan for full principal with discounting reference. Set an ordinary journal type and a disbursement remark identifying the discounting. The builder has no status test. The builder does not set a posting date or the multi-currency flag, and the amounts are not converted or rounded. The form offers the action only for a submitted discounting whose status is Sanctioned.
 
 **Conditions**
 
@@ -2330,7 +2400,7 @@ Bank debit = `total_amount` − `bank_charges`
 |---|---|---|---|---|
 | general | Bank and charges | Short-term loan | Account currency principal | An unsaved journal is returned. Journal cancellation after submission is covered by E-ACC-PINV-JE-367. |
 
-**Evidence** [invoice_discounting.py L190–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L190-L225) `InvoiceDiscounting.create_disbursement_entry`; [invoice_discounting.py L253–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L253-L253) `InvoiceDiscounting.create_disbursement_entry`
+**Evidence** [invoice_discounting.py L190–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L190-L225) `InvoiceDiscounting.create_disbursement_entry`; [invoice_discounting.py L253–253](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L253-L253) `InvoiceDiscounting.create_disbursement_entry`; [invoice_discounting.js L63–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js#L63-L67) `<module>`
 
 **Tests cited** `TestInvoiceDiscounting.test_on_disbursed`
 
@@ -2344,17 +2414,11 @@ Bank debit = `total_amount` − `bank_charges`
 
 `posting` · trigger `api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.create_disbursement_entry` · applies to Invoice Discounting · confidence high
 
-Append two default-cost-center rows per invoice to the returned disbursement journal. Reference the discounting and customer on both sides without conversion.
+For every invoice row, the disbursement journal gets two further rows, both at the default cost center, both referencing the Invoice Discounting and both carrying the invoice customer. The discounted receivable account (`accounts_receivable_discounted`) is debited and the receivable credit account (`accounts_receivable_credit`) is credited, each with the row `outstanding_amount` as its account-currency amount. No currency conversion is applied by this builder. The journal is returned unsaved.
 
 **Conditions**
 
-- Append two default-cost-center rows per invoice to the returned disbursement journal.
-- Reference the discounting and customer on both sides without conversion.
-
-**Steps**
-
-1. Append two default-cost-center rows per invoice to the returned disbursement journal.
-2. Reference the discounting and customer on both sides without conversion.
+- Runs inside the disbursement entry builder, once per row of `invoices`.
 
 **Porting notes**
 
@@ -2376,18 +2440,9 @@ Append two default-cost-center rows per invoice to the returned disbursement jou
 
 ### E-ACC-PINV-JE-086 · Settle principal
 
-`posting` · trigger `api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.close_loan` · applies to Invoice Discounting · confidence high
+`posting` · trigger `client, api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.close_loan` · applies to Invoice Discounting · confidence high
 
-Return an unsaved company settlement journal at default cost center for the entire original principal. Reference the discounting on the loan side. Set an ordinary journal type and a settlement remark identifying the discounting. The builder has no status test.
-
-**Conditions**
-
-- Return an unsaved company settlement journal at default cost center for the entire original principal.
-
-**Steps**
-
-1. Return an unsaved company settlement journal at default cost center for the entire original principal.
-2. Reference the discounting on the loan side.
+The close-loan builder returns an unsaved ordinary Journal Entry for the company, with a settlement remark naming the Invoice Discounting. It debits the short-term loan account (`short_term_loan`) with the full `total_amount`, referencing the Invoice Discounting, and credits the bank account (`bank_account`) with the same amount, without a reference. Both rows use the default cost center. The builder itself does not test the document status. The form offers the action only for a submitted discounting whose status is Disbursed. The amount is always the whole `total_amount`, regardless of what was disbursed or collected.
 
 **Porting notes**
 
@@ -2399,7 +2454,7 @@ Return an unsaved company settlement journal at default cost center for the enti
 |---|---|---|---|---|
 | general | Short-term loan | Bank | Total in account currencies | An unsaved journal is returned. Journal cancellation after submission is covered by E-ACC-PINV-JE-367. |
 
-**Evidence** [invoice_discounting.py L255–280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L255-L280) `InvoiceDiscounting.close_loan`; [invoice_discounting.py L314–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L314-L314) `InvoiceDiscounting.close_loan`
+**Evidence** [invoice_discounting.py L255–280](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L255-L280) `InvoiceDiscounting.close_loan`; [invoice_discounting.py L314–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L314-L314) `InvoiceDiscounting.close_loan`; [invoice_discounting.js L73–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.js#L73-L77) `<module>`
 
 **Tests cited** `TestInvoiceDiscounting.test_on_close_after_loan_period`, `TestInvoiceDiscounting.test_on_close_after_loan_period_after_inv_payment`, `TestInvoiceDiscounting.test_on_close_before_loan_period`
 
@@ -2413,18 +2468,12 @@ Return an unsaved company settlement journal at default cost center for the enti
 
 `posting` · trigger `api:erpnext.accounts.doctype.invoice_discounting.invoice_discounting.InvoiceDiscounting.close_loan` · applies to Invoice Discounting · confidence high
 
-Only with loan end strictly after today reread each sales invoice. For positive current outstanding add customer rows referencing discounting with default cost center. At maturity or later omit this transfer entirely.
+The close-loan journal moves unpaid invoices only when `loan_end_date` is strictly later than today. In that case each invoice outstanding is read again from the Sales Invoice, and for every positive value the journal credits the discounted receivable account (`accounts_receivable_discounted`) and debits the unpaid receivable account (`accounts_receivable_unpaid`) with that amount. Both rows carry the customer, reference the Invoice Discounting and use the default cost center. When the end date is today or earlier, no receivable rows are added.
 
 **Conditions**
 
-- Only with loan end strictly after today reread each sales invoice.
-- For positive current outstanding add customer rows referencing discounting with default cost center.
-
-**Steps**
-
-1. Only with loan end strictly after today reread each sales invoice.
-2. For positive current outstanding add customer rows referencing discounting with default cost center.
-3. At maturity or later omit this transfer entirely.
+- `loan_end_date` is after today.
+- The current `outstanding_amount` of the invoice is above zero.
 
 **Edge cases**
 
@@ -2478,14 +2527,13 @@ Parse filters and enforce company and discounting access. Return permission-filt
 
 ### E-ACC-PINV-JE-089 · Payment routing
 
-`defaulting` · trigger `called-by:get_party_account_based_on_invoice_discounting` · applies to Invoice Discounting · confidence high
+`defaulting` · trigger `called-by:Payment Entry reference validation and party account default; journal reference validation and payment journal draft` · applies to Invoice Discounting · confidence high
 
-Use the first submitted discounting joined by sales invoice without explicit order. Return discounted receivable for Disbursed and unpaid receivable for Settled. Otherwise return no account.
+The helper looks for submitted Invoice Discounting documents containing the sales invoice and uses the first result, with no explicit ordering. When that document has status Disbursed it returns `accounts_receivable_discounted`, when Settled it returns `accounts_receivable_unpaid`, and otherwise it returns no account. Its callers then fall back to the receivable account of the invoice. It is used by Payment Entry when it checks or sets the party account of a Sales Invoice, by the Journal Entry reference check for Sales Invoice rows, and when a payment journal is drafted for a Sales Invoice.
 
 **Conditions**
 
-- Use the first submitted discounting joined by sales invoice without explicit order.
-- Otherwise return no account.
+- Only submitted discounting documents are considered.
 
 **Steps**
 
@@ -2497,7 +2545,7 @@ Use the first submitted discounting joined by sales invoice without explicit ord
 
 - When several records qualify the query has no explicit order.
 
-**Evidence** [invoice_discounting.py L357–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L357-L376) `get_party_account_based_on_invoice_discounting`
+**Evidence** [invoice_discounting.py L357–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L357-L376) `get_party_account_based_on_invoice_discounting`; [payment_entry.py L823–828](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L823-L828) `PaymentEntry.validate_reference_documents`; [payment_entry.py L3567–3571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3567-L3571) `set_party_account`; [journal_entry.py L849–853](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L849-L853) `JournalEntry.validate_reference_doc`; [journal_entry.py L1500–1502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1500-L1502) `<module>`
 
 **Tests cited** `TestInvoiceDiscounting.test_make_payment_before_loan_period`, `TestInvoiceDiscounting.test_make_payment_before_after_period`
 
@@ -2625,7 +2673,7 @@ Force opening for Opening Entry, default an empty opening flag to No and preserv
 
 `automation` · trigger `validate` · applies to Journal Entry · confidence high
 
-Check account company, party, supplier blocks, advances and currencies before conversion, row amount checks and totals. Unless reversing depreciation validate journal references and stock. Validate document references, derive draft counterparties, build remarks and print data, check stock links, nonempty accounts, intercompany totals, depreciation, dimension companies and advance accounts. Invoke withholding validation before title selection.
+Check account company, party, supplier blocks, advances and currencies before conversion, row amount checks and totals. Unless reversing depreciation validate journal references and stock. Validate document references, derive draft counterparties, build remarks and print data, check stock links, nonempty accounts, intercompany totals, depreciation, dimension companies and advance accounts. Invoke withholding validation before title selection. The journal does not run the shared parent validation of accounting documents from this method. It only runs the checks listed here.
 
 **Conditions**
 
@@ -2639,6 +2687,10 @@ Check account company, party, supplier blocks, advances and currencies before co
 2. Unless reversing depreciation validate journal references and stock.
 3. Validate document references, derive draft counterparties, build remarks and print data, check stock links, nonempty accounts, intercompany totals, depreciation, dimension companies and advance accounts.
 4. Invoke withholding validation before title selection.
+
+**Porting notes**
+
+- Other installed applications (HR and India compliance) attach their own handlers to Journal Entry validation and submission events. They are outside this package.
 
 **Evidence** [journal_entry.py L141–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L141-L169) `JournalEntry.validate`
 
@@ -2721,7 +2773,7 @@ Intersect row accounts with both company advance defaults. Warn that matching jo
 
 `automation` · trigger `submit,cancel` · applies to Journal Entry · confidence high
 
-With more than 100 account rows and metadata `queue_in_background` disabled, queue the underlying submission or cancellation action. Otherwise return the direct action result, including at exactly 100 rows.
+With more than 100 account rows and metadata `queue_in_background` disabled, queue the underlying submission or cancellation action. Otherwise return the direct action result, including at exactly 100 rows. If a queued job already exists for this document, the queue routine only tells the user and adds no second job. In the queued branch the call returns nothing.
 
 **Conditions**
 
@@ -2741,7 +2793,7 @@ With more than 100 account rows and metadata `queue_in_background` disabled, que
 
 - The public call can return before posting finishes. Guard dependent actions until the worker completes.
 
-**Evidence** [journal_entry.py L197–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L197-L201) `JournalEntry.submit`; [journal_entry.py L203–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L203-L204) `JournalEntry.before_cancel`; [journal_entry.py L206–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L206-L210) `JournalEntry.cancel`
+**Evidence** [journal_entry.py L197–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L197-L201) `JournalEntry.submit`; [journal_entry.py L203–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L203-L204) `JournalEntry.before_cancel`; [journal_entry.py L206–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L206-L210) `JournalEntry.cancel`; [submission_queue.py L166–177](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/submission_queue/submission_queue.py#L166-L177) `queue_submission`
 
 **Tests cited** `TestJournalEntry.test_cancel_large_entry_queued_in_background`
 
@@ -2802,9 +2854,9 @@ Validate bank references before ledger posting. Then check credit, update assets
 
 ### E-ACC-PINV-JE-102 · Periodic adjustment
 
-`posting` · trigger `api:erpnext.accounts.doctype.journal_entry.journal_entry.JournalEntry.get_balance_for_periodic_accounting` · applies to Journal Entry · confidence high
+`posting` · trigger `client, api:erpnext.accounts.doctype.journal_entry.journal_entry.JournalEntry.get_balance_for_periodic_accounting` · applies to Journal Entry · confidence high
 
-Reject perpetual inventory and require a periodic difference account. For Periodic Accounting Entry choose all company Stock leaves under Asset when requested, otherwise require the selected stock account. Other types select none. Clear existing rows after these checks. At posting date or today compare the company-currency ledger balance ignoring account permission with active company stock value differences summed through that date, defaulting to zero. Restrict stock only for multiple company Stock leaves and nonempty matching mapped leaf warehouses. Round both balances separately at journal row account-debit precision then round stock less ledger at difference precision. Alert and skip zero. For a positive gap debit stock and credit the difference account, reversing for negatives. Append stock first with absolute account amounts and zero opposite sides.
+Reject perpetual inventory and require a periodic difference account. For Periodic Accounting Entry choose all company Stock leaves under Asset when requested, otherwise require the selected stock account. Other types select none. Clear existing rows after these checks. At posting date or today compare the company-currency ledger balance ignoring account permission with active company stock value differences summed through that date, defaulting to zero. Restrict stock only for multiple company Stock leaves and nonempty matching mapped leaf warehouses. Round both balances separately at journal row account-debit precision then round stock less ledger at difference precision. Alert and skip zero. For a positive gap debit stock and credit the difference account, reversing for negatives. Append stock first with absolute account amounts and zero opposite sides. The form reaches this through the Get Balance button. The option for all stock asset accounts (`for_all_stock_asset_accounts`) is on by default, and the single stock asset account field is shown only when the option is off.
 
 **Conditions**
 
@@ -2834,62 +2886,9 @@ Gap = round(round(stock, row precision) − round(ledger, row precision), differ
 |---|---|---|---|---|
 | general | Stock for positive, difference for negative | Difference for positive, stock for negative | Absolute rounded gap | Journal cancellation reverses posted rows |
 
-**Evidence** [journal_entry.py L228–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L228-L264) `JournalEntry.get_balance_for_periodic_accounting`; [journal_entry.py L266–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L266-L275) `JournalEntry.validate_company_for_periodic_accounting`; [journal_entry.py L277–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L277-L296) `JournalEntry.get_stock_accounts_for_periodic_accounting`; [utils.py L2045–2079](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2045-L2079) `get_stock_and_account_balance`; [utils.py L225–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L225-L234) `get_balance_on`; [utils.py L314–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L314-L344) `get_balance_on`; [utils.py L63–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L63-L96) `get_stock_value_on`
+**Evidence** [journal_entry.py L228–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L228-L264) `JournalEntry.get_balance_for_periodic_accounting`; [journal_entry.py L266–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L266-L275) `JournalEntry.validate_company_for_periodic_accounting`; [journal_entry.py L277–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L277-L296) `JournalEntry.get_stock_accounts_for_periodic_accounting`; [utils.py L2045–2079](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2045-L2079) `get_stock_and_account_balance`; [utils.py L225–234](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L225-L234) `get_balance_on`; [utils.py L314–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L314-L344) `get_balance_on`; [utils.py L63–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L63-L96) `get_stock_value_on`; [journal_entry.js L62–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.js#L62-L70) `<module>`; [journal_entry.json L564–583](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.json#L564-L583) `<module>`
 
 **Audit** round 1: incomplete
-
----
-
-<a id="e-acc-pinv-je-103"></a>
-
-### E-ACC-PINV-JE-103 · Periodic eligibility
-
-`validation` · trigger `called-by:get_balance_for_periodic_accounting` · applies to Journal Entry · confidence high
-
-The periodic balance request requires a company without perpetual inventory and a periodic difference account before selecting stock accounts.
-
-**Conditions**
-
-- The periodic balance request requires a company without perpetual inventory and a periodic difference account before selecting stock accounts.
-
-**Settings**
-
-- Company perpetual inventory disables periodic adjustments.
-
-**Refused when**
-
-- Perpetual inventory prevents periodic adjustment for that company.
-- Missing offset requires selecting the periodic difference account.
-
-**Evidence** [journal_entry.py L266–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L266-L275) `JournalEntry.validate_company_for_periodic_accounting`
-
----
-
-<a id="e-acc-pinv-je-104"></a>
-
-### E-ACC-PINV-JE-104 · Stock selection
-
-`defaulting` · trigger `called-by:get_balance_for_periodic_accounting` · applies to Journal Entry · confidence high
-
-Outside Periodic Accounting Entry return an empty list. With `for_all_stock_asset_accounts` fetch all company leaf Stock accounts under Asset. Otherwise return the selected stock account alone.
-
-**Conditions**
-
-- Outside Periodic Accounting Entry return an empty list.
-- With `for_all_stock_asset_accounts` fetch all company leaf Stock accounts under Asset.
-- Otherwise return the selected stock account alone.
-
-**Steps**
-
-1. Outside Periodic Accounting Entry return an empty list.
-2. With `for_all_stock_asset_accounts` fetch all company leaf Stock accounts under Asset.
-3. Otherwise return the selected stock account alone.
-
-**Refused when**
-
-- Single-account mode without a selection requires a stock asset account.
-
-**Evidence** [journal_entry.py L277–296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L277-L296) `JournalEntry.get_stock_accounts_for_periodic_accounting`
 
 ---
 
@@ -2899,26 +2898,36 @@ Outside Periodic Accounting Entry return an empty list. With `for_all_stock_asse
 
 `automation` · trigger `on_update_after_submit` · applies to Journal Entry · confidence high
 
-Skip implicit reposting when `ignore_reposting_on_reconciliation` is set. Otherwise check account table changes with empty field lists. Only when flagged validate journal voucher eligibility and deferred accounting for this name, then repost accounting entries. Journal Entry must occur among distinct Repost Allowed Types. The deferred check searches submitted deferred-revenue sales items whose parent equals the journal name. It supplies no purchase names. Compare the saved and current header and children also on accounting dimensions, cost center and project. Compare old children by position, so appended rows alone escape detection and a shorter table risks an invalid index. When eligible create, insert and submit a Repost Accounting Ledger for this company with this voucher type and number, ignoring permissions.
+After a submitted journal is updated, nothing happens when the caller set the flag `ignore_reposting_on_reconciliation`. Otherwise the saved version is compared with the current one only on the enabled accounting dimensions, `cost_center` and `project`, both on the header and on the rows of `accounts`; changes to any other field, including accounts or amounts, do not trigger a repost. When one of those values changed, Journal Entry must be among the distinct Repost Allowed Types and the deferred-accounting check must pass. The system then creates, inserts and submits a Repost Accounting Ledger for the company with this voucher type and number, ignoring permissions.
 
 **Conditions**
 
-- Skip implicit reposting when `ignore_reposting_on_reconciliation` is set.
-- Otherwise check account table changes with empty field lists.
-- Only when flagged validate journal voucher eligibility and deferred accounting for this name, then repost accounting entries.
+- The journal is submitted and is being updated.
+- The reconciliation flag is not set.
+- A dimension, cost center or project value differs.
 
 **Steps**
 
-1. Skip implicit reposting when `ignore_reposting_on_reconciliation` is set.
-2. Otherwise check account table changes with empty field lists.
-3. Only when flagged validate journal voucher eligibility and deferred accounting for this name, then repost accounting entries.
+1. Skip when the reconciliation flag is set.
+2. Compare the dimension, cost center and project values of header and rows.
+3. On a difference, validate the voucher type and deferred accounting.
+4. Insert and submit the repost document.
 
 **Refused when**
 
 - A disallowed voucher type requires enabling repost in Accounts Settings.
 - A matching deferred sales item blocks reposting.
 
-**Evidence** [journal_entry.py L193–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L193-L195) `JournalEntry.validate_for_repost`; [journal_entry.py L298–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L298-L307) `JournalEntry.on_update_after_submit`; [repost_accounting_ledger.py L443–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L443-L457) `get_allowed_types_from_settings`; [repost_accounting_ledger.py L470–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L470-L497) `validate_docs_for_deferred_accounting`; [repost_accounting_ledger.py L500–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L500-L515) `validate_docs_for_voucher_types`; [accounts_controller.py L3596–3622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3596-L3622) `AccountsController.check_if_fields_updated`; [accounts_controller.py L5496–5505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5496-L5505) `check_if_child_table_updated`
+**Edge cases**
+
+- Rows are compared by position against the saved rows, so a row added at the end is not examined and a current table shorter than the saved one fails on indexing.
+- The deferred check looks for submitted sales invoice items with deferred revenue whose parent equals the journal name, and passes no purchase names, so it normally matches nothing.
+
+**Porting notes**
+
+- The Purchase Invoice side of this comparison is described in [E-ACC-PINV-JE-230](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-230).
+
+**Evidence** [journal_entry.py L193–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L193-L195) `JournalEntry.validate_for_repost`; [journal_entry.py L298–307](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L298-L307) `JournalEntry.on_update_after_submit`; [repost_accounting_ledger.py L443–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L443-L457) `get_allowed_types_from_settings`; [repost_accounting_ledger.py L470–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L470-L497) `validate_docs_for_deferred_accounting`; [repost_accounting_ledger.py L500–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L500-L515) `validate_docs_for_voucher_types`; [accounts_controller.py L3596–3622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3596-L3622) `AccountsController.check_if_fields_updated`; [accounts_controller.py L5496–5505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5496-L5505) `check_if_child_table_updated`; [accounts_controller.py L3616–3622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3616-L3622) `AccountsController.repost_accounting_entries`
 
 **Tests cited** `TestJournalEntry.test_update_after_submit_with_fractional_totals`, `TestJournalEntry.test_repost_accounting_entries`
 
@@ -2930,7 +2939,7 @@ Skip implicit reposting when `ignore_reposting_on_reconciliation` is set. Otherw
 
 `state` · trigger `on_cancel` · applies to Journal Entry · confidence high
 
-Run parent cancellation then exclude general, stock, payment, advance and withholding ledger records, both repost families and their items and unreconciliation documents and entries from linked checks. Append preexisting exclusions when the tuple differs. Reverse posting and withholding, unlink advances, assets, reciprocal journals and adjustments. Update discounting, cancel payment requests and synchronize schedules.
+Run parent cancellation then exclude general, stock, payment, advance and withholding ledger records, both repost families and their items and unreconciliation documents and entries from linked checks. Append preexisting exclusions when the tuple differs. Reverse posting and withholding, unlink advances, assets, reciprocal journals and adjustments. Update discounting, cancel payment requests and synchronize schedules. The withholding part of cancellation visits every row of `tax_withholding_entries`: for a row whose status is Settled or Duplicate it first releases the matching references held by other submitted entries, and then it recomputes the row status. The shared parent cancellation is described in [E-ACC-PINV-JE-769](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-769).
 
 **Steps**
 
@@ -2939,7 +2948,7 @@ Run parent cancellation then exclude general, stock, payment, advance and withho
 3. Reverse posting and withholding, unlink advances, assets, reciprocal journals and adjustments.
 4. Update discounting, cancel payment requests and synchronize schedules.
 
-**Evidence** [journal_entry.py L309–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L309-L341) `JournalEntry.on_cancel`
+**Evidence** [journal_entry.py L309–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L309-L341) `JournalEntry.on_cancel`; [tax_withholding_entry.py L1162–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1162-L1166) `TaxWithholdingController.on_cancel`; [tax_withholding_entry.py L254–256](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L254-L256) `TaxWithholdingEntry._clear_old_references`
 
 ---
 
@@ -3159,7 +3168,7 @@ For Asset Disposal set disposal date to posting date and scrap journal to this j
 
 `state` · trigger `on_submit,on_cancel` · applies to Journal Entry · confidence high
 
-For linked intercompany journals set the other journal's reference to this name on submission. On cancellation clear both references. Other vouchers leave links unchanged.
+For linked intercompany journals set the other journal's reference to this name on submission. On cancellation clear both references. Other vouchers leave links unchanged. The other journal is written without checking whether it already points to a different entry, and neither write tests its document status.
 
 **Conditions**
 
@@ -3184,7 +3193,7 @@ For linked intercompany journals set the other journal's reference to this name 
 
 `state` · trigger `on_submit` · applies to Journal Entry, Invoice Discounting · confidence high
 
-For each distinct discounting reference use only the first row with matching name and short-term loan account. On submission positive credit moves Sanctioned to Disbursed, otherwise positive debit moves Disbursed to Settled. No matching movement leaves status unchanged. After gathering names by reference type the inner scan does not retest type. A zero first match still ends the scan. A change persists and refreshes invoice statuses without updating their modification timestamps.
+For each distinct discounting reference use only the first row with matching name and short-term loan account. On submission positive credit moves Sanctioned to Disbursed, otherwise positive debit moves Disbursed to Settled. No matching movement leaves status unchanged. After gathering names by reference type the inner scan does not retest type. A zero first match still ends the scan. A change persists and refreshes invoice statuses without updating their modification timestamps. The credit and debit tested are the company-currency amounts of the row.
 
 **Conditions**
 
@@ -3269,7 +3278,7 @@ For each advance marked Yes referencing a purchase or sales invoice, ask the inv
 
 `state` · trigger `on_cancel` · applies to Journal Entry · confidence high
 
-For depreciation expense debits referencing assets with calculated depreciation, search active schedules in book order. Clear the first matching journal link and restore the debit to that book. Without a match restore the designated book or first book. Synchronize calculated values, otherwise add directly to asset value. Refresh status and booked totals. Use the default book's persisted value for the header and recount linked active rows per book plus the opening count as in [E-ACC-PINV-JE-112](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-112).
+For depreciation expense debits referencing assets with calculated depreciation, search active schedules in book order. Clear the first matching journal link and restore the debit to that book. Without a match restore the designated book or first book. Synchronize calculated values, otherwise add directly to asset value. Refresh status and booked totals. Use the default book's persisted value for the header and recount linked active rows per book plus the opening count as in [E-ACC-PINV-JE-112](/kb/rules/e-acc-pinv-je-1/#e-acc-pinv-je-112). Only schedules with status Active are searched, so if the schedule that recorded this journal is no longer Active, nothing is unlinked and the debit is restored to the designated or first book.
 
 **Conditions**
 
@@ -3285,6 +3294,46 @@ For depreciation expense debits referencing assets with calculated depreciation,
 4. Synchronize calculated values, otherwise add directly to asset value.
 5. Refresh status and booked totals.
 
-**Evidence** [journal_entry.py L549–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L549-L594) `JournalEntry.unlink_asset_reference`; [asset.py L814–823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L814-L823) `Asset.set_total_booked_depreciations`; [asset.py L1002–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1002-L1020) `Asset.sync_value_after_depreciation`
+**Evidence** [journal_entry.py L549–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L549-L594) `JournalEntry.unlink_asset_reference`; [asset.py L814–823](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L814-L823) `Asset.set_total_booked_depreciations`; [asset.py L1002–1020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1002-L1020) `Asset.sync_value_after_depreciation`; [asset_depreciation_schedule.py L363–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py#L363-L369) `get_depr_schedule`
+
+---
+
+<a id="e-acc-pinv-je-121"></a>
+
+### E-ACC-PINV-JE-121 · Scrap guard
+
+`validation` · trigger `on_cancel` · applies to Journal Entry · confidence high
+
+An ordinary Journal Entry with a named Asset reference checks the asset's scrap journal. This branch does not target the Asset Disposal voucher type. Scrap journals are created as Asset Disposal vouchers, so this refusal does not cover them; see [E-ACC-PINV-JE-786](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-786).
+
+**Conditions**
+
+- An ordinary Journal Entry with a named Asset reference checks the asset's scrap journal.
+
+**Refused when**
+
+- When this journal is the recorded scrap journal, require restoring the asset instead.
+
+**Evidence** [journal_entry.py L595–603](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L595-L603) `JournalEntry.unlink_asset_reference`; [depreciation.py L455–455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/depreciation.py#L455-L455) `create_journal_entry_for_scrap`
+
+---
+
+<a id="e-acc-pinv-je-122"></a>
+
+### E-ACC-PINV-JE-122 · Adjustment dependency
+
+`validation` · trigger `before_cancel` · applies to Journal Entry · confidence high
+
+Unless `via_asset_value_adjustment` is set, look for a submitted asset value adjustment referencing this journal. No match permits normal cancellation.
+
+**Conditions**
+
+- Unless `via_asset_value_adjustment` is set, look for a submitted asset value adjustment referencing this journal.
+
+**Refused when**
+
+- A matching adjustment must be cancelled first and is identified by link.
+
+**Evidence** [journal_entry.py L203–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L203-L204) `JournalEntry.before_cancel`; [journal_entry.py L615–627](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L615-L627) `JournalEntry.has_asset_adjustment_entry`
 
 ---

@@ -1,0 +1,40 @@
+{
+ "package": "E-MISC",
+ "source": "erpnext",
+ "rules": 579,
+ "by_kind": {
+  "data-model": 48,
+  "permission": 45,
+  "automation": 56,
+  "naming": 10,
+  "integration": 50,
+  "defaulting": 81,
+  "validation": 70,
+  "state": 49,
+  "report": 84,
+  "calculation": 82,
+  "posting": 4
+ },
+ "india_specific": 6,
+ "confidence": {
+  "high": 565,
+  "medium": 14
+ },
+ "dispositions": 0,
+ "by_disposition": {},
+ "must_cover_defs": 362,
+ "defs_cited_by_rules": 362,
+ "defs_uncovered": 0,
+ "throw_sites": 111,
+ "throws_uncovered": 0,
+ "doctypes": 16,
+ "doctypes_unmentioned": [],
+ "disposition_share_pct": 0.0,
+ "citations": 1028,
+ "verifier_version": 2,
+ "errors": 0,
+ "warnings": [],
+ "error_list": [],
+ "uncovered_defs": [],
+ "uncovered_throws": []
+}

@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PINV-JE: rules 121 to 240"
+title: "E-ACC-PINV-JE: rules 123 to 242"
 description: "Rule catalogue for Purchase invoice, journal entry, revaluation and related, part 2 of 7."
 sidebar:
   hidden: true
@@ -10,55 +10,15 @@ pagefind: true
 
 Part 2 of 7 for [Purchase invoice, journal entry, revaluation and related](/kb/accounting/e-acc-pinv-je/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
-<a id="e-acc-pinv-je-121"></a>
-
-### E-ACC-PINV-JE-121 · Scrap guard
-
-`validation` · trigger `on_cancel` · applies to Journal Entry · confidence high
-
-An ordinary Journal Entry with a named Asset reference checks the asset's scrap journal. This branch does not target the Asset Disposal voucher type.
-
-**Conditions**
-
-- An ordinary Journal Entry with a named Asset reference checks the asset's scrap journal.
-
-**Refused when**
-
-- When this journal is the recorded scrap journal, require restoring the asset instead.
-
-**Evidence** [journal_entry.py L595–603](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L595-L603) `JournalEntry.unlink_asset_reference`
-
----
-
-<a id="e-acc-pinv-je-122"></a>
-
-### E-ACC-PINV-JE-122 · Adjustment dependency
-
-`validation` · trigger `before_cancel` · applies to Journal Entry · confidence high
-
-Unless `via_asset_value_adjustment` is set, look for a submitted asset value adjustment referencing this journal. No match permits normal cancellation.
-
-**Conditions**
-
-- Unless `via_asset_value_adjustment` is set, look for a submitted asset value adjustment referencing this journal.
-
-**Refused when**
-
-- A matching adjustment must be cancelled first and is identified by link.
-
-**Evidence** [journal_entry.py L203–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L203-L204) `JournalEntry.before_cancel`; [journal_entry.py L615–627](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L615-L627) `JournalEntry.has_asset_adjustment_entry`
-
----
-
 <a id="e-acc-pinv-je-123"></a>
 
 ### E-ACC-PINV-JE-123 · Clear adjustment links
 
 `state` · trigger `on_cancel` · applies to Journal Entry · confidence high
 
-Set the journal reference to null on all asset value adjustments pointing to this entry regardless of their status.
+Set the journal reference to null on all asset value adjustments pointing to this entry regardless of their status. Because cancellation is refused while a submitted adjustment is linked, this normally reaches only draft or cancelled adjustments, unless the caller set the flag that skips that refusal.
 
-**Evidence** [journal_entry.py L629–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L629-L635) `JournalEntry.unlink_asset_adjustment_entry`
+**Evidence** [journal_entry.py L629–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L629-L635) `JournalEntry.unlink_asset_adjustment_entry`; [journal_entry.py L616–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L616-L617) `JournalEntry.has_asset_adjustment_entry`
 
 ---
 
@@ -140,7 +100,8 @@ Bank Entry requires both cheque number and date. Across all voucher types a supp
 
 **Conditions**
 
-- Bank accounts require evidence for Bank Entry. A dated reference on any voucher requires its number.
+- A Bank Entry requires both the cheque number and the cheque date.
+- A supplied cheque date requires a number on any voucher type.
 
 **Refused when**
 
@@ -157,7 +118,7 @@ Bank Entry requires both cheque number and date. Across all voucher types a supp
 
 `validation` · trigger `validate` · applies to Journal Entry · confidence high
 
-Outside sales or purchase invoices and journal references, inspect positive customer credits and supplier debits. Explicit No produces a nonblocking advance reminder. Only the alternative branch checks order rows for a missing affirmative indication.
+Outside sales or purchase invoices and journal references, inspect positive customer credits and supplier debits. Explicit No produces a nonblocking advance reminder. Only the alternative branch checks order rows for a missing affirmative indication. This check runs before the journal recalculates the company-currency `debit` and `credit` from the account-currency amounts, so it reads those values as they arrived. A draft created with account-currency amounts only is not caught on its first save; it is caught on a later validation, once the values are filled.
 
 **Conditions**
 
@@ -168,7 +129,7 @@ Outside sales or purchase invoices and journal references, inspect positive cust
 
 - An order payment with an advance value other than Yes or No requires marking it as advance.
 
-**Evidence** [journal_entry.py L694–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L694-L712) `JournalEntry.validate_entries_for_advance`
+**Evidence** [journal_entry.py L694–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L694-L712) `JournalEntry.validate_entries_for_advance`; [journal_entry.py L144–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L144-L146) `JournalEntry.validate`
 
 **Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`
 
@@ -180,7 +141,7 @@ Outside sales or purchase invoices and journal references, inspect positive cust
 
 `validation` · trigger `validate` · applies to Journal Entry · confidence high
 
-For rows marked as advances outside invoice and journal references enforce customer credit and supplier debit direction. Other parties are unaffected.
+For rows marked as advances outside invoice and journal references enforce customer credit and supplier debit direction. Other parties are unaffected. The same ordering as in [E-ACC-PINV-JE-128](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-128) applies: the company-currency amounts are tested before they are recalculated.
 
 **Conditions**
 
@@ -191,7 +152,7 @@ For rows marked as advances outside invoice and journal references enforce custo
 - A positive customer debit requires a credit.
 - A positive supplier credit requires a debit.
 
-**Evidence** [journal_entry.py L694–696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L694-L696) `JournalEntry.validate_entries_for_advance`; [journal_entry.py L714–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L714-L718) `JournalEntry.validate_entries_for_advance`
+**Evidence** [journal_entry.py L694–696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L694-L696) `JournalEntry.validate_entries_for_advance`; [journal_entry.py L714–718](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L714-L718) `JournalEntry.validate_entries_for_advance`; [journal_entry.py L144–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L144-L146) `JournalEntry.validate`
 
 **Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`
 
@@ -253,7 +214,7 @@ Outside depreciation reversal disallow self-reference. Seek submitted same-accou
 
 `calculation` · trigger `validate` · applies to Journal Entry · confidence high
 
-Clear an orphan reference name or type. For complete sales and purchase invoice or order references aggregate by name alone, retaining the last account and type. Deferred Revenue and Deferred Expense initialize totals but add nothing.
+Clear an orphan reference name or type. For complete sales and purchase invoice or order references aggregate by name alone, retaining the last account and type. Deferred Revenue and Deferred Expense initialize totals but add nothing. Only that one side of each row is added; an amount on the opposite side is not netted off.
 
 **Steps**
 
@@ -438,7 +399,7 @@ Except for debit and credit notes require submitted sales and purchase invoices.
 
 `validation` · trigger `validate` · applies to Journal Entry · confidence high
 
-Outside debit and credit notes check the purchase invoice blocking predicate even for zero allocation. Sales invoices skip this check.
+Outside debit and credit notes check the purchase invoice blocking predicate even for zero allocation. Sales invoices skip this check. A purchase invoice counts as blocked when it is on hold (`on_hold`) and has either no `release_date` or a release date after today.
 
 **Conditions**
 
@@ -453,7 +414,7 @@ Outside debit and credit notes check the purchase invoice blocking predicate eve
 
 - A zero allocation does not exempt a purchase invoice from the blocking check.
 
-**Evidence** [journal_entry.py L925–929](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L925-L929) `JournalEntry.validate_invoices`; [journal_entry.py L942–950](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L942-L950) `JournalEntry.validate_invoices`
+**Evidence** [journal_entry.py L925–929](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L925-L929) `JournalEntry.validate_invoices`; [journal_entry.py L942–950](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L942-L950) `JournalEntry.validate_invoices`; [purchase_invoice.py L293–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L293-L294) `PurchaseInvoice.invoice_is_blocked`
 
 **Tests cited** `TestJournalEntry.test_jv_against_purchase_invoice_respects_hold_state`, `TestJournalEntry.test_jv_against_blocked_sales_invoice_reference_is_not_checked`
 
@@ -598,7 +559,7 @@ Base side = round(rounded account side × `exchange_rate`, base side precision)
 
 `defaulting` · trigger `validate` · applies to Journal Entry · confidence high
 
-Force company currency to unity. For foreign accounts request a rate if absent, unity or linked to a named sales or purchase invoice with posting date. Suppress that request under `ignore_exchange_rate`. Otherwise preserve the supplied rate. After any suppression or lookup, reject a falsy final rate. The lookup follows [E-ACC-PINV-JE-169](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-169).
+Force company currency to unity. For foreign accounts request a rate if absent, unity or linked to a named sales or purchase invoice with posting date. Suppress that request under `ignore_exchange_rate`. Otherwise preserve the supplied rate. After any suppression or lookup, reject a falsy final rate. The lookup follows [E-ACC-PINV-JE-169](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-169). The journal rate lookup always returns a non-empty rate, falling back to 1, so the missing-rate refusal can normally fire only when the lookup was suppressed. Payment reconciliation suppresses it on the journal it creates for a debit or credit note.
 
 **Conditions**
 
@@ -617,7 +578,7 @@ Force company currency to unity. For foreign accounts request a rate if absent, 
 
 - Any remaining falsy rate requires an exchange rate on that row.
 
-**Evidence** [journal_entry.py L1040–1072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1040-L1072) `JournalEntry.set_exchange_rate`
+**Evidence** [journal_entry.py L1040–1072](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1040-L1072) `JournalEntry.set_exchange_rate`; [journal_entry.py L1816–1817](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1816-L1817) `get_exchange_rate`; [payment_reconciliation.py L928–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L928-L933) `reconcile_dr_cr_note`
 
 **Tests cited** `TestJournalEntry.test_multi_currency`
 
@@ -629,7 +590,7 @@ Force company currency to unity. For foreign accounts request a rate if absent, 
 
 `validation` · trigger `validate` · applies to Journal Entry · confidence high
 
-Bypass automatic remarks under `skip_remarks_creation` or `custom_remark`. Otherwise a cheque number starts the narrative with number and formatted date.
+Bypass automatic remarks under `skip_remarks_creation` or `custom_remark`. Otherwise a cheque number starts the narrative with number and formatted date. Payment reconciliation sets the skip flag on the journal it creates for a debit or credit note.
 
 **Conditions**
 
@@ -640,7 +601,7 @@ Bypass automatic remarks under `skip_remarks_creation` or `custom_remark`. Other
 
 - A number lacking its date requires adding the reference date.
 
-**Evidence** [journal_entry.py L1074–1087](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1074-L1087) `JournalEntry.create_remarks`
+**Evidence** [journal_entry.py L1074–1087](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1074-L1087) `JournalEntry.create_remarks`; [payment_reconciliation.py L928–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py#L928-L933) `reconcile_dr_cr_note`
 
 **Tests cited** `TestJournalEntry.test_custom_remark`
 
@@ -652,7 +613,7 @@ Bypass automatic remarks under `skip_remarks_creation` or `custom_remark`. Other
 
 `defaulting` · trigger `validate` · applies to Journal Entry · confidence high
 
-Unless custom or skipped, append company-currency credits for sales invoices and orders. For purchase invoice debits include amount, bill and date only for a present bill number whose trimmed lowercase value is outside na, not applicable and none. Purchase order debit triggers a line displaying the credit. Join generated lines by newline and leave existing remark if empty.
+Unless custom or skipped, append company-currency credits for sales invoices and orders. For purchase invoice debits include amount, bill and date only for a present bill number whose trimmed lowercase value is outside na, not applicable and none. Purchase order debit triggers a line displaying the credit. Join generated lines by newline and leave existing remark if empty. When any line is generated, the whole `remark` is replaced, including text typed earlier. The Purchase Order line shows the row credit although it is triggered by a debit; a purchase order row may not carry a credit, so that line shows a zero amount.
 
 **Conditions**
 
@@ -667,7 +628,11 @@ Unless custom or skipped, append company-currency credits for sales invoices and
 3. Purchase order debit triggers a line displaying the credit.
 4. Join generated lines by newline and leave existing remark if empty.
 
-**Evidence** [journal_entry.py L1074–1081](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1074-L1081) `JournalEntry.create_remarks`; [journal_entry.py L1089–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1089-L1131) `JournalEntry.create_remarks`
+**Refused when**
+
+- A Purchase Order row with a positive credit is refused before remarks are built, as described in [E-ACC-PINV-JE-133](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-133).
+
+**Evidence** [journal_entry.py L1074–1081](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1074-L1081) `JournalEntry.create_remarks`; [journal_entry.py L1089–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1089-L1131) `JournalEntry.create_remarks`; [journal_entry.py L813–818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L813-L818) `JournalEntry.validate_reference_doc`
 
 **Tests cited** `TestJournalEntry.test_custom_remark`
 
@@ -679,7 +644,7 @@ Unless custom or skipped, append company-currency credits for sales invoices and
 
 `calculation` · trigger `validate` · applies to Journal Entry · confidence high
 
-Choose first named customer or supplier ID but use the last encountered party type for its name lookup. Sum only that ID and separately sum other Bank or Cash rows outside the named trade-party branch. With a party prefer nonzero bank sum else party sum and the respective last currency. Without party use zero and absent currency. Store amount, currency and amount in words. Without a qualifying party the method does not clear a previously stored payee name.
+Choose first named customer or supplier ID but use the last encountered party type for its name lookup. Sum only that ID and separately sum other Bank or Cash rows outside the named trade-party branch. With a party prefer nonzero bank sum else party sum and the respective last currency. Without party use zero and absent currency. Store amount, currency and amount in words. Without a qualifying party the method does not clear a previously stored payee name. The payee name is looked up in the party type seen last, so when the journal mixes customers and suppliers and the last type differs from that of the first party, the lookup can find nothing. The amount in words is empty for a negative amount, and with no currency the site default currency is used.
 
 **Conditions**
 
@@ -699,7 +664,7 @@ Choose first named customer or supplier ID but use the last encountered party ty
 
 Each contribution is `debit_in_account_currency` when nonzero, otherwise `credit_in_account_currency`.
 
-**Evidence** [journal_entry.py L1133–1162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1133-L1162) `JournalEntry.set_print_format_fields`; [journal_entry.py L1164–1169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1164-L1169) `JournalEntry.set_total_amount`
+**Evidence** [journal_entry.py L1133–1162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1133-L1162) `JournalEntry.set_print_format_fields`; [journal_entry.py L1164–1169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1164-L1169) `JournalEntry.set_total_amount`; [data.py L1542–1548](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1542-L1548) `money_in_words`
 
 **Tests cited** `TestJournalEntry.test_pay_to_recd_from`
 
@@ -709,9 +674,9 @@ Each contribution is `debit_in_account_currency` when nonzero, otherwise `credit
 
 ### E-ACC-PINV-JE-149 · Transaction amounts
 
-`calculation` · trigger `called-by:build_gl_map` · applies to Journal Entry · confidence high
+`calculation` · trigger `called-by:make_gl_entries, repost, payment reconciliation, asset split` · applies to Journal Entry · confidence high
 
-Default transaction currency to company and rate to one. In multicurrency take the first foreign row currency and rate. Use rounded account amounts for matching currency and otherwise divide each rounded base side by that shared rate without additional explicit rounding.
+Default transaction currency to company and rate to one. In multicurrency take the first foreign row currency and rate. Use rounded account amounts for matching currency and otherwise divide each rounded base side by that shared rate without additional explicit rounding. The same ledger map and posting are also used when a Repost Accounting Ledger reposts the journal. Payment reconciliation also rebuilds this map for a journal it has changed, and an asset split re-posts an edited journal through the same builder.
 
 **Conditions**
 
@@ -732,7 +697,7 @@ Default transaction currency to company and rate to one. In multicurrency take t
 
 Foreign transaction side = rounded base side / `transaction_exchange_rate` when currencies differ.
 
-**Evidence** [journal_entry.py L1171–1183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1171-L1183) `JournalEntry.build_gl_map`; [journal_entry.py L1199–1219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1199-L1219) `JournalEntry.build_gl_map`
+**Evidence** [journal_entry.py L1171–1183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1171-L1183) `JournalEntry.build_gl_map`; [journal_entry.py L1199–1219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1199-L1219) `JournalEntry.build_gl_map`; [repost_accounting_ledger.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L160-L161) `<module>`; [utils.py L562–570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L562-L570) `reconcile_against_document`; [asset.py L1867–1870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1867-L1870) `add_reference_in_jv_on_split`
 
 **Tests cited** `TestJournalEntry.test_transaction_exchange_rate_on_journals`
 
@@ -744,7 +709,7 @@ Foreign transaction side = rounded base side / `transaction_exchange_rate` when 
 
 `posting` · trigger `called-by:make_gl_entries` · applies to Journal Entry · confidence high
 
-Include nonzero base movements and every Exchange Gain Or Loss row. Carry account, party, due date, counterpart, detail reference, cost center, project and finance book. Join nonempty row then header remarks by newline. Normally use row reference and advance fields. For hooked advances including sales and purchase orders make the journal its own against voucher and move the reference to advance fields. Trade accounts with `party_not_required` set the global exemption.
+Include nonzero base movements and every Exchange Gain Or Loss row. Carry account, party, due date, counterpart, detail reference, cost center, project and finance book. Join nonempty row then header remarks by newline. Normally use row reference and advance fields. For hooked advances including sales and purchase orders make the journal its own against voucher and move the reference to advance fields. Trade accounts with `party_not_required` set the global exemption. The same ledger map and posting are also used when a Repost Accounting Ledger reposts the journal. Payment reconciliation, after changing a submitted journal, deletes its payment ledger and advance payment ledger entries and recreates them from this map with outstanding updates off and the advance-adjustment flag set.
 
 **Conditions**
 
@@ -765,7 +730,7 @@ Include nonzero base movements and every Exchange Gain Or Loss row. Carry accoun
 |---|---|---|---|---|
 | general | Row debit account | Row credit account | Base and account amounts at respective field precision | Cancellation passes the journal map for reversal |
 
-**Evidence** [journal_entry.py L1185–1207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1185-L1207) `JournalEntry.build_gl_map`; [journal_entry.py L1220–1252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1220-L1252) `JournalEntry.build_gl_map`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`
+**Evidence** [journal_entry.py L1185–1207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1185-L1207) `JournalEntry.build_gl_map`; [journal_entry.py L1220–1252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1220-L1252) `JournalEntry.build_gl_map`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`; [repost_accounting_ledger.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L160-L161) `<module>`; [repost_accounting_ledger.py L425–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L425-L428) `_repost_pe_je`; [utils.py L562–570](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L562-L570) `reconcile_against_document`
 
 **Tests cited** `TestJournalEntry.test_jv_against_sales_order`, `TestJournalEntry.test_jv_against_purchase_order`, `TestJournalEntry.test_jv_with_cost_centre`, `TestJournalEntry.test_jv_with_project`, `TestJournalEntry.test_transaction_exchange_rate_on_journals`
 
@@ -775,9 +740,9 @@ Include nonzero base movements and every Exchange Gain Or Loss row. Carry accoun
 
 ### E-ACC-PINV-JE-151 · Dispatch journal ledger
 
-`posting` · trigger `on_submit,on_cancel` · applies to Journal Entry · confidence high
+`posting` · trigger `on_submit, on_cancel, repost, asset split` · applies to Journal Entry · confidence high
 
-Only send nonempty maps, forwarding cancellation and advance adjustment flags and merge preference. Disable outstanding updates for deferred revenue and expense only. Reset global party exemption after posting. On cancellation also cancel related gain or loss journals. The Accounts Settings merge switch defaults off. For cancellation select submitted reference rows by this voucher type and name, then cancel only submitted system-generated Exchange Gain Or Loss journals among their parents.
+Only send nonempty maps, forwarding cancellation and advance adjustment flags and merge preference. Disable outstanding updates for deferred revenue and expense only. Reset global party exemption after posting. On cancellation also cancel related gain or loss journals. The Accounts Settings merge switch defaults off. For cancellation select submitted reference rows by this voucher type and name, then cancel only submitted system-generated Exchange Gain Or Loss journals among their parents. The same ledger map and posting are also used when a Repost Accounting Ledger reposts the journal. An asset split also uses this routine: it edits a submitted depreciation journal, reverses its ledger and posts it again.
 
 **Conditions**
 
@@ -807,7 +772,7 @@ Only send nonempty maps, forwarding cancellation and advance adjustment flags an
 |---|---|---|---|---|
 | general | Mapped debits | Mapped credits | Journal amounts | Cancel map and exchange journal |
 
-**Evidence** [journal_entry.py L1254–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1254-L1275) `JournalEntry.make_gl_entries`; [accounts_settings.json L404–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L404-L409) `<module>`; [utils.py L872–895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L872-L895) `cancel_exchange_gain_loss_journal`; [utils.py L922–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L922-L947) `get_linked_exchange_gain_loss_journal`
+**Evidence** [journal_entry.py L1254–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1254-L1275) `JournalEntry.make_gl_entries`; [accounts_settings.json L404–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L404-L409) `<module>`; [utils.py L872–895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L872-L895) `cancel_exchange_gain_loss_journal`; [utils.py L922–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L922-L947) `get_linked_exchange_gain_loss_journal`; [repost_accounting_ledger.py L160–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L160-L161) `<module>`; [repost_accounting_ledger.py L425–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L425-L428) `_repost_pe_je`; [asset.py L1857–1870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1857-L1870) `add_reference_in_jv_on_split`; [asset.py L1788–1796](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1788-L1796) `update_finance_books`
 
 **Tests cited** `TestJournalEntry.test_negative_debit_and_credit_with_same_account_head`, `TestJournalEntry.test_toggle_debit_credit_if_negative`
 
@@ -916,7 +881,11 @@ For receivables select submitted sales invoices and for payables submitted purch
 2. Require positive outstanding and impose an inclusive ceiling only when numeric `write_off_amount` is positive.
 3. Return name, party, posting account and outstanding.
 
-**Evidence** [journal_entry.py L1343–1365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1343-L1365) `JournalEntry.get_values`
+**Edge cases**
+
+- When `write_off_based_on` is empty or unrecognised, the write-off row builder cannot iterate the result and fails.
+
+**Evidence** [journal_entry.py L1343–1365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1343-L1365) `JournalEntry.get_values`; [journal_entry.py L1314–1316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1314-L1316) `JournalEntry.get_outstanding_invoices`
 
 ---
 
@@ -967,13 +936,19 @@ Reject a journal without account rows. This check alone imposes no minimum beyon
 
 `permission` · trigger `api:erpnext.accounts.doctype.journal_entry.journal_entry.get_default_bank_cash_account` · applies to Journal Entry · confidence high
 
-Require company select permission. A supplied payment mode replaces even an explicit account with its company default after a permission-filtered lookup. If still unresolved use company Bank or Cash default according to requested type, otherwise the sole company leaf of that type. Multiple fallback matches remain unresolved. The mode check takes one permitted name match. Missing company mapping for a supplied mode fails before any singleton fallback.
+Require company select permission. A supplied payment mode replaces even an explicit account with its company default after a permission-filtered lookup. If still unresolved use company Bank or Cash default according to requested type, otherwise the sole company leaf of that type. Multiple fallback matches remain unresolved. The mode check takes one permitted name match. Missing company mapping for a supplied mode fails before any singleton fallback. When an account is resolved, require Account permission on that account and return its name, `account_currency`, `account_type` and, unless `fetch_balance` is false, its `balance`. With no resolved account return an empty mapping.
 
 **Conditions**
 
 - Require company select permission.
 - A supplied payment mode replaces even an explicit account with its company default after a permission-filtered lookup.
 - If still unresolved use company Bank or Cash default according to requested type, otherwise the sole company leaf of that type.
+
+**Steps**
+
+1. Check Company select permission.
+2. Apply the payment mode default when a mode is given, else the company or sole-leaf fallback.
+3. Check permission on the resolved account and return its details.
 
 **Settings**
 
@@ -984,6 +959,7 @@ Require company select permission. A supplied payment mode replaces even an expl
 - Company selection denial blocks lookup.
 - An invisible payment mode cannot be selected.
 - Missing mode mapping requires a default bank or cash account.
+- A resolved account the caller may not access is refused.
 
 **Edge cases**
 
@@ -993,7 +969,7 @@ Require company select permission. A supplied payment mode replaces even an expl
 
 - The framework exposes this method to remote callers. Apply the documented permission checks on the server.
 
-**Evidence** [journal_entry.py L1386–1425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1386-L1425) `get_default_bank_cash_account`; [sales_invoice.py L3055–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3055-L3076) `<module>`
+**Evidence** [journal_entry.py L1386–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1386-L1444) `get_default_bank_cash_account`; [sales_invoice.py L3055–3076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L3055-L3076) `<module>`
 
 **Audit** round 1: faithful
 
@@ -1005,7 +981,7 @@ Require company select permission. A supplied payment mode replaces even an expl
 
 `permission` · trigger `api:erpnext.accounts.doctype.journal_entry.journal_entry.get_default_bank_cash_account` · applies to Journal Entry · confidence high
 
-Return an empty mapping without an account. Otherwise require account permission even if `fetch_balance` is false. Return account, cached currency and type and include current balance by default.
+Return an empty mapping without an account. Otherwise require account permission even if `fetch_balance` is false. Return account, cached currency and type and include current balance by default. The lookup is also used when the journal voucher type is set to Bank Entry or Cash Entry, by journal templates, and when payment drafts need a bank account.
 
 **Conditions**
 
@@ -1021,7 +997,7 @@ Return an empty mapping without an account. Otherwise require account permission
 
 - The framework exposes this method to remote callers. Apply the documented permission checks on the server.
 
-**Evidence** [journal_entry.py L1387–1389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1387-L1389) `get_default_bank_cash_account`; [journal_entry.py L1427–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1427-L1444) `get_default_bank_cash_account`
+**Evidence** [journal_entry.py L1387–1389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1387-L1389) `get_default_bank_cash_account`; [journal_entry.py L1427–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1427-L1444) `get_default_bank_cash_account`; [journal_entry.js L236–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.js#L236-L248) `<module>`; [journal_entry.py L1577–1577](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1577-L1577) `get_payment_entry`
 
 ---
 
@@ -1116,7 +1092,7 @@ Require invoice access. Use customer discounting account before sales receivable
 
 `permission` · trigger `called-by:get_payment_entry` · applies to Journal Entry · confidence high
 
-Require journal creation rights. Choose reference cost center or company default. Use unit rate without party account, otherwise resolve at posting or fallback transaction date with document reference. Build company Bank Entry with supplied remark, party identity, account type, supplied or resolved currency, amount on chosen side, advance flag and reference.
+Require journal creation rights. Choose reference cost center or company default. Use unit rate without party account, otherwise resolve at posting or fallback transaction date with document reference. Build company Bank Entry with supplied remark, party identity, account type, supplied or resolved currency, amount on chosen side, advance flag and reference. The remark given to the draft is replaced on save if the journal generates its own reference lines and `custom_remark` is not set.
 
 **Conditions**
 
@@ -1129,7 +1105,7 @@ Require journal creation rights. Choose reference cost center or company default
 
 - Lack of create permission prevents preparing the payment.
 
-**Evidence** [journal_entry.py L1534–1572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1534-L1572) `get_payment_entry`
+**Evidence** [journal_entry.py L1534–1572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1534-L1572) `get_payment_entry`; [journal_entry.py L1080–1081](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1080-L1081) `JournalEntry.create_remarks`; [journal_entry.py L1130–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1130-L1131) `JournalEntry.create_remarks`
 
 ---
 
@@ -1139,7 +1115,7 @@ Require journal creation rights. Choose reference cost center or company default
 
 `calculation` · trigger `called-by:get_payment_entry` · applies to Journal Entry · confidence high
 
-Append a bank row even without a resolved bank. When resolved apply its details and rate at reference posting or transaction date. Use the same cost center. Prefer truthy debit override to payment amount. Enable multicurrency for foreign party or populated foreign bank currency. Convert and total, returning the document when `journal_entry` is requested or a mapping otherwise. A currency mismatch multiplies by the party rate without dividing by the bank rate. The later base conversion still uses the bank row's own rate. Rounding follows [E-ACC-PINV-JE-144](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-144) and [E-ACC-PINV-JE-142](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-142).
+Append a bank row even without a resolved bank. When resolved apply its details and rate at reference posting or transaction date. Use the same cost center. Prefer truthy debit override to payment amount. Enable multicurrency for foreign party or populated foreign bank currency. Convert and total, returning the document when `journal_entry` is requested or a mapping otherwise. A currency mismatch multiplies by the party rate without dividing by the bank rate. The later base conversion still uses the bank row's own rate. Rounding follows [E-ACC-PINV-JE-144](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-144) and [E-ACC-PINV-JE-142](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-142). When no bank account is resolved, the bank row has no currency, which counts as a mismatch, so the amount is multiplied by the party rate.
 
 **Conditions**
 
@@ -1174,7 +1150,7 @@ Bank amount = selected amount for matching bank and supplied party currencies, o
 
 `permission` · trigger `api:erpnext.accounts.doctype.journal_entry.journal_entry.get_against_jv` · applies to Journal Entry · confidence high
 
-Sanitize search inputs and return no results for unknown search column. Search permitted submitted journals by substring, child account, unset reference type and matching party or unset party when omitted. Group by name and page descending names, returning name, posting date and remark.
+Sanitize search inputs and return no results for unknown search column. Search permitted submitted journals by substring, child account, unset reference type and matching party or unset party when omitted. Group by name and page descending names, returning name, posting date and remark. Journals whose only free row references a Sales Order or Purchase Order are not offered, although the save-time matching accepts such rows.
 
 **Conditions**
 
@@ -1188,7 +1164,7 @@ Sanitize search inputs and return no results for unknown search column. Search p
 
 - Preserve grouped ordering across database engines and permission filtering before pagination.
 
-**Evidence** [journal_entry.py L1612–1648](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1612-L1648) `get_against_jv`
+**Evidence** [journal_entry.py L1612–1648](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1612-L1648) `get_against_jv`; [journal_entry.py L753–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L753-L757) `JournalEntry.validate_against_jv`
 
 ---
 
@@ -1226,7 +1202,7 @@ Require Account access before decoding string arguments as JSON. For journals an
 
 `calculation` · trigger `api:erpnext.accounts.doctype.journal_entry.journal_entry.get_outstanding` · applies to Journal Entry · confidence high
 
-For the named journal and account include only null or empty reference types and filter by party only when supplied. Return absolute net as account credit for positive net or account debit otherwise, including zero. This sum has no document status condition and a null aggregate converts to zero.
+For the named journal and account include only null or empty reference types and filter by party only when supplied. Return absolute net as account credit for positive net or account debit otherwise, including zero. This sum has no document status condition and a null aggregate converts to zero. Rows that reference a Sales Order or Purchase Order are left out here, although the save-time matching counts them as unmatched.
 
 **Conditions**
 
@@ -1246,7 +1222,7 @@ For the named journal and account include only null or empty reference types and
 
 Net = sum of `debit_in_account_currency` − sum of `credit_in_account_currency`.
 
-**Evidence** [journal_entry.py L1652–1652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1652-L1652) `get_outstanding`; [journal_entry.py L1665–1678](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1665-L1678) `get_outstanding`
+**Evidence** [journal_entry.py L1652–1652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1652-L1652) `get_outstanding`; [journal_entry.py L1665–1678](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1665-L1678) `get_outstanding`; [journal_entry.py L753–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L753-L757) `JournalEntry.validate_against_jv`
 
 **Tests cited** `TestJournalEntry.test_journal_entry_with_against_jv`
 
@@ -1258,7 +1234,7 @@ Net = sum of `debit_in_account_currency` − sum of `credit_in_account_currency`
 
 `calculation` · trigger `api:erpnext.accounts.doctype.journal_entry.journal_entry.get_outstanding` · applies to Journal Entry · confidence high
 
-Return Customer for sales and Supplier for purchase with party and due date. Credit positive sales and nonpositive purchase balances, debit otherwise. Use invoice conversion rate when requested currency differs from company and unity otherwise.
+Return Customer for sales and Supplier for purchase with party and due date. Credit positive sales and nonpositive purchase balances, debit otherwise. Use invoice conversion rate when requested currency differs from company and unity otherwise. For any reference document type other than these two and Journal Entry, nothing is returned.
 
 **Conditions**
 
@@ -1997,30 +1973,18 @@ Before saving, the invoice clears its release date (`release_date`) if the hold 
 
 `automation` · trigger `validate` · applies to Purchase Invoice · confidence medium
 
-Default missing opening flag to No. Check posting time and order dates before parent validation and receipt reset. Skip order, receipt and supplier bill requirements on returns. Check paid cash, deferred dates, release, rate and payable, clear unallocated advances and check orders excluding receipt-linked rows, receipts, prior documents and integer invoice and stock units. Resolve expenses and counterparties before write-offs. After billing checks assign status, check stock, rates and intercompany parties, reset destination, rejected and source warehouse defaults, validate withholding, compute receipt percentage and check flagged holds. The inherited validation and subsequent writes and checks are detailed in [E-ACC-PINV-JE-671](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-671) through [E-ACC-PINV-JE-704](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-704).
+Validation of a Purchase Invoice runs in this order: default a missing opening flag to No; check posting time and order dates; run the inherited buying validation and then reset receipt quantities; skip the order, receipt and supplier bill requirements on returns; check paid cash, deferred service dates, release date, conversion rate and payable account; clear unallocated advances; check order status (receipt-linked rows excluded), closed receipts, source documents and whole units; choose and check expense accounts; check write-off account, cost center and amount; check receipt over-billing; assign the status; check stock update against receipts, exchange rate parity and the intercompany party; reset warehouse defaults; run supplier withholding; compute the received percentage; and finally check hold eligibility. The first refusal stops the chain.
 
 **Conditions**
 
-- Default missing opening flag to No.
-- Check posting time and order dates before parent validation and receipt reset.
-- Skip order, receipt and supplier bill requirements on returns.
-- Resolve expenses and counterparties before write-offs.
-- After billing checks assign status, check stock, rates and intercompany parties, reset destination, rejected and source warehouse defaults, validate withholding, compute receipt percentage and check flagged holds.
-
-**Steps**
-
-1. Default missing opening flag to No.
-2. Check posting time and order dates before parent validation and receipt reset.
-3. Skip order, receipt and supplier bill requirements on returns.
-4. Check paid cash, deferred dates, release, rate and payable, clear unallocated advances and check orders excluding receipt-linked rows, receipts, prior documents and integer invoice and stock units.
-5. Resolve expenses and counterparties before write-offs.
-6. After billing checks assign status, check stock, rates and intercompany parties, reset destination, rejected and source warehouse defaults, validate withholding, compute receipt percentage and check flagged holds.
+- The order, receipt and supplier bill requirements apply only to invoices that are not returns.
+- The paid cash check applies only when `is_paid` equals one, and the hold check only when `on_hold` is set.
 
 **Open questions**
 
 - Which inherited price, stock and tax validations run inside the parent call?
 
-**Evidence** [purchase_invoice.py L296–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L296-L332) `PurchaseInvoice.validate`; [purchase_invoice.py L346–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L346-L359) `PurchaseInvoice.validate`
+**Evidence** [purchase_invoice.py L296–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L296-L332) `PurchaseInvoice.validate`; [purchase_invoice.py L346–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L346-L359) `PurchaseInvoice.validate`; [purchase_invoice.py L296–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L296-L359) `PurchaseInvoice.validate`
 
 ---
 
@@ -2075,7 +2039,7 @@ For deferred expense rows compare a supplied stop date against both service boun
 
 `calculation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-Stock-updating invoices preserve receipt quantities. Otherwise zero both received and rejected quantities on rows lacking receipt detail. On linked returns recompute received at its field precision. Other linked rows retain values.
+Stock-updating invoices preserve receipt quantities. Otherwise zero both received and rejected quantities on rows lacking receipt detail. On linked returns recompute received at its field precision. Other linked rows retain values. The reset runs right after the inherited buying validation.
 
 **Conditions**
 
@@ -2092,7 +2056,7 @@ Stock-updating invoices preserve receipt quantities. Otherwise zero both receive
 
 `received_qty` = round(qty + `rejected_qty`, received precision) for linked returns.
 
-**Evidence** [purchase_invoice.py L361–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L361-L372) `PurchaseInvoice.reset_receipt_qty`
+**Evidence** [purchase_invoice.py L361–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L361-L372) `PurchaseInvoice.reset_receipt_qty`; [purchase_invoice.py L303–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L303-L304) `PurchaseInvoice.validate`
 
 **Tests cited** `TestPurchaseInvoice.test_partial_debit_note_against_a_receipt_sets_received_qty_from_its_qty`, `TestPurchaseInvoice.test_partial_returns_ignore_received_qty_without_update_stock`, `TestPurchaseInvoice.test_purchase_receipt_from_invoice_after_update_stock_turned_off`
 
@@ -2125,7 +2089,7 @@ Include only rows having receipt, receipt detail and nonzero received quantity. 
 
 `per_received` = sum `received_qty` / sum qty × 100
 
-**Evidence** [purchase_invoice.py L374–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L374-L383) `PurchaseInvoice.set_percentage_received`
+**Evidence** [purchase_invoice.py L374–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L374-L383) `PurchaseInvoice.set_percentage_received`; [purchase_invoice.py L355–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L355-L358) `PurchaseInvoice.validate`
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_received_qty`
 
@@ -2156,8 +2120,9 @@ Skip same-company internal suppliers, companies without perpetual inventory and 
 **Edge cases**
 
 - An absent or zero receipt rate skips the equality check.
+- The comparison runs after the status assignment step of validation.
 
-**Evidence** [purchase_invoice.py L385–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L385-L425) `PurchaseInvoice.validate_exchange_rate_with_purchase_receipt`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`; [company.json L495–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L495-L498) `<module>`; [buying_settings.json L176–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L176-L181) `<module>`
+**Evidence** [purchase_invoice.py L385–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L385-L425) `PurchaseInvoice.validate_exchange_rate_with_purchase_receipt`; [accounts_controller.py L3435–3450](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3435-L3450) `AccountsController.is_internal_transfer`; [company.json L495–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.json#L495-L498) `<module>`; [buying_settings.json L176–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/buying_settings/buying_settings.json#L176-L181) `<module>`; [purchase_invoice.py L348–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L348-L348) `PurchaseInvoice.validate`; [purchase_invoice.py L427–488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L427-L488) `PurchaseInvoice.get_receipts_billed_through_order`
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference`, `TestPurchaseInvoice.test_order_invoice_validates_exchange_rate_of_pending_receipts`, `TestPurchaseInvoice.test_purchase_invoice_with_exchange_rate_difference_for_non_stock_item`
 
@@ -2215,6 +2180,10 @@ For each receipt detail allocate only when order amount remains and direct billi
 3. Otherwise consume the smaller of unbilled net amount and remaining order amount, reducing remaining quantity proportionally.
 4. Include a parent for rate review only when simulated less stored billed amount is positive at item amount precision.
 
+**Edge cases**
+
+- The final comparison also applies to a receipt line that received no allocation, using the amounts billed directly against it.
+
 **Porting notes**
 
 - The per-order amount and quantity pools are consumed in sequence. Parallel row evaluation changes the allocation.
@@ -2258,7 +2227,7 @@ When marked on hold refuse returns and documents below submitted status. A clear
 
 `validation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-Collect distinct linked receipts and skip returns or an empty set. Query all closed members together.
+After the order status check, validation collects the distinct purchase receipts linked on the items. On returns, or when there is none, nothing happens. Otherwise it reads those receipts whose status is Closed, with no submission filter, ordering or limit, and refuses the invoice naming all of them together.
 
 **Conditions**
 
@@ -2268,7 +2237,7 @@ Collect distinct linked receipts and skip returns or an empty set. Query all clo
 
 - A nonreturn referencing any closed receipts is refused with their names.
 
-**Evidence** [purchase_invoice.py L497–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L497-L511) `PurchaseInvoice.validate_closed_purchase_receipts`
+**Evidence** [purchase_invoice.py L497–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L497-L511) `PurchaseInvoice.validate_closed_purchase_receipts`; [purchase_invoice.py L322–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L322-L324) `PurchaseInvoice.validate`
 
 ---
 
@@ -2278,7 +2247,7 @@ Collect distinct linked receipts and skip returns or an empty set. Query all clo
 
 `validation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-A supplied release date must be strictly later than today's date. An absent date skips this test.
+Every populated release date (`release_date`) must be strictly later than today's date, also when the hold flag (`on_hold`) is off. The check runs during validation, before the hold eligibility test, so the later before-save step that clears the date of an unheld invoice cannot rescue an expired date. An absent date skips the test.
 
 **Conditions**
 
@@ -2292,7 +2261,7 @@ A supplied release date must be strictly later than today's date. An absent date
 
 - Today is too early. A missing release date is allowed.
 
-**Evidence** [purchase_invoice.py L513–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L513-L515) `PurchaseInvoice.validate_release_date`
+**Evidence** [purchase_invoice.py L513–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L513-L515) `PurchaseInvoice.validate_release_date`; [purchase_invoice.py L289–291](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L289-L291) `PurchaseInvoice.before_save`; [purchase_invoice.py L318–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L318-L318) `PurchaseInvoice.validate`; [purchase_invoice.py L358–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L358-L359) `PurchaseInvoice.validate`
 
 **Tests cited** `TestPurchaseInvoice.test_purchase_invoice_blocked_invoice_must_be_in_future`, `TestPurchaseInvoice.test_release_date_of_held_invoice_must_be_in_future`
 
@@ -2385,7 +2354,7 @@ When payable is absent fetch supplier account by company and its cached currency
 
 `validation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-Retry supplier account resolution when missing. Require balance sheet classification and, with a supplier, Payable type. Copy cached account currency on success.
+After the exchange rate check, validation keeps a populated payable account (`credit_to`) and otherwise resolves the supplier account for the company and writes it on the invoice, refusing when none resolves. It reads the account type, report type and currency from cache. The account must be a Balance Sheet account, and when a supplier is set it must be of type Payable. The account currency is then copied to `party_account_currency`, before unallocated advances are cleared.
 
 **Conditions**
 
@@ -2398,7 +2367,7 @@ Retry supplier account resolution when missing. Require balance sheet classifica
 - A nonbalance-sheet account requires reparenting or another selection.
 - A supplier with nonpayable account requires Payable classification or another account.
 
-**Evidence** [purchase_invoice.py L560–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L560-L586) `PurchaseInvoice.validate_credit_to_acc`
+**Evidence** [purchase_invoice.py L560–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L560-L586) `PurchaseInvoice.validate_credit_to_acc`; [purchase_invoice.py L319–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L319-L321) `PurchaseInvoice.validate`; [purchase_invoice.py L560–564](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L560-L564) `PurchaseInvoice.validate_credit_to_acc`; [accounts_controller.py L2891–2914](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2891-L2914) `AccountsController.raise_missing_debit_credit_account_error`; [party.py L510–514](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L510-L514) `get_party_account`; [purchase_invoice.py L320–321](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L320-L321) `PurchaseInvoice.validate`; [purchase_invoice.py L566–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L566-L586) `PurchaseInvoice.validate_credit_to_acc`
 
 **Tests cited** `TestPurchaseInvoice.test_set_advances_rejects_credit_to_of_another_company`
 
@@ -2410,7 +2379,7 @@ Retry supplier account resolution when missing. Require balance sheet classifica
 
 `validation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-Request equal supplier, company and currency on orders and receipts and equal project, item and unit on referenced lines. Explicitly allow repeated order detail references. With rate maintenance enabled check order and receipt rates for nonreturns only. Ignore empty source values and skip unit comparison on returns. Receipt details cannot repeat. Internal transfers bypass the buying rate check.
+During validation the invoice compares populated order and receipt links with their source records, batching the source names per type. Supplier, company and currency must equal those of the order and receipt headers, and project, item code and unit of measure must equal those of the referenced lines. Null and empty source values are skipped, the unit comparison is skipped on returns, repeated order detail references are allowed and a repeated receipt detail is refused. Rate maintenance is checked afterwards, under [E-ACC-PINV-JE-331](/kb/rules/e-acc-pinv-je-3/#e-acc-pinv-je-331).
 
 **Conditions**
 
@@ -2426,7 +2395,7 @@ Request equal supplier, company and currency on orders and receipts and equal pr
 - Duplicate receipt rows identify the repeated row.
 - An unresolved link is reported as invalid.
 
-**Evidence** [purchase_invoice.py L588–619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L588-L619) `PurchaseInvoice.validate_with_previous_doc`; [transaction_base.py L108–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L135) `TransactionBase.validate_with_previous_doc`; [transaction_base.py L146–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L146-L155) `TransactionBase.compare_prev_doc_values`; [transaction_base.py L170–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L173) `TransactionBase.validate_rate_with_reference_doc`
+**Evidence** [purchase_invoice.py L588–619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L588-L619) `PurchaseInvoice.validate_with_previous_doc`; [transaction_base.py L108–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L135) `TransactionBase.validate_with_previous_doc`; [transaction_base.py L146–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L146-L155) `TransactionBase.compare_prev_doc_values`; [transaction_base.py L170–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L170-L173) `TransactionBase.validate_rate_with_reference_doc`; [purchase_invoice.py L324–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L324-L324) `PurchaseInvoice.validate`; [purchase_invoice.py L588–611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L588-L611) `PurchaseInvoice.validate_with_previous_doc`; [transaction_base.py L108–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L137) `TransactionBase.validate_with_previous_doc`; [transaction_base.py L138–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L138-L155) `TransactionBase.compare_values`; [transaction_base.py L157–168](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L157-L168) `TransactionBase.get_prev_doc_reference_details`; [transaction_base.py L108–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L108-L155) `<module>`
 
 **Tests cited** `TestPurchaseInvoice.test_same_item_from_different_receipts`, `TestPurchaseInvoice.test_same_item_from_different_orders_in_one_receipt`
 
@@ -2449,7 +2418,11 @@ For stock updates during validation require a warehouse on every stock item. Aft
 
 - A missing stock destination identifies row and item and requests a default warehouse for the company.
 
-**Evidence** [purchase_invoice.py L621–633](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L621-L633) `PurchaseInvoice.validate_warehouse`; [purchase_invoice.py L650–652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L650-L652) `PurchaseInvoice.set_expense_account`; [stock_controller.py L2010–2028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2010-L2028) `StockController.validate_warehouse`
+**Edge cases**
+
+- The inherited buying validation calls this method without an argument, so on a stock-updating invoice the missing-warehouse refusal can already fire there, before the expense account step.
+
+**Evidence** [purchase_invoice.py L621–633](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L621-L633) `PurchaseInvoice.validate_warehouse`; [purchase_invoice.py L650–652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L650-L652) `PurchaseInvoice.set_expense_account`; [stock_controller.py L2010–2028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L2010-L2028) `StockController.validate_warehouse`; [buying_controller.py L71–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L71-L71) `BuyingController.validate`
 
 ---
 
@@ -2478,7 +2451,7 @@ While resolving stock-updating expenses require an item code on every line inclu
 
 ### E-ACC-PINV-JE-212 · Inventory expense
 
-`defaulting` · trigger `validate` · applies to Purchase Invoice · confidence high
+`defaulting` · trigger `validate, called-by:set_missing_item_details` · applies to Purchase Invoice · confidence high
 
 With perpetual inventory load the stock clearing default and stock items. Reset cached asset clearing and build inventory map only for stock updates under perpetual inventory. For nonopening perpetual stock excluding fixed assets and supplier-delivered order lines, a stock update with warehouse but no source warehouse forces mapped inventory account. Alert only during validation when replacing a different existing expense.
 
@@ -2495,12 +2468,21 @@ With perpetual inventory load the stock clearing default and stock items. Reset 
 2. Reset cached asset clearing and build inventory map only for stock updates under perpetual inventory.
 3. For nonopening perpetual stock excluding fixed assets and supplier-delivered order lines, a stock update with warehouse but no source warehouse forces mapped inventory account.
 4. Alert only during validation when replacing a different existing expense.
+5. In validation mode, first reset the cached asset clearing account, read the stock clearing default and the stock item codes under perpetual inventory, check item codes and warehouses when stock is updated, and only then build the inventory account map.
 
 **Settings**
 
 - Company `stock_received_but_not_billed` supplies stock clearing.
 
-**Evidence** [purchase_invoice.py L640–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L640-L684) `PurchaseInvoice.set_expense_account`
+**Refused when**
+
+- Under perpetual inventory, the step is refused when the company has no default stock received but not billed account.
+
+**Edge cases**
+
+- The same selection also runs when missing item details are filled on a Purchase Invoice, where the alerts and the mandatory expense refusal apply only if that caller asks for validation mode.
+
+**Evidence** [purchase_invoice.py L640–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L640-L684) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L327–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L327-L327) `PurchaseInvoice.validate`; [purchase_invoice.py L621–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L621-L632) `PurchaseInvoice.validate_warehouse`; [purchase_invoice.py L635–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L635-L655) `PurchaseInvoice.validate_item_code`; [stock_controller.py L370–374](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L370-L374) `StockController.get_inventory_account_map`; [purchase_invoice.py L660–683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L660-L683) `PurchaseInvoice.set_expense_account`; [stock_controller.py L314–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L314-L315) `StockController.use_item_inventory_account`; [stock_controller.py L327–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L327-L368) `StockController.get_inventory_account_dict`; [stock_controller.py L3644–3687](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3644-L3687) `get_item_wise_inventory_account_map`; [accounts_controller.py L2779–2782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2779-L2782) `AccountsController.get_company_default`; [utils.py L1292–1300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1292-L1300) `_get_company_default`; [accounts_controller.py L1510–1511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1510-L1511) `AccountsController.set_missing_item_details`
 
 **Tests cited** `TestPurchaseInvoice.test_gl_entries_with_perpetual_inventory`, `TestPurchaseInvoice.test_purchase_invoice_update_stock_gl_entry_with_perpetual_inventory`
 
@@ -2510,7 +2492,7 @@ With perpetual inventory load the stock clearing default and stock items. Reset 
 
 ### E-ACC-PINV-JE-213 · Receipt clearing expense
 
-`defaulting` · trigger `validate` · applies to Purchase Invoice · confidence high
+`defaulting` · trigger `validate, called-by:set_missing_item_details` · applies to Purchase Invoice · confidence high
 
 For eligible nonopening perpetual stock excluding fixed assets and supplier delivery, outside the direct warehouse branch use stock clearing if no receipt exists or any receipt ledger row uses that account. The query does not filter cancelled entries or signs. Otherwise preserve expense. Alert during validation only when changing an existing expense.
 
@@ -2531,7 +2513,7 @@ For eligible nonopening perpetual stock excluding fixed assets and supplier deli
 
 - Even cancelled receipt ledger evidence can influence selection.
 
-**Evidence** [purchase_invoice.py L660–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L660-L670) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L684–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L684-L728) `PurchaseInvoice.set_expense_account`
+**Evidence** [purchase_invoice.py L660–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L660-L670) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L684–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L684-L728) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L327–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L327-L327) `PurchaseInvoice.validate`; [purchase_invoice.py L660–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L660-L672) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L683–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L683-L728) `PurchaseInvoice.set_expense_account`; [accounts_controller.py L1510–1511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1510-L1511) `AccountsController.set_missing_item_details`
 
 **Tests cited** `TestPurchaseInvoice.test_gl_entries_with_perpetual_inventory_against_pr`
 
@@ -2541,7 +2523,7 @@ For eligible nonopening perpetual stock excluding fixed assets and supplier deli
 
 ### E-ACC-PINV-JE-214 · Asset clearing
 
-`defaulting` · trigger `validate` · applies to Purchase Invoice · confidence high
+`defaulting` · trigger `validate, called-by:set_missing_item_details` · applies to Purchase Invoice · confidence high
 
 For a fixed asset lacking receipt detail but linked to order detail, take a cached submitted receipt item matching order and detail and populate both receipt links if found. With receipt detail load company asset clearing once and use it if a receipt ledger entry exists on that account, without sign or cancellation filters.
 
@@ -2559,7 +2541,11 @@ For a fixed asset lacking receipt detail but linked to order detail, take a cach
 
 - Company `asset_received_but_not_billed` supplies asset clearing.
 
-**Evidence** [purchase_invoice.py L729–763](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L729-L763) `PurchaseInvoice.set_expense_account`
+**Refused when**
+
+- Resolving asset clearing is refused when the company has no default asset received but not billed account.
+
+**Evidence** [purchase_invoice.py L729–763](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L729-L763) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L327–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L327-L327) `PurchaseInvoice.validate`; [accounts_controller.py L2779–2782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2779-L2782) `AccountsController.get_company_default`; [utils.py L1292–1300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1292-L1300) `_get_company_default`; [accounts_controller.py L1510–1511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1510-L1511) `AccountsController.set_missing_item_details`
 
 ---
 
@@ -2567,7 +2553,7 @@ For a fixed asset lacking receipt detail but linked to order detail, take a cach
 
 ### E-ACC-PINV-JE-215 · Asset account fallback
 
-`defaulting` · trigger `validate` · applies to Purchase Invoice · confidence high
+`defaulting` · trigger `validate, called-by:set_missing_item_details` · applies to Purchase Invoice · confidence high
 
 When no asset clearing account was selected, resolve the category account for item and company. Use capital work in progress when the category enables it and fixed asset otherwise. Assign the result as expense. The row category controls the work-in-progress switch. For a fixed-asset master the lookup itself uses the item's category and filters Asset Category Account by that category and company.
 
@@ -2586,7 +2572,7 @@ When no asset clearing account was selected, resolve the category account for it
 
 - Unresolved category account requires company asset account configuration on the linked category.
 
-**Evidence** [purchase_invoice.py L729–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L729-L730) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L765–782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L765-L782) `PurchaseInvoice.set_expense_account`; [asset.py L1587–1588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1587-L1588) `is_cwip_accounting_enabled`; [asset_category.py L204–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_category/asset_category.py#L204-L225) `get_asset_category_account`
+**Evidence** [purchase_invoice.py L729–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L729-L730) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L765–782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L765-L782) `PurchaseInvoice.set_expense_account`; [asset.py L1587–1588](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset/asset.py#L1587-L1588) `is_cwip_accounting_enabled`; [asset_category.py L204–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/assets/doctype/asset_category/asset_category.py#L204-L225) `get_asset_category_account`; [purchase_invoice.py L327–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L327-L327) `PurchaseInvoice.validate`; [purchase_invoice.py L765–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L765-L784) `PurchaseInvoice.set_expense_account`; [accounts_controller.py L1510–1511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1510-L1511) `AccountsController.set_missing_item_details`
 
 ---
 
@@ -2594,7 +2580,7 @@ When no asset clearing account was selected, resolve the category account for it
 
 ### E-ACC-PINV-JE-216 · Expense eligibility
 
-`validation` · trigger `validate` · applies to Purchase Invoice · confidence high
+`validation` · trigger `validate, called-by:set_missing_item_details` · applies to Purchase Invoice · confidence high
 
 In the remaining expense selection branch require a populated account during validation. For every expense check company ownership, leaf status and nonparty classification.
 
@@ -2610,7 +2596,7 @@ In the remaining expense selection branch require a populated account during val
 - Group accounts require a posting leaf.
 - Receivable and Payable accounts require a nonparty replacement.
 
-**Evidence** [purchase_invoice.py L783–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L783-L784) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L786–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L786-L789) `PurchaseInvoice.validate_expense_account`; [accounts_controller.py L4000–4027](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4000-L4027) `<module>`
+**Evidence** [purchase_invoice.py L783–784](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L783-L784) `PurchaseInvoice.set_expense_account`; [purchase_invoice.py L786–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L786-L789) `PurchaseInvoice.validate_expense_account`; [accounts_controller.py L4000–4027](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4000-L4027) `<module>`; [purchase_invoice.py L327–329](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L327-L329) `PurchaseInvoice.validate`; [accounts_controller.py L4000–4028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4000-L4028) `validate_account_head`; [accounts_controller.py L1510–1511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1510-L1511) `AccountsController.set_missing_item_details`
 
 ---
 
@@ -2618,7 +2604,7 @@ In the remaining expense selection branch require a populated account during val
 
 ### E-ACC-PINV-JE-217 · Expense counterpart list
 
-`defaulting` · trigger `validate` · applies to Purchase Invoice · confidence high
+`defaulting` · trigger `validate, called-by:_repost_invoices` · applies to Purchase Invoice · confidence high
 
 Join nonblank unique expenses in first occurrence order with commas and no spaces. The force setter also persists this recomputed value directly. The optional force argument does not alter collection.
 
@@ -2632,7 +2618,11 @@ Join nonblank unique expenses in first occurrence order with commas and no space
 2. The force setter also persists this recomputed value directly.
 3. The optional force argument does not alter collection.
 
-**Evidence** [purchase_invoice.py L791–797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L791-L797) `PurchaseInvoice.set_against_expense_account`; [purchase_invoice.py L799–801](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L799-L801) `PurchaseInvoice.force_set_against_expense_account`
+**Edge cases**
+
+- Reposting the ledger of an invoice stores this list again before rebuilding the entries.
+
+**Evidence** [purchase_invoice.py L791–797](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L791-L797) `PurchaseInvoice.set_against_expense_account`; [purchase_invoice.py L799–801](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L799-L801) `PurchaseInvoice.force_set_against_expense_account`; [purchase_invoice.py L328–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L328-L330) `PurchaseInvoice.validate`; [purchase_invoice.py L791–801](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L791-L801) `PurchaseInvoice.set_against_expense_account`; [repost_accounting_ledger.py L408–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L408-L413) `_repost_invoices`
 
 ---
 
@@ -2705,7 +2695,7 @@ Require an account for any nonzero write-off. Check any selected account even fo
 - A nonzero write-off without account requires one.
 - A nonexistent, group, foreign or non-profit-and-loss account requires a valid company expense or income leaf.
 
-**Evidence** [purchase_invoice.py L846–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L846-L858) `PurchaseInvoice.validate_write_off_account`
+**Evidence** [purchase_invoice.py L846–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L846-L858) `PurchaseInvoice.validate_write_off_account`; [purchase_invoice.py L330–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L330-L330) `PurchaseInvoice.validate`
 
 ---
 
@@ -2725,7 +2715,7 @@ An omitted write-off cost center passes. When supplied it must exist, belong to 
 
 - An unknown, group or foreign center requires a valid write-off cost center.
 
-**Evidence** [purchase_invoice.py L860–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L860-L869) `PurchaseInvoice.validate_write_off_cost_center`
+**Evidence** [purchase_invoice.py L860–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L860-L869) `PurchaseInvoice.validate_write_off_cost_center`; [purchase_invoice.py L330–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L330-L332) `PurchaseInvoice.validate`
 
 ---
 
@@ -2753,7 +2743,7 @@ Use rounded total when truthy, otherwise grand total. Round both amounts at gran
 
 Absolute rounded `write_off_amount` ≤ absolute rounded chosen total.
 
-**Evidence** [purchase_invoice.py L871–881](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L871-L881) `PurchaseInvoice.validate_write_off_amount`
+**Evidence** [purchase_invoice.py L871–881](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L871-L881) `PurchaseInvoice.validate_write_off_amount`; [purchase_invoice.py L332–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L332-L333) `PurchaseInvoice.validate`
 
 ---
 
@@ -2868,7 +2858,7 @@ Each source contributes −qty × `conversion_factor`.
 
 `validation` · trigger `validate` · applies to Purchase Invoice · confidence high
 
-Stock update requires every item to lack a purchase receipt. Without stock update this restriction is inactive.
+An invoice that updates stock may not have a purchase receipt on any item. Buying validation checks this first, and the invoice checks it again after status assignment, which also catches receipt links that the fixed asset expense step has just filled. Without stock update linked receipts are allowed.
 
 **Conditions**
 
@@ -2878,7 +2868,7 @@ Stock update requires every item to lack a purchase receipt. Without stock updat
 
 - Any linked receipt identifies both documents and requires disabling stock update.
 
-**Evidence** [purchase_invoice.py L960–969](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L960-L969) `PurchaseInvoice.validate_purchase_receipt_if_update_stock`
+**Evidence** [purchase_invoice.py L960–969](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L960-L969) `PurchaseInvoice.validate_purchase_receipt_if_update_stock`; [purchase_invoice.py L303–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L303-L303) `PurchaseInvoice.validate`; [purchase_invoice.py L327–327](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L327-L327) `PurchaseInvoice.validate`; [purchase_invoice.py L346–347](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L346-L347) `PurchaseInvoice.validate`; [purchase_invoice.py L729–744](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L729-L744) `PurchaseInvoice.set_expense_account`; [buying_controller.py L78–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L78-L81) `BuyingController.validate`
 
 **Audit** round 1: faithful
 
@@ -2908,6 +2898,10 @@ Run parent and withholding submission then verify source status. For returns wit
 **Refused when**
 
 - Failure of the delegated authority check prevents submission at that value.
+
+**Edge cases**
+
+- The journal reference update, the zero-value billing update, the intercompany link, common party accounting and the order quantity update are each described in their own rules ([E-ACC-PINV-JE-794](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-794) to [E-ACC-PINV-JE-798](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-798)).
 
 **Porting notes**
 
@@ -2982,20 +2976,15 @@ Monitor cash or bank, write-off and unrealized accounts and opening flag, plus i
 
 ### E-ACC-PINV-JE-231 · Subscription refresh
 
-`integration` · trigger `called-by:refresh_subscription_status` · applies to Purchase Invoice · confidence high
+`integration` · trigger `called-by:trigger_invoice_update_for_subscriptions` · applies to Purchase Invoice · confidence high
 
-Forward a populated subscription to the status refresher. Without a subscription this method has no effect.
+The invoice forwards its populated `subscription` to the subscription status refresher and does nothing without one. Payment Entry calls this method for each referenced invoice that has a subscription. The refresher recomputes the status of the Subscription and saves it without permission checks.
 
 **Conditions**
 
 - Without a subscription this method has no effect.
 
-**Steps**
-
-1. Forward a populated subscription to the status refresher.
-2. Without a subscription this method has no effect.
-
-**Evidence** [purchase_invoice.py L1044–1046](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1044-L1046) `PurchaseInvoice.refresh_subscription_status`
+**Evidence** [purchase_invoice.py L1044–1046](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1044-L1046) `PurchaseInvoice.refresh_subscription_status`; [payment_entry.py L608–616](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L608-L616) `PaymentEntry.trigger_invoice_update_for_subscriptions`; [utils.py L2953–2956](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2953-L2956) `refresh_subscription_status`
 
 ---
 
@@ -3003,7 +2992,7 @@ Forward a populated subscription to the status refresher. Without a subscription
 
 ### E-ACC-PINV-JE-232 · Invoice dispatch
 
-`posting` · trigger `on_submit,on_cancel` · applies to Purchase Invoice · confidence high
+`posting` · trigger `on_submit, on_cancel, called-by:_repost_invoices` · applies to Purchase Invoice · confidence high
 
 Disable automatic outstanding updates for a paid invoice or any write-off account. On submission retire provisional rows, take supplied rows or build them when empty, and only with rows post without merging, forwarding repost mode, then create the exchange journal. Cancellation skips exchange journal cancellation during repost. In either mode dispatch invoice cancellation only if any ledger row exists for the voucher type and number, including cancelled rows. Reverse by voucher before retiring provisions. At the end of dispatch, only with automatic updates disabled, recalculate supplier outstanding for the linked original on returns or this invoice otherwise.
 
@@ -3014,13 +3003,17 @@ Disable automatic outstanding updates for a paid invoice or any write-off accoun
 - The cancellation dispatcher checks ledger existence even during repost.
 - A linked return changes the manual outstanding target.
 
+**Edge cases**
+
+- Repost Accounting Ledger reaches the same method again after setting the invoice back to submitted.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Invoice map | Invoice map | Mapped values | Reverse voucher rows on cancellation |
 
-**Evidence** [purchase_invoice.py L1048–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1048-L1067) `PurchaseInvoice.make_gl_entries`; [purchase_invoice.py L2127–2127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2127-L2127) `PurchaseInvoice.on_cancel`; [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `StockController.make_gl_entries_on_cancel`; [purchase_invoice.py L1091–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1091-L1101) `PurchaseInvoice.update_supplier_outstanding`
+**Evidence** [purchase_invoice.py L1048–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1048-L1067) `PurchaseInvoice.make_gl_entries`; [purchase_invoice.py L2127–2127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2127-L2127) `PurchaseInvoice.on_cancel`; [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `StockController.make_gl_entries_on_cancel`; [purchase_invoice.py L1091–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1091-L1101) `PurchaseInvoice.update_supplier_outstanding`; [repost_accounting_ledger.py L408–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L408-L413) `_repost_invoices`
 
 **Tests cited** `TestPurchaseInvoice.test_gl_entries_without_perpetual_inventory`, `TestPurchaseInvoice.test_gl_entries_with_perpetual_inventory`, `TestPurchaseInvoice.test_gain_loss_with_advance_entry`, `TestPurchaseInvoice.test_purchase_invoice_cancellation_post_account_freezing_date`
 
@@ -3168,20 +3161,18 @@ Base credit = round(selected base total, `base_grand_total` precision).
 
 `posting` · trigger `called-by:add_supplier_gl_entry` · applies to Purchase Invoice · confidence high
 
-Credit `credit_to` with supplier and due date, using supplied counterpart or expense list. Apply to this invoice except a linked return without `update_outstanding_for_self` applies to original. Carry project, cost center, optional remarks and merge exclusion. Credit base in company-currency accounts, otherwise transaction amount.
+Append a supplier row on `credit_to` with party and due date. The ledger credit is always the base total. The account-currency credit is that base total for a company-currency payable and the invoice total otherwise, and the transaction credit is the invoice total. The counterpart is the supplied account or the expense account list. The row is set against this invoice, except that a return with `return_against` and without `update_outstanding_for_self` is set against the original. Carry header project and cost center, remarks when supplied, and the merge exclusion flag.
 
 **Conditions**
 
-- Credit `credit_to` with supplier and due date, using supplied counterpart or expense list.
-- Apply to this invoice except a linked return without `update_outstanding_for_self` applies to original.
-- Credit base in company-currency accounts, otherwise transaction amount.
+- The caller supplies the base and invoice totals.
+- A linked return keeps its own reference only when `update_outstanding_for_self` is set.
 
 **Steps**
 
-1. Credit `credit_to` with supplier and due date, using supplied counterpart or expense list.
-2. Apply to this invoice except a linked return without `update_outstanding_for_self` applies to original.
-3. Carry project, cost center, optional remarks and merge exclusion.
-4. Credit base in company-currency accounts, otherwise transaction amount.
+1. Choose the against voucher.
+2. Build the row with base, account and transaction amounts.
+3. Append it through the common ledger row constructor.
 
 **Ledger effects**
 
@@ -3201,7 +3192,7 @@ Credit `credit_to` with supplier and due date, using supplied counterpart or exp
 
 `defaulting` · trigger `called-by:get_gl_entries` · applies to Purchase Invoice · confidence high
 
-For perpetual stock updates choose the warehouse map under [E-ACC-PINV-JE-661](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-661) or, in item mode, inventory account and currency from company item, group then brand defaults. Prefer raw material code to item code. With landed costs allocate submitted charges by item, receipt detail, expense and dimensions under [E-ACC-PINV-JE-729](/kb/rules/e-acc-pinv-je-7/#e-acc-pinv-je-729). For stock updates read all active stock ledger rows for invoice type and name without explicit order and retain only the first value difference per detail and warehouse. Collect valuation and combined tax heads with nonzero discounted base tax and fetch linked conversion and net rates. Load provisions only when enabled and read the invoice-rate costing switch. Use linked receipt names for conversion rates and independently receipt detail names for net rates, without status filters, ordering or limits.
+Before looping over items, collect the posting inputs. For stock updates under perpetual accounting load the inventory account map, which holds item-wise accounts when the company enables item-wise inventory accounts and warehouse accounts otherwise. Collect landed cost charges under [E-ACC-PINV-JE-729](/kb/rules/e-acc-pinv-je-6/#e-acc-pinv-je-729) only when some item carries a landed cost and submitted vouchers link this invoice, grouped by item code, receipt detail, expense account and accounting dimensions. For stock updates read the active stock ledger rows of this invoice and keep only the first value difference for each detail and warehouse. Collect the account heads of valuation and combined taxes with a nonzero discounted base amount, fetch the linked receipt exchange and net rates, load provisional accounts only when the company enables them, and read the invoice-rate costing switch.
 
 **Conditions**
 
@@ -3254,5 +3245,80 @@ Enter main posting for nonzero base net or for stock update with valuation rate 
 **Evidence** [purchase_invoice.py L1234–1251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1234-L1251) `PurchaseInvoice.make_item_gl_entries`
 
 **Tests cited** `TestPurchaseInvoice.test_stock_updating_invoice_values_the_stock_qty_the_ledger_posts`, `TestPurchaseInvoice.test_purchase_invoice_update_stock_gl_entry_with_perpetual_inventory`, `TestPurchaseInvoice.test_stock_updating_invoice_rejects_every_unit_of_a_row`, `TestPurchaseInvoice.test_return_of_an_unvalued_fully_rejected_invoice`
+
+---
+
+<a id="e-acc-pinv-je-241"></a>
+
+### E-ACC-PINV-JE-241 · Warehouse transfer
+
+`posting` · trigger `called-by:make_item_gl_entries` · applies to Purchase Invoice · confidence high
+
+For a perpetual stock update on stock or fixed assets with a source warehouse debit destination by adjusted amount and process rejects. Use transit value when available. Otherwise take base net or, for internal supplier with valuation rate, valuation rate times stock quantity, then add returned rejected value. Record source as negative debit at base net precision. Both rows carry unnegated item net as transaction debit, item center and item project before header.
+
+**Conditions**
+
+- The item enters the stock branch in [E-ACC-PINV-JE-240](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-240).
+- For a perpetual stock update on stock or fixed assets with a source warehouse debit destination by adjusted amount and process rejects.
+- Use transit value when available.
+- Otherwise take base net or, for internal supplier with valuation rate, valuation rate times stock quantity, then add returned rejected value.
+- Record source as negative debit at base net precision.
+- Both rows carry unnegated item net as transaction debit, item center and item project before header.
+
+**Steps**
+
+1. For a perpetual stock update on stock or fixed assets with a source warehouse debit destination by adjusted amount and process rejects.
+2. Use transit value when available.
+3. Otherwise take base net or, for internal supplier with valuation rate, valuation rate times stock quantity, then add returned rejected value.
+4. Record source as negative debit at base net precision.
+5. Both rows carry unnegated item net as transaction debit, item center and item project before header.
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | Destination inventory | Source via negative debit | Adjusted destination and rounded transit or fallback | Reverse the voucher as described in E-ACC-PINV-JE-367. |
+
+**Evidence** [purchase_invoice.py L1242–1301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1242-L1301) `PurchaseInvoice.make_item_gl_entries`
+
+**Tests cited** `TestPurchaseInvoice.test_internal_transfer_invoice_credits_transit_with_its_stock_value`, `TestPurchaseInvoice.test_landed_cost_on_an_internal_transfer_invoice`, `TestPurchaseInvoice.test_internal_transfer_invoice_with_every_unit_rejected`, `TestPurchaseInvoice.test_return_of_an_internal_transfer_invoice_in_another_uom`
+
+---
+
+<a id="e-acc-pinv-je-242"></a>
+
+### E-ACC-PINV-JE-242 · Warehouse expense
+
+`posting` · trigger `called-by:make_item_gl_entries` · applies to Purchase Invoice · confidence high
+
+In the warehouse branch with source, additionally debit expense against supplier for noninternal movements at rounded base net, transaction net and row project. Without source process rejected warehouse first, then for noninternal movements debit expense for adjusted warehouse value with project falling back to header. Use item cost center. Internal transfers skip these expense debits.
+
+**Conditions**
+
+- The item enters the stock branch in [E-ACC-PINV-JE-240](/kb/rules/e-acc-pinv-je-2/#e-acc-pinv-je-240).
+- In the warehouse branch with source, additionally debit expense against supplier for noninternal movements at rounded base net, transaction net and row project.
+- Without source process rejected warehouse first, then for noninternal movements debit expense for adjusted warehouse value with project falling back to header.
+- Internal transfers skip these expense debits.
+
+**Steps**
+
+1. In the warehouse branch with source, additionally debit expense against supplier for noninternal movements at rounded base net, transaction net and row project.
+2. Without source process rejected warehouse first, then for noninternal movements debit expense for adjusted warehouse value with project falling back to header.
+3. Use item cost center.
+4. Internal transfers skip these expense debits.
+
+**Formula**
+
+Without source transaction debit = round(`warehouse_debit_amount` / `conversion_rate`, `net_amount` precision).
+
+**Ledger effects**
+
+| Ledger | Debit | Credit | Amount | On reversal |
+|---|---|---|---|---|
+| general | Item expense | Supplier separately | Warehouse debit without source, base net with source | Reverse the voucher as described in E-ACC-PINV-JE-367. |
+
+**Evidence** [purchase_invoice.py L1253–1254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1253-L1254) `PurchaseInvoice.make_item_gl_entries`; [purchase_invoice.py L1303–1344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1303-L1344) `PurchaseInvoice.make_item_gl_entries`
+
+**Tests cited** `TestPurchaseInvoice.test_purchase_invoice_update_stock_gl_entry_with_perpetual_inventory`, `TestPurchaseInvoice.test_stock_updating_invoice_bills_the_rejected_quantity`
 
 ---

@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PAY: rules 241 to 360"
+title: "E-ACC-PAY: rules 241 to 362"
 description: "Rule catalogue for Payments, reconciliation, payment requests and terms, part 3 of 5."
 sidebar:
   hidden: true
@@ -34,6 +34,10 @@ If the payment has no previous version or the previous version was a draft, the 
 
 - Only with no previous document or a prior draft, stop if a settled successor exists and report both dunnings.
 
+**Edge cases**
+
+- The successor check is the only dunning check that is skipped when the stored previous version is beyond draft; all other dunning checks run on every validation.
+
 **Evidence** [payment_entry.py L255–261](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L255-L261) `PaymentEntry.validate_dunning_deductions`; [payment_entry.py L208–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L208-L225) `PaymentEntry.validate_dunning_deductions`
 
 ---
@@ -44,13 +48,13 @@ If the payment has no previous version or the previous version was a draft, the 
 
 `state` · trigger `before_save` · applies to Payment Entry · confidence high
 
-Before saving, invoke the response helper to suggest matching requests for references lacking a request link.
+When a draft payment is saved (not when it is submitted) and it has reference rows, the rows without a payment request are matched against open requests. Any matches are only attached to the server response as `matched_payment_requests` for the form to offer; no field of the payment is changed.
 
 **Conditions**
 
-- Before saving, invoke the response helper to suggest matching requests for references lacking a request link.
+- The payment has reference rows.
 
-**Evidence** [payment_entry.py L263–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L263-L264) `PaymentEntry.before_save`
+**Evidence** [payment_entry.py L263–264](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L263-L264) `PaymentEntry.before_save`; [payment_entry.py L2099–2114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2099-L2114) `PaymentEntry.set_matched_unset_payment_requests_to_response`
 
 ---
 
@@ -60,51 +64,21 @@ Before saving, invoke the response helper to suggest matching requests for refer
 
 `state` · trigger `on_submit` · applies to Payment Entry · confidence high
 
-Reject a nonzero difference and require a balanced entry. Run withholding submission, update requests from references, update schedules and post ledgers. Force reference refresh, update linked dunnings, set status and refresh subscriptions.
+On submit a payment whose `difference_amount` is non-zero is refused. It then, in this order, runs withholding matching, updates the linked payment requests from the reference rows, updates invoice payment schedules, posts the ledgers, re-reads the reference rows with forced overwrite (see [E-ACC-PAY-266](/kb/rules/e-acc-pay-3/#e-acc-pay-266)), refreshes linked dunnings, sets the status and refreshes subscriptions of referenced invoices. The full validation has already run before this step. Because the reference rows are re-read after posting, their stored outstanding amounts then reflect this payment.
 
 **Conditions**
 
-- Reject a nonzero difference and require a balanced entry.
-
-**Steps**
-
-1. Reject a nonzero difference and require a balanced entry.
-2. Run withholding submission, update requests from references, update schedules and post ledgers.
-3. Force reference refresh, update linked dunnings, set status and refresh subscriptions.
+- `difference_amount` is zero at submission.
 
 **Refused when**
 
-- Reject a nonzero difference and require a balanced entry.
+- `difference_amount` is not zero; the user is told it must be zero.
 
 **Evidence** [payment_entry.py L266–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L266-L276) `PaymentEntry.on_submit`; [payment_entry.py L278–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L278-L281) `PaymentEntry.update_linked_dunnings`; [payment_entry.py L392–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L392-L397) `PaymentEntry.update_payment_requests`; [payment_entry.py L399–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L399-L400) `PaymentEntry.update_outstanding_amounts`
 
 **Tests cited** `TestPaymentEntry.test_payment_against_sales_invoice_to_check_status`, `TestPaymentEntry.test_payment_entry_against_payment_terms`
 
 **Audit** round 1: faithful, then none-needed
-
----
-
-<a id="e-acc-pay-244"></a>
-
-### E-ACC-PAY-244 · Submitted edits
-
-`automation` · trigger `on_update_after_submit` · applies to Payment Entry · confidence high
-
-Skip automatic repost under `ignore_reposting_on_reconciliation`. Otherwise ask for changed fields including references, taxes and deductions with empty field lists. Only when changes require repost check allowed voucher types and deferred accounting before reposting.
-
-**Conditions**
-
-- Skip automatic repost under `ignore_reposting_on_reconciliation`.
-- Otherwise ask for changed fields including references, taxes and deductions with empty field lists.
-- Only when changes require repost check allowed voucher types and deferred accounting before reposting.
-
-**Steps**
-
-1. Skip automatic repost under `ignore_reposting_on_reconciliation`.
-2. Otherwise ask for changed fields including references, taxes and deductions with empty field lists.
-3. Only when changes require repost check allowed voucher types and deferred accounting before reposting.
-
-**Evidence** [payment_entry.py L287–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L287-L298) `PaymentEntry.on_update_after_submit`; [payment_entry.py L283–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L283-L285) `PaymentEntry.validate_for_repost`
 
 ---
 
@@ -145,13 +119,11 @@ Skip non-drafts and internal transfers. Clear separate advance treatment. For pa
 
 `defaulting` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
 
-For a Customer Payable or Supplier Receivable account reset opening to No and return without clearing separate treatment. Otherwise any reference outside sales and purchase orders disables separate treatment and resets opening to No. The account type lookup requires both party account name and payment company. The opposite-type early return precedes the reference check.
+With separate advance booking switched on, the flag `book_advance_payments_in_separate_party_account` is first set on the payment. If the current party account is of type Payable for a Customer, or Receivable for a Supplier, `is_opening` is forced to No and the routine returns, leaving that flag on. Otherwise, if any reference row (including rows with no allocated amount) has a type other than Sales Order or Purchase Order, the flag is switched off, `is_opening` is forced to No and the party account is not replaced. The account type is looked up by the party account name together with the payment company.
 
 **Conditions**
 
-- The entry is a draft for a Customer or Supplier, is not an internal transfer and the company enables separate advance booking.
-- For a Customer Payable or Supplier Receivable account reset opening to No and return without clearing separate treatment.
-- Otherwise any reference outside sales and purchase orders disables separate treatment and resets opening to No.
+- The payment is a draft, is not an internal transfer, the party is a Customer or Supplier and the company setting is on.
 
 **Evidence** [payment_entry.py L318–336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L318-L336) `PaymentEntry.set_liability_account`; [payment_entry.py L300–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L300-L317) `PaymentEntry.set_liability_account`; [payment_entry.py L317–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L317-L325) `PaymentEntry.set_liability_account`
 
@@ -190,7 +162,12 @@ For an eligible advance, the payment uses the second party account returned for 
 - If there is no second party account, stop and request the company default advance receipt account for a Customer or advance payment account for a Supplier.
 - Insufficient rights to either resolved ledger prevent selection.
 
-**Evidence** [payment_entry.py L338–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L338-L364) `PaymentEntry.set_liability_account`; [payment_entry.py L300–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L300-L317) `PaymentEntry.set_liability_account`; [payment_entry.py L318–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L318-L335) `PaymentEntry.set_liability_account`; [payment_entry.py L180–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L180-L183) `PaymentEntry.validate`; [party.py L511–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L511-L524) `get_party_account`; [party.py L579–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L579-L593) `get_party_advance_account`
+**Edge cases**
+
+- When the account is replaced, `is_opening` keeps whatever the user chose, so an opening entry is possible only on this path; every other draft path forces it to No.
+- Later validation steps still use the party account bound before the replacement, for the reference ledger match, the journal entry match and the reference detail lookup.
+
+**Evidence** [payment_entry.py L338–364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L338-L364) `PaymentEntry.set_liability_account`; [payment_entry.py L300–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L300-L317) `PaymentEntry.set_liability_account`; [payment_entry.py L318–335](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L318-L335) `PaymentEntry.set_liability_account`; [payment_entry.py L180–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L180-L183) `PaymentEntry.validate`; [party.py L511–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L511-L524) `get_party_account`; [party.py L579–593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L579-L593) `get_party_advance_account`; [payment_entry.py L183–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L183-L189) `PaymentEntry.validate`
 
 **Tests cited** `TestPaymentEntry.test_ledger_entries_for_advance_as_liability`
 
@@ -266,19 +243,19 @@ When setting company bank data, return for a blank link. Require read access to 
 
 ### E-ACC-PAY-251 · Negative receipt
 
-`validation` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
+`validation` · trigger `called-by:PaymentEntry.validate,unlink_ref_doc_from_payment_entries` · applies to Payment Entry · confidence high
 
-Reject a Customer Receive entry when the signed sum of all allocations is negative and explain the incompatible direction.
+The allocated amounts of all reference rows are summed with their signs. If the sum is below zero, the party type is Customer and the payment type is Receive, the payment is refused as an incompatible direction. No rounding is applied and no other party type or direction is checked. The same check is run again on each payment after its allocations are removed by unlinking.
 
 **Conditions**
 
-- Reject a Customer Receive entry when the signed sum of all allocations is negative and explain the incompatible direction.
+- Party type is Customer and payment type is Receive.
 
 **Refused when**
 
 - Reject a Customer Receive entry when the signed sum of all allocations is negative and explain the incompatible direction.
 
-**Evidence** [payment_entry.py L429–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L429-L435) `PaymentEntry.validate_payment_type_with_outstanding`
+**Evidence** [payment_entry.py L429–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L429-L435) `PaymentEntry.validate_payment_type_with_outstanding`; [utils.py L1249–1250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1249-L1250) `remove_ref_doc_link_from_pe`
 
 **Tests cited** `TestPaymentEntry.test_payment_against_negative_sales_invoice`
 
@@ -290,28 +267,19 @@ Reject a Customer Receive entry when the signed sum of all allocations is negati
 
 `validation` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
 
-Skip transfers. Check request ceilings and route Customer and Supplier to live validation. For others round row allocation and outstanding at allocation precision. Reject positive allocations above rounded outstanding and identify the excessive row. Reject negative allocations below rounded outstanding and report the row limit.
+For payments that are not internal transfers, the request ceiling ([E-ACC-PAY-253](/kb/rules/e-acc-pay-3/#e-acc-pay-253)) is checked first. Customer and Supplier payments are then validated against current balances ([E-ACC-PAY-255](/kb/rules/e-acc-pay-3/#e-acc-pay-255)) and return. For every other party type each reference row is compared with the outstanding amount stored on that row: both values are rounded at the precision of `allocated_amount`, a positive allocation above the outstanding is refused and a negative allocation below the outstanding is refused. During validation the stored outstanding has already been overwritten from the referenced document for rows with an allocation ([E-ACC-PAY-266](/kb/rules/e-acc-pay-3/#e-acc-pay-266)). Rows are not added together per voucher on this path.
 
 **Conditions**
 
-- Skip transfers.
-- Reject positive allocations above rounded outstanding and identify the excessive row.
-- Reject negative allocations below rounded outstanding and report the row limit.
-
-**Steps**
-
-1. Skip transfers.
-2. Check request ceilings and route Customer and Supplier to live validation.
-3. For others round row allocation and outstanding at allocation precision.
-4. Reject positive allocations above rounded outstanding and identify the excessive row.
-5. Reject negative allocations below rounded outstanding and report the row limit.
+- Payment type is not Internal Transfer.
+- The row-outstanding comparison applies only when the party type is neither Customer nor Supplier.
 
 **Refused when**
 
 - Reject positive allocations above rounded outstanding and identify the excessive row.
 - Reject negative allocations below rounded outstanding and report the row limit.
 
-**Evidence** [payment_entry.py L437–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L458) `PaymentEntry.validate_allocated_amount`
+**Evidence** [payment_entry.py L437–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L458) `PaymentEntry.validate_allocated_amount`; [payment_entry.py L183–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L183-L183) `PaymentEntry.validate`
 
 **Tests cited** `TestPaymentEntry.test_allocation_equal_to_outstanding_at_precision_is_allowed`
 
@@ -370,20 +338,22 @@ For named sales and purchase invoices and orders with a template return its `all
 
 `integration` · trigger `called-by:PaymentEntry.validate_allocated_amount` · applies to Payment Entry · confidence high
 
-Skip internal transfers. When request balances are available, first reject any linked row exceeding its request’s outstanding amount. For Customer or Supplier with references query unique pairs in validation mode for invoices and orders using posting date, company, party, direction, separate advance flag and source for Receive or target otherwise. Index by pair and term, overwriting duplicates. This internal call bypasses the public create and company checks and final visibility filter in [E-ACC-PAY-350](/kb/rules/e-acc-pay-3/#e-acc-pay-350). The internal party check still applies. Fetch balances by distinct linked request names with no status restriction. Test raw allocations individually. A partially populated map can lack a key, which has no fallback. Only a supplied party type and party trigger the internal read check. An ignored link can reduce it to a type check.
+For a Customer or Supplier payment with reference rows, after the request ceiling of [E-ACC-PAY-253](/kb/rules/e-acc-pay-3/#e-acc-pay-253), current balances are queried for the distinct (type, name) pairs. The query uses validation mode, asks for both outstanding invoices and orders to be billed, and passes posting date, company, party type, party, payment type, the separate-advance flag and `paid_from` for Receive or `paid_to` otherwise as the party account. The results are indexed by pair and then by payment term, a later duplicate replacing an earlier one. The internal query does not apply the Payment Entry creation and company checks or the visibility filter of the public call ([E-ACC-PAY-350](/kb/rules/e-acc-pay-3/#e-acc-pay-350)), but it does require read access to the party. A Supplier on hold for payments gets an empty result.
 
 **Conditions**
 
-- Exclude Internal Transfer. Request checks require rows and returned balances. Live validation requires Customer or Supplier and nonempty references.
+- The payment is not an internal transfer.
+- The party type is Customer or Supplier and there is at least one reference row.
 
 **Refused when**
 
-- Reject a linked allocation strictly above its request balance and show row and request link.
-- The public wrapper denies callers without Payment Entry creation rights.
-- The public wrapper denies access to a supplied company without permission.
-- The internal lookup denies missing party read access.
+- The user has no read access to the party.
 
-**Evidence** [payment_entry.py L495–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L495-L526) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L437–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L445) `PaymentEntry.validate_allocated_amount`; [payment_entry.py L460–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L460-L479) `PaymentEntry.validate_allocated_amount_as_per_payment_request`; [payment_entry.py L2456–2477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2456-L2477) `get_payment_request_outstanding_set_in_references`; [payment_entry.py L2510–2520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2510-L2520) `<module>`; [payment_entry.py L2542–2551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2542-L2551) `_get_outstanding_reference_documents`
+**Edge cases**
+
+- For a held Supplier the empty result makes each reference fail as already settled ([E-ACC-PAY-257](/kb/rules/e-acc-pay-3/#e-acc-pay-257)), before the supplier hold check of [E-ACC-PAY-400](/kb/rules/e-acc-pay-4/#e-acc-pay-400) is reached.
+
+**Evidence** [payment_entry.py L495–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L495-L526) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L437–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L445) `PaymentEntry.validate_allocated_amount`; [payment_entry.py L460–479](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L460-L479) `PaymentEntry.validate_allocated_amount_as_per_payment_request`; [payment_entry.py L2456–2477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2456-L2477) `get_payment_request_outstanding_set_in_references`; [payment_entry.py L2510–2520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2510-L2520) `<module>`; [payment_entry.py L2542–2551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2542-L2551) `_get_outstanding_reference_documents`; [payment_entry.py L2558–2561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2558-L2561) `_get_outstanding_reference_documents`; [payment_entry.py L201–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L201-L203) `PaymentEntry.validate`
 
 **Tests cited** `TestPaymentEntry.test_allocation_validation_for_sales_order`
 
@@ -428,7 +398,7 @@ If the referenced voucher uses term allocation and the reference term is null or
 
 `validation` · trigger `called-by:PaymentEntry.validate_allocated_amount` · applies to Payment Entry · confidence high
 
-The payment validator first searches the current voucher balances for the selected term and then tries the null term. If both lookups fail, the validator refuses the allocation and reports that the voucher is already settled.
+For each reference row of a Customer or Supplier payment the validator looks in the current balances of that voucher for the row's payment term, then for the entry without a term. If neither exists it refuses the row, reporting that the named voucher has already been fully paid. The same message results whenever the balance query does not return the voucher for any other reason, for example a Supplier on hold for payments. Ledger balances are listed only when the outstanding exceeds half a unit at the Sales Invoice `outstanding_amount` precision (2 if none), and held purchase invoices are left out.
 
 **Conditions**
 
@@ -439,9 +409,17 @@ The payment validator first searches the current voucher balances for the select
 
 **Refused when**
 
-- If neither yields current details, report that the named voucher is settled and reject.
+- The balance query returns no entry for the row's voucher under its payment term or without a term.
 
-**Evidence** [payment_entry.py L538–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L538-L544) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L437–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L445) `PaymentEntry.validate_allocated_amount`; [payment_entry.py L495–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L495-L499) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L523–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L523-L526) `PaymentEntry.validate_allocated_amount_with_latest_data`
+**Edge cases**
+
+- A reference of type Dunning is allowed for a Customer by type, but the balance query draws on the payment ledger and on orders, and the Dunning code writes no ledger rows, so such a row is expected to fail here.
+
+**Open questions**
+
+- Whether another installed application posts ledger rows under a Dunning name was not established.
+
+**Evidence** [payment_entry.py L538–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L538-L544) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L437–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L445) `PaymentEntry.validate_allocated_amount`; [payment_entry.py L495–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L495-L499) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L523–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L523-L526) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L2558–2561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2558-L2561) `_get_outstanding_reference_documents`; [utils.py L1393–1393](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1393-L1393) `get_outstanding_invoices`; [utils.py L1428–1436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1428-L1436) `get_outstanding_invoices`
 
 ---
 
@@ -463,7 +441,12 @@ If current outstanding is below invoice amount, row and current outstanding diff
 
 - If current outstanding is below invoice amount, row and current outstanding differ at row outstanding precision and term is exactly empty string, reject and ask for refreshed invoice or order balances.
 
-**Evidence** [payment_entry.py L546–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L546-L556) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L437–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L445) `PaymentEntry.validate_allocated_amount`; [payment_entry.py L495–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L495-L499) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L523–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L523-L526) `PaymentEntry.validate_allocated_amount_with_latest_data`
+**Edge cases**
+
+- A row whose `payment_term` is null rather than an empty string is not subject to this check.
+- Validation has already overwritten the row outstanding from the referenced document ([E-ACC-PAY-266](/kb/rules/e-acc-pay-3/#e-acc-pay-266)), so a difference arises only when that figure and the balance query disagree.
+
+**Evidence** [payment_entry.py L546–556](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L546-L556) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L437–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L437-L445) `PaymentEntry.validate_allocated_amount`; [payment_entry.py L495–499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L495-L499) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L523–526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L523-L526) `PaymentEntry.validate_allocated_amount_with_latest_data`; [payment_entry.py L183–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L183-L183) `PaymentEntry.validate`
 
 ---
 
@@ -630,21 +613,20 @@ For each named account missing either type or currency, fetch both by account, d
 
 ### E-ACC-PAY-266 · Reference refresh selection
 
-`defaulting` · trigger `called-by:PaymentEntry.update_outstanding_amounts,PaymentEntry.validate,get_payment_entry` · applies to Payment Entry · confidence high
+`defaulting` · trigger `called-by:PaymentEntry.validate,PaymentEntry.on_submit,PaymentEntry.on_cancel,get_payment_entry,update_reference_in_payment_entry,PaymentRequest,Process Payment Reconciliation` · applies to Payment Entry · confidence high
 
-Skip zero allocations and pairs outside a supplied nonempty update list. Fetch reference details using party currency, identity and ledger. A supplied matching exchange override replaces the fetched rate.
+Reference rows with no allocated amount are skipped, as are (type, name) pairs outside a non-empty update list. For every other row the details of the referenced document are fetched using the party account currency, party type, party and party account; this requires read access to that document. A supplied exchange-rate override for that voucher replaces the fetched rate. Validation calls this with forced overwrite, so stored totals, outstanding amounts and other fetched fields are replaced by current values. Submit and cancel call it again after ledger posting, so the rows then store post-posting values. Draft generation calls it without force, a payment request draft then calls it with force, and reconciliation limits it to the newly linked vouchers.
 
 **Conditions**
 
-- Skip zero allocations and pairs outside a supplied nonempty update list.
+- The row has a non-zero `allocated_amount`.
+- The voucher is in the update list when a non-empty list is supplied.
 
-**Steps**
+**Refused when**
 
-1. Skip zero allocations and pairs outside a supplied nonempty update list.
-2. Fetch reference details using party currency, identity and ledger.
-3. A supplied matching exchange override replaces the fetched rate.
+- The user has no read access to a referenced document.
 
-**Evidence** [payment_entry.py L675–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L675-L706) `PaymentEntry.set_missing_ref_details`
+**Evidence** [payment_entry.py L675–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L675-L706) `PaymentEntry.set_missing_ref_details`; [payment_entry.py L183–183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L183-L183) `PaymentEntry.validate`; [payment_entry.py L399–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L399-L400) `PaymentEntry.update_outstanding_amounts`; [payment_entry.py L3081–3082](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3081-L3082) `get_reference_details`; [payment_request.py L500–500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L500-L500) `PaymentRequest.create_payment_entry`; [process_payment_reconciliation.py L433–438](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L433-L438) `reconcile`
 
 **Tests cited** `TestPaymentEntry.test_details_update_on_reference_table`
 
@@ -757,6 +739,10 @@ For a supplied party ledger outside Employee reject a mismatch with registered a
 
 - For a supplied party ledger outside Employee reject a mismatch with registered account type unless Shareholder uses Equity or separate advance treatment is enabled. Report the conflicting ledger and party type.
 
+**Edge cases**
+
+- The account compared is the party account bound before any advance-account replacement; with separate advance booking on, the comparison is skipped entirely.
+
 **Evidence** [payment_entry.py L738–750](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L738-L750) `PaymentEntry.validate_party_details`; [payment_entry.py L733–734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L733-L734) `PaymentEntry.validate_party_details`
 
 **Tests cited** `TestPaymentEntry.test_party_account_type_must_match`, `TestPaymentEntry.test_registered_party_with_matching_account_is_accepted`, `TestPaymentEntry.test_shareholder_payment_with_equity_account`
@@ -790,21 +776,17 @@ If a named party does not exist under its specified type reject it and identify 
 
 `defaulting` · trigger `called-by:PaymentEntry.validate,get_payment_entry` · applies to Payment Entry · confidence high
 
-Set source before target. With a source ledger force one in company currency, else when matching a supplied source document currency take its exchange or conversion rate. If still false fetch a posting-date rate to company currency. A matching foreign reference can overwrite an existing rate even before fallback. The posting-date resolver follows [E-ACC-PAY-522](/kb/rules/e-acc-pay-5/#e-acc-pay-522) and [E-ACC-PAY-523](/kb/rules/e-acc-pay-5/#e-acc-pay-523).
+The source rate is set before the target rate, only when `paid_from` is set. If the source account currency is the company currency the rate is forced to 1, overwriting any entered value. Otherwise, if a source document in the same currency is supplied, its exchange or conversion rate replaces the value. If the rate is still empty or zero it is looked up for the posting date into company currency, as in [E-ACC-PAY-522](/kb/rules/e-acc-pay-5/#e-acc-pay-522) and [E-ACC-PAY-523](/kb/rules/e-acc-pay-5/#e-acc-pay-523).
 
 **Conditions**
 
-- Set source before target.
-- With a source ledger force one in company currency, else when matching a supplied source document currency take its exchange or conversion rate.
-- If still false fetch a posting-date rate to company currency.
+- `paid_from` is set.
 
-**Steps**
+**Edge cases**
 
-1. Set source before target.
-2. With a source ledger force one in company currency, else when matching a supplied source document currency take its exchange or conversion rate.
-3. If still false fetch a posting-date rate to company currency.
+- No caller in the repository passes a source document to this routine, so the document-rate branch is unused; a foreign-currency rate already entered by the user is kept without being compared with stored rates.
 
-**Evidence** [payment_entry.py L755–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L755-L757) `PaymentEntry.set_exchange_rate`; [payment_entry.py L759–769](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L759-L769) `PaymentEntry.set_source_exchange_rate`
+**Evidence** [payment_entry.py L755–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L755-L757) `PaymentEntry.set_exchange_rate`; [payment_entry.py L759–769](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L759-L769) `PaymentEntry.set_source_exchange_rate`; [payment_entry.py L3349–3349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3349-L3349) `get_payment_entry`
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_retrieves_last_exchange_rate`
 
@@ -816,11 +798,15 @@ Set source before target. With a source ledger force one in company currency, el
 
 `defaulting` · trigger `called-by:PaymentEntry.set_exchange_rate` · applies to Payment Entry · confidence high
 
-For matching account currencies always copy source rate. Otherwise only with a destination and missing target rate take matching document exchange or conversion rate then fall back to posting-date rate to company currency.
+When both account currencies are equal the target rate is always overwritten with the source rate. Otherwise, only when `paid_to` is set and the target rate is empty or zero, the rate of a supplied document in that currency is used, then the posting-date rate into company currency.
 
 **Conditions**
 
-- Otherwise only with a destination and missing target rate take matching document exchange or conversion rate then fall back to posting-date rate to company currency.
+- For the lookup, `paid_to` is set and `target_exchange_rate` is empty or zero.
+
+**Edge cases**
+
+- No caller in the repository passes a source document to this routine, so the document-rate branch is unused; a foreign-currency rate already entered by the user is kept without being compared with stored rates.
 
 **Evidence** [payment_entry.py L771–781](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L771-L781) `PaymentEntry.set_target_exchange_rate`
 
@@ -862,20 +848,12 @@ Convert paid amount, received amount, source rate then target rate to numbers. R
 
 `validation` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
 
-Skip unallocated rows and types without a configured list. Customers allow sales orders, sales invoices, journals, dunning and payments. Suppliers allow purchase orders, purchase invoices, journals and payments. Employees and shareholders allow journals alone. Reject other references in a restricted list and display allowed choices.
+During validation, rows with a non-zero allocation must use a reference type allowed for the party type. A Customer may use Sales Order, Sales Invoice, Journal Entry, Dunning or Payment Entry; a Supplier may use Purchase Order, Purchase Invoice, Journal Entry or Payment Entry; a Shareholder or Employee may use only Journal Entry (HRMS widens the Employee list, [E-ACC-PAY-554](/kb/rules/e-acc-pay-5/#e-acc-pay-554)). For any other party type there is no list, and every reference check of this routine (type, existence, party, account, hold and submitted state) is skipped.
 
 **Conditions**
 
-- Skip unallocated rows and types without a configured list.
-- Reject other references in a restricted list and display allowed choices.
-
-**Steps**
-
-1. Skip unallocated rows and types without a configured list.
-2. Customers allow sales orders, sales invoices, journals, dunning and payments.
-3. Suppliers allow purchase orders, purchase invoices, journals and payments.
-4. Employees and shareholders allow journals alone.
-5. Reject other references in a restricted list and display allowed choices.
+- The row has a non-zero `allocated_amount`.
+- The party type has a configured list.
 
 **Refused when**
 
@@ -911,7 +889,12 @@ Reject a named reference that does not exist and identify it. For nonjournals re
 - For nonjournals reject a normalized party field different from this party and report the mismatch.
 - Reject other references in a restricted list and display allowed choices.
 
-**Evidence** [payment_entry.py L807–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L821) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L800) `PaymentEntry.validate_reference_documents`; [payment_entry.py L807–807](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L807) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L821) `PaymentEntry.validate_reference_documents`; [payment_entry.py L897–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L897-L900) `PaymentEntry.validate_journal_entry`
+**Edge cases**
+
+- The forced reference refresh runs earlier in validation and already loads each allocated reference, so a missing document can fail there before this message is reached.
+- A named Payment Entry reference fails the party comparison ([E-ACC-PAY-552](/kb/rules/e-acc-pay-5/#e-acc-pay-552)).
+
+**Evidence** [payment_entry.py L807–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L821) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L800) `PaymentEntry.validate_reference_documents`; [payment_entry.py L807–807](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L807) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L821) `PaymentEntry.validate_reference_documents`; [payment_entry.py L897–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L897-L900) `PaymentEntry.validate_journal_entry`; [payment_entry.py L183–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L183-L189) `PaymentEntry.validate`
 
 ---
 
@@ -921,7 +904,7 @@ Reject a named reference that does not exist and identify it. For nonjournals re
 
 `validation` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
 
-For configured invoice types use discounting account or `debit_to` for Customer, `credit_to` for Supplier and `payable_account` for Employee. Unless separate advance booking is active reject unequal party accounts and identify both. ERPNext registers Sales Invoice and Purchase Invoice. The Employee case is unreachable through the standard journal-only list. Discounting uses the first unordered submitted parent joined to the sales invoice. Disbursed supplies discounted receivables and Settled supplies unpaid receivables, otherwise fall back to the invoice.
+For reference types registered as invoice types, the party ledger of the referenced document is read: for a Customer the invoice-discounting account if one applies, else `debit_to`; for a Supplier `credit_to`; for an Employee `payable_account`. If it differs from the payment's party account and separate advance booking is off, the payment is refused, naming both accounts. ERPNext registers Sales Invoice and Purchase Invoice; HRMS adds Expense Claim, which an Employee payment can reference only with its override. The discounting lookup takes the first submitted discounting record found for the sales invoice (no ordering): status Disbursed gives the discounted receivable, Settled gives the unpaid receivable, anything else falls back to the invoice.
 
 **Conditions**
 
@@ -932,7 +915,7 @@ For configured invoice types use discounting account or `debit_to` for Customer,
 
 - Unless separate advance booking is active reject unequal party accounts and identify both.
 
-**Evidence** [payment_entry.py L823–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L823-L845) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L800) `PaymentEntry.validate_reference_documents`; [payment_entry.py L807–807](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L807) `PaymentEntry.validate_reference_documents`; [hooks.py L636–636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L636-L636) `<module>`; [payment_entry.py L858–864](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L858-L864) `PaymentEntry.get_valid_reference_doctypes`; [invoice_discounting.py L357–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L357-L376) `get_party_account_based_on_invoice_discounting`
+**Evidence** [payment_entry.py L823–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L823-L845) `PaymentEntry.validate_reference_documents`; [payment_entry.py L791–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L791-L800) `PaymentEntry.validate_reference_documents`; [payment_entry.py L807–807](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L807-L807) `PaymentEntry.validate_reference_documents`; [hooks.py L636–636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L636-L636) `<module>`; [payment_entry.py L858–864](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L858-L864) `PaymentEntry.get_valid_reference_doctypes`; [invoice_discounting.py L357–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/invoice_discounting/invoice_discounting.py#L357-L376) `get_party_account_based_on_invoice_discounting`; [hooks.py L290–290](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L290-L290) `<module>`
 
 ---
 
@@ -1082,11 +1065,15 @@ If `payment_term_discounts_calculated` is true accumulate reference `payment_ter
 - If `payment_term_discounts_calculated` is true accumulate reference `payment_term_discount` per known bucket.
 - Otherwise for schedules with both type and discount use reference total times percentage divided by 100 or the fixed discount.
 
+**Edge cases**
+
+- On submit the discounts are always computed first and `payment_term_discounts_calculated` is set, so the configured-discount fallback is reached only when cancelling payments submitted without that flag.
+
 **Formula**
 
 Legacy percentage amount = reference total × discount ÷ 100.
 
-**Evidence** [payment_entry.py L964–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L964-L977) `PaymentEntry.update_payment_schedule`; [payment_entry.py L928–942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L928-L942) `PaymentEntry.update_payment_schedule`
+**Evidence** [payment_entry.py L964–977](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L964-L977) `PaymentEntry.update_payment_schedule`; [payment_entry.py L928–942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L928-L942) `PaymentEntry.update_payment_schedule`; [payment_entry.py L1123–1123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1123-L1123) `PaymentEntry.set_payment_term_discounts`
 
 **Tests cited** `TestPaymentEntry.test_payment_schedule_records_only_applied_discounts`, `TestPaymentEntry.test_payment_entry_against_payment_terms_with_discount`
 
@@ -1173,11 +1160,17 @@ Outside cancellation reject allocations above term outstanding and display row, 
 
 - Outside cancellation reject allocations above term outstanding and display row, term and maximum.
 
+**Edge cases**
+
+- The row number in the over-allocation message is the position of the (term, voucher) group, not the reference row number.
+- A negative grouped allocation passes the ceiling test.
+- If the grouped amount or the term's outstanding is zero, nothing is written and no message is shown.
+
 **Formula**
 
 Base paid change = round((allocation − discount) × rate). Base outstanding reduction = round(allocation × rate).
 
-**Evidence** [payment_entry.py L998–1009](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L998-L1009) `PaymentEntry.update_payment_schedule`; [payment_entry.py L1032–1060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1032-L1060) `PaymentEntry.update_payment_schedule`; [payment_entry.py L928–942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L928-L942) `PaymentEntry.update_payment_schedule`
+**Evidence** [payment_entry.py L998–1009](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L998-L1009) `PaymentEntry.update_payment_schedule`; [payment_entry.py L1032–1060](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1032-L1060) `PaymentEntry.update_payment_schedule`; [payment_entry.py L928–942](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L928-L942) `PaymentEntry.update_payment_schedule`; [payment_entry.py L979–979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L979-L979) `PaymentEntry.update_payment_schedule`
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_against_payment_terms`, `TestPaymentEntry.test_payment_schedule_records_only_applied_discounts`, `TestPaymentReconciliation.test_foreign_currency_reconciliation_keeps_base_amounts_of_payment_schedule`
 
@@ -1223,20 +1216,12 @@ Budget = maximum of zero and direction-adjusted deduction.
 
 `calculation` · trigger `called-by:PaymentEntry.update_payment_schedule` · applies to Payment Entry · confidence high
 
-The forward schedule update budgets deductions by row name. Negate Pay amounts before flooring each budget at zero and exclude exchange and Dunning rows. In reference order reset the discount to zero in memory and skip a missing term or false allocation. Cache source documents by type and name. For each document and term take the first matching schedule and establish a shared benefit once, only if a discount and deadline exist, no discount has been used and the reference date or fallback posting date is on or before the deadline. Use grand total times the percentage divided by 100 for Percentage or the fixed value otherwise. Persist zero immediately for a false remaining benefit.
+After eligibility ([E-ACC-PAY-289](/kb/rules/e-acc-pay-3/#e-acc-pay-289)), the benefit of a reference row is limited to the smaller of the term's remaining benefit and the row allocation in document currency ([E-ACC-PAY-291](/kb/rules/e-acc-pay-3/#e-acc-pay-291)). Deduction rows are then scanned in table order; only those whose account is the company `default_discount_account`, the company `round_off_account` or a tax account of the referenced document, and that are neither exchange nor dunning rows, can supply it. Each supplies at most its remaining budget in company currency, and no more than the unfilled limit times the document conversion rate; the amount divided by that rate is added to the row's discount. The total is rounded at the precision of the term's `discounted_amount`, subtracted from the shared benefit and written on the reference row. Without a qualifying deduction the row's discount is zero. After all rows the flag `payment_term_discounts_calculated` is stored.
 
 **Conditions**
 
-- Only a forward schedule update calculates discounts.
-- Consumption requires a term, a nonzero allocation and remaining benefit.
-- Only nonexchange, nondunning deductions on the company discount or round-off ledger or a source tax ledger qualify.
-
-**Steps**
-
-1. If party and document currencies differ, divide the allocation by the reference conversion rate and round at payment total allocated precision. Otherwise use the raw allocation. Cap the remaining benefit at this transaction amount.
-2. In payment order consume only deductions on the company discount or round-off ledger or any source tax head. Take the smaller of the remaining base budget and the positive part of the unfilled cap times document conversion rate.
-3. Add consumption divided by the rate to the reference discount and reduce that deduction budget by the base consumption. No zero-rate fallback applies.
-4. After all deductions round the combined benefit at schedule discounted amount precision, subtract it from the shared benefit and write the reference discount. After all rows persist the calculated flag.
+- The submission is a forward schedule update.
+- The row has a payment term, a non-zero allocation and remaining benefit.
 
 **Settings**
 
@@ -1301,7 +1286,7 @@ Map document status two to Cancelled, one to Submitted and all others to Draft. 
 
 `defaulting` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
 
-Spell absolute paid and base paid for Pay or Internal Transfer using source and company currencies. For Receive spell absolute received and base received in target and company currencies.
+The amount in words is written from absolute values before tax: for Pay or Internal Transfer from `paid_amount` in the source account currency and `base_paid_amount` in company currency; for Receive from `received_amount` in the target account currency and `base_received_amount` in company currency.
 
 **Evidence** [payment_entry.py L1158–1171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1158-L1171) `PaymentEntry.set_total_in_words`
 
@@ -1311,11 +1296,15 @@ Spell absolute paid and base paid for Pay or Internal Transfer using source and 
 
 ### E-ACC-PAY-294 · Calculation order
 
-`automation` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
+`automation` · trigger `called-by:PaymentEntry.validate,get_payment_entry,update_reference_in_payment_entry,unlink_ref_doc_from_payment_entries` · applies to Payment Entry · confidence high
 
 Set received, company values, allocated totals, unallocated, exchange difference then balancing difference. Tax processing initializes rows, derives exclusive rate and calculates taxes in that order.
 
-**Evidence** [payment_entry.py L1173–1176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1173-L1176) `PaymentEntry.apply_taxes`; [payment_entry.py L1178–1184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1178-L1184) `PaymentEntry.set_amounts`
+**Edge cases**
+
+- Amounts are computed before the taxes are recalculated; see [E-ACC-PAY-551](/kb/rules/e-acc-pay-5/#e-acc-pay-551).
+
+**Evidence** [payment_entry.py L1173–1176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1173-L1176) `PaymentEntry.apply_taxes`; [payment_entry.py L1178–1184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1178-L1184) `PaymentEntry.set_amounts`; [payment_entry.py L3349–3350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3349-L3350) `get_payment_entry`; [utils.py L811–811](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L811-L811) `update_reference_in_payment_entry`; [utils.py L1239–1240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1239-L1240) `remove_ref_doc_link_from_pe`
 
 ---
 
@@ -1342,6 +1331,10 @@ When both payment accounts use the same currency, the received amount cannot exc
 
 - Only for equal currencies reject received above paid and explain the paid amount limit.
 
+**Edge cases**
+
+- For an internal transfer between equal currencies a received amount smaller than the paid amount is accepted, and the gap is booked as an exchange difference ([E-ACC-PAY-303](/kb/rules/e-acc-pay-3/#e-acc-pay-303)).
+
 **Evidence** [payment_entry.py L1186–1187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1186-L1187) `PaymentEntry.validate_amounts`; [payment_entry.py L1189–1192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1189-L1192) `PaymentEntry.validate_received_amount`; [payment_entry.py L191–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L191-L192) `PaymentEntry.validate`; [payment_entry.py L1178–1200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1178-L1200) `PaymentEntry.set_amounts`
 
 ---
@@ -1352,7 +1345,7 @@ When both payment accounts use the same currency, the received amount cannot exc
 
 `defaulting` · trigger `called-by:PaymentEntry.set_amounts` · applies to Payment Entry · confidence high
 
-Initialize base received to base paid. For matching currencies except Internal Transfer overwrite received with paid.
+For accounts in the same currency, on any payment type except Internal Transfer, `received_amount` is overwritten with `paid_amount`. The helper also copies base paid into base received, but the company-currency conversion that runs next recomputes both ([E-ACC-PAY-298](/kb/rules/e-acc-pay-3/#e-acc-pay-298)).
 
 **Conditions**
 
@@ -1375,6 +1368,10 @@ Sum base tax amounts excluding included rows and negating Deduct. Add the total 
 1. Sum base tax amounts excluding included rows and negating Deduct.
 2. Add the total to both base amounts and add it divided by source and target rates to paid and received respectively.
 3. Round each result at its destination field precision.
+
+**Edge cases**
+
+- Withholding, which runs later in validation, re-applies the taxes and overwrites `paid_amount_after_tax` ([E-ACC-PAY-553](/kb/rules/e-acc-pay-5/#e-acc-pay-553)).
 
 **Formula**
 
@@ -1416,6 +1413,12 @@ For every allocation use source rate for Receive, target for Pay or one otherwis
 
 - For every allocation use source rate for Receive, target for Pay or one otherwise, rounded after multiplication at base paid precision.
 - For nonadvance types only, default a null row rate to one and subtract a separately rounded product at row rate to set exchange gain or loss.
+
+**Edge cases**
+
+- The difference `exchange_gain_loss` itself is not rounded.
+- For advance types the row's `exchange_gain_loss` is left as it was.
+- A row rate of zero makes the whole base allocation the difference.
 
 **Formula**
 
@@ -1517,11 +1520,15 @@ Adjustment = round(direction sign × (raw remainder − unallocated × rate)).
 
 `calculation` · trigger `called-by:PaymentEntry.set_amounts` · applies to Payment Entry · confidence high
 
-Round base paid less base received at deduction amount precision. Remove all exchange deductions except the first and remove that too when the result is zero.
+On every amount recalculation, for all payment types, the exchange difference is base paid minus base received, rounded at the precision of the deduction `amount`. All exchange gain or loss deduction rows but the first are removed, and the first is removed too when the difference is zero.
 
 **Conditions**
 
 - Remove all exchange deductions except the first and remove that too when the result is zero.
+
+**Edge cases**
+
+- On an internal transfer in one currency with less received than paid, this difference is non-zero, so the shortfall is booked to the exchange gain or loss account without further user action.
 
 **Formula**
 
@@ -1563,6 +1570,11 @@ A nonzero exchange difference requires a deduction. If no exchange row remains, 
 **Refused when**
 
 - When a submitted payment needs a new exchange deduction but either company default is missing, stop and identify the missing exchange ledger or cost center. An unsubmitted entry receives a warning.
+
+**Edge cases**
+
+- A retained exchange row keeps its account and cost center; only its amount is replaced.
+- On a draft with a missing default no row is added and the difference stays unbalanced.
 
 **Evidence** [payment_entry.py L1348–1376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1348-L1376) `PaymentEntry.set_exchange_gain_loss`; [payment_entry.py L1330–1346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1330-L1346) `PaymentEntry.set_exchange_gain_loss`
 
@@ -1624,7 +1636,7 @@ Included tax = sum of signed included base tax amounts.
 
 ### E-ACC-PAY-307 · Prune zero rows
 
-`state` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
+`state` · trigger `called-by:PaymentEntry.validate,update_reference_in_payment_entry,unlink_ref_doc_from_payment_entries` · applies to Payment Entry · confidence high
 
 Drop zero, null and empty-string allocations from memory. For existing documents only delete persisted zero allocations by parent.
 
@@ -1636,7 +1648,7 @@ Drop zero, null and empty-string allocations from memory. For existing documents
 
 - Skipping new records avoids insert gap locking.
 
-**Evidence** [payment_entry.py L1417–1425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1417-L1425) `PaymentEntry.clear_unallocated_reference_document_rows`
+**Evidence** [payment_entry.py L1417–1425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1417-L1425) `PaymentEntry.clear_unallocated_reference_document_rows`; [utils.py L794–794](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L794-L794) `update_reference_in_payment_entry`; [utils.py L1249–1249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1249-L1249) `remove_ref_doc_link_from_pe`
 
 ---
 
@@ -1662,18 +1674,17 @@ Keep a populated title during import. Otherwise use party for Receive and Pay or
 
 `validation` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
 
-Check destination on Receive and source otherwise. If its cached type is Bank reject either missing reference number or missing reference date and require both. The schema independently marks both fields required if either ledger type is Bank. See [E-ACC-PAY-005](/kb/rules/e-acc-pay-1/#e-acc-pay-005).
+Validation checks one account: `paid_to` for Receive, otherwise `paid_from`. If its cached account type is Bank, both `reference_no` and `reference_date` must be filled. An Internal Transfer into a bank from a non-bank account therefore passes this server check, although the form definition marks both fields mandatory when either account type is Bank. See [E-ACC-PAY-005](/kb/rules/e-acc-pay-1/#e-acc-pay-005).
 
 **Conditions**
 
-- Check destination on Receive and source otherwise.
-- If its cached type is Bank reject either missing reference number or missing reference date and require both.
+- The checked account is of type Bank.
 
 **Refused when**
 
-- If its cached type is Bank reject either missing reference number or missing reference date and require both.
+- `reference_no` or `reference_date` is missing for the checked bank account.
 
-**Evidence** [payment_entry.py L1437–1443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1437-L1443) `PaymentEntry.validate_transaction_reference`
+**Evidence** [payment_entry.py L1437–1443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1437-L1443) `PaymentEntry.validate_transaction_reference`; [payment_entry.json L420–429](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.json#L420-L429) `<module>`
 
 ---
 
@@ -1683,17 +1694,13 @@ Check destination on Receive and source otherwise. If its cached type is Bank re
 
 `defaulting` · trigger `called-by:PaymentEntry.validate` · applies to Payment Entry · confidence high
 
-Leave custom remarks alone. Describe transfer using source currency, paid and both accounts, Receive using source paid and party or Pay using destination received and party. Append reference and date if numbered, nonzero party allocations with voucher identities for Receive and Pay, then nonzero company currency deductions with accounts, each on a new line.
+During validation the payment rebuilds its remarks unless custom remarks are ticked. A transfer describes the source currency, the paid amount and both accounts. Other payments give source currency and paid amount from the party for Receive, or destination currency and received amount to the party otherwise. A reference number adds a line with its date, then Receive and Pay add one line per reference with a nonzero allocation in party currency, and every nonzero deduction adds a line in company currency with its account. Lines are joined with newlines and amounts are inserted as stored, without currency formatting or extra rounding.
 
 **Conditions**
 
-- Append reference and date if numbered, nonzero party allocations with voucher identities for Receive and Pay, then nonzero company currency deductions with accounts, each on a new line.
-
-**Steps**
-
-1. Leave custom remarks alone.
-2. Describe transfer using source currency, paid and both accounts, Receive using source paid and party or Pay using destination received and party.
-3. Append reference and date if numbered, nonzero party allocations with voucher identities for Receive and Pay, then nonzero company currency deductions with accounts, each on a new line.
+- Custom remarks leave the text untouched.
+- Reference allocation lines appear only for Receive and Pay.
+- Zero allocations and zero deductions add nothing.
 
 **Evidence** [payment_entry.py L1445–1492](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1445-L1492) `PaymentEntry.set_remarks`
 
@@ -1705,20 +1712,13 @@ Leave custom remarks alone. Describe transfer using source currency, paid and bo
 
 `defaulting` · trigger `called-by:PaymentEntry.build_gl_map,PaymentEntry.make_advance_gl_entries` · applies to Payment Entry · confidence high
 
-Start with company currency and one. Prefer foreign source currency and source rate, else foreign destination and target rate. Fill only missing transaction currency and rate keys on each ledger row.
+Company currency with rate one is the default transaction currency. A foreign source account currency with the source rate takes priority over a foreign destination currency with the target rate. When the ordinary payment map is built, each row receives the transaction currency and rate only where the row does not already carry them. The separate advance posting selects the currency and rate for its conversions but never writes these two keys on its rows.
 
 **Conditions**
 
-- Start with company currency and one.
-- Fill only missing transaction currency and rate keys on each ledger row.
+- The fill step runs only for the map built by the ordinary posting.
 
-**Steps**
-
-1. Start with company currency and one.
-2. Prefer foreign source currency and source rate, else foreign destination and target rate.
-3. Fill only missing transaction currency and rate keys on each ledger row.
-
-**Evidence** [payment_entry.py L1494–1504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1494-L1504) `PaymentEntry.set_transaction_currency_and_rate`; [payment_entry.py L1527–1530](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1527-L1530) `PaymentEntry.set_transaction_currency_and_rate_in_gl_map`
+**Evidence** [payment_entry.py L1494–1504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1494-L1504) `PaymentEntry.set_transaction_currency_and_rate`; [payment_entry.py L1527–1530](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1527-L1530) `PaymentEntry.set_transaction_currency_and_rate_in_gl_map`; [payment_entry.py L1672–1682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1672-L1682) `PaymentEntry.make_advance_gl_entries`; [payment_entry.py L1722–1791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1722-L1791) `PaymentEntry.add_advance_gl_for_reference`
 
 ---
 
@@ -1726,13 +1726,13 @@ Start with company currency and one. Prefer foreign source currency and source r
 
 ### E-ACC-PAY-312 · Posting sequence
 
-`integration` · trigger `called-by:PaymentEntry.make_gl_entries` · applies to Payment Entry · confidence high
+`integration` · trigger `called-by:PaymentEntry.make_gl_entries,reconcile_against_document,repost_advance_payment_ledger,Repost Payment Ledger,Repost Accounting Ledger` · applies to Payment Entry · confidence high
 
-Initialize missing party binding for Receive or Pay and select transaction currency. Append party, bank, deduction, tax and regional rows in order. For nonzero unallocated rounding request a round-off row with base residual, residual divided by transaction rate and difference precision. Fill transaction defaults last.
+Building the payment ledger map binds the party account field for Receive or Pay if missing, selects the transaction currency, and appends party, bank, deduction, tax and then regional rows. A nonzero rounding of the unallocated amount is posted through the round-off routine, with the residual divided by the transaction rate as transaction difference and the difference amount precision. Transaction defaults are filled last. The same map is also used outside submission, by reconciliation when advances are not booked separately and by the accounting and payment ledger repost tools, so its guards and side effects apply there too.
 
 **Conditions**
 
-- For nonzero unallocated rounding request a round-off row with base residual, residual divided by transaction rate and difference precision.
+- A nonzero unallocated rounding is needed for the round-off step.
 
 **Steps**
 
@@ -1741,7 +1741,12 @@ Initialize missing party binding for Receive or Pay and select transaction curre
 3. For nonzero unallocated rounding request a round-off row with base residual, residual divided by transaction rate and difference precision.
 4. Fill transaction defaults last.
 
-**Evidence** [payment_entry.py L1506–1525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1506-L1525) `PaymentEntry.build_gl_map`
+**Edge cases**
+
+- Building the party rows recomputes and stores the exchange difference on each reference row in memory.
+- Callers that use the raw map receive it without merging or sign normalization.
+
+**Evidence** [payment_entry.py L1506–1525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1506-L1525) `PaymentEntry.build_gl_map`; [utils.py L559–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L559-L566) `reconcile_against_document`; [utils.py L1277–1283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1277-L1283) `repost_advance_payment_ledger`; [repost_payment_ledger.py L33–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L33-L41) `start_payment_ledger_repost`; [repost_accounting_ledger.py L158–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L158-L166) `RepostAccountingLedger.generate_preview_data`; [payment_entry.py L1579–1579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1579-L1579) `PaymentEntry.add_party_gl_entries`
 
 **Tests cited** `TestPaymentEntry.test_reconcile_rounded_foreign_advance`
 
@@ -1751,9 +1756,9 @@ Initialize missing party binding for Receive or Pay and select transaction curre
 
 ### E-ACC-PAY-313 · Post or reverse
 
-`integration` · trigger `called-by:PaymentEntry.on_submit,PaymentEntry.on_cancel` · applies to Payment Entry · confidence high
+`integration` · trigger `called-by:PaymentEntry.on_submit,PaymentEntry.on_cancel,_repost_pe_je` · applies to Payment Entry · confidence high
 
-Build the map and pass Accounts Settings `merge_similar_account_heads` to both processing and posting along with cancellation and advance adjustment flags for posting. On cancellation cancel linked exchange journals, otherwise create exchange journals. Finally process separate advance entries in the same cancellation mode. Merging defaults off. Cancellation selects system-generated submitted exchange journals through submitted reference rows matching this payment type and number and cancels them all.
+Submission, cancellation and accounting repost all build the map from the current document and process it with the Accounts Settings `merge_similar_account_heads` flag, which is passed on to general ledger posting with the cancel and advance adjustment flags. On cancellation every submitted system-generated exchange journal linked to the payment is cancelled, otherwise the exchange journals are created. Separate advance entries are handled last with the same cancel flag, but the advance adjustment flag is not passed to them.
 
 **Conditions**
 
@@ -1762,15 +1767,21 @@ Build the map and pass Accounts Settings `merge_similar_account_heads` to both p
 
 **Steps**
 
-1. Build the map and pass Accounts Settings `merge_similar_account_heads` to both processing and posting along with cancellation and advance adjustment flags for posting.
-2. On cancellation cancel linked exchange journals, otherwise create exchange journals.
-3. Finally process separate advance entries in the same cancellation mode.
+1. Build the ledger map from the current document, including its refusals.
+2. Process it with the merge setting and post or reverse it.
+3. Cancel linked exchange journals on cancellation, otherwise create them.
+4. Post or reverse the separate advance entries.
 
 **Settings**
 
 - Accounts Settings `merge_similar_account_heads` controls ledger merging.
 
-**Evidence** [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `PaymentEntry.make_gl_entries`; [accounts_settings.json L403–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L403-L409) `<module>`; [utils.py L872–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L872-L894) `cancel_exchange_gain_loss_journal`; [utils.py L922–946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L922-L946) `get_linked_exchange_gain_loss_journal`
+**Edge cases**
+
+- Because the map is rebuilt for cancellation too, a refusal raised while building it also blocks cancellation.
+- A repost that keeps cancelled entries runs the cancel pass first and then posts again.
+
+**Evidence** [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `PaymentEntry.make_gl_entries`; [accounts_settings.json L403–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L403-L409) `<module>`; [utils.py L872–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L872-L894) `cancel_exchange_gain_loss_journal`; [utils.py L922–946](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L922-L946) `get_linked_exchange_gain_loss_journal`; [repost_accounting_ledger.py L425–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L425-L428) `_repost_pe_je`; [payment_entry.py L1672–1682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1672-L1682) `PaymentEntry.make_advance_gl_entries`
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_merges_gl_entries_with_same_account_head`, `TestPaymentEntry.test_payment_entry_does_not_merge_gl_entries_when_setting_disabled`, `TestPaymentEntry.test_delete_linked_exchange_gain_loss_journal`
 
@@ -1818,55 +1829,24 @@ For nonzero residual use ordinary or opening round-off ledger according to map o
 
 ---
 
-<a id="e-acc-pay-315"></a>
-
-### E-ACC-PAY-315 · Party posting side
-
-`posting` · trigger `called-by:PaymentEntry.build_gl_map` · applies to Payment Entry · confidence high
-
-Skip without party account. Offset against destination for Receive and source otherwise. For each reference reset to credit on Receive and debit otherwise. Use payment cost center or sales invoice center if missing. Reverse the chosen side before signed posting only for negative sales or purchase invoice allocations with Receivable Pay or Payable Receive.
-
-**Conditions**
-
-- Skip without party account.
-- Offset against destination for Receive and source otherwise.
-- For each reference reset to credit on Receive and debit otherwise.
-- Use payment cost center or sales invoice center if missing.
-- Reverse the chosen side before signed posting only for negative sales or purchase invoice allocations with Receivable Pay or Payable Receive.
-
-**Steps**
-
-1. Skip without party account.
-2. Offset against destination for Receive and source otherwise.
-3. For each reference reset to credit on Receive and debit otherwise.
-4. Use payment cost center or sales invoice center if missing.
-5. Reverse the chosen side before signed posting only for negative sales or purchase invoice allocations with Receivable Pay or Payable Receive.
-
-**Ledger effects**
-
-| Ledger | Debit | Credit | Amount | On reversal |
-|---|---|---|---|---|
-| general | Party on Pay | Party on Receive | Signed allocation with specified negative exceptions | Reverse with payment |
-
-**Evidence** [payment_entry.py L1546–1590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1546-L1590) `PaymentEntry.add_party_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [general_ledger.py L401–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L441) `toggle_debit_credit_if_negative`
-
-**Tests cited** `TestPaymentEntry.test_payment_against_negative_sales_invoice`, `TestPaymentEntry.test_receive_payment_from_payable_party_type`
-
----
-
 <a id="e-acc-pay-316"></a>
 
 ### E-ACC-PAY-316 · Party posting identity
 
 `posting` · trigger `called-by:PaymentEntry.build_gl_map` · applies to Payment Entry · confidence high
 
-The party ledger is required to build these rows. Reset to credit against the destination on Receive or debit against the source otherwise for each reference. Prefer the payment center and fall back only for Sales Invoice to its center. Before normalizing signs, switch sides only on a negative sales or purchase invoice allocation for Receivable Pay or Payable Receive. Multiply the signed party amount by source rate on Receive, target on Pay or one otherwise and round at base paid precision as in [E-ACC-PAY-299](/kb/rules/e-acc-pay-3/#e-acc-pay-299). Use the allocation in matching transaction currency or divide base by transaction rate otherwise, but store the target rate. Carry advance links, replacing them with the reference for advance types. Target the payment for advance types or separate booking and the reference otherwise. Apply negative-side normalization and optional netting as in [E-ACC-PAY-493](/kb/rules/e-acc-pay-5/#e-acc-pay-493). Cancellation creates payment reversals and checks period, freeze and closing restrictions before swapping all three pairs on rows with base or account activity. [E-ACC-PAY-474](/kb/rules/e-acc-pay-4/#e-acc-pay-474) specifies selection and cancellation flags. The switch tests the account class registered for the party type. In each currency pair first make equal negative sides positive. Move negative debit to credit, then any remaining negative credit to debit. With net posting enabled and both sides nonzero retain only the excess on its side. Mutable cancellations mark originals and reversals cancelled, matching voucher detail for partial cancellation. Immutable offsets stay active on the supplied date or today.
+Without a party account no party rows are built. Every reference row produces one party row, whatever its allocation. Reset to credit against the destination on Receive or debit against the source otherwise for each reference. Prefer the payment center and fall back only for Sales Invoice to its center. Before normalizing signs, switch sides only on a negative sales or purchase invoice allocation for Receivable Pay or Payable Receive. Multiply the signed party amount by source rate on Receive, target on Pay or one otherwise and round at base paid precision as in [E-ACC-PAY-299](/kb/rules/e-acc-pay-3/#e-acc-pay-299). Use the allocation in matching transaction currency or divide base by transaction rate otherwise, but store the target exchange rate on these reference rows, also for Receive. Carry advance links, replacing them with the reference for advance types. Target the payment for advance types or separate booking and the reference otherwise. Apply negative-side normalization and optional netting as in [E-ACC-PAY-493](/kb/rules/e-acc-pay-5/#e-acc-pay-493). Cancellation creates payment reversals and checks period, freeze and closing restrictions before swapping all three pairs on rows with base or account activity. [E-ACC-PAY-474](/kb/rules/e-acc-pay-4/#e-acc-pay-474) specifies selection and cancellation flags. The switch tests the account class registered for the party type. In each currency pair first make equal negative sides positive. Move negative debit to credit, then any remaining negative credit to debit. With net posting enabled and both sides nonzero retain only the excess on its side. Mutable cancellations mark originals and reversals cancelled, matching voucher detail for partial cancellation. Immutable offsets stay active on the supplied date or today.
 
 **Conditions**
 
 - A party ledger exists and the payment has references.
 - The negative switch requires an invoice, negative allocation and the stated account class and direction.
 - Reversal requires cancellation and a nonempty map.
+
+**Edge cases**
+
+- A reference with a zero allocation still produces a row. With merging enabled it is dropped by the zero filter.
+- For a Receive in a foreign source currency the stored transaction rate on a reference row differs from the rate used to derive its transaction amount.
 
 **Ledger effects**
 
@@ -1902,13 +1882,18 @@ For nonzero unallocated amount credit the party on Receive and debit otherwise a
 2. Use unallocated directly for matching transaction currency else base divided by transaction rate.
 3. Point to this payment explicitly only for separate advances.
 
+**Edge cases**
+
+- Without separate advance booking the unallocated row names no target voucher, so the payment ledger points it at the payment itself.
+- The row carries no advance voucher identity.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Party for outgoing | Party for incoming | Unallocated times payment rate in base | Reverse with payment |
 
-**Evidence** [payment_entry.py L1638–1670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1638-L1670) `PaymentEntry.add_party_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [payment_entry.py L1546–1548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1546-L1548) `PaymentEntry.add_party_gl_entries`; [payment_entry.py L1546–1554](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1546-L1554) `PaymentEntry.add_party_gl_entries`
+**Evidence** [payment_entry.py L1638–1670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1638-L1670) `PaymentEntry.add_party_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [payment_entry.py L1546–1548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1546-L1548) `PaymentEntry.add_party_gl_entries`; [payment_entry.py L1546–1554](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1546-L1554) `PaymentEntry.add_party_gl_entries`; [utils.py L2203–2206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2203-L2206) `get_payment_ledger_entries`
 
 **Tests cited** `TestPaymentEntry.test_ledger_entries_for_advance_as_liability`
 
@@ -1918,9 +1903,9 @@ For nonzero unallocated amount credit the party on Receive and debit otherwise a
 
 ### E-ACC-PAY-318 · Advance transfer scope
 
-`integration` · trigger `called-by:PaymentEntry.make_gl_entries` · applies to Payment Entry · confidence high
+`integration` · trigger `called-by:PaymentEntry.make_gl_entries,reconcile_against_document,remove_ref_doc_link_from_pe` · applies to Payment Entry · confidence high
 
-Initialize transaction currency and build transfers only with separate booking. Restrict to a supplied reference name if present and sales invoices, purchase invoices, journals or payments. On cancellation use partial reversal, otherwise post with `update_outstanding` default Yes.
+Separate advance entries exist only when advances are booked in a separate party account. The routine selects the transaction currency, builds transfer pairs for sales invoice, purchase invoice, journal and payment references, limited to one named child row when supplied, and posts them or, on cancellation, reverses only those rows with partial cancellation. It runs at the end of ordinary posting, once per reallocated row during reconciliation, and with cancellation for each unlinked row.
 
 **Conditions**
 
@@ -1934,7 +1919,12 @@ Initialize transaction currency and build transfers only with separate booking. 
 2. Restrict to a supplied reference name if present and sales invoices, purchase invoices, journals or payments.
 3. On cancellation use partial reversal, otherwise post with `update_outstanding` default Yes.
 
-**Evidence** [payment_entry.py L1672–1682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1672-L1682) `PaymentEntry.make_advance_gl_entries`; [payment_entry.py L1684–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1684-L1700) `PaymentEntry.add_advance_gl_entries`
+**Edge cases**
+
+- No advance adjustment flag is passed, so the accounting freeze applies even when the ordinary posting was told to skip it.
+- A forward post runs with merging enabled regardless of the merge setting.
+
+**Evidence** [payment_entry.py L1672–1682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1672-L1682) `PaymentEntry.make_advance_gl_entries`; [payment_entry.py L1684–1700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1684-L1700) `PaymentEntry.add_advance_gl_entries`; [utils.py L559–561](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L559-L561) `reconcile_against_document`; [utils.py L1243–1247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1243-L1247) `remove_ref_doc_link_from_pe`; [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `PaymentEntry.make_gl_entries`; [general_ledger.py L30–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L30-L37) `make_gl_entries`
 
 **Tests cited** `TestPaymentEntry.test_reverse_payment_reconciliation`, `TestPaymentEntry.test_advance_reverse_payment_reconciliation`
 
@@ -2015,6 +2005,11 @@ Post selected side against referenced voucher and opposite side on party ledger 
 2. Use base allocation, signed account allocation and either matching party allocation or base divided by transaction rate.
 3. The reused arguments clear original base and account amounts but retain the earlier transaction side.
 
+**Edge cases**
+
+- The two rows carry no transaction currency or transaction rate of their own.
+- The second row keeps the transaction amount of the first side and adds the same amount on the opposite side, while base and account amounts appear on one side only.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
@@ -2047,6 +2042,11 @@ Pay and Internal Transfer credit source for paid amount with net posting enabled
 3. Use party as opposing identity except transfers use the other account.
 4. Carry header cost center and corresponding base amounts.
 5. Transaction amounts use matching account amount else base divided by transaction rate.
+
+**Edge cases**
+
+- Only the source account row asks for net posting. The destination row does not.
+- Both legs are built from the header amounts even when references or deductions are present.
 
 **Ledger effects**
 
@@ -2084,13 +2084,18 @@ Reject a tax head outside company currency and identify required currency. For P
 
 - Reject a tax head outside company currency and identify required currency.
 
+**Edge cases**
+
+- The calculation stores the same figure in the row tax amount and base tax amount, so base and account fields normally agree.
+- The refusal is raised while the map is built, so it also stops cancellation and repost.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Add outgoing or Deduct incoming | Add incoming or Deduct outgoing | Row tax amount | Reverse with payment |
 
-**Evidence** [payment_entry.py L1830–1866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1830-L1866) `PaymentEntry.add_tax_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [general_ledger.py L401–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L441) `toggle_debit_credit_if_negative`
+**Evidence** [payment_entry.py L1830–1866](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1830-L1866) `PaymentEntry.add_tax_gl_entries`; [general_ledger.py L728–846](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L728-L846) `make_reverse_gl_entries`; [general_ledger.py L401–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L401-L441) `toggle_debit_credit_if_negative`; [payment_entry.py L2017–2018](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2017-L2018) `PaymentEntry.calculate_taxes`; [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `PaymentEntry.make_gl_entries`
 
 **Tests cited** `TestPaymentEntry.test_gl_of_multi_currency_payment_with_taxes`
 
@@ -2117,6 +2122,11 @@ Only for excluded taxes post opposite on destination for Receive or source for P
 3. Use base tax for company payment currency, otherwise tax divided by target rate for Receive or source rate otherwise rounded at paid precision.
 4. Divide that account amount by transaction rate for transaction value.
 5. Pass tax ledger currency and header cost center with net posting.
+
+**Edge cases**
+
+- When the payment account is foreign, the converted account amount is divided again by the transaction rate to give the transaction amount.
+- Because the tax ledger currency is always the company currency, the converted figure is always the one placed in the account currency field.
 
 **Ledger effects**
 
@@ -2169,31 +2179,25 @@ Skip zero deductions. Reject accounts outside company currency and name required
 
 <a id="e-acc-pay-326"></a>
 
-### E-ACC-PAY-326 · Transaction conversion
+### E-ACC-PAY-326 · Unused payment transaction conversion
 
-`calculation` · trigger `called-by:PaymentEntry.get_value_in_transaction_currency` · applies to Payment Entry · confidence high
+`calculation` · trigger `called-by:AccountsController.get_gl_dict (skipped for Payment Entry)` · applies to Payment Entry · confidence medium
 
-Divide the requested ledger field, default zero, by source rate when source is foreign and target rate otherwise. Fall back to one for a false rate. The account currency parameter does not influence this choice.
-
-**Conditions**
-
-- Divide the requested ledger field, default zero, by source rate when source is foreign and target rate otherwise.
-
-**Steps**
-
-1. Divide the requested ledger field, default zero, by source rate when source is foreign and target rate otherwise.
-2. Fall back to one for a false rate.
-3. The account currency parameter does not influence this choice.
+The payment overrides the transaction currency conversion used by the shared ledger row builder: it divides the requested field, default zero, by the source rate when the source currency is foreign and by the target rate otherwise, using one for a false rate. The shared builder does not call it for Payment Entry, whose posting methods set the transaction amounts themselves, so this override has no effect on ordinary payment posting.
 
 **Porting notes**
 
 - The shared ledger builder excludes Payment Entry from its automatic transaction currency calculation. Preserve this helper for direct calls.
 
+**Open questions**
+
+- No other caller was found in the installed apps. Custom code could call it.
+
 **Formula**
 
 Value = field ÷ selected rate.
 
-**Evidence** [payment_entry.py L1925–1931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1925-L1931) `PaymentEntry.get_value_in_transaction_currency`; [accounts_controller.py L1768–1782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1768-L1782) `AccountsController.get_gl_dict`
+**Evidence** [payment_entry.py L1925–1931](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1925-L1931) `PaymentEntry.get_value_in_transaction_currency`; [accounts_controller.py L1768–1782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1768-L1782) `AccountsController.get_gl_dict`; [accounts_controller.py L1769–1782](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1769-L1782) `AccountsController.get_gl_dict`
 
 ---
 
@@ -2201,11 +2205,11 @@ Value = field ÷ selected rate.
 
 ### E-ACC-PAY-327 · Recurring evidence
 
-`defaulting` · trigger `on_recurring` · applies to Payment Entry · confidence high
+`defaulting` · trigger `on_recurring (called by Auto Repeat after copying the document)` · applies to Payment Entry · confidence high
 
-Set reference number to original document name and reference date to today on recurrence.
+When the automatic repeat feature creates a new payment from a template it calls the recurrence hook, which sets the reference number to the original payment name and the reference date to today. The payment override does not call the shared recurrence handling.
 
-**Evidence** [payment_entry.py L1933–1935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1933-L1935) `PaymentEntry.on_recurring`
+**Evidence** [payment_entry.py L1933–1935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1933-L1935) `PaymentEntry.on_recurring`; [auto_repeat.py L326–328](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/automation/doctype/auto_repeat/auto_repeat.py#L326-L328) `AutoRepeat.update_doc`
 
 ---
 
@@ -2213,13 +2217,17 @@ Set reference number to original document name and reference date to today on re
 
 ### E-ACC-PAY-328 · Tax deduction suggestion
 
-`calculation` · trigger `called-by:PaymentEntry.calculate_deductions` · applies to Payment Entry · confidence high
+`calculation` · trigger `manual call of PaymentEntry.calculate_deductions with tax details (no caller in the installed apps)` · applies to Payment Entry · confidence high
 
-Return the tax head, company cost center and percentage of total allocated as deduction amount.
+Given tax details, the helper proposes a deduction whose account is the tax account head, whose cost center is the company cost center and whose amount is the total allocated amount times the tax rate divided by 100. It neither rounds nor appends the row.
 
 **Porting notes**
 
 - This rule describes a direct invocation. No automatic call from the package workflow was established.
+
+**Open questions**
+
+- No caller was found in the installed apps.
 
 **Formula**
 
@@ -2233,7 +2241,7 @@ Amount = total allocated × tax rate ÷ 100.
 
 ### E-ACC-PAY-329 · Append difference
 
-`defaulting` · trigger `called-by:PaymentEntry.set_gain_or_loss` · applies to Payment Entry · confidence high
+`defaulting` · trigger `manual call of PaymentEntry.set_gain_or_loss (no caller in the installed apps)` · applies to Payment Entry · confidence high
 
 If the payment difference is zero or absent, the payment recalculates it. The proposed deduction starts at that amount, then uses any replacement values supplied with the account details. Only a nonzero resulting amount causes the payment to append the deduction and recompute the unallocated amount.
 
@@ -2249,9 +2257,18 @@ If the payment difference is zero or absent, the payment recalculates it. The pr
 2. The proposed deduction starts at that amount, then uses any replacement values supplied with the account details.
 3. Only a nonzero resulting amount causes the payment to append the deduction and recompute the unallocated amount.
 
+**Edge cases**
+
+- Account details that carry their own amount replace the difference.
+- The difference amount is not recalculated after the row is appended; only the unallocated amount is.
+
 **Porting notes**
 
 - This rule describes a direct invocation. No automatic call from the package workflow was established.
+
+**Open questions**
+
+- No caller was found in the installed apps.
 
 **Evidence** [payment_entry.py L1944–1958](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1944-L1958) `PaymentEntry.set_gain_or_loss`
 
@@ -2345,11 +2362,16 @@ Reset both tax totals. Capture Actual amounts rounded at row tax precision by in
 4. Store amount and base amount before negating Deduct for accumulation.
 5. Add signed charge to initial paid after tax or previous total, round to row total precision and copy to base total.
 
+**Edge cases**
+
+- An Actual charge is read with the same rounding that was used to record it, so the remainder added back on a final Actual row is zero in this flow.
+- The sign of a Deduct row is not stored: both amounts stay as computed.
+
 **Formula**
 
 Row total = round(previous running balance + signed charge).
 
-**Evidence** [payment_entry.py L1997–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1997-L2032) `PaymentEntry.calculate_taxes`
+**Evidence** [payment_entry.py L1997–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1997-L2032) `PaymentEntry.calculate_taxes`; [payment_entry.py L2065–2066](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2065-L2066) `PaymentEntry.get_current_tax_amount`
 
 **Tests cited** `TestPaymentEntry.test_multi_currency_payment_entry_with_taxes`
 
@@ -2411,11 +2433,15 @@ Reject previous amount or previous total methods on the first row and explain th
 
 - Reject previous amount or previous total methods on the first row and explain the missing predecessor.
 
+**Edge cases**
+
+- In the normal tax flow a missing row reference is already refused by the row checks, so the preceding-row default is not reached from there.
+
 **Formula**
 
 Percentage charge = basis × rate ÷ 100.
 
-**Evidence** [payment_entry.py L2050–2075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2050-L2075) `PaymentEntry.get_current_tax_amount`; [payment_entry.py L1997–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1997-L2032) `PaymentEntry.calculate_taxes`; [payment_entry.py L2017–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2017-L2032) `PaymentEntry.calculate_taxes`
+**Evidence** [payment_entry.py L2050–2075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2050-L2075) `PaymentEntry.get_current_tax_amount`; [payment_entry.py L1997–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1997-L2032) `PaymentEntry.calculate_taxes`; [payment_entry.py L2017–2032](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2017-L2032) `PaymentEntry.calculate_taxes`; [payment_entry.py L1964–1966](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1964-L1966) `PaymentEntry.initialize_taxes`; [accounts_controller.py L3980–3990](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3980-L3990) `validate_taxes_and_charges`
 
 **Tests cited** `TestPaymentEntry.test_payment_entry_with_inclusive_tax`
 
@@ -2474,7 +2500,7 @@ Match complete unlinked reference pairs with nonzero allocation to submitted req
 
 ### E-ACC-PAY-338 · Allocation funds
 
-`calculation` · trigger `api:erpnext.accounts.doctype.payment_entry.payment_entry.PaymentEntry.allocate_amount_to_references` · applies to Payment Entry · confidence high
+`calculation` · trigger `api:PaymentEntry.allocate_amount_to_references, called by the form when the paid or received amount changes and after outstanding documents are fetched` · applies to Payment Entry · confidence high
 
 Without references return. When allocation is disabled zero every allocation and stop. Otherwise convert nonexchange deductions by payment rate, add for Receive or subtract otherwise and round funds at paid precision. Sum absolute balances separately for positive and nonpositive rows including orders. Start both allocation pools at zero. Only a nonzero deduction sum triggers division. Disabling allocation preserves request links. The deduction divisor is the source exchange rate for Receive and target rate otherwise, with no fallback for zero.
 
@@ -2492,11 +2518,15 @@ Without references return. When allocation is disabled zero every allocation and
 4. Sum absolute balances separately for positive and nonpositive rows including orders.
 5. Start both allocation pools at zero.
 
+**Edge cases**
+
+- The form passes the changed-amount flag as true for an amount edit and false after fetching documents, and passes the allocate flag as false when it was never set.
+
 **Formula**
 
 Funds = round(input ± nonexchange deductions ÷ rate).
 
-**Evidence** [payment_entry.py L2117–2155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2117-L2155) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L1960–1961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1960-L1961) `PaymentEntry.get_exchange_rate`
+**Evidence** [payment_entry.py L2117–2155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2117-L2155) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L1960–1961](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1960-L1961) `PaymentEntry.get_exchange_rate`; [payment_entry.js L875–875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L875-L875) `<module>`; [payment_entry.js L895–896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L895-L896) `<module>`; [payment_entry.js L1116–1120](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1116-L1120) `<module>`; [payment_entry.js L1133–1141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.js#L1133-L1141) `<module>`
 
 **Tests cited** `TestPaymentEntry.test_reallocation_with_deductions`
 
@@ -2543,11 +2573,15 @@ For other Customer or Supplier directions warn and return if paid exceeds total 
 - For other Customer or Supplier directions warn and return if paid exceeds total negative magnitude, distinguishing missing negatives from insufficient negatives.
 - Otherwise positive pool is rounded negative magnitude less paid and negative pool is paid plus the smaller of positive outstanding and positive pool.
 
+**Edge cases**
+
+- An Employee payment in the Receive direction matches neither branch, so both pools stay zero.
+
 **Formula**
 
 Negative pool = paid + minimum of positive balance and positive pool.
 
-**Evidence** [payment_entry.py L2169–2191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2169-L2191) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L2153–2161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2153-L2161) `PaymentEntry.allocate_amount_to_references`
+**Evidence** [payment_entry.py L2169–2191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2169-L2191) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L2153–2161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2153-L2161) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L2157–2169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2157-L2169) `PaymentEntry.allocate_amount_to_references`
 
 **Tests cited** `TestPaymentEntry.test_receive_payment_from_payable_party_type`
 
@@ -2559,7 +2593,7 @@ Negative pool = paid + minimum of positive balance and positive pool.
 
 `calculation` · trigger `called-by:PaymentEntry.allocate_amount_to_references` · applies to Payment Entry · confidence high
 
-When paid amount has not changed walk all rows. For positive outstanding with nonnegative positive pool assign the lesser. For negative outstanding and nonzero negative pool assign negative of the lesser magnitude. Reduce each used pool by magnitude rounded at working precision. Leave other rows untouched. Then assign open requests using paid precision.
+When the paid amount has not changed, walk all rows. A positive outstanding with a nonnegative positive pool is allocated the lesser of the two, so an exhausted pool sets zero. A negative outstanding with a nonzero negative pool is allocated the negative of the lesser magnitude. Each used pool is reduced and rounded at paid amount precision, and other rows keep their previous allocation. Open payment requests are then assigned to the rows, which can overwrite a request link already on a row and can split a row into several, as described in [E-ACC-PAY-380](/kb/rules/e-acc-pay-4/#e-acc-pay-380) and [E-ACC-PAY-381](/kb/rules/e-acc-pay-4/#e-acc-pay-381).
 
 **Conditions**
 
@@ -2579,7 +2613,7 @@ When paid amount has not changed walk all rows. For positive outstanding with no
 
 Magnitude = minimum of applicable pool and absolute outstanding.
 
-**Evidence** [payment_entry.py L2194–2207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2194-L2207) `PaymentEntry.allocate_amount_to_references._allocation_to_unset_pr_row`; [payment_entry.py L2210–2219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2210-L2219) `PaymentEntry.allocate_amount_to_references`
+**Evidence** [payment_entry.py L2194–2207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2194-L2207) `PaymentEntry.allocate_amount_to_references._allocation_to_unset_pr_row`; [payment_entry.py L2210–2219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2210-L2219) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L2133–2133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2133-L2133) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L3471–3493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3471-L3493) `allocate_open_payment_requests_to_references`
 
 **Tests cited** `TestPaymentEntry.test_reallocation_with_deductions`
 
@@ -2661,7 +2695,7 @@ Ignore empty references or suggestions. Decode string suggestions and map type, 
 
 ### E-ACC-PAY-345 · Allocation balance keys
 
-`defaulting` · trigger `called-by:PaymentEntry.allocate_amount_to_references` · applies to Payment Entry · confidence high
+`defaulting` · trigger `called-by:PaymentEntry.allocate_amount_to_references` · applies to Payment Entry · confidence medium
 
 Without references return nothing. Fetch schedule outstanding for complete type, name and term triples with last duplicate winning. For rows without term keep first supplied outstanding per type, name and null term. Merge the latter over schedule results. The lookup normalizes false terms to null for the no-term mapping, but the reallocation caller uses the actual term value. An empty string can therefore miss the key.
 
@@ -2678,7 +2712,15 @@ Without references return nothing. Fetch schedule outstanding for complete type,
 3. For rows without term keep first supplied outstanding per type, name and null term.
 4. Merge the latter over schedule results.
 
-**Evidence** [payment_entry.py L2383–2397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2383-L2397) `get_references_outstanding_amount`; [payment_entry.py L2400–2428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2400-L2428) `get_outstanding_of_references_with_payment_term`; [payment_entry.py L2431–2453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2431-L2453) `get_outstanding_of_references_with_no_payment_term`; [payment_entry.py L2233–2236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2233-L2236) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L2280–2286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2280-L2286) `PaymentEntry.allocate_amount_to_references`
+**Edge cases**
+
+- The schedule outstanding is used as stored, without the conversion rate applied when invoice terms are first split for a party account kept in company currency, so a foreign currency invoice can be reallocated against a figure in invoice currency.
+
+**Open questions**
+
+- Confirm with data that the schedule outstanding is held in invoice currency.
+
+**Evidence** [payment_entry.py L2383–2397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2383-L2397) `get_references_outstanding_amount`; [payment_entry.py L2400–2428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2400-L2428) `get_outstanding_of_references_with_payment_term`; [payment_entry.py L2431–2453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2431-L2453) `get_outstanding_of_references_with_no_payment_term`; [payment_entry.py L2233–2236](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2233-L2236) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L2280–2286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2280-L2286) `PaymentEntry.allocate_amount_to_references`; [payment_entry.py L2777–2783](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2777-L2783) `get_split_invoice_rows`
 
 ---
 
@@ -2888,7 +2930,13 @@ Default rate to one. For foreign party currency fetch configured invoice convers
 3. Fetch purchase bill numbers.
 4. Except for Employee fetch negative invoices using original party account and individual voucher filters.
 
-**Evidence** [payment_entry.py L2639–2666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2639-L2666) `_get_outstanding_reference_documents`; [hooks.py L636–636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L636-L636) `<module>`
+**Edge cases**
+
+- Voucher types other than the registered invoice types and journals keep a rate of one even for a foreign party currency.
+- Negative invoices are only searched as part of the invoice search and are not split by payment terms.
+- The HR app adds Expense Claim to the invoice types, so a conversion rate is read from the claim as well.
+
+**Evidence** [payment_entry.py L2639–2666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2639-L2666) `_get_outstanding_reference_documents`; [hooks.py L636–636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L636-L636) `<module>`; [hooks.py L290–290](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L290-L290) `<module>`; [payment_entry.py L2624–2624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2624-L2624) `_get_outstanding_reference_documents`; [payment_entry.py L2683–2683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2683-L2683) `_get_outstanding_reference_documents`
 
 **Tests cited** `TestPaymentEntry.test_journal_payment_uses_booked_exchange_rate`, `TestPaymentEntry.test_negative_outstanding_invoice_currency_multicurrency`
 
@@ -2912,7 +2960,11 @@ If orders requested fetch and split them. Concatenate negative invoices, positiv
 2. Concatenate negative invoices, positive results then orders.
 3. For empty results outside validation display a message specific to the requested categories and party.
 
-**Evidence** [payment_entry.py L2668–2702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2668-L2702) `_get_outstanding_reference_documents`
+**Edge cases**
+
+- The posting and due date ranges are not passed to the order search as filters on the orders; the order search applies party, company, dimension and amount bounds and uses the payment posting date only to fetch a current exchange rate.
+
+**Evidence** [payment_entry.py L2668–2702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2668-L2702) `_get_outstanding_reference_documents`; [payment_entry.py L2828–2857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2828-L2857) `get_orders_to_be_billed`; [payment_entry.py L2874–2890](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2874-L2890) `get_orders_to_be_billed`
 
 **Tests cited** `TestPaymentEntry.test_outstanding_orders_split_by_payment_terms`
 
@@ -2956,14 +3008,12 @@ Batch read sales invoices, purchase invoices, sales orders then purchase orders.
 
 `calculation` · trigger `called-by:split_refdocs_based_on_payment_terms` · applies to Payment Entry · confidence high
 
-Without template allocation return original row. Otherwise read schedules by parent name ordered by due date and skip outstanding at or below 0.1. When both transaction and party currencies differ from company retain schedule outstanding, otherwise multiply by conversion rate. Keep original voucher dates including due date, identity, currency, invoice amount and whole outstanding. Include schedule amount, term and converted balance, falling back to whole outstanding for the displayed balance if converted value is false.
+Without template allocation return original row. Otherwise read schedules by parent name ordered by due date and skip outstanding at or below 0.1. When both transaction and party currencies differ from company retain schedule outstanding, otherwise multiply by conversion rate. Keep original voucher dates including due date, identity, currency, invoice amount and whole outstanding. Include schedule amount, term and converted balance, falling back to whole outstanding for the displayed balance if converted value is false. The split rows carry only the keys named here plus voucher type, number, posting date and currency, so an `account` or `exchange_rate` that the input row had is not carried over; the caller assigns a rate again to invoice rows but not to order rows. When the flag is set and every term is skipped, the result is empty and the caller drops the voucher from the list altogether.
 
 **Conditions**
 
-- Without template allocation return original row.
-- Otherwise read schedules by parent name ordered by due date and skip outstanding at or below 0.1.
-- When both transaction and party currencies differ from company retain schedule outstanding, otherwise multiply by conversion rate.
-- Include schedule amount, term and converted balance, falling back to whole outstanding for the displayed balance if converted value is false.
+- The caller passes only Sales Invoice, Purchase Invoice, Sales Order and Purchase Order rows that have a `payment_terms_template`.
+- Reached from the outstanding-document lookup, which also runs during Payment Entry validation.
 
 **Steps**
 
@@ -2975,13 +3025,17 @@ Without template allocation return original row. Otherwise read schedules by par
 
 **Settings**
 
-- Payment Terms Template `allocate_payment_based_on_payment_terms` enables splitting.
+- Payment Terms Template `allocate_payment_based_on_payment_terms`: when not set, the voucher row is returned unsplit.
+
+**Edge cases**
+
+- A voucher with the flag set and no schedule rows disappears from the result.
 
 **Formula**
 
 Term outstanding = schedule outstanding × applicable multiplier.
 
-**Evidence** [payment_entry.py L2760–2805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2760-L2805) `get_split_invoice_rows`
+**Evidence** [payment_entry.py L2760–2805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2760-L2805) `get_split_invoice_rows`; [payment_entry.py L2710–2730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2710-L2730) `split_refdocs_based_on_payment_terms`; [payment_entry.py L2637–2642](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2637-L2642) `_get_outstanding_reference_documents`
 
 **Tests cited** `TestPaymentEntry.test_outstanding_orders_split_by_payment_terms`, `TestPaymentEntry.test_outstanding_orders_no_split_when_allocate_disabled`, `TestPaymentEntry.test_outstanding_multicurrency_sales_order_split`
 
@@ -2995,12 +3049,12 @@ Term outstanding = schedule outstanding × applicable multiplier.
 
 `calculation` · trigger `called-by:_get_outstanding_reference_documents` · applies to Payment Entry · confidence high
 
-Select sales orders for Customer and purchase orders for Supplier, else none. Match company, party, supplied dimensions, submitted status and exclude Closed. Prefer rounded over grand totals using base fields when party currency equals company currency. Require total above advances and absolute distance from 100 percent billed above 0.01. Order by transaction date then name. The dimension list includes project and cost center. There is no voucher, date or row limit restriction. Transaction date becomes posting date.
+Select sales orders for Customer and purchase orders for Supplier, else none. Match company, party, supplied dimensions, submitted status and exclude Closed. Prefer rounded over grand totals using base fields when party currency equals company currency. Require total above advances and absolute distance from 100 percent billed above 0.01. Order by transaction date then name. The dimension list includes project and cost center. There is no voucher, date or row limit restriction. Transaction date becomes posting date. Orders with status On Hold are not excluded. The posting and due date ranges of the lookup are not applied to orders. An order with no `per_billed` value fails the billing test, and an over-billed order more than 0.01 above 100 passes it. Dimension filters are equality tests on every enabled accounting dimension plus `cost_center` and `project`.
 
 **Conditions**
 
-- Prefer rounded over grand totals using base fields when party currency equals company currency.
-- Require total above advances and absolute distance from 100 percent billed above 0.01.
+- The caller asked for orders (`get_orders_to_be_billed`).
+- Party type is Customer or Supplier.
 
 **Steps**
 
@@ -3014,7 +3068,7 @@ Select sales orders for Customer and purchase orders for Supplier, else none. Ma
 
 Outstanding = preferred total − advance paid.
 
-**Evidence** [payment_entry.py L2808–2871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2808-L2871) `get_orders_to_be_billed`; [accounting_dimension.py L349–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L349-L382) `get_dimensions`
+**Evidence** [payment_entry.py L2808–2871](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2808-L2871) `get_orders_to_be_billed`; [accounting_dimension.py L349–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L349-L382) `get_dimensions`; [payment_entry.py L2668–2681](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2668-L2681) `_get_outstanding_reference_documents`
 
 **Tests cited** `TestPaymentEntry.test_allocation_validation_for_sales_order`
 
@@ -3026,12 +3080,74 @@ Outstanding = preferred total − advance paid.
 
 `defaulting` · trigger `called-by:_get_outstanding_reference_documents` · applies to Payment Entry · confidence high
 
-Only when both amount bounds are truthy exclude balances outside their inclusive range. Set voucher type and party-to-company rate at supplied posting date on each survivor.
+Only when both amount bounds are truthy exclude balances outside their inclusive range. Set voucher type and party-to-company rate at supplied posting date on each survivor. A single bound on its own has no effect on orders.
 
 **Conditions**
 
-- Only when both amount bounds are truthy exclude balances outside their inclusive range.
+- A lone minimum or lone maximum filters nothing.
 
 **Evidence** [payment_entry.py L2873–2892](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2873-L2892) `get_orders_to_be_billed`
+
+---
+
+<a id="e-acc-pay-361"></a>
+
+### E-ACC-PAY-361 · Negative invoices
+
+`integration` · trigger `called-by:_get_outstanding_reference_documents` · applies to Payment Entry · confidence high
+
+For Customer sales or Supplier purchase invoices match party and `debit_to` or `credit_to` respectively, submitted status, negative outstanding and passed conditions. A complete voucher pair must have matching type and restricts name. Purchases require absent release date or release by database today. Prefer rounded over grand total using base fields only for company-currency party. Return party currency, ledger, conversion rate, dates and amounts ordered by posting date then name. Other parties return nothing. There is no return flag, on-hold flag, voucher-list, amount-bound or limit test on this query. The caller builds the passed conditions from the cost center, each enabled accounting dimension, the posting and due date ranges and the company; without them the query itself has no company filter. The caller uses the originally requested party account (not the main ledger substituted for an advance account), calls this only when invoices are requested, and skips it for Employee parties.
+
+**Conditions**
+
+- Party type is Customer or Supplier.
+- A supplied voucher pair whose type is not the matching invoice type returns nothing.
+- Invoices were requested by the caller and the party type is not Employee.
+
+**Steps**
+
+1. For Customer sales or Supplier purchase invoices match party and `debit_to` or `credit_to` respectively, submitted status, negative outstanding and passed conditions.
+2. A complete voucher pair must have matching type and restricts name.
+3. Purchases require absent release date or release by database today.
+4. Prefer rounded over grand total using base fields only for company-currency party.
+5. Return party currency, ledger, conversion rate, dates and amounts ordered by posting date then name.
+6. Other parties return nothing.
+
+**Evidence** [payment_entry.py L2895–2957](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2895-L2957) `get_negative_outstanding_invoices`; [payment_entry.py L2572–2607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2572-L2607) `_get_outstanding_reference_documents`; [payment_entry.py L2655–2666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2655-L2666) `_get_outstanding_reference_documents`
+
+**Tests cited** `TestPaymentEntry.test_negative_outstanding_invoice_currency_multicurrency`
+
+---
+
+<a id="e-acc-pay-362"></a>
+
+### E-ACC-PAY-362 · Party details
+
+`integration` · trigger `api:erpnext.accounts.doctype.payment_entry.payment_entry.get_party_details` · applies to Payment Entry · confidence high
+
+Reject a missing party and identify it. Require select for select-only users or read otherwise, checking type alone for ignored fields. Validate company compatibility and return party ledger, currency and metadata title value. Only customers and suppliers get party and permission-checked default company bank accounts, otherwise return blanks. Use one enabled default Bank Account for the party type and name. For the company link prefer the party’s configured company bank if enabled and company-matched, else an enabled default company account. Discard the result without select permission and do not retry. The `date` and `cost_center` arguments are accepted and not used. The party ledger lookup itself refuses a user who has neither the needed select nor read permission on the ledger account it finds. The default party bank account is not filtered by company.
+
+**Conditions**
+
+- Reject a missing party and identify it.
+- Require select for select-only users or read otherwise, checking type alone for ignored fields.
+- Only customers and suppliers get party and permission-checked default company bank accounts, otherwise return blanks.
+
+**Steps**
+
+1. Reject a missing party and identify it.
+2. Require select for select-only users or read otherwise, checking type alone for ignored fields.
+3. Validate company compatibility and return party ledger, currency and metadata title value.
+4. Only customers and suppliers get party and permission-checked default company bank accounts, otherwise return blanks.
+
+**Refused when**
+
+- Refuse when the named party does not exist, naming it.
+- Refuse when the user lacks select (for select-only users) or read permission on the party.
+- Refuse when the user may not select or read the party ledger account.
+
+**Evidence** [payment_entry.py L2961–2988](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2961-L2988) `get_party_details`; [bank_account.py L114–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L114-L144) `get_party_bank_account`; [party.py L511–513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L511-L513) `get_party_account`; [party.py L570–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L570-L576) `check_account_permission`
+
+**Tests cited** `TestPaymentEntry.test_custom_party_details_use_name_without_a_title_field`, `TestPaymentEntry.test_party_details_use_configured_title_field`
 
 ---
