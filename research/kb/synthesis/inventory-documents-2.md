@@ -10,7 +10,7 @@ sidebar:
 ### 4.17 Quality inspection
 
 #### STK-R-100 Templates
-A template must refuse a repeated parameter; then, row by row, refuse a formula row with a blank formula and, on non-formula rows, a numeric row with minimum above maximum (equal allowed) or a text row without an acceptance value. (E-STK-RCPT-DLV-023, E-STK-RCPT-DLV-024, E-STK-RCPT-DLV-025) A numeric row with neither limit set is accepted by the template and then accepts only readings of 0. (E-STK-RCPT-DLV-024) (see Do not copy) Choosing an item without a template loads the template's criteria. (E-STK-RCPT-DLV-058)
+A template must refuse a repeated parameter; then, row by row, refuse a formula row with a blank formula and, on non-formula rows, a numeric row with minimum above maximum (equal allowed) or a text row without an acceptance value. (E-STK-RCPT-DLV-023, E-STK-RCPT-DLV-024, E-STK-RCPT-DLV-025) A numeric row with neither limit set is accepted by the template and then accepts only readings of 0. (E-STK-RCPT-DLV-024) (see Do not copy) Choosing an item while no template is set on the inspection loads the item's template and its criteria; a template already set is not replaced. (E-STK-RCPT-DLV-058)
 
 #### STK-R-101 Evaluating readings
 Before any status is derived, every newly typed numeric reading on a non-manual row must parse in the saving user's number format, else refuse. (E-STK-RCPT-DLV-045) For each non-manual reading row:
@@ -24,7 +24,7 @@ Unless the header is manual, the header is Accepted and becomes Rejected at the 
 #### STK-R-102 Submission and links
 - Submission requires a positive sample size, then a result on every reading (an empty reading list passes). (E-STK-RCPT-DLV-036) A Cancelled status is refused while the document is not actually cancelled. (E-STK-RCPT-DLV-030)
 - Link timing follows the "inspection not submitted" setting: blank or Warn links at save, Stop (default) links at submission. (E-STK-RCPT-DLV-039) Discard and cancellation synchronise links and store Cancelled; deletion removes links. (E-STK-RCPT-DLV-041)
-- Rows updated: the reference's item lines with the same item (matching batch or unbatched), only the assigned row when one is set; writing never overwrites another inspection's link and clearing only clears this one. (E-STK-RCPT-DLV-043, E-STK-RCPT-DLV-034) When no row is left and another row already carries an inspection, refuse (rows exhausted). (E-STK-RCPT-DLV-033)
+- Rows updated: the reference's item lines with the same item, only the assigned row when one is set (when the inspection has a batch, an assigned row must hold that batch or none, and without an assigned row only rows of that batch); writing never overwrites another inspection's link and clearing only clears this one. (E-STK-RCPT-DLV-043, E-STK-RCPT-DLV-034) When no row is left and another row already carries an inspection, refuse (rows exhausted). (E-STK-RCPT-DLV-033)
 - Job card: the link is written or blanked only when the inspection item is the card's produced item, without checking what the card currently names. (E-STK-RCPT-DLV-042) (see Do not copy)
 - Validation order: reference access, fill missing readings, job card criteria, number format and results, requirement and status, assignment. (E-STK-RCPT-DLV-027)
 - Cancelling an inspection must be refused while a submitted reference still names it, unless post-transaction inspection is allowed. (E-STK-RCPT-DLV-040)
@@ -72,11 +72,11 @@ Every draft save and submit must refuse stops whose delivery note is on another 
 - The delivery note must be a draft. (E-STK-RCPT-DLV-093) Each line needs a positive quantity and a source (delivery line, else packed component) that is a draft row of that note with the same item. (E-STK-RCPT-DLV-096)
 - A line may not exceed source quantity - already packed, and the running total per source row may not either. (E-STK-RCPT-DLV-097, E-STK-RCPT-DLV-098)
 - Units must be enabled; whole-number units refuse fractions for quantities and weights. (E-STK-RCPT-DLV-092)
-- Case range: when the end number is given and not below the start, it must not overlap a submitted slip of the note. (E-STK-RCPT-DLV-095)
+- Case range: when the start number is positive and the end number is given and not below it, it must not overlap a submitted slip of the note. (E-STK-RCPT-DLV-095)
 - All weight units must match; net package weight = sum(unit net weight x quantity) rounded to 2; gross defaults to net only when empty or zero. (E-STK-RCPT-DLV-100)
 
 #### STK-R-121 Packed quantity
-Submit and cancel must recompute the packed quantity of each referenced delivery line and component from submitted slips. (E-STK-RCPT-DLV-090) Once any submitted slip exists, every delivery line and component with a non-zero packed quantity must be fully packed (zero passes). (E-STK-RCPT-DLV-199) A slip cannot be cancelled on its own while its delivery note is submitted; cancelling the note cancels its slips. (E-STK-RCPT-DLV-091, E-STK-RCPT-DLV-205)
+Submit and cancel must recompute the packed quantity of each referenced delivery line and component from submitted slips. (E-STK-RCPT-DLV-090) Once any submitted slip exists, every delivery line (product bundle parents excepted) and component with a non-zero packed quantity must be fully packed (zero passes). (E-STK-RCPT-DLV-199) A slip cannot be cancelled on its own while its delivery note is submitted; cancelling the note cancels its slips. (E-STK-RCPT-DLV-091, E-STK-RCPT-DLV-205)
 
 ### 4.21 Landed cost vouchers
 
@@ -85,13 +85,13 @@ A landed cost voucher adds later charges (freight, duty) to the value of goods a
 #### STK-R-130 Sources and validation order
 Validation order: required references, source documents, existing item lines, accounts; convert and sum charges; fetch items when the table is empty; allocate; fill vendor claims; total; check claim limits; check dimensions. (E-STK-RCPT-DLV-104)
 - At least one source; each submitted and of the voucher company. (E-STK-RCPT-DLV-108, E-STK-RCPT-DLV-109) A purchase invoice must update stock; a stock entry must be Manufacture or Repack. (E-STK-RCPT-DLV-110) Lines must belong to a listed source and carry a cost center. (E-STK-RCPT-DLV-111, E-STK-RCPT-DLV-107)
-- Eligible lines: finished rows only for stock entries (basic rate and amount); subcontracting receipts without secondary rows; otherwise net rate and amount, with a fixed-asset flag. (E-STK-RCPT-DLV-135)
-- Charge accounts: not a group, not Stock, Receivable or Payable; company must match under perpetual inventory (E-STK-RCPT-DLV-112, E-STK-RCPT-DLV-113); mandatory dimensions must be present on the charge, or on each line, its source row or source header. (E-STK-RCPT-DLV-115, E-STK-RCPT-DLV-116)
+- Eligible lines: finished rows only for stock entries (basic rate and amount); subcontracting receipts without secondary rows (rate and amount); otherwise net rate and amount, with a fixed-asset flag. (E-STK-RCPT-DLV-135)
+- Charge accounts: not a group, not Stock, Receivable or Payable; company must match under perpetual inventory (E-STK-RCPT-DLV-112, E-STK-RCPT-DLV-113); under perpetual inventory, mandatory dimensions must be present on the charge, or on each line, its source row or source header. (E-STK-RCPT-DLV-115, E-STK-RCPT-DLV-116)
 
 #### STK-R-131 Charges and allocation
-1. Account currency defaults from the account; rate 1 for company currency, else the given rate or a lookup; amount rounded, multiplied by rate, rounded again; total = sum without further rounding. (E-STK-RCPT-DLV-114)
+1. Account currency defaults from the account; rate 1 for company currency, else the given rate or a lookup (a lookup that finds nothing gives a rate of 1); amount rounded, multiplied by rate, rounded again; total = sum without further rounding. (E-STK-RCPT-DLV-114)
 2. Basis is quantity, amount or manual. Outside manual: denominator = sum of signed basis values rounded at basis precision; zero is refused. (E-STK-RCPT-DLV-117, E-STK-RCPT-DLV-141) share = round(line basis x total charges / denominator) (E-STK-RCPT-DLV-118, E-STK-RCPT-DLV-141); the rounding residual is applied from the last eligible line backwards: a same-sign residual goes wholly to it, an opposite one reduces each line by at most its own share. (E-STK-RCPT-DLV-137)
-3. A line is eligible to carry a charge when its basis has the sign of the aggregate basis (E-STK-RCPT-DLV-121); charges must follow the sign of the total charges and basis (zero allowed). (E-STK-RCPT-DLV-122)
+3. A line is eligible to carry a charge when its basis is zero or has the sign of the aggregate basis (E-STK-RCPT-DLV-121); charges must follow the sign of the total charges and basis (zero allowed). (E-STK-RCPT-DLV-122)
 4. Submission: the basis sum must be non-zero (E-STK-RCPT-DLV-119); |total - sum of shares| below two units of the last decimal is tolerated, otherwise refused. (E-STK-RCPT-DLV-120) (see Do not copy)
 - Editing a charge recomputes the total and redistributes; changing basis or removing a line redistributes. (E-STK-RCPT-DLV-140)
 
@@ -115,7 +115,7 @@ Deliveries (and other sales documents that move stock) must expand each enabled 
 - Component valuation: the package average rate, except for serial items not valued per serial. (E-STK-RCPT-DLV-153)
 
 #### STK-R-141 Bundle price from components
-When editable bundle rates are enabled and the line is not a return, the bundle rate = sum of component rate x component quantity / parent transaction quantity; a changed non-zero rate replaces rate and amount, clears margin and discount, and totals are recalculated. (E-STK-RCPT-DLV-175, E-STK-RCPT-DLV-176) Delivered component quantity against an order is delivered x factor x component quantity / stock quantity (or 1). (E-STK-RCPT-DLV-178)
+When editable bundle rates are enabled and the line is not a return, the bundle rate = sum of component rate x component quantity / parent transaction quantity; a changed non-zero rate replaces rate and amount, clears margin and discount, and totals are recalculated. (E-STK-RCPT-DLV-144, E-STK-RCPT-DLV-175, E-STK-RCPT-DLV-176) Delivered component quantity against an order is delivered x factor x component quantity / stock quantity (or 1). (E-STK-RCPT-DLV-178)
 
 ### 4.23 Delivery notes: validation and submission
 
@@ -138,7 +138,7 @@ Submission must: check packing and approval authority (document type, company, b
 Refuse while a submitted invoice or installation record refers to the note (E-STK-RCPT-DLV-204), and while the order is held. Then refresh prior quantities, billing and reservations before stock reversal, cancel slips, refresh picks, reverse accounts, repost, refresh project; release batch and serial packages. (E-STK-RCPT-DLV-203, E-STK-RCPT-DLV-205)
 
 #### STK-R-154 Status
-Derived, not typed: Closed (already or requested, not cancelled); Cancelled; Return (submitted return, billed 0); Return Issued (returned 100%); Completed (billed 100%); Partially Billed; To Bill (billed 0); else Draft. A new note is Draft only as an amendment. (E-STK-RCPT-DLV-206) List indicator order: return, closed, return issued, to bill, partially billed (billed rounded to 2), completed. (E-STK-RCPT-DLV-270)
+Derived, not typed: Closed (already or requested, not cancelled); Cancelled; Return (submitted return, billed 0); Return Issued (submitted, returned 100%); Completed (billed 100%); Partially Billed; To Bill (billed 0); else Draft. A new note is Draft only as an amendment. (E-STK-RCPT-DLV-206) List indicator order: return, closed, return issued, to bill, partially billed (billed rounded to 2), completed. (E-STK-RCPT-DLV-270)
 
 #### STK-R-155 Billing distribution
 - A line linked to an invoice line but no order line is billed at its full amount. Order-linked lines share the order line's invoiced amount across deliveries. (E-STK-RCPT-DLV-207)
@@ -149,7 +149,7 @@ Derived, not typed: Closed (already or requested, not cancelled); Cancelled; Ret
 The system must compute how much of a return may still be credited so no unit is credited or settled twice.
 - Draft credit allocations reserve stock by delivery line; allowance = stock allowance / return factor, rounded. (E-STK-RCPT-DLV-208, E-STK-RCPT-DLV-210)
 - Needed = max(0, returned - settled - already credited), consumed from explicit source rows first, then same-item rows in order. (E-STK-RCPT-DLV-211, E-STK-RCPT-DLV-214, E-STK-RCPT-DLV-215)
-- Invoiced-by-order estimate: direct stock, plus order-billed amount / rate (6 decimals) when partial. (E-STK-RCPT-DLV-217) Original uncredited = max(0, returned - credited). (E-STK-RCPT-DLV-220)
+- Invoiced-by-order estimate: direct stock, plus order-billed amount / rate (6 decimals) when partial; when the order billing covers all the amount not directly invoiced, the larger of the full and direct quantity. (E-STK-RCPT-DLV-217) Original uncredited = max(0, returned - credited). (E-STK-RCPT-DLV-220)
 - Settlement capacity = max(0, settleable - over-billed); invoice-linked originals only allow invoice credit; over-billed = min(billed - delivered, direct order billing), floor 0. (E-STK-RCPT-DLV-221, E-STK-RCPT-DLV-225) Returns consume capacity in order (E-STK-RCPT-DLV-222), shares rounded to delivery precision (E-STK-RCPT-DLV-224); settlement is refreshed once for all returns of the originals. (E-STK-RCPT-DLV-227) Credits are absolute summed invoice stock. (E-STK-RCPT-DLV-226, E-STK-RCPT-DLV-231, E-STK-RCPT-DLV-237)
 - Credit invoice quantity = -min(|row quantity|, allowance) (E-STK-RCPT-DLV-229); a return invoice exceeding the recomputed cap (rounded at invoice precision) is refused. (E-STK-RCPT-DLV-213)
 
@@ -174,7 +174,7 @@ Validation must check the posting time and referenced order dates (a later order
 - Orders: supplier, company, currency, and per line project, unit and item must match (returns skip unit); same-rate check when enabled. (E-STK-RCPT-DLV-284) Order required when the setting is on, except returns and internal transfers. (E-STK-RCPT-DLV-285)
 - A named inspection must reference this receipt and the line's item. (E-STK-RCPT-DLV-286)
 - A subcontracting receipt may have only one non-return service receipt. (E-STK-RCPT-DLV-279)
-- Cash, capital and provisional account defaults must resolve: asset lines under capital-work accounting need the capital work account (category, then company) and the asset received liability; provisional accounting needs a provisional account. (E-STK-RCPT-DLV-953, E-STK-RCPT-DLV-954, E-STK-RCPT-DLV-295)
+- Company account defaults (received-liability, capital work and provisional) must resolve: asset lines under capital-work accounting need the capital work account (category, then company) and the asset received liability; provisional accounting needs a provisional account. (E-STK-RCPT-DLV-953, E-STK-RCPT-DLV-954, E-STK-RCPT-DLV-295)
 
 #### STK-R-161 Receipt status
 Derived on save, billing refresh and close or reopen. First match: Closed; Cancelled; Completed (billed at least 100%, or non-return with zero total and not fully returned); Return Issued (returned 100%); Return (submitted return, billed 0); Partly Billed; To Bill; else Draft. Closing or reopening needs submit permission on a submitted receipt. A new receipt is Draft only as an amendment. (E-STK-RCPT-DLV-317, E-STK-RCPT-DLV-1011) List indicator: return, closed, return issued, to bill, partly billed, completed (percentages rounded to 2). (E-STK-RCPT-DLV-393)
@@ -194,13 +194,13 @@ Cancel: cancel not-fully-delivered reservations sourced from the receipt (refuse
 #### STK-R-165 Valuation rate
 The valuation rate of a line must be: (base net amount (or internal incoming value) + capitalised tax share + allocated charges + landed cost + invoice difference) / converted accepted quantity, falling back to rounded rejected quantity and then unrounded accepted quantity. (E-STK-RCPT-DLV-424)
 - Zero for lines without item, without accepted or rejected quantity, or for services. Under the old subcontracting flow the supplied-material cost replaces the invoice difference. A zero start value with rejected valuation on uses rejected quantity x base net rate. A zero factor is replaced from the item or 1. A regional adjustment runs after all lines. (E-STK-RCPT-DLV-424)
-- Rejected material price: zero unless there is a source warehouse or rejected valuation is on; then the valuation rate for internal transfers or wholly rejected lines, else base net rate per stock unit. (E-STK-RCPT-DLV-418, E-STK-RCPT-DLV-293)
-- Without a truthy rate the original incoming rate of the returned movement is used for returns. (E-STK-RCPT-DLV-941)
+- Rejected material price: zero unless there is a source warehouse or rejected valuation is on; then the valuation rate for internal transfers or wholly rejected lines, else base net rate per stock unit. Internal transfers always value rejected material. (E-STK-RCPT-DLV-418, E-STK-RCPT-DLV-293)
+- Returns use as outgoing rate the incoming rate of the original receipt's movement (zero when none is found, and zero when serial-specific valuation is disabled). (E-STK-RCPT-DLV-941, E-STK-RCPT-DLV-417)
 
 #### STK-R-166 Capitalised purchase taxes
 Only valuation-category taxes; deductions are negative. A non-zero valuation tax needs a cost center. (E-STK-RCPT-DLV-421, E-STK-RCPT-DLV-312)
 - Net-total pool: per line, rate x base net amount / 100 (or quantity x incoming sales rate); services consume their share; the last table position takes the remainder. (E-STK-RCPT-DLV-421)
-- Actual charges flagged "all to stock items" spread only over stock and asset lines; quantity-based and item-wise charges use the saved per-item tax amounts; others spread over all coded lines. (E-STK-RCPT-DLV-422)
+- Actual charges flagged "all to stock items" spread only over stock and asset lines; quantity-based and item-wise charges use the saved per-item tax amounts; others spread over all coded lines (of an unflagged actual charge only the stock and asset shares are capitalised). (E-STK-RCPT-DLV-422, E-STK-RCPT-DLV-312)
 - Spread weights: base net amount, else quantity; on external receipts that value rejects, rejected quantity for wholly rejected lines (with return exceptions); each share rounded, last weighted line takes the remainder. (E-STK-RCPT-DLV-423, E-STK-RCPT-DLV-313)
 
 #### STK-R-167 Landed cost on receipt lines
@@ -208,32 +208,32 @@ Each line's landed amount = sum of submitted voucher shares for that line (stock
 
 #### STK-R-168 Repricing from the purchase invoice (setting)
 With "landed cost from invoice rate" on:
-- Billed quantity per receipt line comes from direct invoice lines plus order-only invoiced quantity spread oldest first up to billable quantity (E-STK-RCPT-DLV-341, E-STK-RCPT-DLV-342, E-STK-RCPT-DLV-343), net of debit notes against returns (E-STK-RCPT-DLV-346, E-STK-RCPT-DLV-347, E-STK-RCPT-DLV-348).
+- Billed quantity per receipt line comes from direct invoice lines plus order-only invoiced quantity spread oldest first up to billable quantity (E-STK-RCPT-DLV-341, E-STK-RCPT-DLV-342, E-STK-RCPT-DLV-343), a line created from an invoice counting its own accepted quantity, net of debit notes against returns (E-STK-RCPT-DLV-346, E-STK-RCPT-DLV-347, E-STK-RCPT-DLV-348).
 - Difference = (billed amount / billed quantity) x receipt quantity - base net amount, direct lines first, else consumed share of the order amount; rounded; zero when unqualified. (E-STK-RCPT-DLV-344, E-STK-RCPT-DLV-345, E-STK-RCPT-DLV-351)
-- Then valuation is refreshed, lines written, stock entries marked for rate recalculation and a repost forced. (E-STK-RCPT-DLV-352, E-STK-RCPT-DLV-325, E-STK-RCPT-DLV-335) The same applies to original receipts when a return is made. (E-STK-RCPT-DLV-349) Lines received at the invoice net rate are identified for exchange differences. (E-STK-RCPT-DLV-326)
+- Then valuation is refreshed, lines written, stock ledger entries marked for rate recalculation and a repost forced. (E-STK-RCPT-DLV-352, E-STK-RCPT-DLV-325, E-STK-RCPT-DLV-335) The same applies to original receipts when a return is made. (E-STK-RCPT-DLV-349) Lines received at the invoice net rate are identified for exchange differences. (E-STK-RCPT-DLV-326)
 
 ### 4.26 Purchase receipts: billing
 
 #### STK-R-170 Billed amounts
 - A line linked to an invoice line has billed amount = its full amount; order-linked lines take part in the redistribution. (E-STK-RCPT-DLV-318)
 - Sum of submitted invoice amounts by receipt line and by order line (order-only). (E-STK-RCPT-DLV-333, E-STK-RCPT-DLV-334)
-- Receipts of an order line are processed oldest first: when nothing is directly billed and the remaining billed quantity exceeds the line's quantity, take remaining amount x line quantity / remaining quantity (not capped) (E-STK-RCPT-DLV-328); otherwise add min(remaining amount, shortfall to net amount) and shrink the quantity pool proportionally. (E-STK-RCPT-DLV-329) Only changed values are written. (E-STK-RCPT-DLV-330)
+- Receipts of an order line are processed oldest first; while order-billed amount remains and direct billing is below the line's net amount: when nothing is directly billed and the remaining billed quantity exceeds the line's quantity, take remaining amount x line quantity / remaining quantity (not capped) (E-STK-RCPT-DLV-328); otherwise add min(remaining amount, shortfall to net amount) and shrink the quantity pool proportionally. (E-STK-RCPT-DLV-329) Only changed values are written. (E-STK-RCPT-DLV-330)
 
 #### STK-R-171 Percentage billed and over-billing
 Two methods, chosen by the landed-cost-from-invoice setting. (E-STK-RCPT-DLV-336)
-- Amount method: pending = amount - returns x rate (or amount + rejected x rate when rejects are billed); sum |billed| / sum of weights x 100, rounded to 6, not capped. (E-STK-RCPT-DLV-331, E-STK-RCPT-DLV-337)
+- Amount method: pending = amount - returns x rate (or amount + rejected x rate when rejects are billed); sum |billed| / sum of weights x 100, rounded to 6, not capped. A line's weight is the larger of pending and billed when pending is positive, else |amount + rejected amount when rejects are billed|. (E-STK-RCPT-DLV-331, E-STK-RCPT-DLV-337)
   Over-billing is refused when billed exceeds original + rejected amount by more than the allowance % (rounded to 2), unless the over-bill role is held. (E-STK-RCPT-DLV-338)
-- Quantity method: weights |quantity x rate| (quantity when all rates are zero), times min(1, invoiced / billable) (E-STK-RCPT-DLV-339); billable = accepted - returned, or accepted + rejected when rejects are billed (E-STK-RCPT-DLV-340). This method never refuses over-billing. (E-STK-RCPT-DLV-336)
+- Quantity method: weights |quantity x rate| (quantity when all rates are zero), times min(1, invoiced / billable) (E-STK-RCPT-DLV-339); billable = accepted - returned, or accepted + rejected when rejects are billed; when no line has a positive billable quantity, returns are ignored (E-STK-RCPT-DLV-340). This method never refuses over-billing. (E-STK-RCPT-DLV-336)
 - The percentage is always written; status is recalculated only when timestamps are updated. (E-STK-RCPT-DLV-335)
 
 #### STK-R-172 Delivery billing percentage
-Reference = sum of amounts; subtract returned quantity / factor x rate per line only when the rounded-quantity version of that total is below the amount total. A linked return requests its own settlement percentage. (E-STK-RCPT-DLV-399) Generic percentage = sum of each absolute billed amount capped at its own absolute reference / sum of absolute references x 100, rounded half-even to 6; at least 99.999999 becomes 100; zero reference gives 0; status is derived from the new values. (E-STK-RCPT-DLV-400)
+Reference = sum of amounts; subtract returned quantity / factor x rate per line only when the sum of returned values (quantity / factor rounded at quantity precision, x rate) is strictly below the amount total. A linked return requests its own settlement percentage. (E-STK-RCPT-DLV-399) Generic percentage = sum of each absolute billed amount capped at its own absolute reference / sum of absolute references x 100, rounded half-even to 6; at least 99.999999 becomes 100; zero reference gives 0; status is derived from the new values. (E-STK-RCPT-DLV-400)
 
 ### 4.27 Purchase receipts and returns: stock movements
 
 #### STK-R-175 Movement quantities
 - Accepted stock = accepted quantity x factor at stock precision; a linked return without a tracking package takes the remaining balance; on cancellation of such returns the posted quantity is reversed. (E-STK-RCPT-DLV-410)
-- Linked returns must be capped by what the original actually posted: sum the original and earlier returns per warehouse (absent original: no cap), replay earlier lines of this return, and when the unrounded balance rounds to zero take the whole posted remainder; otherwise the larger of the rounded conversion and minus the posted balance. (E-STK-RCPT-DLV-411, E-STK-RCPT-DLV-412)
+- Linked returns must be capped by what the original actually posted: sum the original and earlier returns per warehouse (absent original: no cap), replay earlier lines of this return, and when the unrounded balance rounds to zero or below take the whole posted remainder; otherwise the larger of the rounded conversion and minus the posted balance. (E-STK-RCPT-DLV-411, E-STK-RCPT-DLV-412)
 - Internal receipts without tracking packages are capped to the quantity in transit: cancellation and replay reuse the posted quantity; otherwise ceilings from dispatched less other receipts (a genuine over-receipt is allowed). (E-STK-RCPT-DLV-413, E-STK-RCPT-DLV-414, E-STK-RCPT-DLV-415)
 - Return and internal mapping and remaining quantities are computed per warehouse, switching to the stock unit (and dividing prices by the old factor) when the remainder cannot be expressed in the transaction unit. (E-STK-RCPT-DLV-353, E-STK-RCPT-DLV-363, E-STK-RCPT-DLV-382)
 
@@ -250,7 +250,7 @@ Only stock items with non-zero stock quantity; bundle components are processed a
 - Target leg: the same quantity into the target warehouse with incoming rate recalculation and an inward transfer package; a submitted return uses it as outgoing rate. (E-STK-RCPT-DLV-404)
 
 #### STK-R-178 Revaluation requests
-Cancellation forces a repost when stock ledger rows exist; otherwise only when forced, when later movements exist (checked under lock, ties by creation), or when a repeated item and warehouse consumed from a non-empty queue. (E-STK-RCPT-DLV-408, E-STK-RCPT-DLV-936, E-STK-RCPT-DLV-937) Item mode creates one request per item and warehouse (Standard Cost only with a later qualifying reconciliation) (E-STK-RCPT-DLV-939, E-STK-RCPT-DLV-940); voucher mode one request; a forced document with none gets an accounting-only request. (E-STK-RCPT-DLV-938)
+Cancellation forces a repost when stock ledger rows exist; otherwise only when forced, when later movements exist (checked under lock, ties by creation), or when some item and warehouse repeats among the consuming movements and any consuming row has a non-empty queue. (E-STK-RCPT-DLV-408, E-STK-RCPT-DLV-936, E-STK-RCPT-DLV-937) Item mode creates one request per item and warehouse (Standard Cost only with a later qualifying reconciliation) (E-STK-RCPT-DLV-939, E-STK-RCPT-DLV-940); voucher mode one request; a forced submitted document with none gets an accounting-only request. (E-STK-RCPT-DLV-938)
 
 ### 4.28 Accounting for receipts and deliveries
 
@@ -267,7 +267,7 @@ Per line, when the quantity is non-zero and there is a valuation rate, value cha
 | Inward | asset expense account, or item or warehouse inventory account | (offset) | signed stock value change; assets: base net + tax + landed | (E-STK-RCPT-DLV-299) |
 | Offset | (inventory) | asset or stock received-but-not-billed, or source inventory | base net amount; internal: source value change; rejected returns by quantity x rate / factor | (E-STK-RCPT-DLV-300, E-STK-RCPT-DLV-302) |
 | Rejected part of offset | as above | as above | adds rejected value; subtracts item tax when nothing accepted | (E-STK-RCPT-DLV-301) |
-| Exchange difference | exchange gain or loss | offset account | quantity x net rate x (invoice rate - receipt rate), rounded | (E-STK-RCPT-DLV-303) |
+| Exchange difference (lines received at the invoice net rate) | exchange gain or loss | offset account | quantity x net rate x (invoice rate - receipt rate), rounded | (E-STK-RCPT-DLV-303) |
 | Landed cost | inward | charge expense accounts | per account and dimensions | (E-STK-RCPT-DLV-304) |
 | Added stock expense (setting) | expenses added to stock | contra | landed amount of stock lines | (E-STK-RCPT-DLV-305) |
 | Invoice difference | inward | unbilled account | signed | (E-STK-RCPT-DLV-306) |
@@ -277,11 +277,12 @@ Per line, when the quantity is non-zero and there is a valuation rate, value cha
 | Capitalised tax | (inside stock value) | tax accounts | item tax x charge share; remainder to last | (E-STK-RCPT-DLV-314) |
 | Purchase expense (setting) | purchase expense | contra | valuation rate x stock quantity - landed, rounded | (E-STK-RCPT-DLV-315) |
 
+- With company provisional accounting on, a non-stock, non-asset line with a quantity and a provisional account posts the provisional pair instead of normal receipt accounting (STK-R-182). (E-STK-RCPT-DLV-296)
 - Lines that qualify for none of this but have stock in unmapped warehouses raise an informational notice; assets with landed cost are revalued. (E-STK-RCPT-DLV-309, E-STK-RCPT-DLV-316)
 - Stock value by line and warehouse is read from the stock ledger. (E-STK-RCPT-DLV-327)
 
 #### STK-R-182 Provisional accounting for services
-When enabled, a non-stock line with a provisional account credits the provision and debits the expense at base amount, instead of normal receipt accounting. (E-STK-RCPT-DLV-296, E-STK-RCPT-DLV-370)
+When enabled, a non-stock, non-asset line with a provisional account credits the provision and debits the expense at base amount, instead of normal receipt accounting. (E-STK-RCPT-DLV-296, E-STK-RCPT-DLV-370)
 - Invoicing reverses it: direct lines min(invoiced, received) x receipt rate x exchange rate; order-only invoices consume open receipt quantity oldest first and releases are restored newest first; debit notes restore. (E-STK-RCPT-DLV-370, E-STK-RCPT-DLV-371, E-STK-RCPT-DLV-384, E-STK-RCPT-DLV-385)
 - Posted versus replayed values are reconciled with ratios to 9 decimals (zero when not positive). (E-STK-RCPT-DLV-372, E-STK-RCPT-DLV-373, E-STK-RCPT-DLV-374) Open balances = received + returns - direct billed, less other order-only invoicing. (E-STK-RCPT-DLV-375, E-STK-RCPT-DLV-376, E-STK-RCPT-DLV-378, E-STK-RCPT-DLV-381, E-STK-RCPT-DLV-383)
 
@@ -294,7 +295,7 @@ Deliveries refresh consumed material cost once per distinct project. (E-STK-RCPT
 ### 4.29 Cross-document checks on both sides
 
 #### STK-R-190 Reference and rate comparison
-Referenced header and line fields must be equal (empty source values ignored; returns skip unit and factor); unresolved references stop processing. (E-STK-RCPT-DLV-947) Rate check: round(rate - source rate) then absolute value must be below 0.01; with action Stop all mismatches are refused together unless the override role is held, else warnings. (E-STK-RCPT-DLV-948)
+Referenced header and line fields must be equal (empty source values ignored; returns skip unit and factor); unresolved references stop processing. (E-STK-RCPT-DLV-947) Rate check (when enabled; not on returns or internal transfers): round(rate - source rate) then absolute value must be below 0.01; with action Stop all mismatches are refused together unless the override role is held, else warnings. (E-STK-RCPT-DLV-948)
 
 #### STK-R-191 Over-delivery and sign checks
 After progress is written: returns must not have positive quantity and others must not have negative quantity; negative rates are refused unless allowed. Against invoice lines any excess above 0.01 is refused; otherwise excess % = (accumulated - reference) / reference x 100 may not exceed the item's allowance (else the global one) by more than 0.01 points unless the override role is held (then a warning). (E-STK-RCPT-DLV-1034)
@@ -302,10 +303,10 @@ After progress is written: returns must not have positive quantity and others mu
 - The excess test covers only stock items and active product bundle parents and skips rows with a zero reference quantity; the override role does not apply to pick list or return progress. (E-STK-RCPT-DLV-1034)
 
 #### STK-R-192 Reserved, picked and serial checks on delivery
-- A line's warehouse must be one with open reservations for its order line; an empty one is filled from the oldest reservation. (E-STK-RCPT-DLV-1035)
+- On non-returns, when the order line has open reservations, a line's warehouse must be one of the reserved ones; an empty one is filled from the oldest reservation. (E-STK-RCPT-DLV-1035)
 - Line item must equal the pick line's item. (E-STK-RCPT-DLV-1038)
 - A standalone return must not include serials recorded for another customer. (E-STK-RCPT-DLV-1041)
-- Order lines demanding produced-serial delivery need reserved serials and only those may be delivered. (E-STK-RCPT-DLV-1043)
+- With stock reservation on, on non-returns, order lines demanding produced-serial delivery need reserved serials and only those may be delivered. (E-STK-RCPT-DLV-1043)
 - Package and typed serial or batch text must agree; missing packages are created (picked automatically when the setting is on) before posting (E-STK-RCPT-DLV-1046); lines from a pick list copy its package less what earlier deliveries took (E-STK-RCPT-DLV-1039); remaining packed lines get one and are checked for disabled or expired batches (E-STK-RCPT-DLV-1042); returns get an inward package from what is still returnable, refusing when nothing is available. (E-STK-RCPT-DLV-1044)
 
 #### STK-R-193 Reservation consumption by delivery
@@ -319,7 +320,7 @@ Submission consumes open reservations for the order line and warehouse (serial o
 - Mandatory inventory dimensions on stock lines (all three line tables), except cancellation. (E-STK-RCPT-DLV-988)
 
 #### STK-R-195 Internal transfers
-An internal transfer needs an internal party representing the same company, company currency and a destination (delivery) or source (receipt) warehouse per line; otherwise transfer warehouses are cleared. (E-STK-RCPT-DLV-997)
+Without an internal party representing the same company, transfer warehouses are cleared. An internal transfer needs company currency and a destination (delivery) or source (receipt) warehouse per line, else it is refused. (E-STK-RCPT-DLV-997)
 - A receipt may share but not precede the delivery's posting instant. (E-STK-RCPT-DLV-998)
 - Received totals per delivery line and component (returns netted, replaced bundle parents) plus the separately rounded allowance must not be exceeded. (E-STK-RCPT-DLV-999, E-STK-RCPT-DLV-1000)
 - A price list must be valid for both buying and selling except internally; a counterparty is required. (E-STK-RCPT-DLV-969)
@@ -329,7 +330,7 @@ Approval: skip when no rules exist; both documents use company base grand total;
 Credit exposure = ledger balance + unbilled part of open orders (or delivered-not-billed when the order check is bypassed) + standalone deliveries not yet billed or returned, prorated to base gross. (E-STK-RCPT-DLV-959, E-STK-RCPT-DLV-960)
 
 #### STK-R-197 Capacity check
-Whenever an enabled putaway rule exists, net positive movement per item and warehouse (accepted and rejected in; source out; for internal receipts accepted plus rejected out; bundle components in place of parents, with target legs) must not exceed free capacity = max(0, capacity - today's balance). (E-STK-RCPT-DLV-1005, E-STK-RCPT-DLV-1006, E-STK-RCPT-DLV-1007)
+Whenever an enabled putaway rule exists, net positive movement per item and warehouse (accepted and rejected in; source out; for internal receipts with rejected quantity, accepted plus rejected out, unless an accepted package exists without a rejected one; bundle components in place of parents, with target legs) must not exceed free capacity = max(0, capacity - today's balance). (E-STK-RCPT-DLV-1005, E-STK-RCPT-DLV-1006, E-STK-RCPT-DLV-1007)
 
 #### STK-R-198 Putaway on receipts
 With putaway on (not on returns), lines are split across rules by priority then free space; space is shared across lines; share = min(demand, free) / factor, floored for whole units; rejected quantity stays on the first share; unplaced demand warns on draft and refuses on submit; rounding loss refuses. (E-STK-RCPT-DLV-276, E-STK-RCPT-DLV-277) Tracking packages are sliced sequentially across the split lines, reusing the original only for the first line. (E-STK-RCPT-DLV-974, E-STK-RCPT-DLV-975)
@@ -340,10 +341,10 @@ With putaway on (not on returns), lines are split across rules by priority then 
 With reservation and automatic reservation on (non-return), order-linked lines reserve for their sales orders, skipping future-dated receipts with a warning. (E-STK-RCPT-DLV-319) Production plan demand is reserved after that (outside returns, with reservation enabled, only for plans that opted in): required BOM quantity - already reserved, shared across lines, then transferred on to work orders. (E-STK-RCPT-DLV-289, E-STK-RCPT-DLV-320, E-STK-RCPT-DLV-321, E-STK-RCPT-DLV-322)
 
 #### STK-R-186 Assets and prices
-On submission of an ordinary receipt, automatic-asset items create draft assets (one grouped or one per whole unit), requiring a naming series and line location; purchase value = valuation rate x factor x quantity. (E-STK-RCPT-DLV-961, E-STK-RCPT-DLV-962) Cancellation deletes automatic assets and movements; a submitted manual asset blocks. (E-STK-RCPT-DLV-963) The last purchase rate comes from the latest submitted external order, receipt or invoice line (ties favour order, then receipt). (E-STK-RCPT-DLV-965)
+On submission of an ordinary receipt, automatic-asset items create draft assets (one grouped or one per whole unit), requiring a naming series and line location; purchase value = valuation rate x factor x quantity (one unit per asset when not grouped). (E-STK-RCPT-DLV-961, E-STK-RCPT-DLV-962) Cancellation deletes automatic assets and movements; a submitted manual asset blocks. (E-STK-RCPT-DLV-963) The last purchase rate comes from the latest submitted external order, receipt or invoice line (ties favour order, then receipt). (E-STK-RCPT-DLV-965)
 
 #### STK-R-187 Mapping receipts onward
-- Invoice draft: pending = accepted (or received when rejects are billed) - invoiced - returned; rejects cleared. (E-STK-RCPT-DLV-356)
+- Invoice draft: pending = accepted - invoiced - returned, or received - invoiced (returns not subtracted) when rejects are billed; rejects cleared. (E-STK-RCPT-DLV-356)
 - Merging taxes on mapping combines charges of equal account and cost center, otherwise appends them as actual amounts with their item details. (E-STK-RCPT-DLV-966, E-STK-RCPT-DLV-967)
 - Payment terms of the invoice: an order shared by all lines may supply them (E-STK-RCPT-DLV-981); amounts exclude write-off and advances (E-STK-RCPT-DLV-982); portions round separately and earlier payments are deducted (E-STK-RCPT-DLV-984, E-STK-RCPT-DLV-985); template dates from the effective date (E-STK-RCPT-DLV-986). These belong to the invoicing pages and are listed here because the source mapping computes them.
 - Invoice links of an internal receipt are matched back from the purchase invoice. (E-STK-RCPT-DLV-358) Invoiced quantity per receipt line excludes returns unless receipt billing updates are on. (E-STK-RCPT-DLV-360)

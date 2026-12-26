@@ -1,0 +1,120 @@
+{"id":"INV-R-001","file":"inventory-core-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-002","file":"inventory-core-2.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"added per-serial valuation to the order"}
+{"id":"INV-R-003","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"material request exempt from subcontracting test"}
+{"id":"INV-R-004","file":"inventory-core-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-005","file":"inventory-core-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-006","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"batch clearing also on non-stock fixed assets; serial series cleared"}
+{"id":"INV-R-007","file":"inventory-core-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-008","file":"inventory-core-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-009","file":"inventory-core-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-010","file":"inventory-core-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-011","file":"inventory-core-2.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"EAN only 8/13 chars; added unsupported type clearing"}
+{"id":"INV-R-012","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"no-company record passes; contra accounts"}
+{"id":"INV-R-013","file":"inventory-core-2.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"revaluation only for warehouses with ledger entries"}
+{"id":"INV-R-014","file":"inventory-core-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-015","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"INV-R-016","file":"inventory-core-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"pair formulas made explicit, positive records"}
+{"id":"INV-R-017","file":"inventory-core-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"stock-unit line gets factor 1"}
+{"id":"INV-R-018","file":"inventory-core-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"only one uncancelled ledger entry inspected"}
+{"id":"INV-R-019","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"defined value only non-numeric non-empty; list checks only attribute basis"}
+{"id":"INV-R-020","file":"inventory-core-2.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added refusal when no attribute left"}
+{"id":"INV-R-021","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"non-empty value"}
+{"id":"INV-R-022","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-023","file":"inventory-core-2.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added off switch, own units, failure stops run"}
+{"id":"INV-R-024","file":"inventory-core-2.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"increment change too"}
+{"id":"INV-R-025","file":"inventory-core-2.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"under-10 wording"}
+{"id":"INV-R-026","file":"inventory-core-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-027","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"added citation for submission"}
+{"id":"INV-R-028","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"added refusals and submitted reconciliation"}
+{"id":"INV-R-029","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-030","file":"inventory-core-2.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"added delete effects"}
+{"id":"INV-R-031","file":"inventory-core-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-032","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"added item-wise account bypass"}
+{"id":"INV-R-033","file":"inventory-core-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-034","file":"inventory-core-2.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"rejected field bypasses parent fallback; added write-back"}
+{"id":"INV-R-035","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"source requirement exceptions"}
+{"id":"INV-R-036","file":"inventory-core-2.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"replaced unsupported use-on-documents claim with document-company refusal; added clearing"}
+{"id":"INV-R-037","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"INV-R-038","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"added party clearing"}
+{"id":"INV-R-039","file":"inventory-core-2.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"date filter only with date; stock-unit override condition; zero qty; last purchase fallback"}
+{"id":"INV-R-040","file":"inventory-core-2.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"returns exempt"}
+{"id":"INV-R-041","file":"inventory-core-2.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"update needs non-zero different value and existing price"}
+{"id":"INV-R-042","file":"inventory-core-2.md","rules_cited":11,"rules_opened":11,"result":"corrected-and-extended","note":"unit removed from fallback chain; supplier rule cited; set warehouse/project cost center; COGS and SRBNB exceptions"}
+{"id":"INV-R-043","file":"inventory-core-2.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"template items and disabled destinations"}
+{"id":"INV-R-044","file":"inventory-core-2.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"mail recipients corrected; factor default 1"}
+{"id":"INV-R-045","file":"inventory-core-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"INV-R-046","file":"inventory-core-2.md","rules_cited":12,"rules_opened":12,"result":"corrected","note":"current time fallback; linked voucher excluded; reconciliation cancel condition"}
+{"id":"INV-R-047","file":"inventory-core-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-048","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"added batch-negative refusal and dimension balance check"}
+{"id":"INV-R-049","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-050","file":"inventory-core-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"reversal freeze boundary and Administrator"}
+{"id":"INV-R-051","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-052","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-053","file":"inventory-core-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"same-instant case on cancellation"}
+{"id":"INV-R-054","file":"inventory-core-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-055","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-056","file":"inventory-core-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"first-negative rounding; reservation check scope"}
+{"id":"INV-R-057","file":"inventory-core-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"zero value without standard rate (audit A finding)"}
+{"id":"INV-R-058","file":"inventory-core-3.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"exclusions for sales, requested, ordered, planned; subcontract rebuild"}
+{"id":"INV-R-059","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-060","file":"inventory-core-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-061","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-062","file":"inventory-core-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-063","file":"inventory-core-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-064","file":"inventory-core-3.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"no-match fallback; which returns qualify"}
+{"id":"INV-R-065","file":"inventory-core-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-066","file":"inventory-core-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-067","file":"inventory-core-3.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"warning conditions corrected; replay passes no batch/bundle"}
+{"id":"INV-R-068","file":"inventory-core-3.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"replacements also at first processing; internal receipt rate"}
+{"id":"INV-R-069","file":"inventory-core-3.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"other outputs own amount"}
+{"id":"INV-R-070","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"corrected-and-extended","note":"rejected valuation conditions; non-stock and sales incoming rate"}
+{"id":"INV-R-071","file":"inventory-core-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"MA return exception; expired must be zero; return quantity cap"}
+{"id":"INV-R-072","file":"inventory-core-3.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"cited rule for negative-check precision"}
+{"id":"INV-R-073","file":"inventory-core-3.md","rules_cited":12,"rules_opened":12,"result":"corrected-and-extended","note":"when revaluation is queued; accounting-repost fallback"}
+{"id":"INV-R-074","file":"inventory-core-3.md","rules_cited":12,"rules_opened":12,"result":"corrected","note":"role exemptions, accounting-only, added cited rules 102/398"}
+{"id":"INV-R-075","file":"inventory-core-3.md","rules_cited":11,"rules_opened":11,"result":"ok","note":""}
+{"id":"INV-R-076","file":"inventory-core-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"cited E-STK-LEDGER-252"}
+{"id":"INV-R-077","file":"inventory-core-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"resume entry types"}
+{"id":"INV-R-078","file":"inventory-core-3.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"affected voucher set; delete-and-rewrite effect"}
+{"id":"INV-R-079","file":"inventory-core-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-080","file":"inventory-core-3.md","rules_cited":13,"rules_opened":13,"result":"extended","note":"added overlap and pending-repost refusals"}
+{"id":"INV-R-081","file":"inventory-core-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"skip condition; closing must end before date"}
+{"id":"INV-R-082","file":"inventory-core-3.md","rules_cited":15,"rules_opened":15,"result":"corrected-and-extended","note":"purchase receipts; strictly above; opt-in; missing account refusal"}
+{"id":"INV-R-083","file":"inventory-core-3.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added defaults and cost center refusal"}
+{"id":"INV-R-084","file":"inventory-core-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-085","file":"inventory-core-3.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"tracked restatement conditions; bundle on untracked refused"}
+{"id":"INV-R-086","file":"inventory-core-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"INV-R-087","file":"inventory-core-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-088","file":"inventory-core-4.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-089","file":"inventory-core-4.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added subcontracting supplied-row check"}
+{"id":"INV-R-090","file":"inventory-core-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-091","file":"inventory-core-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"submission only"}
+{"id":"INV-R-092","file":"inventory-core-4.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-093","file":"inventory-core-4.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"copied fields; added refusal"}
+{"id":"INV-R-094","file":"inventory-core-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-095","file":"inventory-core-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-096","file":"inventory-core-4.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"cancellation status cases"}
+{"id":"INV-R-097","file":"inventory-core-4.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"warranty and maintenance precedence precision"}
+{"id":"INV-R-098","file":"inventory-core-4.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added auto-created movement skip"}
+{"id":"INV-R-099","file":"inventory-core-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-100","file":"inventory-core-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"INV-R-101","file":"inventory-core-4.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"INV-R-102","file":"inventory-core-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-103","file":"inventory-core-4.md","rules_cited":12,"rules_opened":12,"result":"corrected-and-extended","note":"link exemptions, voucher existence, warehouse match scope"}
+{"id":"INV-R-104","file":"inventory-core-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"reuse check document scope and exceptions"}
+{"id":"INV-R-105","file":"inventory-core-4.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"serial reconciliation scope and exemptions"}
+{"id":"INV-R-106","file":"inventory-core-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-107","file":"inventory-core-4.md","rules_cited":13,"rules_opened":13,"result":"corrected-and-extended","note":"reserved picking scope and refusal; cited pick list hold rule"}
+{"id":"INV-R-108","file":"inventory-core-4.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"detach wording to cancel"}
+{"id":"INV-R-109","file":"inventory-core-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"INV-R-110","file":"inventory-core-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"INV-R-111","file":"inventory-core-4.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"INV-R-112","file":"inventory-core-4.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"packed line rate kept"}
+{"id":"INV-R-113","file":"inventory-core-4.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"batch-only scope of limit"}
+{"id":"INV-R-114","file":"inventory-core-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-115","file":"inventory-core-4.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-116","file":"inventory-core-4.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"excluded documents and conditions"}
+{"id":"INV-R-117","file":"inventory-core-4.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"mismatch refusal"}
+{"id":"INV-R-118","file":"inventory-core-4.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"existing balance records"}
+{"id":"INV-R-119","file":"inventory-core-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"INV-R-120","file":"inventory-core-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"document types, time basis, exemption scope"}

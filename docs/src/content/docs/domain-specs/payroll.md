@@ -239,6 +239,7 @@ Changing one switch must apply these cascades ([H-PAY-SLIP-139](/kb/rules/h-pay-
 | Enable flexible benefit or variable tax | Clear formula and condition; formula mode, statistical, both exclusions and payment-day dependence off; flexible also sets amount 0 ([H-PAY-SLIP-140](/kb/rules/h-pay-slip-2/#h-pay-slip-140)) |
 | Choose an accrual payout method | Accrual on; any other method sets it off ([H-PAY-SLIP-140](/kb/rules/h-pay-slip-2/#h-pay-slip-140)) |
 | Change variable tax | Arrear eligibility off ([H-PAY-SLIP-140](/kb/rules/h-pay-slip-2/#h-pay-slip-140)) |
+| Disable flexible benefit | Payout method blank ([H-PAY-SLIP-140](/kb/rules/h-pay-slip-2/#h-pay-slip-140)) |
 
 ### PAY-R-005 Formulas and conditions
 
@@ -261,7 +262,7 @@ A structure must belong to a company and currency, be submittable, have an activ
 
 - Component rows must be refreshed from the master before validation: payment-day, variable tax, taxable and flexible flags are overwritten; formula mode, formula and amount are copied only when both amount and formula are empty or zero ([H-PAY-SLIP-145](/kb/rules/h-pay-slip-2/#h-pay-slip-145)).
 - The component picker offers enabled components of the right type that have no account row or one for the company ([H-PAY-SLIP-397](/kb/rules/h-pay-slip-4/#h-pay-slip-397)).
-- Payment accounts must be bank or cash accounts of the company ([H-PAY-SLIP-166](/kb/rules/h-pay-slip-2/#h-pay-slip-166)).
+- The payment account picker offers only bank or cash leaf accounts of the company ([H-PAY-SLIP-166](/kb/rules/h-pay-slip-2/#h-pay-slip-166)).
 
 ### PAY-R-011 Structure checks
 
@@ -281,7 +282,9 @@ An hourly structure requires a wage component and rate, and a non-hourly one req
 
 ### PAY-R-012 Slip preview from a structure
 
-A structure or assignment must offer a printed preview slip for a chosen employee, computed by the slip rules in preview mode ([H-PAY-SLIP-169](/kb/rules/h-pay-slip-2/#h-pay-slip-169), [H-PAY-SLIP-199](/kb/rules/h-pay-slip-2/#h-pay-slip-199), [H-PAY-SLIP-157](/kb/rules/h-pay-slip-2/#h-pay-slip-157), [H-PAY-SLIP-158](/kb/rules/h-pay-slip-2/#h-pay-slip-158)).
+A submitted structure or assignment must offer a printed preview slip for a chosen employee, computed by the slip rules in preview mode ([H-PAY-SLIP-169](/kb/rules/h-pay-slip-2/#h-pay-slip-169), [H-PAY-SLIP-199](/kb/rules/h-pay-slip-2/#h-pay-slip-199), [H-PAY-SLIP-157](/kb/rules/h-pay-slip-2/#h-pay-slip-157), [H-PAY-SLIP-158](/kb/rules/h-pay-slip-2/#h-pay-slip-158)).
+
+- Building the preview slip must be refused without read access on the employee; external callers also need read access on the structure and, unless strict user permissions are on, create access on the slip ([H-PAY-SLIP-157](/kb/rules/h-pay-slip-2/#h-pay-slip-157)).
 
 ### Salary structure assignments
 
@@ -304,7 +307,10 @@ The system must check, in this order: dates, promotion, company, tax slab; then 
 | Tax slab | Required when the structure has a variable tax deduction with no formula and zero amount; any slab must use the assignment currency | [H-PAY-SLIP-180](/kb/rules/h-pay-slip-2/#h-pay-slip-180), [H-PAY-SLIP-181](/kb/rules/h-pay-slip-2/#h-pay-slip-181) |
 | Payable account | Explicit, else company default, else the account named Payroll Payable in the company currency | [H-PAY-SLIP-182](/kb/rules/h-pay-slip-2/#h-pay-slip-182) |
 | Cost centres | Default 100 percent to the employee's payroll cost centre, else the department's. Each must belong to the company; a non-empty list must total exactly 100 | [H-PAY-SLIP-183](/kb/rules/h-pay-slip-2/#h-pay-slip-183), [H-PAY-SLIP-184](/kb/rules/h-pay-slip-2/#h-pay-slip-184) |
-| Payable currency (bulk and standalone paths) | Account currency equals the payroll or company currency | [H-PAY-SLIP-155](/kb/rules/h-pay-slip-2/#h-pay-slip-155) |
+| Payable currency (bulk and standalone paths) | An explicit or company default account must exist, and its currency equals the payroll or company currency | [H-PAY-SLIP-155](/kb/rules/h-pay-slip-2/#h-pay-slip-155) |
+| Benefit limits | No repeated benefit; each amount within a positive component maximum and the sum within a non-zero overall maximum | [H-PAY-SLIP-162](/kb/rules/h-pay-slip-2/#h-pay-slip-162), [H-PAY-SLIP-163](/kb/rules/h-pay-slip-2/#h-pay-slip-163), [H-PAY-SLIP-164](/kb/rules/h-pay-slip-2/#h-pay-slip-164) |
+
+An edit after submission rechecks the cost centres ([H-PAY-SLIP-174](/kb/rules/h-pay-slip-2/#h-pay-slip-174)).
 
 ### PAY-R-017 Opening tax balances
 
@@ -316,7 +322,7 @@ On save the system must evaluate the structure for one full cycle and derive bot
 
 1. Cycle: Monthly (or blank) the calendar month of the effective date; Bimonthly days 1 to 15 when effective by day 15, else 16 to month end; Weekly, Fortnightly, Daily start on the effective date and last 7, 14 and 1 days ([H-PAY-SLIP-193](/kb/rules/h-pay-slip-2/#h-pay-slip-193)).
 2. Working and payment days = calendar days of the cycle; no leave, absence or holiday ([H-PAY-SLIP-192](/kb/rules/h-pay-slip-2/#h-pay-slip-192)).
-3. Each row: a false condition gives 0; else the formula result rounded to row precision in formula mode, else the fixed amount unrounded. No proration ([H-PAY-SLIP-194](/kb/rules/h-pay-slip-2/#h-pay-slip-194)).
+3. Each row: a false condition gives 0; else the formula result rounded to row precision in formula mode when a formula is given, else the fixed amount unrounded. No proration ([H-PAY-SLIP-194](/kb/rules/h-pay-slip-2/#h-pay-slip-194)).
 4. Gross pay for formulas = sum of earnings that are neither statistical nor excluded from totals; then deductions, employer contributions and the regional hook are evaluated ([H-PAY-SLIP-187](/kb/rules/h-pay-slip-2/#h-pay-slip-187), [H-PAY-SLIP-190](/kb/rules/h-pay-slip-2/#h-pay-slip-190), [H-PAY-SLIP-191](/kb/rules/h-pay-slip-2/#h-pay-slip-191)).
 5. Periods per year: Monthly 12, Fortnightly 26, Bimonthly 24, Weekly 52, Daily 365, otherwise 12 ([H-PAY-SLIP-189](/kb/rules/h-pay-slip-2/#h-pay-slip-189)).
 6. annual gross = round(gross × periods). cost to company = round((gross + non-statistical excluded earnings + non-statistical employer contributions) × periods), each at its field precision ([H-PAY-SLIP-189](/kb/rules/h-pay-slip-2/#h-pay-slip-189)).
@@ -330,7 +336,7 @@ For offers and promotions the system must find the base that gives a target year
 1. A target at or below 0 gives base 0 and cost 0. scale = target ÷ periods per year ([H-PAY-SLIP-119](/kb/rules/h-pay-slip-1/#h-pay-slip-119), [H-PAY-SLIP-123](/kb/rules/h-pay-slip-2/#h-pay-slip-123)).
 2. Evaluate at half scale and at scale (base rounded to 2 places). If cost rises, try the linear estimate: base = round(low + (target − low cost) ÷ slope, 2), rejecting a negative candidate or non-positive slope, and accept it only within the tolerance 0.01 ([H-PAY-SLIP-119](/kb/rules/h-pay-slip-1/#h-pay-slip-119), [H-PAY-SLIP-121](/kb/rules/h-pay-slip-1/#h-pay-slip-121)).
 3. Otherwise bisect: double the upper bound up to 20 times until cost reaches the target (if never, return the last bound), then halve up to 60 times until the base interval is at most 0.01, returning the upper bound rounded to 2 places ([H-PAY-SLIP-122](/kb/rules/h-pay-slip-2/#h-pay-slip-122), [H-PAY-SLIP-399](/kb/rules/h-pay-slip-4/#h-pay-slip-399)).
-4. When cost did not rise between the probes, bisect first; if the result differs from the full-scale cost by at most 0.01 return the half-scale base, else try interpolation ([H-PAY-SLIP-120](/kb/rules/h-pay-slip-1/#h-pay-slip-120)).
+4. When cost did not rise between the probes, bisect first; if the result differs from the full-scale cost by at most 0.01 return the half-scale base, else try interpolation and, if that fails, return the bisected base ([H-PAY-SLIP-120](/kb/rules/h-pay-slip-1/#h-pay-slip-120)).
 
 The returned cost can differ from the target; the caller must show the achieved figure ([H-PAY-SLIP-399](/kb/rules/h-pay-slip-4/#h-pay-slip-399)).
 
@@ -343,7 +349,7 @@ The system must list, per cycle and per year: each non-statistical earning with 
 
 ### PAY-R-021 Current structure and currency
 
-The structure of an employee on a date is that of the latest submitted assignment effective by that date ([H-PAY-SLIP-196](/kb/rules/h-pay-slip-2/#h-pay-slip-196)). The currency lookup uses the newest submitted assignment with no date cut-off and refuses when there is none ([H-PAY-SLIP-398](/kb/rules/h-pay-slip-4/#h-pay-slip-398)). Design decision: take the currency of the assignment effective on the date in question, because a future assignment would otherwise win.
+The structure of an employee on a date is that of the latest submitted assignment effective by that date ([H-PAY-SLIP-196](/kb/rules/h-pay-slip-2/#h-pay-slip-196)). The currency lookup uses the newest submitted assignment with no date cut-off and refuses when there is none or the caller cannot read the employee ([H-PAY-SLIP-398](/kb/rules/h-pay-slip-4/#h-pay-slip-398)). Design decision: take the currency of the assignment effective on the date in question, because a future assignment would otherwise win.
 
 ### PAY-R-022 Bulk assignment from a structure
 
@@ -353,7 +359,7 @@ The system must assign a structure to many employees: list Active employees the 
 
 ### PAY-R-030 Additional pay record
 
-The system must record one-off or recurring extra earnings and deductions for an employee: component, amount, currency, company, whether it overwrites the structure amount (default yes), whether to deduct full tax in that period (default no), a pay date for one-off or a from and to date for recurring, an optional source reference, and a disabled flag usable after submission. It is submittable ([H-PAY-SLIP-003](/kb/rules/h-pay-slip-1/#h-pay-slip-003), [H-PAY-SLIP-004](/kb/rules/h-pay-slip-1/#h-pay-slip-004), [H-PAY-SLIP-005](/kb/rules/h-pay-slip-1/#h-pay-slip-005)). HR User and HR Manager create and submit; only System Manager cancels ([H-PAY-SLIP-002](/kb/rules/h-pay-slip-1/#h-pay-slip-002)).
+The system must record one-off or recurring extra earnings and deductions for an employee: component, amount, currency, company, whether it overwrites the structure amount (default yes), whether to deduct full tax in that period (default no), a pay date for one-off or a from and to date for recurring, an optional source reference, and a disabled flag, shown for recurring records and usable after submission. It is submittable ([H-PAY-SLIP-003](/kb/rules/h-pay-slip-1/#h-pay-slip-003), [H-PAY-SLIP-004](/kb/rules/h-pay-slip-1/#h-pay-slip-004), [H-PAY-SLIP-005](/kb/rules/h-pay-slip-1/#h-pay-slip-005)). HR User and HR Manager create and submit; only System Manager cancels ([H-PAY-SLIP-002](/kb/rules/h-pay-slip-1/#h-pay-slip-002)).
 
 The dates of the other mode are cleared before validation ([H-PAY-SLIP-064](/kb/rules/h-pay-slip-1/#h-pay-slip-064)).
 
@@ -373,7 +379,7 @@ Checks run on draft save and on submission, stopping at the first failure ([H-PA
 | 7. Variable tax | A variable tax component must overwrite (and warns); since a component outside the structure cannot overwrite, it cannot be recorded | [H-PAY-SLIP-073](/kb/rules/h-pay-slip-1/#h-pay-slip-073) |
 | 8. Accrual component | Warn that the payment is a benefit payout | [H-PAY-SLIP-074](/kb/rules/h-pay-slip-1/#h-pay-slip-074) |
 | 9. Amount | Not negative; zero allowed | [H-PAY-SLIP-065](/kb/rules/h-pay-slip-1/#h-pay-slip-065) |
-| 10. Employee advance | amount ≤ round(round(paid − claimed) − round(sum of other submitted schedules for the advance)) | [H-PAY-SLIP-075](/kb/rules/h-pay-slip-1/#h-pay-slip-075) |
+| 10. Employee advance | amount ≤ round(round(paid − claimed) − round(sum of the individually rounded amounts of other submitted schedules for the advance)) | [H-PAY-SLIP-075](/kb/rules/h-pay-slip-1/#h-pay-slip-075) |
 
 ### PAY-R-032 Effects of additional pay
 

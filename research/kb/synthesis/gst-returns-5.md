@@ -15,7 +15,9 @@ Running requires write permission on the tool and is skipped during install or m
 
 ### GSTR-R-302 Inward population
 
-Exclude Amended, TDS, TCS and, by default, Ignore. A specific GSTIN matches exactly; All with a company uses its linked addresses including ISD (I-GSTR2-RECO-128). In 2B mode require the statement month in range, except linked unamended rows without a statement month whose supplier period is in range (full view); combined mode accepts statement, supplier or other period (I-GSTR2-RECO-129). Unmatched rows have no match status (I-GSTR2-RECO-130). Credit notes and ISD credit notes are compared with all amounts negated (I-GSTR2-RECO-131).
+Exclude Amended, TDS, TCS and, by default, Ignore (I-GSTR2-RECO-005). A specific GSTIN matches exactly; All with a company uses its linked addresses including ISD, and All without one accepts any recipient GSTIN (I-GSTR2-RECO-128). In 2B mode require the statement month in range, except linked unamended rows without a statement month whose supplier period is in range (full view); combined mode accepts statement, supplier or other period (I-GSTR2-RECO-129). Unmatched rows have no match status (I-GSTR2-RECO-130). Credit notes and ISD credit notes are compared with all amounts negated (I-GSTR2-RECO-131).
+
+- Without company permission the GSTIN list lookup is blocked (I-GSTR2-RECO-128).
 
 ### GSTR-R-303 Book candidates
 
@@ -23,9 +25,9 @@ Exclude Amended, TDS, TCS and, by default, Ignore. A specific GSTIN matches exac
 |---|---|---|---|
 | Purchase invoice | Submitted, in scope, status not Not Applicable, items Taxable or Zero-Rated; category Regular, Tax Deductor, Tax Collector or ISD for B2B, CDNR, ISD, ECOM, else SEZ, Overseas or UIN; return flag matches; posting date in window; status not Reconciled or Match Found | Signed item sums; returns use posting date, others bill date else posting date | I-GSTR2-RECO-132, I-GSTR2-RECO-133, I-GSTR2-RECO-134 |
 | Bill of entry | Submitted, same item rule; SEZ purchases for IMPGSEZ, Overseas otherwise; same window and status | Header taxable total; tax heads are the absolute value of the signed item sums, per head; supplier GSTIN only for SEZ | I-GSTR2-RECO-135, I-GSTR2-RECO-136 |
-| ISD recipient invoice | Submitted, status not Not Applicable, credit flag matching, not linked by an inward record posted in the window (status is not tested) | Distributed tax sums with sign; taxable and reverse charge zero; bill date = posting date | I-GSTR2-RECO-137, I-GSTR2-RECO-138 |
+| ISD recipient invoice | Submitted, status not Not Applicable, credit flag matching, posting date in window, not already linked by an inward record (Reconciled or Match Found status is not tested) | Distributed tax sums with sign; taxable and reverse charge zero; bill date = posting date | I-GSTR2-RECO-137, I-GSTR2-RECO-138 |
 
-Window: for automatic matching the start is the GST fiscal year start of (report start minus one year); the end is the report end (I-GSTR2-RECO-141). Links already held are listed by type and name (I-GSTR2-RECO-139). Linked books stay in the report even across registration or dates (I-GSTR2-RECO-140).
+Window: for automatic matching the start is the GST fiscal year start of (report start minus one year); the end is the report end (I-GSTR2-RECO-141). Links already held are listed by type and name (I-GSTR2-RECO-139). Linked books stay in the report even across registration or dates, but a cancelled or Not Applicable book does not come back (I-GSTR2-RECO-140).
 
 ## Requirements: matching
 
@@ -55,62 +57,70 @@ Numberless rules (7 and 11) also reject dates more than 10 days apart except for
 ### GSTR-R-306 Comparisons
 
 - Stop at the first failing field. Exact treats null, zero and blank as alike; rounding accepts an absolute difference of at most 1 with no prior rounding; an empty field list passes; an unknown mode is refused (I-GSTR2-RECO-147).
-- Fuzzy number: both numbers present and dates at most 10 days apart. Clean each: remove both years of the fiscal year, full-year/short-year and short forms, with hyphen, slash or no separator; turn slashes and hyphens into spaces; collapse spaces; strip leading zeros. Accept a partial ratio of 100, else a single-candidate score of at least 90 (I-GSTR2-RECO-149, I-GSTR2-RECO-150). A record with a number but no bill date fails with an error.
+- Fuzzy number: both numbers present and dates at most 10 days apart. Clean each: remove both years of the fiscal year, full-year/short-year and short forms, with hyphen, slash or no separator; turn slashes and hyphens into spaces; collapse spaces; strip leading zeros. Accept a partial ratio of 100, else a single-candidate score of at least 90 (I-GSTR2-RECO-149, I-GSTR2-RECO-150). A statement row with a number but no bill date fails with an error.
 - Before a tolerant cess comparison add non-ad-valorem cess into cess; before combined GST compute CGST + SGST + IGST if missing. These changes persist for later candidates (I-GSTR2-RECO-151).
 
 ### GSTR-R-307 Consume pairs and persist
 
-For each rule take the first successful pair, remove both from further matching and write immediately (I-GSTR2-RECO-146). Set inward match status and link; set the book to Match Found, even for a mismatch; then recalculate claim months of linked books (I-GSTR2-RECO-152). The source defines no tie-break; a new system must (Architecture-neutral requirement, I-GSTR2-RECO-146).
+Within each rule each book takes its first successful inward row; both are removed from further matching and the inward match is written at once (I-GSTR2-RECO-146). Set inward match status and link; after the rule set the matched books to Match Found, even for a mismatch; then recalculate claim months of linked books (I-GSTR2-RECO-146, I-GSTR2-RECO-152). The source defines no tie-break; a new system must (Architecture-neutral requirement, I-GSTR2-RECO-146).
 
 ## Requirements: rows, differences and statuses
 
 ### GSTR-R-308 Assemble rows
 
-Restrict to named documents when names are given, else full view; each inward row consumes the book keyed by its link name once; remaining books appear alone (I-GSTR2-RECO-155, I-GSTR2-RECO-157, I-GSTR2-RECO-158). A full-view refresh also happens when both name lists are empty. Missing purchase shows Only in 2A/2B; missing inward shows Only in Books with action Ignore for ignored books, else No Action (I-GSTR2-RECO-162). In 2B view a linked row without statement month shows Matched but Not in 2B (I-GSTR2-RECO-156, I-GSTR2-RECO-158). Displayed values prefer book over inward; classification is inferred from the book's GST category (return B2B becomes CDNR; ISD ITC classification wins) (I-GSTR2-RECO-159, I-GSTR2-RECO-163). Supplier name: book party, inward, registration legal or trade name, else Unknown, then the latest inward name (I-GSTR2-RECO-160, I-GSTR2-RECO-161).
+Restrict to named documents when names are given, else full view; each inward row consumes the book keyed by its link name once; remaining books appear alone (I-GSTR2-RECO-155, I-GSTR2-RECO-157, I-GSTR2-RECO-158). A full-view refresh also happens when both name lists are empty. Missing purchase shows Only in 2A/2B; missing inward shows Only in Books with action Ignore for ignored books, else No Action (I-GSTR2-RECO-162). In 2B view a linked row without statement month shows Matched but Not in 2B (I-GSTR2-RECO-156, I-GSTR2-RECO-158). For supplier GSTIN, bill number, bill date and reverse charge the book value wins over the inward value; a classification missing on the inward row is inferred from the book's GST category (return B2B becomes CDNR; ISD ITC classification wins) (I-GSTR2-RECO-159, I-GSTR2-RECO-163). Supplier name: book party, inward, registration legal or trade name, else Unknown, then the latest inward name (I-GSTR2-RECO-160, I-GSTR2-RECO-161).
 
 ### GSTR-R-309 Differences
 
-Taxable difference = round(inward taxable - book taxable, 2). Tax difference = round(sum of inward CGST, SGST, IGST, cess, non-ad-valorem cess - book sum, 2) (I-GSTR2-RECO-164). One-sided rows carry the whole amount. Rounding follows the system method (legacy banker's default: scale by 100, round to 8 decimals, half toward positive infinity; banker's and commercial as their definitions) (I-GSTR2-RECO-165, I-GSTR2-RECO-166). Labels for paired rows: add "Rounding Difference" for Exact or Suggested when either difference exceeds 0.01, then name each unequal field (I-GSTR2-RECO-167). Non-ad-valorem cess can be labelled as a cess difference although totals agree. Exports flatten the rows and derive PAN (I-GSTR2-RECO-153).
+Taxable difference = round(inward taxable - book taxable, 2). Tax difference = round(sum of inward CGST, SGST, IGST, cess, non-ad-valorem cess - book sum, 2) (I-GSTR2-RECO-164). One-sided rows carry the whole amount (negated when only the book exists). Rounding follows the system method (legacy banker's default: scale by 100, round to 8 decimals, half toward positive infinity; banker's and commercial as their definitions) (I-GSTR2-RECO-165, I-GSTR2-RECO-166). Labels for paired rows: add "Rounding Difference" for Exact or Suggested when either difference exceeds 0.01, then name each unequal field (I-GSTR2-RECO-167). Non-ad-valorem cess can be labelled as a cess difference although totals agree. Exports flatten the rows and derive PAN (I-GSTR2-RECO-153).
 
 ## Requirements: manual work
 
 ### GSTR-R-310 Candidates and preview
 
-Searching requires write permission; blank from date defaults to 1 April of the fiscal year of (form from date - 1 year), blank to date to the form's to date (I-GSTR2-RECO-280). Book search filters posting range and supplier; linked books are hidden unless "show matched" (I-GSTR2-RECO-185). Inward search filters supplier, bill date, statement month (2B mode) and class by book type; linked rows hidden unless shown (I-GSTR2-RECO-186, I-GSTR2-RECO-127). The preview compares any two named documents under the view filters (I-GSTR2-RECO-154, I-GSTR2-RECO-178, I-GSTR2-RECO-210, I-GSTR2-RECO-214).
+Searching requires write permission; blank from date defaults to 1 April of the fiscal year of (form from date - 1 year), blank to date to the form's to date (I-GSTR2-RECO-280). Book search filters posting range and supplier (no supplier filter for bills of entry); linked books are hidden unless "show matched" (I-GSTR2-RECO-185). Inward search filters supplier, bill date, statement month (2B mode, within the form's dates, not the search range) and class by book type; linked rows hidden unless shown (I-GSTR2-RECO-186, I-GSTR2-RECO-127). The preview needs write permission and compares any two named documents; the inward row is held to the view filters, the book to company and ignored filters but not dates or GSTIN (I-GSTR2-RECO-154, I-GSTR2-RECO-178, I-GSTR2-RECO-210, I-GSTR2-RECO-214).
 
 ### GSTR-R-311 Manual link
 
 Missing name or type: do nothing. Otherwise release the inward record's old book (to Unreconciled) and every other inward record on the requested book, then set Manual Match and Match Found and recalculate the claim month. No check is made on company, amounts or submission (I-GSTR2-RECO-118, I-GSTR2-RECO-119, I-GSTR2-RECO-179, I-GSTR2-RECO-104). The invoice tab replaces the affected rows (I-GSTR2-RECO-211, I-GSTR2-RECO-279).
 
+- Refused without write permission on the reconciliation tool (on IMS, without IMS write) (I-GSTR2-RECO-179, I-GSTR2-RECO-104).
+- A released inward record also has its decisions reset as on unlink (I-GSTR2-RECO-118).
+
 ### GSTR-R-312 Unlink
 
 Only rows with both names; set books Unreconciled, keep claim month (I-GSTR2-RECO-120). Clear link fields; status Unlinked if excluded from rematch, else blank; reset local action to No Action except Ignore and Pending, and reset only an Accepted IMS decision (I-GSTR2-RECO-121). The browser confirms and offers exclusion, off by default (I-GSTR2-RECO-180, I-GSTR2-RECO-212, I-GSTR2-RECO-105).
+
+- Refused without tool (or IMS) write permission (I-GSTR2-RECO-180, I-GSTR2-RECO-105).
+- The book type and name sent are not compared with the stored link (I-GSTR2-RECO-120).
 
 ### GSTR-R-313 Local decisions
 
 Accept only linked rows, Ignore only unlinked rows (no other check) (I-GSTR2-RECO-182). Store the action on inward rows; books become Reconciled (Accept), Unreconciled (Pending), Ignored (Ignore); claim month is not recalculated (I-GSTR2-RECO-183, I-GSTR2-RECO-287). The browser also forbids Pending on Only in Books rows and updates the screen before the reply (I-GSTR2-RECO-248, I-GSTR2-RECO-249, I-GSTR2-RECO-247).
 
+- Refused without write permission on the tool (I-GSTR2-RECO-182).
+
 ### GSTR-R-314 Copy supplier details to books
 
 - Only bill number and date; refusal on an empty or other field list (I-GSTR2-RECO-122).
 - Only stored links to purchase invoices or bills of entry, and only populated values that differ; refusal notices for no complete match or nothing to change (I-GSTR2-RECO-123, I-GSTR2-RECO-286). Draft and cancelled books are candidates.
-- Check company, type and field write access for all before writing (I-GSTR2-RECO-124).
-- With the uniqueness setting, skip a number already used by the supplier in that fiscal year (I-GSTR2-RECO-125).
+- Check company, type and field write access for all before writing; Administrator skips only the field check (I-GSTR2-RECO-124). Copying itself needs tool (or IMS) write permission (I-GSTR2-RECO-181, I-GSTR2-RECO-106).
+- With the uniqueness setting, skip a new purchase invoice number already used on another non-cancelled purchase invoice of the supplier in that fiscal year (I-GSTR2-RECO-125).
 - Write the passing ones, record versions, report skips (I-GSTR2-RECO-126). No document validation runs; a new system must decide which to run. Screens reload (I-GSTR2-RECO-181, I-GSTR2-RECO-213, I-GSTR2-RECO-106).
 
 ### GSTR-R-315 Cancelled and new books
 
-Submitting validation sets a purchase Unreconciled if it has a supplier GSTIN, is in scope and is not Composition, Unregistered or Overseas, else Not Applicable; bills of entry set Unreconciled; draft recipient invoices too (I-GSTR2-RECO-217). Cancelling a book blanks match status and link and sets No Action but keeps the IMS decision (I-GSTR2-RECO-218). A purchase started from a portal-only row carries the inward snapshot; before save it warns on differing fields (tax sums rounded to inward precision) without blocking; after submit it links back (I-GSTR2-RECO-214, I-GSTR2-RECO-215, I-GSTR2-RECO-216).
+Document validation sets a purchase Unreconciled if it has a supplier GSTIN, is in scope and is not Composition, Unregistered or Overseas, else Not Applicable; bills of entry set Unreconciled; draft recipient invoices too (I-GSTR2-RECO-217). Cancelling a book blanks match status and link and sets No Action on the inward records linked to it, but keeps their IMS decision (I-GSTR2-RECO-218). A purchase started from a portal-only row carries the inward snapshot; before save it warns on differing fields (tax sums rounded to inward precision) without blocking; after submit it links back when the source form has the reconciliation tabs and its invoice tab is active (I-GSTR2-RECO-214, I-GSTR2-RECO-215, I-GSTR2-RECO-216).
 
 ## Requirements: input credit claim month
 
 ### GSTR-R-316 Default and validation
 
-Claim month (MMYYYY or Deferred) on purchase invoices, bills of entry and ISD recipient invoices. Out-of-scope documents are cleared; an empty value is filled with the posting month (I-GSTR2-RECO-021). Refusals: empty (required, unless mandatory checks are bypassed) or not "Deferred" or MMYYYY (I-GSTR2-RECO-023). After submit only a changed value is validated (opening and unregistered-company purchases skip it) (I-GSTR2-RECO-022). A month whose GSTR-3B is filed only warns (I-GSTR2-RECO-024).
+Claim month (MMYYYY or Deferred) on purchase invoices, bills of entry and ISD recipient invoices. Out-of-scope documents are cleared; an empty value is filled with the posting month (I-GSTR2-RECO-021). Refusals: empty (required, unless mandatory checks are bypassed) or not "Deferred" or MMYYYY (I-GSTR2-RECO-023). After submit only a changed value is validated (opening purchases, and purchases without company GSTIN whose company is outside India or Unregistered, skip it) (I-GSTR2-RECO-022). A month whose GSTR-3B is filed only warns (I-GSTR2-RECO-024).
 
 ### GSTR-R-317 Offered months
 
-Deferred first, then months from the earlier of current month and November after the fiscal year (the statutory deadline, November of the next year for April to December postings) down to the earlier of fiscal year start and posting month minus 3; filed months stay selectable with a badge; the list is not enforced on save (I-GSTR2-RECO-025, I-GSTR2-RECO-026). Months order by year then month (I-GSTR2-RECO-027). Reports select by claim month (Deferred or empty never matches) or posting date (I-GSTR2-RECO-028).
+Deferred first, then months from the earlier of current month and November after the fiscal year (the statutory deadline, November of the next year for April to December postings) down to the earlier of fiscal year start and posting month minus 3; filed months stay selectable with a badge; the list is not enforced on save (I-GSTR2-RECO-025, I-GSTR2-RECO-026). Without a company GSTIN or posting date no months are offered (I-GSTR2-RECO-026). Months order by year then month (I-GSTR2-RECO-027). Reports select by claim month (Deferred or empty never matches) or posting date (I-GSTR2-RECO-028).
 
 ### GSTR-R-318 Recalculation priority
 
@@ -126,17 +136,19 @@ Reconciliation recalculates every matched book (I-GSTR2-RECO-031). IMS decisions
 
 ### GSTR-R-319 View and match
 
-Showing IMS invoices is a write: it runs matching with no date limit over inward rows with a previous portal action (Invoice, then Debit Note, then Credit Note) using registration then PAN rules (I-GSTR2-RECO-088, I-GSTR2-RECO-097). Candidates are submitted, in-scope, non-reverse-charge purchases, status Unreconciled, category Regular, Tax Deductor, Tax Collector or ISD, not place-of-supply ineligible (I-GSTR2-RECO-092, I-GSTR2-RECO-094). Book amounts are item sums of all treatments (I-GSTR2-RECO-093). Credit notes show negated amounts, declarations not negated (I-GSTR2-RECO-090). The list contains all rows with a previous action; upload pending unless actions are equal and no declaration is dirty (I-GSTR2-RECO-089, I-GSTR2-RECO-098, I-GSTR2-RECO-099). Preview and search (I-GSTR2-RECO-103, I-GSTR2-RECO-273, I-GSTR2-RECO-107, I-GSTR2-RECO-271). Link, unlink and copy are gated only by workspace permission (I-GSTR2-RECO-274).
+Showing IMS invoices is a write: it needs IMS write permission and runs matching with no date limit over unmatched inward rows with a previous portal action (Invoice, then Debit Note, then Credit Note) using registration then PAN rules (I-GSTR2-RECO-088, I-GSTR2-RECO-097). Candidates are submitted, in-scope, non-reverse-charge purchases of the company and GSTIN (returns for the Credit Note pass, non-returns otherwise), status Unreconciled, category Regular, Tax Deductor, Tax Collector or ISD, not place-of-supply ineligible (I-GSTR2-RECO-092, I-GSTR2-RECO-094). Book amounts are item sums of all treatments (I-GSTR2-RECO-093). Credit notes show negated amounts, declarations not negated (I-GSTR2-RECO-090). The list contains all rows with a previous action; upload pending unless actions are equal and no declaration is dirty (I-GSTR2-RECO-089, I-GSTR2-RECO-098, I-GSTR2-RECO-099). Preview and search (I-GSTR2-RECO-103, I-GSTR2-RECO-273, I-GSTR2-RECO-107, I-GSTR2-RECO-271). Link, unlink and copy check IMS write permission but not that the names belong to the form company or GSTIN; copy adds access checks on the books (I-GSTR2-RECO-274). Link choices include invoices of every company and registration (I-GSTR2-RECO-271).
 
 ### GSTR-R-320 Decide
 
-Values: Accepted, Rejected, Pending, No Action; write permission required; no server check of ownership, pending allowed or linkage (I-GSTR2-RECO-100). Rejected on unlinked rows saves the local action and sets Ignore; any other decision restores it if the old decision was Rejected (I-GSTR2-RECO-101). Then recalculate claim months, apply declaration overrides and reload (I-GSTR2-RECO-102). The server must add the browser's restrictions (Design decision: the client checks can be bypassed; I-GSTR2-RECO-100, I-GSTR2-RECO-228).
+Values: Accepted, Rejected, Pending, No Action; write permission required; no server check of ownership, pending allowed or linkage (I-GSTR2-RECO-100). Rejected on unlinked rows saves the local action and sets Ignore; any other decision on a still unlinked row restores it if the old decision was Rejected (I-GSTR2-RECO-101). Then recalculate claim months, apply declaration overrides and reload (I-GSTR2-RECO-102). The server must add the browser's restrictions (Design decision: the client checks can be bypassed; I-GSTR2-RECO-100, I-GSTR2-RECO-228).
 
-Browser restrictions: drop Pending where not allowed, drop Accepted on portal-only rows; warn (not block) on unfiled suppliers (I-GSTR2-RECO-227, I-GSTR2-RECO-228). Accepting a linked credit note or amendment whose signed tax differs by more than 1 in any head (and reduction not blocked) requires review (I-GSTR2-RECO-229). Review shows declarations; remarks required when below supplier value (I-GSTR2-RECO-230); fill from supplier or from the lower of book and supplier (I-GSTR2-RECO-231); closing cancels the whole action (I-GSTR2-RECO-232).
+Browser restrictions: drop Pending where not allowed, drop Accepted on portal-only rows; warn (not block) on unfiled suppliers when accepting (I-GSTR2-RECO-227, I-GSTR2-RECO-228). Accepting a linked credit note or amendment whose signed tax differs by more than 1 in any head (and reduction not blocked) requires review (I-GSTR2-RECO-229). Review shows declarations; remarks required when below supplier value (I-GSTR2-RECO-230); fill from supplier or from the lower of book and supplier (I-GSTR2-RECO-231); closing cancels the whole action (I-GSTR2-RECO-232).
 
 ### GSTR-R-321 Declared reversal
 
 Server: each head = max(0, min(requested, supplier amount)); CGST and SGST then both take their smaller; reduction required if any non-zero; no rounding (I-GSTR2-RECO-095). Skip blocked or missing records; mark for upload only if remarks or values changed (I-GSTR2-RECO-096). Entered with negative credit-note values the fill shortcuts declare nil (I-GSTR2-RECO-270).
+
+- No check of company, GSTIN, document type or an Accepted decision (I-GSTR2-RECO-096).
 
 ### GSTR-R-322 Upload payload
 
@@ -144,21 +156,23 @@ Send absolute taxable and tax amounts, document value unchanged, action code onl
 
 ### GSTR-R-323 Save, reset, poll
 
-Require registration access, write on IMS and on the return log, an existing IMS log and no unfinished save or reset (I-GSTR2-RECO-109, I-GSTR2-RECO-110). The pending check is unlocked, so two saves can both send; a new system must serialise. Poll the first unfinished action: IP unchanged, P, PE, ER recorded and notified; P with nothing outstanding (I-GSTR2-RECO-113). P and PE queue acknowledgement of successful rows only (I-GSTR2-RECO-114). Refresh-and-reupload downloads first and stops if anything queued (I-GSTR2-RECO-111). Browser: upload saves then resets, polls after 2, 3, 15, 30, 60, 120, 300, 600, 720 seconds, offers resynchronisation on PE or ER and treats a final IP as success (I-GSTR2-RECO-233, I-GSTR2-RECO-234), then marks rows uploaded (I-GSTR2-RECO-235). IMS flows: company, GSTIN and period required (I-GSTR2-RECO-220, I-GSTR2-RECO-221, I-GSTR2-RECO-222).
+Require registration access, write on IMS and on the return log, an existing IMS log and no unfinished save or reset (I-GSTR2-RECO-109, I-GSTR2-RECO-110). The pending check is unlocked, so two saves can both send; a new system must serialise. Poll the first unfinished action: IP unchanged, P, PE, ER recorded and notified; P with nothing outstanding (I-GSTR2-RECO-113). P and PE queue acknowledgement of successful rows only (I-GSTR2-RECO-114, I-GSTR2-RECO-087). Refresh-and-reupload downloads first and stops if anything queued (I-GSTR2-RECO-111). Browser: upload saves then resets, polls after 2, 3, 15, 30, 60, 120, 300, 600, 720 seconds, offers resynchronisation on PE or ER and treats a final IP as success (I-GSTR2-RECO-233, I-GSTR2-RECO-234), then marks rows uploaded (I-GSTR2-RECO-235). IMS flows: company, GSTIN and period required (I-GSTR2-RECO-220, I-GSTR2-RECO-221, I-GSTR2-RECO-222).
 
 ### GSTR-R-324 Periods, suggestions and summaries
 
-Offered months: from the current or last month down to the later of the latest filed month (else seven months back), not before July 2017 (I-GSTR2-RECO-116, I-GSTR2-RECO-276). A row whose bill or posting date is after the month end is shown "Suggested Mark as Pending" (I-GSTR2-RECO-224).
+Offered months, newest first: from the current month (when the cutoff is last month or later, else last month) down to but excluding the cutoff, which is the latest filed GSTR-3B month, else seven months back; never before July 2017; the list can be empty (I-GSTR2-RECO-116, I-GSTR2-RECO-276). A row whose bill or posting date is after the month end is shown "Suggested Mark as Pending" (I-GSTR2-RECO-224).
 
 ## Requirements: summaries, exports and screen
 
 ### GSTR-R-325 Summaries
 
-By status (reconciliation: share of rows with action other than No Action, 2 decimals), by supplier (same, with a title row) and IMS counts by category and decision (I-GSTR2-RECO-219, I-GSTR2-RECO-225, I-GSTR2-RECO-226, I-GSTR2-RECO-242, I-GSTR2-RECO-243). Views, filters and hovers (I-GSTR2-RECO-206, I-GSTR2-RECO-207, I-GSTR2-RECO-208, I-GSTR2-RECO-209, I-GSTR2-RECO-223, I-GSTR2-RECO-241, I-GSTR2-RECO-244, I-GSTR2-RECO-268, I-GSTR2-RECO-269). Registration shown Active if the bill predates cancellation (I-GSTR2-RECO-208).
+By status (reconciliation: share of rows with action other than No Action, 2 decimals), by supplier (same, with a title row) and IMS counts by category and decision (I-GSTR2-RECO-219, I-GSTR2-RECO-225, I-GSTR2-RECO-226, I-GSTR2-RECO-242, I-GSTR2-RECO-243). Views, filters and hovers (I-GSTR2-RECO-206, I-GSTR2-RECO-207, I-GSTR2-RECO-208, I-GSTR2-RECO-209, I-GSTR2-RECO-223, I-GSTR2-RECO-241, I-GSTR2-RECO-244, I-GSTR2-RECO-268, I-GSTR2-RECO-269). A Cancelled registration is shown Active if the bill date is before the cancellation date (I-GSTR2-RECO-208).
 
 ### GSTR-R-326 Exports and supplier mail
 
-Workbook needs export permission; summaries come from the browser, detail is requeried; filing flags as Yes or No; totals by spreadsheet formula; differing paired cells red (I-GSTR2-RECO-201, I-GSTR2-RECO-202, I-GSTR2-RECO-203, I-GSTR2-RECO-204, I-GSTR2-RECO-205, I-GSTR2-RECO-245, I-GSTR2-RECO-282, I-GSTR2-RECO-283). The supplier attachment is created by a permission-only check as a non-private file and no message is sent automatically (I-GSTR2-RECO-246, I-GSTR2-RECO-281). IMS export writes the rows the browser sends (I-GSTR2-RECO-117, I-GSTR2-RECO-236).
+Workbook needs export permission; summaries come from the browser, detail is requeried; filing flags as Yes or No; totals by spreadsheet formula; differing paired cells red (I-GSTR2-RECO-201, I-GSTR2-RECO-202, I-GSTR2-RECO-203, I-GSTR2-RECO-204, I-GSTR2-RECO-205, I-GSTR2-RECO-245, I-GSTR2-RECO-282, I-GSTR2-RECO-283). The supplier attachment is created by a permission-only check as a non-private file and no message is sent automatically (I-GSTR2-RECO-246, I-GSTR2-RECO-281). IMS export needs IMS export permission and writes the rows the browser sends (I-GSTR2-RECO-117, I-GSTR2-RECO-236).
+
+- The exported action percentage is the count of acted rows, not divided by the group's rows, so it shows as count x 100 percent (I-GSTR2-RECO-202).
 
 ## Worked examples
 

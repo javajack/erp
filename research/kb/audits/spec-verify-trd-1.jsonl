@@ -1,0 +1,151 @@
+{"id":"TRD-R-001","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-002","file":"trade-cycles.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-003","file":"trade-cycles.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-004","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"negative-rate refusal scoped to document types in the rules"}
+{"id":"TRD-R-005","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"item master/EOL/warehouse checks scoped to buying; material request exempt from purchase flag"}
+{"id":"TRD-R-006","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"selling rows with stock quantity need a factor even without item"}
+{"id":"TRD-R-007","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-008","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"TRD-R-009","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-010","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"cited E-SELL-ORDER-312 for never-expires"}
+{"id":"TRD-R-011","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"amendments not checked for disabled lead"}
+{"id":"TRD-R-012","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"grouping and selection rule made exact"}
+{"id":"TRD-R-013","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"Open/Partially Ordered conditions; Lost preserved"}
+{"id":"TRD-R-014","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"daily expiry exclusions"}
+{"id":"TRD-R-015","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"payment schedule built when auto-fetch on"}
+{"id":"TRD-R-016","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-017","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"expiry check can be switched off"}
+{"id":"TRD-R-018","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"both date checks skip no-delivery orders; header date is set"}
+{"id":"TRD-R-019","file":"trade-cycles.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-020","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"TRD-R-021","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"override-role user passes silently; mapping list completed"}
+{"id":"TRD-R-022","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"cost floor also excludes internal customers"}
+{"id":"TRD-R-023","file":"trade-cycles.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"returns and missing address not checked"}
+{"id":"TRD-R-024","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-025","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-026","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"unreserve needs write permission"}
+{"id":"TRD-R-027","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"bulk action silently skips ineligible orders"}
+{"id":"TRD-R-028","file":"trade-cycles.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"TRD-R-029","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-030","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"empty list changes nothing; refill happens on Update Items"}
+{"id":"TRD-R-031","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-032","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-033","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"limit check runs on any change of the limits, not only lowering"}
+{"id":"TRD-R-034","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-035","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"rounding only with extra amount; unset role grants no override"}
+{"id":"TRD-R-036","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"delivery note check is for non-returns only"}
+{"id":"TRD-R-037","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"invoice scope; whole-invoice rule applies when no past-due instalment"}
+{"id":"TRD-R-038","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"only rows with an item code are checked"}
+{"id":"TRD-R-039","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"TRD-R-040","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"zero-amount rows need no headroom"}
+{"id":"TRD-R-041","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"final amount from rate x qty; cited rule for payment terms not copied"}
+{"id":"TRD-R-042","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"TRD-R-043","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"permission and nothing-created case of raw material request"}
+{"id":"TRD-R-044","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"over-picking limit is on order totals"}
+{"id":"TRD-R-045","file":"trade-cycles.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"mixed serial-guarantee rows refused"}
+{"id":"TRD-R-046","file":"trade-cycles.md","rules_cited":9,"rules_opened":9,"result":"extended","note":"missing warehouse filled from reservation"}
+{"id":"TRD-R-047","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-048","file":"trade-cycles.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"existing value unchanged on validation, merged only by mappers"}
+{"id":"TRD-R-049","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"visit and subcontracting refusals"}
+{"id":"TRD-R-050","file":"trade-cycles.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-051","file":"trade-cycles.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"header discount scaled only without discount percentage"}
+{"id":"TRD-R-052","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-053","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected-and-extended","note":"partner-change condition; no recalculation after submit unless team table changed"}
+{"id":"TRD-R-054","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-055","file":"trade-cycles.md","rules_cited":9,"rules_opened":9,"result":"extended","note":"whole-number units; component of enabled bundle"}
+{"id":"TRD-R-056","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"cited rules for reservations and demand; bundle without packed rows moves nothing"}
+{"id":"TRD-R-057","file":"trade-cycles.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"serials only checked against delivery row when it has some; unserialised items take none"}
+{"id":"TRD-R-058","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"frozen supplier allowed for role holder"}
+{"id":"TRD-R-059","file":"trade-cycles.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"rows without email are skipped, not required; resend needs write permission"}
+{"id":"TRD-R-060","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"part number comes from Item Supplier, not the supplier; header fields come from submission"}
+{"id":"TRD-R-061","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"TRD-R-062","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"daily job skips Stopped quotations"}
+{"id":"TRD-R-063","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"expiry is judged by derived status"}
+{"id":"TRD-R-064","file":"trade-cycles.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"TRD-R-065","file":"trade-cycles.md","rules_cited":9,"rules_opened":9,"result":"extended","note":"write permission on supplier required"}
+{"id":"TRD-R-066","file":"trade-cycles.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"daily job recalculates only scorecards that gained a period"}
+{"id":"TRD-R-067","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"header date is set to earliest row date"}
+{"id":"TRD-R-068","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"explicit or default BOM; finished quantity checks"}
+{"id":"TRD-R-069","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"warning only for a positive excess, single increment and non-zero minimum"}
+{"id":"TRD-R-070","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-071","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"no cap without contract quantity; unticked rows lose link"}
+{"id":"TRD-R-072","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"agreement must be submitted and of matching type"}
+{"id":"TRD-R-073","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"stopped or cancelled material request blocks submit"}
+{"id":"TRD-R-074","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"cancel refused for closed or held material requests"}
+{"id":"TRD-R-075","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"outstanding quantity is net of Material Issue balances"}
+{"id":"TRD-R-076","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"hold reason is asked by the form, not the status action"}
+{"id":"TRD-R-077","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"stated that a non-cancelled (draft included) subcontracting order blocks changes; cited E-CTL-ACC-257/258 for recalculation and the refusal"}
+{"id":"TRD-R-078","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"missing conversion factor refuses"}
+{"id":"TRD-R-079","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"rule is an explicit reprice action over all coded rows, not only rows without price"}
+{"id":"TRD-R-080","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"price list and contact checks apply only when set or changed"}
+{"id":"TRD-R-081","file":"trade-cycles.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"rejected warehouse must differ even with zero rejection"}
+{"id":"TRD-R-082","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-083","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"quantity-billed but value-short rows are still mapped"}
+{"id":"TRD-R-084","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"inter-company sales order mapping refusals"}
+{"id":"TRD-R-085","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"TRD-R-086","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"TRD-R-087","file":"trade-cycles.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-088","file":"trade-cycles.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-089","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-090","file":"trade-cycles.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-091","file":"trade-cycles.md","rules_cited":1,"rules_opened":1,"result":"extended","note":"refusal threshold"}
+{"id":"TRD-R-092","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-093","file":"trade-cycles.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-094","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"TRD-R-095","file":"trade-cycles.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"row-billed comparison rounds converted original down"}
+{"id":"TRD-R-096","file":"trade-cycles.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"balance is at the return rate; both original warehouses count as original"}
+{"id":"TRD-R-097","file":"trade-cycles.md","rules_cited":12,"rules_opened":12,"result":"extended","note":"advances removed and sales return warehouse applied"}
+{"id":"TRD-R-098","file":"trade-cycles.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"only direct serial fields are netted; ownership refusal covers stock-updating invoice returns"}
+{"id":"TRD-R-099","file":"trade-cycles.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"Moving Average exception; repricing applies to stock-updating purchase invoices"}
+{"id":"TRD-R-100","file":"trade-cycles.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"sales as well as POS returns; change allocation order; purchase invoice return payments"}
+{"id":"TRD-R-101","file":"trade-cycles-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"BOM skips the list check"}
+{"id":"TRD-R-102","file":"trade-cycles-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-103","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"domestic rate defaults to 1; skip applies to missing list exchange"}
+{"id":"TRD-R-104","file":"trade-cycles-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"fallback also for zero selling price on item lookup; cite E-STK-ITEM-209"}
+{"id":"TRD-R-105","file":"trade-cycles-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"existing price untouched unless updating enabled and rate changed; stock unit"}
+{"id":"TRD-R-106","file":"trade-cycles-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"blanket rate only without automatic rules; discount-percentage override drops margin"}
+{"id":"TRD-R-107","file":"trade-cycles-2.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"inclusive tax flags cleared on transfers"}
+{"id":"TRD-R-108","file":"trade-cycles-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-109","file":"trade-cycles-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"transaction scope needs no scope value"}
+{"id":"TRD-R-110","file":"trade-cycles-2.md","rules_cited":14,"rules_opened":14,"result":"corrected","note":"successive discount refuses missing priority or priority 1"}
+{"id":"TRD-R-111","file":"trade-cycles-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-112","file":"trade-cycles-2.md","rules_cited":11,"rules_opened":11,"result":"ok","note":""}
+{"id":"TRD-R-113","file":"trade-cycles-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-114","file":"trade-cycles-2.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"amount bounds scaled; no unit scaling for group/brand; other-item test only for non-mixed"}
+{"id":"TRD-R-115","file":"trade-cycles-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-116","file":"trade-cycles-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-117","file":"trade-cycles-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-118","file":"trade-cycles-2.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"coupon-based rules need the linked coupon"}
+{"id":"TRD-R-119","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"margins add only when rules stack"}
+{"id":"TRD-R-120","file":"trade-cycles-2.md","rules_cited":11,"rules_opened":11,"result":"ok","note":""}
+{"id":"TRD-R-121","file":"trade-cycles-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-122","file":"trade-cycles-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"rounded formula subtracts offset; non-positive remainder keeps gift; waived rules keep rows"}
+{"id":"TRD-R-123","file":"trade-cycles-2.md","rules_cited":10,"rules_opened":10,"result":"extended","note":"coupon link, validation-only and gift candidate behaviour"}
+{"id":"TRD-R-124","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"overlap check only for enabled non-transaction schemes"}
+{"id":"TRD-R-125","file":"trade-cycles-2.md","rules_cited":13,"rules_opened":13,"result":"ok","note":""}
+{"id":"TRD-R-126","file":"trade-cycles-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"code derived only when none supplied; disabled-rule check only on new/changed link, not external"}
+{"id":"TRD-R-127","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-128","file":"trade-cycles-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"automatic assignment needs automatic opt-in"}
+{"id":"TRD-R-129","file":"trade-cycles-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"balance is signed sum of unexpired entries to date; spend includes redemption entries"}
+{"id":"TRD-R-130","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"effective date is posting date only on sales invoices"}
+{"id":"TRD-R-131","file":"trade-cycles-2.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"deletion check looks at first entry; redemption posting stated"}
+{"id":"TRD-R-132","file":"trade-cycles-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"server does not require bands"}
+{"id":"TRD-R-133","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-134","file":"trade-cycles-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"deduct with pure valuation refused on purchase templates"}
+{"id":"TRD-R-135","file":"trade-cycles-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"a disabled template also cannot share a category with an enabled one"}
+{"id":"TRD-R-136","file":"trade-cycles-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"allowed account types completed; screen claim removed"}
+{"id":"TRD-R-137","file":"trade-cycles-2.md","rules_cited":13,"rules_opened":13,"result":"extended","note":"undated lookups match only undated rules"}
+{"id":"TRD-R-138","file":"trade-cycles-2.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"no rule refuses a charge template of another company; account checks are what is refused"}
+{"id":"TRD-R-139","file":"trade-cycles-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"changed template of another company also refused"}
+{"id":"TRD-R-140","file":"trade-cycles-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"whole-unit rounding applies to both currencies"}
+{"id":"TRD-R-141","file":"trade-cycles-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-142","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-143","file":"trade-cycles-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"payments need the flag; journals refuse different parties; ineligible journal behaviour differs"}
+{"id":"TRD-R-144","file":"trade-cycles-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-145","file":"trade-cycles-2.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"settled history is tested as a sum"}
+{"id":"TRD-R-146","file":"trade-cycles-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-147","file":"trade-cycles-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"TRD-R-148","file":"trade-cycles-2.md","rules_cited":12,"rules_opened":12,"result":"corrected","note":"overlap is per supplier, company and category"}
+{"id":"TRD-R-149","file":"trade-cycles-2.md","rules_cited":17,"rules_opened":17,"result":"ok","note":""}
+{"id":"TRD-R-150","file":"trade-cycles-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-151","file":"trade-cycles-2.md","rules_cited":15,"rules_opened":15,"result":"corrected-and-extended","note":"0.5 check only with a withholding link; payment difference refusal"}

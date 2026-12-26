@@ -1,0 +1,65 @@
+{"id":"STK-R-200","file":"inventory-documents-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-201","file":"inventory-documents-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-202","file":"inventory-documents-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-203","file":"inventory-documents-3.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"lines without item code unchanged; space per same item; sort keys; draft drops unplaced qty; bundle kept/copy cases"}
+{"id":"STK-R-204","file":"inventory-documents-3.md","rules_cited":3,"rules_opened":3,"result":"corrected-and-extended","note":"consolidation applies to sales invoices; adjustment entries not checked"}
+{"id":"STK-R-210","file":"inventory-documents-3.md","rules_cited":22,"rules_opened":22,"result":"corrected-and-extended","note":"zero-qty code flag; source cleared off transfer (was refusal on subcontracting); cite E-STK-PLAN-034"}
+{"id":"STK-R-211","file":"inventory-documents-3.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"Partially Received not accepted by validation; exactly 100"}
+{"id":"STK-R-212","file":"inventory-documents-3.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"budget only on purchase submit; stock items; submitted rows; plan status conditions; WO counter filters"}
+{"id":"STK-R-213","file":"inventory-documents-3.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"scaling/ceiling only when target differs; loss added to target"}
+{"id":"STK-R-214","file":"inventory-documents-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-215","file":"inventory-documents-3.md","rules_cited":13,"rules_opened":13,"result":"corrected-and-extended","note":"non-positive qty; BOM on order must be submitted default; rollback; cite 442"}
+{"id":"STK-R-220","file":"inventory-documents-3.md","rules_cited":12,"rules_opened":12,"result":"corrected","note":"factor source conditions; draft checks picked qty; open-reservation refusal at submit/creation; unit check fields"}
+{"id":"STK-R-221","file":"inventory-documents-3.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"only non-zero tracking selection compared"}
+{"id":"STK-R-222","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"transfer totals wording; invoices stock-updating; over-pick per line and order"}
+{"id":"STK-R-223","file":"inventory-documents-3.md","rules_cited":22,"rules_opened":22,"result":"corrected-and-extended","note":"dropped rows added; hold cap limited to single warehouse/batch non-component; batch-less hold; job card removed"}
+{"id":"STK-R-224","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"list not line percentage; stock components only"}
+{"id":"STK-R-225","file":"inventory-documents-3.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"package copy order; reservation setting for ordinary rows"}
+{"id":"STK-R-226","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"STK-R-240","file":"inventory-documents-3.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"posted package wording; perpetual-only account checks; up to posting time; dimension refusal"}
+{"id":"STK-R-241","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"batch item without batch zero; valuation fallback may refuse"}
+{"id":"STK-R-242","file":"inventory-documents-3.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"current package sets current figures; empty package wording; blank rate/qty on copy"}
+{"id":"STK-R-243","file":"inventory-documents-3.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"current package; zero-value branch condition; default currency; amount difference formula"}
+{"id":"STK-R-244","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"standard-cost items only; coverage only with submitted cost"}
+{"id":"STK-R-245","file":"inventory-documents-3.md","rules_cited":14,"rules_opened":14,"result":"corrected-and-extended","note":"movement 0 is untracked only; order of batch check; reserved-batch conditions; untracked package refusal"}
+{"id":"STK-R-246","file":"inventory-documents-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"replay runs during submit after stock posting"}
+{"id":"STK-R-247","file":"inventory-documents-3.md","rules_cited":11,"rules_opened":11,"result":"corrected-and-extended","note":"foreign accounts fail (not converted); perpetual; unresolved account refuses"}
+{"id":"STK-R-248","file":"inventory-documents-3.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"strictly below tolerance, correct plan refused; negative batches; priming exception"}
+{"id":"STK-R-249","file":"inventory-documents-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-260","file":"inventory-documents-3.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"all vouchers submitted; closed-receipt refusal basis; cancel returns to sources; pick row not on edit"}
+{"id":"STK-R-261","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"STK-R-262","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"sourced production skips; mode; WO/SCO not checked or written"}
+{"id":"STK-R-263","file":"inventory-documents-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-264","file":"inventory-documents-3.md","rules_cited":14,"rules_opened":14,"result":"ok","note":""}
+{"id":"STK-R-265","file":"inventory-documents-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"partial-off behaviour; WIP exemption needs skip transfer"}
+{"id":"STK-R-266","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"partly covered pair not topped up"}
+{"id":"STK-R-267","file":"inventory-documents-3.md","rules_cited":21,"rules_opened":21,"result":"corrected","note":"variants omit both transfers and consumption"}
+{"id":"STK-R-268","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"subcontracting order form"}
+{"id":"STK-R-269","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"stock-updating only, POS exempt; POS holds need a package"}
+{"id":"STK-R-300","file":"inventory-documents-3.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"per-warehouse latest balance"}
+{"id":"STK-R-301","file":"inventory-documents-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-302","file":"inventory-documents-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-303","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"trigger condition; spread by net amount; full-allocation option; unmatched unchanged; rejected billed"}
+{"id":"STK-R-304","file":"inventory-documents-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-310","file":"inventory-documents-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-311","file":"inventory-documents-3.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"adjustment entry excluded from reconciliation type"}
+{"id":"STK-R-312","file":"inventory-documents-3.md","rules_cited":12,"rules_opened":12,"result":"corrected","note":"over 2000 rows nothing; adjustment entries not reset"}
+{"id":"STK-R-313","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"skip awaiting rows; move-back condition"}
+{"id":"STK-R-314","file":"inventory-documents-3.md","rules_cited":15,"rules_opened":15,"result":"corrected","note":"multi-move serials traced too"}
+{"id":"STK-R-400","file":"inventory-documents-3.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"STK-R-401","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"removals mirrored. E-SUBCON-062 citation is about warehouse pickers, left in place"}
+{"id":"STK-R-405","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"STK-R-406","file":"inventory-documents-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-407","file":"inventory-documents-3.md","rules_cited":21,"rules_opened":21,"result":"corrected","note":"sum of service qty; job card amount; close/reopen conditions"}
+{"id":"STK-R-410","file":"inventory-documents-3.md","rules_cited":17,"rules_opened":17,"result":"corrected","note":"submission timing; consumption check skip condition"}
+{"id":"STK-R-412","file":"inventory-documents-3.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"BOM lines only; receipt form; consumption basis condition"}
+{"id":"STK-R-413","file":"inventory-documents-3.md","rules_cited":18,"rules_opened":18,"result":"corrected-and-extended","note":"secondary cost reset on lines; none on rejected returns"}
+{"id":"STK-R-414","file":"inventory-documents-3.md","rules_cited":18,"rules_opened":18,"result":"corrected","note":"work order cost/qty; rejected excluded; kept-row condition"}
+{"id":"STK-R-415","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"BOM lines and gross formula"}
+{"id":"STK-R-417","file":"inventory-documents-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"closed-order refusal is non-returns"}
+{"id":"STK-R-418","file":"inventory-documents-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"landed row debit/credit were swapped; rounding of service cost and loss; line conditions"}
+{"id":"STK-R-419","file":"inventory-documents-3.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"rejected question only when rejected qty"}
+{"id":"STK-R-420","file":"inventory-documents-3.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"E-SUBCON-195 is about receipt rejected qty, not purchase order"}
+{"id":"STK-R-430","file":"inventory-documents-3.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"only warehouse ownership checked on save; rest are pickers"}
+{"id":"STK-R-431","file":"inventory-documents-3.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"material percentages; status thresholds"}
+{"id":"STK-R-432","file":"inventory-documents-3.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"deliver formula wording"}

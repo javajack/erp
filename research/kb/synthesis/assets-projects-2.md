@@ -25,7 +25,7 @@ A rebuild must keep the booked rows before the first unbooked row, set aside boo
 Count = total number of depreciations − opening count, plus 1 when the first period is partial. Final boundary = availability + total × frequency months + extra life months. If it is later than start + (total − opening) periods, add floor(inclusive calendar months between them / frequency) + 1 rows, where inclusive months = year difference × 12 + month difference + 1. For declining methods with a frequency other than 12, partiality of the first period is checked again. (E-ASSETS-173)
 
 ### AST-R-035 Partial first period [single pass]
-- Straight line and Manual (not shift based): move the start back by the opening count of periods (to month end when the opening count is non-zero); used days count inclusively from availability.
+- Straight line and Manual: move the start back by the opening count of periods (to month end when the opening count is non-zero); used days count inclusively from availability.
 - Other methods: take the start date; used days run from the day after the preceding regular date when the opening count is positive, else from availability.
 - Full days = end date minus the date one frequency earlier (month end kept).
 - The first period is partial only when used days are fewer than full days; share = used days / full days. Non-positive used days are refused (the start must be moved past the opening periods). (E-ASSETS-174)
@@ -63,7 +63,7 @@ For non-daily declining methods the charge is computed once per fiscal year, whe
 ### AST-R-041 First row, last row [single pass]
 First row: only when the first period is partial, charge = ordinary charge × used days / full days; this applies with no opening balance unless the tax override applies, and with an opening balance (from a modified availability date) even under the override. A rounded result that is not positive (net precision) is refused: cost too small for the number of cycles. (E-ASSETS-181)
 
-Last row: without extra life, final boundary = availability + (index + opening count) × frequency months (month end kept). With an opening balance the charge is prorated from the scheduled date to the boundary; without one, the first stored charge is subtracted from the ordinary charge (only without extra life). The row is dated by the boundary. (E-ASSETS-182)
+Last row (when the first period is partial): without extra life, final boundary = availability + (index + opening count) × frequency months (month end kept). With an opening balance the charge is prorated from the scheduled date to the boundary; without one, the first stored charge is subtracted from the ordinary charge (only without extra life). The row is dated by the boundary (the rule's statement instead moves the date by inclusive days minus one; see part 5). (E-ASSETS-182)
 
 ### AST-R-042 Rounding, residual correction and accumulation [single pass]
 For each row: round the charge at net precision and stop if zero; subtract it and round the pending value at net precision; on the final row if the pending value does not equal the residual, or on any row that undershoots it, set charge = round(charge + (rounded pending − residual)) at carrying precision and skip later rows; append only if positive; always merge the remaining booked rows. (E-ASSETS-171) Stored accumulated amount = round(opening + sum of charges through the row), with the running sum kept unrounded. (E-ASSETS-184)

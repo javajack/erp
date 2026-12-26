@@ -31,7 +31,7 @@ Load the template, fill the GSTIN, set ret_period to the last month (two digits)
 
 ### GSTR-R-405 Order and rounding
 
-Read outward data then inward data with fresh filters, then round every numeric value recursively to 2 decimals, serialise and mark Generated (I-GSTR3B-ISD-207). Rounding happens only after aggregation (I-GSTR3B-ISD-207). Conversions use the system rounding method: legacy banker's by default, current banker's or commercial as configured; a failed number reads as zero (I-GSTR3B-ISD-360, I-GSTR3B-ISD-361, I-GSTR3B-ISD-362, I-GSTR3B-ISD-363).
+Read outward data then inward data with fresh filters, then round every numeric value recursively to 2 decimals, serialise and mark Generated (I-GSTR3B-ISD-207). This final rounding comes after aggregation (I-GSTR3B-ISD-207); advance and adjustment tax halves are rounded earlier (I-GSTR3B-ISD-243). Conversions use the system rounding method: legacy banker's by default, current banker's or commercial as configured; a failed number reads as zero (I-GSTR3B-ISD-360, I-GSTR3B-ISD-361, I-GSTR3B-ISD-362, I-GSTR3B-ISD-363).
 
 ### GSTR-R-406 Outward sources
 
@@ -47,11 +47,11 @@ First match wins: nil or exempt; non-GST; operator GSTIN with reverse charge (E-
 
 ### GSTR-R-408 Interstate disclosure
 
-Flag only Unregistered, Registered Composition or UIN Holder sales with both IGST and rate positive (I-GSTR3B-ISD-240). Group by category and place of supply, store the state code before the first hyphen, sum taxable value and IGST; a zero-IGST invoice contributes nothing and net-zero or negative groups are still listed (I-GSTR3B-ISD-209).
+Flag only taxable Unregistered, Registered Composition or UIN Holder sales with both IGST and rate positive (I-GSTR3B-ISD-240). Group by category and place of supply, store the state code before the first hyphen, sum taxable value and IGST; a zero-IGST invoice contributes nothing and net-zero or negative groups are still listed (I-GSTR3B-ISD-209).
 
 ### GSTR-R-409 Advances
 
-Advances are positive credits, adjustments positive debits, on the configured output accounts, cess separate (I-GSTR3B-ISD-241). Base = base paid minus included taxes for advances; for adjustments minus allocated amount times the party exchange rate (I-GSTR3B-ISD-242). Same state (first two characters of place of supply and GSTIN) splits the signed tax into two halves each rounded to 2 decimals, otherwise IGST; rate = round(100 x tax / base, 2); base and cess are not rounded here (I-GSTR3B-ISD-243). Generation fails without an Output GST account row (I-GSTR3B-ISD-241).
+Advances are positive credits, adjustments positive debits, on the configured output accounts, cess separate (I-GSTR3B-ISD-241). Base = base paid minus included taxes for advances; for adjustments minus allocated amount times the party exchange rate (I-GSTR3B-ISD-242). Same state (first two characters of place of supply and GSTIN) splits the signed tax into two halves each rounded to 2 decimals, otherwise IGST; rate = round(100 x tax / base, 2), zero on a zero base; base and cess are not rounded here (I-GSTR3B-ISD-243). Generation fails without an Output GST account row (I-GSTR3B-ISD-241).
 
 ### GSTR-R-410 Outward grouping
 

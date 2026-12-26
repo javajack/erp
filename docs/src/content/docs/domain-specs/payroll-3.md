@@ -50,7 +50,7 @@ The system must derive the run period from the frequency. The steps are in the t
 | Daily | The same day ([H-PAY-RUN-TAX-156](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-156)) |
 
 - Changing a populated start date recalculates only the end: start plus one calendar month (monthly and bimonthly), 14, 7 or 1 days, minus one day; a month addition onto a missing day is clamped to the month end. For a bimonthly run this returns an empty end ([H-PAY-RUN-TAX-158](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-158), [H-PAY-RUN-TAX-170](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-170)).
-- Refusals: no fiscal year for the date, naming date and company ([H-PAY-RUN-TAX-560](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-560)); unknown or mis-cased frequency fails ([H-PAY-RUN-TAX-562](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-562)). Behaviour with a missing date is defective, see part 5 ([H-PAY-RUN-TAX-559](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-559), [H-PAY-RUN-TAX-561](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-561)).
+- Refusals: for a monthly, empty or bimonthly frequency, no fiscal year for the date, naming date and company ([H-PAY-RUN-TAX-560](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-560)); unknown or mis-cased frequency fails ([H-PAY-RUN-TAX-562](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-562)). Behaviour with a missing date is defective, see part 5 ([H-PAY-RUN-TAX-559](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-559), [H-PAY-RUN-TAX-561](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-561)).
 - Note: the month anchor keeps the fiscal year start's day of month, so with a mid-month fiscal year the "month start" is not day 1 ([H-PAY-RUN-TAX-157](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-157)).
 
 ### PAY-R-203 Run exchange rate
@@ -84,7 +84,7 @@ The system must let an authorised user assign one salary structure to many emplo
 - Base and variable are editable per row (not below 0) and can be filled into all checked rows ([H-PAY-RUN-TAX-006](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-006)). Zero or empty filter values are ignored ([H-PAY-RUN-TAX-513](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-513)).
 - Order: check structure, effective date, company, then a non-empty selection. Up to 30 rows run at once, more are queued with a 3,000-second limit ([H-PAY-RUN-TAX-002](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-002)).
 - Per row: create and submit an assignment with that employee's base and variable and the chosen structure, company, currency, payable account (company default if none), date and tax slab. Each row is isolated: a failed row is rolled back, logged and listed; others continue. Progress is processed rows times 100 divided by the selection; at the end the user gets the successful and failed employees ([H-PAY-RUN-TAX-003](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-003), [H-PAY-RUN-TAX-004](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-004)).
-- Refusals: missing value or empty selection ([H-PAY-RUN-TAX-002](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-002)); per row, no payable account, or a currency that is neither the assignment nor the company currency ([H-PAY-RUN-TAX-003](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-003)).
+- Refusals: missing value or empty selection ([H-PAY-RUN-TAX-002](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-002)); per row, no payable account, or a payable account whose currency is neither the assignment nor the company currency ([H-PAY-RUN-TAX-003](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-003)).
 - Form: all missing required fields are reported together; rows with no base raise a warning that must be accepted; a confirmation states the number of employees ([H-PAY-RUN-TAX-514](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-514)).
 - Permissions and field checks of the assignment itself are in part 1 (PAY-R-016).
 
@@ -92,7 +92,7 @@ The system must let an authorised user assign one salary structure to many emplo
 
 ### PAY-R-206 Saved run and its actions
 
-A saved draft run must offer employee retrieval; with employees and no slips created it offers the overtime action if one is pending, else submission, which creates the slips. A queued run hides the action. A submitted run offers, in order of precedence: the payment actions once slips are submitted; submit slips if created and not queued; create slips if none and Failed ([H-PAY-RUN-TAX-166](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-166), [H-PAY-RUN-TAX-168](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-168)).
+A saved draft run must offer employee retrieval; with employees, no workflow and no slips created it offers the overtime action if one is pending, else submission, which creates the slips. A queued run hides the action. A submitted run offers, in order of precedence: the payment actions once slips are submitted; submit slips if created and not queued; create slips if none and Failed ([H-PAY-RUN-TAX-166](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-166), [H-PAY-RUN-TAX-168](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-168)).
 
 - Defaults: posting date today when missing; departments, payable accounts and payment accounts are limited to the company ([H-PAY-RUN-TAX-165](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-165)).
 
@@ -143,7 +143,7 @@ The system must submit the run's draft slips and isolate failures.
 - An error outside one slip (for example an email or journal failure) rolls back the whole operation, records the message and error log link on the run and sets status Failed ([H-PAY-RUN-TAX-126](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-126), [H-PAY-RUN-TAX-627](/kb/rules/h-pay-run-tax-6/#h-pay-run-tax-627)).
 - Slips submitted by hand: if their count equals the employee rows and none awaits accounting, the run treats submission as complete ([H-PAY-RUN-TAX-102](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-102)).
 - Submission does not re-check run status or whether slips were created ([H-PAY-RUN-TAX-619](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-619)).
-- Effects: per slip, the submission effects in part 2 (PAY-R-161), including loan repayment entries ([H-PAY-SLIP-271](/kb/rules/h-pay-slip-3/#h-pay-slip-271)). Withheld slips are accrued like any other ([H-PAY-RUN-TAX-133](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-133)).
+- Effects: per slip, the submission effects in part 2 (PAY-R-160), including loan repayment entries ([H-PAY-SLIP-271](/kb/rules/h-pay-slip-3/#h-pay-slip-271)). Withheld slips are accrued like any other ([H-PAY-RUN-TAX-133](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-133)).
 
 ### PAY-R-211 Cancel a run
 
@@ -163,7 +163,7 @@ The system must cancel a run and everything it produced, in this order.
 The system must post each component to the account defined for that component and the run company. There is no company-level fallback. A missing account refuses the whole accounting step and links the first component found without one ([H-PAY-RUN-TAX-132](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-132)). Advance recoveries do not need a component account (PAY-R-215).
 
 - Which slip rows count: rows included in the slip total, plus rows excluded from the total but not from accounts. Withheld slips are included. Statistical components are not filtered here because slips do not carry rows for them ([H-PAY-RUN-TAX-133](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-133)).
-- Source set: all submitted slips of the run not yet linked to a journal ([H-PAY-RUN-TAX-138](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-138)).
+- Source set: all submitted slips of the run, inside its dates and of its timesheet mode, not yet linked to a journal ([H-PAY-RUN-TAX-138](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-138), [H-PAY-RUN-TAX-121](/kb/rules/h-pay-run-tax-1/#h-pay-run-tax-121)).
 
 ### PAY-R-213 Split by cost centre
 
@@ -172,6 +172,7 @@ The system must split each employee's amounts across cost centres before posting
 - Source of shares, first that yields a result: the cost-centre rows of the latest submitted assignment for the structure effective on or before the run end; else 100 percent to the employee's payroll cost centre; else the department's; else the run's ([H-PAY-RUN-TAX-134](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-134)).
 - Assignment rows must belong to the assignment company and total exactly 100 percent ([H-PAY-RUN-TAX-134](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-134), rule enforced in part 1).
 - share = amount times percentage divided by 100, without rounding; shares are summed by component and cost centre, then components sharing an account are merged ([H-PAY-RUN-TAX-135](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-135)).
+- The shares are resolved once per employee and reused for any other structure of that employee in the same run ([H-PAY-RUN-TAX-134](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-134)).
 
 ### PAY-R-214 Salary accrual journal
 
@@ -216,7 +217,7 @@ The system must book employer contributions in a separate journal that never tou
 
 ### PAY-R-217 Which actions appear
 
-The system must offer a payment draft only when no bank or cash journal of any status references the run, and release of withheld pay when at least one run employee is flagged withheld ([H-PAY-RUN-TAX-148](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-148), [H-PAY-RUN-TAX-168](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-168)). Payment Entry vouchers are not considered ([H-PAY-RUN-TAX-148](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-148)). When no payment account is set the user is prompted and it is saved first ([H-PAY-RUN-TAX-173](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-173)).
+The system must offer a payment draft only when no bank or cash journal of any status references the run; once one does, it must offer release of withheld pay when at least one run employee is flagged withheld ([H-PAY-RUN-TAX-148](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-148), [H-PAY-RUN-TAX-168](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-168)). Payment Entry vouchers are not considered ([H-PAY-RUN-TAX-148](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-148)). When no payment account is set the user is prompted and it is saved first ([H-PAY-RUN-TAX-173](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-173)).
 
 ### PAY-R-218 Payment population and amount
 
@@ -234,7 +235,7 @@ The system must draft, not submit, a Cash Entry when the payment account type is
 
 - Aggregate accounting: credit payment account (with bank account) and debit payroll payable once for the total at the run cost centre, referencing the run ([H-PAY-RUN-TAX-153](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-153)).
 - Employee-wise: one credit for the total; per employee, net = earnings minus deductions minus loans (zero skipped, negative kept), converted using the payment account currency, split by cost centre shares, each share rounded separately with no remainder correction, debited to payroll payable with the employee as party ([H-PAY-RUN-TAX-154](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-154)).
-- Each side is converted by its account currency and rounded at journal precision; accounting dimensions apply; the project does not in the aggregate form ([H-PAY-RUN-TAX-153](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-153)).
+- In the aggregate form each side is converted by its own account currency (the employee-wise debits use the payment account currency), and amounts are rounded at journal precision; accounting dimensions apply; the project does not in the aggregate form ([H-PAY-RUN-TAX-153](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-153)).
 - Effects: no ledger entry until a user submits the draft ([H-PAY-RUN-TAX-153](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-153)). A Bank Entry needs a reference number and date before submission ([H-PAY-RUN-TAX-625](/kb/rules/h-pay-run-tax-6/#h-pay-run-tax-625)). Rounding differences or a zero share make the journal refuse ([H-PAY-RUN-TAX-154](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-154), [H-PAY-RUN-TAX-623](/kb/rules/h-pay-run-tax-6/#h-pay-run-tax-623)).
 
 ### Overtime paid through payroll
@@ -249,13 +250,13 @@ When overtime slip creation is switched on (default off), a draft run with emplo
 ### PAY-R-221 Create and submit overtime slips from a run
 
 - Creation and submission need write permission; over 30 items or the force-queue flag runs in the background with status Queued ([H-PAY-RUN-TAX-161](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-161), [H-PAY-RUN-TAX-162](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-162)).
-- Creation shortens the end to an earlier relieving date, processes each employee separately, and finishes with status Failed if any failed, else Draft ([H-PAY-RUN-TAX-163](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-163)). Submission does the same per draft overtime slip ([H-PAY-RUN-TAX-159](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-159), [H-PAY-RUN-TAX-164](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-164)).
+- Creation shortens the end to an earlier relieving date, processes each employee separately, and finishes with status Failed if any failed, else Draft ([H-PAY-RUN-TAX-163](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-163)). Submission likewise processes each draft overtime slip separately, with the same final status ([H-PAY-RUN-TAX-159](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-159), [H-PAY-RUN-TAX-164](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-164)).
 - A relieving date before the run start gives a reversed period that validation refuses ([H-PAY-RUN-TAX-163](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-163)).
 
 ### PAY-R-222 Overtime slip details and checks
 
 - Details come from submitted Present attendance with an overtime type in the period: duration is the attendance overtime hours, capped at the type maximum when that is above 0; only positive rows are kept ([H-PAY-RUN-TAX-593](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-593)).
-- Missing dates are taken from the frequency of the latest assignment at posting date ([H-PAY-RUN-TAX-594](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-594)).
+- When both dates are missing, they are taken from the frequency of the latest assignment at posting date ([H-PAY-RUN-TAX-594](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-594)).
 - Refusals: no matching attendance; reversed dates; overlap with another non-cancelled overtime slip; repeated date; a manual (not attendance-linked) duration above the type maximum; no assignment to date the slip ([H-PAY-RUN-TAX-593](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-593), [H-PAY-RUN-TAX-594](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-594)).
 
 ### PAY-R-223 Overtime pay
@@ -279,7 +280,7 @@ The system must let HR withhold an employee's salary for a number of pay cycles 
 - Validation order: resolve frequency, check the cycle limit, rebuild the end and rows, check overlap, set status ([H-PAY-SLIP-206](/kb/rules/h-pay-slip-2/#h-pay-slip-206)).
 - End = start plus (count times one step) minus 1 day; step = 1 month (Monthly), 2 months (Bimonthly), 14 days (Fortnightly), 7 (Weekly), 1 (Daily). A count of 0 or empty counts as 1 ([H-PAY-SLIP-209](/kb/rules/h-pay-slip-2/#h-pay-slip-209)).
 - Rows: starting at the from date, each row runs one step minus a day; the next starts the following day; rows continue while the last row end is before the to date; rows are not clipped ([H-PAY-SLIP-210](/kb/rules/h-pay-slip-2/#h-pay-slip-210)).
-- Refusals: more than 366 cycles; no assignment on the date; unsupported frequency; no Employee read right; overlap with another non-cancelled withholding of the employee, including shared endpoints and drafts ([H-PAY-SLIP-206](/kb/rules/h-pay-slip-2/#h-pay-slip-206), [H-PAY-SLIP-207](/kb/rules/h-pay-slip-2/#h-pay-slip-207), [H-PAY-SLIP-209](/kb/rules/h-pay-slip-2/#h-pay-slip-209)).
+- Refusals: more than 366 cycles; no assignment on the date; unsupported frequency; no Employee read right when the frequency has to be looked up; overlap with another non-cancelled withholding of the employee, including shared endpoints and drafts ([H-PAY-SLIP-206](/kb/rules/h-pay-slip-2/#h-pay-slip-206), [H-PAY-SLIP-207](/kb/rules/h-pay-slip-2/#h-pay-slip-207), [H-PAY-SLIP-209](/kb/rules/h-pay-slip-2/#h-pay-slip-209)).
 - Caveats: negative count, one-day periods and month-end starts give odd rows ([H-PAY-SLIP-209](/kb/rules/h-pay-slip-2/#h-pay-slip-209), [H-PAY-SLIP-210](/kb/rules/h-pay-slip-2/#h-pay-slip-210)), see part 5.
 
 ### PAY-R-231 Effect on runs and slips
@@ -297,7 +298,7 @@ The system must release pay through a payment journal.
 
 1. Draft the payment from Withheld slips only, as in PAY-R-218 and PAY-R-219, when the total after loans is above 0; write the journal name to every cycle named by the selected rows. Nothing is released yet ([H-PAY-SLIP-212](/kb/rules/h-pay-slip-2/#h-pay-slip-212), [H-PAY-SLIP-372](/kb/rules/h-pay-slip-3/#h-pay-slip-372), [H-PAY-RUN-TAX-155](/kb/rules/h-pay-run-tax-2/#h-pay-run-tax-155)).
 2. When the journal is submitted: set slips of those cycles to Submitted, clear the employee's withheld flag on run rows, mark cycles released and recompute the record status. Cancelling the journal restores Withheld, the flag, and clears the journal link ([H-PAY-SLIP-213](/kb/rules/h-pay-slip-2/#h-pay-slip-213), [H-PAY-SLIP-214](/kb/rules/h-pay-slip-2/#h-pay-slip-214), [H-PAY-SLIP-215](/kb/rules/h-pay-slip-2/#h-pay-slip-215)).
-3. Status: Draft or Cancelled by document state; submitted is Released when all cycles are released (also when there are none), else Withheld ([H-PAY-SLIP-208](/kb/rules/h-pay-slip-2/#h-pay-slip-208), [H-PAY-RUN-TAX-517](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-517)).
+3. Status: Draft or Cancelled by document state; submitted is Released when all cycles are released (also when there are none), else Withheld ([H-PAY-SLIP-208](/kb/rules/h-pay-slip-2/#h-pay-slip-208), [H-PAY-RUN-TAX-517](/kb/rules/h-pay-run-tax-5/#h-pay-run-tax-517)). Cancelling a submitted withholding leaves the stored status unchanged ([H-PAY-SLIP-208](/kb/rules/h-pay-slip-2/#h-pay-slip-208)).
 
 - The flag update touches every run of the employee, and slip status is written directly regardless of state ([H-PAY-SLIP-214](/kb/rules/h-pay-slip-2/#h-pay-slip-214)), see part 5.
 
@@ -316,18 +317,19 @@ The system must let HR pay arrears after a new salary structure takes effect in 
 1. Take all submitted slips of the employee starting on or after the arrear start, with no upper date ([H-PAY-SLIP-085](/kb/rules/h-pay-slip-1/#h-pay-slip-085)).
 2. Historical total per component: slip earning and deduction rows of components flagged for arrears, excluding rows from additional pay and variable tax rows ([H-PAY-SLIP-086](/kb/rules/h-pay-slip-1/#h-pay-slip-086)); benefit accrual rows of those slips ([H-PAY-SLIP-087](/kb/rules/h-pay-slip-1/#h-pay-slip-087)); plus submitted payroll corrections of those slips ([H-PAY-SLIP-088](/kb/rules/h-pay-slip-1/#h-pay-slip-088), [H-PAY-SLIP-089](/kb/rules/h-pay-slip-1/#h-pay-slip-089)).
 3. Reprice each historical slip with the new structure, its original dates and the days reversed by submitted corrections; attendance, leave and settings are read as they are now ([H-PAY-SLIP-090](/kb/rules/h-pay-slip-1/#h-pay-slip-090), [H-PAY-SLIP-390](/kb/rules/h-pay-slip-4/#h-pay-slip-390)).
-4. Sum the new amounts per component over all slips with the same exclusions ([H-PAY-SLIP-091](/kb/rules/h-pay-slip-1/#h-pay-slip-091)).
+4. Sum the new amounts per component (arrear-flagged only) over all slips: additional-pay rows are excluded from earnings and deductions, variable tax rows from deductions only ([H-PAY-SLIP-091](/kb/rules/h-pay-slip-1/#h-pay-slip-091)).
 5. difference = new total minus historical total, per component in each of earnings, deductions, accruals; keep strictly positive values only, unrounded ([H-PAY-SLIP-092](/kb/rules/h-pay-slip-1/#h-pay-slip-092)).
 
 - Reductions are never recovered and components present only in history are ignored ([H-PAY-SLIP-092](/kb/rules/h-pay-slip-1/#h-pay-slip-092)).
+- Refusals: no submitted slip found (including a blank employee or arrear start date), no usable arrear component history, no positive difference ([H-PAY-SLIP-085](/kb/rules/h-pay-slip-1/#h-pay-slip-085), [H-PAY-SLIP-089](/kb/rules/h-pay-slip-1/#h-pay-slip-089), [H-PAY-SLIP-092](/kb/rules/h-pay-slip-1/#h-pay-slip-092)).
 - Every validation, including submission, rebuilds the rows, so manual edits are lost ([H-PAY-SLIP-093](/kb/rules/h-pay-slip-1/#h-pay-slip-093)).
-- A preview for a cancelled slip with the same dates that carried a correction can cause a mismatch refusal ([H-PAY-SLIP-090](/kb/rules/h-pay-slip-1/#h-pay-slip-090)), see part 5.
+- A submitted correction tied to a cancelled slip with the same dates makes the reversed-days check fail and refuses the arrear ([H-PAY-SLIP-090](/kb/rules/h-pay-slip-1/#h-pay-slip-090)), see part 5.
 
 ### PAY-R-242 Arrear submission and cancellation
 
 - Needs at least one row ([H-PAY-SLIP-094](/kb/rules/h-pay-slip-1/#h-pay-slip-094)).
 - Each earning then deduction row (skipping zero) becomes its own submitted additive additional pay record on the pay date, referencing the arrear; a refusal there fails the submission ([H-PAY-SLIP-095](/kb/rules/h-pay-slip-1/#h-pay-slip-095)).
-- Each non-zero accrual row becomes a benefit ledger accrual dated today, referencing the arrear ([H-PAY-SLIP-096](/kb/rules/h-pay-slip-1/#h-pay-slip-096)). Design decision: the new system must let authorised payroll users record these entries, because in the source no role may create them ([H-PAY-SLIP-096](/kb/rules/h-pay-slip-1/#h-pay-slip-096)).
+- Each non-zero accrual row becomes a benefit ledger accrual dated today, referencing the arrear ([H-PAY-SLIP-096](/kb/rules/h-pay-slip-1/#h-pay-slip-096)). A ledger component other than Earning is refused ([H-PAY-SLIP-096](/kb/rules/h-pay-slip-1/#h-pay-slip-096)). Design decision: the new system must let authorised payroll users record these entries, because in the source no role may create them ([H-PAY-SLIP-096](/kb/rules/h-pay-slip-1/#h-pay-slip-096)).
 - Cancel is refused while generated additional pay records are still submitted; cancelling deletes the ledger entries ([H-PAY-SLIP-387](/kb/rules/h-pay-slip-4/#h-pay-slip-387), [H-PAY-SLIP-096](/kb/rules/h-pay-slip-1/#h-pay-slip-096)).
 
 ### Unpaid-leave reversal (payroll correction)
@@ -354,7 +356,7 @@ The system must let a user reverse unpaid days of a past slip ([H-PAY-SLIP-010](
 ### PAY-R-252 Correction submission and cancellation
 
 - Needs at least one row ([H-PAY-SLIP-105](/kb/rules/h-pay-slip-1/#h-pay-slip-105)).
-- Each earning then deduction row becomes a submitted additive additional pay record, including zero rows ([H-PAY-SLIP-106](/kb/rules/h-pay-slip-1/#h-pay-slip-106)). Non-zero accrual rows become benefit ledger accruals referencing the original slip ([H-PAY-SLIP-107](/kb/rules/h-pay-slip-1/#h-pay-slip-107)).
+- Each earning then deduction row becomes a submitted additive additional pay record, including zero rows ([H-PAY-SLIP-106](/kb/rules/h-pay-slip-1/#h-pay-slip-106)). Non-zero accrual rows become benefit ledger accruals that record the original slip and reference the correction ([H-PAY-SLIP-107](/kb/rules/h-pay-slip-1/#h-pay-slip-107)). A ledger component other than Earning is refused, and in the source only the Administrator passes this insert unless a site adds a custom permission ([H-PAY-SLIP-107](/kb/rules/h-pay-slip-1/#h-pay-slip-107)).
 - Cancel is refused while those records are submitted; cancel deletes the ledger rows ([H-PAY-SLIP-107](/kb/rules/h-pay-slip-1/#h-pay-slip-107), [H-PAY-SLIP-387](/kb/rules/h-pay-slip-4/#h-pay-slip-387)).
 - A later slip computation or arrear that passes reversal days must equal the submitted correction total for that period, else refuse ([H-PAY-SLIP-390](/kb/rules/h-pay-slip-4/#h-pay-slip-390)).
 

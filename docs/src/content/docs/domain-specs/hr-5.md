@@ -105,7 +105,7 @@ After a submitted claim is edited, the system must compare accounting dimensions
 
 ### HR-R-415 Cleaning references when a claim is deleted
 
-On deletion, after repost cleanup, the system must remove the claim's allocations from unreconciliation records, cancel submitted unreconciliation records for the claim and delete all of them, and delete draft serial or batch bundles and batches that reference it ([H-CLAIMS-LIFECYCLE-595](/kb/rules/h-claims-lifecycle-5/#h-claims-lifecycle-595)).
+On deletion, after repost cleanup, the system must remove the claim's allocations from unreconciliation records, cancel submitted unreconciliation records for the claim and delete all of them, and delete the non-submitted serial or batch bundles and all batches that reference it ([H-CLAIMS-LIFECYCLE-595](/kb/rules/h-claims-lifecycle-5/#h-claims-lifecycle-595)).
 
 ### HR-R-416 Signs of ledger amounts
 
@@ -175,7 +175,7 @@ For an outgoing payment ([H-CLAIMS-LIFECYCLE-308](/kb/rules/h-claims-lifecycle-3
 
 ### HR-R-424 Open-item (payment ledger) entries
 
-For each general ledger row on a receivable or payable account of the company the system must write an open-item entry ([H-CLAIMS-LIFECYCLE-320](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-320)):
+For each general ledger row of an expense claim on a receivable or payable account of the company the system must write an open-item entry ([H-CLAIMS-LIFECYCLE-320](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-320)):
 
 - amount (company and account currency) = debit - credit for receivable, credit - debit for payable;
 - carry party, project, cost centre, finance book, posting and due dates, currency, dimensions, remarks and voucher detail;
@@ -212,6 +212,8 @@ Before cancelling, the user must be shown what will happen and confirm (form) ([
 
 Only Active employees are offered on a log, and a claim can be created only from a submitted log (form) ([H-CLAIMS-LIFECYCLE-254](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-254)).
 
+Submitted claims are not cleaned up, and a log that a submitted document still links to cannot be cancelled; the refusal names that document ([H-CLAIMS-LIFECYCLE-253](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-253)).
+
 ### Onboarding and separation entry
 
 ### HR-R-429 Onboarding choices
@@ -241,7 +243,7 @@ The source contains these checklist behaviours in a class that is not connected 
 
 ### HR-R-433 Planning the checklist
 
-Planning needs a draft ([H-CLAIMS-LIFECYCLE-086](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-086)); no action is allowed on a cancelled onboarding ([H-CLAIMS-LIFECYCLE-088](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-088)).
+Planning needs a draft ([H-CLAIMS-LIFECYCLE-086](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-086)), except assigning or releasing, which is also allowed after submission ([H-CLAIMS-LIFECYCLE-089](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-089)); no action is allowed on a cancelled onboarding ([H-CLAIMS-LIFECYCLE-088](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-088)).
 
 | Action | Permission and state | Effect | Rules |
 |---|---|---|---|
@@ -274,7 +276,7 @@ Each action resynchronizes ([H-CLAIMS-LIFECYCLE-095](/kb/rules/h-claims-lifecycl
 ### HR-R-436 Activity constraints
 
 - No two non-Manual rows may have the same action and target type (fixed target for Create User, Appointment Letter, Create Employee and Set Roles; the row's reference type otherwise). The first repeat is refused, naming row, activity and checklist. An empty action is not treated as Manual here ([H-CLAIMS-LIFECYCLE-100](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-100)).
-- Actions with no fixed target, such as Assign, keep the supplied reference type without validation ([H-CLAIMS-LIFECYCLE-633](/kb/rules/h-claims-lifecycle-6/#h-claims-lifecycle-633)).
+- Actions other than Manual with no fixed target, such as Assign, keep the supplied reference type without validation ([H-CLAIMS-LIFECYCLE-633](/kb/rules/h-claims-lifecycle-6/#h-claims-lifecycle-633)).
 - A non-disclosure print format is acceptable only if it exists, is for onboarding and is enabled; nothing calls this check ([H-CLAIMS-LIFECYCLE-101](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-101)). Design decision: validate it when the format is chosen.
 
 ### Promotion entry
@@ -292,8 +294,8 @@ The recipient field is the employee's email. Only submitted, active salary struc
 
 ([H-CLAIMS-LIFECYCLE-130](/kb/rules/h-claims-lifecycle-2/#h-claims-lifecycle-130))
 
-- With structure and base present, cost counts as calculated. A structure change on a draft or a user's base change recalculates cost.
-- Missing structure or base clears the breakdown and a previously calculated cost; a typed cost is kept and the base is solved from it.
+- On refresh, with structure and base present, cost counts as calculated. A structure change on a draft or a user's base change recalculates cost.
+- Missing structure or base clears the breakdown and a previously calculated cost; a typed cost is kept and a solve of the base from it is attempted.
 - A draft with structure and a typed non-zero cost solves base and cost together, marks the cost calculated and alerts when the target was adjusted.
 - Late answers for changed inputs are ignored; a missing forward cost is 0; components are replaced by the returned rows or emptied.
 
@@ -313,7 +315,7 @@ Changing a payable amount sums the amounts, each rounded at row precision, and r
 
 ### HR-R-441 Seeded pay components and gratuity rules
 
-- Only when no component named Basic exists, seed the common set (Income Tax as the income tax deduction; Basic, Arrear, Leave Encashment earnings), then the country's set. Duplicates are ignored and one failure is logged without stopping others; a malformed data file fails before that handling ([H-CLAIMS-LIFECYCLE-258](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-258)).
+- Seed the common set (Income Tax as the income tax deduction; Basic, Arrear, Leave Encashment earnings) only when no component named Basic exists, then, in either case, the country's set. Duplicates are ignored and one failure is logged without stopping others; a malformed data file fails before that handling ([H-CLAIMS-LIFECYCLE-258](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-258)).
 - [India] Professional Tax (deduction exempt from income tax), Provident Fund (deduction, flagged taxable), House Rent Allowance, Basic, Arrear and Leave Encashment (taxable earnings). Earlier common records prevail ([H-CLAIMS-LIFECYCLE-261](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-261)). [India]
 - United Arab Emirates: three gratuity rules, exact completed years, minimum 1 year, fraction 0 for years 0 to 1 ([H-CLAIMS-LIFECYCLE-262](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-262)):
 
@@ -332,7 +334,7 @@ Changing a payable amount sums the amounts, each rounded at row precision, and r
 
 ### HR-R-443 Deleting a company
 
-Deleting a company removes, by direct delete without events, permission or status checks, the company's records of: component accounts, expense type accounts, salary structures and assignments, payroll periods, tax slabs, leave periods and policy assignments, and onboarding and separation templates, submitted ones included; child rows are not named ([H-CLAIMS-LIFECYCLE-267](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-267)). Company values that equal it in HR and payroll single settings records are blanked ([H-CLAIMS-LIFECYCLE-268](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-268)). Design decision: refuse deletion of a company that has submitted HR or payroll records, because this destroys them.
+Deleting a company removes, by direct delete without events, permission or status checks, the company's records of: component accounts, expense type accounts, salary structures and assignments, payroll periods, tax slabs, leave periods and policy assignments, and onboarding and separation templates, submitted ones included; child rows are not named ([H-CLAIMS-LIFECYCLE-267](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-267)). The company field of HR and payroll single settings records is blanked where it equals the deleted company ([H-CLAIMS-LIFECYCLE-268](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-268)). Design decision: refuse deletion of a company that has submitted HR or payroll records, because this destroys them.
 
 ### HR-R-444 Retirement date on birth date change
 
@@ -351,7 +353,7 @@ The overview shows one employee's own figures. It requires read permission on th
 | Current Fiscal Year (also any invalid choice) | fiscal start to the earlier of today and fiscal end; without a current fiscal year, today less 12 months to today |
 | Last 12 Months | first day of the month eleven months back to today |
 | This Quarter | first day of the calendar quarter to today |
-| Last Fiscal Year | the full company year covering the day before the current year start, if found |
+| Last Fiscal Year | the full company year covering the day before the current year start, if found; else as Current Fiscal Year |
 
 The result carries employee, company, company currency, period, dates and payroll access.
 
@@ -362,7 +364,7 @@ The result carries employee, company, company currency, period, dates and payrol
 
 ### HR-R-447 Attendance and leave figures
 
-- Attendance needs read access. From visible submitted rows of the window, of any company, count Present, Work From Home, Half Day, On Leave, Absent. days worked = present + home + 0.5 x half days whose other half is not Absent. working days = all of these except On Leave. rate = round(worked / working x 100, 1), empty with no working days ([H-CLAIMS-LIFECYCLE-288](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-288)). The window ends at the earlier of period end and today ([H-CLAIMS-LIFECYCLE-288](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-288)).
+- Attendance needs read access. From visible submitted rows of the window, of any company, count Present, Work From Home, Half Day, On Leave, Absent. days worked = present + home + 0.5 x half days whose other half is not Absent. working days = all of these except On Leave. rate = round(worked / working x 100, 1), empty with no working days ([H-CLAIMS-LIFECYCLE-288](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-288)). The window ends at the earlier of period end and today ([H-CLAIMS-LIFECYCLE-285](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-285)).
 - Leave needs read access to allocations. For current allocations, over the whole allocation period: taken = minus signed usage; pending requests; remaining = uncapped balance including manual expiry and excluding unused carried days past expiry. Round each type at float precision (2 if unset), sort by remaining descending, and total the rounded remaining and pending ([H-CLAIMS-LIFECYCLE-289](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-289)).
 - Open requests: visible drafts with status Open, any period or company: total days, count, and count starting on or before today ([H-CLAIMS-LIFECYCLE-291](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-291)).
 
@@ -435,7 +437,7 @@ Amounts are in company currency except advances, which keep the advance currency
 | HR-R-425 | [H-CLAIMS-LIFECYCLE-313](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-313), [H-CLAIMS-LIFECYCLE-652](/kb/rules/h-claims-lifecycle-6/#h-claims-lifecycle-652) | Submitting payment leaves advance rate |
 | HR-R-426 | [H-CLAIMS-LIFECYCLE-577](/kb/rules/h-claims-lifecycle-5/#h-claims-lifecycle-577), [H-CLAIMS-LIFECYCLE-578](/kb/rules/h-claims-lifecycle-5/#h-claims-lifecycle-578) | Zero values are copied |
 | HR-R-427 | [H-CLAIMS-LIFECYCLE-316](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-316), [H-CLAIMS-LIFECYCLE-317](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-317) | Nothing billed keeps margin |
-| HR-R-428 | [H-CLAIMS-LIFECYCLE-252](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-252), [H-CLAIMS-LIFECYCLE-254](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-254) | Claim with only vehicle rows is deleted |
+| HR-R-428 | [H-CLAIMS-LIFECYCLE-252](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-252), [H-CLAIMS-LIFECYCLE-254](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-254), [H-CLAIMS-LIFECYCLE-253](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-253) | Claim with only vehicle rows is deleted |
 | HR-R-429 | [H-CLAIMS-LIFECYCLE-065](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-065), [H-CLAIMS-LIFECYCLE-068](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-068) | Draft offer is not listed |
 | HR-R-430 | [H-CLAIMS-LIFECYCLE-066](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-066) | Removing template empties activities |
 | HR-R-431 | [H-CLAIMS-LIFECYCLE-081](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-081), [H-CLAIMS-LIFECYCLE-074](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-074), [H-CLAIMS-LIFECYCLE-102](/kb/rules/h-claims-lifecycle-1/#h-claims-lifecycle-102) | Empty submitted checklist is Completed |
@@ -454,7 +456,7 @@ Amounts are in company currency except advances, which keep the advance currency
 | HR-R-444 | [H-CLAIMS-LIFECYCLE-649](/kb/rules/h-claims-lifecycle-6/#h-claims-lifecycle-649) | Cleared birth date keeps old date |
 | HR-R-445 | [H-CLAIMS-LIFECYCLE-284](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-284) | Invalid choice means current fiscal year |
 | HR-R-446 | [H-CLAIMS-LIFECYCLE-286](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-286), [H-CLAIMS-LIFECYCLE-287](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-287) | Previous 0 gives empty change |
-| HR-R-447 | [H-CLAIMS-LIFECYCLE-288](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-288), [H-CLAIMS-LIFECYCLE-289](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-289), [H-CLAIMS-LIFECYCLE-291](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-291) | Half day with absent half adds 0 |
+| HR-R-447 | [H-CLAIMS-LIFECYCLE-288](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-288), [H-CLAIMS-LIFECYCLE-289](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-289), [H-CLAIMS-LIFECYCLE-291](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-291), [H-CLAIMS-LIFECYCLE-285](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-285) | Half day with absent half adds 0 |
 | HR-R-448 | [H-CLAIMS-LIFECYCLE-292](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-292), [H-CLAIMS-LIFECYCLE-293](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-293), [H-CLAIMS-LIFECYCLE-294](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-294) | Negative to-settle is excluded |
 | HR-R-449 | [H-CLAIMS-LIFECYCLE-297](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-297) | Slip shows base net |
 | HR-R-450 | [H-CLAIMS-LIFECYCLE-246](/kb/rules/h-claims-lifecycle-3/#h-claims-lifecycle-246) | Removing a row leaves totals |

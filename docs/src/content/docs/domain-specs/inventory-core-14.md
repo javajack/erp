@@ -30,7 +30,7 @@ Saving must create source and transfer fields on the chosen line type, or on eve
 Architecture-neutral requirement: adding a dimension must extend ledger and snapshot storage as well as the lines ([E-STK-ITEM-024](/kb/rules/e-stk-item-1/#e-stk-item-024), [E-STK-ITEM-025](/kb/rules/e-stk-item-1/#e-stk-item-025)).
 
 #### INV-R-806 Removing a dimension
-Deleting a dimension (after confirmation) must remove the source, to, from and rejected fields from the chosen type or all inventory types, and only the target field from the stock ledger and closing balance, bypassing permissions and deletion hooks ([E-STK-ITEM-020](/kb/rules/e-stk-item-1/#e-stk-item-020)). The source leaves the added section and column breaks behind ([E-STK-ITEM-020](/kb/rules/e-stk-item-1/#e-stk-item-020)). The restriction of INV-R-033 on deleting a used dimension applies.
+Deleting a dimension must remove the source, to, from and rejected fields from the chosen type or all inventory types, and only the target field from the stock ledger and closing balance, bypassing permissions and deletion hooks ([E-STK-ITEM-020](/kb/rules/e-stk-item-1/#e-stk-item-020)). The source leaves the added section and column breaks behind ([E-STK-ITEM-020](/kb/rules/e-stk-item-1/#e-stk-item-020)). The restriction of INV-R-033 on deleting a used dimension applies.
 
 ### 4.132 Item master: stored side effects
 
@@ -41,7 +41,7 @@ When the cleaning setting is on and the description differs from the item name, 
 With batch tracking, expiry and automatic batch creation all on, a shelf life of zero or fewer whole days must be refused ([E-STK-ITEM-044](/kb/rules/e-stk-item-1/#e-stk-item-044)).
 
 #### INV-R-809 What a variant takes from its template when loaded
-All template tax rows must be appended to the item's tax rows even when it has some; template reorder rows (warehouse, level, quantity, request type, without the group) are copied only when the item has none ([E-STK-ITEM-047](/kb/rules/e-stk-item-1/#e-stk-item-047)). For row defaulting the rule is narrower: a variant borrows template tax rows only when it has no tax row of its own, and reorder rows only together with them; the borrowed rows are not saved ([E-STK-ITEM-225](/kb/rules/e-stk-item-2/#e-stk-item-225)). The two disagree; see Open questions.
+All template tax rows must be appended to the item's tax rows even when it has some; template reorder rows (warehouse, level, quantity, request type, without the group) are copied only when the item has none ([E-STK-ITEM-047](/kb/rules/e-stk-item-1/#e-stk-item-047)). For row defaulting the rule is narrower: a variant borrows template tax rows only when it has no tax row of its own, and reorder rows only together with them and only when it has none; the borrowed rows are not saved ([E-STK-ITEM-225](/kb/rules/e-stk-item-2/#e-stk-item-225)). The two disagree; see Open questions.
 Row defaulting reads the item, then the company default rows of item, item group and brand, resolves the warehouse, and reads the request type of a saved Material Request when the context lacks it ([E-STK-ITEM-225](/kb/rules/e-stk-item-2/#e-stk-item-225)).
 
 #### INV-R-810 Derived copies of item data
@@ -55,7 +55,7 @@ After a new non-template item with a non-zero standard rate is inserted, the sys
 - The price passes normal validation and permissions; a refusal fails the item creation. A user who is not a system user is refused when an external rate must be fetched ([E-STK-ITEM-037](/kb/rules/e-stk-item-1/#e-stk-item-037)).
 
 #### INV-R-812 Remembering an income account
-When a selling document is validated, each line (in item code order) whose income account differs from the company default must record it as the item's company default: written only into an empty field of the first matching row, or as a new row; the item cache is cleared ([E-STK-ITEM-101](/kb/rules/e-stk-item-1/#e-stk-item-101)). It bypasses item validation and permissions.
+When a selling document is validated, each line (in item code order) whose income account differs from the company default must record it as the item's company default: written only into an empty field of the first matching row, or as a new row; the item cache is cleared ([E-STK-ITEM-101](/kb/rules/e-stk-item-1/#e-stk-item-101)).
 
 #### INV-R-813 Default row uniqueness
 A table of default rows must hold each company at most once, counting two rows without company as duplicates; this is checked before other default checks ([E-STK-ITEM-507](/kb/rules/e-stk-item-5/#e-stk-item-507)).
@@ -152,7 +152,7 @@ The item group and brand defaults are the first default row of each matching the
 ### 4.138 Transaction line lookup: row values
 
 #### INV-R-836 Initial row values
-A new row must carry code, name, trimmed description and image, warehouse, accounts, cost center, tracking flags, batch, unit and stock unit, fixed asset flag, transaction date, blanket flag, default bill and commission flag. Quantity and stock quantity start at the requested number, or 1.0 when zero or missing (negatives kept). All money fields and discount percentage start at zero; discount amount comes from the context. Minimum order quantity is returned only on Material Request, update stock only on sales and purchase invoices, supplier delivery only on sales orders and invoices, last purchase rate only on purchase orders. Weight comes from context else item; name, group, brand and stock unit are re-copied from the item ([E-STK-ITEM-228](/kb/rules/e-stk-item-2/#e-stk-item-228)).
+A new row must carry code, name, trimmed description and image, warehouse, accounts, cost center, tracking flags, batch, unit and stock unit, fixed asset flag, transaction date, blanket flag, default bill of materials and commission flag. Quantity and stock quantity start at the requested number, or 1.0 when zero or missing (negatives kept). All money fields and discount percentage start at zero; discount amount comes from the context. Minimum order quantity is returned only on Material Request, update stock only on sales and purchase invoices, supplier delivery only on sales orders and invoices, last purchase rate only on purchase orders. Weight comes from context else item; name, group, brand and stock unit are re-copied from the item ([E-STK-ITEM-228](/kb/rules/e-stk-item-2/#e-stk-item-228)).
 
 #### INV-R-837 Fixed asset expense account
 For a fixed asset item the account must be chosen before the normal chain: with capital work in progress accounting on the asset category, the category's work-in-progress account for the company, else the company's, else refuse (on sales documents too); otherwise only on Purchase Invoice, Purchase Receipt, Purchase Order and Material Request the category's fixed asset account; when empty, the normal expense selection applies ([E-STK-ITEM-226](/kb/rules/e-stk-item-2/#e-stk-item-226)).
@@ -172,11 +172,12 @@ The requested-unit view of the latest purchase is: the newest of the newest Purc
 A named manufacturer supplies the part number; without a mapping or part number both fields are cleared; with no manufacturer the item defaults are copied ([E-STK-ITEM-233](/kb/rules/e-stk-item-2/#e-stk-item-233)). The row barcode is set only when the item has exactly one. Total weight = weight per unit x stock quantity, unrounded ([E-STK-ITEM-234](/kb/rules/e-stk-item-2/#e-stk-item-234)).
 
 #### INV-R-842 Party item codes and withholding
-On selling with a customer the customer item code is cleared first; a quotation to a non-customer stops; else the first row for the customer, else the first row for the customer group provided it names no customer. On buying the first supplier row gives the part number ([E-STK-ITEM-261](/kb/rules/e-stk-item-3/#e-stk-item-261)).
+On selling with a customer the customer item code is cleared first; a quotation to a non-customer stops; else the first row for the customer, else the first row for the customer group provided it names no customer. On buying with a supplier the first row for that supplier gives the part number, else it is empty ([E-STK-ITEM-261](/kb/rules/e-stk-item-3/#e-stk-item-261)).
 The withholding category on sales and purchase invoices is the item's selling or buying category, else the party's; it is written even when empty ([E-STK-ITEM-262](/kb/rules/e-stk-item-3/#e-stk-item-262)).
 
 #### INV-R-843 Point of sale overrides
 With a customer and a point-of-sale flag, the profile's income account, cost center, warehouse and expense account must replace the row values when set (the lookup forces overrides), and the warehouse's actual quantity including children is returned; the invoice setup fills only empty fields when validating ([E-STK-ITEM-263](/kb/rules/e-stk-item-3/#e-stk-item-263)). This replaces a fixed asset account chosen earlier.
+- When a profile is already cached for the request and none is passed, a later row gets no overrides ([E-STK-ITEM-263](/kb/rules/e-stk-item-3/#e-stk-item-263)).
 
 #### INV-R-844 Subcontracted, material request and blanket fields
 - A subcontracted row takes the given bill of materials, else the default ([E-STK-ITEM-516](/kb/rules/e-stk-item-5/#e-stk-item-516)). The default bill is one active, default, submitted bill of the item (any company), else of its template ([E-STK-ITEM-272](/kb/rules/e-stk-item-3/#e-stk-item-272)).
@@ -184,7 +185,7 @@ With a customer and a point-of-sale flag, the profile's income account, cost cen
 - Blanket order search runs only on rows flagged against a blanket order; a match writes order and rate, no match clears the order and sets rate 0 ([E-STK-ITEM-520](/kb/rules/e-stk-item-5/#e-stk-item-520)).
 
 #### INV-R-845 Selecting a blanket order
-Candidates are submitted blanket orders of the company with a row for the item where ordered quantity &lt; quantity x (1 + allowance / 100), strictly; allowance from the selling settings for sales order and quotation, else buying settings. Sales order and quotation use Selling orders of the customer (for a quotation derived from its party), purchase order uses Purchasing orders of the supplier; other documents have no type or party filter. Optional order name, currency and date within validity apply. The earliest end date, then name, wins ([E-STK-ITEM-276](/kb/rules/e-stk-item-3/#e-stk-item-276)).
+Candidates are submitted blanket orders of the company with a row for the item where ordered quantity &lt; the blanket row quantity x (1 + allowance / 100), strictly; allowance from the selling settings for sales order and quotation, else buying settings. Sales order and quotation use Selling orders of the customer (for a quotation derived from its party), purchase order uses Purchasing orders of the supplier; other documents have no type or party filter. Optional order name, currency and date within validity apply. The earliest end date, then name, wins ([E-STK-ITEM-276](/kb/rules/e-stk-item-3/#e-stk-item-276)).
 
 ### 4.139 Transaction line lookup: valuation and quantities
 
@@ -193,7 +194,7 @@ A supplied group warehouse gives 0. A stock item takes the balance rate of item 
 For sales orders and quotations an item with an enabled product bundle is valued as the sum of component rate x component quantity x unit factor (1 when none), unrounded ([E-STK-ITEM-215](/kb/rules/e-stk-item-2/#e-stk-item-215)).
 
 #### INV-R-847 Balances shown on a line
-For a stock item: a Material Transfer request shows the source warehouse only, and zeros without permission on it; other rows with a warehouse sum it and its descendants and add a company total when the line type shows one; without warehouse nothing is added ([E-STK-ITEM-224](/kb/rules/e-stk-item-2/#e-stk-item-224)). The direct enquiry requires item select permission and permission on a supplied warehouse, sums projected, actual and reserved quantity (descendants when asked, zeros without warehouse) and adds the company's actual total, which is empty when there are no balances ([E-STK-ITEM-267](/kb/rules/e-stk-item-3/#e-stk-item-267)).
+For a stock item: a Material Transfer request shows the source warehouse only, and zeros without permission on it; other rows with a warehouse sum it and its descendants and add a company total when the line type shows one; without warehouse nothing is added ([E-STK-ITEM-224](/kb/rules/e-stk-item-2/#e-stk-item-224)). The direct enquiry requires item select permission and permission on a supplied warehouse, sums projected, actual and reserved quantity (descendants when asked, zeros without warehouse) and, when a company is given, adds the company's actual total, which is empty when there are no balances ([E-STK-ITEM-267](/kb/rules/e-stk-item-3/#e-stk-item-267)).
 The batch quantity on a line requires warehouse permission (even without batch) and batch select permission; it sums uncancelled bundle entries of enabled unexpired batches less point-of-sale and reservation holds, dropping non-positive results, so an expired batch shows zero ([E-STK-ITEM-268](/kb/rules/e-stk-item-3/#e-stk-item-268)).
 
 #### INV-R-848 Stock quantity and packed quantities
@@ -213,7 +214,7 @@ The single read returns name, price, unit, packing unit and party of matching pr
 The batch price is the price whose batch equals the context batch (party filter, then without parties), returned only when its unit equals the requested unit exactly and the first item is not free; otherwise 0; no exchange or unit conversion ([E-STK-ITEM-254](/kb/rules/e-stk-item-3/#e-stk-item-254)).
 
 #### INV-R-852 Re-applying a price list
-The request is validated, currency and exchange rate resolved once, and each row priced on its own copy. In document mode only existing row fields except name are updated ([E-STK-ITEM-269](/kb/rules/e-stk-item-3/#e-stk-item-269)). Server documents re-apply on a conversion factor change, except Material Request ([E-STK-ITEM-269](/kb/rules/e-stk-item-3/#e-stk-item-269)).
+The request is validated, currency and exchange rate resolved once, and each row priced on its own copy. In document mode only existing row fields except name and document type are updated ([E-STK-ITEM-269](/kb/rules/e-stk-item-3/#e-stk-item-269)). Server documents re-apply on a conversion factor change, except Material Request; in the source that call passes the context under a keyword the function does not accept ([E-STK-ITEM-269](/kb/rules/e-stk-item-3/#e-stk-item-269)).
 Per row: factor = row factor, else the item factor (default 1), stock quantity = quantity x factor unrounded. A locked row copies source rates and gets no pricing rules. With a price list but no list exchange rate, a row whose item or template has any price (even zero) is left unchanged; else it gets an empty result. Other rows take the list price (INV-R-039); a missing price leaves the value; rules then apply ([E-STK-ITEM-270](/kb/rules/e-stk-item-3/#e-stk-item-270)).
 
 #### INV-R-853 Exchange rate of the transaction
@@ -228,8 +229,8 @@ A removed Rate rule refetches the list price (with the selling fallback); if non
 
 #### INV-R-856 Order of applying rules
 Coupon rules not matching the context coupon and suggestion rules are skipped; validate-only rules change nothing. Product rules apply as met; over price rules: all rate rules, then margins, then discounts. When applying rules supply no margin, the margin is cleared ([E-STK-ITEM-503](/kb/rules/e-stk-item-5/#e-stk-item-503)).
-A rate rule with the document currency and a non-zero rate replaces the list rate (x factor when its unit differs); every rate rule sets discount percentage 0 and clears a discount amount that came from the last purchase. Percentage margins apply in any currency, amount margins only in the same one; a later margin replaces unless multiple rules are allowed and a margin exists, in which case mixed types are combined as an amount (percentage margin = list rate x percent / 100) ([E-STK-ITEM-504](/kb/rules/e-stk-item-5/#e-stk-item-504)).
-Discounts apply to the list rate plus margin: amounts add; a percentage converts on that base, first less accumulated discount when the rule applies on the discounted rate; percentage = total discount / margin-adjusted rate x 100; with a zero base each value goes to its own field; any flat-amount rule finally sets the percentage to 0. No intermediate rounding ([E-STK-ITEM-505](/kb/rules/e-stk-item-5/#e-stk-item-505)).
+A rate rule with the document currency and a non-zero rate replaces the list rate (x factor when its unit differs); every rate rule sets discount percentage 0 and clears a discount amount that came from the last purchase. Percentage margins apply in any currency, amount margins only in the same one; a later margin replaces unless multiple rules are allowed and a margin exists, in which case the margins are added, mixed types being combined as an amount (percentage margin = list rate x percent / 100) ([E-STK-ITEM-504](/kb/rules/e-stk-item-5/#e-stk-item-504)).
+Discounts apply to the list rate plus margin: amounts add; a percentage converts on that base, first less accumulated discount when the rule applies on the discounted rate; percentage = total discount / margin-adjusted rate x 100; with a zero base each value goes to its own field; any non-zero flat-amount rule finally sets the percentage to 0. No intermediate rounding ([E-STK-ITEM-505](/kb/rules/e-stk-item-5/#e-stk-item-505)).
 
 #### INV-R-857 Row tax map and desk refresh
 The row tax map starts from the document tax rows not added by item templates (account to rate); the selected template's rows for accounts of the document company set or override, with not-applicable marked; a supplied template needs select permission on the public call ([E-STK-ITEM-241](/kb/rules/e-stk-item-3/#e-stk-item-241)). A rate change on a row with a non-zero rate re-selects its tax template, an empty answer clearing it ([E-STK-ITEM-518](/kb/rules/e-stk-item-5/#e-stk-item-518)). A template change fetches the map, adds missing tax rows and recalculates; clearing gives an empty map; editing tax rates or loading a tax template rebuilds the maps ([E-STK-ITEM-519](/kb/rules/e-stk-item-5/#e-stk-item-519)).
@@ -241,7 +242,7 @@ Automatic selection runs only when automatic outward bundles are on, there is no
 
 #### INV-R-859 Batch selection
 All available batches are read and, with a document, quantities taken by its rows deducted: items and current packed items of the picking warehouse or none, batch rows by stock quantity, bundle rows per entry; round, subtract, round at entry precision, drop non-positive ([E-STK-ITEM-220](/kb/rules/e-stk-item-2/#e-stk-item-220)). Only the first remaining batch in picking order is tested; it is chosen if it covers the quantity, else none, even if a later one would ([E-STK-ITEM-219](/kb/rules/e-stk-item-2/#e-stk-item-219)).
-Balances come from bundle and legacy rows of enabled unexpired batches as of today, less point-of-sale and reservation holds, positive only, summed across warehouses; a sales order with reserved batches limits to them ([E-STK-ITEM-455](/kb/rules/e-stk-item-4/#e-stk-item-455)).
+Balances come from bundle and legacy rows of enabled unexpired batches of the item in the context warehouse as of today, less point-of-sale and reservation holds, positive only, summed across warehouses; a sales order with reserved batches limits to them ([E-STK-ITEM-455](/kb/rules/e-stk-item-4/#e-stk-item-455)).
 On a chosen batch, actual batch quantity is set to the requested quantity, and unless rate locked a non-zero batch price overwrites rate and list rate without conversion ([E-STK-ITEM-217](/kb/rules/e-stk-item-2/#e-stk-item-217)).
 
 #### INV-R-860 Serial selection
@@ -277,7 +278,7 @@ Not for adjustment entries or reconciliations generated by a standard cost. For 
 3. With a cost, when the rate differs from the one effective on the posting date, every warehouse of the company holding stock of the item must be on the document; missing ones are listed.
 
 #### INV-R-868 Reconciliation creating a cost
-Before bundles and stock posting, for each item with Standard Cost and non-zero rate (once per item): when a cost exists and the effective rate equals the row rate after rounding, nothing happens; else a cost is created and submitted with the posting date and this reconciliation as origin, under the user's permissions ([E-STK-ITEM-478](/kb/rules/e-stk-item-4/#e-stk-item-478)). It precedes posting so a first cost passes the no-earlier-stock check; see INV-R-046.
+Except for adjustment entries and reconciliations generated by a standard cost, before bundles and stock posting, for each item with Standard Cost and non-zero rate (once per item): when a cost exists and the effective rate equals the row rate after rounding, nothing happens; else a cost is created and submitted with the posting date and this reconciliation as origin, under the user's permissions ([E-STK-ITEM-478](/kb/rules/e-stk-item-4/#e-stk-item-478)). It precedes posting so a first cost passes the no-earlier-stock check; see INV-R-046.
 
 #### INV-R-869 Cancelling a reconciliation
 Cancellation must build one reversal per line, plus one more when old and new bundles both exist, negating the amount difference ([E-STK-ITEM-483](/kb/rules/e-stk-item-5/#e-stk-item-483)):

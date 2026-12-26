@@ -72,62 +72,70 @@ A plan must have ordered dates. Each row's positions are vacancies plus active e
 
 ### HR-R-302 Requisition [single pass]
 A requisition records designation, positions, expected pay and requester. A similar open requisition gives a warning only. An opening can be created from it or linked to it, and time to fill runs from posting to completion. (H-RECRUIT-PERF-119, H-RECRUIT-PERF-120, H-RECRUIT-PERF-434, H-RECRUIT-PERF-435, H-RECRUIT-PERF-436, H-RECRUIT-PERF-437, H-RECRUIT-PERF-438)
+- Negative positions or expected pay are refused, and a Filled requisition requires a completion date. (H-RECRUIT-PERF-119, H-RECRUIT-PERF-120)
 
 ### HR-R-303 Opening [single pass]
-An opening must attach the staffing plan active today and be refused when the planned positions are no more than active employees plus other open openings. Closing clears the closing date and records when it closed; reopening clears that. Closing dates must not precede posting. A daily job closes expired openings. Closing marks a linked requisition Filled. Publishing gives a public page with a route. (H-RECRUIT-PERF-424, H-RECRUIT-PERF-425, H-RECRUIT-PERF-426, H-RECRUIT-PERF-428, H-RECRUIT-PERF-429, H-RECRUIT-PERF-430, H-RECRUIT-PERF-431, H-RECRUIT-PERF-432, H-RECRUIT-PERF-270)
+An opening that is not Closed and names no staffing plan must attach the one active today, if any; with a plan and planned vacancies it is refused when the planned positions are no more than active employees plus other open openings. Closing clears the closing date and records when it closed; reopening clears that. Closing dates must not precede posting. A daily job closes expired openings. Closing marks a linked requisition Filled. Publishing gives a public page with a route. (H-RECRUIT-PERF-424, H-RECRUIT-PERF-425, H-RECRUIT-PERF-426, H-RECRUIT-PERF-428, H-RECRUIT-PERF-429, H-RECRUIT-PERF-430, H-RECRUIT-PERF-431, H-RECRUIT-PERF-432, H-RECRUIT-PERF-270)
 
 ### Applicants, referrals and interviews
 
 ### HR-R-310 Applicant [single pass]
-An applicant needs a valid email when given. A web application needs a published open opening; a closed opening refuses all; an opening may refuse a second application from the same email. A web applicant defaults to the website source. (H-RECRUIT-PERF-386, H-RECRUIT-PERF-387, H-RECRUIT-PERF-388)
+An applicant needs a valid email when given. A web application naming an opening needs it to exist, be published and be open; a closed opening refuses all; an opening may refuse a second application from the same email. A web applicant defaults to the website source. (H-RECRUIT-PERF-386, H-RECRUIT-PERF-387, H-RECRUIT-PERF-388)
 
 ### HR-R-311 Referral [single pass]
-The referrer must be active and the candidate email unique among live referrals. Saving sets Pending; creating an applicant sets In Process; the applicant's status is copied back. An accepted, bonus-eligible referral may draft one additional earning for the referrer. Design decision: keep the status stable on later saves and refuse a second applicant, because the source resets to Pending and checks neither. (H-RECRUIT-PERF-185, H-RECRUIT-PERF-331, H-RECRUIT-PERF-332, H-RECRUIT-PERF-333, H-RECRUIT-PERF-335, H-RECRUIT-PERF-336, H-RECRUIT-PERF-389)
+The referrer must be active and the candidate email unique among live referrals. Saving sets Pending; creating an applicant sets In Process; the applicant's status then updates it (Accepted and Rejected are copied; Open, Replied and Hold give In Process; Shortlisted changes nothing). An accepted, bonus-eligible referral may draft one additional earning for the referrer. Design decision: keep the status stable on later saves and refuse a second applicant, because the source resets to Pending and checks neither. (H-RECRUIT-PERF-185, H-RECRUIT-PERF-331, H-RECRUIT-PERF-332, H-RECRUIT-PERF-333, H-RECRUIT-PERF-335, H-RECRUIT-PERF-336, H-RECRUIT-PERF-389)
 
 ### HR-R-312 Interview [single pass]
-An interview must match the applicant's designation and must not repeat a submitted interview of the same type. Only Cleared or Rejected submits, and the applicant status update is offered. A draft may be rescheduled with mail to interviewers and applicant. (H-RECRUIT-PERF-358, H-RECRUIT-PERF-359, H-RECRUIT-PERF-360, H-RECRUIT-PERF-361, H-RECRUIT-PERF-362, H-RECRUIT-PERF-363, H-RECRUIT-PERF-392, H-RECRUIT-PERF-393)
+An interview must match the applicant's designation and must not repeat a submitted interview of the same applicant and type. Only Cleared or Rejected submits, and the applicant status update is offered. A draft may be rescheduled with mail to interviewers and applicant. (H-RECRUIT-PERF-358, H-RECRUIT-PERF-359, H-RECRUIT-PERF-360, H-RECRUIT-PERF-361, H-RECRUIT-PERF-362, H-RECRUIT-PERF-363, H-RECRUIT-PERF-392, H-RECRUIT-PERF-393)
 
 ### HR-R-313 Feedback [single pass]
-Only a listed interviewer may give feedback, one submitted per interview, not before the interview date, and only as themselves. The interview average is the mean of submitted feedback averages. (H-RECRUIT-PERF-373, H-RECRUIT-PERF-376, H-RECRUIT-PERF-377, H-RECRUIT-PERF-378, H-RECRUIT-PERF-379, H-RECRUIT-PERF-380)
+Only a listed interviewer may give feedback, one submitted per interviewer and interview, submitted not before the interview date; the call that submits feedback from the interview accepts only the signed-in interviewer. The interview average is the mean of submitted feedback averages. (H-RECRUIT-PERF-373, H-RECRUIT-PERF-376, H-RECRUIT-PERF-377, H-RECRUIT-PERF-378, H-RECRUIT-PERF-379, H-RECRUIT-PERF-380)
+- A feedback average divides by all skill rows, including unrated ones. (H-RECRUIT-PERF-379)
 
 ### HR-R-314 Reminders [single pass]
-When enabled, the system must mail interviewers and applicant before pending interviews and remind interviewers daily of missing feedback. (H-RECRUIT-PERF-366, H-RECRUIT-PERF-370, H-RECRUIT-PERF-371)
+When enabled, the system must mail interviewers and applicant before pending interviews and remind interviewers daily of missing feedback for interviews under review. (H-RECRUIT-PERF-366, H-RECRUIT-PERF-370, H-RECRUIT-PERF-371)
 
 ### Offers and letters
 
 ### HR-R-320 Offer checks [single pass]
-There must be one live offer per applicant email. When the vacancy check is on and a submitted plan covers the offer date, refuse if vacancies are used up. Design decision: do not count rejected or cancelled offers against vacancies, because the source counts all. (H-RECRUIT-PERF-397, H-RECRUIT-PERF-402, H-RECRUIT-PERF-403, H-RECRUIT-PERF-404)
+There must be one live offer per applicant email. When the vacancy check is on and a submitted plan of the company for the designation covers the offer date, refuse if its vacancies are used up by submitted offers of that designation and company dated within the plan period. Design decision: do not count rejected or cancelled offers against vacancies, because the source counts all. (H-RECRUIT-PERF-397, H-RECRUIT-PERF-402, H-RECRUIT-PERF-403, H-RECRUIT-PERF-404)
 
 ### HR-R-321 Offer pay breakup [single pass]
 With a salary structure and a basis, pay must be simulated for a would-be employee: solve the base for a target cost, or derive cost and gross from the base. Recompute only when inputs change, so a saved breakup keeps its figures. Gross is annual earnings over pay periods. (H-RECRUIT-PERF-408, H-RECRUIT-PERF-409, H-RECRUIT-PERF-410, H-RECRUIT-PERF-411, H-RECRUIT-PERF-412, H-RECRUIT-PERF-414, H-RECRUIT-PERF-415, H-RECRUIT-PERF-416, H-RECRUIT-PERF-417, H-RECRUIT-PERF-418)
+- Without a structure or basis, gross is zero and the breakup empty; cost is also zeroed when a structure is chosen without a basis. (H-RECRUIT-PERF-408)
 
 ### HR-R-322 Offer terms and response [single pass]
-Leave allocations come from the leave policy without unpaid types; weekly offs and holiday count from the holiday calendar, kept if typed by hand unless the calendar changes. A sent email moves a submitted offer to Awaiting Response. Accepted or Rejected copies to the applicant. An employee record can be prepared from an offer or applicant. Design decision: require Accepted for that, because the source checks no status. (H-RECRUIT-PERF-398, H-RECRUIT-PERF-399, H-RECRUIT-PERF-400, H-RECRUIT-PERF-401, H-RECRUIT-PERF-405, H-RECRUIT-PERF-390, H-RECRUIT-PERF-407, H-RECRUIT-PERF-421, H-RECRUIT-PERF-422)
+Leave allocations come from the leave policy without unpaid types; weekly offs and holiday count from the holiday calendar, kept if typed by hand unless the calendar changes. A sent email to the applicant, by a user with email permission on the offer, moves a submitted Ready to Send offer to Awaiting Response. Accepted or Rejected copies to the applicant. An employee record can be prepared from an offer or applicant. Design decision: require Accepted for that, because the source checks no status. (H-RECRUIT-PERF-398, H-RECRUIT-PERF-399, H-RECRUIT-PERF-400, H-RECRUIT-PERF-401, H-RECRUIT-PERF-405, H-RECRUIT-PERF-390, H-RECRUIT-PERF-407, H-RECRUIT-PERF-421, H-RECRUIT-PERF-422)
 
 ### HR-R-323 Appointment letter [single pass]
-A letter takes its body from the chosen or default template (only one default), its shift from the latest active assignment or default shift, and working hours as the clock difference modulo 24 hours to 2 decimals. Placeholders are filled in the printed copy only, escaped. (H-RECRUIT-PERF-271, H-RECRUIT-PERF-273, H-RECRUIT-PERF-274, H-RECRUIT-PERF-275, H-RECRUIT-PERF-276, H-RECRUIT-PERF-277, H-RECRUIT-PERF-278, H-RECRUIT-PERF-283)
+A letter takes its body from the chosen or default template (only one default), its shift from the latest Active submitted assignment covering the appointment date or else the default shift, and working hours as the clock difference modulo 24 hours to 2 decimals (on save only when empty or zero). Placeholders are filled in the printed copy only, escaped. (H-RECRUIT-PERF-271, H-RECRUIT-PERF-273, H-RECRUIT-PERF-274, H-RECRUIT-PERF-275, H-RECRUIT-PERF-276, H-RECRUIT-PERF-277, H-RECRUIT-PERF-278, H-RECRUIT-PERF-283)
 
 ### Performance
 
 ### HR-R-330 Cycle [single pass]
 A cycle selects active employees by department, branch and designation with each designation's template, creates one draft appraisal each (in the background above 30), cannot change its scoring method once appraisals exist, and completes only when none is draft. A completed cycle blocks appraisals, feedback and goals. (H-RECRUIT-PERF-305, H-RECRUIT-PERF-306, H-RECRUIT-PERF-307, H-RECRUIT-PERF-308, H-RECRUIT-PERF-309, H-RECRUIT-PERF-310, H-RECRUIT-PERF-311)
+- A cycle ending before it starts is refused. Creating appraisals is refused with no appraisees or when one has no template; an employee whose appraisal is a duplicate is skipped. (H-RECRUIT-PERF-305, H-RECRUIT-PERF-308, H-RECRUIT-PERF-309)
 
 ### HR-R-331 Appraisal [single pass]
-One live appraisal per employee per cycle or overlapping period, active employee only, and each weight table must total 100 after rounding to 2 decimals. Scores are in "Calculations in full". (H-RECRUIT-PERF-286, H-RECRUIT-PERF-287, H-RECRUIT-PERF-288, H-RECRUIT-PERF-289, H-RECRUIT-PERF-292, H-RECRUIT-PERF-293, H-RECRUIT-PERF-294, H-RECRUIT-PERF-295, H-RECRUIT-PERF-296, H-RECRUIT-PERF-297, H-RECRUIT-PERF-315)
+One live appraisal per employee per cycle or overlapping period, not for an Inactive employee, and each non-empty weight table must total 100 after rounding to 2 decimals. Scores are in "Calculations in full". (H-RECRUIT-PERF-286, H-RECRUIT-PERF-287, H-RECRUIT-PERF-288, H-RECRUIT-PERF-289, H-RECRUIT-PERF-292, H-RECRUIT-PERF-293, H-RECRUIT-PERF-294, H-RECRUIT-PERF-295, H-RECRUIT-PERF-296, H-RECRUIT-PERF-297, H-RECRUIT-PERF-315)
+- A manual goal score above the number of rating stars is refused. (H-RECRUIT-PERF-293)
 
 ### HR-R-332 Goals [single pass]
 A child goal must share employee, key result area and cycle with its parent; end not before start; progress at most 100 (Design decision: also at least 0). Parent progress is the mean of non-archived children and rolls up the tree and into the appraisal. Only System Manager, HR Manager and HR User may change others' goals. Design decision: do not rewrite submitted appraisals, because the source does. (H-RECRUIT-PERF-266, H-RECRUIT-PERF-337, H-RECRUIT-PERF-338, H-RECRUIT-PERF-339, H-RECRUIT-PERF-340, H-RECRUIT-PERF-341, H-RECRUIT-PERF-342, H-RECRUIT-PERF-343, H-RECRUIT-PERF-344, H-RECRUIT-PERF-345, H-RECRUIT-PERF-348, H-RECRUIT-PERF-300)
+- Saving is refused for an Inactive employee or a goal on a Completed cycle. (H-RECRUIT-PERF-338)
 
 ### HR-R-333 Performance feedback [single pass]
 A reviewer must be the signed-in employee unless authorised, must not review themselves, and both must be active. Feedback submission and cancellation update the appraisal's average and final score. (H-RECRUIT-PERF-325, H-RECRUIT-PERF-326, H-RECRUIT-PERF-327, H-RECRUIT-PERF-328, H-RECRUIT-PERF-329, H-RECRUIT-PERF-298, H-RECRUIT-PERF-301)
+- Feedback is refused when the appraisal belongs to another employee, the rating weightages do not total 100, or the cycle is Completed. (H-RECRUIT-PERF-325, H-RECRUIT-PERF-327)
 
 ### Training
 
 ### HR-R-340 Event and feedback [single pass]
 An event must end after it starts. Only an attendee of a submitted event who was not absent may give feedback; submitting marks the attendee Feedback Submitted. (H-RECRUIT-PERF-453, H-RECRUIT-PERF-454, H-RECRUIT-PERF-456, H-RECRUIT-PERF-457)
+- Cancelling feedback sets the attendee to Completed, whatever the status was before. (H-RECRUIT-PERF-457)
 
 ### HR-R-341 Result [single pass]
-One live result per submitted event. Submitting completes the event, which completes present attendees; rescheduling returns them to Open. Design decision: refuse duplicate feedback per attendee, because the source does not check. (H-RECRUIT-PERF-455, H-RECRUIT-PERF-458, H-RECRUIT-PERF-459, H-RECRUIT-PERF-460, H-RECRUIT-PERF-461)
+One live result per submitted event. Submitting completes the event, which completes present attendees who have not submitted feedback; rescheduling returns them to Open. Design decision: refuse duplicate feedback per attendee, because the source does not check. (H-RECRUIT-PERF-455, H-RECRUIT-PERF-458, H-RECRUIT-PERF-459, H-RECRUIT-PERF-460, H-RECRUIT-PERF-461)
 
 ### Actions offered by the forms
 
@@ -140,7 +148,7 @@ A pending submitted referral may be rejected or turned into an applicant. A refe
 A manual goal score above 5 must be refused. Staffing vacancies must not be set below current openings. A new offer takes the latest holiday calendar and leave policy, and a letter the default template. Opening templates copy their fields into an opening. (H-RECRUIT-PERF-158, H-RECRUIT-PERF-168, H-RECRUIT-PERF-228, H-RECRUIT-PERF-245, H-RECRUIT-PERF-255)
 
 ### HR-R-347 Cycle and goal actions [single pass]
-Appraisals can be created on any cycle not Completed; a cycle can be started, completed after confirmation, and reopened from Completed. Goals can be archived, closed, reopened and unarchived. Bulk actions skip group goals and accept only allowed current statuses. (H-RECRUIT-PERF-171, H-RECRUIT-PERF-173, H-RECRUIT-PERF-188, H-RECRUIT-PERF-192, H-RECRUIT-PERF-193)
+Appraisals can be created on any cycle not Completed; a cycle can be started, completed after confirmation, and reopened from Completed. Goals that are not Completed can be archived, closed, reopened and unarchived. Bulk actions skip group goals and accept only allowed current statuses. (H-RECRUIT-PERF-171, H-RECRUIT-PERF-173, H-RECRUIT-PERF-188, H-RECRUIT-PERF-192, H-RECRUIT-PERF-193)
 
 ### Grievances, documents, notices and settings
 
@@ -151,10 +159,11 @@ A user may raise for another only with an authorised role. Cause is required whe
 A document holds type, number, expiry, due and verification dates and a status of Pending, Submitted, Verified or Rejected. Types state whether they are required, numbered or expiring. (H-RECRUIT-PERF-029, H-RECRUIT-PERF-030, H-RECRUIT-PERF-032)
 
 ### HR-R-352 Notices and approver search [single pass]
-Notifications are visible only to their recipient (and administrators) and are pushed to the device without blocking on failure. Approver search offers the employee's approver first, then department and ancestor approvers, to permitted users. (H-RECRUIT-PERF-316, H-RECRUIT-PERF-317, H-RECRUIT-PERF-318, H-RECRUIT-PERF-319, H-RECRUIT-PERF-320, H-RECRUIT-PERF-321, H-RECRUIT-PERF-439, H-RECRUIT-PERF-440, H-RECRUIT-PERF-442)
+Notifications are visible only to their recipient (and System Managers) and are pushed to the device without blocking on failure. Approver search offers the employee's approver (when enabled) and department and ancestor approvers, in no guaranteed order, to permitted users. (H-RECRUIT-PERF-316, H-RECRUIT-PERF-317, H-RECRUIT-PERF-318, H-RECRUIT-PERF-319, H-RECRUIT-PERF-320, H-RECRUIT-PERF-321, H-RECRUIT-PERF-439, H-RECRUIT-PERF-440, H-RECRUIT-PERF-442)
+- The approver search is refused when no approver is found. (H-RECRUIT-PERF-321)
 
 ### HR-R-353 Settings checks [single pass]
-Retirement age must not exceed 100. Changing reminder frequency must warn about a gap. (H-RECRUIT-PERF-354, H-RECRUIT-PERF-355, H-RECRUIT-PERF-356)
+Retirement age must not exceed 100. A reminder frequency change that would leave a gap must be stopped with a warning until confirmed. (H-RECRUIT-PERF-354, H-RECRUIT-PERF-355, H-RECRUIT-PERF-356)
 
 ## Calculations in full
 

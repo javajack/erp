@@ -1,0 +1,151 @@
+{"id":"HR-R-001","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-002","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-003","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-004","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-010","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-011","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-012","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-013","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-014","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-015","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-016","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-017","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-018","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"added first-line replacement"}
+{"id":"HR-R-019","file":"hr.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"policy-assignment condition; type maximum applies to yearly too"}
+{"id":"HR-R-020","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-021","file":"hr.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added missing policy/type refusal (audit B)"}
+{"id":"HR-R-022","file":"hr.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"HR-R-023","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"carry condition; maximum only when set; added predecessor counter write"}
+{"id":"HR-R-024","file":"hr.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"no-period fallback window"}
+{"id":"HR-R-025","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"expiry days only when set; added permission refusal"}
+{"id":"HR-R-026","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"comparison uses pre-recalculation total"}
+{"id":"HR-R-027","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"effective date optional; cap only when max>0; ledger gets requested days"}
+{"id":"HR-R-028","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"carry condition on counter reset"}
+{"id":"HR-R-029","file":"hr.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"negative quantity refused; maximum only when set"}
+{"id":"HR-R-030","file":"hr.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"no role configured refuses all"}
+{"id":"HR-R-031","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added missing-calendar refusal"}
+{"id":"HR-R-032","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"carry-forward rule compares with application end, not start; scope"}
+{"id":"HR-R-033","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-034","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"half-day exception condition"}
+{"id":"HR-R-035","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"added waiting-period boundary and optional-leave refusals"}
+{"id":"HR-R-036","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-037","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-038","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-039","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-040","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"split also when only one end allocated; added split half-day effect"}
+{"id":"HR-R-041","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"allocation chosen by posting date"}
+{"id":"HR-R-042","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"corrected-and-extended","note":"notification setting; split-cancel effect"}
+{"id":"HR-R-043","file":"hr.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"extra visibility path; setting governs permission bypass"}
+{"id":"HR-R-044","file":"hr.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"start-only future test, inactive employee, half-day date required"}
+{"id":"HR-R-045","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-046","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"added interval refusal"}
+{"id":"HR-R-047","file":"hr.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"no movement when net is zero"}
+{"id":"HR-R-048","file":"hr.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"HR-R-050","file":"hr.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"HR-R-051","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-052","file":"hr.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"balance report has no leave type filter; added date refusal"}
+{"id":"HR-R-053","file":"hr.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"calendar not limited to own leave"}
+{"id":"HR-R-060","file":"hr.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"HR-R-061","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-062","file":"hr.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added offset row and foreign-account refusal"}
+{"id":"HR-R-063","file":"hr.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"draft only for payment-entry mode"}
+{"id":"HR-R-064","file":"hr.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-065","file":"hr.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-101","file":"hr-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-102","file":"hr-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-103","file":"hr-2.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"added Inactive on cancel"}
+{"id":"HR-R-104","file":"hr-2.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"date overlap condition; added request cancellation effect"}
+{"id":"HR-R-105","file":"hr-2.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"Active-only exclusion; reversed-dates refusal"}
+{"id":"HR-R-106","file":"hr-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"job is hourly (scheduler:hourly_long), not daily; duplicate handling"}
+{"id":"HR-R-107","file":"hr-2.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added first-day handling and refusals"}
+{"id":"HR-R-108","file":"hr-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"HR-R-110","file":"hr-2.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"linked insert refused; added device refusals"}
+{"id":"HR-R-111","file":"hr-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"edit restores stored time"}
+{"id":"HR-R-112","file":"hr-2.md","rules_cited":10,"rules_opened":10,"result":"extended","note":"added assignment-boundary exclusion"}
+{"id":"HR-R-113","file":"hr-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"linked punch is still marked off-shift"}
+{"id":"HR-R-114","file":"hr-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-115","file":"hr-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"refusal only when both coordinates missing; only newest assignment checked"}
+{"id":"HR-R-120","file":"hr-2.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"enable switch and write permission"}
+{"id":"HR-R-121","file":"hr-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"auto-attendance switch; comparisons are on the window end"}
+{"id":"HR-R-122","file":"hr-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-123","file":"hr-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-124","file":"hr-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-125","file":"hr-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"HR-R-126","file":"hr-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-130","file":"hr-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-131","file":"hr-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-132","file":"hr-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-133","file":"hr-2.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"company check only on many-employee path; isolation only per date"}
+{"id":"HR-R-134","file":"hr-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"shift refusal only when allowed set is non-empty"}
+{"id":"HR-R-135","file":"hr-2.md","rules_cited":9,"rules_opened":9,"result":"extended","note":"added other-half effect"}
+{"id":"HR-R-136","file":"hr-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"HR-R-140","file":"hr-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-141","file":"hr-2.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"added reversed-period refusal and row replacement"}
+{"id":"HR-R-142","file":"hr-2.md","rules_cited":9,"rules_opened":9,"result":"extended","note":"added refusals"}
+{"id":"HR-R-143","file":"hr-2.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"additional salary lines excluded"}
+{"id":"HR-R-144","file":"hr-2.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"added eligibility and access refusal"}
+{"id":"HR-R-201","file":"hr-3.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"added refusal when no account (audit B)"}
+{"id":"HR-R-202","file":"hr-3.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"HR-R-203","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"pending amount includes itself and same-date advances"}
+{"id":"HR-R-204","file":"hr-3.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"added refusals"}
+{"id":"HR-R-205","file":"hr-3.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"added permission and account refusals"}
+{"id":"HR-R-206","file":"hr-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"HR-R-207","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-210","file":"hr-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"restriction applies to any non-owner user"}
+{"id":"HR-R-211","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-212","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-213","file":"hr-3.md","rules_cited":14,"rules_opened":14,"result":"ok","note":""}
+{"id":"HR-R-214","file":"hr-3.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"added mapping and dimension-value refusals"}
+{"id":"HR-R-215","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-216","file":"hr-3.md","rules_cited":15,"rules_opened":15,"result":"corrected-and-extended","note":"exempt roles; added payment-mode refusal and balancing entries"}
+{"id":"HR-R-217","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"added cancellation refusals"}
+{"id":"HR-R-218","file":"hr-3.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"only Pay payments trigger; added account mismatch refusal"}
+{"id":"HR-R-219","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added refusal"}
+{"id":"HR-R-220","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-221","file":"hr-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"funding type not required; travel type and employee required; cited itinerary rule"}
+{"id":"HR-R-222","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"added draft-claim effect of cancel"}
+{"id":"HR-R-223","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added permission refusal"}
+{"id":"HR-R-230","file":"hr-3.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-231","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"HR-R-232","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-240","file":"hr-3.md","rules_cited":11,"rules_opened":11,"result":"extended","note":"added submission refusals"}
+{"id":"HR-R-241","file":"hr-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"removed unsupported \"recording who did it\"; onboarding only"}
+{"id":"HR-R-242","file":"hr-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"condition on accepting offer/applicant"}
+{"id":"HR-R-243","file":"hr-3.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added send refusals"}
+{"id":"HR-R-244","file":"hr-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"leave/expense approvers only; transfer link is on new employee record"}
+{"id":"HR-R-245","file":"hr-3.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"HR-R-250","file":"hr-3.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"interpolation first; added refusals"}
+{"id":"HR-R-251","file":"hr-3.md","rules_cited":15,"rules_opened":15,"result":"corrected","note":"assignment refusal boundary/prerequisites; skill map behaviour on designation change"}
+{"id":"HR-R-252","file":"hr-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"cost restored only when revised"}
+{"id":"HR-R-253","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"user move condition; added company restore effect"}
+{"id":"HR-R-260","file":"hr-3.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"conditions on payable rows and Loan placeholder"}
+{"id":"HR-R-261","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"only Unsettled status blocks"}
+{"id":"HR-R-262","file":"hr-3.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-263","file":"hr-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"HR-R-264","file":"hr-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"HR-R-265","file":"hr-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"source fails only on an unaccrued line"}
+{"id":"HR-R-301","file":"hr-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"HR-R-302","file":"hr-4.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added refusals (audit B)"}
+{"id":"HR-R-303","file":"hr-4.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"plan attach/check conditions"}
+{"id":"HR-R-310","file":"hr-4.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"check applies only when an opening is named"}
+{"id":"HR-R-311","file":"hr-4.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"status mapping"}
+{"id":"HR-R-312","file":"hr-4.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"same applicant condition"}
+{"id":"HR-R-313","file":"hr-4.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"per interviewer; self-only check is on submit-from-interview call; added averaging (audit B); wording"}
+{"id":"HR-R-314","file":"hr-4.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"feedback reminder only for Under Review"}
+{"id":"HR-R-320","file":"hr-4.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"designation/company and period conditions (audit B)"}
+{"id":"HR-R-321","file":"hr-4.md","rules_cited":10,"rules_opened":10,"result":"extended","note":"added clearing effect"}
+{"id":"HR-R-322","file":"hr-4.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"status/recipient/permission conditions"}
+{"id":"HR-R-323","file":"hr-4.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"assignment must cover date; typed hours kept"}
+{"id":"HR-R-330","file":"hr-4.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added refusals and skip"}
+{"id":"HR-R-331","file":"hr-4.md","rules_cited":11,"rules_opened":11,"result":"corrected-and-extended","note":"only Inactive refused; empty tables unchecked; added score ceiling refusal"}
+{"id":"HR-R-332","file":"hr-4.md","rules_cited":12,"rules_opened":12,"result":"extended","note":"added refusals"}
+{"id":"HR-R-333","file":"hr-4.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added refusals"}
+{"id":"HR-R-340","file":"hr-4.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"added cancel effect"}
+{"id":"HR-R-341","file":"hr-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"only attendees without feedback"}
+{"id":"HR-R-345","file":"hr-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"HR-R-346","file":"hr-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-347","file":"hr-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"status actions not offered on Completed goals"}
+{"id":"HR-R-350","file":"hr-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"HR-R-351","file":"hr-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"HR-R-352","file":"hr-4.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"result order not guaranteed; System Manager; added refusal"}
+{"id":"HR-R-353","file":"hr-4.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"save is blocked until confirmed"}

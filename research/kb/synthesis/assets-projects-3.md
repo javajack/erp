@@ -59,7 +59,7 @@ On restore, under the India override, for each other active schedule of a tax-fl
 The quantity to split is read as an integer. The asset must be submitted and not Sold, Scrapped or Capitalized, and 0 < split quantity < asset quantity. (E-ASSETS-073)
 
 ### AST-R-067 Split order and scaling [single pass]
-Atomically: compute the remainder, process the new asset (requested units) then the original: set the split flag, scale values, save (new one inserted, submitted, statused; original saved bypassing post-submit checks), log, update books. Returns the new asset. (E-ASSETS-074) Factor = allocated quantity / original quantity. Scale net, additional cost, opening depreciation, carrying value, value adjustment, and per book carrying value, residual and adjustment; purchase amount mirrors net; total = net + additional; only the new asset links its source. (E-ASSETS-075)
+Design decision: the split is atomic. Compute the remainder, process the new asset (requested units) then the original: set the split flag, scale values, save (new one inserted, submitted, statused; original saved bypassing post-submit checks), log, update books. Returns the new asset. (E-ASSETS-074) Factor = allocated quantity / original quantity. Scale net, additional cost, opening depreciation, carrying value, value adjustment, and per book carrying value, residual and adjustment; purchase amount mirrors net; total = net + additional; only the new asset links its source. (E-ASSETS-075)
 
 ### AST-R-068 Split schedules and journals [single pass]
 For every book with an active schedule copy it for each side, scale the terms, mark as rescheduled; cancel the old schedule of the original keeping journals. (E-ASSETS-076) Each row: term = round(old term × factor) at row precision; accumulated = round(previous + term), starting from the copied opening. (E-ASSETS-077) For booked rows, each original journal line naming the asset is reduced by the split term on its credit (else debit) side and a copy naming the new asset is appended for the split amount (account currency by exchange rate × term); the journal is then saved and its ledger reposted. (E-ASSETS-078)
@@ -93,7 +93,7 @@ Rows without serial, batch or bundle take part, and serialised rows only when th
 Round stock quantity × rate and service quantity × rate to their amount precision and consumed asset value to its precision; sum each category and round; total = round(stock + asset + service); the target's incoming rate is the total. (E-ASSETS-126)
 
 ### AST-R-074 Submit a capitalisation [single pass]
-Atomically and in this order: bundles, stock ledger, consumed asset disposal, general ledger, queued stock and accounting repost, target update. (E-ASSETS-113)
+Design decision: submission is atomic. In this order: bundles, stock ledger, consumed asset disposal, general ledger, queued stock and accounting repost, target update. (E-ASSETS-113)
 
 - Stock ledger: one outgoing movement per stock row (negative quantity); cancellation reverses in reverse order. (E-ASSETS-127)
 - Consumed assets (not composite components) are depreciated to the posting date; every consumed asset (components too) gets the disposal date, status Capitalized and an activity record. (E-ASSETS-136)
@@ -110,18 +110,18 @@ Target account = category work-in-progress account for the company when work in 
 | Balance | debit the target account | round(credits − debits), only if non-zero | (E-ASSETS-133) |
 
 ### AST-R-076 Cancel a capitalisation [single pass]
-First cancel the target if it is submitted; then reverse stock, reverse the ledger, queue reposts, restore consumed assets and reduce the target cost. (E-ASSETS-114, E-ASSETS-134) Restore: recompute status, log, reverse disposal depreciation and reset schedules, clear the disposal date last. (E-ASSETS-137)
+First cancel the target if it is submitted; then reverse stock, reverse the ledger, queue reposts, restore consumed assets and reduce the target cost. (E-ASSETS-114, E-ASSETS-134) Restore: recompute status, log, reverse disposal depreciation and reset schedules (only when depreciation is calculated), clear the disposal date last. (E-ASSETS-137)
 
 ### AST-R-077 Backdated revaluation of consumed stock [single pass]
-A repost that changes a stock row's rate replaces the rate, recomputes totals and, when the total difference (rounded) is non-zero, updates the draft target by the difference; a submitted target is refused: cancel target and capitalisation first. (E-ASSETS-135)
+A repost that changes a stock row's rate replaces the rate and recomputes totals; only when the total difference (rounded) is non-zero are they saved and the draft target updated by the difference; a submitted target is refused: cancel target and capitalisation first. (E-ASSETS-135)
 
 ### AST-R-078 Receipt rows tagged to a composite [single pass]
-Items on submitted receipts tagged to the target can be imported as stock rows and asset rows; the user needs target select and access to every receipt. (E-ASSETS-146) A non-stock-fixed row already used in a submitted capitalisation is excluded; fixed rows are matched to one asset by item and receipt that is not Draft, Scrapped, Sold or Capitalized. (E-ASSETS-147)
+Items on submitted receipts tagged to the target can be imported as stock rows and asset rows; the user needs target select, capitalisation permission and access to every receipt. (E-ASSETS-146) A non-fixed row already used in a submitted capitalisation is excluded; fixed rows are matched to one asset by item and receipt that is not Draft, Scrapped, Sold or Capitalized. (E-ASSETS-147)
 
 ## Requirements: repair
 
 ### AST-R-079 Repair eligibility and completion [single pass]
-The asset must be submitted and not Sold, Scrapped or Capitalized. For a fully depreciated asset, capitalisation and life increase are cleared. (E-ASSETS-217) Status Completed needs a completion date not earlier than the failure date (calendar dates); only Completed can be submitted. (E-ASSETS-218) Downtime = hours from failure to completion rounded to 2 decimals (ties to even), stored only when Completed with both timestamps; same-day negative values are not clamped. (E-ASSETS-219, E-ASSETS-218)
+The asset must be submitted and not Sold, Scrapped or Capitalized. For a fully depreciated asset, capitalisation and life increase are cleared. (E-ASSETS-217) Status Completed needs a completion date not earlier than the failure date (calendar dates; this comparison applies whenever a completion date is entered); only Completed can be submitted. (E-ASSETS-218) Downtime = hours from failure to completion rounded to 2 decimals (ties to even), stored only when Completed with both timestamps; same-day negative values are not clamped. (E-ASSETS-219, E-ASSETS-218)
 
 ### AST-R-080 Invoice allocations [single pass]
 Invoice and expense account pairs must be unique; invoices must be submitted. (E-ASSETS-220) The account must be one of the invoice's non-stock expense accounts, and the amount must not exceed what is available (equal passes; no positive check); it is stored rounded. (E-ASSETS-221) Available = round(net expense on that invoice and account in the ledger (debits − credits, not cancelled) − amounts allocated by other submitted repairs), not clamped. (E-ASSETS-236, E-ASSETS-237) Pickers offer submitted invoices of the company with non-fixed, non-stock expense rows (E-ASSETS-234) and their eligible expense accounts (E-ASSETS-235), subject to repair permission and company restriction (E-ASSETS-233).
@@ -135,7 +135,7 @@ Estimate: parts value = rate × consumed quantity per row (not rounded), total =
 On submit, if parts are used, issue them by a material issue stock entry dated at completion, with warehouse, quantity, valuation rate, serial or batch bundle, cost center, project and dimensions. (E-ASSETS-227) A serialised part needs a bundle; bundles are marked outward. (E-ASSETS-229)
 
 ### AST-R-083 Submit a repair [single pass]
-Atomically: issue stock, refresh actual cost, and only when capitalising: raise value, extend life, reschedule and post ledger entries. Log and refresh status. (E-ASSETS-224)
+Design decision: submission is atomic. Issue stock, refresh actual cost, and only when capitalising: raise value, extend life, reschedule and post ledger entries. Log and refresh status. (E-ASSETS-224)
 
 - Value: add the total to the asset's total cost and additional cost; add to every book's carrying value, or to the header when not calculating. (E-ASSETS-226)
 - Life: a positive increase (in months) is added to every book of a calculating asset. (E-ASSETS-232)
@@ -148,7 +148,7 @@ Atomically: issue stock, refresh actual cost, and only when capitalising: raise 
 Entries are dated at completion with the repair's company and cost center. (E-ASSETS-230, E-ASSETS-231)
 
 ### AST-R-084 Cancel a repair [single pass]
-Cancel the linked stock entry, reverse value, ledger and life, reschedule, log, then unlink and cancel bundles. (E-ASSETS-225) The value reversal subtracts the total; the header carrying value is reduced only if this repair had updated it. (E-ASSETS-226)
+Cancel the linked stock entry, and only when capitalising reverse value, ledger and life and reschedule; log, then unlink and cancel bundles. (E-ASSETS-225) The value reversal subtracts the total; the header carrying value is reduced only if this repair had updated it. (E-ASSETS-226)
 
 ### AST-R-085 Repair status on the asset [single pass]
 Saving a repair logs status changes (Pending, Completed, Cancelled) and queues an asset status recomputation after commit, which locks the asset; deleting or discarding a Pending repair logs closure and queues the same. (E-ASSETS-222)
@@ -162,16 +162,16 @@ Assets may appear once; each must be submitted, not Scrapped, Sold or Capitalize
 |---|---|---|
 | Receipt | destination location; employee optional; may equal current location | (E-ASSETS-213) |
 | Transfer, Transfer and Issue | source defaults to current location and must match it; destination required and different | (E-ASSETS-213) |
-| Issue | recipient required | (E-ASSETS-214) |
+| Issue | recipient required; a supplied sender must be the stored custodian | (E-ASSETS-214) |
 | Transfer and Issue | sender and recipient required; a supplied sender must be the stored custodian | (E-ASSETS-214) |
 
 Recipients must belong to the company. (E-ASSETS-213, E-ASSETS-214) The timestamp must not precede the asset's latest submitted movement (ties and first movements pass; no company filter). (E-ASSETS-212)
 
 ### AST-R-087 Location and custodian are derived [single pass]
-After submit and cancel alike, location and custodian must be recomputed per asset from the latest submitted movement (timestamp then identifier): location from Receipt, Transfer or combined; custodian from Issue, Receipt, combined or any movement with a recipient; empty when none. (E-ASSETS-215) Changes are written and logged (combined, location only, new custodian, or return); no change, no log. (E-ASSETS-216)
+After submit and cancel alike, location and custodian must be recomputed per asset from the company's latest submitted movement (timestamp then identifier): location from Receipt, Transfer or combined; custodian from Issue, Receipt, combined or any movement with a recipient; empty when none. (E-ASSETS-215) An emptied location is not written back (an emptied custodian is). (E-ASSETS-216) Changes are written and logged (combined, location only, new custodian, or return); no change, no log. (E-ASSETS-216)
 
 ### AST-R-088 Locations [single pass]
-Latitude must be within ±90 and longitude ±180. Area is recomputed from map features. (E-ASSETS-257) After insert, move, rename or delete, each ancestor's map and area must be updated from descendants: each node owns its own features; ancestors replace features attributed to subtree nodes. (E-ASSETS-258, E-ASSETS-259) Area (square metres) sums polygons (outer ring minus holes, absolute values, result may be negative) and circles (pi × radius squared). (E-ASSETS-260) A ring of fewer than 3 points is 0; else sum over cyclic triples of (third longitude − first, radians) × sin(middle latitude), × 6378137² / 2. (E-ASSETS-261) Children listing and node creation need location permission. (E-ASSETS-262, E-ASSETS-263) A tree index supports these queries. (E-ASSETS-264)
+Latitude must be within ±90 and longitude ±180. Area is recomputed from map features. (E-ASSETS-257) After insert, move, rename or delete, each ancestor's map and area must be updated from descendants: each node owns its own features; ancestors replace features attributed to subtree nodes. (E-ASSETS-258, E-ASSETS-259) Area (square metres) sums polygons (outer ring minus holes, absolute values, result may be negative) and circles (pi × radius squared). (E-ASSETS-260) A ring of fewer than 3 points is 0; else sum over cyclic triples of (third longitude − first, radians) × sin(middle latitude), × 6378137² / 2. (E-ASSETS-261) Children listing needs location permission. (E-ASSETS-262) Node creation turns an All Locations parent into no parent. (E-ASSETS-263) A tree index supports these queries. (E-ASSETS-264)
 
 ## Requirements: maintenance
 
@@ -209,7 +209,7 @@ Posted on the adjustment date with the company depreciation series, book, asset 
 Dimensions: an explicit value goes on both lines, else company defaults where mandatory. (E-ASSETS-254) A form may copy the asset's dimensions and cost center. (E-ASSETS-256)
 
 ### AST-R-097 Balances and schedules [single pass]
-Atomically: book due depreciation, post the journal, then for every matching book add the difference to carrying value and cumulative adjustment, and difference × salvage percentage / 100 to the residual; without calculation adjust the header only; reschedule, set status, log. (E-ASSETS-252, E-ASSETS-255) Cancel applies the negated difference and cancels the journal if submitted. (E-ASSETS-252) Cancel is refused when the asset is disposed or was split after the adjustment was last changed. (E-ASSETS-247)
+Design decision: the adjustment is atomic. Book due depreciation, post the journal, then for every matching book add the difference to carrying value and cumulative adjustment, and difference × salvage percentage / 100 to the residual; without calculation adjust the header only; reschedule, set status, log. (E-ASSETS-252, E-ASSETS-255) Cancel applies the negated difference and cancels the journal if submitted. (E-ASSETS-252) Cancel is refused when the asset is disposed or was split after the adjustment was last changed. (E-ASSETS-247)
 
 ## Reports: fixed asset register
 
@@ -220,4 +220,4 @@ Submitted assets filtered by company, category, cost center, existing only, stat
 Include assets with the requested book, a blank book, or optionally the company default; an explicit book different from the default is refused when including defaults. (E-ASSETS-268) Without an effective book, amounts use each asset's first book. (E-ASSETS-269)
 
 ### AST-R-100 Figures and layout [single pass]
-Period depreciation = non-opening, non-cancelled ledger debit − credit on the depreciation expense account per asset. (E-ASSETS-270) Revaluation = debit − credit on the fixed asset account rows of journals against the asset (no journal type filter). (E-ASSETS-271) Value = net purchase − opening depreciation − period depreciation + period revaluation; disposed assets show 0 unless disposed after the period end. (E-ASSETS-272) Detail columns, vendor from the purchase documents, and company currency. (E-ASSETS-265, E-ASSETS-274) Grouping by category or location sums net, opening, depreciation and value only, without chart. (E-ASSETS-273) The chart shows monthly stacked value and depreciation, rounded to 2. (E-ASSETS-275)
+Period depreciation = non-opening, non-cancelled ledger debit − credit on the depreciation expense account per asset. (E-ASSETS-270) Revaluation = non-opening, non-cancelled ledger debit − credit on the fixed asset account rows against the asset (no journal type filter). (E-ASSETS-271) Value = net purchase − opening depreciation − period depreciation + period revaluation; disposed assets show 0 unless disposed after the period end. (E-ASSETS-272) Detail columns, vendor from the purchase documents, and company currency. (E-ASSETS-265, E-ASSETS-274) Grouping by category or location sums net, opening, depreciation and value only, without chart. (E-ASSETS-273) The chart shows monthly stacked value and depreciation, rounded to 2. (E-ASSETS-275)

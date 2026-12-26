@@ -52,7 +52,7 @@ A file download must be accepted only after its digest matches. It skips the nor
 - Design decision: refuse an archive with no readable JSON member; the source has no defined result for it. ([I-EINV-EWB-048](/kb/rules/i-einv-ewb-1/#i-einv-ewb-048))
 
 #### GST-R-406 Combining a multi-file download [India]
-When a reply lists several files, the system must decode the file key once, read each address in order with its hash (absolute https addresses as given), and combine the results. ([I-EINV-EWB-047](/kb/rules/i-einv-ewb-1/#i-einv-ewb-047))
+When a reply lists several files, the system must decode the file key once, read each address in order with its hash (absolute https addresses as given, others under the path standard/gstn_/files), and combine the results. ([I-EINV-EWB-047](/kb/rules/i-einv-ewb-1/#i-einv-ewb-047))
 
 | Situation for a key | Combination ([I-EINV-EWB-047](/kb/rules/i-einv-ewb-1/#i-einv-ewb-047)) |
 |---|---|
@@ -169,6 +169,7 @@ The system must refresh public filing history for a registration and apply it to
 
 - An invalid filing date interrupts processing. ([I-EINV-EWB-432](/kb/rules/i-einv-ewb-4/#i-einv-ewb-432), [I-EINV-EWB-433](/kb/rules/i-einv-ewb-4/#i-einv-ewb-433))
 - Outward inserts use normal permissions; summary writes bypass them. ([I-EINV-EWB-432](/kb/rules/i-einv-ewb-4/#i-einv-ewb-432), [I-EINV-EWB-433](/kb/rules/i-einv-ewb-4/#i-einv-ewb-433))
+- If the GSTIN has no record when the filed-up-to date is advanced, one is inserted with status Active and that date, without a portal lookup or permission check, so the refresh policy treats it as just checked. ([I-EINV-EWB-120](/kb/rules/i-einv-ewb-1/#i-einv-ewb-120))
 
 #### GST-R-416 Filing frequency preference and period labels [India]
 The system must store on each period's return record whether the registration files monthly or quarterly. ([I-EINV-EWB-170](/kb/rules/i-einv-ewb-2/#i-einv-ewb-170), [I-EINV-EWB-171](/kb/rules/i-einv-ewb-2/#i-einv-ewb-171), [I-EINV-EWB-172](/kb/rules/i-einv-ewb-2/#i-einv-ewb-172))
@@ -244,6 +245,7 @@ The system must choose between the public lookup and the e-invoice portal for a 
 | Manual transporter check by a user | transporter lookup, non-strict; skipped during import; no reply leaves the record ([I-EINV-EWB-419](/kb/rules/i-einv-ewb-4/#i-einv-ewb-419)) |
 
 - An unreadable date is ignored on both routes. A portal reply carrying a tolerated error code has no status or dates. ([I-EINV-EWB-163](/kb/rules/i-einv-ewb-2/#i-einv-ewb-163))
+- Both routes need API access on; the e-invoice portal route also needs the job scheduler enabled. ([I-EINV-EWB-163](/kb/rules/i-einv-ewb-2/#i-einv-ewb-163))
 
 #### GST-R-425 Storing a registration status reply [India]
 The system must write a status reply into the GSTIN's record of GST-R-099, outside data import. ([I-EINV-EWB-121](/kb/rules/i-einv-ewb-1/#i-einv-ewb-121))
@@ -307,7 +309,7 @@ The reference period of a date (posting date, else today) is the active fiscal y
 - Fiscal years are not filtered by company; the one with the latest start that contains the date is taken. A date outside all of them is refused. ([I-EINV-EWB-140](/kb/rules/i-einv-ewb-2/#i-einv-ewb-140))
 - Read: one record of the company and state overlapping the period, newest first, not prorated; none gives no value. The distribution form then clears the branch turnover. ([I-EINV-EWB-140](/kb/rules/i-einv-ewb-2/#i-einv-ewb-140))
 - Write: a supplied GSTIN replaces the state by its own. Convert and round the amount. An overlapping record has only its amount changed; else insert. Permissions are bypassed, record validations run. A failed write (a negative amount, a missing state) is logged and not raised; errors in period, rounding or lookup are raised. ([I-EINV-EWB-141](/kb/rules/i-einv-ewb-2/#i-einv-ewb-141))
-- Precision: the configured currency precision (0 counts), else that of the number format (0 for thousands-only formats, 3 or 8 for those formats, otherwise 2). Round the signed value with the system method; under legacy banker rounding a negative half goes toward positive infinity. ([I-EINV-EWB-431](/kb/rules/i-einv-ewb-4/#i-einv-ewb-431))
+- Precision: the configured currency precision (0 counts), else that of the number format (0 for thousands-only formats, 3 or 8 for those formats, otherwise 2). Round the signed value with the system method; under legacy banker rounding a negative half at a precision above zero goes toward positive infinity. ([I-EINV-EWB-431](/kb/rules/i-einv-ewb-4/#i-einv-ewb-431))
 - An update keeps the stored GSTIN and dates, so another registration of the same state overwrites the amount. Design decision: decide whether turnover is per state or per registration, lock or upsert atomically, and report failed writes to the user. ([I-EINV-EWB-141](/kb/rules/i-einv-ewb-2/#i-einv-ewb-141))
 
 #### GST-R-432 Computing turnover from sales [India]

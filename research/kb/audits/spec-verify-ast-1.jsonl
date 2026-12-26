@@ -1,0 +1,157 @@
+{"id":"AST-R-001","file":"assets-projects.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-002","file":"assets-projects.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-003","file":"assets-projects.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"E-ASSETS-154: discard only a non-fixed-asset account; category and company loaded when none remains"}
+{"id":"AST-R-004","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-005","file":"assets-projects.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-006","file":"assets-projects.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-007","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-008","file":"assets-projects.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-009","file":"assets-projects.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-010","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-011","file":"assets-projects.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-012","file":"assets-projects.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-013","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-014","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-015","file":"assets-projects.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-016","file":"assets-projects.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-017","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-018","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-019","file":"assets-projects.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"atomicity has no rule; labelled as design decision"}
+{"id":"AST-R-020","file":"assets-projects.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-021","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added cancelled ledger rows count (E-ASSETS-048)"}
+{"id":"AST-R-022","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"E-ASSETS-037: no reversal for composite components"}
+{"id":"AST-R-023","file":"assets-projects.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-024","file":"assets-projects.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"E-ASSETS-039: initiating capitalisation excluded"}
+{"id":"AST-R-025","file":"assets-projects.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-026","file":"assets-projects.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"E-ASSETS-042: cancelled repair excluded"}
+{"id":"AST-R-027","file":"assets-projects.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-028","file":"assets-projects.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"E-ASSETS-110: no list filter for users lacking asset select"}
+{"id":"AST-R-029","file":"assets-projects.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"AST-R-030","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-031","file":"assets-projects-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-032","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-033","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-034","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-035","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"E-ASSETS-174 has no shift-based exclusion"}
+{"id":"AST-R-036","file":"assets-projects-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-037","file":"assets-projects-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-038","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-039","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-040","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-041","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"E-ASSETS-170: final adjustment is for prorated terms; noted conflicting date statement in E-ASSETS-182"}
+{"id":"AST-R-042","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-043","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-044","file":"assets-projects-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-045","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-046","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-047","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-048","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-049","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-050","file":"assets-projects-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-051","file":"assets-projects-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-052","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-053","file":"assets-projects-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-054","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-055","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-056","file":"assets-projects-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-057","file":"assets-projects-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-058","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-059","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-060","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-061","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-062","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-063","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-064","file":"assets-projects-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-065","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-066","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-067","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"atomicity has no rule; labelled as design decision"}
+{"id":"AST-R-068","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-069","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-070","file":"assets-projects-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-071","file":"assets-projects-3.md","rules_cited":11,"rules_opened":11,"result":"ok","note":""}
+{"id":"AST-R-072","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-073","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-074","file":"assets-projects-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"atomicity has no rule; labelled as design decision"}
+{"id":"AST-R-075","file":"assets-projects-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-076","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"E-ASSETS-137: reversal only for calculated depreciation"}
+{"id":"AST-R-077","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"E-ASSETS-135: zero difference persists nothing"}
+{"id":"AST-R-078","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"E-ASSETS-146: form permission also required; E-ASSETS-147: exclusion is for non-fixed rows"}
+{"id":"AST-R-079","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"E-ASSETS-218: date comparison applies whenever completion supplied"}
+{"id":"AST-R-080","file":"assets-projects-3.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"AST-R-081","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-082","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-083","file":"assets-projects-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"atomicity has no rule; labelled as design decision"}
+{"id":"AST-R-084","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"E-ASSETS-225: reversals only when capitalising"}
+{"id":"AST-R-085","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-086","file":"assets-projects-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"E-ASSETS-214: sender check applies to any supplied sender"}
+{"id":"AST-R-087","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"E-ASSETS-215 company filter; E-ASSETS-216: only nonempty location written"}
+{"id":"AST-R-088","file":"assets-projects-3.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"E-ASSETS-263 states no permission check for creation"}
+{"id":"AST-R-089","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-090","file":"assets-projects-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-091","file":"assets-projects-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-092","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-093","file":"assets-projects-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-094","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-095","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-096","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-097","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"atomicity has no rule; labelled as design decision"}
+{"id":"AST-R-098","file":"assets-projects-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-099","file":"assets-projects-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-100","file":"assets-projects-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"E-ASSETS-271: non-opening non-cancelled ledger rows, not restricted to journals"}
+{"id":"AST-R-101","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-102","file":"assets-projects-4.md","rules_cited":28,"rules_opened":28,"result":"corrected","note":"E-PROJECTS-012 defines a users table, no replies"}
+{"id":"AST-R-103","file":"assets-projects-4.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"E-PROJECTS-023: Desk User level-1 read and report; E-PROJECTS-037 includes HR Manager"}
+{"id":"AST-R-104","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-105","file":"assets-projects-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-106","file":"assets-projects-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-107","file":"assets-projects-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-108","file":"assets-projects-4.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"E-PROJECTS-155/195: company list only when project has none"}
+{"id":"AST-R-109","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-110","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-111","file":"assets-projects-4.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"removed cycle failure: no rule states it"}
+{"id":"AST-R-112","file":"assets-projects-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-113","file":"assets-projects-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-114","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-115","file":"assets-projects-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"AST-R-116","file":"assets-projects-4.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"E-PROJECTS-133 condition"}
+{"id":"AST-R-117","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"E-PROJECTS-136: all three conditions"}
+{"id":"AST-R-118","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-119","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-120","file":"assets-projects-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-121","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-122","file":"assets-projects-4.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"AST-R-123","file":"assets-projects-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-124","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-125","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"added refusal of unknown action or starting point"}
+{"id":"AST-R-126","file":"assets-projects-4.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"AST-R-127","file":"assets-projects-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-128","file":"assets-projects-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-129","file":"assets-projects-4.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"E-PROJECTS-215: non-group, to-dos not cancelled; E-PROJECTS-211: garbled sentence replaced with the rule"}
+{"id":"AST-R-130","file":"assets-projects-4.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"E-PROJECTS-220 axis bounds"}
+{"id":"AST-R-131","file":"assets-projects-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-132","file":"assets-projects-4.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-133","file":"assets-projects-4.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"AST-R-134","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"AST-R-135","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-136","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-137","file":"assets-projects-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-138","file":"assets-projects-4.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"E-PROJECTS-257: exception stated for the current project only"}
+{"id":"AST-R-139","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-140","file":"assets-projects-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-141","file":"assets-projects-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"AST-R-142","file":"assets-projects-4.md","rules_cited":19,"rules_opened":19,"result":"ok","note":""}
+{"id":"AST-R-143","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-144","file":"assets-projects-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"E-PROJECTS-185: copy condition and sender fallback"}
+{"id":"AST-R-145","file":"assets-projects-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-146","file":"assets-projects-4.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"AST-R-147","file":"assets-projects-4.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"AST-R-148","file":"assets-projects-4.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"E-PROJECTS-301 condition"}
+{"id":"AST-R-149","file":"assets-projects-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"AST-R-150","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"AST-R-151","file":"assets-projects-4.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"E-PROJECTS-306: exchange rate, not activity rate"}
+{"id":"AST-R-152","file":"assets-projects-4.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"E-PROJECTS-289: hours fallback also needs both positive"}
+{"id":"AST-R-153","file":"assets-projects-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"AST-R-154","file":"assets-projects-4.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"E-PROJECTS-285 condition"}
+{"id":"AST-R-155","file":"assets-projects-4.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"added read permission requirement (E-PROJECTS-312)"}
+{"id":"AST-R-156","file":"assets-projects-4.md","rules_cited":20,"rules_opened":20,"result":"ok","note":""}
+{"id":"AST-R-157","file":"assets-projects-4.md","rules_cited":22,"rules_opened":22,"result":"ok","note":""}

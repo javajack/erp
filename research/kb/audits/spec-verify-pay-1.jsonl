@@ -1,0 +1,127 @@
+{"id":"PAY-R-001","file":"payroll.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"PAY-R-002","file":"payroll.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-003","file":"payroll.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-004","file":"payroll.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"disabling flexible benefit blanks payout method"}
+{"id":"PAY-R-005","file":"payroll.md","rules_cited":14,"rules_opened":14,"result":"ok","note":""}
+{"id":"PAY-R-006","file":"payroll.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-010","file":"payroll.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"payment account bank/cash is a picker restriction, not a server check"}
+{"id":"PAY-R-011","file":"payroll.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"PAY-R-012","file":"payroll.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"submitted records only; added read/create permission refusals"}
+{"id":"PAY-R-015","file":"payroll.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-016","file":"payroll.md","rules_cited":15,"rules_opened":15,"result":"corrected-and-extended","note":"added benefit limit checks, missing payable account refusal, post-submit cost centre recheck (audit)"}
+{"id":"PAY-R-017","file":"payroll.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-018","file":"payroll.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"formula result only when a formula is given"}
+{"id":"PAY-R-019","file":"payroll.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"fallback to bisected base when interpolation fails"}
+{"id":"PAY-R-020","file":"payroll.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-021","file":"payroll.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"employee read refusal"}
+{"id":"PAY-R-022","file":"payroll.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-030","file":"payroll.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"disabled flag is for recurring records"}
+{"id":"PAY-R-031","file":"payroll.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"advance formula: other schedules rounded individually before summing"}
+{"id":"PAY-R-032","file":"payroll.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-101","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-102","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"leave balances cleared, rebuilt only when setting is on"}
+{"id":"PAY-R-103","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-104","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-105","file":"payroll-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-106","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-107","file":"payroll-2.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"PAY-R-108","file":"payroll-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-110","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-111","file":"payroll-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-112","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-113","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-114","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-115","file":"payroll-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"PAY-R-116","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-117","file":"payroll-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"counts apply only outside preview (audit)"}
+{"id":"PAY-R-118","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-119","file":"payroll-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-130","file":"payroll-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"PAY-R-131","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"row without precision is not rounded (audit)"}
+{"id":"PAY-R-132","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-133","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-134","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-135","file":"payroll-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"immediate-tax choice: additional-pay row takes the item value"}
+{"id":"PAY-R-136","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-137","file":"payroll-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-138","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-140","file":"payroll-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-141","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-142","file":"payroll-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-143","file":"payroll-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-144","file":"payroll-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-145","file":"payroll-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"loan accrual runs on slip loading, after amounts are read, not first"}
+{"id":"PAY-R-146","file":"payroll-2.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"lending/non-negative net conditions; ledger lines need loan accounting and positive amount (audit)"}
+{"id":"PAY-R-150","file":"payroll-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-151","file":"payroll-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-152","file":"payroll-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-153","file":"payroll-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-160","file":"payroll-2.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"custom permission exception; refusal of non-Earning ledger component"}
+{"id":"PAY-R-161","file":"payroll-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-162","file":"payroll-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-163","file":"payroll-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"password hint only when encryption on and no template"}
+{"id":"PAY-R-201","file":"payroll-3.md","rules_cited":29,"rules_opened":29,"result":"ok","note":""}
+{"id":"PAY-R-202","file":"payroll-3.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"fiscal-year refusal only for monthly/empty/bimonthly"}
+{"id":"PAY-R-203","file":"payroll-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-204","file":"payroll-3.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"PAY-R-205","file":"payroll-3.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"currency refusal is about the payable account currency"}
+{"id":"PAY-R-206","file":"payroll-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"draft actions also require no workflow"}
+{"id":"PAY-R-207","file":"payroll-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-208","file":"payroll-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-209","file":"payroll-3.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"PAY-R-210","file":"payroll-3.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"submission effects cross-reference PAY-R-160, not 161"}
+{"id":"PAY-R-211","file":"payroll-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-212","file":"payroll-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"source slips also limited to run dates and timesheet mode"}
+{"id":"PAY-R-213","file":"payroll-3.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"shares cached per employee across structures"}
+{"id":"PAY-R-214","file":"payroll-3.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"PAY-R-215","file":"payroll-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-216","file":"payroll-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-217","file":"payroll-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"release of withheld pay offered only once a payment journal exists"}
+{"id":"PAY-R-218","file":"payroll-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-219","file":"payroll-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"employee-wise debits use payment account currency"}
+{"id":"PAY-R-220","file":"payroll-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-221","file":"payroll-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"submission does not shorten dates"}
+{"id":"PAY-R-222","file":"payroll-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"dates derived only when both are missing"}
+{"id":"PAY-R-223","file":"payroll-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-230","file":"payroll-3.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"employee read check only when frequency is looked up"}
+{"id":"PAY-R-231","file":"payroll-3.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"PAY-R-232","file":"payroll-3.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"stored status unchanged on cancel of submitted withholding"}
+{"id":"PAY-R-240","file":"payroll-3.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"PAY-R-241","file":"payroll-3.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"audit: exclusions differ between earnings and deductions; cancelled-slip mismatch wording; three refusals added"}
+{"id":"PAY-R-242","file":"payroll-3.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"refusal of non-Earning ledger component"}
+{"id":"PAY-R-250","file":"payroll-3.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"PAY-R-251","file":"payroll-3.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"PAY-R-252","file":"payroll-3.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"ledger reference is the correction; non-Earning and permission refusals"}
+{"id":"PAY-R-301","file":"payroll-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"PAY-R-302","file":"payroll-4.md","rules_cited":23,"rules_opened":23,"result":"corrected","note":"zero upper amount also means no limit (cited H-PAY-RUN-TAX-066)"}
+{"id":"PAY-R-303","file":"payroll-4.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"PAY-R-304","file":"payroll-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-305","file":"payroll-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-306","file":"payroll-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-307","file":"payroll-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"PAY-R-308","file":"payroll-4.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"zero upper limit also means up to income"}
+{"id":"PAY-R-309","file":"payroll-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-310","file":"payroll-4.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"day share needs non-zero working days"}
+{"id":"PAY-R-311","file":"payroll-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"PAY-R-312","file":"payroll-4.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"tax to date uses payment-day tax; bimonthly projections not shifted"}
+{"id":"PAY-R-320","file":"payroll-4.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"cited the description rule"}
+{"id":"PAY-R-321","file":"payroll-4.md","rules_cited":13,"rules_opened":13,"result":"ok","note":""}
+{"id":"PAY-R-322","file":"payroll-4.md","rules_cited":14,"rules_opened":14,"result":"ok","note":""}
+{"id":"PAY-R-323","file":"payroll-4.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"PAY-R-324","file":"payroll-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"PAY-R-330","file":"payroll-4.md","rules_cited":14,"rules_opened":14,"result":"extended","note":"audit: frequency and Employee read refusals"}
+{"id":"PAY-R-331","file":"payroll-4.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"PAY-R-340","file":"payroll-4.md","rules_cited":20,"rules_opened":20,"result":"ok","note":""}
+{"id":"PAY-R-341","file":"payroll-4.md","rules_cited":19,"rules_opened":19,"result":"corrected-and-extended","note":"rounding applies to the whole eligible formula; other methods give 0; assignment refusal only inside a period; employee read refusal"}
+{"id":"PAY-R-342","file":"payroll-4.md","rules_cited":13,"rules_opened":13,"result":"ok","note":""}
+{"id":"PAY-R-343","file":"payroll-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"PAY-R-344","file":"payroll-4.md","rules_cited":13,"rules_opened":13,"result":"corrected-and-extended","note":"match requires an enabled supplement; inactive employee refusal"}
+{"id":"PAY-R-350","file":"payroll-4.md","rules_cited":13,"rules_opened":13,"result":"ok","note":""}
+{"id":"PAY-R-351","file":"payroll-4.md","rules_cited":17,"rules_opened":17,"result":"ok","note":""}
+{"id":"PAY-R-352","file":"payroll-4.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"PAY-R-355","file":"payroll-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"checks apply to employee applicants"}
+{"id":"PAY-R-360","file":"payroll-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"PAY-R-361","file":"payroll-4.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"PAY-R-362","file":"payroll-4.md","rules_cited":14,"rules_opened":14,"result":"corrected","note":"qualifying assignment is not limited to the period"}
+{"id":"PAY-R-363","file":"payroll-4.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"PAY-R-364","file":"payroll-4.md","rules_cited":17,"rules_opened":17,"result":"corrected","note":"reports filter on slip start date, only the year list uses end dates"}

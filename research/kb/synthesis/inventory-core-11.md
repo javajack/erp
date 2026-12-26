@@ -51,7 +51,7 @@ On a positive movement the system must use the transit source first (updating th
 - When no source exists the movement stays without a bundle and is refused for a tracked item (E-STK-SERIAL-063, E-STK-SERIAL-300).
 
 #### INV-R-610 Valuation rate of an automated outward transfer
-For a non-rejected negative material-transfer movement with an automatic bundle the line's basic rate must be the bundle average, and its valuation rate = basic rate + (additional cost + landed cost) / transfer quantity; both costs are zero without a stock entry line (E-STK-SERIAL-070). The divisor is unguarded in the source.
+For a non-rejected negative material-transfer movement with an automatic bundle the line's basic rate must be the bundle average, and its valuation rate = basic rate + (additional cost + landed cost) / transfer quantity; the additional cost is zero without a stock entry line (E-STK-SERIAL-070). The divisor is unguarded in the source.
 
 #### INV-R-611 Which line and link receive an automatic bundle
 The voucher line table must be the voucher's item table, except: the supplied-item table for a dependent subcontracting receipt movement, the stock entry line table, the capitalization stock item table and the repair consumed item table (E-STK-SERIAL-072). A delivery note or sales invoice movement is packed only when its item differs from the line item and the line item is not a stock item. A movement is rejected only on purchase receipt, purchase invoice and subcontracting receipt, when its warehouse equals the line's rejected warehouse (E-STK-SERIAL-072).
@@ -64,7 +64,7 @@ A draft bundle linked to a live movement must be aligned to the movement's vouch
 A positive movement requires an Inward bundle and a negative one an Outward bundle; a zero movement is not checked. Refusal names bundle, direction, quantity, item and voucher and states the direction expected (E-STK-SERIAL-066). See also INV-R-313.
 
 #### INV-R-614 Batches held by other draft lines of the same voucher
-When picking for a negative (or zero) movement, the system must subtract the batch quantities already held by draft Outward bundles of the same item linked on other ordinary and packed lines of the voucher, summed signed per batch and header warehouse. Serials in those drafts are not read by this step. Positive movements exclude nothing (E-STK-SERIAL-065). This adds to INV-R-416.
+When picking for a negative (or zero) movement, the system must subtract the batch quantities already held by draft Outward bundles of the same item linked on the ordinary and packed lines of the voucher, summed signed per batch and header warehouse. Serials in those drafts are not read by this step. Positive movements exclude nothing (E-STK-SERIAL-065). This adds to INV-R-416.
 
 ### 4.102 Checks on bundle and line content
 
@@ -92,7 +92,7 @@ For an item tracked by both, entries with a serial but no batch must take the ba
 Automatic bundle creation must take the caller's arguments, then overwrite the item's tracking flags, name, group, series, batch-creation flag and description from the item master (the item is required) (E-STK-SERIAL-101).
 - Posting instant: as given; else date plus time when both are present; else now (E-STK-SERIAL-102).
 - Movement quantity: as given; else the quantity; else the total quantity (empty or zero counts as absent) (E-STK-SERIAL-102).
-- "Use direct serial and batch fields" is off only when the caller did not supply it (E-STK-SERIAL-102).
+- "Use direct serial and batch fields" is set to off only when the caller did not supply it; a supplied value is kept (E-STK-SERIAL-102).
 
 #### INV-R-622 Filters for automatic outward picking
 Picking must pass item, warehouse, company, the absolute requested quantity (zero when none), the picking order of the stock setting and the posting instant as the expiry reference; exclusions of serials and already-held batches are passed only when present (for a point-of-sale invoice with held batches the invoice itself is also ignored). Reserved stock of the voucher line is requested only for delivery note, sales invoice and point-of-sale invoice (E-STK-SERIAL-109).
@@ -102,10 +102,11 @@ Picking must pass item, warehouse, company, the absolute requested quantity (zer
 | --- | --- | --- |
 | Serial and batch, exactly one batch, no serials | Serials of that batch; an expired batch is admitted only for a stock entry | (E-STK-SERIAL-110) |
 | Serial, no serials (otherwise) | Serials from stock; for dual-tracked items on delivery note, sales invoice and point-of-sale invoice expired batches are excluded | (E-STK-SERIAL-110) |
-| Batch only, no batches | Available batches and quantities as of the posting instant | (E-STK-SERIAL-110) |
+| Batch only, no batches | Available batches and quantities as of the posting instant, when one is set | (E-STK-SERIAL-110) |
 | Untracked, or identifiers already supplied | Left unchanged | (E-STK-SERIAL-110) |
 
 A dual-tracked item with several supplied batches is picked without restriction to them (see Do not copy). When no serial is found but batches were supplied, entries are built from the batches without serials (E-STK-SERIAL-110).
+- On the filtered serial query a requested quantity of zero, or one that truncates to zero, sets no limit (E-STK-SERIAL-110).
 
 #### INV-R-624 Re-picking an existing bundle
 To re-pick, the system must take the direction from the caller, clear the entries, apply supplied selections, run outward picking and rebuild. When nothing results nothing is saved and the stored entries remain. The shortage check of INV-R-616 is not run (E-STK-SERIAL-107). A stock entry does this for an outward row whose bundle total differs in magnitude from the row transfer quantity; picking then runs as of now, without sales reservation restrictions (E-STK-SERIAL-107).
@@ -140,18 +141,18 @@ A serial is in stock at an instant only when its count over uncancelled movement
 After reservations (INV-R-637) the lookup must (E-STK-SERIAL-238):
 1. Exclude serials held by unconsolidated point-of-sale invoices (not for stock-level requests) and the caller's ignored serials.
 2. Return nothing when a batch filter leaves no eligible batch.
-3. With a posting instant and a quantity and no serial filter, use the paged historical selection (INV-R-633).
-4. Any other request with a posting instant is limited to serials in stock at that time minus exclusions.
-5. Without an instant, a checking request with a serial list is limited to the list minus exclusions; else exclusions are the only name filter (a supplied list is then ignored, see Do not copy), and only without exclusions does the list restrict.
+3. With a posting instant, a non-zero whole quantity and no serial filter, use the paged historical selection (INV-R-633).
+4. Any other request with a posting instant is limited to serials in stock at that time minus exclusions, and returns nothing when there are none.
+5. Without an instant, a checking request with a serial list is limited to the list minus exclusions (nothing when none remain); else exclusions are the only name filter (a supplied list is then ignored, see Do not copy), and only without exclusions does the list restrict.
 
 #### INV-R-633 Historical selection order
-The historical selection must return, in picking order, at most the requested whole number of serials that were in stock at the posting instant and also pass the current record filters (warehouse unless ignored, batch). A serial that was there then but has left the warehouse since is not offered unless warehouse is ignored; fewer are returned when stock is short (E-STK-SERIAL-239). The source pages through records (first page max(quantity, 500), then doubling) and locks every record it scans; the result, not the paging, is the requirement.
+The historical selection must return, in picking order, at most the requested whole number of serials that were in stock at the posting instant and also pass the current record filters (warehouse unless ignored, batch). A serial that was there then but has left the warehouse since is not offered unless warehouse is ignored; fewer are returned when stock is short (E-STK-SERIAL-239). The source pages through records (first page max(quantity, 500), then doubling) and locks every record it scans (E-STK-SERIAL-241); the result, not the paging, is the requirement.
 
 #### INV-R-634 Batch eligibility for serial selection
 When a batch filter is supplied and expired batches are not explicitly included, only batches with no expiry or expiry on or after the reference date must remain; the reference date is the expiry reference, else the posting date, else today. None left means no serials. Without a batch filter no expiry test is made here, and disabled batches are not tested (E-STK-SERIAL-240).
 
 #### INV-R-635 Serial candidates offered to a user
-The serial choice for a form must require warehouse selection rights (no separate item check) and may filter batches and use the posting date as expiry threshold; for a point-of-sale invoice reserved serials are excluded; names are returned sorted (E-STK-SERIAL-039). Candidates come from the current master records of the exact item and warehouse in creation order, limited to the quantity (one when empty), with a missing batch expiry treated as never expiring; no historical stock test, lock or reservation check is applied, so the choice must be validated again at posting (E-STK-SERIAL-041).
+The serial choice for a form must require warehouse selection rights (no separate item check) and may filter batches and use the posting date as expiry threshold; for a point-of-sale invoice reserved serials are excluded; names are returned sorted (E-STK-SERIAL-039). Candidates come from the current master records of the exact item and warehouse in creation order, limited to the quantity (one when empty), leaving out supplied names, with a missing batch expiry treated as never expiring; no historical stock test, lock or reservation check is applied, so the choice must be validated again at posting (E-STK-SERIAL-041).
 
 #### INV-R-636 Batches ordered by expiry
 The batch-by-expiry enquiry must require batch selection rights and a warehouse the user may see, and return all stocked batch rows of the item in that warehouse with their expiry, earliest first, undated last, ties in original order (E-STK-SERIAL-022).
@@ -171,18 +172,20 @@ A voucher must be mapped to the references that own reservations only when its t
 Outstanding reserved serials of an item are those on submitted, not Closed serial-and-batch reservations where delivered is below reserved and the serial's entry is not fully delivered, optionally by warehouse, excluding ignored reservations (E-STK-SERIAL-249). When one serial must be explained, the system must name a submitted reservation for item, warehouse and serial that is not Delivered, Cancelled or Closed and whose serial quantity differs from its delivery, with its owning voucher (E-STK-SERIAL-250).
 
 #### INV-R-639 Holds of unconsolidated point-of-sale sales
-Serials on submitted, unconsolidated, non-return point-of-sale invoices of the item must be held, across warehouses and companies, from both bundles and typed text, less serials returned against the same invoice lines; a serial with a positive remaining count stays held (E-STK-SERIAL-246).
+Serials on submitted, unconsolidated, non-return point-of-sale invoices of the item must be held, across warehouses and companies, from both bundles and typed text (ignored invoices left out), less serials returned against the same invoice lines; a serial with a positive remaining count stays held (E-STK-SERIAL-246).
+- When none of the selected invoice rows has a bundle, the source stops before reading typed text, so those rows hold nothing (E-STK-SERIAL-246).
 - Returns counted are submitted return invoices against the invoice, linked to the line (an ignored line left out), using their bundle serials and typed text only when a row has no bundle (E-STK-SERIAL-247).
-- A direct enquiry used by the sales screen reads only typed serial text on submitted rows, subtracts returns occurrence by occurrence, ignores consolidation state, and requires invoice read and warehouse selection rights (E-STK-SERIAL-040). This disagrees with the rule above; see Do not copy.
+- A direct enquiry used by the sales screen reads only typed serial text on submitted rows of the item and warehouse, subtracts returns occurrence by occurrence, ignores consolidation state, and requires invoice read and warehouse selection rights (E-STK-SERIAL-040). This disagrees with the rule above; see Do not copy.
 
 #### INV-R-640 Holds of open pick lists
 On a pick-list request, available batch quantity must be adjusted by the signed quantities of uncancelled Outward pick-list bundles (draft ones included) of lists not Completed, per batch and warehouse, optionally by company, item and warehouse; zero totals are omitted (E-STK-SERIAL-262). The list being edited is not excluded in the source, and no caller was found that asks for this (see Open questions).
 
 #### INV-R-641 Internal batch quantity figure
-The internal batch quantity read must take the caller's options, always order by the stock picking setting, build the posting instant from date and time only when no instant is given, and for one batch and warehouse return the sum of matching rows (zero when none), net of point-of-sale and reservation holds unless the caller opts out; a zero or negative balance is zero unless negatives are asked for. Without both it returns the rows for all warehouses without user restriction (E-STK-SERIAL-253).
+The internal batch quantity read must take the caller's options, always order by the stock picking setting, build the posting instant from date and time only when no instant is given, and for one batch and warehouse return the sum of matching rows (zero when none), net of point-of-sale and reservation holds unless the caller opts out; a zero or negative balance is zero unless negatives are asked for. Without both it returns the rows themselves, across all applicable warehouses, without user restriction (E-STK-SERIAL-253).
 
 #### INV-R-642 Picking against a sales order's reservations
 When picking for a sales order that has reservations with undelivered quantity, the lookup must be restricted to the reserved batch and warehouse pairs, reading bundle and direct balances; without such reservations the caller's filters stay (E-STK-SERIAL-254). The source filters batches and warehouses as two independent lists (see Do not copy).
+- After the stock, point-of-sale and reservation reads of this path the batch and warehouse filters are emptied, so a warehouse the caller passed is not applied to the later pick-list read or future-balance check (E-STK-SERIAL-254).
 
 #### INV-R-643 Warehouse visibility and request routing
 A selection request must be routed to the reservation-specific lookup when it carries a subcontracting inward line, else to serial availability (serial tracking first) or batch selection; an untracked item returns nothing (E-STK-SERIAL-233). A user restricted to some warehouses must get only rows of visible warehouses, and nothing when none is visible. For ordinary serial requests the quantity is kept in the query and rows filtered afterwards; for other requests all visible rows are read first and the quantity is then allocated over them; a zero quantity returns all rows (E-STK-SERIAL-234). Availability asked across warehouses is summed per batch (E-STK-SERIAL-235).
@@ -214,7 +217,7 @@ When there are individually valued batches with legacy direct history, the syste
 Unless the caller supplies the previous state (a replay does, and it is used as given even when empty), the system must lock the latest uncancelled movement of item and warehouse before the instant (ties by earlier creation; without creation before the instant plus one millisecond), excluding the current row and bundle, whatever its batch; copy its queue (empty when unreadable) and then merge direct and bundle balances (E-STK-SERIAL-050).
 
 #### INV-R-652 Time boundary for ties among bundles
-Earlier entries must include all earlier posting instants and equal instants only when the other parent has a live movement created strictly earlier than the current one. The current creation is the movement's (looked up by bundle when needed); later-created siblings never qualify (E-STK-SERIAL-052, E-STK-SERIAL-087). When the bundle itself asks for valuation, the source compares against the bundle's creation time, not the movement's (E-STK-SERIAL-052; see Do not copy).
+Earlier entries must include all earlier posting instants and equal instants only when the other parent has a live movement created strictly earlier than the current one. When no current creation can be resolved, entries strictly before the posting instant plus one millisecond are included (E-STK-SERIAL-052). The current creation is the movement's (looked up by bundle when needed); later-created siblings never qualify (E-STK-SERIAL-052, E-STK-SERIAL-087). When the bundle itself asks for valuation, the source compares against the bundle's creation time, not the movement's (E-STK-SERIAL-052; see Do not copy).
 
 #### INV-R-653 Opening units and movements for a negative-balance check
 To test later balances of batches, the system must take as opening units, per batch, the sum of submitted bundle entries and direct-batch rows strictly before the posting instant (empty without an instant) (E-STK-SERIAL-205); then direct movements of the same item and warehouse from submitted live rows without bundle (E-STK-SERIAL-206) and submitted live Inward or Outward bundle entries of the requested batches, pick lists excluded, from the instant inclusive (E-STK-SERIAL-207). Order must follow the ledger row's creation time where a live row exists, else the entry's (E-STK-SERIAL-208). Reads are locking by default (E-STK-SERIAL-206, E-STK-SERIAL-207). These feed INV-R-091.
@@ -230,14 +233,14 @@ The incoming rate of a batch movement must be the absolute value of value change
 Pooled batch pricing must write value change = rate x signed quantity and the absolute rate to the named entry, while the rate is being computed and whether or not saving was requested; direct legacy rows and unnamed allocations are not written (E-STK-SERIAL-057). Rows are keyed by batch, so a batch on several entries is written once (see Do not copy). See INV-R-318.
 
 #### INV-R-657 Bulk persistence of rates
-Rate changes must persist rate, value change and layer queue together for each named entry, with one timestamp and user; an entry without a queue stores an empty one. The source writes directly without validation or events (E-STK-SERIAL-159).
+Rate changes must persist rate, value change and layer queue together for each named entry, with one timestamp and user; an entry without a queue stores an empty one. The source writes these in bulk by entry name (E-STK-SERIAL-159).
 Architecture-neutral requirement: rate, value and queue of an entry must change atomically (E-STK-SERIAL-159).
 
 #### INV-R-658 Rebuilding bundle amounts on replay
 For a negative movement on replay, serial valuation applies when any serial is present, else batch valuation with the previous state; serials take the absolute resolved rate (zero if none), batches the queue or average of INV-R-654. Totals accumulate over all entries, also those whose write is skipped (rate equal at currency precision and no queue). Average = total amount / total quantity, zero for zero quantity. Modification times are kept; with no entries totals and rate are zero and nothing is written (E-STK-SERIAL-305).
 
 #### INV-R-659 Base rate of an inward entry
-The base rate of a receipt entry starts from the voucher line: valuation rate; incoming rate for sales invoice, delivery note and quotation; rate for point-of-sale invoice; zero without a line. A subcontracting receipt bundle without line reference is not priced; with one, an empty rate is read from the supplied-item table when the line is there, else the receipt item table. A sales delivery or invoice rate still null is read from the packed row (by parent line and item, then by row name), which marks the line as packed. A table lookup needs both a line reference and a voucher number (E-STK-SERIAL-155). This feeds INV-R-326; see Do not copy for the zero overwrite.
+The base rate of a receipt entry starts from the voucher line: valuation rate; incoming rate for sales invoice, delivery note and quotation; rate for point-of-sale invoice; zero without a line. A subcontracting receipt bundle without line reference is not priced; with one, its line table is the supplied-item table when the line is there, else the receipt item table. For any voucher type an empty or zero rate is then read from that line record. A sales delivery or invoice rate still null is read from the packed row (by parent line and item, then by row name), which marks the line as packed. A table lookup needs both a line reference and a voucher number (E-STK-SERIAL-155). This feeds INV-R-326; see Do not copy for the zero overwrite.
 
 #### INV-R-660 Transfer value on the receiving side
 For a positive movement flagged for rate recalculation on a stock entry, or on a delivery note or sales invoice whose line item and target warehouse match the movement, the incoming value must be the magnitude of the live negative movement of the same voucher line and item, plus the line's additional cost for a stock entry only; incoming rate = that value / quantity. Without an outward value the bundle amount is kept (E-STK-SERIAL-306). See INV-R-068.
@@ -272,6 +275,8 @@ After stock reversal, accounting cancellation and future replay are requested, c
 
 #### INV-R-666 Finding the original line
 A return must locate the original line through the voucher line's link: sales invoice item, delivery line, purchase invoice item, purchase receipt item or subcontracting receipt item; a sales miss retries through the packed row's parent line. A missing subcontracting link leads to supplied-item pricing (E-STK-SERIAL-143).
+- Without a voucher line reference the lookup returns nothing (E-STK-SERIAL-143).
+- On other voucher types a link still missing after the fallbacks does not stop the lookup: original bundles are then searched with an empty line filter (E-STK-SERIAL-143).
 
 #### INV-R-667 Original prices
 Original prices must come from submitted entries of live bundles of the original voucher for the item and original line, in bundle creation then entry order; on purchase receipt, purchase invoice and subcontracting receipt limited to the current warehouse when it is the original line's accepted or rejected warehouse; rows of the reversed packed bundle go last so they win. Only an empty result falls back to unbundled ledger rows (INV-R-669) (E-STK-SERIAL-144).
@@ -290,7 +295,7 @@ A supplied material row of a subcontracting receipt return must be priced from t
 Only a return line with a negative quantity (negative rejected quantity for rejected rows) has an original bundle: that of the original sales invoice, delivery, purchase receipt, purchase invoice, point-of-sale or subcontracting receipt line; its rejected link for rejected rows or returns from the rejected warehouse, else the ordinary link (E-STK-SERIAL-224).
 
 #### INV-R-672 History grouped for disassembly and subcontracting
-The history read must use submitted, live Inward and Outward bundles in posting order with serial, batch, quantity, rate, item, warehouse, voucher, line, instant and direction, filtered on the header (instant filter is an inclusive lower bound); empty values are skipped, an empty list returns nothing (E-STK-SERIAL-264). It is grouped by item, warehouse and voucher (plus the subcontracted item where asked): serials are collected and the group quantity is the serial count, negative for Outward; batch quantities are summed per batch; no history gives an empty result (E-STK-SERIAL-265). See Do not copy for groups without serials.
+The history read must use submitted, live Inward and Outward bundles in posting order with serial, batch, quantity, rate, item, warehouse, voucher, line, instant and direction. Name, item, warehouse, voucher, company and line filters apply to the header and other filters to the entries (the instant filter is an inclusive lower bound); only null filter values are skipped (zero is applied), and an empty list returns nothing (E-STK-SERIAL-264). It is grouped by item, warehouse and voucher (plus the subcontracted item where asked): serials are collected and the group quantity is the serial count, negative for Outward; batch quantities are summed per batch; no history gives an empty result (E-STK-SERIAL-265). See Do not copy for groups without serials.
 
 ### 4.108 Reconciliation: identities that do not move
 
@@ -298,9 +303,9 @@ The history read must use submitted, live Inward and Outward bundles in posting 
 On a reconciliation, identities that the line does not change must not block it (INV-R-105). The skip sets are (E-STK-SERIAL-167):
 1. With current typed serial text: serials present in both current and new.
 2. Else with a typed batch and equal quantity: that batch, and under serial tracking the serials in both bundles.
-3. Else with a current bundle (E-STK-SERIAL-168): serials also in the replacement bundle; on cancellation every current batch; on submission batches in both bundles, only for batch items without serials that have a replacement bundle.
+3. Else with a current bundle (E-STK-SERIAL-168): for a serialised item the serials also in the replacement bundle; otherwise on cancellation every current batch, and on submission batches in both bundles, only for batch items that have a replacement bundle.
 
-Without a line or current bundle nothing is skipped. When all identities of one kind are skipped, the corresponding search does not run, except that a serialised item still searches later reconciliations (E-STK-SERIAL-167).
+Without a line, or when none of the three cases applies, nothing is skipped. When all identities of one kind are skipped, the corresponding search does not run, except that a serialised item still searches later reconciliations (E-STK-SERIAL-167).
 - When the line has only a current bundle, the replacement is a non-draft Inward bundle of the same line and voucher type; a cancelled one also qualifies and several are unordered (E-STK-SERIAL-167, E-STK-SERIAL-336). The line data is read once per request (E-STK-SERIAL-336).
 
 ### 4.109 Batch and serial records created outside movements
@@ -339,7 +344,7 @@ From a batch's balance view, a user with stock entry create rights must be able 
 These rules describe entry surfaces whose behaviour changes stored data or refuses input. A new system may design the surface freely but must keep the outcomes, and must enforce every refusal on the server.
 
 #### INV-R-681 No direct submission; inward creation only
-A bundle must not be submitted by hand; it is submitted with its voucher. Creating identifiers from a bundle is offered only on a draft Inward bundle with an item (E-STK-SERIAL-278). On import: a file is required when file mode is chosen; a serial item needs a file or typed serials (E-STK-SERIAL-279). A serialised bundle row has quantity 1 (E-STK-SERIAL-280).
+A bundle must not be submitted by hand; it is submitted with its voucher. Creating identifiers from a bundle is offered only on a draft Inward bundle with an item (E-STK-SERIAL-278). On import: a file is required when file mode is chosen; a serial item needs a file or typed serials (E-STK-SERIAL-279). A serialised bundle row has a quantity of magnitude 1 (E-STK-SERIAL-280).
 
 #### INV-R-682 Header of a bundle created from a line
 Warehouse: explicit, else the rejected or ordinary line warehouse; a stock entry falls back to source then target. Voucher type, item, rejected flag and company come from the line and document; posting date and time default independently to today and now; no voucher number or line is set (E-STK-SERIAL-227).
@@ -350,7 +355,7 @@ On create, when the first entry has a serial but no batch and the item tracks ba
 On replace, require bundle write rights and refuse a submitted bundle; set the line reference and instant, clear and re-add entries with signed quantities, keep direction and item, create no default batch, and save without further permission checks (E-STK-SERIAL-230). Validation then puts every entry in the header warehouse (E-STK-SERIAL-230).
 
 #### INV-R-684 Selector defaults
-The selector must use the rejected link and warehouse for rejected stock, else the ordinary ones (source for Outward, target otherwise); default demand is the absolute stock quantity, else transfer quantity, else quantity; rejected demand = absolute rejected quantity x conversion factor (or 1) at stock quantity precision; default order is the stock setting or FIFO (E-STK-SERIAL-284). Existing entries, or the original return's entries, are loaded as absolute quantities (E-STK-SERIAL-299). Without a bundle, typed serial text or batch on the line is loaded into the selector (E-STK-SERIAL-285); see Do not copy for the clearing of the line.
+The selector must use the rejected link and warehouse for rejected stock, else the ordinary ones (the warehouse falling back to source for Outward and target otherwise); default demand is the absolute stock quantity, else transfer quantity, else quantity; rejected demand = absolute rejected quantity x conversion factor (or 1) at stock quantity precision; default order is the stock setting or FIFO (E-STK-SERIAL-284). Existing entries, or the original return's entries, are loaded as absolute quantities (E-STK-SERIAL-299). Without a bundle, typed serial text or batch on the line is loaded into the selector (E-STK-SERIAL-285); see Do not copy for the clearing of the line.
 Picking is re-run when quantity, order or warehouse changes, with the posting instant, unless the loaded rows are still protected by unchanged inputs (E-STK-SERIAL-291). For batch rows, choices are searched at source, else target, else ordinary warehouse as of the posting instant; non-return purchase receipts and invoices and stock entries without source count as inward; expired batches are offered for reconciliation and for stock entry Material Receipt, Transfer and Issue; on an outward batch choice an empty quantity takes the available batch balance (E-STK-SERIAL-292).
 
 #### INV-R-685 Manual ranges and manual creation

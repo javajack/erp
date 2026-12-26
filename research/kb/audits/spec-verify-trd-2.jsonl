@@ -1,0 +1,136 @@
+{"id":"TRD-R-201","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-202","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-203","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-204","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-205","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-206","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-207","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"old-flow reserve warehouse check precedes rebuild of raw material rows"}
+{"id":"TRD-R-208","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-209","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-210","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-211","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-212","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"return exclusion is originals that accepted qty OR had no item tax, not nothing AND no tax (checked source)"}
+{"id":"TRD-R-213","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-214","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-215","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-216","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-217","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-218","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-219","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-220","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-221","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"landed-cost reuse belongs to the transfer branch; empty when row has no bundle"}
+{"id":"TRD-R-222","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-223","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"no remainder record gives ordinary conversion"}
+{"id":"TRD-R-224","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-225","file":"trade-cycles-3.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"TRD-R-226","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-227","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-228","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-229","file":"trade-cycles-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"asset movement deletion applies to receipts as well as stock-moving invoices (checked source)"}
+{"id":"TRD-R-230","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-231","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"no stock quantity total on subcontracting receipts; removed unsupported \"original was consolidated\" condition, added non-return (checked source)"}
+{"id":"TRD-R-232","file":"trade-cycles-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"TRD-R-233","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-234","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-235","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"saved row always uses the stock/actual/row fallback"}
+{"id":"TRD-R-236","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-237","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-238","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-239","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-240","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-241","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-242","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-243","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-244","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-245","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"internal-transfer tracking: ledger recovery applies whenever no bundle to start with, incl. cancellation (checked source)"}
+{"id":"TRD-R-246","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-247","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-248","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-249","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"mismatch at or below list stores list price as adjusted price"}
+{"id":"TRD-R-250","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-251","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"trigger is a rate edit"}
+{"id":"TRD-R-252","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-253","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-254","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-255","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-256","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-257","file":"trade-cycles-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"company address falls back to any enabled one, not empty; tax reassessment is on address change, not customer selection (checked source)"}
+{"id":"TRD-R-258","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-259","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-260","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-261","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-262","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-263","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-264","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"default tax loading has no company/items/non-POS condition; that belongs to the recalculation-only branch (checked source)"}
+{"id":"TRD-R-265","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"quantity 1 applies to typed barcode only, not scans (checked source)"}
+{"id":"TRD-R-266","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-267","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-268","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"source warehouse only on purchase invoices and receipts"}
+{"id":"TRD-R-269","file":"trade-cycles-3.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"serial text sets both quantities only outside returns with factor; stock price refresh does not wait for reply (checked source)"}
+{"id":"TRD-R-270","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-271","file":"trade-cycles-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"list-currency rate request only for foreign list currency outside mapped load (checked source)"}
+{"id":"TRD-R-272","file":"trade-cycles-3.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"posting date change does not refresh terms except via returned due date on invoices"}
+{"id":"TRD-R-273","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-274","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-275","file":"trade-cycles-3.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"chain stops for drop shipment with missing shipping address or failed account lookup (checked source)"}
+{"id":"TRD-R-276","file":"trade-cycles-3.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"TRD-R-277","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"server only reassigns rows that already carry a template (checked source)"}
+{"id":"TRD-R-278","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"defaults are for exchange rate and unit factor"}
+{"id":"TRD-R-279","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"currency and validity tests conditional"}
+{"id":"TRD-R-280","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"only non-cancelled payment entries suppress the list"}
+{"id":"TRD-R-281","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-282","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"listed Material Transfer for Manufacture; non-return stock entries"}
+{"id":"TRD-R-283","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-284","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-285","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-286","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-287","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-288","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-289","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-290","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"before-mapping step runs before the source check; after-mapping step added"}
+{"id":"TRD-R-291","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-292","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-293","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-294","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"direct conversion is not rounded"}
+{"id":"TRD-R-295","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-296","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-297","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-298","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-299","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-300","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"freeze cutoff is the stock closing end date, not the period closing end (checked source)"}
+{"id":"TRD-R-301","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-302","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-303","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"reservation-only check: non-cancelled outflows"}
+{"id":"TRD-R-304","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-305","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-306","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-307","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-308","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"rates refreshed only on draft inward bundles; reset applies to draft bundles of new returns"}
+{"id":"TRD-R-309","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-310","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-311","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-312","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-313","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-314","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"a single code string is accepted"}
+{"id":"TRD-R-315","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"TRD-R-316","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-317","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-318","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-319","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"disabled setting returns 0 only when no stored quote"}
+{"id":"TRD-R-320","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-321","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-322","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-323","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-324","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-325","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-326","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"multiplier on order commitments is the exchange rate"}
+{"id":"TRD-R-327","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-328","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-329","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-330","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"ledger fallback limited to same company/item/warehouse, no bundle, up to posting time"}
+{"id":"TRD-R-331","file":"trade-cycles-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"restriction to unflagged batches applies with pooling setting OFF, page said the reverse (checked source)"}
+{"id":"TRD-R-332","file":"trade-cycles-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"TRD-R-333","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"TRD-R-334","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"TRD-R-335","file":"trade-cycles-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"reposting fallback conditions, zero-rate branch, serial-wise exception, write-back only with bundle"}
+{"id":"TRD-R-336","file":"trade-cycles-3.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}

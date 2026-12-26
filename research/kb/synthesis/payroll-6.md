@@ -117,7 +117,7 @@ This fixes the stored fields and the order around PAY-R-116 to PAY-R-119 (H-PAY-
 1. In Attendance mode store the calculated absent days. Take unpaid leave from attendance in that mode, else from leave applications.
 2. An empty or zero stored unpaid leave is replaced by the calculated value. A different non-zero value is kept, with a warning. Write unpaid leave and working days.
 3. If preliminary days are at most unpaid leave, set payment days to 0 and skip every absence deduction. Otherwise subtract unpaid leave.
-4. In Attendance mode subtract recorded absences. When unmarked days count as Absent (an empty setting means Present), add them to absent days and subtract them.
+4. In Attendance mode only (this also governs step 5), subtract recorded absences. When unmarked days count as Absent (an empty setting means Present), add them to absent days and subtract them.
 5. Count submitted Half Day records whose other half is Absent within employment. Unless holidays are both included and counted for attendance, exclude only full holidays, so half holidays still qualify. Add count x half-day wage share (0.5 when empty or zero) to absent days and subtract it. There is no floor.
 6. Last, even after the zero case of step 3, add a positive number of reversed days, only if it equals exactly the sum of submitted payroll corrections for the employee on slips with the same two dates (zero when none).
 
@@ -278,7 +278,7 @@ This adds to PAY-R-310 (H-PAY-RUN-TAX-529).
 - The remaining-period factor runs from the slip start to the earlier of relief and period end (PAY-R-304).
 - With a manual override the override amount is the current structured amount and the share is 1.
 - Otherwise the payment-day flag is read from the first matching deduction row without a supplement, else from the component. share = numeric payment days / integer working days only when that flag is set and integer working days are not zero; else 1.
-- current structured tax = (annual structured tax - prior withholding) / (remaining periods - 1 + share) when the divisor is above 0, else 0.
+- Without an override, current structured tax = (annual structured tax - prior withholding) / (remaining periods - 1 + share) when the divisor is above 0, else 0.
 
 ### PAY-R-429 Immediate tax and the stored tax figures
 

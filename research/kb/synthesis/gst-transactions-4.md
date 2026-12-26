@@ -84,6 +84,7 @@ When autofill conditions hold (GST-R-003), the system must take the category for
 | URP | Unregistered |
 | Unknown | inferred locally (GST-R-003) |
 
+- A looked-up `URP` gives Unregistered, which the compatibility check of GST-R-003 then refuses on save because a GSTIN is present. (I-TXN-002)
 - Part 2 says an unknown portal type gives a blank category in the general party lookup (GST-R-063). This category path falls back to local inference instead. (I-TXN-300, I-EINV-EWB-159)
 
 #### GST-R-209 Saving a refreshed registration status [India]
@@ -97,7 +98,7 @@ A queued registration refresh (not run during data import) must fetch the data, 
 - A fetch failure is logged, its message cleared, and a server error cached for 60 seconds. (I-TXN-267)
 
 #### GST-R-210 Content of the default tax templates [India]
-The default setup of GST-R-009 must create the following before the rate adjustment of GST-R-009 is applied. (I-TXN-258, I-TXN-259)
+The default setup of GST-R-009 must create the following. The content shown is that before the rate adjustment of GST-R-009, which is applied before import. (I-TXN-258, I-TXN-259)
 
 | Set | Content |
 |---|---|
@@ -171,7 +172,7 @@ When a GST-relevant input changes, the system must re-derive the GST details and
 | supplier address | other types |
 
 - Run only when a company is set and, except on asset movements and non-return material transfer or issue, a party is selected. (I-TXN-328)
-- Ask for a new place of supply when the change was to company GSTIN, bill-to, ship-to, customer, shipping or supplier address. A change that the system's own reply caused does not trigger again. (I-TXN-328)
+- Ask for a new place of supply when the change was to company GSTIN, bill-to, ship-to, customer, shipping or supplier address. A change of place of supply, bill-from, bill-to or ship-to address that the system's own reply caused does not trigger again. (I-TXN-328)
 - Changes made while a request is pending are combined into one. (I-TXN-328)
 - On a submitted document apply only category, place of supply, billing GSTIN and supplier GSTIN. (I-TXN-328)
 - Design decision: the server must receive the bill-from and bill-to categories for movements. The source form sends only the general category, although the server reads the other two to decide interstate status and source state. (I-TXN-328)
@@ -185,7 +186,7 @@ On a payment from or to a customer the system must refresh GST details when the 
 - Changing the company sets the company address to its default. The customer address choice holds only addresses of the chosen party; opening it without a party is refused. (I-TXN-315)
 
 #### GST-R-219 Company GSTIN on a journal entry [India]
-A journal entry must require a company GSTIN exactly when some row uses a company GST account. (I-TXN-308)
+The journal entry form must require a company GSTIN exactly when some row uses a company GST account. (I-TXN-308)
 
 - Choices are the company's GSTINs, on a draft and on a submitted entry where the field may still be edited. On a new record and on a company change keep a current value that is among the choices; else take the only choice; else clear it. (I-TXN-308)
 - The server rules for this are in GST-R-008. (I-TXN-308)
@@ -324,11 +325,11 @@ On request the system must propose the original movements for ITC-04 from the su
 
 | Source | Criteria |
 |---|---|
-| Return receipts | submitted returns of the supplier with received items in both item sets; optional name contains (I-TXN-220) |
+| Return receipts | submitted returns of the supplier with receipt items among the received items and the subcontracting orders of the document; optional name contains (I-TXN-220) |
 | Dispatches | submitted stock entries for Send to Subcontractor of the supplier with any supplied item; optional name part; for the proposal, only those linked to one of the given orders, otherwise entries with no order are also accepted (I-TXN-221) |
 
-- Results respect the user's read permission. Paging arguments are ignored; the default order is newest creation first with no row limit. (I-TXN-219, I-TXN-221, I-TXN-301)
-- A search field name with characters other than letters, digits and underscore is refused; an unknown document type returns an empty list. (I-TXN-281)
+- Results respect the user's read permission. Paging arguments are ignored; the order is the document type's default sort, newest creation first if it has none, with no row limit. (I-TXN-219, I-TXN-221, I-TXN-301)
+- On the receipt search, a search field name with characters other than letters, digits and underscore is refused, and an unknown document type returns an empty list. (I-TXN-281)
 - Add to the document only type and name pairs not already listed. (I-TXN-219, I-TXN-326)
 - On a stock entry the fetch action instead adds every submitted Send to Subcontractor entry of the same order that shares an item; it does not filter by supplier, although the manual picker does. The picker allows stock entries only on a stock entry, and stock entries or subcontracting receipts on a receipt. (I-TXN-326)
 - Design decision: apply the supplier filter in every path, because a reference to another supplier's dispatch would be wrong in ITC-04. (I-TXN-326)
@@ -342,7 +343,7 @@ On a draft stock entry the system must fill movement addresses from party and wa
 | Bill-to | supplier address otherwise |
 | Ship-from, ship-to | source and target warehouse addresses; only enabled Indian addresses are offered |
 
-- A missing bill-from on an outward movement, or bill-to on a return, makes the source server skip GST validation altogether. Design decision: refuse or warn instead of skipping. (I-TXN-325)
+- A missing bill-from on a non-return material transfer or issue, or bill-to on any return stock entry, makes the source server skip GST validation altogether. Design decision: refuse or warn instead of skipping. (I-TXN-199, I-TXN-325)
 - Tax templates offered on subcontracting and stock forms are enabled ones of the document company; choosing one rebuilds the tax rows. The total taxable field is total on orders and receipts and total taxable value on stock entries. (I-TXN-327)
 - When e-way bill handling is off, the server clears template and tax rows before saving every subcontracting document other than a receipt. (I-TXN-327)
 
@@ -374,7 +375,7 @@ The outstanding lookup for a payment must assemble references and add the purcha
 1. Refuse without create access to payments and access to any supplied company. Check read access to the party when the party type and party are both given and the party type is not Member. (I-TXN-159)
 2. With neither invoices nor orders asked for, fetch invoices. A supplier on hold for Payments or All gets an empty list until the release date, or indefinitely without one. (I-TXN-302)
 3. Assemble negative balances first, then outstanding invoices, then requested orders. Apply company, cost centre, dimension, posting and due date bounds; outstanding bounds and voucher list apply to positive balances, and an exact voucher type and number replace the list. With separate advance accounts, search on the primary party account. (I-TXN-302)
-4. Split qualifying invoices and orders by payment terms. The exchange rate is 1 unless the party account currency differs, then the voucher's conversion rate (journal rate for journal entries). Purchase invoices carry the supplier bill number. (I-TXN-302)
+4. Split qualifying invoices and orders by payment terms. For invoices the exchange rate is 1 unless the party account currency differs, then the voucher's conversion rate (journal rate for journal entries). Purchase invoices carry the supplier bill number. (I-TXN-302)
 5. Negative balances are also requested with invoices, except for an employee. (I-TXN-302)
 6. An empty list gives a notice (not in validation mode). Then keep only vouchers the user may read. (I-TXN-302, I-TXN-159)
 7. When there are purchase invoices, give every returned voucher a reconciliation status by number, empty by default. (I-TXN-159)
@@ -501,11 +502,12 @@ When a document with portal records is cancelled and API access is available, th
 
 | Candidate | Condition (I-TXN-264) |
 |---|---|
-| IRN | automatic e-invoice cancellation on (default off) and acknowledgement not more than one day old |
-| E-way bill | automatic e-way bill cancellation on (default off) and creation not more than one day old |
+| IRN | e-invoicing and automatic e-invoice cancellation on (the latter default off) and acknowledgement not more than one day old (I-EINV-EWB-214) |
+| E-way bill | e-way bills and automatic e-way bill cancellation on (the latter default off) and creation not more than one day old (I-EINV-EWB-336) |
 
 - The boundary is included and a missing time is rejected. Either candidate schedules the joint handling; each cancellation checks its eligibility again and uses the configured reason (default Data Entry Mistake) with a blank remark. (I-TXN-264)
 - Only the age limit is tested, so a future time qualifies. (I-TXN-264)
+- Cancelling an IRN automatically first cancels its linked e-way bill, even when automatic e-way bill cancellation is off; if that fails, the IRN request is not sent. (I-EINV-EWB-214)
 
 #### GST-R-252 E-way bill cancellation and removal of its print [India]
 Before sending a cancellation the system must require a bill number and that the bill's time plus one day is not before now. It then records the cancellation in the log, creating it when missing, and defers the cleanup until after commit. (I-TXN-299)
@@ -524,12 +526,12 @@ Loading a document must show its portal evidence and rendered addresses under th
 | Sales invoice | API active and the feature on and a reference present; log fields: creation, validity, sandbox and extension for bills; sandbox and acknowledgement for IRNs (I-TXN-185) |
 | Delivery note with a bill | API on, e-way bills on, and generation from delivery notes or automatic cancellation on (I-TXN-303) |
 | Purchase invoice | API active; IRN log with e-invoicing on; bill log with e-way bills on and purchase generation or automatic cancellation on (I-TXN-191) |
-| Purchase receipt | passes GST checks, has company GSTIN, place of supply, category and a bill; e-way bills on and receipt generation or automatic cancellation on (I-TXN-192) |
+| Purchase receipt | API active; passes GST checks, has company GSTIN, place of supply, category and a bill; e-way bills on and receipt generation or automatic cancellation on (I-TXN-192) |
 | Movement documents with a bill | the type is eligible (GST-R-229), or API active with e-way bills and automatic cancellation on (I-TXN-203) |
 
 - A missing log adds nothing. (I-TXN-191, I-TXN-203)
 - An overseas delivery or sale without a bill that would need one, with an Indian shipping address, is marked as shipping in India. A delivery note stops there; a sales invoice goes on only if it has an IRN or a bill. (I-TXN-185, I-TXN-303)
-- Movement documents show the four address roles (bill-from, bill-to, ship-from, ship-to), null when not linked. Each address is permission-checked and rendered with the country template, else the default. Refusals: no access to the address; faulty template; no template at all. (I-TXN-126)
+- Stock entries and asset movements show the four address roles (bill-from, bill-to, ship-from, ship-to), null when not linked. Each address is permission-checked and rendered with the country template, else the default. Refusals: no access to the address; faulty template; no template at all. (I-TXN-126)
 - A purchase receipt shows the ineligibility reason computed as for a purchase invoice (GST-R-043). (I-TXN-127)
 
 #### GST-R-254 Deterministic choice among equal records [India]
@@ -612,7 +614,7 @@ Test hints are short scenarios derived from the rules; they are not verified tes
 | GST-R-231 | I-TXN-206, I-TXN-207, I-TXN-232 | same GSTIN transfer and send to subcontractor |
 | GST-R-232 | I-TXN-217, I-TXN-218 | return transfer without references |
 | GST-R-233 | I-TXN-219, I-TXN-220, I-TXN-221, I-TXN-281, I-TXN-301, I-TXN-326 | suggest receipts and dispatches |
-| GST-R-234 | I-TXN-325, I-TXN-327 | company change on send to subcontractor |
+| GST-R-234 | I-TXN-199, I-TXN-325, I-TXN-327 | company change on send to subcontractor |
 | GST-R-235 | I-TXN-316 | change posting date; Deferred kept |
 | GST-R-236 | I-TXN-317, I-TXN-318 | import goods locks reverse charge |
 | GST-R-237 | I-TXN-320 | submit purchase made from reconciliation |
@@ -629,7 +631,7 @@ Test hints are short scenarios derived from the rules; they are not verified tes
 | GST-R-248 | I-TXN-285, I-TXN-286, I-TXN-287 | non-ASCII city text |
 | GST-R-249 | I-TXN-242 | each mode with a field missing |
 | GST-R-250 | I-TXN-273 | code 9999 and a normal reply |
-| GST-R-251 | I-TXN-264 | exactly one day old; no time |
+| GST-R-251 | I-EINV-EWB-214, I-EINV-EWB-336, I-TXN-264 | exactly one day old; no time |
 | GST-R-252 | I-TXN-264, I-TXN-299 | attached prints removed |
 | GST-R-253 | I-TXN-126, I-TXN-127, I-TXN-185, I-TXN-191, I-TXN-192, I-TXN-203, I-TXN-303 | load each type with features off |
 | GST-R-254 | I-TXN-227, I-TXN-283, I-TXN-288, I-TXN-301 | two records with equal priority |

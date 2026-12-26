@@ -152,15 +152,16 @@ The instalment date must be the first or last day of the month, quarter, half ye
 
 ### HR-R-018 Earning schedule
 An earned allocation must carry a schedule of expected instalments. A non-zero opening grant is recorded as an allocated line. Lines dated before today are recorded as already credited. For non-yearly types the future lines must be reduced or dropped so the total does not pass the annual days. (H-LEAVE-178, H-LEAVE-179, H-LEAVE-180, H-LEAVE-181, H-LEAVE-182)
+- When the effective start is before the joining date, the first line is overwritten with the prorated joining-period amount, even if already allocated; with no line to overwrite the assignment submission fails. (H-LEAVE-181)
 
 ### HR-R-019 Scheduled earning
-A daily job must credit the line dated today for current allocations of employees who have not left. Missed days are not caught up. A positive non-yearly credit is limited to the annual days less the non-carried days already posted, then to the room under the type maximum; no room is an error. A zero credit still completes the line. (H-LEAVE-202, H-LEAVE-203, H-LEAVE-205, H-LEAVE-206, H-LEAVE-207, H-LEAVE-208)
+A daily job must credit the line dated today for current submitted allocations that came from a policy assignment, of employees who have not left. Missed days are not caught up. A positive non-yearly credit is limited to the annual days less the non-carried days already posted. Any positive credit is then limited to the room under a set type maximum; no room is an error. A zero credit still completes the line. (H-LEAVE-202, H-LEAVE-203, H-LEAVE-205, H-LEAVE-206, H-LEAVE-207, H-LEAVE-208)
 
 ### HR-R-020 Earning failures and retry
 A failed credit must mark the line attempted and failed with a reason, notify HR managers once per run, and allow a permitted user to retry it with the stored days and date. One employee's failure must not stop the others. (H-LEAVE-204, H-LEAVE-209, H-LEAVE-210, H-LEAVE-080, H-LEAVE-081)
 
 ### HR-R-021 Bulk allocation
-The system must grant by policy or by type and days to a selected set of employees, excluding those with an overlapping submitted allocation of the relevant types. It must require the date fields of the chosen basis, refuse zero days, reversed dates and an empty selection, and isolate each employee so one failure does not undo others. (H-LEAVE-186, H-LEAVE-187, H-LEAVE-188, H-LEAVE-189, H-LEAVE-190, H-LEAVE-191, H-LEAVE-192)
+The system must grant by policy or by type and days to a selected set of employees, excluding those with an overlapping submitted allocation of the relevant types. It must require the date fields of the chosen basis and the leave policy (policy mode) or leave type (direct mode), refuse zero days, reversed dates and an empty selection, and isolate each employee so one failure does not undo others. (H-LEAVE-186, H-LEAVE-187, H-LEAVE-188, H-LEAVE-189, H-LEAVE-190, H-LEAVE-191, H-LEAVE-192)
 
 ### Allocations and adjustments
 
@@ -168,45 +169,50 @@ The system must grant by policy or by type and days to a selected set of employe
 An allocation must be refused when: it ends before it starts; it overlaps another submitted allocation of the employee and type; the type is unpaid; carry is requested for a type that does not carry and a predecessor exists; a later submitted carried-forward allocation exists; the total is zero for a type that is neither earned nor compensatory; the total exceeds the calendar days (a warning if the type allows over-allocation); or the cumulative maximum of HR-R-024 is exceeded. (H-LEAVE-054, H-LEAVE-055, H-LEAVE-056, H-LEAVE-057, H-LEAVE-058, H-LEAVE-059, H-LEAVE-063, H-LEAVE-066)
 
 ### HR-R-023 Carried days
-The predecessor is the latest submitted allocation ending before the new start; it need not be adjacent. Carried days are the net of the ledger movements wholly inside the predecessor (expiry rows excluded unless they are carried-day expiries), limited to the type's carry ceiling when set, rounded to the carried-days precision. Total is carried plus new, rounded; if above the type maximum, total is the maximum and carried is the maximum less new. (H-LEAVE-061, H-LEAVE-062, H-LEAVE-064, H-LEAVE-065, H-LEAVE-068)
+The predecessor is the latest submitted allocation ending before the new start; it need not be adjacent. When carry is requested and a predecessor exists, carried days are the net of the ledger movements wholly inside the predecessor (expiry rows excluded unless they are carried-day expiries), limited to the type's carry ceiling when set, rounded to the carried-days precision. Total is carried plus new, rounded; if above a non-zero type maximum, total is the maximum and carried is the maximum less new. (H-LEAVE-061, H-LEAVE-062, H-LEAVE-064, H-LEAVE-065, H-LEAVE-068)
+- With carry requested, every save (including a draft) writes the carried days onto the predecessor; cancellation writes zero there. (H-LEAVE-068)
 
 ### HR-R-024 Cumulative maximum
-When the type maximum is above zero, the totals of other submitted allocations in the leave period containing this allocation, plus the new days of this one, must not exceed it. Carried days of this allocation are not counted. (H-LEAVE-060)
+When the type maximum is above zero, the totals of other submitted allocations in the active leave period containing this allocation (or, when none contains it, in its own date range), plus the new days of this one, must not exceed it. Carried days of this allocation are not counted. (H-LEAVE-060)
 
 ### HR-R-025 Posting a grant
-Submission must post carried days (when not zero) as a carried movement from the start, ending on the earlier of the allocation end and start plus the type's expiry days less one, then post the new days over the whole allocation even when zero, then expire the predecessor's remaining balance when carrying. (H-LEAVE-069, H-LEAVE-070)
+Submission must post carried days (when not zero) as a carried movement from the start, ending on the earlier of the allocation end and, when the type sets expiry days, start plus those days less one, then post the new days over the whole allocation even when zero, then expire the predecessor's remaining balance when carrying. (H-LEAVE-069, H-LEAVE-070)
+- Expiring the predecessor requires write permission on that allocation. (H-LEAVE-070)
 
 ### HR-R-026 Changing a submitted allocation
-New days of a submitted allocation may be changed, except for an earned allocation created by a policy assignment. Total becomes carried plus new; approved days must not exceed the total unless the type allows negative balance; the later-carry, calendar-length and maximum checks run again; the ledger receives only the difference. (H-LEAVE-072, H-LEAVE-073, H-LEAVE-074)
+New days of a submitted allocation may be changed, except for an earned allocation created by a policy assignment. Total becomes carried plus new; approved leave days in the period must not exceed the total as held on the record before the server recalculates it (a note only, when the type allows negative balance); the later-carry, calendar-length and maximum checks run again; the ledger receives only the difference. (H-LEAVE-072, H-LEAVE-073, H-LEAVE-074)
 
 ### HR-R-027 Extra credit
-A permitted user may credit extra days to an allocation with an effective date inside it. The stored total is capped at the type maximum. The credit is refused when the capped total does not change or the non-carried days would exceed the policy's annual days. The credit must be audited with user and date. Design decision: require write permission on the allocation, because the source checks only read permission. (H-LEAVE-075, H-LEAVE-076, H-LEAVE-077, H-LEAVE-401)
+A permitted user may credit extra days to an allocation from an effective date (a supplied date must lie inside it; the default, today, is not checked). The stored total is capped at a type maximum above zero, while the ledger still receives the full requested days. The credit is refused when the capped total does not change or the non-carried days would exceed the policy's annual days. The credit must be audited with user and date. Design decision: require write permission on the allocation, because the source checks only read permission. (H-LEAVE-075, H-LEAVE-076, H-LEAVE-077, H-LEAVE-401)
 
 ### HR-R-028 Cancelling an allocation
-Cancellation must be refused while application movements of the employee and type lie fully inside its dates. Otherwise it removes the allocation's movements, clears the carried counter on the predecessor, and clears the granted flag of the policy assignment when no submitted allocation remains. (H-LEAVE-044, H-LEAVE-047, H-LEAVE-068, H-LEAVE-071)
+Cancellation must be refused while application movements of the employee and type lie fully inside its dates. Otherwise it removes the allocation's movements, clears (when the allocation carries forward) the carried counter on the predecessor, and clears the granted flag of the policy assignment when no submitted allocation remains. (H-LEAVE-044, H-LEAVE-047, H-LEAVE-068, H-LEAVE-071)
 
 ### HR-R-029 Adjustment
-A leave adjustment must increase or reduce one allocation by a non-zero number of days. There may be only one submitted adjustment per employee and allocation. An increase must not take the allocation above the type maximum; a reduction must not exceed the balance on the posting date (equality passes). Submit posts one signed movement over the adjustment dates; cancel removes it. (H-LEAVE-017, H-LEAVE-018, H-LEAVE-019, H-LEAVE-020, H-LEAVE-021, H-LEAVE-001, H-LEAVE-314)
+A leave adjustment must increase or reduce one allocation by a positive number of days (zero after rounding and negative values are refused). There may be only one submitted adjustment per employee and allocation. An increase must not take the allocation above a non-zero type maximum; a reduction must not exceed the balance on the posting date (equality passes). Submit posts one signed movement over the adjustment dates; cancel removes it. (H-LEAVE-017, H-LEAVE-018, H-LEAVE-019, H-LEAVE-020, H-LEAVE-021, H-LEAVE-001, H-LEAVE-314)
 
 ### Applying for leave
 
 ### HR-R-030 Basic checks
-On every save and on submission the system must refuse: an inactive employee; an end before the start; a half-day date outside the range; a count of zero or fewer chargeable days; and, when back-dating is restricted, a past start by a user without the configured role. (H-LEAVE-087, H-LEAVE-088, H-LEAVE-089, H-LEAVE-090, H-LEAVE-096, H-LEAVE-275)
+On every save and on submission the system must refuse: an inactive employee; an end before the start; a half-day date outside the range; a count of zero or fewer chargeable days; and, when back-dating is restricted, a past start by a user without the configured role (everyone is refused when no role is configured). (H-LEAVE-087, H-LEAVE-088, H-LEAVE-089, H-LEAVE-090, H-LEAVE-096, H-LEAVE-275)
 
 ### HR-R-031 Day count
 Chargeable days must be end minus start plus one, less a half day when the half-day flag is set and applies, less the number of holidays in the range when the type does not include holidays. A single-date half day is 0.5 before holiday subtraction. Holidays follow calendar changes inside the range and include weekly offs. (H-LEAVE-097, H-LEAVE-098)
+- When holidays must be subtracted and no holiday list resolves for the employee, the count is refused. (H-LEAVE-098)
 
 ### HR-R-032 Allocation coverage
-For paid types that do not allow negative balance, at least one end date must fall in an allocation and the application must fit one allocation. An application must not start before a later carried-forward allocation that already took the balance. Where a split is permitted, the two allocations must be adjacent. (H-LEAVE-092, H-LEAVE-093, H-LEAVE-094, H-LEAVE-135)
+For paid types that do not allow negative balance, at least one end date must fall in an allocation and the application must fit one allocation. An application must be refused when a submitted carried-forward allocation starts after the application's end date (checked on save for paid types and at submission for every type). At submission, when it needs separate entries across two allocations, they must be adjacent. (H-LEAVE-092, H-LEAVE-093, H-LEAVE-094, H-LEAVE-135)
 
 ### HR-R-033 Balance sufficiency
 For paid types, unless the status is Rejected, the consumable balance (HR-R-050) rounded to system precision must be non-zero and not less than the requested days. When the type allows negative balance the shortage is a warning. (H-LEAVE-099, H-LEAVE-100)
 
 ### HR-R-034 Overlap
-An application must not overlap another Open or Approved application of the employee of any type, except two half days on the same half-day date that are half-day requests or touch at an end, and only while the other half days on that date total less than one. (H-LEAVE-101, H-LEAVE-102)
+An application must not overlap another Open or Approved application of the employee of any type, except two half-day applications on the same half-day date where this one counts 0.5 day or the two touch at an end, and only while the other half days on that date total less than one. (H-LEAVE-101, H-LEAVE-102)
 
 ### HR-R-035 Continuous absence, service and optional days
 The system must refuse: a chain of adjacent same-type applications whose chargeable days exceed the type's continuous limit; a start sooner after joining than the type's waiting days; and, for optional leave, any date not on the leave period's optional holiday calendar. (H-LEAVE-095, H-LEAVE-103, H-LEAVE-104, H-LEAVE-110, H-LEAVE-111)
+- A start before the joining date is not refused by the waiting-days check. (H-LEAVE-095)
+- Optional leave is also refused when no active leave period is found or the period names no optional holiday calendar. (H-LEAVE-110)
 
 ### HR-R-036 Block dates
 Block lists for the company, the department, or a leave type must warn on any blocked date in the range, and must refuse an Approved status for a user who is not exempted on that list. (H-LEAVE-028, H-LEAVE-029, H-LEAVE-105, H-LEAVE-106)
@@ -221,21 +227,23 @@ The approver is the employee's named approver, else the first approver of the de
 On submitting an Approved application the system must, for each date: on an excluded holiday remove existing attendance; otherwise create or update attendance as On Leave, or Half Day with the other half Present on the half-day date. (H-LEAVE-130, H-LEAVE-131, H-LEAVE-132)
 
 ### HR-R-040 Ledger posting of an application
-An Approved application must post negative days over its dates, carrying the unpaid flag and the calendar used. If carried days expire inside the range, or the two ends fall in different allocations, it must post two segments, each recounted, omitting zero segments. (H-LEAVE-134, H-LEAVE-135, H-LEAVE-136, H-LEAVE-137, H-LEAVE-138)
+An Approved application must post negative days over its dates, carrying the unpaid flag and the calendar used. If carried days expire inside the range, or the two ends fall in different allocations or only one end has one, it must post two segments, each recounted, omitting zero segments. (H-LEAVE-134, H-LEAVE-135, H-LEAVE-136, H-LEAVE-137, H-LEAVE-138)
+- In a split, a one-day segment counts 0.5 whenever the application is a half day, even if the half-day date is in the other segment. (H-LEAVE-136, H-LEAVE-137)
 
 ### HR-R-041 Back-dated leave after expiry
-When an application is posted against an allocation that has already ended and the type does not carry, the system must add an offsetting positive movement at the allocation end so expiry does not remove the same days twice. Design decision: do this only for Approved applications and only when an expiry movement was really posted, because the source does it for Rejected ones too and does not test for an expiry. (H-LEAVE-123, H-LEAVE-224)
+When an application is submitted and the allocation containing its posting date ended before today and the type does not carry, the system must add an offsetting positive movement at the allocation end so expiry does not remove the same days twice. Design decision: do this only for Approved applications and only when an expiry movement was really posted, because the source does it for Rejected ones too and does not test for an expiry. (H-LEAVE-123, H-LEAVE-224)
 
 ### HR-R-042 Cancellation
-Cancelling must remove the application's movements and the attendance it produced, and tell the employee. Design decision: cancel only attendance linked to this application and restore what it overwrote, because the source cancels any On Leave or Half Day record in the range and restores nothing. (H-LEAVE-125, H-LEAVE-133, H-LEAVE-402)
+Cancelling must remove the application's movements and the attendance it produced, and tell the employee when leave notifications are enabled. Design decision: cancel only attendance linked to this application and restore what it overwrote, because the source cancels any On Leave or Half Day record in the range and restores nothing. (H-LEAVE-125, H-LEAVE-133, H-LEAVE-402)
+- In the source, a split application is removed by recounting its segments at cancellation; if both now count zero, no movement is removed. (H-LEAVE-402)
 
 ### HR-R-043 Notices and visibility
-The system must notify the approver of a new application and the employee of a decision, share the draft with the current approver and withdraw the previous approver's access. Leave data of an employee is visible to the employee, the approver and users with read access to the employee. A department leave calendar may show colleagues only when the setting is on. (H-LEAVE-115, H-LEAVE-119, H-LEAVE-120, H-LEAVE-121, H-LEAVE-127, H-LEAVE-128, H-LEAVE-154, H-LEAVE-273)
+The system must notify the approver of a new application and the employee of a decision, share the draft with the current approver and withdraw the previous approver's access. Leave data of an employee is visible to the employee, the approver, users with read access to the employee, and a caller supplying a readable leave application of that employee. A department leave calendar may bypass leave permissions to show colleagues' leave only when the setting is on. (H-LEAVE-115, H-LEAVE-119, H-LEAVE-120, H-LEAVE-121, H-LEAVE-127, H-LEAVE-128, H-LEAVE-154, H-LEAVE-273)
 
 ### Holiday work
 
 ### HR-R-044 Holiday work request
-A request for compensatory leave must be refused unless: dates are ordered, not in the future, within employment; a half-day date lies inside the range; it does not overlap another request; every day is a holiday for the employee; submitted present, work-from-home or half-day attendance covers the days; a half-day attendance is matched by the half-day flag; and a leave type is given. Design decision: require the type to be compensatory and count distinct attendance dates, because the source checks neither. (H-LEAVE-002, H-LEAVE-003, H-LEAVE-004, H-LEAVE-005, H-LEAVE-006, H-LEAVE-011, H-LEAVE-260, H-LEAVE-261, H-LEAVE-262, H-LEAVE-264)
+A request for compensatory leave must be refused unless: the employee is not inactive; dates are ordered, the start is not in the future, and both are within employment; a half day has its date, inside the range; it does not overlap another request; every day is a holiday for the employee; submitted present, work-from-home or half-day attendance covers the days; any half-day attendance requires the half-day flag with its date on one of those days; and a leave type is given. Design decision: require the type to be compensatory and count distinct attendance dates, because the source checks neither. (H-LEAVE-002, H-LEAVE-003, H-LEAVE-004, H-LEAVE-005, H-LEAVE-006, H-LEAVE-011, H-LEAVE-260, H-LEAVE-261, H-LEAVE-262, H-LEAVE-264)
 
 ### HR-R-045 Holiday work credit
 On submission the credit is inclusive days less 0.5 for a half day, effective the day after the work ends. A leave period must cover that date. An existing covering allocation is increased; otherwise one is created to the period end. Cancellation reverses the same number. All allocation checks apply. (H-LEAVE-007, H-LEAVE-008, H-LEAVE-009, H-LEAVE-010, H-LEAVE-400)
@@ -244,9 +252,10 @@ On submission the credit is inclusive days less 0.5 for a half day, effective th
 
 ### HR-R-046 Leave ledger
 Every change of entitlement must be a dated signed movement with its source record. Users must not cancel movements directly, except an expiry, which clears the allocation's expired flag, and an adjustment. (H-LEAVE-042, H-LEAVE-043, H-LEAVE-045)
+- A movement whose start is after its end is refused. (H-LEAVE-042)
 
 ### HR-R-047 Expiry of allocations
-A daily job must expire allocations that have ended. The expiry movement is the negative of the net days of the employee and type up to the allocation end, and the allocation is flagged expired. A permitted user may expire an allocation early. Design decision: expire every ended allocation exactly once, because the source skips allocations with more than one non-carried credit. (H-LEAVE-048, H-LEAVE-049, H-LEAVE-050, H-LEAVE-082, H-LEAVE-403)
+A daily job must expire allocations that have ended. The expiry movement is the negative of the net days of the employee and type up to the allocation end (nothing is posted when that is zero), and the allocation is flagged expired. A permitted user may expire an allocation early. Design decision: expire every ended allocation exactly once, because the source skips allocations with more than one non-carried credit. (H-LEAVE-048, H-LEAVE-049, H-LEAVE-050, H-LEAVE-082, H-LEAVE-403)
 
 ### HR-R-048 Expiry of carried days
 Carried days past their end must expire only to the extent unused: carried days plus usage between the row's dates, when positive. The allocation itself stays open. (H-LEAVE-051)
@@ -258,10 +267,11 @@ The balance on a date must be built from unexpired paid grants and adjustments, 
 For each type the system must show allocated, expired, taken, pending approval and remaining as of a date, rounded to system precision. (H-LEAVE-149, H-LEAVE-150, H-LEAVE-151, H-LEAVE-152)
 
 ### HR-R-052 Reports
-The system must provide a balance report per employee and type (opening, allocated, taken, expired, closing, where closing is opening plus allocated less taken and expired) and a ledger report of movements, both filtered by date range, company, department, employee and type. (H-LEAVE-391, H-LEAVE-392, H-LEAVE-393, H-LEAVE-395, H-LEAVE-396, H-LEAVE-397)
+The system must provide a balance report per employee and type (opening, allocated, taken, expired, closing, where closing is opening plus allocated less taken and expired) and a ledger report of movements, both filtered by date range, company, department, employee and employee status; the ledger report also by type. (H-LEAVE-391, H-LEAVE-392, H-LEAVE-393, H-LEAVE-395, H-LEAVE-396, H-LEAVE-397)
+- The balance report refuses an end date on or before the start date. (H-LEAVE-392)
 
 ### HR-R-053 Leave calendar
-The leave calendar must show the user's Open and Approved leave, block dates and holidays. (H-LEAVE-153, H-LEAVE-155, H-LEAVE-156, H-LEAVE-157)
+The leave calendar must show the Open and Approved leave visible to the user (plus department leave for the Employee role), block dates and holidays. (H-LEAVE-153, H-LEAVE-155, H-LEAVE-156, H-LEAVE-157)
 
 ### Encashment
 
@@ -273,9 +283,11 @@ Amount is chosen days times the daily encashment rate from the latest salary ass
 
 ### HR-R-062 Submission
 Submission must deduct the days, add them to the allocation's encashed count, and either hand an additional earning to payroll (needs an earning component on the type) or post a payable: debit the expense account, credit the employee payable, for the full amount. (H-LEAVE-222, H-LEAVE-223, H-LEAVE-224, H-LEAVE-229, H-LEAVE-230, H-LEAVE-231, H-LEAVE-232)
+- When the allocation covering the encashment date ended before today and the type does not carry forward, an offsetting positive movement of the same days is posted at the allocation end. (H-LEAVE-224)
+- In payable mode, a payable or expense account in a currency other than the company currency is refused. (H-LEAVE-230)
 
 ### HR-R-063 Payment status
-Status must be Unpaid while the amount exceeds the paid amount, else Paid. Paying more than the amount must be refused. A payment can be drafted for the outstanding amount. Paying through payroll sets the status from the salary slip. (H-LEAVE-226, H-LEAVE-227, H-LEAVE-228, H-LEAVE-236, H-LEAVE-237, H-LEAVE-384)
+Status must be Unpaid while the amount exceeds the paid amount, else Paid. Paying more than the amount must be refused. In payment-entry mode, a payment can be drafted for the outstanding amount. Paying through payroll sets the status from the salary slip. (H-LEAVE-226, H-LEAVE-227, H-LEAVE-228, H-LEAVE-236, H-LEAVE-237, H-LEAVE-384)
 
 ### HR-R-064 Cancelling an encashment
 Cancellation must reverse the payroll earning or the accounting, reduce the encashed count and restore the days. The record must hold a link to its payroll earning. Design decision: store that link at submission, because the source does not and so cannot cancel the earning itself. (H-LEAVE-223, H-LEAVE-225, H-LEAVE-233)

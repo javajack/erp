@@ -108,9 +108,9 @@ The system must create the bundle and write its name on the line, in the rejecte
 
 #### INV-R-416 Picks already made in the same document
 Within one document, automatic picking must not hand out the same stock twice.
-- Prior use is the bundle entries that name a batch; for unbundled lines the packed quantity (packed lines) or stock quantity (others), rounded at bundle entry quantity precision and negated, at the line warehouse. Use is summed per batch and warehouse together from zero (E-CTL-STOCK-028).
+- Prior use is the bundle entries that name a batch; for unbundled lines that name a batch, the packed quantity (packed lines) or stock quantity (others), rounded at bundle entry quantity precision and negated, at the line warehouse. Use is summed per batch and warehouse together from zero (E-CTL-STOCK-028).
 - When a shared record of picks exists and the line names no serials, the builder receives the serials already taken for the item and the batch use. The new serials are added; batches are added only when the line named no batch. A line that names serials, or a call without a shared record, creates the bundle directly and updates nothing (E-CTL-STOCK-030).
-- For a packed line the incoming rate is set from the new bundle's average, rounded at incoming rate precision, except for a serial item with per-serial valuation off, whose rate is kept. When nothing was picked the link stays empty and such a packed line without pooled serial valuation gets rate 0 (E-CTL-STOCK-030).
+- For a packed line picked this way the incoming rate is set from the new bundle's average, rounded at incoming rate precision, except for a serial item with per-serial valuation off, whose rate is kept. When nothing was picked the link stays empty and such a packed line without pooled serial valuation gets rate 0 (E-CTL-STOCK-030).
 
 #### INV-R-417 Preparing bundles for a ledger preview
 A stock ledger preview must visit the item lines and then the packed lines; for each populated table it first builds return bundles and then converts typed serial and batch values into bundles (E-CTL-STOCK-149).
@@ -136,7 +136,7 @@ A transfer must receive a copy of the source bundle. The caller passes the sourc
 3. Batch exclusion: per entry deduct the smaller of its absolute quantity and the remaining exclusion; keep only positive remainders, rounded at entry quantity precision (E-CTL-STOCK-172).
 4. Limit: walk forward (backward when trimming from the last entry) until the balance is used up, taking min(absolute entry quantity, balance), rounding the balance at entry precision, and keep the original order. A shortage is not refused here (E-CTL-STOCK-173).
 5. Finalise: absolute quantities and value changes, negated for Outward; copy warehouse, posting instant, voucher, line, direction and item to the entries; refresh the incoming rate (not for transaction types other than Inward or Outward, nor for installation notes, job cards, maintenance schedules and pick lists); recompute total quantity, amount and average rate (total amount / total quantity when non-zero); entry value change = signed quantity x incoming rate (E-CTL-STOCK-171).
-6. Save as draft when submission is suppressed; else submit and check for conflicting later entries (same serials, or later reconciliations or batch movements), refusing with a request to deal with those first. This check is skipped for cancelled callers, landed cost and adjustment vouchers (E-CTL-STOCK-171).
+6. Save as draft when submission is suppressed; else submit and check for conflicting later entries (same serials, or later reconciliations or batch movements), refusing with a request to deal with those first. This check is skipped for cancelled callers, landed cost and adjustment vouchers. The copy is saved or submitted with permission and validation checks bypassed (E-CTL-STOCK-171).
 
 #### INV-R-421 Net picks per batch and warehouse
 Picked quantity per batch and warehouse starts at zero and adds each entry's signed quantity; entries without a batch are ignored (E-CTL-STOCK-189).
@@ -177,11 +177,11 @@ Returnable balances per identity: each historical movement is negated only when 
 
 #### INV-R-429 Billed percentage after a delivery return
 - The billing comparison sums line amounts. For a Delivery Note it computes the returned value as round(returned stock units / factor (or one), line quantity precision) x rate, summed. Only when the returned value is strictly less than the total amount is each line reference replaced by amount - (returned quantity / factor) x rate (E-CTL-STOCK-098).
-- After a return linked to an original Delivery Note the original's billed percentage must be recomputed from line billed amounts against the chosen reference, applying the completion adjustment (optional settled quantity), refreshing the target status and persisting only when the value or the modification time is to be written (E-CTL-STOCK-099). Sales orders use their own version of this step (E-CTL-STOCK-099).
+- For a Delivery Note return linked to an original, the return's own billed percentage must be computed as in INV-R-430 (with the optional settled quantity); otherwise line billed amounts are compared against the chosen reference. The completion adjustment applies, the target status is refreshed and an unchanged value is not written when modification updates are disabled (E-CTL-STOCK-099). Sales orders use their own version of this step (E-CTL-STOCK-099).
 
 #### INV-R-430 Ordinary and returned billed percentage
 - Without an explicit percentage: per child, contribution = min(|billed|, |reference|); percentage = round(100 x sum of contributions / sum of |reference|, 6); zero without a positive denominator; values from 99.999999 become 100. This rounding is ties-to-even whatever the system rounding method (E-CTL-STOCK-382).
-- For a Delivery Note return with an original: take settled quantities of the original and its return lines (fetched only when not supplied; missing credited or settled quantities are zero); if all amounts are zero use quantities and invoiced quantities; per line add |billed| and |amount| x settled quantity / |quantity| (zero quantity gives zero settlement), capped at |amount|; percentage = round(100 x sum / sum of |amount|, 6), zero on zero total, same completion threshold (E-CTL-STOCK-383).
+- For a Delivery Note return with an original: take the settled quantities (fetched for the original only when not supplied) and reread the return's lines (missing credited or settled quantities are zero); if all amounts are zero use quantities and invoiced quantities; per line add |billed| and |amount| x settled quantity / |quantity| (zero quantity gives zero settlement), capped at |amount|; percentage = round(100 x sum / sum of |amount|, 6), zero on zero total, same completion threshold (E-CTL-STOCK-383).
 
 ### 4.66 Updates of source documents, orders and projects
 
@@ -248,7 +248,7 @@ The system must build one item-to-inventory-account map from the item, packed, s
 - For other documents the main lines receive the supplied default expense account and cost center only where the line field is empty; existing values are kept (E-CTL-STOCK-060).
 
 #### INV-R-444 Building one general ledger leg
-A stock accounting leg must hold account, cost center, debit, credit, contra account and remarks; project, voucher line, amounts in each account currency and posting date only when they have a value; then supplied dimensions, which override. Project defaults to the header; scalar accounting dimensions come from the line, then the header, then explicit values; the account currency is resolved from the account (E-CTL-STOCK-127). Currency conversion of the leg is as in E-CTL-STOCK-423.
+A stock accounting leg must hold account, cost center, debit, credit, contra account and remarks; project, voucher line, amounts in each account currency and posting date only when they have a value; then supplied dimensions, which override. Project defaults to the header; scalar accounting dimensions come from the header, a line value replacing it and explicit values replacing both; the account currency is resolved from the account (E-CTL-STOCK-127). Currency conversion of the leg is as in E-CTL-STOCK-423.
 
 #### INV-R-445 Cancelling accounting with exchange journals
 When a document's accounting is cancelled outside a repost, submitted exchange gain or loss journals linked to it must first be cancelled, for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry only. Stock accounting cancellation then runs only when any general ledger entry exists for the voucher type and number, whatever its cancelled flag. Stock documents such as receipts and delivery notes get no journal cleanup (E-CTL-STOCK-095). The reversal itself is INV-R-084.
@@ -269,10 +269,10 @@ Service cost = round(service cost per unit x basis quantity, item amount precisi
 The inventory account is the item-mode mapping or the warehouse account (E-CTL-STOCK-014); an unresolved account for a non-group company warehouse, or a missing item mapping, is refused. Item cost center and dimensions, project else header. Without an active movement the debit has no amount and the residual is minus the service cost. Landed cost entries follow. Cancellation per E-CTL-STOCK-385.
 
 #### INV-R-448 Value difference of a subcontracting receipt
-With a resolved inventory account, loss = round(line amount - stock value change, item amount precision). When non-zero, debit the company stock adjustment account and credit item expense (signed). The account is read without refusing when unset. Without an active movement the subtraction fails. When no inventory account resolves, the warehouse is collected for a warning after the cost entries (E-CTL-STOCK-396; see Do not copy).
+With perpetual inventory, for a line with non-zero accepted rate and quantity and a resolved inventory account, loss = round(line amount - stock value change, item amount precision). When non-zero, debit the company stock adjustment account and credit item expense (signed). The account is read without refusing when unset. Without an active movement the subtraction fails. When no inventory account resolves, the warehouse is collected for a warning after the cost entries (E-CTL-STOCK-396; see Do not copy).
 
 #### INV-R-449 Accounting of supplied materials consumed
-For each finished line, every non-zero supplied amount (even without accepted output) must credit raw material inventory (item-mode) or the supplier warehouse inventory and debit material expense, else the finished line's expense, with the material then finished cost center, finished project else header, and finished dimensions. A missing account is refused (E-CTL-STOCK-397).
+With perpetual inventory, for each finished line, every non-zero supplied amount (even without accepted output) must credit raw material inventory (item-mode) or the supplier warehouse inventory and debit material expense, else the finished line's expense, with the material then finished cost center, finished project else header, and finished dimensions. A missing account is refused (E-CTL-STOCK-397).
 
 #### INV-R-450 Accounting of additional cost and landed cost on a receipt
 With perpetual inventory:
@@ -298,7 +298,7 @@ The pair of E-CTL-STOCK-444 is resolved as in INV-R-446 (item defaults, else ite
 - Every item line gets the matched total in memory, zero without a match; the caller persists it. A matched cost center is written at once only when the line has none and the matched value is populated (E-CTL-STOCK-078). The landed cost voucher runs this for each listed receipt and then recalculates subcontracting receipt amounts or the valuation rate of other receipts (E-CTL-STOCK-078).
 
 #### INV-R-455 Which documents get landed cost accounting
-Landed cost accounts must be allocated only when at least one main line has a non-zero landed amount (negative counts) and submitted landed cost links of type purchase receipt point to this receipt (E-CTL-STOCK-080).
+Landed cost accounts must be allocated only when at least one main line has a non-zero landed amount (negative counts) and a submitted landed cost voucher lists this document among its receipts (E-CTL-STOCK-080).
 
 #### INV-R-456 Splitting each landed charge over lines
 For every landed cost line that references the document and every charge row of that voucher, the system must accumulate amount and base amount separately per account and accounting dimensions, and return them per item and receipt line, without rounding (E-CTL-STOCK-082).
@@ -336,7 +336,7 @@ General fallback (E-CTL-STOCK-388): latest non-negative rate of item and warehou
 #### INV-R-460 Repricing secondary outputs and receipt values after a material rate change
 When a supplied rate changed at its precision, secondary rows are priced first, then primary rows.
 Secondary rows (E-CTL-STOCK-424):
-- Linked returns take the original receipt's posted incoming rate. Otherwise Valuation Rate rows refresh at the row or header warehouse at posting time (kept when the lookup is empty).
+- Linked returns take the original receipt's posted incoming rate. Otherwise Valuation Rate rows refresh at the row or header warehouse at posting time (kept when the lookup is empty or zero).
 - Manual and Valuation Rate rows use received - process loss units and add quantity x rate to the own cost of their finished line.
 - Other non-return secondary rows with non-zero net quantity, a bill output and a matching secondary line: rate = ((material + additional + landed + service cost per unit) x finished received units - own cost) x allocation percentage / 100 / net units; landed per unit divides by received or accepted units, zero without either. Amount = net units x rate. Linked returns reuse the original percentages (excluding Manual and Valuation Rate).
 Primary rows (E-CTL-STOCK-425):
@@ -420,7 +420,7 @@ Pending per order line = quantity (purchase order line) or stock quantity (sales
 
 #### INV-R-474 When supplied materials are rebuilt
 - New documents, and purchase orders, subcontracting orders and inward orders, always clear the material table and rebuild it (E-CTL-STOCK-226).
-- Otherwise an empty table stops the comparison (or signals a full rebuild when there is no earlier snapshot). With history, only new lines, lines with a changed item code or received quantity, and removed lines are marked; other changes are ignored (E-CTL-STOCK-226).
+- Otherwise an empty table stops the comparison; a populated table with no earlier snapshot signals a full rebuild. With history, only new lines, lines with a changed item code or received quantity, and removed lines are marked; other changes are ignored (E-CTL-STOCK-226).
 - The backflush basis is the buying setting "backflush raw materials of subcontracting based on" (default BOM) only for subcontracting orders; other order types use "Material Transferred for Subcontract" (E-CTL-STOCK-227).
 - Availability, original transfers, substitutions and the unsupplied batch totals start empty before every calculation (E-CTL-STOCK-228).
 
@@ -444,7 +444,7 @@ Earlier consumption must be deducted from supplier availability before new alloc
 On a Subcontracting Receipt validation every supplied row's rate must be recalculated; a row changes only when old and new differ at the rate precision, then takes the unrounded rate and amount = consumed quantity x rate. If any row changed, the receipt is re-totalled once: supplied amounts are recomputed and summed per finished row; a finished row with accepted quantity and a sum gets supplied cost = sum and cost per unit = sum / received quantity (accepted when received is zero) (E-CTL-STOCK-195). Output costing is E-CTL-STOCK-424 and E-CTL-STOCK-425.
 Rate choice per row, in order (E-CTL-STOCK-196):
 1. Return (not for Standard Cost material): rows of a finished row that returns rejected quantity to the original rejected warehouse get 0.
-2. Else the rate the original receipt consumed, first by returned serials or batches, then by the quantity-weighted rate of the original finished row and material; a zero is used.
+2. Else, still only on such a return, the rate the original receipt consumed, first by returned serials or batches, then by the quantity-weighted rate of the original finished row and material; a zero is used.
 3. Else the incoming valuation rate (E-CTL-STOCK-387, E-CTL-STOCK-388). The method comes from item, then company.
 
 - Identity rate: match bundle serial and batch pairs weighted by absolute quantity, else typed serials case-insensitively, else the batch, weight one each; unmatched ignored; rate = round(sum(rate x weight) / sum(weight), rate precision); no weight gives no rate (E-CTL-STOCK-197).
@@ -464,7 +464,7 @@ Before rebuilding: unchanged supplied rows are kept (all rows when material data
 
 #### INV-R-481 Bill components of a finished line
 - Components come from the bill's items, or its exploded items when the line asks: submitted rows, not supplier sourced, in index order, only when the bill is for the line item or its template. Per unit = component stock quantity / bill quantity. Ordinary rows use rate = base rate / conversion factor; exploded rows their stored rate. The source warehouse becomes the reserve warehouse. Ordinary rows with a job card are narrowed to the card's materials only when the bill is that of the card's work order (E-CTL-STOCK-247).
-- A phantom component is replaced by the components of its own bill, recursively, each multiplied by the phantom's per-unit requirement; there is no cycle guard (E-CTL-STOCK-248).
+- A phantom component is replaced by the components of its own bill, recursively, each multiplied by the phantom's per-unit requirement (E-CTL-STOCK-248).
 - Requirement = per unit x finished quantity (received quantity when non-zero, else quantity + rejected) x conversion factor. This applies on rebuild for the order type, bill backflushing and returns other than the linked receipt return (E-CTL-STOCK-273).
 
 #### INV-R-482 Defaults on a generated material row
@@ -486,11 +486,11 @@ share = costing quantity x remaining balance / pending finished quantity of that
 - When no single batch covers: each positive batch gets its own new row with consumed and required = the whole batch balance and the batch set to zero; a later covering batch is written on the original row and the step ends. If batches run out after a split, the original row is removed and uncovered demand disappears. With no split, the original row gets the demand as consumption and required 0; with no batch data, demand as consumption, the bill requirement (or demand) and serials (E-CTL-STOCK-266; see Do not copy).
 - Serial list from a transfer key without sorting keeps existing text when there are no candidates (E-CTL-STOCK-268).
 - Without direct fields a draft receipt bundle is requested (serials before batches), signed quantity positive = Outward, else Inward (E-CTL-STOCK-252). Batches are taken in map order up to the remainder without requiring full cover (E-CTL-STOCK-253). Serials are the sorted prefix up to the integer quantity (E-CTL-STOCK-254).
-- Automatic supplier serials (no return, tracked, direct fields, no bundle or text): request serials at the supplier warehouse at posting time, excluding those on supplied rows and reserved or point-of-sale ones, in creation order, up to the integer demand; an empty result leaves the field (E-CTL-STOCK-259).
+- Automatic supplier serials (no return, serial-tracked, direct fields, no bundle or text): request serials at the supplier warehouse at posting time, excluding those on supplied rows and reserved or point-of-sale ones, in creation order, up to the integer demand; an empty result leaves the field (E-CTL-STOCK-259).
 - Otherwise a batch-tracked row with no or insufficient batch takes batches oldest first: the first stays on the row, later ones are copies at the same rate; the first row amount is not recalculated, other rows of the receipt are not excluded, and a shortfall reduces the consumption silently (E-CTL-STOCK-260; see Do not copy).
 
 #### INV-R-485 Pricing and re-bundling of supplied rows
-- On a non-return: direct fields off creates a bundle for the consumed quantity and sets the incoming rate; direct fields on with bill backflushing refreshes rates then picks tracking across the table; direct transfer mode does neither (E-CTL-STOCK-258).
+- On a subcontracting receipt: direct fields off creates a bundle for the consumed quantity and sets the incoming rate (no rate on returns); direct fields on with bill backflushing refreshes rates then picks tracking across the table (both skip returns); direct transfer mode does neither. A line split by linked return identities skips this step (E-CTL-STOCK-258).
 - Provisional rate: incoming rate of the material at the supplier warehouse and posting instant with voucher, finished line and company, zero allowed, quantity = -consumption, with bundle or batch and serial when enabled; returns are untouched (E-CTL-STOCK-264).
 - Supplied rows whose reference matches a finished line are repriced by the rate choice of INV-R-477; other documents and unmatched references are skipped (E-CTL-STOCK-262).
 - A bundled supplied row on a receipt takes the bundle average as rate (E-CTL-STOCK-275).
@@ -554,7 +554,7 @@ The system must create a draft stock entry from a submitted subcontracting order
 A return of supplied material must be a draft Material Transfer flagged as return, linked to the order with its own detail field (purchase order line or subcontracting supplied line), source company set (E-CTL-STOCK-312, E-CTL-STOCK-313).
 - Availability is computed for that order alone; an empty availability stops with a message that the materials have already been received. No permission check precedes the computation; the mapper then checks read permission (E-CTL-STOCK-314).
 - Only positive material balances give lines, retained bundles cleared; with batch data only positive batch quantities are split by selected order lines, so a material with batches but none positive gives no line (E-CTL-STOCK-313).
-- Split: matching order lines in balance order, take = round(min(remaining, line balance), transfer precision), skip non-positive, reduce balances, give the first integer-take serials, the last accepted line absorbs the remainder; without a match one unsplit row. Each batch call restarts the serial list (E-CTL-STOCK-311).
+- Split: matching order lines in balance order, take = round(min(remaining, line balance), transfer precision), skip non-positive, reduce balances, give the first integer-take serials, the last matching order line takes all that remains, even above its balance; without a match one unsplit row. Each batch call restarts the serial list (E-CTL-STOCK-311).
 - Each line starts from the stored transfer row with warehouses swapped, factor one, batch, original basic rate, direct fields on and newline serials (E-CTL-STOCK-310).
 
 #### INV-R-498 Dispatch within the bill allowance
@@ -617,7 +617,7 @@ Status of a reservation, first match (E-CTL-STOCK-431): Cancelled; Draft when no
 
 #### INV-R-507 Reserved totals on the source line and the bin
 - The reserved-stock figure of the source line (subcontracting supplied line, sales order item, work order item, production plan sub-assembly or material request plan item) = sum over matching submitted reservations of reserved - delivered - transferred - consumed. Inward order lines are not updated by this step (E-CTL-STOCK-432).
-- The bin's reserved stock = sum over submitted reservations of the item (and warehouse) with delivery below reserved, zero when none; the bin is created if missing and its modification time updated (E-CTL-STOCK-432). This complements INV-R-207.
+- The bin's reserved stock = sum of the same open quantity over submitted reservations of the item (and warehouse) with delivery below reserved, zero when none; the bin is created if missing and its modification time updated (E-CTL-STOCK-432). This complements INV-R-207.
 
 #### INV-R-508 Submitting a customer-material reservation
 Submitting a reservation against an inward order must require: order submitted; warehouse a leaf, enabled and of the company; whole quantity for whole-number units; mandatory quantities filled and non-zero; not amended. The stock reservation setting is not required and a quantity-based reservation is not checked against stock. A tracked item without bundle is picked automatically when auto-reserve is on, in the picking order setting; serial and batch reservations check each number and set reserved quantity to the sum of entries. Delivered, consumed and transferred start at zero; status is set and bin reserved stock refreshed (E-CTL-STOCK-451).
@@ -693,7 +693,7 @@ Amount still returnable per order line and batch = minus the sum of signed entry
 
 #### INV-R-522 Totals updated on order lines
 - Delivery increments delivered and return increments returned on finished or secondary lines (by row marking), signed by submit or cancel (E-CTL-STOCK-353).
-- Customer receipt and manufacture update received and produced materials; raw material return increments the received line's returned quantity; other purposes change nothing (E-CTL-STOCK-354).
+- Customer receipt and manufacture update received and produced materials; raw material return increments the received line's returned quantity; other purposes change nothing on received lines (E-CTL-STOCK-354).
 - A manufacture entry whose work order names an inward finished line refreshes that line with the sum of produced and process loss over all submitted work orders (E-CTL-STOCK-352).
 - On update, a row reference that no longer exists in received, finished or secondary tables is cleared (E-CTL-STOCK-365).
 
@@ -708,7 +708,7 @@ On submit (negated on cancel) input rows (not finished, not secondary) are group
 - A linked manufacture whose rows are all finished or secondary fails with a system error (E-CTL-STOCK-358; see Do not copy).
 
 #### INV-R-525 Secondary outputs on the inward order
-Marked rows are grouped by item and target, signed by submit or cancel, rounded at produced quantity precision, and matched to order secondary lines of the work order's finished line (item and warehouse independently, no order filter) (E-CTL-STOCK-361). On a match, cancellation deletes the line when prior production minus the absolute change is exactly zero, else adds the change (E-CTL-STOCK-362). An unmatched pair creates a submitted secondary line with item, finished code, stock unit, warehouse, quantity and category, zero delivered (E-CTL-STOCK-363).
+Marked rows are grouped by item and target, signed by submit or cancel, rounded at produced quantity precision, and matched to order secondary lines of the work order's finished line (item and warehouse independently, no order filter) (E-CTL-STOCK-361). On a match, cancellation deletes the line when prior production minus the absolute change is exactly zero, else adds the change (E-CTL-STOCK-362). An unmatched pair creates a submitted secondary line with item, finished code, stock unit, warehouse, quantity and category, zero delivered (E-CTL-STOCK-363). When there are marked rows but no finished row, this step fails with a system error (E-CTL-STOCK-363).
 
 #### INV-R-526 Cancellation limits
 | Cancellation | Refused when | Rules |
@@ -716,7 +716,7 @@ Marked rows are grouped by item and target, signed by submit or cancel, rounded 
 | Customer receipt | received - returned - row quantity < work order quantity | (E-CTL-STOCK-348) |
 | Manufacture | refreshed production of the finished line is below delivery | (E-CTL-STOCK-349) |
 | Manufacture, secondary item | delivery > production - quantity of this entry (rounded) | (E-CTL-STOCK-350) |
-| Manufacture, own material | billed - returned > max(required, consumed) - this reversal, at consumption precision | (E-CTL-STOCK-351) |
+| Manufacture, own material | billed - returned > max(required, consumed - this reversal), at consumption precision | (E-CTL-STOCK-351) |
 
 Missing matching lines are skipped and equality passes. Before the stock reversal of a customer receipt, unused work order reservations are released and the inward order reservations reduced in place (they stay submitted and may include reservations of other receipts) (E-CTL-STOCK-364).
 

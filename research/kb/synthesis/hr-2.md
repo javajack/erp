@@ -79,18 +79,22 @@ An assignment must refuse an inactive employee and an end before the start. An A
 
 ### HR-R-103 Ending and cancelling
 Active assignments ending before yesterday must become Inactive daily. Cancellation must be refused while punches or attendance of the employee and shift fall in its dates. Design decision: apply the same check to open-ended assignments, because the source check matches nothing without an end date. (H-ATTEND-110, H-ATTEND-111, H-ATTEND-118, H-ATTEND-333)
+- A successful cancellation sets the assignment Inactive. (H-ATTEND-111)
 
 ### HR-R-104 Shift request
-A request must refuse: an inactive employee; an end before the start; overlapping work times with another live, not rejected request; an approver who is neither a department shift approver nor the employee's own; and the employee's default shift. Submit only Approved or Rejected. Approval creates a submitted assignment. (H-ATTEND-146, H-ATTEND-147, H-ATTEND-148, H-ATTEND-149, H-ATTEND-154, H-ATTEND-155)
+A request must refuse: an inactive employee; an end before the start; work times that overlap, on a shared date, with another live, not rejected request; an approver who is neither a department shift approver nor the employee's own; and the employee's default shift. Submit only Approved or Rejected. Approval creates a submitted assignment. (H-ATTEND-146, H-ATTEND-147, H-ATTEND-148, H-ATTEND-149, H-ATTEND-154, H-ATTEND-155)
+- Cancelling a request cancels the submitted assignments it created; their own cancellation checks can stop it. (H-ATTEND-155)
 
 ### HR-R-105 Bulk assignment and decisions
-The tool must assign a shift or pattern to selected employees, excluding conflicting ones, require action, type or pattern, company, start and a selection, and isolate failures per employee. Bulk decisions must likewise be isolated per request. Design decision: roll back each failed decision, because the source can leave a request Approved with no assignment. (H-ATTEND-133, H-ATTEND-135, H-ATTEND-136, H-ATTEND-138, H-ATTEND-140, H-ATTEND-143, H-ATTEND-144, H-ATTEND-359)
+The tool must assign a shift or pattern to selected employees, excluding conflicting ones (for a direct assignment only when the proposed status is Active), require action, type or pattern, company, start and a selection, refuse an end before the start, and isolate failures per employee. Bulk decisions must likewise be isolated per request. Design decision: roll back each failed decision, because the source can leave a request Approved with no assignment. (H-ATTEND-133, H-ATTEND-135, H-ATTEND-136, H-ATTEND-138, H-ATTEND-140, H-ATTEND-143, H-ATTEND-144, H-ATTEND-359)
 
 ### HR-R-106 Recurring shifts
-A pattern is reused when type, frequency and weekdays match, with duplicate weekdays removed. Generation starts at the requested date; the weekday before it closes the cycle week; frequencies of one to four weeks skip zero to three weeks; consecutive chosen days form one assignment. With no end, generate the start plus 90 days. A daily job continues enabled patterns from the day after the last generated date. Design decision: keep the original anchor on continuation, because the source re-anchors and can drift on multi-week cycles. (H-ATTEND-157, H-ATTEND-158, H-ATTEND-160, H-ATTEND-161, H-ATTEND-162, H-ATTEND-163)
+A submitted pattern is reused when type, frequency and sorted weekdays match; a stored pattern keeps each weekday once, so an input listing a day twice never matches. Generation starts at the requested date; the weekday before it closes the cycle week; frequencies of one to four weeks skip zero to three weeks; consecutive chosen days form one assignment. With no end, generate the start plus 90 days. An hourly job continues enabled patterns from the day after the last generated date. Design decision: keep the original anchor on continuation, because the source re-anchors and can drift on multi-week cycles. (H-ATTEND-157, H-ATTEND-158, H-ATTEND-160, H-ATTEND-161, H-ATTEND-162, H-ATTEND-163)
 
 ### HR-R-107 Roster edits
 The roster must remove one day from an assignment (shorten and recreate the tail), move or exchange one day between employees, and insert a range, merging with adjacent assignments with equal employee, company, shift, status and location after validating the range. Permissions to read the employee and write or create assignments apply. Removing a pattern removes its assignments in one transaction, refusing if any cannot be cancelled. (H-ATTEND-012, H-ATTEND-013, H-ATTEND-014, H-ATTEND-015, H-ATTEND-016, H-ATTEND-017, H-ATTEND-018)
+- Removing the first day cancels and deletes the original instead of shortening it; a day outside the assignment is refused. (H-ATTEND-015, H-ATTEND-016)
+- Exchanging an assignment with itself is refused. (H-ATTEND-013)
 
 ### HR-R-108 Roster and calendars
 The system must show per employee holidays, approved leave and submitted shifts for a month, and attendance and assignment calendars limited by the user's permissions. (H-ATTEND-005, H-ATTEND-006, H-ATTEND-007, H-ATTEND-008, H-ATTEND-030, H-ATTEND-116)
@@ -98,30 +102,32 @@ The system must show per employee holidays, approved leave and submitted shifts 
 ### Punches
 
 ### HR-R-110 Recording a punch
-A punch must be stored to the whole second. Refuse an inactive employee, a second punch with the same employee, time and direction, and a time change on a punch linked to attendance. A device may identify the employee only by an allowed identifier field. (H-ATTEND-064, H-ATTEND-065, H-ATTEND-066, H-ATTEND-073, H-ATTEND-074)
+A punch must be stored to the whole second. Refuse an inactive employee, a second punch with the same employee, time and direction, and a time change on a punch linked to attendance (or a new punch that already carries a link). A device may identify the employee only by an allowed identifier field. (H-ATTEND-064, H-ATTEND-065, H-ATTEND-066, H-ATTEND-073, H-ATTEND-074)
+- A device call without an identifier value or timestamp, or matching no employee, is refused. (H-ATTEND-073)
 
 ### HR-R-111 Trusted time
-Only callers holding the right to set punch time may supply it; others get the server time. Design decision: tell the caller when their time was replaced, because the source replaces it silently. (H-ATTEND-348, H-ATTEND-074)
+Only callers holding the right to set punch time may supply it; others get the server time on a new punch and keep the stored time on an edit. Design decision: tell the caller when their time was replaced, because the source replaces it silently. (H-ATTEND-348, H-ATTEND-074)
 
 ### HR-R-112 Finding the shift
 The shift of a punch must be found among submitted Active assignments reaching yesterday to tomorrow. A window is nominal start minus entry margin to nominal end plus exit margin, both ends inclusive. Neighbouring windows are split so the later one opens no earlier than the earlier nominal end; the earlier shift wins a tie. The employee's default shift applies only when no assignment matches. (H-ATTEND-119, H-ATTEND-120, H-ATTEND-121, H-ATTEND-122, H-ATTEND-123, H-ATTEND-124, H-ATTEND-125, H-ATTEND-126, H-ATTEND-127, H-ATTEND-131)
+- A window that starts or ends outside the assignment dates is dropped, apart from narrow one-day cases for windows crossing midnight. (H-ATTEND-123, H-ATTEND-124)
 
 ### HR-R-113 Storing the resolution
-An unlinked punch must store shift, nominal and window bounds and the overtime type: the assignment's (even if empty), or the shift's for a default shift. With no shift it is marked off-shift. A linked punch keeps its stored values. (H-ATTEND-068, H-ATTEND-070, H-ATTEND-075, H-ATTEND-125)
+An unlinked punch must store shift, nominal and window bounds and the overtime type: the assignment's (even if empty), or the shift's for a default shift. With no shift it is marked off-shift. A linked punch keeps its stored values, except that when no shift covers it, its shift is cleared and it is marked off-shift. (H-ATTEND-068, H-ATTEND-070, H-ATTEND-075, H-ATTEND-125)
 
 ### HR-R-114 Required direction
 Where a shift reads punches by direction, a punch without direction (and not skipped) must be refused. The source intends this but it never fires. (H-ATTEND-069, H-ATTEND-330)
 
 ### HR-R-115 Location rule
-With location tracking on, a punch needs coordinates. If the employee has a located assignment for that shift and date with a radius above zero, the punch is refused when its great-circle distance is strictly greater than the radius. Design decision: treat zero coordinates as valid positions, because the source treats them as missing. (H-ATTEND-067, H-ATTEND-071, H-ATTEND-072, H-ATTEND-332)
+With location tracking on, a punch needs coordinates (it is refused when both are missing). If the newest submitted Active assignment of the employee with a location for that shift and date has a radius above zero, the punch is refused when its great-circle distance is strictly greater than the radius. Design decision: treat zero coordinates as valid positions, because the source treats them as missing. (H-ATTEND-067, H-ATTEND-071, H-ATTEND-072, H-ATTEND-332)
 
 ### Turning punches into attendance
 
 ### HR-R-120 Which punches are processed
-Automatic marking must run for a shift only with a processing start date and a sync time. It takes unlinked, unskipped, on-shift punches from the start date whose window ends strictly before the sync time, grouped by employee and shift start; the group's date is the nominal start date. Holidays are skipped unless the shift marks holidays; half holidays do not skip. (H-ATTEND-167, H-ATTEND-168, H-ATTEND-170, H-ATTEND-171)
+Automatic marking must run for a shift only when it is enabled and has a processing start date and a sync time, and a caller without write permission on the shift is refused. It takes unlinked, unskipped, on-shift punches from the start date whose window ends strictly before the sync time, grouped by employee and shift start; the group's date is the nominal start date. Holidays are skipped unless the shift marks holidays; half holidays do not skip. (H-ATTEND-167, H-ATTEND-168, H-ATTEND-170, H-ATTEND-171)
 
 ### HR-R-121 Sync time
-When automatic sync is on, the sync time must advance to one minute after the latest finished window end, only forward and only to a time already past. (H-ATTEND-182, H-ATTEND-361)
+When automatic marking and automatic sync are both on, the sync time must advance to one minute after the latest finished window end, only when that end is later than the stored time and already past. (H-ATTEND-182, H-ATTEND-361)
 
 ### HR-R-122 Hours worked
 Hours must be computed by the shift's direction mode and calculation mode:
@@ -157,13 +163,14 @@ A submitted approved leave covering the date must set the mark to On Leave, or H
 Cancelling must unlink its punches and refresh views after commit. (H-ATTEND-028, H-ATTEND-029)
 
 ### HR-R-133 Bulk marking
-The system must mark a set of dates for one employee, or one day for many employees, after checking create rights and that each employee is visible and in the company. Each date is isolated. Filling the other half of existing half days needs write rights on every row. Design decision: run attendance validation on that update and limit it to editable rows, because the source writes directly to all rows of the date. (H-ATTEND-033, H-ATTEND-034, H-ATTEND-035, H-ATTEND-036, H-ATTEND-037, H-ATTEND-059, H-ATTEND-061, H-ATTEND-062, H-ATTEND-063)
+The system must mark a set of dates for one employee, or one day for many employees, after checking create rights and that each employee is visible (and, when marking many employees, in the company if one is given). Each date of a one-employee batch is isolated; a failure in the many-employee call is not caught and stops it. Filling the other half of existing half days needs write rights on every row. Design decision: run attendance validation on that update and limit it to editable rows, because the source writes directly to all rows of the date. (H-ATTEND-033, H-ATTEND-034, H-ATTEND-035, H-ATTEND-036, H-ATTEND-037, H-ATTEND-059, H-ATTEND-061, H-ATTEND-062, H-ATTEND-063)
 
 ### HR-R-134 Correction request
-A correction must be refused for an inactive employee, reversed dates, dates outside employment, more than 366 days, a half day without an in-range date, an overlapping correction (for the same shift when given), a shift not allowed for the period, or when no date would change. Future dates are allowed. (H-ATTEND-040, H-ATTEND-041, H-ATTEND-044, H-ATTEND-046, H-ATTEND-051, H-ATTEND-052, H-ATTEND-261)
+A correction must be refused for an inactive employee, reversed dates, dates outside employment, more than 366 days, a half day without an in-range date, an overlapping correction (for the same shift when given), a shift not among those allowed for the period (when any are allowed), or when no date would change. Future dates are allowed. (H-ATTEND-040, H-ATTEND-041, H-ATTEND-044, H-ATTEND-046, H-ATTEND-051, H-ATTEND-052, H-ATTEND-261)
 
 ### HR-R-135 Applying a correction
 On submission skip excluded holidays and approved leave (a matching single half-day leave on the chosen date does not block). Set Half Day on the chosen date, else Work From Home for that reason, else Present. Update an existing mark of the day, or create one. Show a preview of skips and overwrites in draft. (H-ATTEND-047, H-ATTEND-048, H-ATTEND-049, H-ATTEND-050, H-ATTEND-053, H-ATTEND-054, H-ATTEND-055, H-ATTEND-056, H-ATTEND-191)
+- A Half Day set by the correction has the other half Absent; on a half-day request, an existing Half Day mark with an absent other half is changed to Present for that half. (H-ATTEND-054, H-ATTEND-055, H-ATTEND-056)
 
 ### HR-R-136 Cancelling a correction
 Cancelling must undo what the request did. Design decision: restore the previous status of overwritten marks, because the source cancels them, including ones it did not create. (H-ATTEND-057)
@@ -175,15 +182,19 @@ A Present mark created from punches that carry an overtime type, on a shift that
 
 ### HR-R-141 Overtime slip
 A slip must cover a period (derived from the payroll frequency when both dates are blank), must not overlap another live slip of the employee, and must not repeat a date. Fetching imports submitted Present marks with an overtime type, caps each by the type's daily maximum and drops zero or less. A manually entered row above the maximum is refused. (H-ATTEND-085, H-ATTEND-086, H-ATTEND-087, H-ATTEND-088, H-ATTEND-089, H-ATTEND-090, H-ATTEND-091, H-ATTEND-092)
+- A start after the end is refused. (H-ATTEND-085)
+- When fetching returns attendance, it replaces all detail rows, including manual ones. (H-ATTEND-091)
 
 ### HR-R-142 Pricing and hand-off
 Amount per row is hours times hourly rate times multiplier. Rows accumulate by output component; each positive total, rounded to money precision, becomes one submitted additional earning dated at the period end. No accounting is posted. (H-ATTEND-095, H-ATTEND-096, H-ATTEND-097, H-ATTEND-098, H-ATTEND-099, H-ATTEND-100, H-ATTEND-101, H-ATTEND-345, H-ATTEND-346)
+- Submission fails when no holiday list resolves for the employee, or, for a salary-based rate, no submitted salary structure assignment is effective at the slip start. (H-ATTEND-096, H-ATTEND-098)
 
 ### HR-R-143 Hourly rate and multipliers
-The rate is fixed, or the selected earnings of a salary calculation for the period divided by the larger of payment days and 1, then by standard hours. Weekly-off days use the weekend multiplier if enabled; other holidays the holiday multiplier if enabled; else the standard one. Design decision: refuse zero standard hours, because the source divides by them unguarded. (H-ATTEND-095, H-ATTEND-097, H-ATTEND-099)
+The rate is fixed, or the selected earnings (additional-salary lines excluded) of a salary calculation for the period divided by the larger of payment days and 1, then by standard hours. Weekly-off days use the weekend multiplier if enabled; other holidays the holiday multiplier if enabled; else the standard one. Design decision: refuse zero standard hours, because the source divides by them unguarded. (H-ATTEND-095, H-ATTEND-097, H-ATTEND-099)
 
 ### HR-R-144 Batch overtime
 A payroll run may create and submit slips for its eligible employees, clipping the period to the relieving date, reporting success and failure per employee. Design decision: each failure must leave no partial record. (H-ATTEND-103, H-ATTEND-104, H-ATTEND-105, H-ATTEND-106, H-ATTEND-107, H-ATTEND-359)
+- Eligible means: submitted Present attendance with an overtime type in the period and no live overlapping slip. Creating or submitting requires write access to the payroll run. (H-ATTEND-103, H-ATTEND-105)
 
 ## Calculations in full
 

@@ -33,7 +33,7 @@ The system must derive the slip period from the pay frequency when a frequency i
 
 ### PAY-R-102 Order of validation
 
-Every save and every submission must run these steps in order: resolve withholding and status; reject an inactive employee; check dates; check duplicates; derive dates; load employee details when both the earning and deduction tables are empty, otherwise recalculate days while keeping the stored unpaid-leave figure; resolve the assignment and calculate net pay; calculate year, month and component totals; rebuild leave balances; warn on excess timesheet hours; fill an empty payroll period link (H-PAY-SLIP-220).
+Every save and every submission must run these steps in order: resolve withholding and status; reject an inactive employee; check dates; check duplicates; derive dates; load employee details when both the earning and deduction tables are empty, otherwise recalculate days while keeping the stored unpaid-leave figure; resolve the assignment and calculate net pay; calculate year, month and component totals; clear the leave balances and, when Payroll Settings shows them, rebuild them; warn on excess timesheet hours; fill an empty payroll period link (H-PAY-SLIP-220).
 
 - The whole sequence, pay calculation included, runs again on submission (H-PAY-SLIP-220).
 - When either pay table already has rows, the salary structure is not reloaded (H-PAY-SLIP-220).
@@ -142,7 +142,7 @@ When the basis is Attendance, the system must read submitted Absent, Half Day an
 
 ### PAY-R-117 Half absences and unmarked days
 
-These counts apply only in Attendance mode when preliminary days exceed unpaid days (H-PAY-SLIP-237, H-PAY-SLIP-240).
+These counts apply only outside preview, in Attendance mode, when preliminary days exceed unpaid days (H-PAY-SLIP-237, H-PAY-SLIP-240).
 
 - Half absences: the number of submitted Half Day records in the actual interval whose other half is Absent. Full holidays are excluded only when marked holiday attendance is disregarded (H-PAY-SLIP-240).
 - Unmarked days, computed only when unmarked days are treated as Absent: working days − days outside employment − marked days − (when holidays are included) the number of holiday dates inside service. The result can be negative (H-PAY-SLIP-239).
@@ -177,7 +177,7 @@ For each table (earnings, deductions, employer contributions) the system must bu
 
 ### PAY-R-131 Evaluating one row
 
-A row whose condition is false yields no amount. Otherwise the fixed amount is used unless formula mode is on and a formula exists; a formula result is rounded to the row precision with the system rounding method. An empty or non-numeric result becomes 0. A non-zero result is stored under the row abbreviation for later rows; zero is returned but not stored (H-PAY-SLIP-281).
+A row whose condition is false yields no amount. Otherwise the fixed amount is used unless formula mode is on and a formula exists; a formula result is rounded to the row precision with the system rounding method (not rounded when the row carries none). An empty or non-numeric result becomes 0. A non-zero result is stored under the row abbreviation for later rows; zero is returned but not stored (H-PAY-SLIP-281).
 
 - Refusals: unknown name, syntax error or other evaluation failure, each naming the parent record, row number and error (H-PAY-SLIP-282, H-PAY-SLIP-281).
 
@@ -208,7 +208,7 @@ A row is admitted when the result is non-zero, or is a non-empty formula-mode re
 
 - A structure row updates the first unlinked row of the same component in that table. An additional-pay row matches a row already linked to the same item, or, only when it overwrites, an unlinked row; otherwise it gets its own row (H-PAY-SLIP-287).
 - An overwriting item must remove every other row of that component except unlinked-or-own match and rows linked to other items, including when the overwrite amount is zero (H-PAY-SLIP-288).
-- A new row copies payment-day dependence, both exclusion flags, accrual, taxable, flexible, variable-tax and exemption flags from the component (H-PAY-SLIP-289, H-PAY-SLIP-286). Rows built this way carry no immediate-tax choice of their own (H-PAY-SLIP-286).
+- A new row copies payment-day dependence, both exclusion flags, accrual, taxable, flexible, variable-tax and exemption flags from the component (H-PAY-SLIP-289, H-PAY-SLIP-286). Rows not taken from the structure get no immediate-tax choice from the component; an additional-pay row takes the item's (H-PAY-SLIP-286, H-PAY-SLIP-290).
 
 ### PAY-R-136 Default and incremental amounts
 
@@ -286,15 +286,15 @@ With the lending module installed, the system must deduct repayments of the empl
 - On each calculation reset the three loan totals. Generate rows only when the slip has none: dues at slip end, one row per loan with a non-zero payable amount (H-PAY-SLIP-267).
 - For every row recalculate dues at slip end and refuse a row whose total payment exceeds the payable amount. Existing amounts are checked, not refreshed; a new loan is not added while rows exist (H-PAY-SLIP-268).
 - Loan deduction = sum of row total payments. It is subtracted from net pay separately from deductions (H-PAY-SLIP-268, H-PAY-SLIP-275).
-- For term loans the system first accrues interest and raises demands up to slip end (H-PAY-SLIP-269).
+- For term loans, loading a slip for an employee also accrues interest and raises demands up to slip end; this runs after the loan amounts are first read (H-PAY-SLIP-269, H-PAY-SLIP-388).
 
 ### PAY-R-146 Loan repayment posting
 
-On submission, each row with a non-zero total payment must create a submitted normal repayment with principal, interest and total, no currency conversion, the slip posting date as posting date and the slip end as value date (today when the end date is missing), debited to the run's payroll payable account (the company default only when the slip has no run). The repayment is linked on the row and cancelled with the slip (H-PAY-SLIP-271, H-PAY-SLIP-270).
+On submission of a slip with net pay not below zero, and with the lending module installed, each row with a non-zero total payment must create a submitted normal repayment with principal, interest and total, no currency conversion, the slip posting date as posting date and the slip end as value date (today when the end date is missing), debited to the run's payroll payable account (the company default only when the slip has no run). The repayment is linked on the row and cancelled with the slip (H-PAY-SLIP-271, H-PAY-SLIP-270).
 
 - The lending module replaces the posting date with the current time and allocates at the value date (H-PAY-SLIP-271).
-- Ledger effect: debit payroll payable; credit the loan account for principal and interest receivable for interest (H-PAY-SLIP-366). A salary repayment without a payroll payable account is refused (H-PAY-SLIP-365, H-PAY-SLIP-371).
-- Lending refuses a zero repayment, and one above the payable amount when the loan product validates repayments (H-PAY-SLIP-271).
+- Ledger effect: debit payroll payable; credit the loan account for principal and interest receivable for interest, each line only when loan accounting is enabled and the rounded amount is positive (H-PAY-SLIP-366). A salary repayment without a payroll payable account is refused (H-PAY-SLIP-365, H-PAY-SLIP-371).
+- Lending refuses a zero repayment, and one above the payable amount when the loan product validates repayments (H-PAY-SLIP-271). A negative net pay is refused before any repayment is created (H-PAY-SLIP-271).
 
 ### Totals
 
@@ -346,8 +346,8 @@ Submission must refuse a net pay below zero (zero is allowed) and then, in order
 - Status precedence: cancelled gives Cancelled; else a withholding link gives Withheld, for drafts too; else Draft or Submitted (H-PAY-SLIP-223, H-PAY-SLIP-341).
 - Timesheet status: a slip link gives Payslip; with a sales invoice as well, Completed (H-PAY-SLIP-340).
 - Awards: for submitted additional pay of this employee dated inside the slip, referencing a gratuity or leave encashment and linked from an earning, set the source to Paid (H-PAY-SLIP-254). A recurring item is not found by this search (H-PAY-SLIP-254).
-- Benefit ledger: one entry per staged component with employee, company, posting date, slip, period, component, amount, type, remarks, yearly amount and flexible flag. For flexible entries link the assignment or application and fill a missing yearly amount from it (H-PAY-SLIP-255).
-- Architecture-neutral requirement: submission, benefit entries, loan repayments and source status changes must commit or fail together (H-PAY-SLIP-252, H-PAY-SLIP-255, H-PAY-SLIP-271). In the source the benefit ledger grants create to no role, so only the Administrator passes the insert (H-PAY-SLIP-255).
+- Benefit ledger: one entry per staged component with employee, company, posting date, slip, period, component, amount, type, remarks, yearly amount and flexible flag. For flexible entries link the assignment or application and fill a missing yearly amount from it (H-PAY-SLIP-255). A ledger entry for a component that is not an Earning is refused (H-PAY-SLIP-255).
+- Architecture-neutral requirement: submission, benefit entries, loan repayments and source status changes must commit or fail together (H-PAY-SLIP-252, H-PAY-SLIP-255, H-PAY-SLIP-271). In the source the benefit ledger grants create to no role, so only the Administrator passes the insert unless a site adds a custom permission (H-PAY-SLIP-255).
 
 ### PAY-R-161 Cancel and delete
 
@@ -366,7 +366,7 @@ Cancellation must, in order: store Cancelled; clear the timesheet links; set lin
 ### PAY-R-163 Email delivery
 
 - Automatic on submission only when the setting is on and the slip is not being submitted by a pay run or a data patch (H-PAY-SLIP-253).
-- Recipient: the employee's preferred email. Subject and body from the configured template, else a default. With encryption on, the PDF password is the password policy filled from employee fields; an unknown placeholder fails. Without a template, append the password format to the body (H-PAY-SLIP-337, H-PAY-SLIP-338).
+- Recipient: the employee's preferred email. Subject and body from the configured template, else a default. With encryption on, the PDF password is the password policy filled from employee fields; an unknown placeholder fails. With encryption on and no template, append the password format to the body (H-PAY-SLIP-337, H-PAY-SLIP-338).
 - A posting date after today defers sending. No address: show a message and skip (H-PAY-SLIP-339).
 - Bulk send: POST only, names de-duplicated, at most 2,500, read permission checked on every slip before anything is queued; document state is not checked, and one failure stops the rest (H-PAY-SLIP-391, H-PAY-SLIP-264).
 

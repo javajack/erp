@@ -1,0 +1,86 @@
+{"id":"GSTR-R-001","file":"gst-returns-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"refund taxes joined for any invoice, not only notes"}
+{"id":"GSTR-R-002","file":"gst-returns-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GSTR-R-003","file":"gst-returns-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"tie rule is system-wide; commercial large-magnitude path is an alternative"}
+{"id":"GSTR-R-004","file":"gst-returns-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GSTR-R-005","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GSTR-R-006","file":"gst-returns-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GSTR-R-007","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GSTR-R-008","file":"gst-returns-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"b2cl excludes nil family; nil row has no export exclusion"}
+{"id":"GSTR-R-009","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GSTR-R-010","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GSTR-R-011","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"extended","note":"e-commerce drill-down keeps normal category"}
+{"id":"GSTR-R-012","file":"gst-returns-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GSTR-R-013","file":"gst-returns-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GSTR-R-014","file":"gst-returns-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GSTR-R-015","file":"gst-returns-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GSTR-R-016","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GSTR-R-017","file":"gst-returns-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"line combine belongs to GST Sales Register HSN view, not books HSN summary"}
+{"id":"GSTR-R-018","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"extended","note":"None label and null-unit failure"}
+{"id":"GSTR-R-019","file":"gst-returns-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"included tax limited to configured GST accounts"}
+{"id":"GSTR-R-020","file":"gst-returns-2.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"stock entry purpose, GSTIN filter, direction of +1; split by naming series"}
+{"id":"GSTR-R-021","file":"gst-returns-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GSTR-R-022","file":"gst-returns-2.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"only interim sections compared; side list not uploaded"}
+{"id":"GSTR-R-023","file":"gst-returns-2.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"portal overview replaces local one when filing"}
+{"id":"GSTR-R-024","file":"gst-returns-2.md","rules_cited":3,"rules_opened":3,"result":"corrected-and-extended","note":"overlap row only when overlaps exist; hidden operator overlaps"}
+{"id":"GSTR-R-101","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GSTR-R-102","file":"gst-returns-3.md","rules_cited":16,"rules_opened":16,"result":"ok","note":""}
+{"id":"GSTR-R-103","file":"gst-returns-3.md","rules_cited":30,"rules_opened":30,"result":"corrected-and-extended","note":"large consumer type/differential, note rounding, advance header loss, HSN unit, mapper skips"}
+{"id":"GSTR-R-104","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"dropped row errors scoped to four section groups"}
+{"id":"GSTR-R-105","file":"gst-returns-3.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"scoped to registered invoices and notes"}
+{"id":"GSTR-R-106","file":"gst-returns-3.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"earlier month with filed data skipped"}
+{"id":"GSTR-R-107","file":"gst-returns-3.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"code endpoints: Company read plus guard document type read"}
+{"id":"GSTR-R-108","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GSTR-R-109","file":"gst-returns-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"missing record count still requested"}
+{"id":"GSTR-R-110","file":"gst-returns-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GSTR-R-111","file":"gst-returns-3.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"poller stops when no record has a token"}
+{"id":"GSTR-R-112","file":"gst-returns-3.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"public refresh also requires non-sandbox"}
+{"id":"GSTR-R-113","file":"gst-returns-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"creation also needs Company read"}
+{"id":"GSTR-R-114","file":"gst-returns-3.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"raw write merges only with overwrite off; amendment row only on newly built reconciliation"}
+{"id":"GSTR-R-115","file":"gst-returns-3.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"GSTR-R-116","file":"gst-returns-3.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"missing logs created; queued exits before comparison"}
+{"id":"GSTR-R-117","file":"gst-returns-3.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"opening invoices skipped; payment conditions on submit vs cancel"}
+{"id":"GSTR-R-118","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"template falls back to books row"}
+{"id":"GSTR-R-119","file":"gst-returns-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GSTR-R-120","file":"gst-returns-3.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"no token, no action row"}
+{"id":"GSTR-R-121","file":"gst-returns-3.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"notification on every non-IP answer"}
+{"id":"GSTR-R-122","file":"gst-returns-3.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GSTR-R-123","file":"gst-returns-3.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"side lists and rounding never reach the file"}
+{"id":"GSTR-R-124","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"nil flag stored even on summary error"}
+{"id":"GSTR-R-125","file":"gst-returns-3.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GSTR-R-126","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GSTR-R-127","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"latest flag cleared on unfile"}
+{"id":"GSTR-R-128","file":"gst-returns-3.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"amendment row only when non-zero"}
+{"id":"GSTR-R-129","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GSTR-R-130","file":"gst-returns-3.md","rules_cited":1,"rules_opened":1,"result":"extended","note":"nothing proposed without create right or RC account list"}
+{"id":"GSTR-R-131","file":"gst-returns-3.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"cancellation side effects; role exemptions"}
+{"id":"GSTR-R-132","file":"gst-returns-3.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"refused without Output account row"}
+{"id":"GSTR-R-133","file":"gst-returns-3.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"GSTR-R-134","file":"gst-returns-3.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"filed-snapshot source applies to spreadsheet only; JSON from books"}
+{"id":"GSTR-R-135","file":"gst-returns-3.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"GSTR-R-136","file":"gst-returns-3.md","rules_cited":10,"rules_opened":10,"result":"extended","note":"no sheet for empty category or operator supplies"}
+{"id":"GSTR-R-137","file":"gst-returns-3.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"preference reload only on registration/month change; only GSTR1 logs"}
+{"id":"GSTR-R-138","file":"gst-returns-3.md","rules_cited":19,"rules_opened":19,"result":"corrected","note":"nil/proceed primary action conditions"}
+{"id":"GSTR-R-139","file":"gst-returns-3.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"undo forces and confirmation scope; PAN trimmed"}
+{"id":"GSTR-R-140","file":"gst-returns-3.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"extra zero-delay poll; notification conditions"}
+{"id":"GSTR-R-201","file":"gst-returns-4.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"link search fields, not list"}
+{"id":"GSTR-R-202","file":"gst-returns-4.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"Amended refers to match status"}
+{"id":"GSTR-R-203","file":"gst-returns-4.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GSTR-R-204","file":"gst-returns-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GSTR-R-205","file":"gst-returns-4.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"only records with a filled decision"}
+{"id":"GSTR-R-206","file":"gst-returns-4.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GSTR-R-207","file":"gst-returns-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"counterpart mapping, redirected predecessor, warning condition"}
+{"id":"GSTR-R-208","file":"gst-returns-4.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GSTR-R-209","file":"gst-returns-4.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"range end caps availability; no-redownload flag"}
+{"id":"GSTR-R-210","file":"gst-returns-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"3B refresh condition"}
+{"id":"GSTR-R-211","file":"gst-returns-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"GSTR-R-212","file":"gst-returns-4.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"final progress only when last period lacked data"}
+{"id":"GSTR-R-213","file":"gst-returns-4.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"redownload only when first reply succeeds"}
+{"id":"GSTR-R-214","file":"gst-returns-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"merge direction; 2B clears log flag not 2A records"}
+{"id":"GSTR-R-215","file":"gst-returns-4.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"b2ba suppliers also tested"}
+{"id":"GSTR-R-216","file":"gst-returns-4.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"registration update precedes saves"}
+{"id":"GSTR-R-217","file":"gst-returns-4.md","rules_cited":19,"rules_opened":19,"result":"corrected","note":"2B IMPGSEZ nesting; 2B-only ITC fields; 2B note date"}
+{"id":"GSTR-R-218","file":"gst-returns-4.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"GSTR-R-219","file":"gst-returns-4.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"IMS return log, not action log"}
+{"id":"GSTR-R-220","file":"gst-returns-4.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"GSTR-R-221","file":"gst-returns-4.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"GSTR-R-222","file":"gst-returns-4.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"no warning for range after latest 2B month"}

@@ -1,0 +1,135 @@
+{"id":"STK-R-001","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-002","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-003","file":"inventory-documents.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-004","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"added refusal of line missing a mandatory side"}
+{"id":"STK-R-005","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-006","file":"inventory-documents.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"added against entry and pending card production check"}
+{"id":"STK-R-007","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-008","file":"inventory-documents.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"return gate applies with work order context"}
+{"id":"STK-R-009","file":"inventory-documents.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-010","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-011","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-012","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"BOM check is for finished lines; test-mode wording"}
+{"id":"STK-R-013","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"completion ceiling is Manufacture only"}
+{"id":"STK-R-014","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"scope of pending loss replacement"}
+{"id":"STK-R-015","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-016","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"Manufacture and non-zero coverage conditions"}
+{"id":"STK-R-017","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-018","file":"inventory-documents.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"two conditions on order transferred qty; added plan refusal"}
+{"id":"STK-R-019","file":"inventory-documents.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"corrective-card conditions; skipped refresh cases"}
+{"id":"STK-R-020","file":"inventory-documents.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-021","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"ceiling scope; only the transfer-extra percentage"}
+{"id":"STK-R-022","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-023","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-024","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"choice cited to ENTRY-175; scope and no-raw-rows case"}
+{"id":"STK-R-025","file":"inventory-documents.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"exact-pool rule; serial deduction condition"}
+{"id":"STK-R-026","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"cited ENTRY-260 for skipped-transfer pool and shortfall"}
+{"id":"STK-R-027","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"used quantity restricted to card"}
+{"id":"STK-R-028","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-029","file":"inventory-documents.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"cited ENTRY-169/171 for source auto-assignment; added read refusal"}
+{"id":"STK-R-030","file":"inventory-documents.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-031","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"tolerance on missing finished line; scope of rows"}
+{"id":"STK-R-032","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"cited ENTRY-027 for assignment on submission"}
+{"id":"STK-R-033","file":"inventory-documents.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-034","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"serial latest-entry warehouse test"}
+{"id":"STK-R-035","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-036","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"new documents are not refused (error switched off from that lookup on)"}
+{"id":"STK-R-037","file":"inventory-documents.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"own-cost outputs priced at destination valuation; BOM condition on scaling"}
+{"id":"STK-R-038","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-039","file":"inventory-documents.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-040","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-041","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"entered foreign rate is kept"}
+{"id":"STK-R-042","file":"inventory-documents.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"which BOM rows; conditions of the nested finished-based charge"}
+{"id":"STK-R-043","file":"inventory-documents.md","rules_cited":12,"rules_opened":12,"result":"ok","note":""}
+{"id":"STK-R-044","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"report only when a prior choice is replaced"}
+{"id":"STK-R-045","file":"inventory-documents.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"quota share is rounded at 6 decimals then floored to a whole number"}
+{"id":"STK-R-046","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-047","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-048","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-049","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-050","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-051","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"the check is the order-status check for consumption entries"}
+{"id":"STK-R-052","file":"inventory-documents.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-053","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"Standard Cost takes precedence over package valuation"}
+{"id":"STK-R-054","file":"inventory-documents.md","rules_cited":15,"rules_opened":15,"result":"corrected","note":"receipt variance is Material Receipt only; zero-basis fallback; expense pair fallback"}
+{"id":"STK-R-055","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"rolling freeze boundary is inclusive"}
+{"id":"STK-R-056","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"accounting-only fallback is for submitted entries"}
+{"id":"STK-R-057","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-058","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"timeout applies on MariaDB only"}
+{"id":"STK-R-059","file":"inventory-documents.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"pick checks skip returns"}
+{"id":"STK-R-060","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"explicit supply quantity is preferred"}
+{"id":"STK-R-061","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-062","file":"inventory-documents.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-063","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-064","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"the reserving supplier movement is the dispatch, not consumption"}
+{"id":"STK-R-065","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-066","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"zero applies to the rate when the new balance is not positive"}
+{"id":"STK-R-067","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-068","file":"inventory-documents.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"cited ENTRY-121 for draw order"}
+{"id":"STK-R-069","file":"inventory-documents.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"STK-R-070","file":"inventory-documents.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-071","file":"inventory-documents.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"split lines take the rule target"}
+{"id":"STK-R-072","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-073","file":"inventory-documents.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-074","file":"inventory-documents.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-075","file":"inventory-documents.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"scope of rebuild steps"}
+{"id":"STK-R-100","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"template load condition"}
+{"id":"STK-R-101","file":"inventory-documents-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-102","file":"inventory-documents-2.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"batch filter differs with and without assigned row"}
+{"id":"STK-R-103","file":"inventory-documents-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-104","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-110","file":"inventory-documents-2.md","rules_cited":14,"rules_opened":14,"result":"ok","note":""}
+{"id":"STK-R-115","file":"inventory-documents-2.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"STK-R-116","file":"inventory-documents-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-117","file":"inventory-documents-2.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"STK-R-120","file":"inventory-documents-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"start number must be positive for the overlap check"}
+{"id":"STK-R-121","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"bundle parent rows excluded"}
+{"id":"STK-R-130","file":"inventory-documents-2.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"subcontracting receipt basis; dimension check only under perpetual inventory"}
+{"id":"STK-R-131","file":"inventory-documents-2.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"zero-basis lines eligible; failed rate lookup gives 1"}
+{"id":"STK-R-132","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-133","file":"inventory-documents-2.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"STK-R-140","file":"inventory-documents-2.md","rules_cited":15,"rules_opened":15,"result":"ok","note":""}
+{"id":"STK-R-141","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"cited RCPT-DLV-144 for the editable-rate/return gate"}
+{"id":"STK-R-150","file":"inventory-documents-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"STK-R-151","file":"inventory-documents-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-152","file":"inventory-documents-2.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"STK-R-153","file":"inventory-documents-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-154","file":"inventory-documents-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"Return Issued needs a submitted note"}
+{"id":"STK-R-155","file":"inventory-documents-2.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"STK-R-156","file":"inventory-documents-2.md","rules_cited":17,"rules_opened":17,"result":"corrected","note":"full-coverage branch of the order estimate"}
+{"id":"STK-R-157","file":"inventory-documents-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"STK-R-160","file":"inventory-documents-2.md","rules_cited":14,"rules_opened":14,"result":"corrected","note":"no cited rule requires a cash account"}
+{"id":"STK-R-161","file":"inventory-documents-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-162","file":"inventory-documents-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"STK-R-163","file":"inventory-documents-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-165","file":"inventory-documents-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"return rate condition was unsupported; internal transfers always value rejects"}
+{"id":"STK-R-166","file":"inventory-documents-2.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"unflagged actual charges capitalise only stock and asset shares"}
+{"id":"STK-R-167","file":"inventory-documents-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-168","file":"inventory-documents-2.md","rules_cited":14,"rules_opened":14,"result":"corrected","note":"invoice-created lines use accepted qty; ledger entries marked"}
+{"id":"STK-R-170","file":"inventory-documents-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"preconditions of the redistribution"}
+{"id":"STK-R-171","file":"inventory-documents-2.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"line weight in amount method; fallback when nothing billable"}
+{"id":"STK-R-172","file":"inventory-documents-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"clarified the gating sum"}
+{"id":"STK-R-175","file":"inventory-documents-2.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"exhaustion test includes negative"}
+{"id":"STK-R-176","file":"inventory-documents-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"STK-R-177","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-178","file":"inventory-documents-2.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"queue test condition; accounting-only fallback for submitted documents"}
+{"id":"STK-R-180","file":"inventory-documents-2.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"STK-R-181","file":"inventory-documents-2.md","rules_cited":19,"rules_opened":19,"result":"corrected-and-extended","note":"exchange-difference condition; provisional lines bypass normal accounting"}
+{"id":"STK-R-182","file":"inventory-documents-2.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"fixed asset lines excluded"}
+{"id":"STK-R-183","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-184","file":"inventory-documents-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-190","file":"inventory-documents-2.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"scope of rate check"}
+{"id":"STK-R-191","file":"inventory-documents-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"STK-R-192","file":"inventory-documents-2.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"conditions for reservation checks"}
+{"id":"STK-R-193","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-194","file":"inventory-documents-2.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"STK-R-195","file":"inventory-documents-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"clearing applies only to the non-internal case; missing currency or warehouse refuses"}
+{"id":"STK-R-196","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-197","file":"inventory-documents-2.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"condition on internal receipt deduction"}
+{"id":"STK-R-198","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"STK-R-185","file":"inventory-documents-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-186","file":"inventory-documents-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"per-unit assets take one unit of value"}
+{"id":"STK-R-187","file":"inventory-documents-2.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"returns ignored when rejects are billed"}
+{"id":"STK-R-188","file":"inventory-documents-2.md","rules_cited":14,"rules_opened":14,"result":"ok","note":""}
+{"id":"STK-R-173","file":"inventory-documents-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"STK-R-174","file":"inventory-documents-2.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}

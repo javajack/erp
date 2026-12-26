@@ -1,0 +1,165 @@
+{"id":"INV-R-601","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-602","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-603","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-604","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-605","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-606","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-607","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-608","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-609","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-610","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"only the additional cost is stated as zero without a stock entry line"}
+{"id":"INV-R-611","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-612","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-613","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-614","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"removed \"other\": rule collects all ordinary and packed lines"}
+{"id":"INV-R-615","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-616","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-617","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-618","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-619","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-620","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-621","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"direct-fields flag: set off only when not supplied; supplied value kept"}
+{"id":"INV-R-622","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-623","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"corrected-and-extended","note":"batch pick needs a posting instant; added zero-quantity no-limit (audit B)"}
+{"id":"INV-R-624","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-625","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-626","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-627","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-628","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-629","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-630","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-631","file":"inventory-core-11.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-632","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"corrected-and-extended","note":"quantity must be non-zero whole; added empty-result cases"}
+{"id":"INV-R-633","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"cited E-STK-SERIAL-241 for row locking"}
+{"id":"INV-R-634","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-635","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added supplied-name exclusion"}
+{"id":"INV-R-636","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-637","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-638","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-639","file":"inventory-core-11.md","rules_cited":3,"rules_opened":3,"result":"corrected-and-extended","note":"typed text read per item and warehouse; added ignored invoices and no-bundle early stop"}
+{"id":"INV-R-640","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-641","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"rows are across applicable warehouses"}
+{"id":"INV-R-642","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"extended","note":"added that batch and warehouse filters are emptied afterwards"}
+{"id":"INV-R-643","file":"inventory-core-11.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-644","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-645","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-646","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-647","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-648","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-649","file":"inventory-core-11.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-650","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-651","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-652","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"added unresolved-creation boundary"}
+{"id":"INV-R-653","file":"inventory-core-11.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-654","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-655","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-656","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-657","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"removed unsupported \"without validation or events\""}
+{"id":"INV-R-658","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-659","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"line-record fallback applies to any voucher type, not only subcontracting receipt"}
+{"id":"INV-R-660","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-661","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-662","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-663","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-664","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-665","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-666","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"extended","note":"added empty result without line ref (audit B) and continued search on other types"}
+{"id":"INV-R-667","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-668","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-669","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-670","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-671","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-672","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"header vs entry filters; only null values skipped"}
+{"id":"INV-R-673","file":"inventory-core-11.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"case 3 batch skips are for non-serialised items; fixed \"nothing skipped\" condition"}
+{"id":"INV-R-674","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-675","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-676","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-677","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-678","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-679","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-680","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-681","file":"inventory-core-11.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"serial row quantity is magnitude 1"}
+{"id":"INV-R-682","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-683","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-684","file":"inventory-core-11.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"source/target warehouse is a fallback only"}
+{"id":"INV-R-685","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-686","file":"inventory-core-11.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-687","file":"inventory-core-11.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-688","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-689","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-690","file":"inventory-core-11.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-801","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-802","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-803","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-804","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-805","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-806","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"removed \"(after confirmation)\" (audit B)"}
+{"id":"INV-R-807","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-808","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-809","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"reorder rows borrowed only when variant has none"}
+{"id":"INV-R-810","file":"inventory-core-14.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-811","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-812","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"removed unsupported permission/validation bypass"}
+{"id":"INV-R-813","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-814","file":"inventory-core-14.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-815","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-816","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-817","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-818","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-819","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-820","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-821","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-822","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-823","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-824","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-825","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-826","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-827","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-828","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-829","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-830","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-831","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-832","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-833","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-834","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-835","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-836","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"\"default bill\" to \"default bill of materials\""}
+{"id":"INV-R-837","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-838","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-839","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-840","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-841","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-842","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"buying: first row for that supplier, else empty"}
+{"id":"INV-R-843","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"extended","note":"added cached-profile no-override case"}
+{"id":"INV-R-844","file":"inventory-core-14.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"INV-R-845","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"limit uses the blanket row quantity"}
+{"id":"INV-R-846","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-847","file":"inventory-core-14.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"company total only when a company is given"}
+{"id":"INV-R-848","file":"inventory-core-14.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-849","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-850","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-851","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-852","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"document type also not updated; added broken server re-apply call"}
+{"id":"INV-R-853","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-854","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-855","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-856","file":"inventory-core-14.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"same-type margins add; only non-zero flat rule zeroes percentage"}
+{"id":"INV-R-857","file":"inventory-core-14.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"INV-R-858","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-859","file":"inventory-core-14.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"balances limited to the context warehouse"}
+{"id":"INV-R-860","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-861","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-862","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-863","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-864","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-865","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-866","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-867","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-868","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"corrected","note":"added exclusions for adjustment entries and standard-cost-generated reconciliations"}
+{"id":"INV-R-869","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-870","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-871","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-872","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"INV-R-873","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-874","file":"inventory-core-14.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"INV-R-875","file":"inventory-core-14.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}

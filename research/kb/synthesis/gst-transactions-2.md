@@ -25,7 +25,7 @@ The system must build no government API client unless API access is enabled and 
 The system must hold portal credentials as rows of company, GSTIN, service, user name and password. The service is either the combined e-way bill and e-invoice login or the taxpayer (returns) login. (I-EINV-EWB-002, I-EINV-EWB-343, I-EINV-EWB-344)
 
 - A client takes the first row whose GSTIN and service both match, else refuses naming both. An application key is read from the row, or a random 32-character key is generated and stored. Returns rows get such a key when saved without one of that length; combined rows require a password. (I-EINV-EWB-002, I-EINV-EWB-003, I-EINV-EWB-103)
-- Settings save must warn (not refuse) when a feature is on and no combined credential exists. (I-EINV-EWB-104)
+- Settings save must warn (not refuse) when API access and a feature are on and no combined credential exists (not in sandbox or the setup wizard). (I-EINV-EWB-104)
 - A changed, non-empty API secret discards the stored API provider session. (I-EINV-EWB-092)
 - Architecture-neutral requirement: creating an application key must be atomic per credential, so that concurrent first calls cannot store competing keys. Design decision: the source does not guard this. (I-EINV-EWB-003)
 
@@ -56,8 +56,10 @@ Each call must have a connection limit of 10 seconds. E-invoice and e-way bill c
 | Error text containing GSPGSTDOWN, GSPERR300, Connection reset or No route to host | Portal server error (I-EINV-EWB-466) |
 | Error text containing GEN5005 | Usage limit exceeded (I-EINV-EWB-466) |
 | Empty or unreadable body where JSON is expected | Refusal showing the content (I-EINV-EWB-008) |
+| Any other HTTP error status | Refused with the HTTP error (I-EINV-EWB-008) |
 
 - Every call gets a request identifier prefixed IC, 12 characters by default. (I-EINV-EWB-016)
+- A reply whose error type is invalid_public_key makes the client repeat the whole request. (I-EINV-EWB-008)
 
 #### GST-R-059 Portal health flags [India]
 For e-invoice and e-way bill calls outside sandbox mode, the system must keep two flags per portal, shared by every process and tenant of the installation: (I-EINV-EWB-007, I-EINV-EWB-009)
@@ -68,7 +70,8 @@ For e-invoice and e-way bill calls outside sandbox mode, the system must keep tw
 | Slow | A reply is received more than 5 seconds after the request | 600 seconds | Interactive generation is deferred to a background job (I-EINV-EWB-007, I-EINV-EWB-179, I-EINV-EWB-262) |
 
 - A call that times out does not set the slow flag. (I-EINV-EWB-007)
-- Architecture-neutral requirement: the source keeps one slow flag for all portals. Design decision: key it by portal, so that a slow e-way bill portal does not defer e-invoices. (I-EINV-EWB-007)
+- Interactive generation is also deferred when another interactive call has been in flight for at least 5 and under 60 seconds. (I-EINV-EWB-179, I-EINV-EWB-262)
+- Architecture-neutral requirement: the source's slow flag is shared and, unlike the down flag, not described as per portal. Design decision: key it by portal, so that a slow e-way bill portal does not defer e-invoices. (I-EINV-EWB-007)
 
 #### GST-R-060 Standard-mode login and message protection [India]
 In standard mode the system must log in only when no unexpired token and session key are stored, keep the session for 6 hours from login, and store token, session key and expiry on the combined credential so that all processes share it. (I-EINV-EWB-020, I-EINV-EWB-022, I-EINV-EWB-026, I-EINV-EWB-035)
@@ -94,7 +97,7 @@ The system must read success from each service's own marker and must treat a fix
 | 2283 | Recover invoice details through the taxpayer service when enabled (GST-R-075) (I-EINV-EWB-186) |
 | 9999 on IRN cancel | Already cancelled: record the cancellation with the current time (I-EINV-EWB-192) |
 | 312 on e-way bill cancel | Treat as cancelled successfully (I-EINV-EWB-272, I-EINV-EWB-273) |
-| 4002, then 2148 | Fetch the bill by IRN; if not available build a direct e-way bill (GST-R-087) (I-EINV-EWB-264) |
+| 4002, 2148 | On 4002 fetch the bill by IRN; on 2148, returned at first or by that fetch, build a direct e-way bill (GST-R-087) (I-EINV-EWB-264) |
 | 604 | Find the existing bill and link it (GST-R-089) (I-EINV-EWB-265) |
 
 - E-way bill rejections carry comma-separated numeric codes. The system must show each code with a description, and show the code itself when no description is known. The catalogue covers login, supply, party, tax, transport, cancellation, extension and time-limit errors, for example 282 and 283 (classification code digits by turnover), 721 (distance required), 820 (document older than 180 days) and 821 (extension beyond 360 days). These are portal checks, not local ones. (I-EINV-EWB-406, I-EINV-EWB-408, I-EINV-EWB-417, I-EINV-EWB-418)
@@ -130,10 +133,10 @@ The system must look up a GSTIN on the public service to fill party name, catego
 - The public service is refused in sandbox mode. (I-EINV-EWB-042)
 - Name: trade name for a proprietorship or Hindu undivided family, else legal name, title-cased. Category: portal taxpayer type mapped to the GST categories of part 1; unknown gives blank. (I-EINV-EWB-158, I-EINV-EWB-159)
 - Addresses: clean punctuation, drop repeated parts, build two lines, city, state and postal code; a primary address must exist or no address is returned; optional parts are added only if they fit the field. (I-EINV-EWB-158, I-EINV-EWB-161, I-EINV-EWB-162)
-- A bulk repair fills blank categories on party and company addresses, once per GSTIN, for users who may write GST settings. (I-EINV-EWB-112, I-EINV-EWB-474)
+- A bulk repair, with API access on, fills blank categories on party and company addresses, once per GSTIN, for users who may write GST settings. (I-EINV-EWB-112, I-EINV-EWB-474)
 
 #### GST-R-064 Audit of every portal call [India]
-Every call, successful or not, must leave an audit record with address, request identifier, headers, unencrypted body, reply or error, status (Failed when there is an error, else Completed) and the source document. It is written in the background. (I-EINV-EWB-005, I-EINV-EWB-010, I-EINV-EWB-420)
+Every call that passes the method and portal-outage checks, successful or not, must leave an audit record with address, request identifier, headers, unencrypted body, reply or error, status (Failed when there is an error, else Completed) and the source document. It is written in the background. (I-EINV-EWB-005, I-EINV-EWB-010, I-EINV-EWB-420)
 
 - Secrets must be masked before storage: API key, tokens, passwords, session and response keys and application keys. (I-EINV-EWB-017)
 - Design decision: mask at every depth and include the OTP and every token spelling; the source masks only top-level, exact spellings and stores the OTP and the e-way bill token in clear. (I-EINV-EWB-017)
@@ -148,7 +151,7 @@ Sandbox mode must send test identities instead of real ones, so that no real reg
 | Document number | A random six-character value (leading zeros removed) replaces the name (I-EINV-EWB-246, I-EINV-EWB-328) |
 | E-invoice parties | Seller and dispatch become the test registration (state 02, PIN 171001); buyer a second test registration (36, 500055); shipping uses the seller's with PIN 173212; exports to other countries replace only seller and dispatch (I-EINV-EWB-249) |
 | Self-invoice | Buyer becomes 02AMBPG7773M002; for domestic reverse charge the seller state follows the tax type (I-EINV-EWB-250) |
-| E-way bill parties | 05AAACG2115R1ZN and 05AAACG2140A1ZL; SEZ counterparty 27AAJCS5738D1Z6; shipping 02AMBPG7773M002; URP kept (I-EINV-EWB-328, I-EINV-EWB-329) |
+| E-way bill parties | 05AAACG2115R1ZN and 05AAACG2140A1ZL; SEZ counterparty 27AAJCS5738D1Z6; shipping 02AMBPG7773M002 for transaction types 2 and 4; URP kept (I-EINV-EWB-328, I-EINV-EWB-329) |
 | Reporting time limit | Purchase invoices exempt (I-EINV-EWB-178) |
 | Purchase applicability | Any posting date once a company start date resolves (I-EINV-EWB-200) |
 | Health flags and scheduled retry | Not used (I-EINV-EWB-007, I-EINV-EWB-009, I-EINV-EWB-179, I-EINV-EWB-210) |
@@ -177,9 +180,9 @@ The system must set the status during invoice validation and recompute it when t
 
 - Cancelled invoice: with an IRN it becomes Pending Cancellation; without one it keeps its status. (I-EINV-EWB-201)
 - Not enabled or not eligible: Not Applicable. Eligible, posted and without IRN: Pending. A draft gets no status. (I-EINV-EWB-201, I-EINV-EWB-202)
-- Eligible invoices must pass on save: a valid GST number for a self-invoice; the party address (supplier's for self-invoice, customer's for sales); classification codes (GST-R-011); for an overseas supply to other countries or an overseas self-invoice, a two-letter country code for a non-Indian address. (I-EINV-EWB-202, I-EINV-EWB-438)
+- Eligible invoices must pass on save: a valid GST number for a self-invoice; the party address (supplier's for self-invoice, customer's for sales); classification codes of length 4, 6 or 8 whatever the validation switch says (refused on posted invoices, notices only on drafts); for an overseas supply to other countries or an overseas self-invoice, a two-letter country code for a non-Indian address. (I-EINV-EWB-202, I-EINV-EWB-438)
 - A submitted invoice whose party address or place of supply changes is reassessed, unless it has an IRN or a cancelled status; a Failed or Auto-Retry status is kept when the result would be Pending. (I-EINV-EWB-203, I-EINV-EWB-426)
-- Changing the enable switch, a start date or the company list reclassifies submitted invoices after commit: eligible ones on or after the start date without IRN become Pending; Pending ones before it, or with no date, or when disabled, become Not Applicable. (I-EINV-EWB-090, I-EINV-EWB-113, I-EINV-EWB-115, I-EINV-EWB-116)
+- Changing the enable switch, a start date or the company list reclassifies submitted invoices after commit: eligible ones on or after the start date without IRN become Pending; Pending ones before it, or with no date, or when disabled, become Not Applicable (in sandbox mode purchase invoices are promoted and demoted without regard to the date). (I-EINV-EWB-090, I-EINV-EWB-113, I-EINV-EWB-115, I-EINV-EWB-116)
 - Design decision: a document that holds an IRN must keep its Generated status on revalidation; the source turns it into Not Applicable. (I-EINV-EWB-201)
 
 #### GST-R-068 Starting e-invoice generation [India]
@@ -187,9 +190,9 @@ The system must offer generation by user action, automatically on posting and in
 
 - Automatic (default on): on posting an invoice with status Pending, after the posting commits, never inside the posting transaction. If that does not apply, a sales invoice with status Pending e-way bill, not a return or debit note, starts e-way bill generation when automatic e-way bill is on. (I-EINV-EWB-207, I-EINV-EWB-208, I-EINV-EWB-355)
 - An existing IRN is refused. (I-EINV-EWB-177)
-- Reporting time limit: when the limit (default 30 days) is non-zero, today must not be later than posting date plus that many days. The refusal marks the invoice Failed and applies to every path. (I-EINV-EWB-178, I-EINV-EWB-368)
+- Reporting time limit: when the limit (default 30 days) is non-zero, today must not be later than posting date plus that many days. The refusal marks the invoice Failed and applies to every path; only sandbox purchase invoices are exempt. (I-EINV-EWB-178, I-EINV-EWB-368)
 - Design decision: generate only for posted invoices. The source endpoint refuses only cancelled documents (confidence of that rule is medium). (I-EINV-EWB-479)
-- Bulk: sales invoices are processed one at a time, each committed, so one failure does not stop the rest; fewer than five go to the short queue, else the long queue, with a time allowance of 240 seconds per name. The list action sends only posted invoices. (I-EINV-EWB-174, I-EINV-EWB-175, I-EINV-EWB-476)
+- Bulk (needs API access and e-invoicing on): sales invoices are processed one at a time, each committed, so one failure does not stop the rest; fewer than five go to the short queue, else the long queue, with a time allowance of 240 seconds per name. The list action sends only posted invoices. (I-EINV-EWB-174, I-EINV-EWB-175, I-EINV-EWB-476)
 
 #### GST-R-069 Checks before any e-invoice or e-way bill payload [India]
 Before building a payload the system must run, in this order: (I-TXN-245, I-EINV-EWB-216, I-EINV-EWB-217)
@@ -208,6 +211,7 @@ The system must take each party's registration from the transaction's own GSTIN 
 
 - State 97 sends postal code 999999. A non-Indian address sends state 96 and postal code 999999. (I-TXN-254, I-EINV-EWB-229)
 - Required, in order: title, first line, city, postal code, state number. Indian postal codes are six digits not starting with 0. (I-TXN-254, I-EINV-EWB-229)
+- Invoice payloads also require the address GSTIN for the company, and for a non-Overseas party except on self-invoices. (I-EINV-EWB-229)
 - Non-Indian addresses require a two-letter country code. (I-TXN-255, I-EINV-EWB-230)
 
 Text is filtered before it is sent: (I-TXN-257, I-EINV-EWB-231)
@@ -216,8 +220,9 @@ Text is filtered before it is sent: (I-TXN-257, I-EINV-EWB-231)
 |---|---|---|
 | 1 | ASCII letters and digits | vehicle number |
 | 2 | 1 plus hyphen, slash, period, space | address title, receipt number |
-| 3 | 2 plus at sign, hash, comma, ampersand, parentheses, asterisk | names, address lines, city, item name, remarks |
+| 3 | 2 plus at sign, hash, comma, ampersand, parentheses, asterisk | transporter name, address lines, city, item name, remarks |
 
+- Company and party names are not filtered, only held to the length limits. (I-TXN-239)
 - Default minimum is 3 characters before and after filtering and maximum 100 with truncation. Title and city need 3, the first line 1; city is cut at 50; item names allow 300; receipt numbers 15. A value below the minimum is omitted unless the field is required, in which case it is refused naming the record and the removed characters. (I-TXN-255, I-TXN-257, I-TXN-239, I-TXN-248, I-TXN-243)
 - Online payloads are cleaned recursively: null, empty text and empty objects or lists are removed; zero and false are kept. (I-TXN-256, I-EINV-EWB-232)
 
@@ -227,10 +232,10 @@ The system must build header totals and lines from the document's stored company
 Header:
 
 1. Round each line's taxable value, then sum all lines, and separately taxable plus zero-rated lines. The taxable total is the absolute taxable plus zero-rated sum; the non-taxable total is the absolute difference between the all-lines sum and that subset. (I-TXN-238, I-EINV-EWB-221)
-2. Sum each tax component as absolute line amounts, then round. The e-way bill omits reverse-charge tax. (I-TXN-238, I-EINV-EWB-221)
+2. Sum each tax component as absolute line amounts, then round. The e-way bill omits reverse-charge tax, on the header and on the lines. (I-TXN-238, I-TXN-251, I-EINV-EWB-221)
 3. Grand total is the absolute base rounded total, or base grand total when rounded totals are disabled or unknown, minus refund tax rows. (I-TXN-238, I-TXN-240, I-EINV-EWB-222)
 4. Discount is sent only when it is a cash or non-trade discount. Rounding adjustment is negated on returns. A foreign-currency grand total is added when the currency is not INR. (I-TXN-239, I-EINV-EWB-222)
-5. Reconcile: residual = grand total - (line total + rounding adjustment + included taxes - discount). Between -0.1 and 0 (both exclusive) it is added to rounding; above 0 it becomes other charges; otherwise (0, or -0.1 and below) its absolute value is added to discount. (I-TXN-241, I-EINV-EWB-223)
+5. Reconcile: residual = grand total - (line total + rounding adjustment + included taxes - discount), with taxes left out for reverse charge. Between -0.1 and 0 (both exclusive) it is added to rounding; above 0 it becomes other charges; otherwise (0, or -0.1 and below) its absolute value is added to discount. (I-TXN-241, I-EINV-EWB-223)
 
 Lines:
 
@@ -250,10 +255,10 @@ The system must send schema version 1.1 with the blocks below; empty blocks are 
 | Document | INV; DBN for a debit note; CRN for a return, with original number and date when linked (I-EINV-EWB-238) |
 | Seller, buyer | Company sells and party buys; on a self-invoice the party sells and the company buys. Returns are not swapped. The party needs no registration on a self-invoice or overseas invoice. (I-EINV-EWB-244) |
 | Dispatch, ship-to | Not on self-invoices. Ship-to is the port for supplies to other countries, else the shipping address, only when it differs from the customer address. In sandbox mode or from the rollout date, omitted when its GSTIN equals the buyer's, unless URP. Dispatch when it differs from the company address. (I-EINV-EWB-245, I-CONST-SETUP-040) |
-| Values | Totals of GST-R-071; cess values added (I-EINV-EWB-247) |
-| Lines | Row number, description, service flag for codes starting 99, code, barcode (3 to 30 characters), unit, quantity, unit price (taxable / quantity, 3 decimals), rates, amounts, non-taxable value as other charges, batch (3 to 20 characters) and expiry (I-EINV-EWB-236, I-EINV-EWB-237, I-EINV-EWB-251) |
+| Values | Totals of GST-R-071; cess and per-quantity cess sent as one combined amount (I-EINV-EWB-247) |
+| Lines | Row number, description, service flag for codes starting 99, code, barcode (3 to 30 characters), unit, quantity, unit price (taxable / quantity, or the taxable value when quantity is zero; 3 decimals), rates, amounts, non-taxable value as other charges, batch (3 to 20 characters) and expiry (I-EINV-EWB-236, I-EINV-EWB-237, I-EINV-EWB-251) |
 | Payment | Credit days, payee, modes (18 characters), terms, paid and due amounts (I-EINV-EWB-240, I-EINV-EWB-241) |
-| Export | Supplies to other countries only: country, currency when not INR, shipping bill number and date when goods exist, port when recognized (I-EINV-EWB-252) |
+| Export | Supplies to other countries only: country, currency when recognized and not INR, and only when goods exist the shipping bill number and date and the port when recognized; not on self-invoices (I-EINV-EWB-252) |
 | E-way bill | Only for a non-self-invoice whose grand total is at least the threshold, with combined generation on and no existing bill (I-EINV-EWB-243) |
 
 | Buyer or seller category | Supply type (I-EINV-EWB-242) |
@@ -276,7 +281,7 @@ After the payload is valid the system must: (I-EINV-EWB-179, I-EINV-EWB-182)
 2. Else, for an interactive request, if the portal is flagged slow or another call of this installation has been waiting at least 5 and under 60 seconds, queue the generation after commit and tell the user.
 3. Else call the portal at once.
 
-A portal server error does not raise: the status becomes Auto-Retry and a retry is marked pending when automatic retry is on (default off; never in sandbox mode), else Failed. The user is told which applies. (I-EINV-EWB-182, I-EINV-EWB-364)
+A portal server error does not raise: the status becomes Auto-Retry and a retry is marked pending when automatic retry is on (field default off, switched on at installation; never in sandbox mode), else Failed. The user is told which applies. (I-EINV-EWB-182, I-EINV-EWB-364, I-CONST-SETUP-130)
 
 #### GST-R-074 Recording an IRN [India]
 On success the system must store IRN and status (Generated) on the invoice and keep a log with IRN, document, acknowledgement number and time, signed invoice and its decoded form, signed QR code and a sandbox marker. (I-EINV-EWB-188, I-EINV-EWB-388, I-EINV-EWB-390)
@@ -300,6 +305,8 @@ When generation returns DUPIRN (the document was already registered) the system 
 
 #### GST-R-076 Stale party registration [India]
 On error 3001, 3028 or 3029 the system must refresh the registration concerned on the portal (the buyer's for 3001; the one named in the message otherwise) and repeat the same payload once only if the refreshed status is active. Otherwise it reports the original error. (I-EINV-EWB-181, I-EINV-EWB-263)
+
+- Refusal: no registration can be identified in a 3028 or 3029 message. The e-way bill from IRN path reacts only to 3028 and 3029. (I-EINV-EWB-181, I-EINV-EWB-263)
 
 #### GST-R-077 Failed e-invoice attempts [India]
 The system must leave a definite status after every failed attempt, after discarding any partial changes of that attempt. (I-EINV-EWB-183, I-EINV-EWB-184)
@@ -337,7 +344,7 @@ The system must govern invoice cancellation as follows: (I-EINV-EWB-204, I-EINV-
 
 1. When the block setting is on (default off), refuse cancelling an invoice whose IRN is older than 24 hours or has no acknowledgement time, and tell the user to issue a return. (I-EINV-EWB-205, I-EINV-EWB-367)
 2. Ask the user, on the form, whether to cancel the IRN first, cancel the invoice only, or stop; warn when the window has passed. With automatic cancellation on, do not ask. (I-EINV-EWB-478)
-3. With automatic cancellation on (default off) and the age within 24 hours inclusive, register one action for the invoice that runs only after the cancellation commits. It cancels the IRN (with its bill) with the configured reason; if the IRN was not cancelled, it tries the bill alone. (I-EINV-EWB-206, I-EINV-EWB-213, I-EINV-EWB-214)
+3. With API access and automatic cancellation on (default off), and the IRN or bill, each under its own switch, aged 24 hours or less (inclusive), register one action for the invoice that runs only after the cancellation commits. It cancels the IRN (with its bill) with the configured reason; if the IRN was not cancelled, it tries the bill alone. (I-EINV-EWB-206, I-EINV-EWB-213, I-EINV-EWB-214)
 4. A failed portal cancellation does not undo the invoice cancellation; it is logged on the document and the user is alerted. (I-EINV-EWB-206, I-EINV-EWB-334)
 5. A cancelled invoice that keeps its IRN shows Pending Cancellation (GST-R-067). (I-EINV-EWB-201)
 
@@ -358,7 +365,7 @@ The threshold is the general value (default 50,000) for interstate supplies. For
 
 - Interstate: always for SEZ; with no place of supply a non-SEZ supply is intrastate; otherwise the place's state differs from the source state. Source is the company state for sales, the bill-from state for movements and the supplier state for purchases (address state for an unregistered source; 96 for overseas purchases). (I-EINV-EWB-338)
 - On posting, a sales invoice without a status gets: Manually Generated if a number is already entered; Pending if e-way bills are enabled, the invoice is in scope, has a goods line (code not starting 99) with non-zero quantity and the absolute base grand total is at least the threshold; else Not Applicable. (I-EINV-EWB-340)
-- After saving, warn (not block) when the party address is missing and the total reaches the threshold. (I-EINV-EWB-490)
+- After saving, warn (not block) when the party address is missing and the total reaches the threshold: on sales invoices other than returns and debit notes, and on purchase invoices and receipts only for an unregistered supplier or a return. (I-EINV-EWB-490)
 
 #### GST-R-082 Gates before an e-way bill [India]
 E-way bills apply to sales invoice, purchase invoice, delivery note, purchase receipt, stock entry, asset movement and subcontracting receipt. The system must check, in order: (I-EINV-EWB-303, I-EINV-EWB-309, I-EINV-EWB-310, I-EINV-EWB-311, I-EINV-EWB-313)
@@ -372,7 +379,7 @@ E-way bills apply to sales invoice, purchase invoice, delivery note, purchase re
 7. Sender and recipient registrations differ, except delivery notes, asset movements and non-return material transfer or issue. (I-EINV-EWB-312)
 8. A purchase invoice that is not a return and not from an unregistered supplier has a supplier bill number. (I-EINV-EWB-313)
 
-The form additionally enables each document type by its own switch (delivery note, purchase invoice, purchase receipt, subcontracting and stock movement, asset movement) and restricts stock entries to material transfer, material issue, send to subcontractor, subcontracting delivery and return of customer material. Design decision: enforce these switches on the server too; the source server checks only the main switch. (I-EINV-EWB-403, I-EINV-EWB-404, I-EINV-EWB-405)
+The form additionally enables each document type by its own switch (delivery note, purchase invoice, purchase receipt, subcontracting and stock movement, asset movement) and restricts stock entries to material transfer, material issue, send to subcontractor, subcontracting delivery and return of customer material, and refuses opening stock entries. Design decision: enforce these switches on the server too; the source server checks only the main switch. (I-EINV-EWB-403, I-EINV-EWB-404, I-EINV-EWB-405)
 
 #### GST-R-083 Supply classification and addresses [India]
 
@@ -410,7 +417,7 @@ Lines follow GST-R-071, then: (I-EINV-EWB-319, I-EINV-EWB-320, I-EINV-EWB-331, I
 - Above 250 source rows, merge lines by classification code, unit and combined rate, with blank description; more than 250 groups is refused. (I-EINV-EWB-319)
 - Line amount is taxable plus non-taxable value. Other value = rounding adjustment + other charges - discount. (I-EINV-EWB-331, I-EINV-EWB-333)
 - The main classification code is the first goods code. (I-EINV-EWB-321)
-- The download-file form uses its own field names, keeps empty fields and is versioned 1.0.0621. It needs no API access. When transport values are passed with it, they are written to every selected document; one failure returns no file. (I-EINV-EWB-254, I-EINV-EWB-332, I-EINV-EWB-481)
+- The download-file form uses its own field names, keeps empty fields and is versioned 1.0.0621. It needs no API access. When transport values are passed with it, they are written to every selected document; one failure returns no file. A document that already has a bill is refused. (I-EINV-EWB-254, I-EINV-EWB-332, I-EINV-EWB-481)
 
 #### GST-R-086 Transport details and distance [India]
 - Distance is a whole number of km; 4,000 or more is sent as 0. (I-TXN-243, I-EINV-EWB-234)
@@ -426,7 +433,7 @@ The system must generate through the e-invoice service (from the IRN) only for a
 
 - The IRN route sends only IRN, distance, mode, transporter, receipt and vehicle details. (I-EINV-EWB-304)
 - Outage and slow-portal handling are as in GST-R-073, per portal. Auto-Retry applies only to sales invoices; other documents become Failed. (I-EINV-EWB-262, I-EINV-EWB-266)
-- From the form, supplied transport values are saved and committed before any check, then generation is strict; without values it is non-strict. (I-EINV-EWB-260)
+- From the form, supplied transport values are saved and committed before any check, then generation is strict; without values it is non-strict. The saved values stay even when generation then fails or is refused. (I-EINV-EWB-260)
 - A distance in the direct reply's alert replaces the distance. (I-EINV-EWB-039)
 - Errors 3028 and 3029 follow GST-R-076; 4002 and 2148 fall back from the IRN route to a direct bill. (I-EINV-EWB-263, I-EINV-EWB-264)
 - Failure statuses follow GST-R-077 with the e-way bill status. (I-EINV-EWB-267, I-EINV-EWB-268)
@@ -434,10 +441,10 @@ The system must generate through the e-invoice service (from the IRN) only for a
 #### GST-R-088 Recording, fetching and printing a bill [India]
 On success the system must store the number on the document (status Generated for sales invoices), the portal distance if returned, and a log with number, creation time, validity, document and sandbox marker. A reply without validity means only Part A was recorded. (I-EINV-EWB-269, I-EINV-EWB-270)
 
-- When fetching is on (default), the full bill data is retrieved after commit; when attaching is on (default) a PDF is rendered and replaces the earlier one for that bill on the document. (I-EINV-EWB-270, I-EINV-EWB-294, I-EINV-EWB-290, I-EINV-EWB-355)
+- When fetching is on (default), the full bill data is retrieved after commit; when attaching is also on (default; nothing is attached without fetching) a PDF is rendered and replaces the earlier one for that bill on the document. (I-EINV-EWB-270, I-EINV-EWB-294, I-EINV-EWB-290, I-EINV-EWB-355)
 - A log whose data is stale is refreshed before printing or on demand. Manual refresh needs read access to the log and print access to the document. (I-EINV-EWB-080, I-EINV-EWB-283, I-EINV-EWB-471)
 - Batch printing needs print permission on the log type and returns the printable numbers plus a reason for each rejected document. (I-EINV-EWB-292)
-- Portal date and time values are Indian time, with day-first format for direct generation, cancellation, vehicle change and extension replies. (I-EINV-EWB-271)
+- Portal date and time values are Indian time, with day-first format for direct generation, cancellation, vehicle change, extension and data-fetch replies (manual entries use the default order). (I-EINV-EWB-271)
 
 #### GST-R-089 Duplicate bill, finding and manual linking [India]
 On error 604 the system must search the portal's bills for the posting date, the transaction date and today, and link the first active bill whose document number matches (the supplier's bill number for a non-return purchase invoice). If none matches it fails and tells the user to search by date. (I-EINV-EWB-265, I-EINV-EWB-287)
@@ -453,7 +460,7 @@ On a posted document with a linked bill, ordinary edits of transporter, transpor
 - The form sends a vehicle change before a transporter change, because the portal accepts vehicle details from the generator only while no transporter is assigned. A second-step failure leaves the first in place. (I-EINV-EWB-484)
 
 #### GST-R-091 Vehicle update [India]
-The system must require a linked, unexpired bill and the mode-specific details of GST-R-082, and send number, vehicle, place and state of change, reason, remark, receipt and mode. (I-EINV-EWB-306)
+The system must require submit permission, a linked, unexpired bill and the mode-specific details of GST-R-082 (even when a transporter is assigned), and send number, vehicle, place and state of change, reason, remark, receipt and mode. (I-EINV-EWB-306)
 
 | Reason | Code (I-EINV-EWB-306) |
 |---|---|
@@ -468,6 +475,8 @@ The system must require a linked, unexpired bill and the mode-specific details o
 
 #### GST-R-092 Transporter update [India]
 The system must send only the bill number and the new transporter GSTIN, then on success store transporter, name and GSTIN, mark the log stale and record old and new identifiers. (I-EINV-EWB-276, I-EINV-EWB-277, I-EINV-EWB-307)
+
+- Refusals: no submit permission, no linked bill, or a validity strictly in the past. The new identifier is not format-checked and may be sent empty. (I-EINV-EWB-276, I-EINV-EWB-307)
 
 #### GST-R-093 Validity extension [India]
 An extension must satisfy, in order: (I-EINV-EWB-308, I-EINV-EWB-449, I-EINV-EWB-450, I-EINV-EWB-451)
@@ -484,7 +493,7 @@ An extension must satisfy, in order: (I-EINV-EWB-308, I-EINV-EWB-449, I-EINV-EWB
 - Design decision: convert the distance to a number before comparing and require it to be positive. (I-EINV-EWB-455, I-EINV-EWB-316)
 
 #### GST-R-094 Scheduled extension [India]
-When the window has not opened, the system must let the user schedule the extension: save the transport fields, run the mode, transit and distance checks and store the request on the log. (I-EINV-EWB-281, I-EINV-EWB-485)
+When the time is outside the extension window, the system must let the user schedule the extension: save the transport fields, run the mode, transit and distance checks and store the request on the log. Scheduling checks neither the window nor the assigned transporter. (I-EINV-EWB-281, I-EINV-EWB-485)
 
 - The source runs one daily job at 01:00 over scheduled bills whose validity ended within the past day, clears the schedule first and logs failures. A bill that expired more than 8 hours before the run fails and is not retried. (I-EINV-EWB-279, I-EINV-EWB-280)
 - Design decision: run each scheduled extension inside its own window (for example shortly after expiry), keep the request until success or window close, and alert on failure; the source behaviour loses extensions. (I-EINV-EWB-280, I-EINV-EWB-485)
@@ -502,7 +511,7 @@ A portal cancellation needs cancel permission, a linked bill and creation time p
 - The codes differ from the IRN codes for the two middle reasons (GST-R-078). (I-EINV-EWB-305, I-EINV-EWB-191)
 - A blank remark is replaced by the reason. On success mark the log cancelled, clear the number, set a sales invoice's status to Cancelled and delete the attached print. (I-EINV-EWB-273)
 - Manual mark-cancelled records the same without a portal call or age limit; status Manually Cancelled. (I-EINV-EWB-289)
-- Design decision: a missing creation time must not count as "just created"; the source allows manual cancellation then and blocks automatic cancellation. (I-EINV-EWB-318, I-EINV-EWB-336)
+- Design decision: a missing creation time must not count as "just created"; the source then allows the user's portal cancellation and blocks automatic cancellation. (I-EINV-EWB-318, I-EINV-EWB-336)
 
 #### GST-R-096 Cancelling the source document of a bill [India]
 For documents other than through the invoice flow of GST-R-079: when API access, e-way bills and automatic cancellation are on and the bill is at most one day old (inclusive), cancel it after the document cancellation commits, with the configured reason; recheck in the worker. (I-EINV-EWB-334, I-EINV-EWB-335, I-EINV-EWB-336)
@@ -523,6 +532,7 @@ When automatic retry is on and a retry is pending, a job every five minutes (not
 #### GST-R-098 Bulk operations [India]
 - Bulk generation runs as one background job over the chosen names, permission and eligibility checked per document, each attempt committed. (I-EINV-EWB-175, I-EINV-EWB-259, I-EINV-EWB-489)
 - The e-way bill job's time limit is 240 seconds per name, shared. (I-EINV-EWB-489)
+- Queuing e-way bill generation is refused without submit permission on the document type, API access and e-way bills on. (I-EINV-EWB-489)
 - Bulk transporter update changes only documents that are not cancelled and have no bill; it warns listing the others. (I-EINV-EWB-255, I-EINV-EWB-256, I-EINV-EWB-257)
 - Design decision: a blank value in the bulk update must leave the field unchanged, and check permission per document; the source overwrites with blank and checks only the type. (I-EINV-EWB-256)
 
@@ -531,7 +541,7 @@ The system must store per GSTIN: names, status, registration and cancellation da
 
 - Status codes ACT, CNL, INA, PRO, SUS become Active, Cancelled, Inactive, Provisional, Suspended; B in the block field means blocked; a Cancelled record without a cancellation date takes the registration date. (I-EINV-EWB-118)
 - Transporter verification: a reply with a transporter identifier is Active, else Invalid. An identifier starting 88 or failing the check character is looked up as a transporter ID. An invalid one only warns. (I-EINV-EWB-127, I-EINV-EWB-128, I-EINV-EWB-165)
-- A refresh happens when status validation is on and API access is available (not sandbox): when the record is missing, not Active or Cancelled, or older than the interval. (I-EINV-EWB-126)
+- A refresh happens when status validation is on and API access is available (not sandbox): when the record is missing, not Active or Cancelled, or at least the interval old; a transaction date is needed and the document status passed in must not be above draft. (I-EINV-EWB-126)
 - Design decision: change the blocked flag only when the portal sends a value; the source clears it on any other save. (I-EINV-EWB-468, I-EINV-EWB-118)
 
 #### GST-R-100 Validating the service settings [India]
@@ -540,13 +550,14 @@ Saving GST settings must check and adjust: (I-EINV-EWB-088, I-EINV-EWB-093, I-EI
 | Check | Outcome |
 |---|---|
 | Enabling API access without a secret | refused (I-EINV-EWB-105) |
-| E-invoicing on without a general start date (when not per company) | refused (I-EINV-EWB-101) |
-| Any start date before 2021-01-01; per-company mode with no rows, a row without date or a repeated company | refused (I-EINV-EWB-101, I-EINV-EWB-102) |
+| A GST account used twice, an account type repeated within a company, or an account of another company | refused (I-EINV-EWB-098, I-EINV-EWB-099, I-EINV-EWB-100) |
+| API access and e-invoicing on without a general start date (when not per company) | refused (I-EINV-EWB-101) |
+| With API access and e-invoicing on: a start date before 2021-01-01; per-company mode with no rows, a row without date or a repeated company | refused (I-EINV-EWB-101, I-EINV-EWB-102) |
 | Same state twice in the state-wise threshold table | refused (I-EINV-EWB-091) |
-| Status refresh interval below 15 days | raised to 15 with a notice (I-EINV-EWB-106) |
+| Status refresh interval below 15 days, with API access and status validation on | raised to 15 with a notice (I-EINV-EWB-106) |
 | Attach print on | forces fetch data on (I-EINV-EWB-093) |
 | Automatic reconciliation on | forces keep-logged-in on (I-EINV-EWB-093) |
-| E-invoicing on with combined generation settings | automatic e-way bill and its cancellation follow the e-invoice switches (I-EINV-EWB-150) |
+| E-invoicing switches changed | while e-invoicing is on, automatic e-way bill becomes automatic e-invoice and combined generation; changes to e-invoice cancellation or its reason are copied to e-way bills (I-EINV-EWB-150) |
 | Nil and exempt treatment changed to "with Taxable Values" | warning about zero-rated return data (I-EINV-EWB-089) |
-| Enabling e-way bills for asset movements | shorter asset movement numbering, so the number fits 16 characters (I-EINV-EWB-400, I-EINV-EWB-095) |
+| Enabling e-way bills for asset movements | shorter asset movement numbering when the standard numbering is unchanged, so the number fits 16 characters (I-EINV-EWB-400, I-EINV-EWB-095, I-EINV-EWB-217) |
 

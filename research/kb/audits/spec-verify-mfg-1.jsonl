@@ -1,0 +1,112 @@
+{"id":"MFG-R-001","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"removed unsupported \"versionless\"; phantom BOM item also not a fixed asset"}
+{"id":"MFG-R-002","file":"manufacturing.md","rules_cited":12,"rules_opened":12,"result":"ok","note":""}
+{"id":"MFG-R-003","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"MFG-R-004","file":"manufacturing.md","rules_cited":11,"rules_opened":11,"result":"ok","note":""}
+{"id":"MFG-R-005","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"step materials replaced only if saved step rows unchanged; final step without output takes BOM item"}
+{"id":"MFG-R-006","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"MFG-R-007","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"MFG-R-008","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"MFG-R-009","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"140-character limit does not apply to a colliding cut name"}
+{"id":"MFG-R-010","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"copied lines lose sub BOM"}
+{"id":"MFG-R-011","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"MFG-R-012","file":"manufacturing.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"root node divides by BOM quantity, not good quantity"}
+{"id":"MFG-R-013","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"warehouse restriction and not-found notice made exact; cited BOM-PLAN-005 for default on"}
+{"id":"MFG-R-014","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"price list conversion rate rules"}
+{"id":"MFG-R-015","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"fixed-time exclusion applies to both batch-costing cases"}
+{"id":"MFG-R-016","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"MFG-R-017","file":"manufacturing.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"MFG-R-018","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"MFG-R-019","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"MFG-R-020","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"ancestors of both BOMs, read permission on new BOM; posted ancestors updated, hour rates not refreshed"}
+{"id":"MFG-R-021","file":"manufacturing.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"older unfinished run does not block; daily run also starts with no open run"}
+{"id":"MFG-R-022","file":"manufacturing.md","rules_cited":11,"rules_opened":11,"result":"ok","note":""}
+{"id":"MFG-R-023","file":"manufacturing.md","rules_cited":12,"rules_opened":12,"result":"corrected-and-extended","note":"dropped orphan manual rows; CSV refusal wording; two more refusals"}
+{"id":"MFG-R-024","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"certain match also by code key; 70 threshold applies to best score; cited BOM-PLAN-316 for confirmation"}
+{"id":"MFG-R-025","file":"manufacturing.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"materials and output-item problem conditions"}
+{"id":"MFG-R-026","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"MFG-R-027","file":"manufacturing.md","rules_cited":11,"rules_opened":11,"result":"corrected-and-extended","note":"sub BOM cost conditions; times design quantity"}
+{"id":"MFG-R-028","file":"manufacturing.md","rules_cited":11,"rules_opened":11,"result":"ok","note":""}
+{"id":"MFG-R-029","file":"manufacturing.md","rules_cited":14,"rules_opened":14,"result":"extended","note":"row UOM/BOM refusals, forecast state, selected-item restriction"}
+{"id":"MFG-R-030","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"own lead time zero without a lead-time record"}
+{"id":"MFG-R-031","file":"manufacturing.md","rules_cited":17,"rules_opened":17,"result":"extended","note":"fetch refusals and active-BOM condition"}
+{"id":"MFG-R-032","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"MFG-R-033","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"MFG-R-034","file":"manufacturing.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"whole-unit rounding; citations for netting default and manufacturing types"}
+{"id":"MFG-R-035","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"Material Request sub-assemblies as demand; two refusals"}
+{"id":"MFG-R-036","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"minimum order floor, purchase unit condition (cited BOM-PLAN-566), download exception"}
+{"id":"MFG-R-037","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"how surplus and minimum apply per order"}
+{"id":"MFG-R-038","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"warehouse order not kept; transfer planning condition"}
+{"id":"MFG-R-039","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"which rows count; reopen keeps reservations cancelled"}
+{"id":"MFG-R-040","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"multi-level off condition"}
+{"id":"MFG-R-041","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"line without subcontracting BOM; whole-unit rounding"}
+{"id":"MFG-R-042","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"plan-state refusals"}
+{"id":"MFG-R-043","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"whole-unit rounding conditions"}
+{"id":"MFG-R-044","file":"manufacturing.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"MFG-R-045","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"MFG-R-046","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"cited BOM-PLAN-502 for closing"}
+{"id":"MFG-R-047","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"closing releases only unused reservations; reservation refusals and source warehouse"}
+{"id":"MFG-R-048","file":"manufacturing.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"MFG-R-049","file":"manufacturing.md","rules_cited":14,"rules_opened":14,"result":"corrected-and-extended","note":"warehouses not all mandatory; quantity refusals"}
+{"id":"MFG-R-050","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"disabled or expired item"}
+{"id":"MFG-R-051","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"regeneration when no rows"}
+{"id":"MFG-R-052","file":"manufacturing.md","rules_cited":12,"rules_opened":12,"result":"extended","note":"batch size conversion"}
+{"id":"MFG-R-053","file":"manufacturing.md","rules_cited":11,"rules_opened":11,"result":"corrected","note":"source warehouse wording"}
+{"id":"MFG-R-054","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"delivery date only fills empty; exceptions to sales order checks"}
+{"id":"MFG-R-055","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"MFG-R-056","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"MFG-R-057","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"subcontracting is a cap, not a subtraction; semi-finished orders skipped"}
+{"id":"MFG-R-058","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"MFG-R-059","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"batch size is the order's; semi-finished orders excluded"}
+{"id":"MFG-R-060","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected-and-extended","note":"stock entry is not limited to uncovered; group split formula; nothing-left refusal"}
+{"id":"MFG-R-061","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"which material requests are checked"}
+{"id":"MFG-R-062","file":"manufacturing.md","rules_cited":18,"rules_opened":18,"result":"corrected","note":"transferred floor and unchanged orders; process loss in produced limit; corrective entries"}
+{"id":"MFG-R-063","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"MFG-R-064","file":"manufacturing.md","rules_cited":14,"rules_opened":14,"result":"corrected","note":"over-reserved consumption check only on rows with reservations"}
+{"id":"MFG-R-065","file":"manufacturing.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"added citations for cost rows and process loss"}
+{"id":"MFG-R-066","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"MFG-R-067","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"MFG-R-068","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"which cards count in the limit"}
+{"id":"MFG-R-069","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"when no components are built; missing-operation refusal"}
+{"id":"MFG-R-070","file":"manufacturing.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"refusal is for a type with no enabled workstation"}
+{"id":"MFG-R-071","file":"manufacturing.md","rules_cited":12,"rules_opened":12,"result":"extended","note":"pause-when-paused refusal"}
+{"id":"MFG-R-072","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"MFG-R-073","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"loss not counted when steps tracked"}
+{"id":"MFG-R-074","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected-and-extended","note":"time log and transfer exceptions; tracked-card refusals (WO-104)"}
+{"id":"MFG-R-075","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"upstream loss cap and zero when tracked"}
+{"id":"MFG-R-076","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"plan re-check only for plan orders"}
+{"id":"MFG-R-077","file":"manufacturing.md","rules_cited":17,"rules_opened":17,"result":"extended","note":"transfer draft refusals"}
+{"id":"MFG-R-078","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"only cards with a step item"}
+{"id":"MFG-R-079","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"MFG-R-080","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"service line basis and draft orders"}
+{"id":"MFG-R-081","file":"manufacturing.md","rules_cited":22,"rules_opened":22,"result":"corrected","note":"cited WO-227 for calendar view"}
+{"id":"MFG-R-082","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"actual cost fallback without job cards"}
+{"id":"MFG-R-083","file":"manufacturing.md","rules_cited":16,"rules_opened":16,"result":"corrected-and-extended","note":"component accounts; sub BOM cost and other-item job card"}
+{"id":"MFG-R-084","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"not on semi-finished entries"}
+{"id":"MFG-R-085","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"MFG-R-086","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"not for returns; corrective needs setting"}
+{"id":"MFG-R-087","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"routing row hour rate source"}
+{"id":"MFG-R-088","file":"manufacturing.md","rules_cited":15,"rules_opened":15,"result":"ok","note":""}
+{"id":"MFG-R-089","file":"manufacturing.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"MFG-R-090","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"MFG-R-091","file":"manufacturing.md","rules_cited":14,"rules_opened":14,"result":"extended","note":"From-after-To refusal"}
+{"id":"MFG-R-092","file":"manufacturing.md","rules_cited":21,"rules_opened":21,"result":"ok","note":""}
+{"id":"MFG-R-093","file":"manufacturing.md","rules_cited":11,"rules_opened":11,"result":"corrected-and-extended","note":"one-unit reduction; ignored rows and minimum order scope"}
+{"id":"MFG-R-094","file":"manufacturing.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"negative quantity refused"}
+{"id":"MFG-R-095","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"quotation not limited"}
+{"id":"MFG-R-096","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"BOM active/posted only while record active"}
+{"id":"MFG-R-097","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"which rows are adjusted"}
+{"id":"MFG-R-098","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"three refusals"}
+{"id":"MFG-R-099","file":"manufacturing.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"MFG-R-100","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"posted order and PO state conditions"}
+{"id":"MFG-R-101","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"ok","note":"screen allowance caveat already stated"}
+{"id":"MFG-R-102","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"header warehouse fallback; zero-quantity refusal"}
+{"id":"MFG-R-103","file":"manufacturing.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"MFG-R-104","file":"manufacturing.md","rules_cited":22,"rules_opened":22,"result":"corrected-and-extended","note":"BOM condition on amount formula; returns; refusals"}
+{"id":"MFG-R-105","file":"manufacturing.md","rules_cited":11,"rules_opened":11,"result":"extended","note":"manual changes lost on rebuild"}
+{"id":"MFG-R-106","file":"manufacturing.md","rules_cited":13,"rules_opened":13,"result":"corrected","note":"when order costs stay behind"}
+{"id":"MFG-R-107","file":"manufacturing.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"closed/on-hold refusals"}
+{"id":"MFG-R-108","file":"manufacturing.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"MFG-R-109","file":"manufacturing.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"return and refusals"}
+{"id":"MFG-R-110","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"cited SUBCON-011 and 093 for delivery warehouse and posted order"}
+{"id":"MFG-R-111","file":"manufacturing.md","rules_cited":10,"rules_opened":10,"result":"corrected-and-extended","note":"whole-unit floor; target warehouse and customer item rules"}
+{"id":"MFG-R-112","file":"manufacturing.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}

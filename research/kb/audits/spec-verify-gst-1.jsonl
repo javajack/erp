@@ -1,0 +1,100 @@
+{"id":"GST-R-001","file":"gst-transactions.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"GST-R-002","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-003","file":"gst-transactions.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"GST-R-004","file":"gst-transactions.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"PAN duplicate check covers parties only; addresses only for GSTIN"}
+{"id":"GST-R-005","file":"gst-transactions.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"GST-R-006","file":"gst-transactions.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"added permission-error refusal of the previous-GSTIN lookup"}
+{"id":"GST-R-007","file":"gst-transactions.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"age boundary is at least interval; refresh needs production API; cited I-TXN-055 for document types"}
+{"id":"GST-R-008","file":"gst-transactions.md","rules_cited":10,"rules_opened":10,"result":"ok","note":""}
+{"id":"GST-R-009","file":"gst-transactions.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"rescaling limited to sales/purchase templates; e-invoice switch-off conditions"}
+{"id":"GST-R-010","file":"gst-transactions.md","rules_cited":6,"rules_opened":6,"result":"corrected-and-extended","note":"removed unsupported state seeding; added e-way bill on, supplier invoice required, nil/exempt default"}
+{"id":"GST-R-011","file":"gst-transactions.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"transaction code checks are sales-only; missing code master stops item save"}
+{"id":"GST-R-012","file":"gst-transactions.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"rate compared ignoring sign; purchase RCM accounts negated only when Add"}
+{"id":"GST-R-013","file":"gst-transactions.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"bypass also updates item treatments"}
+{"id":"GST-R-014","file":"gst-transactions.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"mapping removal only for non-opening exclusion with a source; template name cleared"}
+{"id":"GST-R-015","file":"gst-transactions.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"payments get no refund or item-level checks"}
+{"id":"GST-R-016","file":"gst-transactions.md","rules_cited":7,"rules_opened":7,"result":"extended","note":"address save refusal; GST account checks repeat on submitted sales"}
+{"id":"GST-R-017","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"extended","note":"electronic requests strict; RCM unregistered purchase and movements warn only"}
+{"id":"GST-R-018","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"customer GSTIN and company fallback conditions"}
+{"id":"GST-R-019","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GST-R-020","file":"gst-transactions.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GST-R-021","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-022","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GST-R-023","file":"gst-transactions.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GST-R-024","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"template type by document; payment entry gets none; cited I-TXN-083"}
+{"id":"GST-R-025","file":"gst-transactions.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"zero-rated with export-with-tax also requires GST"}
+{"id":"GST-R-026","file":"gst-transactions.md","rules_cited":12,"rules_opened":12,"result":"extended","note":"pairing test limited to first account group refuses other heads"}
+{"id":"GST-R-027","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"charge formula without GST rows made explicit"}
+{"id":"GST-R-028","file":"gst-transactions.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"GST-R-029","file":"gst-transactions.md","rules_cited":8,"rules_opened":8,"result":"corrected","note":"e-commerce supply type sentence: documents and gates"}
+{"id":"GST-R-030","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GST-R-031","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"refund checks only on sales without reverse charge"}
+{"id":"GST-R-032","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"template replacement condition; replacement discards all rows"}
+{"id":"GST-R-033","file":"gst-transactions.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GST-R-034","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"corrected","note":"form lock excludes opening entries"}
+{"id":"GST-R-035","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"strict numbering only for e-invoice-applicable self-invoices"}
+{"id":"GST-R-036","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GST-R-037","file":"gst-transactions.md","rules_cited":1,"rules_opened":1,"result":"ok","note":""}
+{"id":"GST-R-038","file":"gst-transactions.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GST-R-039","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"draft exemption condition; supplier delivery note on subcontracting receipt"}
+{"id":"GST-R-040","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-041","file":"gst-transactions.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"Unreconciled only for in-scope purchases"}
+{"id":"GST-R-042","file":"gst-transactions.md","rules_cited":2,"rules_opened":2,"result":"ok","note":""}
+{"id":"GST-R-043","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-044","file":"gst-transactions.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"asset value write conditions; landed cost full amount per target and nonzero gate"}
+{"id":"GST-R-045","file":"gst-transactions.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"received-not-billed wording and refusal; stock rows stay only under perpetual inventory"}
+{"id":"GST-R-046","file":"gst-transactions.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GST-R-047","file":"gst-transactions.md","rules_cited":3,"rules_opened":3,"result":"corrected","note":"filed-period: customer submit, any cancel; address set on party change"}
+{"id":"GST-R-048","file":"gst-transactions.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"GST-R-049","file":"gst-transactions.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"GST-R-050","file":"gst-transactions.md","rules_cited":12,"rules_opened":12,"result":"extended","note":"added skip cases, refusals, charge and total rules (I-TXN-205/206/207/232)"}
+{"id":"GST-R-051","file":"gst-transactions.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"GST rows dropped only for non-opening exclusion"}
+{"id":"GST-R-052","file":"gst-transactions.md","rules_cited":6,"rules_opened":6,"result":"corrected","note":"filed-period/OIDAR check scope; e-invoice status reassessment conditions"}
+{"id":"GST-R-053","file":"gst-transactions.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"payment cancel applies to any payment"}
+{"id":"GST-R-054","file":"gst-transactions.md","rules_cited":5,"rules_opened":5,"result":"extended","note":"final e-invoice cancellation refusal"}
+{"id":"GST-R-055","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-056","file":"gst-transactions-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"missing-credential warning conditions"}
+{"id":"GST-R-057","file":"gst-transactions-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"GST-R-058","file":"gst-transactions-2.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"other HTTP errors refused; invalid_public_key repeats request"}
+{"id":"GST-R-059","file":"gst-transactions-2.md","rules_cited":5,"rules_opened":5,"result":"corrected-and-extended","note":"deferral also on in-flight call; softened one-slow-flag claim"}
+{"id":"GST-R-060","file":"gst-transactions-2.md","rules_cited":8,"rules_opened":8,"result":"ok","note":""}
+{"id":"GST-R-061","file":"gst-transactions-2.md","rules_cited":19,"rules_opened":19,"result":"corrected","note":"4002/2148 handling order"}
+{"id":"GST-R-062","file":"gst-transactions-2.md","rules_cited":18,"rules_opened":18,"result":"ok","note":""}
+{"id":"GST-R-063","file":"gst-transactions-2.md","rules_cited":12,"rules_opened":12,"result":"corrected","note":"bulk repair needs API access"}
+{"id":"GST-R-064","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"calls refused before sending leave no audit record"}
+{"id":"GST-R-065","file":"gst-transactions-2.md","rules_cited":18,"rules_opened":18,"result":"corrected","note":"e-way bill shipping substitution only for types 2 and 4"}
+{"id":"GST-R-066","file":"gst-transactions-2.md","rules_cited":9,"rules_opened":9,"result":"ok","note":""}
+{"id":"GST-R-067","file":"gst-transactions-2.md","rules_cited":9,"rules_opened":9,"result":"corrected-and-extended","note":"code rule here is 4/6/8 regardless of switch; sandbox purchase reclassification"}
+{"id":"GST-R-068","file":"gst-transactions-2.md","rules_cited":10,"rules_opened":10,"result":"extended","note":"sandbox purchase exempt from limit; bulk prerequisites"}
+{"id":"GST-R-069","file":"gst-transactions-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":"architecture-neutral bullet is the page author's requirement, not a source fact"}
+{"id":"GST-R-070","file":"gst-transactions-2.md","rules_cited":13,"rules_opened":13,"result":"corrected-and-extended","note":"company/party names not filtered; address GSTIN required on invoices"}
+{"id":"GST-R-071","file":"gst-transactions-2.md","rules_cited":21,"rules_opened":21,"result":"extended","note":"reverse charge: residual and e-way bill lines"}
+{"id":"GST-R-072","file":"gst-transactions-2.md","rules_cited":17,"rules_opened":17,"result":"corrected","note":"export port only with goods; combined cess; unit price at zero quantity"}
+{"id":"GST-R-073","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"corrected","note":"retry default: field off, installation on; cited I-CONST-SETUP-130"}
+{"id":"GST-R-074","file":"gst-transactions-2.md","rules_cited":7,"rules_opened":7,"result":"ok","note":""}
+{"id":"GST-R-075","file":"gst-transactions-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"GST-R-076","file":"gst-transactions-2.md","rules_cited":2,"rules_opened":2,"result":"corrected-and-extended","note":"unidentified registration refusal; e-way path only 3028/3029"}
+{"id":"GST-R-077","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-078","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-079","file":"gst-transactions-2.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"auto cancel conditions: API access, per-document switch and window"}
+{"id":"GST-R-080","file":"gst-transactions-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GST-R-081","file":"gst-transactions-2.md","rules_cited":5,"rules_opened":5,"result":"corrected","note":"missing-address warning limited by document type and case"}
+{"id":"GST-R-082","file":"gst-transactions-2.md","rules_cited":10,"rules_opened":10,"result":"extended","note":"form refuses opening stock entries"}
+{"id":"GST-R-083","file":"gst-transactions-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"GST-R-084","file":"gst-transactions-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"GST-R-085","file":"gst-transactions-2.md","rules_cited":8,"rules_opened":8,"result":"extended","note":"export refuses a document already holding a bill"}
+{"id":"GST-R-086","file":"gst-transactions-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"GST-R-087","file":"gst-transactions-2.md","rules_cited":10,"rules_opened":10,"result":"extended","note":"saved transport values persist on refusal"}
+{"id":"GST-R-088","file":"gst-transactions-2.md","rules_cited":10,"rules_opened":10,"result":"corrected","note":"attachment depends on fetch; day-first list includes data fetch"}
+{"id":"GST-R-089","file":"gst-transactions-2.md","rules_cited":5,"rules_opened":5,"result":"ok","note":""}
+{"id":"GST-R-090","file":"gst-transactions-2.md","rules_cited":3,"rules_opened":3,"result":"ok","note":""}
+{"id":"GST-R-091","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"extended","note":"submit permission; mode details required even with transporter"}
+{"id":"GST-R-092","file":"gst-transactions-2.md","rules_cited":3,"rules_opened":3,"result":"extended","note":"refusals added"}
+{"id":"GST-R-093","file":"gst-transactions-2.md","rules_cited":15,"rules_opened":15,"result":"ok","note":""}
+{"id":"GST-R-094","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"corrected-and-extended","note":"schedule offered outside window; scheduling skips window and transporter checks"}
+{"id":"GST-R-095","file":"gst-transactions-2.md","rules_cited":7,"rules_opened":7,"result":"corrected","note":"design decision wording: user portal cancellation, not manual mark"}
+{"id":"GST-R-096","file":"gst-transactions-2.md","rules_cited":4,"rules_opened":4,"result":"ok","note":""}
+{"id":"GST-R-097","file":"gst-transactions-2.md","rules_cited":6,"rules_opened":6,"result":"ok","note":""}
+{"id":"GST-R-098","file":"gst-transactions-2.md","rules_cited":6,"rules_opened":6,"result":"extended","note":"queue-time refusals for bulk e-way bill"}
+{"id":"GST-R-099","file":"gst-transactions-2.md","rules_cited":9,"rules_opened":9,"result":"corrected","note":"refresh age boundary, date and draft gates"}
+{"id":"GST-R-100","file":"gst-transactions-2.md","rules_cited":15,"rules_opened":15,"result":"corrected-and-extended","note":"date and interval check gates; switch copying; numbering condition; added GST account refusals"}
