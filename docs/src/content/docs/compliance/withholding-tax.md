@@ -50,6 +50,10 @@ flowchart TD
 
 Where inputs conflict or a rule cannot be decided, the result is **unresolved** and routed to a person. The engine never guesses a category.
 
+An advance must pass the same threshold test as a bill, using the party's history. It must not be withheld merely because it is an advance. [gap GD-B-014]
+
+Certificate capacity must stay under concurrency control, so two documents cannot use the same capacity. Overlapping certificates are refused (see [Detailed rules](#detailed-rules)), so at most one certificate applies. If imported data shows more than one, the result is **unresolved**. [gap GD-B-015]
+
 ## Ledgers and lifecycle
 
 ~~~mermaid
@@ -98,6 +102,51 @@ Where the entity is the collector (specified goods, certain services and remitta
 | Cash transaction limits | Receipt and payment limits as validations with a reason required to override | P1 |
 | Deduction disallowed for late payment to small suppliers | Report of amounts unpaid beyond the statutory period at year-end | P0 |
 | Statement of specified financial transactions | Data extract where the entity is a reporting person | P2 |
+
+## Detailed rules
+
+### Category and base per line
+
+The category of a line is taken in this order: the category set on the line, then the item or expense category's, then the party's. Finding a category must not overwrite one already on the line. A person may switch withholding off for a line only with a reason, which is audited. The base is each line's net amount, or net plus indirect tax where the provision says so, rounded and summed by category. [gap GD-A-054]
+
+### Threshold tests
+
+Each dated pack row must state the operator for each limit: "above" or "at or above". A blank limit means that test does not exist. A zero limit means every amount crosses it, so a pack must not use zero to mean "no test". [gap GD-C-018]
+
+| Provision shape | Test, in order |
+|---|---|
+| Single-transaction limit only | Compare the current amount with the single limit |
+| Tax only on the excess | Tax the amount above the unused allowance: cumulative limit less amounts already exempted in the period. Exempt amounts reversed by returns restore the allowance |
+| Cumulative limit already crossed (tax already deducted in the period, net of returns, above zero) | Passes without retesting |
+| Cumulative limit not yet crossed | Required amount = cumulative limit less earlier amounts not yet withheld; where a single limit also applies, take the lower of the two. Apply the row's operator |
+
+### Back-dated documents
+
+The cumulative total must cover every recorded transaction of the party and category in the rate period, including those dated after the document being tested. A back-dated document must not change deductions already posted. Any catch-up or excess is recorded on the new document or through a correction, and the platform must list earlier documents whose result would now differ for review. [gap GD-C-025]
+
+### Matching base and deduction
+
+The withholding ledger is append-only. Each record links the document that bore the taxable amount and the document that withheld the tax; at least one of the two must be the posting document. [gap GD-A-052]
+
+| Status | Meaning |
+|---|---|
+| Under-withheld | Taxable amount with no deduction yet |
+| Over-withheld | Deduction with no taxable document yet, such as an advance |
+| Settled | Both links matched |
+| Cancelled | Reversed with its source document |
+
+- A later document must match open records of the same party and category, oldest first. Tax is matched at the over-withheld record's rate, and capped at the tax still available.
+- Covered taxable amount = matched tax ÷ that rate. At a zero rate it is the smaller of the two taxable amounts. Matching stops when the tax on the remainder rounds to zero.
+- A request to adjust more than is open must be refused, naming the row and the unmatched amount.
+- Cancelling a document must reopen the other side's matched balance by new records: the other document returns to under-withheld or over-withheld. Earlier records are never edited or deleted. [gap GD-A-052]
+
+### Lower and nil deduction certificates
+
+- Both validity dates are inclusive and must fall inside one tax year. A single day is allowed.
+- The rate is zero or more and below 100 per cent. The amount limit must be above zero, even for a zero rate.
+- The platform must refuse a certificate that shares any day with another for the same deductor, payee (by tax identity) and category.
+- Once a posted deduction refers to a certificate, its deductor, payee, tax identity, category, rate and dates are frozen. The limit may change, as a new dated and audited version. A used certificate cannot be deleted.
+- Unused capacity = limit less taxable amounts already covered by the certificate. With none left, the normal rate applies. An amount above the capacity is split: the covered part at the certificate rate, the rest at the normal rate. [gap GD-A-053]
 
 ## Worked scenarios
 

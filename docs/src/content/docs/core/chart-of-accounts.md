@@ -25,11 +25,11 @@ flowchart TB
 | Account types | Asset, liability, equity or fund, income, expense. Fixed |
 | Role code | Stable identifier of what the account is *for*. Posting rules and account determination refer to roles, never to account numbers or names |
 | Group accounts | Non-posting; any depth; drive presentation |
-| Normal balance | Debit or credit; contra accounts are marked. A balance on the "wrong" side is reported, not hidden |
+| Normal balance | Debit or credit; contra accounts are marked. A balance on the "wrong" side is reported, not hidden. An account may also require a side (see [Required balance side](#required-balance-side)) |
 | Control accounts | Receivable, payable, tax, bank, employee and fixed-asset controls accept postings only from their sub-ledgers |
 | Statement mapping | Each role has a default line in each statutory format; current or non-current is decided at reporting date from due dates, not fixed on the account |
 | Dimensions | Party, branch, registration, tax component, cost centre and project are **dimensions on lines**, not separate accounts. One "Output CGST" account serves every registration |
-| Numbering | Optional; a tenant may number accounts in any scheme, import its existing numbers, or use none |
+| Numbering | Optional; a tenant may number accounts in any scheme, import its existing numbers, or use none. A number, where given, must be unique within each entity's chart; spaces at either end are ignored, and creating or renaming to a duplicate is refused, naming the other account [gap GL-A-041] |
 | Languages | Display names per language; the role code is language-neutral |
 | Sharing | A group may share one chart across entities or map each entity's chart to a group chart for consolidation |
 | Enablement | A new business starts with the 40 to 70 accounts its entity type and industry need; the rest of the library is available on demand, and agents propose additions when a transaction needs one |
@@ -37,12 +37,14 @@ flowchart TB
 ### Rules the chart enforces
 
 1. Every posting account has exactly one type and one role (a custom account takes the role of the library account it specialises, or a declared "custom" role in an allowed group).
-2. An account with history cannot change type; it can be renamed, regrouped, or closed to new postings.
-3. Deleting is allowed only with no postings; otherwise deactivate.
-4. For inventory values, choose **one** of periodic (purchases and change in stock) or perpetual (cost of goods sold from the valuation feed) presentation. The two routes are never summed.
+2. An account with history cannot change type; it can be renamed, regrouped, or closed to new postings. A control, tax, bank, fixed-asset or inventory account that has posted lines, or stock movements mapped to it, also keeps its sub-type: a change that removes it is refused. [gap GL-A-046]
+3. Deleting is allowed only with no postings (reversed ones count) and no child accounts; otherwise deactivate. [gap GL-A-042]
+4. For inventory values, choose **one** of periodic (purchases and change in stock) or perpetual (cost of goods sold from the valuation feed) presentation. The two routes are never summed. See [Inventory accounts](#inventory-accounts).
 5. Never activate both allowance approaches (incurred-loss and expected-loss) for the same exposure.
 6. No suspense plug: the opening-balance difference account must be zero before the first period can be closed.
 7. Translation and other comprehensive income reserves, inventory changes and reconciliation differences may carry either sign.
+8. The exchange gain or loss accounts, realised and unrealised, must be in the entity's functional currency. A posting that needs one is refused if it is not set, or if its currency differs, naming the account and the required currency. [gap GL-C-052]
+9. An account that account determination or an entity default refers to cannot be deactivated or turned into a group. The refusal names the entity and the use; repoint it first. [gap GL-A-043]
 
 ## Entity-type equity sections
 
@@ -56,6 +58,8 @@ flowchart TB
 | Section 8 company, trust, society | Corpus; general, designated and restricted funds | Surplus to general fund; restricted balances carried by fund |
 | Co-operative | Member capital; statutory reserve; unforeseen-loss reserve | Statutory appropriations by rule |
 | Foreign branch or liaison office | Head-office funding account | Balance carried |
+
+The account that receives the year-end transfer must be a posting account of the entity, of type liability or equity, active, and in the functional currency. If it is frozen, only a holder of the override role may run or reverse the closing. Anything else is refused before the closing journal is written. [gap GL-A-031]
 
 Per-owner balances are kept through the party dimension on owner accounts, so ten partners do not need ten sets of accounts.
 
@@ -479,6 +483,77 @@ An overlay enables a subset of the library, adds dimensions and feed mappings, a
 | **E-commerce sellers** | Marketplace AR, reserves, returns, shipping fees, TDS and GST TCS assets | Order line, refund ID, payout, fee tax invoice and withholding evidence | Match gross orders minus refunds, deductions and reserves to actual cash by tax regime. | 04-145, 04-176, 04-309, 04-363 |
 | **Professionals** | CA fees, legal retainers, client funds payable, doctor fees, reimbursements | Matter or visit ID, billing right, client authority and cash-method election | Ring-fence client money and segregate fee income. Professional client-money rules require separate review. | 04-059, 04-123, 04-201 |
 | **Multi-company groups** | Due to and from branches, intercompany AR/AP, recharge income, eliminations | Entity, establishment, GSTIN pair, transfer key, matched counter-entry and period | Eliminate paired internal balances once. Keep registration tax and entity books intact. | 04-002, 04-142, 04-143, 04-253 |
+
+## Detailed rules
+
+### Account states
+
+An account is active, frozen or deactivated. The state is set per entity by a user with chart rights; each change is dated and audited. [gap GL-A-006]
+
+| State | New postings | Reversal of an earlier posting |
+|---|---|---|
+| Active | Allowed | Allowed |
+| Frozen | Only by a holder of the entity's override role; if none is configured, nobody | Same as new postings |
+| Deactivated | Refused for everyone, including balancing lines the engine adds; the message lists each such account once | Allowed |
+
+### Required balance side
+
+An account may require a debit or a credit balance; by default it requires neither. [gap GL-A-005]
+
+- A posting is refused if it would leave the account's balance on the other side. Zero is allowed.
+- The balance is that of the entity's statutory layer in functional currency, over all posting dates, not the balance on the date of the new posting. The test runs inside the posting transaction and applies to reversals, not to the year-end closing journal.
+- The side is tested only when a journal posts. Saving or editing an account is never refused because its balance already stands on the other side; that is reported. [gap GL-C-020]
+
+### Tree, conversion and merge
+
+The account tree must stay valid: [gap GL-A-040]
+
+- A parent must exist, be a group in the same chart, and be neither the account itself nor one of its descendants.
+- An account without a parent must be a group. Such a top-level group cannot be edited after it is created.
+
+| Change | Allowed only when [gap GL-A-042] |
+|---|---|
+| Posting account to group | It has no posted lines (reversed ones count), has no sub-type, and is not referred to by account determination or an entity default |
+| Group to posting account | It has no posted lines and no child accounts |
+
+**Merge** combines a duplicate into a surviving account. [gap GL-B-008]
+
+- Both must belong to the same entity and agree on group or posting, account type, currency and, for posting accounts, sub-type. The user needs write access to both.
+- The combined balance must not break the survivor's required side.
+- If the merged account is a group above the survivor, the survivor first moves up to the merged account's parent.
+- Posted lines are not changed. The merged account becomes a redirect: it takes no new postings, reports and balances show its lines under the survivor, and account determination and defaults are repointed. The merge is audited.
+
+### Balance of an account
+
+Every balance query must answer the same way: [gap GL-A-036]
+
+- Balance is the sum of debits less the sum of credits of posted lines dated on or before the requested date, inclusive. With no date, every posted line counts, including future-dated ones. Amounts are in the account's currency; a group whose accounts are in the functional currency reports in it.
+- A group includes all its descendants. Each line is taken at currency precision before summing.
+- A requested date that is today or earlier and lies in no fiscal year of the entity gives zero. A later date in no fiscal year is answered using today's fiscal year, and is refused if today is in none.
+
+### Inventory accounts
+
+With perpetual presentation, inventory accounts accept lines only from stock events of the [external sub-ledger](/core/external-subledgers/), the opening import and reversals of these. A manual journal touching one is refused, naming the account. [gap GL-A-103]
+
+With periodic presentation, the closing adjustment is prepared per inventory account as stock value less ledger balance on the posting date, rounded to currency precision. A positive difference debits inventory and credits the inventory change account; a negative one is the reverse; zero is skipped with a notice. Preparing it for a perpetual entity, or without a difference account, is refused.
+
+### Charts shared across a group
+
+Where a group shares one chart, an account is one record: a rename applies to every entity, and activation stays per entity. Where entity charts are mapped to a group chart, the group chart's owner controls the structure: [gap GL-A-047]
+
+- A new or renamed group account is propagated to the member charts. Each needs a matching parent that is a group; if one is missing or is a posting account, the change is refused and names it.
+- A member entity cannot create an account with no group counterpart, or rename one that has a counterpart, unless the entity setting "independent accounts" is on. The group finance head changes that setting; it is dated and audited.
+
+### Replacing a chart by import
+
+A file import may replace an entity's chart only when all of these hold: [gap GL-A-049]
+
+- The user has chart administration rights and write access to the entity, and can access every existing account.
+- No account to be removed has a posted line, reversed ones included, in any entity that shares the chart.
+- An entity whose chart is controlled by a group chart has "independent accounts" on.
+- The whole file has passed validation: columns and tree.
+
+The replacement removes the old accounts and clears what points at them: tax account settings, party, payment-method and withholding account mappings, and entity default accounts. Removal and creation are one transaction; if any account cannot be removed, nothing changes. Repeating the same import request has no further effect.
 
 ## How competitors structure charts
 

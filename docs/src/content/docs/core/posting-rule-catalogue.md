@@ -333,6 +333,94 @@ All amounts below are synthetic INR test inputs. Tax values are supplied by the 
 - **J115 and J116** pair both branch balances of 100 at dispatch. At cut-off the destination holds 100 in transit, then moves it to local goods once on receipt.
 - **J121** clears matched AP against AR separately and credits the matched expense for an expensed service. For an internal sale of 100 at cost 80 still held by the buyer, debit income 100 and credit cost of sales 80 and inventory 20.
 
+## Detailed rules
+
+### Opening entries
+
+- A `J162` import dated at the start of a fiscal year must refuse lines on income and expense accounts, naming the account. A mid-year cut-over carries year-to-date income and expense, so they are allowed there. A reversal of an opening journal is not tested again. [gap GL-A-003]
+- Once the entity has an unreversed year-end close, `J162` must be refused, whatever its date. A late opening correction is an adjustment journal in an open period, with a reason and a link to the original import. It is not marked as opening, and an effect on a closed year's profit goes to retained earnings or owner surplus. [gap GL-C-018]
+
+### Rounding lines
+
+- The entity must map the `round_off` and `opening_difference` roles, and a round-off cost centre, before its first posting. A rounding difference goes to `round_off`, or to `opening_difference` when any line of the journal is opening. It takes the document's cost centre unless the entity chooses always to use its round-off cost centre; that setting is changed by a finance administrator, dated and audited. A journal carries one such line: the difference is netted with any line already on the role, and no line is written if the net is below the smallest currency unit. Closing journals keep their own separate line. [gap GL-A-013]
+- When the line net amounts converted to functional currency do not add up to the document net total converted at the invoice rate and rounded, the difference must be its own line, with role `conversion_rounding` and no party. It is kept apart from invoice total rounding (`J060`, `J061`). [gap GL-C-031]
+
+### Merging journal lines
+
+Lines may be merged only when account, side, party, open item, dimensions, registration, tax component and rate, currency, exchange rate and line role all match. The journal must keep the link from every source document line to the merged line, so drill-back still works. [gap GD-C-012]
+
+### Year-end sweep
+
+`J159` to `J161` must run for each combination of dimension values, branch included. [gap GL-A-033]
+
+- Each income or expense account with a non-zero balance in functional or transaction currency gets one reversing line. The two currencies are signed independently.
+- Each combination then gets one line on the closing result account for its net functional amount. No line is needed when the net is zero.
+- Lines are dated on the period end, in the closing period. [gap GL-A-033]
+
+### Discounts
+
+`J006` keeps the discount netted in sales; there is no separate discount line. [gap GL-A-063] If a pack offers a gross presentation, it is an option of `J006`, not a second rule. It must leave the receivable, the tax base and output tax unchanged. [gap GD-B-009]
+
+### Advance application
+
+- The posting date of `J014` and `J039` follows an entity setting that a finance administrator may change, dated and audited. The options are: the later of the advance payment date and the invoice posting date (default), the advance payment date, or the date the application is made. [gap GL-A-073]
+- If that date falls in a closed or locked period, the application must be refused, naming the period. The user picks a date in an open period; the platform never moves it silently. [gap GD-A-016]
+- An advance keeps its historic rate. On application, the difference = units × advance rate − units × invoice rate, each rounded in functional currency. It is realised at once. For a customer advance a positive difference is a gain; for a supplier advance it is a loss. [gap GD-C-028]
+
+### Receipt accruals and bill matching
+
+These rules apply to `J033`, `J034` and `J099`. Accruing receipts of non-stock items is an entity setting, off by default, that a finance administrator may change, dated and audited. [gap GD-A-037]
+
+- Release is per receipt line, dated on the bill date: the smaller of billed and received quantity × receipt price × receipt rate. It never exceeds what is still accrued on that line. A bill quantity beyond the open receipts posts as an ordinary bill.
+- Open quantity = received quantity less supplier returns less quantity already billed. A return before billing reverses its part of the accrual.
+- A bill that names only the order line consumes that line's receipts oldest first. A negative quantity releases them newest first.
+- A credit note linked to a bill line restores that line's released amount × returned quantity ÷ billed quantity, never more than all of it. [gap GD-A-037]
+
+When the bill differs from the receipt, `J034` adds these lines. [gap GD-A-038]
+
+| Difference | Line |
+|---|---|
+| Same price, different exchange rate | Quantity × price × (receipt rate − bill rate) to exchange gain (positive) or loss (negative), so the accrual clears at its own rate |
+| Different price, standard-cost item | Purchase price variance |
+| Different price, other items | The line's inventory or expense account, reported to the stock system as a value adjustment |
+| Stock-updating bill or return whose expected value differs from the value the stock system reports | Stock variance |
+
+### Deferral proration
+
+For `J018` and `J098`, an entity setting chooses the basis: days (default) or months. A finance administrator may change it; the change is dated and audited. Service dates are required, the end must not precede the start, and a stop date may not be after the service end. [gap GL-A-085]
+
+- **Days:** period amount = net × days in the period ÷ days of service, both counted including the first and last day. [gap GL-C-054]
+- **Months:** effective months = calendar months touched × (service end − service start) ÷ (last day of the end month − first day of the start month), rounded to one decimal. The monthly share is net ÷ effective months, limited to the amount not yet recognised. In a partial period, multiply the share by (period end − period start) ÷ (last day of its end month − first day of its start month), rounded to one decimal. The differences here do not add a day. [gap GL-C-054]
+- Each period amount is rounded to the currency precision, separately for transaction and functional currency. The final period takes exactly what remains, even if negative, so the schedule totals the net. [gap GL-A-085]
+
+### Exchange differences
+
+A difference is computed for each settled item: settled units × settlement rate − settled units × item rate, each product rounded in functional currency. [gap GL-A-082]
+
+| Item | Positive difference | Negative difference |
+|---|---|---|
+| Receivable or other asset-side item | Gain | Loss |
+| Payable or other liability-side item | Loss | Gain |
+
+- The sign follows the account type of the item, not the kind of settlement document. Each difference links both the settled item and the settling document.
+- The gain or loss account must be in the entity's functional currency; otherwise the posting is refused. [gap GL-A-082]
+- A draft receipt or payment whose two sides differ shows one exchange-difference line. It is recalculated on every change and removed when zero. A missing gain or loss account or cost centre gives a warning on the draft and refuses posting. [gap GL-A-100]
+- Revaluation and realisation lines (`J113`, `J114`) change the functional amount only. Their transaction-currency amount is zero, so the foreign balance does not move, and the amount is not rounded again. [gap GL-C-051]
+
+### Bank statement lines
+
+A statement line holds the net cash movement and the fee included in it. [gap GL-A-092]
+
+- A fee reported outside the amount is folded in once: it reduces a deposit or increases a withdrawal, and is added to the included fee. With neither amount, it becomes a withdrawal.
+- The import must refuse a fee larger than the deposit, a line with both a deposit and a withdrawal, and an included fee larger than the withdrawal. Equal amounts are allowed.
+- For a receipt, the journal shows the bank at the deposit, the fee on bank fees (with eligible input tax) and the counterparty at deposit plus fee. For a payment, the bank is at the withdrawal and the counterparty at withdrawal less fee. [gap GL-A-092]
+
+Entries created from a statement line are for its unallocated remainder only, journals included. A zero or negative remainder is refused. [gap GL-A-096]
+
+- The bank-side amount is fixed. The other side = bank amount × bank-side rate ÷ other-side rate, rounded to that currency's precision.
+- For an own-account transfer, the platform proposes the mirror line only if exactly one unreconciled line on another own bank account has the opposite amount within the matching window. The window is a finance setting, default 3 days each side; zero means the same day. A change is dated and audited.
+- The transfer and both matches commit together. A mirror line that is already reconciled is refused. [gap GL-A-096]
+
 ## How rules are extended
 
 | Need | Mechanism |

@@ -1,0 +1,267 @@
+[
+ {
+  "id": "GL-A-066",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/sales-and-receivables, Credit control and collections (credit limit and credit d"
+ },
+ {
+  "id": "GL-A-087",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/sales-and-receivables, Revenue timing (a mid-term change is an amendment with a "
+ },
+ {
+  "id": "GL-C-035",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/purchases-and-payables (three-way match: price and quantity differences beyond t"
+ },
+ {
+  "id": "GD-A-002",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Paying (names holds, no rules); core/open-items, What an open item is (on-hold "
+ },
+ {
+  "id": "GD-A-003",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Paying; core/master-data, Party"
+ },
+ {
+  "id": "GD-A-005",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Revenue timing; core/documents, Freeze levels"
+ },
+ {
+  "id": "GD-A-008",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Manual journal; core/documents, Lifecycle. Addressed in part: ai/api-design, Lis"
+ },
+ {
+  "id": "GD-A-009",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Credit control and collections. Addressed in part: core/open-items, What open items"
+ },
+ {
+  "id": "GD-A-010",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Credit control and collections; core/open-items, credit control (names overdue days"
+ },
+ {
+  "id": "GD-A-012",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Credit control and collections. Addressed in part: overdue interest raised as a deb"
+ },
+ {
+  "id": "GD-A-013",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Sector variations (services row names time and expense billing) and Where agents he"
+ },
+ {
+  "id": "GD-A-019",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Getting paid; core/posting-engine, Posting rules. Addressed in part: the catalogue "
+ },
+ {
+  "id": "GD-A-022",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Where agents help; Banking, Where agents help. Addressed in part: core/open-items, "
+ },
+ {
+  "id": "GD-A-023",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Getting paid; platform/integrations, Connector contract and Banks and payments (ide"
+ },
+ {
+  "id": "GD-A-024",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Paying"
+ },
+ {
+  "id": "GD-A-025",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Documents; Sales, Flow"
+ },
+ {
+  "id": "GD-A-027",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Invoice rules (Terms); core/master-data, Other masters"
+ },
+ {
+  "id": "GD-A-032",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Period adjustments; Period close, The close checklist. Addressed in part: scope "
+ },
+ {
+  "id": "GD-A-033",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Period adjustments; Finance routines, Every month. Addressed in part: core/dimen"
+ },
+ {
+  "id": "GD-A-034",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Validations. Addressed in part: three-way match only where an order or receipt "
+ },
+ {
+  "id": "GD-A-035",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Validations (three-way match tolerance). Addressed in part: price and quantity "
+ },
+ {
+  "id": "GD-A-036",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Coding (landed cost apportioned to stock or asset lines); Fixed assets, Asset r"
+ },
+ {
+  "id": "GD-A-040",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Coding. Largely addressed: lines post only to postable leaf accounts and contro"
+ },
+ {
+  "id": "GD-A-041",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Documents. Addressed in part: tolerance write-off at settlement (core/open-item"
+ },
+ {
+  "id": "GD-A-042",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Documents (credit note); sales scenario S11. Addressed in part: notes link to origi"
+ },
+ {
+  "id": "GD-A-044",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Getting paid (Refunds). Addressed in part: refunds are linked to the original recei"
+ },
+ {
+  "id": "GD-A-046",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Invoice rules (Additional charges). Addressed in part: additional charges are taxed"
+ },
+ {
+  "id": "GD-A-049",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Invoice rules (Pricing); domain-specs trade-cycles mentions pricing rules and was n"
+ },
+ {
+  "id": "GD-A-050",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Revenue timing (gift vouchers) and sales scenario S27 (rejects duplicate redemption"
+ },
+ {
+  "id": "GD-A-051",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Revenue timing. Addressed in part: points are a liability on sale with revenue on r"
+ },
+ {
+  "id": "GD-A-055",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Controls on manual journals. Addressed in part: special permission for control a"
+ },
+ {
+  "id": "GD-A-056",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Credit control and collections (bad-debt provisioning). Addressed in part: write-of"
+ },
+ {
+  "id": "GD-A-058",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Manual journal (auto-reversing). Addressed in part: auto-reversal date, and reve"
+ },
+ {
+  "id": "GD-B-001",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Validations"
+ },
+ {
+  "id": "GD-B-002",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Credit control and collections"
+ },
+ {
+  "id": "GD-B-008",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Revenue timing"
+ },
+ {
+  "id": "GD-B-011",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Credit control and collections"
+ },
+ {
+  "id": "GD-B-013",
+  "file": "finance-gap-documents.md",
+  "where": "Purchases, Documents (payment batch)"
+ },
+ {
+  "id": "GD-B-017",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Period adjustments (and core/dimensions-and-books, Currencies)"
+ },
+ {
+  "id": "GD-B-018",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Manual journal (Restrictions); core/ledger-kernel, K6"
+ },
+ {
+  "id": "GD-B-021",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Manual journal"
+ },
+ {
+  "id": "GD-B-022",
+  "file": "finance-gap-documents.md",
+  "where": "sales scenario S32; compliance/gst, Worked scenarios"
+ },
+ {
+  "id": "GD-C-001",
+  "file": "finance-gap-documents.md",
+  "where": "sales scenario S32; core/tax-engine, What the engine does; core/ledger-kernel, K11; core/c"
+ },
+ {
+  "id": "GD-C-002",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Invoice rules (Round-off: per setting, explicit ledger line); core/configuration-mo"
+ },
+ {
+  "id": "GD-C-003",
+  "file": "finance-gap-documents.md",
+  "where": "sales scenario S32 (statutory sums to the nearest rupee, half up); core/tax-engine, What t"
+ },
+ {
+  "id": "GD-C-009",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Invoice rules (Terms); core/master-data, Other masters (payment terms); core/open-i"
+ },
+ {
+  "id": "GD-C-013",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Credit control and collections"
+ },
+ {
+  "id": "GD-C-015",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Invoice rules (Multi-currency); Purchases, Validations (price and quantity beyond t"
+ },
+ {
+  "id": "GD-C-017",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Manual journal; core/ledger-kernel, K1 and K11 (balance in functional currency p"
+ },
+ {
+  "id": "GD-C-019",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Invoice rules (Pricing)"
+ },
+ {
+  "id": "GD-C-023",
+  "file": "finance-gap-documents.md",
+  "where": "sales scenario S11; Purchases, Documents"
+ },
+ {
+  "id": "GD-C-024",
+  "file": "finance-gap-documents.md",
+  "where": "Sales, Revenue timing; sales scenario S27 (rejects duplicate redemptions and negative bala"
+ },
+ {
+  "id": "GD-C-033",
+  "file": "finance-gap-documents.md",
+  "where": "Journals, Period adjustments; Period close, The close checklist. One revaluation per date "
+ }
+]

@@ -32,6 +32,8 @@ Tenants add **custom dimensions**: brand, channel (walk-in, aggregator, online),
 
 These are decision tables in the rules engine, so they are effective-dated and explainable like every other rule.
 
+A dimension value on a line must be a leaf value available to the posting entity. A group value, or a value belonging to another entity, is refused, naming the value. A reversal repeats the original values and is not tested again. [gap GL-A-002]
+
 ### Cost allocation
 
 Shared costs are spread by **allocation rules**: source (accounts and dimensions), basis (fixed percentages, revenue, headcount, floor area, a statistical account), targets, and frequency. A run produces a journal in the management layer or the statutory layer as chosen, and can be reversed and rerun.
@@ -56,6 +58,7 @@ A report chooses layers:
 | Report | Layers |
 |---|---|
 | Statutory financial statements | Statutory |
+| Bank reconciliation (ledger balance, in the bank account's currency) | Statutory only; never tax, management, elimination, provisional or scenario entries [gap GL-C-060] |
 | Computation of taxable income | Statutory + Tax |
 | Management accounts | Statutory + Management |
 | Consolidated statements | Statutory of each entity + Elimination |
@@ -74,7 +77,64 @@ The ledger is accrual. A **cash-basis view** is derived for entities that report
 | Functional currency | The entity's books |
 | Group reporting currency | Computed at consolidation from functional amounts and translation rates |
 
-Rates come from a rate table with types (bank, customs-notified, month-end, custom) and dates. Realised differences post when an open item settles; unrealised differences post at period end by a revaluation run and can reverse on the first day of the next period by configured policy.
+Rates come from a rate table with types (bank, customs-notified, month-end, custom) and dates. Realised differences post when an open item settles; unrealised differences post at period end by a revaluation run and can reverse on the first day of the next period by configured policy. Whether to reverse is an entity setting: when on, a linked reversal journal is dated the first day of the next period; when off, the next run measures from the revalued amount. The setting is changed by an accountant with configuration rights, and the change is dated and audited. [gap GL-B-016]
+
+A rate must be greater than zero. It is exactly 1 when the transaction currency is the functional currency; in any other case a missing, zero or negative rate refuses the posting. [gap GL-C-030]
+
+## Detailed rules
+
+### Splits and allocation shares
+
+A standing percentage split of a dimension value is effective-dated and must satisfy: [gap GL-A-053]
+
+- Every share is above zero and the shares total exactly 100, with no tolerance. An amount split must total exactly the line amount.
+- The effective date is strictly later than the latest posting date already on the value being split.
+- The source cannot be one of its own targets, cannot be a target of any other split, and no target may itself be split. There are no chains.
+- Source and targets are enabled leaf values of the same entity.
+- A posting uses the split with the latest effective date on or before its posting date; between equal dates, the one created last.
+- A round-off line is not split: it goes wholly to the first target.
+
+Both splits on a line and percentage allocation runs must use **cumulative rounding**. Take the targets in their listed order; for each, round (source amount × cumulative percentage ÷ 100) to currency precision and subtract the previous rounded cumulative figure, which starts at zero. Do this separately for debit and credit and for each currency on the line. The shares then add up to the source exactly. A reversal mirrors the original shares and does not split again. [gap GL-C-022]
+
+### Finding an exchange rate
+
+For a pair of different currencies on a date, the first source that answers wins: [gap GD-A-030]
+
+| Order | Source | Rule |
+|---|---|---|
+| 1 | Rate table, same direction | Latest rate dated on or before the date. On the same date, a rate kept only for the required side (buying or selling) is preferred |
+| 2 | Rate table, reverse direction | Same search with the side swapped; use 1 ÷ rate |
+| 3 | Pegged currencies, if enabled | Both pegged: target ratio ÷ source ratio, times the rate between their base currencies on the date (1 if the base is the same). One pegged directly to the other: the ratio or its reciprocal |
+| 4 | External provider, if enabled | A successful rate is cached for six hours by date and pair; the request times out after a configurable 10 seconds; peg ratios apply where relevant |
+
+- Purchases use the buying side and sales the selling side; a journal takes either.
+- A table rate is usable only if it is dated later than the transaction date less the entity's maximum age in days (configurable default 7; it may be unlimited). [gap GL-A-084]
+- Only an internal user or a system job may trigger a provider request. A rate that is not a finite number above zero is rejected.
+- If nothing answers, posting is refused and the user is asked for a rate for that pair and date. The system must never substitute zero or 1. [gap GD-B-019]
+- A user may override the rate on a draft. The journal records the rate, where it came from (table entry, peg, provider or manual) and when it was obtained; an override also records the looked-up rate and who changed it. [gap GL-C-053]
+- A group-currency translation with no rate refuses the consolidation run.
+- A foreign-currency document with a rate of exactly 1 is refused, unless the rate table or a peg gives 1 for that pair and date. [gap GD-C-014]
+
+The provider, pegs and maximum age are settings changed by an accountant with configuration rights; changes are dated and audited.
+
+### Bank statement lines in foreign currency
+
+A statement line must be in the currency of the bank account's ledger account. A journal created from a foreign line converts at the posting-date rate, which must be above zero, and rounds to currency precision before posting; a non-zero flow that rounds to zero is refused. Where the other account is in a second foreign currency, its amount is the functional amount divided by its rate and rounded, and the rate stored on that line is recomputed so the functional amount is kept. Any rounding difference is an explicit line. [gap GL-C-057]
+
+### One currency per party
+
+The first posted receivable or payable line of a party in an entity fixes the party's ledger currency. A later line or invoice in another currency is refused, naming the party and the required currency. The entity setting "several currencies per party" (off by default) lifts this: balances, open items, statements and revaluation are then kept per party and currency, and never netted across currencies. Reversals follow their original. The setting is changed by an accountant with configuration rights and is dated and audited. [gap GL-A-004]
+
+### Period-end revaluation
+
+**What is revalued.** Posting accounts of type asset, liability or equity, other than inventory, whose currency is not the functional currency, grouped by account and party, from statutory-layer lines up to and including the run date. For each, the current rate is the functional balance ÷ the foreign balance, and the gain or loss is (foreign balance × rate on the run date, rounded) less (functional balance, rounded). Rows with no gain or loss are left out; with none left, no journal is made. [gap GL-A-080]
+
+- A rounding allowance from 0 up to but below 1 (default 0) treats balances at or below it as zero.
+- **One side zero.** Where only one of the two balances is zero, the other is cleared in a separate journal: a leftover functional amount goes to gain or loss; leftover foreign units are removed with no functional amount.
+- Each line keeps its party and is offset against the unrealised exchange difference account. The run is refused if that account is not set.
+- The posting engine must have a revaluation event for a gain as well as for a loss.
+
+**Running it.** An entity may run revaluation by hand or on a daily or monthly schedule (schedule off by default). A scheduled run uses the day it runs. Its journals stay drafts for approval unless automatic posting is on (off by default). There is one run per entity and date: a repeat returns the existing one. A failure is reported as a task and leaves no half-posted journal. These settings are changed by an accountant with configuration rights, and changes are dated and audited. [gap GL-A-081]
 
 ## Requirements
 

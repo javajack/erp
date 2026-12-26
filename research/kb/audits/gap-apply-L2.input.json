@@ -1,0 +1,267 @@
+[
+ {
+  "id": "GL-A-007",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Data quality rules (deactivating a master hides it from new documents). "
+ },
+ {
+  "id": "GL-A-016",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement (settlements can be undone while the period is open, and the u"
+ },
+ {
+  "id": "GL-A-037",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Sharing model (control account per entity) and Data quality rules (merge"
+ },
+ {
+  "id": "GL-A-044",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Accounts (currency restriction). Missing: immutability after posting"
+ },
+ {
+  "id": "GL-A-048",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Data quality rules (merge covers parties only)"
+ },
+ {
+  "id": "GL-A-050",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Party; core/open-items, What an open item is (on-hold flag per item); wo"
+ },
+ {
+  "id": "GL-A-062",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Ways of matching (advance matched when the bill arrives); core/posting-ru"
+ },
+ {
+  "id": "GL-A-064",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Other masters (payment terms: instalments, early-payment discount); work"
+ },
+ {
+  "id": "GL-A-065",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Other masters (payment terms give due dates and instalments). Missing: t"
+ },
+ {
+  "id": "GL-A-067",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement (cash discount journal); core/master-data, Other masters (earl"
+ },
+ {
+  "id": "GL-A-068",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Ways of matching (oldest first across bills). Missing: allocation and rev"
+ },
+ {
+  "id": "GL-A-069",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, What an open item is (one due date per item) and What open items power (a"
+ },
+ {
+  "id": "GL-A-070",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, What open items power (reminders, promise dates, dispute flags); workflow"
+ },
+ {
+  "id": "GL-A-071",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Netting and group settlement (contra settlement with a journal between co"
+ },
+ {
+  "id": "GL-A-072",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, What an open item is and Settlement (balance is original less settlements"
+ },
+ {
+  "id": "GL-A-074",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement (partial amounts); ai/api-design, Concurrency (stale versions "
+ },
+ {
+  "id": "GL-A-077",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement and Ways of matching (partial settlement, on account). Missing"
+ },
+ {
+  "id": "GL-A-078",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Ways of matching (oldest first, suggested). Missing: batch scheduling, lo"
+ },
+ {
+  "id": "GL-A-079",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement (exchange difference journal; settlements can be undone); core"
+ },
+ {
+  "id": "GL-A-097",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Banks, cash and payment instruments; workflows/banking-and-cash, Reconci"
+ },
+ {
+  "id": "GL-A-098",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Banks, cash and payment instruments (a bank account has a ledger account"
+ },
+ {
+  "id": "GL-A-101",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Ways of matching (suggested matches from amount, reference text, remitter"
+ },
+ {
+  "id": "GL-B-014",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GL-B-015",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GL-C-036",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, What an open item is (a credit note reduces the bill or leaves a credit i"
+ },
+ {
+  "id": "GL-C-038",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement (small difference written off within tolerance). Missing: whic"
+ },
+ {
+  "id": "GL-C-039",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Other masters"
+ },
+ {
+  "id": "GL-C-040",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, What an open item is"
+ },
+ {
+  "id": "GL-C-041",
+  "file": "finance-gap-ledger.md",
+  "where": "core/master-data, Other masters"
+ },
+ {
+  "id": "GL-C-042",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, What open items power"
+ },
+ {
+  "id": "GL-C-044",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement (realised gain or loss); core/posting-rule-catalogue J112-J114"
+ },
+ {
+  "id": "GL-C-045",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GL-C-046",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GL-C-047",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, What an open item is"
+ },
+ {
+  "id": "GL-C-048",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GL-C-049",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GL-C-050",
+  "file": "finance-gap-ledger.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GD-A-007",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement. Addressed in part: ai/api-design, Concurrency (If-Match on ed"
+ },
+ {
+  "id": "GD-A-015",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Netting and group settlement"
+ },
+ {
+  "id": "GD-A-020",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GD-A-021",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement. Largely addressed: a settlement is a record separate from the"
+ },
+ {
+  "id": "GD-A-026",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, What an open item is"
+ },
+ {
+  "id": "GD-A-028",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement; Sales, Getting paid. Addressed in part: core/open-items, Sett"
+ },
+ {
+  "id": "GD-A-029",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, What an open item is. Addressed in part: Sales, Invoice rules (Terms) nam"
+ },
+ {
+  "id": "GD-A-031",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement; Journals, Period adjustments. Addressed in part: core/open-it"
+ },
+ {
+  "id": "GD-A-043",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, What an open item is (a supplier credit note \"reduces the bill or leaves "
+ },
+ {
+  "id": "GD-A-057",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items (opening balances, OPN-09); platform/migration-and-onboarding, Steps and T"
+ },
+ {
+  "id": "GD-B-007",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GD-B-010",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement"
+ },
+ {
+  "id": "GD-C-005",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, What an open item is (holds original amount, amount settled and balance; "
+ },
+ {
+  "id": "GD-C-006",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement and Ways of matching (on account sits unallocated; no formula)"
+ },
+ {
+  "id": "GD-C-007",
+  "file": "finance-gap-documents.md",
+  "where": "core/open-items, Settlement (write-off within tolerance, size not stated); Sales, Getting "
+ },
+ {
+  "id": "GD-C-010",
+  "file": "finance-gap-documents.md",
+  "where": "core/master-data, Party and Other masters (terms held on party; no default chain or source"
+ }
+]

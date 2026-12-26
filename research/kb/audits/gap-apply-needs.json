@@ -1,0 +1,32 @@
+[
+ {
+  "id": "GL-A-008",
+  "needs": "core/dimensions-and-books",
+  "from": "L1"
+ },
+ {
+  "id": "GL-A-025",
+  "needs": "workflows/period-close",
+  "from": "L1"
+ },
+ {
+  "id": "GL-A-052",
+  "needs": "core/dimensions-and-books",
+  "from": "L1"
+ },
+ {
+  "id": "GD-C-008",
+  "needs": "platform/architecture",
+  "from": "L1"
+ },
+ {
+  "id": "GD-C-026",
+  "needs": "core/documents",
+  "from": "L1"
+ },
+ {
+  "id": "GL-A-080",
+  "needs": "core/posting-rule-catalogue",
+  "from": "L4"
+ }
+]

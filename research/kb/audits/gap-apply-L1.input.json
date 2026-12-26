@@ -1,0 +1,292 @@
+[
+ {
+  "id": "GL-A-001",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K6 and K10 already require a party on control accounts and "
+ },
+ {
+  "id": "GL-A-008",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K8; core/dimensions-and-books, Rules for dimensions (requir"
+ },
+ {
+  "id": "GL-A-009",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K1 (debits equal credits, so a lone non-zero line cannot co"
+ },
+ {
+  "id": "GL-A-011",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Entry line (side plus amount); core/posting-engine, Properties (determ"
+ },
+ {
+  "id": "GL-A-012",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Entry line (transaction currency, amount and rate on each line); core/"
+ },
+ {
+  "id": "GL-A-014",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K11 (rounding difference is an explicit line); core/open-it"
+ },
+ {
+  "id": "GL-A-015",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K3, K4 (posted lines never changed; reversal journal linked"
+ },
+ {
+  "id": "GL-A-021",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-engine, Properties (Replaceable); workflows/journals-and-adjustments, Reclass"
+ },
+ {
+  "id": "GL-A-022",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-engine, Properties (Replaceable: reverse-and-repost only in an open period) a"
+ },
+ {
+  "id": "GL-A-023",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Storage and scale (open items served from projections) and Balances (r"
+ },
+ {
+  "id": "GL-A-024",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K3, K4 and Balances (projection rebuildable); workflows/per"
+ },
+ {
+  "id": "GL-A-025",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K5; workflows/period-close, Locks (soft close by entity, br"
+ },
+ {
+  "id": "GL-A-027",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K5; workflows/period-close, Locks (year lock) and Year-end "
+ },
+ {
+  "id": "GL-A-028",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Journal (header: period derived from posting date) and Invariants K5; "
+ },
+ {
+  "id": "GL-A-030",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Balances (snapshot, computed openings); workflows/period-close, The cl"
+ },
+ {
+  "id": "GL-A-034",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Balances (balance rows by entity, layer, account, branch, party, regis"
+ },
+ {
+  "id": "GL-A-035",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Balances (rebuildable projection; close writes a snapshot); workflows/"
+ },
+ {
+  "id": "GL-A-038",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-engine, Account determination (receivable and payable keyed by party, party g"
+ },
+ {
+  "id": "GL-A-052",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K8 (dimension requirements where the entity says so); core/"
+ },
+ {
+  "id": "GL-A-060",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K6 and K7; core/posting-engine, Account determination (tax "
+ },
+ {
+  "id": "GL-A-083",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K10 (lines trace to source documents, documents list their "
+ },
+ {
+  "id": "GL-A-102",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Sub-ledgers (agreement by construction); core/external-subledgers, Rec"
+ },
+ {
+  "id": "GL-B-001",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K1"
+ },
+ {
+  "id": "GL-B-003",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K3"
+ },
+ {
+  "id": "GL-B-004",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K4"
+ },
+ {
+  "id": "GL-B-005",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K3, K4"
+ },
+ {
+  "id": "GL-B-006",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Balances; workflows/period-close, Year-end"
+ },
+ {
+  "id": "GL-B-007",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K5; workflows/period-close, Locks (soft close still lets fi"
+ },
+ {
+  "id": "GL-B-013",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K3"
+ },
+ {
+  "id": "GL-B-018",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Sub-ledgers (banks and cash keyed by statement line match)"
+ },
+ {
+  "id": "GL-B-019",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Sub-ledgers"
+ },
+ {
+  "id": "GL-C-001",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-engine, Flow; platform/architecture, Posting transaction (one commit for jour"
+ },
+ {
+  "id": "GL-C-002",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-engine, Flow"
+ },
+ {
+  "id": "GL-C-003",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K6 (control lines always carry a party). Missing: whether a"
+ },
+ {
+  "id": "GL-C-004",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Entry line (functional and transaction amounts). Missing: an account c"
+ },
+ {
+  "id": "GL-C-005",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K11 (exact decimals, rounding only where a rule says). Miss"
+ },
+ {
+  "id": "GL-C-006",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K11"
+ },
+ {
+  "id": "GL-C-007",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Balances"
+ },
+ {
+  "id": "GL-C-008",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K11"
+ },
+ {
+  "id": "GL-C-009",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K5"
+ },
+ {
+  "id": "GL-C-011",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K9"
+ },
+ {
+  "id": "GL-C-012",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K5"
+ },
+ {
+  "id": "GL-C-013",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Journal (header) (posting date is the business date). Missing: whether"
+ },
+ {
+  "id": "GL-C-015",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K5"
+ },
+ {
+  "id": "GL-C-017",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K1, K11"
+ },
+ {
+  "id": "GL-C-019",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Invariants K11"
+ },
+ {
+  "id": "GL-C-023",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-engine, Properties (Deterministic)"
+ },
+ {
+  "id": "GL-C-024",
+  "file": "finance-gap-ledger.md",
+  "where": "core/ledger-kernel, Entry line (side and amount). Missing: whether an amount may be negati"
+ },
+ {
+  "id": "GL-C-055",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-engine, Properties the engine guarantees"
+ },
+ {
+  "id": "GD-A-006",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-engine, Properties the engine guarantees (Replaceable). Addressed in part: re"
+ },
+ {
+  "id": "GD-B-003",
+  "file": "finance-gap-documents.md",
+  "where": "core/ledger-kernel, Invariants (K1, K11)"
+ },
+ {
+  "id": "GD-B-004",
+  "file": "finance-gap-documents.md",
+  "where": "core/ledger-kernel, Invariants (K3, K4)"
+ },
+ {
+  "id": "GD-B-005",
+  "file": "finance-gap-documents.md",
+  "where": "core/ledger-kernel, Invariants (K3); core/documents, Lifecycle; platform/security-and-priv"
+ },
+ {
+  "id": "GD-C-008",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-engine, Properties (Atomic: state change and journal commit together); platfo"
+ },
+ {
+  "id": "GD-C-022",
+  "file": "finance-gap-documents.md",
+  "where": "core/ledger-kernel, K4 (correction by reversal plus a new journal; does not say the revers"
+ },
+ {
+  "id": "GD-C-026",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-engine, Properties the engine guarantees (Replaceable); core/documents, Freez"
+ },
+ {
+  "id": "GD-C-027",
+  "file": "finance-gap-documents.md",
+  "where": "core/ledger-kernel, Shape (each line has the functional amount plus `txn_currency`, `txn_a"
+ },
+ {
+  "id": "GD-C-031",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-engine, Properties (Idempotent)"
+ }
+]

@@ -22,6 +22,16 @@ flowchart LR
   K -->|refused| E[Structured error with fix hints]
 ~~~
 
+Validation must run in the order below and stop at the first step that fails. The journal, open items, balances and audit record are written in one transaction, so none can exist without the others [gap GL-C-001]
+
+1. Event schema: required fields, posting date and numeric amounts.
+2. Idempotency key: a repeat returns the original result.
+3. Enrichment, tax, posting rules and account determination.
+4. Inter-branch lines, then period locks and disabled accounts.
+5. [Normalisation](#canonical-journal), round-off, balance and the two-line minimum.
+6. Account checks on each line, in this order: account details (entity, postable, currency), mandatory and restricted dimensions, required balance side, then account freeze. A line that fails several of these reports the first one in this order [gap GL-C-002]
+7. Commit.
+
 ## Business events
 
 An event is a typed, versioned fact with amounts labelled by **role**, never by account.
@@ -118,6 +128,10 @@ A rule line names a **role**; a decision table maps the role to an account for t
 
 Templates fill these tables at setup, so a new entity posts correctly on day one. Later changes are ordinary configuration with [impact preview](/core/configuration-model/#change-safely).
 
+For `receivable` and `payable` the chain is party, then the party's group, then the entity default. If the party already has posted lines in a currency and the chosen account is missing or has another account currency, the engine must use the account on the party's most recent posted line, and failing that the entity default of the same account class. If no account results, the event is refused; the line explanation records any such replacement [gap GL-A-038]
+
+An account for a tax role, whether from the tax configuration or a manual override, must be a postable account of the same entity that is not a receivable or payable control account, and a cost centre on the line must belong to the same entity. Both the configuration save and the posting must refuse a breach, naming the account [gap GL-A-060]
+
 ## Properties the engine guarantees
 
 | Property | Meaning | Why it matters |
@@ -125,9 +139,9 @@ Templates fill these tables at setup, so a new entity posts correctly on day one
 | Deterministic | Same event, same rule versions, same configuration on the business date give the same journal | Reproducible audits and tests |
 | Explainable | Each line records the rule, the role, the table row that chose the account, and the tax determination trace | "Why was this posted here?" has an exact answer |
 | Simulable | `simulate(event)` returns the journal, tax and validations without posting | User previews, agent dry-runs, what-if analysis |
-| Atomic | The document state change and the journal commit together | No posted document without a journal, and no journal without a document |
-| Idempotent | A retried event returns the first result | Safe integrations |
-| Replaceable | `reverse_and_repost` re-runs an event under the current rules in an open period | Fixing a wrong mapping without manual journals |
+| Atomic | The document state change and the journal commit together. Every other effect of submission, including usage counters, loyalty points and order updates, commits in that same transaction or not at all [gap GD-C-008] | No posted document without a journal, and no journal without a document |
+| Idempotent | A retried event returns the first result. A limited-use counter, such as coupon use, must be enforced by a database constraint, never by reading and then writing: use is refused when a set maximum is reached, a retry does not count twice, and cancellation gives back one use, never below zero [gap GD-C-031] | Safe integrations |
+| Replaceable | `reverse_and_repost` re-runs an event under the current rules in an open period (see [Reverse-and-repost](#reverse-and-repost)) | Fixing a wrong mapping without manual journals |
 
 ## Testing rules
 
@@ -151,6 +165,59 @@ Inventory, point-of-sale, hotel property management, pharmacy, payroll and marke
 | Payroll register | Earnings, deductions, employer contributions by cost centre | Salary expense, statutory payables, net pay payable |
 
 Details and contracts are in [External sub-ledgers](/core/external-subledgers/).
+
+## Detailed rules
+
+Every setting named below is changed by the entity's finance administrator, and each change is dated and audited.
+
+### Canonical journal
+
+Before the balance test the engine must normalise the lines in this order, so that the same input gives the same journal [gap GL-A-011]
+
+1. Round each line to the minor units of its currency.
+2. Move a negative amount to the opposite side.
+3. Merge lines with an equal merge key, adding their functional, transaction and account amounts. The merged line keeps the position of the first and the explanation of each.
+4. Net debit against credit only where the posting rule asks for it: lines that differ only in side leave the difference on the larger side, and equal amounts cancel.
+5. Drop lines whose functional amount is zero.
+
+The merge key is side, account, party, branch, registration, every enabled dimension (including cost centre and project), open item or settlement reference, due date, tax reference, line role, transaction currency, account currency, rate and source document line. A missing value matches only a missing value. A rule line may opt out of merging [gap GL-C-023]
+
+Merging is a setting, on by default. With it off, step 3 is skipped. A reversal copies the stored lines and is not normalised again. [gap GL-A-011]
+
+### Round-off and conversion residue
+
+- The ledger has no tolerance (K1), so before commit the engine must turn a functional residue of at least one minor unit into an explicit `round_off` line, only up to a named bound for the document type (a setting; default five minor units for journals and payments and half of one currency unit for other documents), and refuse a larger difference, naming the document and the signed amount [gap GL-B-001]
+- On a payment in a foreign currency, the engine must compute the difference left by converting the allocations, deductions and taxes one by one, round it to the functional currency's minor units and post any non-zero result, of either sign, as a `round_off` line with the reason "currency conversion". Because it is computed and not a balancing figure, the document type bound does not limit it, and it is separate from the realised exchange difference [gap GL-A-014]
+
+### Exchange rates
+
+When a rate is needed and the document does not fix one, the engine must take it from the rate table for the required rate type, using the document date, or the posting date if there is none [gap GL-A-012]
+
+1. Same currency: the rate is 1.
+2. The latest rate for the pair dated on or before that date.
+3. Otherwise the reciprocal of the latest rate for the reverse pair, on the same terms.
+4. Otherwise refuse, naming both currencies and the date and asking for a rate.
+
+A zero or negative rate is refused. A setting may limit the age of a rate to a number of days: the rate date must then be later than the document date minus that number. By default there is no limit. External rate feeds only load the table and are never called during posting. Group reporting amounts are not converted at posting. [gap GL-A-012]
+
+### Reverse-and-repost
+
+- Reverse-and-repost must obey every current control (period locks, disabled accounts, dimension rules and budget checks), testing each document separately when requested and again when run. The reversal and the new journal both carry the original posting date [gap GL-A-022]
+- It must be refused for a document with a deferred revenue or expense schedule, or any other recognition schedule, unless the schedule's recognition journals are reversed with it [gap GD-A-006]
+- Document lines must keep a stable identifier across versions, and changes are detected by that identifier, never by row position, so added, removed and moved lines are all seen [gap GD-C-026]
+- A bulk run must take from 1 to a configured maximum of documents (default 50), each posted, listed once and of a type allowed by a setting (default: sales invoices, purchase bills, payments and journals). Only a user holding the repost permission may start it [gap GL-A-021]
+
+| Item outcome | Meaning |
+|---|---|
+| Reposted | Reversal and new journal committed together |
+| Skipped | Document was cancelled before its turn; nothing posted |
+| Failed | Refused; the reason is kept and the existing journal stands |
+
+The run is Completed when every item is Reposted or Skipped, Failed when none is, and Partially completed otherwise. [gap GL-A-021]
+
+### Runs that post many journals
+
+In a run over many items, such as recognition, depreciation or bulk reposting, each item commits or rolls back on its own, and a failure does not undo earlier items. The run must record every outcome and, when resumed, process only the items not yet done [gap GL-C-055]
 
 ## Requirements
 

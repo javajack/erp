@@ -1,0 +1,242 @@
+[
+ {
+  "id": "GL-A-003",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J162 (imports all debit and credit balances, no account restri"
+ },
+ {
+  "id": "GL-A-013",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J060, J061 and Reading the tables (unresolved account rejects "
+ },
+ {
+  "id": "GL-A-033",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J159-J161; workflows/period-close, Year-end (closing journal i"
+ },
+ {
+  "id": "GL-A-054",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does (step 4: inclusive or exclusive) and TAX-08. Missing"
+ },
+ {
+  "id": "GL-A-055",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does (step 4: formula library). Missing: ordered rows, ba"
+ },
+ {
+  "id": "GL-A-056",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, Stored once, never recomputed; workflows/sales-and-receivables, Invoice r"
+ },
+ {
+  "id": "GL-A-057",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, Stored once, never recomputed (lines stored with trace); core/ledger-kern"
+ },
+ {
+  "id": "GL-A-058",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does (step 5: treatment, blocked credit); workflows/purch"
+ },
+ {
+  "id": "GL-A-059",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does (step 3: rate by classification, date and conditions"
+ },
+ {
+  "id": "GL-A-061",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, Withholding uses the same engine"
+ },
+ {
+  "id": "GL-A-063",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J006 (invoice discount netted in sales) and J007 (later rebate"
+ },
+ {
+  "id": "GL-A-073",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J012, J014, J038, J039 (advances in separate accounts, transfe"
+ },
+ {
+  "id": "GL-A-082",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J113, J114 (loss and gain direction for some cases); core/open"
+ },
+ {
+  "id": "GL-A-085",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J018 (release each fulfilled interval); workflows/sales-and-re"
+ },
+ {
+  "id": "GL-A-092",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J065-J077, Cash and bank; workflows/banking-and-cash, Reconcil"
+ },
+ {
+  "id": "GL-A-096",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J065-J077; workflows/banking-and-cash, Reconciliation model an"
+ },
+ {
+  "id": "GL-A-100",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J112-J114; core/open-items, Settlement (exchange difference jo"
+ },
+ {
+  "id": "GL-B-009",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, Stored once, never recomputed"
+ },
+ {
+  "id": "GL-C-018",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J162, J163"
+ },
+ {
+  "id": "GL-C-025",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does (discounts before and after supply are value compone"
+ },
+ {
+  "id": "GL-C-026",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does (discounts before and after supply); workflows/sales"
+ },
+ {
+  "id": "GL-C-027",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does (rounding rule; amount per line and per document); w"
+ },
+ {
+  "id": "GL-C-028",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, TAX-08 (back-calculation with defined rounding). Missing: the rounding ru"
+ },
+ {
+  "id": "GL-C-029",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, TAX-08"
+ },
+ {
+  "id": "GL-C-031",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J060, J061; core/ledger-kernel, Invariants K11 (the difference"
+ },
+ {
+  "id": "GL-C-033",
+  "file": "finance-gap-ledger.md",
+  "where": "core/tax-engine, What the engine does"
+ },
+ {
+  "id": "GL-C-051",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J112-J114"
+ },
+ {
+  "id": "GL-C-054",
+  "file": "finance-gap-ledger.md",
+  "where": "core/posting-rule-catalogue J018"
+ },
+ {
+  "id": "GD-A-016",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-rule-catalogue, J012, J014, J038, J039. Addressed in part: J014 and J039 appl"
+ },
+ {
+  "id": "GD-A-037",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-rule-catalogue, J033, J034. Addressed in part: J033 and J034 accrue and match"
+ },
+ {
+  "id": "GD-A-038",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-rule-catalogue, J034"
+ },
+ {
+  "id": "GD-A-045",
+  "file": "finance-gap-documents.md",
+  "where": "core/tax-engine, What the engine does"
+ },
+ {
+  "id": "GD-A-047",
+  "file": "finance-gap-documents.md",
+  "where": "core/tax-engine, Facts the engine reads; compliance/gst, Decision chain. Addressed in part"
+ },
+ {
+  "id": "GD-A-048",
+  "file": "finance-gap-documents.md",
+  "where": "core/tax-engine, Rate lookup. Addressed in part: price band is a rate-lookup condition; no"
+ },
+ {
+  "id": "GD-A-052",
+  "file": "finance-gap-documents.md",
+  "where": "Withholding, Ledgers and lifecycle and Decision model. Addressed in part: a running withho"
+ },
+ {
+  "id": "GD-A-053",
+  "file": "finance-gap-documents.md",
+  "where": "Withholding, Decision model (certificates). Addressed in part: validity dates, rate and am"
+ },
+ {
+  "id": "GD-A-054",
+  "file": "finance-gap-documents.md",
+  "where": "Withholding, Decision model; Purchases, Coding. Addressed in part: category comes from the"
+ },
+ {
+  "id": "GD-B-009",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-rule-catalogue, J006"
+ },
+ {
+  "id": "GD-B-014",
+  "file": "finance-gap-documents.md",
+  "where": "Withholding, Decision model (threshold test)"
+ },
+ {
+  "id": "GD-B-015",
+  "file": "finance-gap-documents.md",
+  "where": "Withholding, Decision model"
+ },
+ {
+  "id": "GD-B-020",
+  "file": "finance-gap-documents.md",
+  "where": "core/tax-engine, Stored once, never recomputed"
+ },
+ {
+  "id": "GD-B-023",
+  "file": "finance-gap-documents.md",
+  "where": "core/tax-engine, Stored once, never recomputed"
+ },
+ {
+  "id": "GD-C-004",
+  "file": "finance-gap-documents.md",
+  "where": "core/tax-engine, What the engine does; core/ledger-kernel, K11; Purchases, Coding (landed "
+ },
+ {
+  "id": "GD-C-012",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-rule-catalogue, J002 to J010; core/ledger-kernel, K10 (traceability). Merging"
+ },
+ {
+  "id": "GD-C-018",
+  "file": "finance-gap-documents.md",
+  "where": "Withholding, Decision model (threshold kinds named, including \"exceeds\" versus \"at least\" "
+ },
+ {
+  "id": "GD-C-020",
+  "file": "finance-gap-documents.md",
+  "where": "core/tax-engine, Rate lookup (effective-dated by date); core/organisation-model and core/c"
+ },
+ {
+  "id": "GD-C-025",
+  "file": "finance-gap-documents.md",
+  "where": "Withholding, Decision model (timing); purchase scenario P20 (rerun after backdating). The "
+ },
+ {
+  "id": "GD-C-028",
+  "file": "finance-gap-documents.md",
+  "where": "core/posting-rule-catalogue, J012 to J014; core/dimensions-and-books, Currencies (realised"
+ }
+]

@@ -1,0 +1,232 @@
+[
+ {
+  "id": "GL-A-002",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Rules for dimensions"
+ },
+ {
+  "id": "GL-A-004",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies (line amounts only); core/master-data, Party (commer"
+ },
+ {
+  "id": "GL-A-005",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Structure (normal balance: a wrong-side balance is reported, not h"
+ },
+ {
+  "id": "GL-A-006",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Rules the chart enforces (rules 2 and 3: closed to new postings, d"
+ },
+ {
+  "id": "GL-A-017",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Lifecycle"
+ },
+ {
+  "id": "GL-A-018",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Lifecycle and Freeze levels (no edit in place; correct by amendment); work"
+ },
+ {
+  "id": "GL-A-031",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Entity-type equity sections (year-end transfer target by entity ty"
+ },
+ {
+  "id": "GL-A-036",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Structure (group accounts drive presentation); workflows/reporting"
+ },
+ {
+  "id": "GL-A-040",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Structure (group accounts are non-posting, any depth). Missing: pa"
+ },
+ {
+  "id": "GL-A-041",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Structure (numbering optional; a tenant may use any scheme or impo"
+ },
+ {
+  "id": "GL-A-042",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Rules the chart enforces (rules 2 and 3: no type change with histo"
+ },
+ {
+  "id": "GL-A-043",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Rules the chart enforces"
+ },
+ {
+  "id": "GL-A-046",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Rules the chart enforces (rule 2: type) and Structure (control acc"
+ },
+ {
+  "id": "GL-A-047",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Structure (a group may share one chart or map each chart to a grou"
+ },
+ {
+  "id": "GL-A-049",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Master library; core/configuration-model, Templates; platform/migr"
+ },
+ {
+  "id": "GL-A-053",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Rules for dimensions (split a line by percentage or amount) and"
+ },
+ {
+  "id": "GL-A-075",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Lifecycle and Freeze levels (cancel by reversal while allowed); core/open-"
+ },
+ {
+  "id": "GL-A-076",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Lifecycle"
+ },
+ {
+  "id": "GL-A-080",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies (period-end revaluation run); workflows/journals-and"
+ },
+ {
+  "id": "GL-A-081",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies (period-end run with optional reversal). Missing: sc"
+ },
+ {
+  "id": "GL-A-084",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies (rate table with rate types and dates). Missing: loo"
+ },
+ {
+  "id": "GL-A-094",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Lifecycle"
+ },
+ {
+  "id": "GL-A-103",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Rules the chart enforces (periodic or perpetual inventory); core/e"
+ },
+ {
+  "id": "GL-B-008",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Rules the chart enforces"
+ },
+ {
+  "id": "GL-B-012",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Statutory sub-states; core/ledger-kernel, States live outside the ledger"
+ },
+ {
+  "id": "GL-B-016",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies"
+ },
+ {
+  "id": "GL-C-010",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Lifecycle (cancel posts a reversal journal); core/ledger-kernel, Invariant"
+ },
+ {
+  "id": "GL-C-020",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Structure"
+ },
+ {
+  "id": "GL-C-022",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Cost allocation; compliance/payroll-statutory (deterministic ro"
+ },
+ {
+  "id": "GL-C-030",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies"
+ },
+ {
+  "id": "GL-C-034",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Amendment and lineage (typed links); core/posting-rule-catalogue J008-J013"
+ },
+ {
+  "id": "GL-C-037",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Lifecycle"
+ },
+ {
+  "id": "GL-C-043",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Approvals"
+ },
+ {
+  "id": "GL-C-052",
+  "file": "finance-gap-ledger.md",
+  "where": "core/chart-of-accounts, Rules the chart enforces"
+ },
+ {
+  "id": "GL-C-053",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies (rate table; group reporting currency computed at co"
+ },
+ {
+  "id": "GL-C-056",
+  "file": "finance-gap-ledger.md",
+  "where": "core/documents, Freeze levels (posted documents are not edited in place). Missing: re-vali"
+ },
+ {
+  "id": "GL-C-057",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Currencies"
+ },
+ {
+  "id": "GL-C-060",
+  "file": "finance-gap-ledger.md",
+  "where": "core/dimensions-and-books, Layers: one ledger, several views"
+ },
+ {
+  "id": "GD-A-001",
+  "file": "finance-gap-documents.md",
+  "where": "core/documents, Lifecycle; Sales, Getting paid. Addressed in part: core/documents, Lifecyc"
+ },
+ {
+  "id": "GD-A-004",
+  "file": "finance-gap-documents.md",
+  "where": "core/documents, Freeze levels and Amendment and lineage. Addressed in part: reversal journ"
+ },
+ {
+  "id": "GD-A-011",
+  "file": "finance-gap-documents.md",
+  "where": "core/documents, Approvals. Addressed in part: approval decision tables take amount and oth"
+ },
+ {
+  "id": "GD-A-030",
+  "file": "finance-gap-documents.md",
+  "where": "core/dimensions-and-books, Currencies. Addressed in part: a rate table with types and date"
+ },
+ {
+  "id": "GD-B-006",
+  "file": "finance-gap-documents.md",
+  "where": "core/documents, Freeze levels"
+ },
+ {
+  "id": "GD-B-019",
+  "file": "finance-gap-documents.md",
+  "where": "core/dimensions-and-books, Currencies"
+ },
+ {
+  "id": "GD-C-014",
+  "file": "finance-gap-documents.md",
+  "where": "core/dimensions-and-books, Currencies"
+ },
+ {
+  "id": "GD-C-021",
+  "file": "finance-gap-documents.md",
+  "where": "core/documents, Lifecycle (cancel keeps the number and posts a reversal \"if still allowed\""
+ }
+]

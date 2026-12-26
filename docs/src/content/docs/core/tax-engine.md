@@ -27,6 +27,8 @@ flowchart TD
 | Computation | Base, rate, rounding rule, price-includes-tax flag | Amount per line and per document | Formula library |
 | Treatment | Component, document direction, purpose of purchase, party kind | Role for posting: output tax, input credit, blocked credit, reverse-charge liability and credit, tax withheld, tax collected | Decision table |
 
+The exact calculation order, rounding and refusals are in [Detailed rules](#detailed-rules).
+
 ## Facts the engine reads
 
 | Fact | Source |
@@ -44,6 +46,10 @@ flowchart TD
 ## Stored once, never recomputed
 
 Tax lines are computed when the document is prepared, shown for review, and **stored on the document at posting**. Reports and returns read stored lines. A later rate change cannot alter an old invoice, and a return always agrees with the books.
+
+- While a document is a draft, the engine must recalculate it from its current facts. After posting, nothing may recalculate it. A tax class that has since been retired, and is already saved unchanged on a draft line, must not by itself block saving. A newly chosen or changed tax class must be active and belong to the entity or a pack. [gap GL-B-009]
+- All stored figures of a document (line tax, totals, withholding and after-tax amounts) must come from one calculation pass and be saved together. If withholding changes a tax line, every figure that depends on it must be recomputed before saving. [gap GD-B-023]
+- Only a person may override a computed tax figure, and only with a reason. The trace must keep the computed value, the override, the actor and the reason, and the override must be audited. [gap GD-B-020]
 
 Every stored line keeps a **trace**. This example covers one room for one day above ₹7,500 (`01-273`, `01-275`).
 
@@ -79,6 +85,8 @@ Withholding and collection at source are taxes determined on a different trigger
 
 Because advance and invoice both trigger evaluation, the engine keeps a running **withholding ledger per party and category** so that tax already deducted on an advance is not deducted again on the bill.
 
+A withholding amount may be fixed in functional currency (zero is a valid fixed amount). That figure, rounded to the currency precision, is authoritative for posting and returns. The document-currency amount stays as computed; it must not be reconverted or used to restate the fixed figure. [gap GL-A-061]
+
 ## Simulation and bulk re-evaluation
 
 | Call | Purpose |
@@ -86,6 +94,97 @@ Because advance and invoice both trigger evaluation, the engine keeps a running 
 | `tax.determine(document_draft)` | Preview while editing; no side effects |
 | `tax.explain(document_id)` | Return stored traces in readable form |
 | `tax.what_if(document_set, pack_version or date)` | Recompute a set of documents under another pack version or date and show differences. Used before a statutory change takes effect and after a retrospective amendment |
+
+## Detailed rules
+
+### Charge rows and evaluation order
+
+A document's taxes and charges are an ordered list of rows. The engine must evaluate them in that order, for each line. [gap GD-A-045]
+
+| Basis of a row | Amount for one line |
+|---|---|
+| Percentage of net value | Rate × line net |
+| Percentage of an earlier row's amount | Rate × that row's amount on the line, taken before any deduction sign or cost-only exclusion |
+| Percentage of an earlier row's running total | Rate × the line's running total at that row (net plus signed rows up to it) |
+| Rate per unit | Rate × line quantity |
+| Fixed amount for the document | The line's share of the amount (see below) |
+| Custom basis registered by a pack | Rate × the registered base, or × line net if none is registered |
+
+The engine must refuse a row that depends on an earlier row when it is the first row, when the reference is missing, zero or negative, or when it points to itself or a later row. It must also refuse a row reference on the net-value, per-unit and fixed bases. A fixed row carries no rate. Each running total is the previous total (the net for the first row) plus the signed row amount, rounded to the currency precision. [gap GL-A-055]
+
+Every row must state what it changes. [gap GL-A-058]
+
+| Effect | Party total | Item cost |
+|---|---|---|
+| Total | Yes | No |
+| Cost only (for example, non-creditable or landed charges) | No | Yes |
+| Total and cost | Yes | Yes |
+
+On purchase documents a row may also be a deduction, which reverses its sign. A cost-only row is left out of the running total, but a later row may still be computed on its amount. The engine must refuse a cost-only deduction, unless it mirrors such a row on the linked source document (order, receipt, bill or quotation). [gap GL-A-058]
+
+### Apportioning fixed charges
+
+A fixed charge must be rounded to the currency precision and split over the lines it applies to, in proportion to their net value. The last such line takes the remainder, so the shares add up to the charge exactly. [gap GL-A-056]
+
+- Lines to which the charge does not apply are left out of the denominator. If no line applies, the last line takes the whole charge.
+- If the eligible net values add up to zero, the last eligible line takes the whole charge.
+- Other charges spread over lines, such as landed cost, must use the same remainder rule. They are weighted by line net, or by quantity when the net values add up to zero. [gap GD-C-004]
+
+### Tax-inclusive back-calculation
+
+For each line the engine must express every included row as a slope (a fraction of net) plus a fixed amount per unit, then solve: [gap GL-A-054]
+
+`net = (inclusive line amount − sum of fixed amounts × quantity) ÷ (1 + sum of slopes)`
+
+| Included row | Slope | Fixed amount per unit |
+|---|---|---|
+| Percentage of net | Rate | None |
+| Percentage of an earlier row's amount | Rate × that row's slope | Rate × that row's fixed amount |
+| Percentage of an earlier row's running total | Rate × (1 + slopes up to that row) | Rate × fixed amounts up to that row |
+| Rate per unit | None | The rate |
+| Custom basis | None | Rate × registered base ÷ quantity (1 if zero) |
+
+- A deduction row negates both values. Exclusive and not-applicable rows contribute nothing. A line-level rate override applies even when it is zero.
+- Net is rounded to the currency precision. The engine must refuse a line whose slopes add up to −1. [gap GL-A-054]
+- The engine must refuse an inclusive row that is a fixed amount or cost only. An inclusive row on an earlier row's amount needs that row inclusive. An inclusive row on a running total needs every row up to the referenced one inclusive. [gap GL-C-029]
+- The gross amount the user entered wins. A residue between it and net plus taxes, less discounts, must be posted as an explicit rounding line if its size is at most the tolerance. The tolerance defaults to 5 units of the smallest tax precision (0.05 at two decimals). The engine must refuse a larger residue, never drop it. A finance administrator may change the tolerance; the change is dated and audited. [gap GL-C-028]
+
+### Discounts on the whole document
+
+A discount must be marked as either a trade discount (reduces taxable value) or a cash discount (does not). [gap GL-C-026]
+
+- A trade discount states its basis: net total or grand total. A percentage, when given, replaces any entered amount: percentage × the chosen total, rounded to the currency precision.
+- The engine must refuse a discount larger than the grand total before discount (for a negative document, one below it). Equality is allowed.
+- A cash discount on the grand total reduces only the amount payable. It is not spread over lines and tax does not change. [gap GL-C-026]
+
+A trade discount must be spread over lines in proportion to line net, and tax then recalculated. [gap GL-C-025]
+
+- On the net-total basis, or when there are no tax rows, the denominator is the net total.
+- On the grand-total basis, it is the grand total before discount less the fixed charges. Fixed charges are fixed-amount rows, per-unit rows and percentage rows computed on them. Cost-only amounts are not part of the total.
+- Line net after discount = line net − discount × line net ÷ denominator. Round cumulatively and add each residue to the current line, so the line shares equal the discount.
+- A discount with no basis, or with a zero denominator, must be refused. [gap GL-C-025]
+
+### Rounding level and company-currency amounts
+
+The pack must declare for each tax component whether it is rounded per line or on the document total. Where the pack leaves it open, it is an entity setting that a finance administrator may change, dated and audited. [gap GL-C-027]
+
+- Per line: round each line's tax and net to their currency precision.
+- Per document: keep line values unrounded, and allocate cumulatively by group of lines with the same tax treatment. A line gets the rounded cumulative amount less what earlier lines received. Inclusive net amounts are allocated this way too. [gap GL-C-027]
+
+Functional-currency totals must be derived in this order: [gap GL-C-033]
+
+1. Round each charge row in document currency, convert it at the document rate and round again.
+2. If the document carries any non-zero charge, even charges that cancel out, the functional grand total is the grand total converted and rounded.
+3. Otherwise it is the functional net total.
+
+Line tax detail must be held in functional currency by cumulative rounding. For each tax row, round the running document-currency tax, convert it and round again; a line's figure is the difference from the previous running value. Taxable value is held the same way. Line details must add up exactly to the document's tax for every component, in both currencies. Posting must be refused, naming the rows, if they do not. [gap GL-A-057]
+
+### Selecting rates and rules
+
+- A rate is selected only by classification code or tax class, business date and the declared conditions. There is no fallback through item group trees. A line with no matching rate must be refused. [gap GL-A-059]
+- A price band is tested on the line's final net rate per unit in functional currency, after line and document discounts. The rate must be selected again when a discount moves that net rate, with one further calculation pass. The pack row states whether each band bound is included; a tenant band includes both. A manual choice that is still valid is kept. An invalid one is replaced only with a visible notice. A return or note against an invoice keeps the original line's rate. [gap GD-A-048]
+- `valid_from` and `valid_to` are both inclusive; a blank end is open. Publication must refuse two rows with the same keys and priority that share any day, including a shared boundary day, a common start or full containment. [gap GD-C-020]
+- Every tax decision table must publish its hit policy. Where ranking applies, the row matching more conditions wins, then the higher priority; a remaining tie is refused at publication. No match must give a refusal or an **unresolved** result, never a silent fall-through. A winning row that points to a retired tax class is refused; a lower-ranked row is not used instead. [gap GD-A-047]
 
 ## Boundaries
 

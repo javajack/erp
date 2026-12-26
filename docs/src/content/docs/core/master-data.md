@@ -97,6 +97,75 @@ Stock quantities, batches, serials, bins, bills of material and valuation remain
 | Never block history | Deactivating a master hides it from new documents and leaves old documents intact |
 | Merge with lineage | Duplicate parties can be merged; documents keep pointing to the survivor and the merge is reversible for a period |
 
+## Detailed rules
+
+### Party posting blocks
+
+The posting engine must check the party on every new journal that names one, including manual journals and reversals. Journals derived by period close are exempt. [gap GL-A-007]
+
+| State | Effect |
+|---|---|
+| Deactivated customer or supplier | Refused, naming the party. No role can override |
+| Frozen customer or supplier | Refused unless the user holds the role the entity has named for frozen parties. With no role named, nobody can override |
+| Inactive employee | A warning; posting continues |
+
+Deactivation is tested before freezing. [gap GL-A-007]
+
+### Supplier holds
+
+A supplier may be put on hold with a scope and an optional release date. A user with the permission to manage holds sets it; the change is dated and audited. [gap GL-A-050]
+
+| Scope | Refuses |
+|---|---|
+| Invoices | Purchase orders and purchase bills |
+| Payments | Supplier payments, including journals that pay out of bank or cash |
+| All | Both of the above, and also goods receipts, supplier quotations and requests for quotation |
+
+A hold with no release date stays until removed. A hold with one stops applying on that date. Returns are exempt. A journal counts as a supplier payment when at least one line is a net credit to a bank or cash account; every supplier with a net debit line in it is then tested. The refusal names the supplier. [gap GL-A-050]
+
+### Control accounts per party and party merge
+
+- A control or advance account set on a party or party group must be an active leaf account of that entity, with the sub-type the party role requires. If the party already has ledger lines in the entity, the account's currency must equal theirs. A posting in any other currency is refused, naming the party, entity and currency. [gap GL-A-037]
+- Merging two parties must be refused if, in any entity, both have ledger history and the currencies differ. The refusal names both parties and the entity. [gap GL-A-037]
+
+### Account currency and account merge
+
+- An account's currency must not change once it has any posted line. [gap GL-A-044]
+- Two accounts may be merged only if all of these match: chart, type, currency, group or leaf, and, for leaf accounts, sub-type. The user needs write permission on both. Where the surviving account is restricted to one balance side, the combined balance must be zero or on that side. An account must not be merged into its own descendant; a parent group merged into a descendant first moves the descendant up. The merge is refused if the ledger has taken a posting within a configurable quiet period (default five minutes). Posted lines must not be rewritten: the source account is closed with a link to the survivor, balances and reports roll up to the survivor, and later entries, including reversals, post to the survivor. [gap GL-A-048]
+
+### Payment terms and due dates
+
+Each term row holds an invoice portion, a due-date basis and, optionally, a discount (percentage or amount) with its own deadline basis. The base date is the supplier's bill date where there is one, else the posting date.
+
+| Basis | Date |
+|---|---|
+| Days after invoice date | Base date plus the days |
+| Days after end of invoice month | Last day of the base date's month plus the days |
+| Months after end of invoice month | Last day of the month that many months after the base date |
+
+- A computed due date earlier than the base date must be raised to the base date. [gap GL-A-065]
+- A discount deadline uses the same three bases. A row with no discount has no deadline. A deadline later than the instalment's due date is refused. Due dates must not repeat within one schedule. [gap GL-A-067]
+- Instalment amounts must add up exactly, in both document and functional currency, to the amount the terms cover: the amount payable less write-off and less advances applied on the document. A schedule that does not is refused, however small the difference. [gap GL-A-064] [gap GL-C-041]
+- Each instalment is its portion of that amount, rounded to the currency's precision; the last takes the rounding residue. [gap GL-C-040]
+- Each instalment date is computed on its own from the base date; offsets of successive rows are not added together. Where payment terms apply, the latest allowed due date for a hand-entered date is the latest of those instalment dates. A date before the base date is refused. A later date than the latest allowed is refused unless the user holds the credit controller role, who sees the number of days in excess. [gap GL-C-039]
+
+### Where defaults come from
+
+A missing value must be filled from the first source that has one, and the document records which source supplied it. Tax lines are not defaulted from master data; the [tax engine](/core/tax-engine/) determines them. [gap GD-C-010]
+
+| Order | Payment terms and due date |
+|---|---|
+| 1 | Chosen on the document |
+| 2 | Party |
+| 3 | Party group |
+| 4 | Entity |
+| 5 | None: due on the posting date |
+
+### Bank accounts and statement balances
+
+- A ledger account may belong to only one of the entity's own bank accounts, counting deactivated ones. It must be a leaf account of sub-type bank in the same entity. [gap GL-A-098]
+- The platform must keep one statement closing balance per own bank account and date; a second record is refused, and a re-import replaces the figure with the change audited. Balances are kept only for the entity's own bank accounts. A completed statement import records the closing balance, including zero, against the statement end date when both are present. [gap GL-A-097]
+
 ## Requirements
 
 | ID | Requirement | Priority |

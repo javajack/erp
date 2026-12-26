@@ -1,0 +1,197 @@
+[
+ {
+  "id": "GL-A-010",
+  "file": "finance-gap-ledger.md",
+  "where": "multi-entity/inter-branch-and-inter-company, Automatic balancing (branch only); core/ledge"
+ },
+ {
+  "id": "GL-A-026",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/period-close, Locks (soft close blocks ordinary users and lets finance roles pos"
+ },
+ {
+  "id": "GL-A-029",
+  "file": "finance-gap-ledger.md",
+  "where": "core/organisation-model, The model (the legal entity owns the fiscal year); core/configura"
+ },
+ {
+  "id": "GL-A-032",
+  "file": "finance-gap-ledger.md",
+  "where": "core/external-subledgers, Reconciliation built on feeds (stock to ledger); workflows/perio"
+ },
+ {
+  "id": "GL-A-051",
+  "file": "finance-gap-ledger.md",
+  "where": "multi-entity/inter-branch-and-inter-company, Automatic balancing"
+ },
+ {
+  "id": "GL-A-086",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/period-close, The close checklist and CLS-04 (deferred revenue runs) and Locks ("
+ },
+ {
+  "id": "GL-A-088",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Reconciliation model; core/ledger-kernel, Sub-ledgers (stateme"
+ },
+ {
+  "id": "GL-A-089",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Reconciliation model (statement with book balance, bank balanc"
+ },
+ {
+  "id": "GL-A-090",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Reconciliation model (one-to-one, one-to-many, many-to-one, tr"
+ },
+ {
+  "id": "GL-A-091",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Sources of bank data (each line stored once) and Reconciliatio"
+ },
+ {
+  "id": "GL-A-093",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Reconciliation model (no undo of a match described); core/open"
+ },
+ {
+  "id": "GL-A-095",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Reconciliation model (bank rules are decision tables on descri"
+ },
+ {
+  "id": "GL-A-099",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Sources of bank data (PDF, spreadsheet and bank formats parsed"
+ },
+ {
+  "id": "GL-A-104",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/budgets-and-forecasts, Budget control (inform, warn, approve or block; actuals p"
+ },
+ {
+  "id": "GL-A-105",
+  "file": "finance-gap-ledger.md",
+  "where": "core/external-subledgers, Reconciliation built on feeds (feed checks only). Missing: a sch"
+ },
+ {
+  "id": "GL-A-106",
+  "file": "finance-gap-ledger.md",
+  "where": "core/configuration-model, The settings registry; ai/api-design, Idempotency (supplier plus"
+ },
+ {
+  "id": "GL-A-107",
+  "file": "finance-gap-ledger.md",
+  "where": "multi-entity/inter-branch-and-inter-company, Mirrored documents (shared reference, mirrore"
+ },
+ {
+  "id": "GL-B-002",
+  "file": "finance-gap-ledger.md",
+  "where": "platform/architecture, Posting transaction"
+ },
+ {
+  "id": "GL-B-010",
+  "file": "finance-gap-ledger.md",
+  "where": "core/configuration-model, The settings registry"
+ },
+ {
+  "id": "GL-B-011",
+  "file": "finance-gap-ledger.md",
+  "where": "core/configuration-model, The settings registry; core/posting-rule-catalogue J060, J061"
+ },
+ {
+  "id": "GL-B-017",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Sources of bank data; start/scope-and-non-goals, In scope; pla"
+ },
+ {
+  "id": "GL-C-014",
+  "file": "finance-gap-ledger.md",
+  "where": "core/organisation-model, The model"
+ },
+ {
+  "id": "GL-C-016",
+  "file": "finance-gap-ledger.md",
+  "where": "core/organisation-model, The model"
+ },
+ {
+  "id": "GL-C-021",
+  "file": "finance-gap-ledger.md",
+  "where": "multi-entity/access-and-approvals, Model"
+ },
+ {
+  "id": "GL-C-032",
+  "file": "finance-gap-ledger.md",
+  "where": "adaptability/rule-packs, What a pack contains (rounding conventions and rounding settings)"
+ },
+ {
+  "id": "GL-C-058",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Reconciliation model (auto-match on exact reference and amount"
+ },
+ {
+  "id": "GL-C-059",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash (daily reconciliation run); core/documents, Recurring and sched"
+ },
+ {
+  "id": "GL-C-061",
+  "file": "finance-gap-ledger.md",
+  "where": "workflows/banking-and-cash, Sources of bank data (fingerprint stops duplicates); platform/"
+ },
+ {
+  "id": "GD-A-014",
+  "file": "finance-gap-documents.md",
+  "where": "multi-entity/inter-branch-and-inter-company, Mirrored documents (one action creates a prop"
+ },
+ {
+  "id": "GD-A-017",
+  "file": "finance-gap-documents.md",
+  "where": "Banking, Cheques and instruments; sales scenario S33 captures an instrument or network ref"
+ },
+ {
+  "id": "GD-A-018",
+  "file": "finance-gap-documents.md",
+  "where": "Banking, Transfers and treasury basics"
+ },
+ {
+  "id": "GD-A-039",
+  "file": "finance-gap-documents.md",
+  "where": "Fixed assets, Events and journals. Addressed in part: Fixed assets, Asset record (supplier"
+ },
+ {
+  "id": "GD-A-059",
+  "file": "finance-gap-documents.md",
+  "where": "Loans and capital, Share capital and fundraising. Addressed in part: class-wise share coun"
+ },
+ {
+  "id": "GD-B-012",
+  "file": "finance-gap-documents.md",
+  "where": "Banking, Transfers and treasury basics"
+ },
+ {
+  "id": "GD-B-016",
+  "file": "finance-gap-documents.md",
+  "where": "Period close, Locks"
+ },
+ {
+  "id": "GD-C-016",
+  "file": "finance-gap-documents.md",
+  "where": "Banking and Sales, Getting paid"
+ },
+ {
+  "id": "GD-C-029",
+  "file": "finance-gap-documents.md",
+  "where": "Loans and capital, Events and journals (bill discounting)"
+ },
+ {
+  "id": "GD-C-030",
+  "file": "finance-gap-documents.md",
+  "where": "platform/architecture, Posting transaction (locks on idempotency key and balance rows); pl"
+ },
+ {
+  "id": "GD-C-032",
+  "file": "finance-gap-documents.md",
+  "where": "start/scope-and-non-goals, Out of scope, by design (POS is external); core/external-subled"
+ }
+]
