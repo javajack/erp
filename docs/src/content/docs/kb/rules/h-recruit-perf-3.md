@@ -1,5 +1,5 @@
 ---
-title: "H-RECRUIT-PERF: rules 241 to 360"
+title: "H-RECRUIT-PERF: rules 241 to 363"
 description: "Rule catalogue for Recruitment, appraisal, training and remaining HR documents, part 3 of 4."
 sidebar:
   hidden: true
@@ -344,23 +344,11 @@ A change is added as a row with `fieldname`, `property`, `current` and `new`. It
 - The new value equals the current value.
 - No property was chosen.
 
+**Edge cases**
+
+- After a rejection for a property already in the table the add button stays disabled until a property is picked again.
+
 **Evidence** [employee_property_update.js L184–226](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/employee_property_update.js#L184-L226) `<module>`
-
----
-
-<a id="h-recruit-perf-266"></a>
-
-### H-RECRUIT-PERF-266 · Goal: roles that may update any goal
-
-`permission` · trigger `called-by:validate_goal_access` · applies to Goal · confidence high
-
-The roles that may update the goal of any employee are fixed in the constant `HR_ROLES`: System Manager, HR Manager and HR User. A user holding none of them may update only goals of the employee record linked to that user, and is otherwise refused.
-
-**Refused when**
-
-- A user without any of these roles tries to update the goal of another employee; a permission error is raised.
-
-**Evidence** [goal.py L204–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L204-L204) `<module>`; [goal.py L207–217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L207-L217) `validate_goal_access`
 
 ---
 
@@ -376,31 +364,23 @@ The hiring pipeline board is defined by the constant `KANBAN_COLUMNS`, with the 
 
 ---
 
-<a id="h-recruit-perf-268"></a>
-
-### H-RECRUIT-PERF-268 · Job Offer: server list of compensation inputs
-
-`data-model` · trigger `called-by:JobOffer` · applies to Job Offer · confidence high
-
-The server keeps the constant `COMPENSATION_INPUTS`, the offer fields whose values affect the pay calculation: `salary_structure`, `calculate_component_amount_from`, `variable`, `company`, `grade`, `branch`, `employment_type`, `department`, `designation`, `date_of_joining` and `offer_date`. The driving amount and the regional fields are added where the list is used.
-
-**Evidence** [job_offer.py L257–269](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L257-L269) `<module>`; [job_offer.py L120–120](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L120-L120) `<module>`
-
----
-
 <a id="h-recruit-perf-269"></a>
 
 ### H-RECRUIT-PERF-269 · HR Settings: one-time bypass of the frequency change warning
 
-`state` · trigger `validate` · applies to HR Settings · confidence high
+`state` · trigger `validate, api:hrms.hr.doctype.hr_settings.hr_settings.set_proceed_with_frequency_change` · applies to HR Settings · confidence high
 
-A module level flag `PROCEED_WITH_FREQUENCY_CHANGE`, initially false, controls the holiday reminder frequency check. On validation the check runs only when the flag is false, and the flag is then always reset to false. A separate call sets it to true so that the next save skips the warning once.
+A module level flag `PROCEED_WITH_FREQUENCY_CHANGE`, initially false, controls the holiday reminder frequency check. On validation the check runs only when the flag is false, and the flag is then always reset to false. A separate call sets it to true so that the next save skips the warning once. The separate call is the server method `set_proceed_with_frequency_change`, reached from the confirm button of the warning; it has no permission check of its own. The flag is reset only when validation gets past the reminder check, so a save refused earlier, for example by the retirement age limit, leaves a set flag in place.
+
+**Refused when**
+
+- A retirement age above 100 refuses the save before the flag is reset.
 
 **Porting notes**
 
 - The flag lives in the memory of one server process, so it may not apply to the save if another process handles it, and it is shared by all users of the process.
 
-**Evidence** [hr_settings.py L11–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L11-L12) `<module>`; [hr_settings.py L16–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L16-L24) `HRSettings.validate`; [hr_settings.py L106–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L106-L108) `<module>`
+**Evidence** [hr_settings.py L11–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L11-L12) `<module>`; [hr_settings.py L16–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L16-L24) `HRSettings.validate`; [hr_settings.py L106–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L106-L108) `<module>`; [hr_settings.py L104–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L104-L108) `set_proceed_with_frequency_change`; [index.js L4–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/index.js#L4-L13) `<module>`; [hr_settings.py L26–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L26-L33) `HRSettings.validate_retirement_age`
 
 ---
 
@@ -448,6 +428,10 @@ The template body is the `letter_body` of the Appointment Letter Template named 
 
 On save, a letter whose `working_hours` is empty or zero gets the hours between `start_time` and `end_time`. An existing non-zero value is kept. If either time is missing the result is 0. Otherwise the difference in seconds is taken modulo 86400, so a shift past midnight counts correctly and equal times give 0, then divided by 3600 and rounded to 2 decimals.
 
+**Edge cases**
+
+- Because a non-zero `working_hours` is kept, changing `start_time` or `end_time` on the server side does not by itself recalculate the hours on a later save.
+
 **Formula**
 
 working_hours = round(((end - start) mod 86400) / 3600, 2)
@@ -460,15 +444,11 @@ working_hours = round(((end - start) mod 86400) / 3600, 2)
 
 ### H-RECRUIT-PERF-274 · Appointment Letter: shift copied from the employee
 
-`defaulting` · trigger `api:set_shift_from_employee` · applies to Appointment Letter · confidence high
+`defaulting` · trigger `api:set_shift_from_employee, before_insert, client` · applies to Appointment Letter · confidence high
 
-This method is callable from the form and also runs before insert. Without an `employee` it does nothing. Otherwise it determines the shift type on the `appointment_date`; if one is found it sets `shift_type`, takes `start_time` and `end_time` from the Shift Type and recalculates `working_hours`, overwriting previous values. If none is found all four stay as they were.
+This method is callable from the form and also runs before insert. Without an `employee` it does nothing. Otherwise it determines the shift type on the `appointment_date`; if one is found it sets `shift_type`, takes `start_time` and `end_time` from the Shift Type and recalculates `working_hours`, overwriting previous values. If none is found all four stay as they were. The form calls it whenever `employee` or `appointment_date` changes and an employee is filled, and the insert hook calls it only when `shift_type` is empty. An empty `appointment_date` is read as the current date.
 
-**Open questions**
-
-- What date is used when `appointment_date` is empty depends on the framework date helper, which was not read.
-
-**Evidence** [appointment_letter.py L48–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L48-L57) `AppointmentLetter.set_shift_from_employee`
+**Evidence** [appointment_letter.py L48–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L48-L57) `AppointmentLetter.set_shift_from_employee`; [appointment_letter.js L47–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.js#L47-L53) `<module>`; [appointment_letter.py L30–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L30-L32) `AppointmentLetter.before_insert`; [data.py L119–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L127) `getdate`
 
 ---
 
@@ -491,6 +471,10 @@ The shift on a date is the `shift_type` of the employee Shift Assignment that is
 `report` · trigger `before_print` · applies to Appointment Letter · confidence high
 
 Before printing, the letter body is replaced, for the printed copy, by a version with placeholders filled in. For every known key, the value is turned into text, HTML escaped, and put in place of the key written between double braces, either with exactly one space inside each brace pair or with none. An empty body stays empty and unknown placeholders are left as written.
+
+**Edge cases**
+
+- Placeholders are substituted one after another, so a substituted value that itself contains a later placeholder in double braces is replaced as well.
 
 **Evidence** [appointment_letter.py L59–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L59-L60) `AppointmentLetter.before_print`; [appointment_letter.py L62–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L62-L67) `AppointmentLetter.get_letter_body_html`
 
@@ -524,7 +508,11 @@ The placeholders `applicant_name`, `company`, `employee`, `appointment_date`, `l
 
 - HR Settings `retirement_age` fills the retirement age placeholder.
 
-**Evidence** [appointment_letter.py L69–105](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L69-L105) `AppointmentLetter.get_placeholders`
+**Edge cases**
+
+- A leave allocation whose `annual_allocation` is zero or missing is still listed, with an empty day count before the leave type.
+
+**Evidence** [appointment_letter.py L69–105](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L69-L105) `AppointmentLetter.get_placeholders`; [appointment_letter.py L142–143](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L142-L143) `format_number`
 
 ---
 
@@ -558,13 +546,13 @@ A linked title is read from the named record only when a link is filled, otherwi
 
 `calculation` · trigger `called-by:AppointmentLetter.get_placeholders` · applies to Appointment Letter · confidence high
 
-A missing or zero number of days gives empty text. More than 1 day is written as the number in words, then the figure in brackets, then days; any other non-zero value is written as one day. For probation, a count that is a whole multiple of 30 is instead written in months, computed as days divided by 30, with more than 1 month in words and figure and exactly one month as one month.
+A missing or zero number of days gives empty text. More than 1 day is written as the number in words, then the figure in brackets, then days; any other non-zero value is written as one day. For probation, a count that is a whole multiple of 30 is instead written in months, computed as days divided by 30, with more than 1 month in words and figure and exactly one month as one month. The number in words is produced from the whole number, in the language of the user with English as the fallback, and with hyphens replaced by spaces.
 
 **Formula**
 
 months = days / 30 when days mod 30 = 0
 
-**Evidence** [appointment_letter.py L146–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L146-L149) `format_days`; [appointment_letter.py L152–156](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L152-L156) `format_probation`
+**Evidence** [appointment_letter.py L146–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L146-L149) `format_days`; [appointment_letter.py L152–156](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L152-L156) `format_probation`; [data.py L1607–1621](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1607-L1621) `in_words`
 
 ---
 
@@ -574,7 +562,7 @@ months = days / 30 when days mod 30 = 0
 
 `calculation` · trigger `called-by:AppointmentLetter.get_placeholders` · applies to Appointment Letter · confidence high
 
-The weekly off text is split at commas, trimmed, and empty pieces dropped. With no off days the working days text is empty. Otherwise the working days are the days of the calendar week, in calendar order, whose name is not among the off days. More than 2 working days that are consecutive are written as first to last; otherwise they are listed. Names must match the calendar day names exactly.
+The weekly off text is split at commas, trimmed, and empty pieces dropped. With no off days the working days text is empty. Otherwise the working days are the days of the calendar week, in calendar order, whose name is not among the off days. More than 2 working days that are consecutive are written as first to last; otherwise they are listed. Names must match the calendar day names exactly. The order of the week is that of `calendar.day_name`, which in the standard library starts on Monday.
 
 **Edge cases**
 
@@ -644,6 +632,10 @@ An appraisal cannot be saved for an employee whose status is Inactive.
 **Refused when**
 
 - The employee of the appraisal is Inactive.
+
+**Edge cases**
+
+- Only the status Inactive is refused; every other employee status passes.
 
 **Evidence** [appraisal.py L17–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L17-L29) `Appraisal.validate`; [utils.py L858–868](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L858-L868) `validate_active_employee`
 
@@ -731,7 +723,7 @@ Without an `appraisal_template` nothing happens. Otherwise `appraisal_kra`, `sel
 
 `calculation` · trigger `called-by:Appraisal.set_goal_score` · applies to Appraisal · confidence high
 
-When `rate_goals_manually` is set, each row of `goals` with a `score` above the number of stars (the options of the goal score field, else 5) is refused. Otherwise the row `score_earned` is score times `per_weightage` divided by 100, and `total_score` is the sum of these, rounded to the field precision. If the weightages add up to a non-zero value that, rounded to 2 decimals, is not 100, saving is refused. `goal_score_percentage` is not changed in this mode.
+When `rate_goals_manually` is set, each row of `goals` with a `score` above the number of stars (the options of the goal score field, else 5) is refused. Otherwise the row `score_earned` is score times `per_weightage` divided by 100, and `total_score` is the sum of these, rounded to the field precision. If the weightages add up to a non-zero value that, rounded to 2 decimals, is not 100, saving is refused. `goal_score_percentage` is not changed in this mode. The shipped goal score field declares no options, so the limit is 5 unless a site customizes it. `score_earned` itself is not rounded.
 
 **Refused when**
 
@@ -742,7 +734,7 @@ When `rate_goals_manually` is set, each row of `goals` with a `score` above the 
 
 score_earned = score * per_weightage / 100; total_score = round(sum(score_earned), precision)
 
-**Evidence** [appraisal.py L128–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L128-L162) `Appraisal.calculate_total_score`
+**Evidence** [appraisal.py L128–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L128-L162) `Appraisal.calculate_total_score`; [appraisal_goal.json L50–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_goal/appraisal_goal.json#L50-L61) `<module>`
 
 ---
 
@@ -772,13 +764,13 @@ total_score = round(sum(goal_score) / 20, precision)
 
 `calculation` · trigger `validate` · applies to Appraisal · confidence high
 
-Each self rating row contributes its `rating` times the number of stars (the options of the rating field, else 5) times `per_weightage` divided by 100. `self_score` is the sum, rounded to the field precision. The rating value is used as stored, a fraction of the full star scale.
+Each self rating row contributes its `rating` times the number of stars (the options of the rating field, else 5) times `per_weightage` divided by 100. `self_score` is the sum, rounded to the field precision. The rating value is used as stored, a fraction of the full star scale. The shipped rating field declares no options, so the number of stars is 5 unless a site customizes it.
 
 **Formula**
 
 self_score = round(sum(rating * stars * per_weightage / 100), precision)
 
-**Evidence** [appraisal.py L164–172](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L164-L172) `Appraisal.calculate_self_appraisal_score`
+**Evidence** [appraisal.py L164–172](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L164-L172) `Appraisal.calculate_self_appraisal_score`; [employee_feedback_rating.json L14–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_feedback_rating/employee_feedback_rating.json#L14-L20) `<module>`
 
 ---
 
@@ -802,15 +794,16 @@ self_score = round(sum(rating * stars * per_weightage / 100), precision)
 
 If the cycle does not tick `calculate_final_score_based_on_formula`, `final_score` is the sum of `total_score`, `avg_feedback_score` and `self_score` divided by 3, each missing value counting as 0. If it does, `final_score_formula` is trimmed, joined into one line and evaluated in a restricted evaluator with the names `goal_score`, `average_feedback_score`, `self_appraisal_score` plus all fields of the cycle, the employee and the appraisal, later sources overriding earlier ones. The result is rounded to the field precision.
 
-**Open questions**
+**Refused when**
 
-- A ticked formula flag with an empty formula passes nothing to the evaluator; the outcome was not established.
+- With the formula flag ticked and an empty `final_score_formula`, the evaluator receives no text and saving fails with a type error; the form requires the formula, but these server lines do not check it.
+- A formula that cannot be evaluated raises its error to the caller, so the appraisal is not saved.
 
 **Formula**
 
 final_score = round((total_score + avg_feedback_score + self_score) / 3, precision)
 
-**Evidence** [appraisal.py L187–210](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L187-L210) `Appraisal.calculate_final_score`
+**Evidence** [appraisal.py L187–210](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L187-L210) `Appraisal.calculate_final_score`; [utils.py L39–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/utils.py#L39-L45) `sanitize_expression`; [safe_exec.py L139–143](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/safe_exec.py#L139-L143) `safe_eval`
 
 ---
 
@@ -820,9 +813,13 @@ final_score = round((total_score + avg_feedback_score + self_score) / 3, precisi
 
 `automation` · trigger `api:add_feedback` · applies to Appraisal · confidence high
 
-The feedback dialog of an appraisal calls this method. It creates an Employee Performance Feedback for the appraisal and its employee, timestamped now, with the typed text, the reviewer set to the employee record of the signed in user and one rating row per entry (`criteria`, `rating`, `per_weightage`), then submits it at once. All validations of the feedback document apply.
+The feedback dialog of an appraisal calls this method. It creates an Employee Performance Feedback for the appraisal and its employee, timestamped now, with the typed text, the reviewer set to the employee record of the signed in user and one rating row per entry (`criteria`, `rating`, `per_weightage`), then submits it at once. All validations of the feedback document apply. Calling the method needs read permission on the appraisal; submitting the new feedback then needs the normal permissions on Employee Performance Feedback, where the HR User role can only read.
 
-**Evidence** [appraisal.py L213–237](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L213-L237) `Appraisal.add_feedback`; [performance_feedback.js L103–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/performance/performance_feedback.js#L103-L109) `<module>`
+**Refused when**
+
+- The caller lacks read permission on the appraisal, or lacks permission to create and submit the feedback.
+
+**Evidence** [appraisal.py L213–237](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L213-L237) `Appraisal.add_feedback`; [performance_feedback.js L103–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/performance/performance_feedback.js#L103-L109) `<module>`; [handler.py L326–331](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L326-L331) `run_doc_method`; [employee_performance_feedback.json L215–249](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.json#L215-L249) `<module>`
 
 ---
 
@@ -833,6 +830,10 @@ The feedback dialog of an appraisal calls this method. It creates an Employee Pe
 `calculation` · trigger `validate` · applies to Appraisal · confidence high
 
 For each `appraisal_kra` row, goal completion is the average `progress` of the Goals with that `kra`, employee and `appraisal_cycle` that are not Archived and have no `parent_goal`. It is rounded to the field precision, with no goals giving 0. `goal_score` is completion times `per_weightage` divided by 100, rounded. The total score is then recalculated.
+
+**Edge cases**
+
+- Closed goals still count, because only Archived ones are excluded, and group goals without a parent count with their own averaged progress.
 
 **Formula**
 
@@ -850,11 +851,16 @@ goal_completion = round(avg(progress), p); goal_score = round(goal_completion * 
 
 When called with the update flag, each key result area row is written to the database as it is computed, then the total score, the final score and the appraisal itself are updated directly, without running the document validation or checking whether the appraisal is submitted.
 
+**Edge cases**
+
+- Rows of the `goals` table are not written in this mode, so for manual rating the recomputed `score_earned` of each row is not stored even though the parent total is.
+- `self_score` and `avg_feedback_score` are not recomputed here; their stored values feed the final score.
+
 **Porting notes**
 
 - The row writes precede the total score check, which can still raise; rely on the surrounding transaction.
 
-**Evidence** [appraisal.py L239–268](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L239-L268) `Appraisal.set_goal_score`
+**Evidence** [appraisal.py L239–268](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L239-L268) `Appraisal.set_goal_score`; [appraisal.py L196–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L196-L200) `Appraisal.calculate_final_score`; [appraisal.py L140–141](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L140-L141) `Appraisal.calculate_total_score`
 
 ---
 
@@ -865,6 +871,10 @@ When called with the update flag, each key result area row is written to the dat
 `report` · trigger `api:get_feedback_history` · applies to Appraisal · confidence high
 
 The caller needs read permission on the appraisal. The history lists the submitted feedback of the employee and appraisal that the user may list, newest `added_on` first, with text, reviewer details, dates and `total_score`. It also returns the stored `avg_feedback_score` of the appraisal.
+
+**Edge cases**
+
+- The `employee` argument is not checked against the appraisal; only read permission on the appraisal is verified.
 
 **Evidence** [appraisal.py L272–322](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L272-L322) `get_feedback_history`
 
@@ -881,6 +891,7 @@ For each whole number from 1 to 5 the submitted feedbacks with `total_score` bet
 **Edge cases**
 
 - Scores below 1 and scores between one band end and the next whole number fall in no band.
+- The counts ignore which feedback records the caller may list, so the shares can cover records that the history list does not show.
 
 **Evidence** [appraisal.py L272–322](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L272-L322) `get_feedback_history`
 
@@ -916,13 +927,14 @@ When the form loads, `appraisals_created` tells whether any appraisal of the cyc
 
 `validation` · trigger `validate` · applies to Appraisal Cycle · confidence high
 
-The cycle `end_date` is checked against its `start_date`. For a saved cycle, `kra_evaluation_method` may not be changed once a non-cancelled appraisal exists.
+On saving a cycle, the `end_date` may not be earlier than the `start_date`; equal dates are allowed and the test is made only when both are filled. For a saved cycle, `kra_evaluation_method` may not be changed once a non-cancelled appraisal exists.
 
 **Refused when**
 
 - The evaluation method is changed although appraisals exist for the cycle.
+- The end date is earlier than the start date.
 
-**Evidence** [appraisal_cycle.py L15–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L15-L17) `AppraisalCycle.validate`; [appraisal_cycle.py L19–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L19-L29) `AppraisalCycle.validate_evaluation_method_change`
+**Evidence** [appraisal_cycle.py L15–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L15-L17) `AppraisalCycle.validate`; [appraisal_cycle.py L19–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L19-L29) `AppraisalCycle.validate_evaluation_method_change`; [document.py L2274–2295](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2274-L2295) `Document.validate_from_to_dates`
 
 ---
 
@@ -934,7 +946,12 @@ The cycle `end_date` is checked against its `start_date`. For a saved cycle, `kr
 
 The user needs write permission. Employees with status Active of the cycle company are read, narrowed by `department`, `branch` and `designation` when set. If any are found the appraisee table is replaced with one row per employee (employee, name, branch, designation, department and the template of the designation). If none are found the table is emptied and the user is told. The method does not save the cycle.
 
-**Evidence** [appraisal_cycle.py L38–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L38-L70) `AppraisalCycle.set_employees`; [appraisal_cycle.py L72–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L72-L96) `AppraisalCycle.get_employees_for_appraisal`
+**Edge cases**
+
+- The employee query does not apply the permissions of the user on Employee records.
+- The method works on the cycle as the form holds it, including unsaved filter values.
+
+**Evidence** [appraisal_cycle.py L38–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L38-L70) `AppraisalCycle.set_employees`; [appraisal_cycle.py L72–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L72-L96) `AppraisalCycle.get_employees_for_appraisal`; [handler.py L323–331](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L323-L331) `run_doc_method`
 
 ---
 
@@ -963,7 +980,11 @@ The user needs write permission. The operation is refused without appraisees, or
 - There are no appraisees.
 - Some appraisee has no appraisal template; the template missing message is raised as an error.
 
-**Evidence** [appraisal_cycle.py L108–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L108-L133) `AppraisalCycle.create_appraisals`; [appraisal_cycle.py L135–144](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L135-L144) `AppraisalCycle.show_missing_template_message`
+**Edge cases**
+
+- The method runs on the cycle as sent by the form, so the appraisee rows used are those on screen, which need not have been saved.
+
+**Evidence** [appraisal_cycle.py L108–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L108-L133) `AppraisalCycle.create_appraisals`; [appraisal_cycle.py L135–144](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L135-L144) `AppraisalCycle.show_missing_template_message`; [handler.py L323–331](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L323-L331) `run_doc_method`
 
 ---
 
@@ -975,11 +996,17 @@ The user needs write permission. The operation is refused without appraisees, or
 
 For each appraisee an Appraisal is built with the cycle company, the row template and employee and the cycle; `rate_goals_manually` is 1 when `kra_evaluation_method` is Manual Rating and 0 otherwise; the template rows are copied and the appraisal inserted as a draft. An employee whose insert raises a duplicate entry error is skipped silently. Any other error stops the run. Progress is published only for immediate runs.
 
+**Edge cases**
+
+- The message of a skipped duplicate has already been queued for the user before the error is caught, so it can still be shown.
+- An Inactive employee or a Completed cycle raises a different error from insert and stops the run at that appraisee.
+- Skipped employees are not counted, so the progress figure can stay below 100.
+
 **Porting notes**
 
 - There is no per employee transaction boundary in this code.
 
-**Evidence** [appraisal_cycle.py L165–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L165-L197) `create_appraisals_for_cycle`
+**Evidence** [appraisal_cycle.py L165–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L165-L197) `create_appraisals_for_cycle`; [messages.py L115–119](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/messages.py#L115-L119) `msgprint`; [appraisal.py L20–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L20-L22) `Appraisal.validate`
 
 ---
 
@@ -994,6 +1021,10 @@ The user needs write permission. The cycle cannot be completed while any of its 
 **Refused when**
 
 - Draft appraisals exist for the cycle.
+
+**Edge cases**
+
+- The current `status` of the cycle is not tested, so a cycle that was never started can also be completed through this method.
 
 **Evidence** [appraisal_cycle.py L147–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L147-L162) `AppraisalCycle.complete_cycle`
 
@@ -1011,7 +1042,11 @@ Appraisals, performance feedback and goals cannot be created or changed against 
 
 - The linked appraisal cycle is Completed.
 
-**Evidence** [appraisal_cycle.py L200–208](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L200-L208) `validate_active_appraisal_cycle`
+**Edge cases**
+
+- The check runs only in document validation. Cancelling a feedback, deleting a goal and refreshing goal scores still write to appraisals of a Completed cycle.
+
+**Evidence** [appraisal_cycle.py L200–208](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L200-L208) `validate_active_appraisal_cycle`; [employee_performance_feedback.py L26–27](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.py#L26-L27) `EmployeePerformanceFeedback.on_cancel`; [goal.py L51–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L51-L53) `Goal.after_delete`; [appraisal.py L264–266](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L264-L266) `Appraisal.set_goal_score`
 
 ---
 
@@ -1047,6 +1082,10 @@ The count is of non-cancelled appraisals of the cycle whose employee has no Goal
 
 Without a cycle name, the In Progress cycle with the latest `start_date` is used. With read permission on it, the count is of its non-cancelled appraisals whose employee has no submitted performance feedback in the cycle.
 
+**Edge cases**
+
+- When no name is given and no cycle is In Progress, the name stays empty: permission is then checked only on the document type and the count looks for appraisals without a cycle.
+
 **Evidence** [appraisal_cycle.py L254–282](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal_cycle/appraisal_cycle.py#L254-L282) `get_employees_without_feedback`
 
 ---
@@ -1079,6 +1118,10 @@ The approver choices of leave applications, expense claims and shift requests co
 
 - No employee is given.
 - The employee is not found.
+
+**Edge cases**
+
+- The paging arguments of the link search are not used.
 
 **Evidence** [department_approver.py L18–44](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L18-L44) `get_approvers`; [expense_claim.js L21–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.js#L21-L29) `<module>`; [leave_application.js L6–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.js#L6-L14) `<module>`; [shift_request.js L6–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_request/shift_request.js#L6-L14) `<module>`
 
@@ -1119,8 +1162,9 @@ For each searched department the Department Approver rows of the matching list (
 **Edge cases**
 
 - For any other document type the list name is never assigned and the search fails if departments exist.
+- For another document type with no departments to search and no approver, building the refusal message also fails, because the field name was never assigned.
 
-**Evidence** [department_approver.py L85–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L85-L110) `get_approvers`; [department_approver.py L125–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L125-L125) `get_approvers`
+**Evidence** [department_approver.py L85–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L85-L110) `get_approvers`; [department_approver.py L125–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L125-L125) `get_approvers`; [department_approver.py L114–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L114-L117) `get_approvers`
 
 ---
 
@@ -1156,7 +1200,11 @@ When no approver at all is found the search is refused, asking to set the approv
 
 - No approver is found for the employee or department.
 
-**Evidence** [department_approver.py L114–123](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L114-L123) `get_approvers`
+**Edge cases**
+
+- The access check of the caller runs first, so a user who may not see the list gets the permission refusal rather than this message.
+
+**Evidence** [department_approver.py L114–123](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L114-L123) `get_approvers`; [department_approver.py L112–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/department_approver/department_approver.py#L112-L112) `get_approvers`
 
 ---
 
@@ -1250,6 +1298,10 @@ The employee on the chosen appraisal must equal the feedback employee.
 
 - The appraisal belongs to a different employee.
 
+**Edge cases**
+
+- The status of the appraisal is not checked, so feedback can point to a draft, submitted or cancelled appraisal of that employee.
+
 **Evidence** [employee_performance_feedback.py L42–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.py#L42-L48) `EmployeePerformanceFeedback.validate_appraisal`
 
 ---
@@ -1290,6 +1342,10 @@ On submit and on cancel, if an appraisal is linked, its average feedback score a
 
 Without an appraisal nothing happens. Otherwise the rating criteria of the appraisal template of that appraisal replace the rows of `feedback_ratings`, copying `criteria` and `per_weightage`.
 
+**Edge cases**
+
+- An appraisal without an `appraisal_template` makes the template load fail.
+
 **Evidence** [employee_performance_feedback.py L66–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_performance_feedback/employee_performance_feedback.py#L66-L83) `EmployeePerformanceFeedback.set_feedback_criteria`
 
 ---
@@ -1300,13 +1356,13 @@ Without an appraisal nothing happens. Otherwise the rating criteria of the appra
 
 `defaulting` · trigger `validate` · applies to Employee Referral · confidence high
 
-On every validated save the referrer must not be Inactive, the email must be unique, `full_name` is the non-empty parts of first and last name joined by a space, `status` is set to Pending whatever it was, and the bonus payment status is derived.
+On every validated save the referrer must not be Inactive, the email must be unique, `full_name` is the non-empty parts of first and last name joined by a space, `status` is set to Pending whatever it was, and the bonus payment status is derived. Validation runs on an ordinary save and on submission, so a referral is submitted as Pending; later saves of a submitted referral do not run it, which lets a status such as Rejected persist.
 
 **Refused when**
 
 - The referrer is Inactive.
 
-**Evidence** [employee_referral.py L14–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L14-L19) `EmployeeReferral.validate`; [employee_referral.py L32–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L32-L33) `EmployeeReferral.set_full_name`; [employee_referral.py L35–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L35-L36) `EmployeeReferral.set_status`; [utils.py L858–868](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L858-L868) `validate_active_employee`
+**Evidence** [employee_referral.py L14–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L14-L19) `EmployeeReferral.validate`; [employee_referral.py L32–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L32-L33) `EmployeeReferral.set_full_name`; [employee_referral.py L35–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L35-L36) `EmployeeReferral.set_status`; [utils.py L858–868](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L858-L868) `validate_active_employee`; [document.py L1752–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1752-L1761) `Document.run_before_save_methods`
 
 ---
 
@@ -1334,7 +1390,11 @@ Another referral with the same `email` that is not cancelled blocks saving with 
 
 If `is_applicable_for_referral_bonus` is not ticked, `referral_payment_status` is cleared. If it is ticked and the status is empty it becomes Unpaid; an existing value is kept.
 
-**Evidence** [employee_referral.py L38–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L38-L43) `EmployeeReferral.set_referral_bonus_payment_status`
+**Edge cases**
+
+- Submitting an Additional Salary that references the referral writes Paid to `referral_payment_status`, and cancelling it writes Unpaid, directly to the record.
+
+**Evidence** [employee_referral.py L38–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L38-L43) `EmployeeReferral.set_referral_bonus_payment_status`; [additional_salary.py L280–283](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.py#L280-L283) `AdditionalSalary.update_employee_referral`
 
 ---
 
@@ -1356,17 +1416,19 @@ Discarding a draft referral writes `status` Cancelled directly to the record.
 
 `automation` · trigger `api:create_job_applicant` · applies to Employee Referral · confidence high
 
-The user needs write permission on the referral. A Job Applicant is saved with source Employee Referral, the referral link, designation from `for_designation`, name from `full_name`, email, phone from `contact_no`, resume attachment and resume link. Its status is Open when the referral status is Pending, otherwise the referral status itself. The referral status is then written as In Process. Referral status and earlier applicants are not checked.
+The user needs write permission on the referral. A Job Applicant is saved with source Employee Referral, the referral link, designation from `for_designation`, name from `full_name`, email from `email`, phone from `contact_no`, resume attachment and resume link. Its status is Open when the referral status is Pending, otherwise the referral status itself. After the save, the referral status is written as In Process. Neither the document status of the referral nor earlier applicants are checked here.
+
+**Refused when**
+
+- The user lacks write permission on the referral.
+- The derived applicant status is not one of the Job Applicant status options.
 
 **Edge cases**
 
-- The status list tests the spelling In process, so a referral stored as In Process passes that value on to the applicant unchanged.
+- The referral status options are Pending, In Process, Accepted, Rejected and Cancelled, while the mapping tests the spelling In process. A referral already In Process or Cancelled therefore passes on a value that is not a Job Applicant status option, and saving the applicant is refused.
+- Accepted and Rejected are valid applicant statuses and pass through, but the referral is then still overwritten with In Process.
 
-**Open questions**
-
-- Whether the applicant save then fails on an unknown status option was not established.
-
-**Evidence** [employee_referral.py L50–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L50-L80) `create_job_applicant`
+**Evidence** [employee_referral.py L50–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L50-L80) `create_job_applicant`; [employee_referral.json L81–92](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.json#L81-L92) `<module>`; [job_applicant.json L60–68](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_applicant/job_applicant.json#L60-L68) `<module>`; [document.py L3262–3290](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3262-L3290) `Document._validate_selects`
 
 ---
 
@@ -1444,7 +1506,11 @@ With a `parent_goal` that exists, the goal must have the same `employee`, the sa
 
 - Progress is above 100.
 
-**Evidence** [goal.py L79–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L79-L81) `Goal.validate_progress`
+**Edge cases**
+
+- A negative `progress` is refused by the framework because the field is declared non-negative.
+
+**Evidence** [goal.py L79–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L79-L81) `Goal.validate_progress`; [document.py L1133–1139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1133-L1139) `Document._validate_non_negative`; [document.py L1119–1139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1119-L1139) `Document._validate_non_negative`
 
 ---
 
@@ -1467,6 +1533,10 @@ An Archived or Closed goal keeps its status. Otherwise progress 0 gives Pending,
 `state` · trigger `on_update` · applies to Goal · confidence high
 
 After a save the tree positions are maintained. For a goal that existed before: if the `kra` of a group goal changed, the `kra` of its direct children is overwritten by a database update without their validation, and the user is told; if the `parent_goal` changed, the old parent progress is refreshed. Then the current parent progress and the linked appraisal are refreshed.
+
+**Edge cases**
+
+- Only direct children are realigned; goals further down keep their old key result area. A change of appraisal cycle or employee on a parent is not copied to its children.
 
 **Evidence** [goal.py L33–46](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L33-L46) `Goal.on_update`; [goal.py L93–99](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L93-L99) `Goal.update_kra_in_child_goals`
 
@@ -1500,6 +1570,10 @@ parent progress = round(avg(progress of non-archived children), p)
 
 When the goal has an `appraisal_cycle` and an Appraisal exists for the employee and cycle, that appraisal's goal scores are recomputed and written. The appraisal is not filtered by document status.
 
+**Edge cases**
+
+- Only the appraisal of the current employee and cycle is refreshed, so after a goal is moved to another employee or cycle the earlier appraisal keeps its old figures until it is next saved.
+
 **Evidence** [goal.py L125–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L125-L134) `Goal.update_goal_progress_in_appraisal`
 
 ---
@@ -1510,9 +1584,15 @@ When the goal has an `appraisal_cycle` and an Appraisal exists for the employee 
 
 `state` · trigger `on_trash, after_delete` · applies to Goal · confidence high
 
-Deletion updates the tree and allows a root node to be deleted. After deletion the parent progress and the appraisal scores are recomputed.
+Deletion updates the tree and allows a root node to be deleted. After deletion the parent progress and the appraisal scores are recomputed. Deletion is refused while the goal still has child goals. The tree update ends by reloading the record, which restores `parent_goal` before the parent progress is recomputed.
 
-**Evidence** [goal.py L48–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L48-L49) `Goal.on_trash`; [goal.py L51–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L51-L53) `Goal.after_delete`
+**Refused when**
+
+- The goal has child goals.
+
+**Evidence** [goal.py L48–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L48-L49) `Goal.on_trash`; [goal.py L51–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L51-L53) `Goal.after_delete`; [nestedset.py L340–344](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L340-L344) `NestedSet.on_trash`; [nestedset.py L352–357](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L352-L357) `NestedSet.validate_if_child_exists`; [nestedset.py L61–65](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L61-L65) `update_nsm`; [goal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L16-L17) `<module>`
+
+**Tests cited** `TestGoal.test_update_parent_progress_on_goal_deletion`
 
 ---
 
@@ -1546,13 +1626,13 @@ For each group node with direct children, the node shows how many of them have s
 
 `permission` · trigger `called-by:update_progress, update_status` · applies to Goal · confidence high
 
-Users with the role System Manager, HR Manager or HR User may change any goal. Others may change only goals whose employee is linked to their own user.
+The roles that may change the progress or status of any goal are fixed in the constant `HR_ROLES`: System Manager, HR Manager and HR User. A user holding none of them may change only goals whose employee record has that user in `user_id`, and is otherwise refused with a permission error.
 
 **Refused when**
 
 - A user without those roles changes another employee's goal; a permission error is raised.
 
-**Evidence** [goal.py L207–217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L207-L217) `validate_goal_access`; [goal.py L204–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L204-L204) `<module>`
+**Evidence** [goal.py L207–217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L207-L217) `validate_goal_access`; [goal.py L204–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L204-L204) `<module>`; [goal.py L204–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L204-L204) `<module>`; [goal.py L207–217](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L207-L217) `validate_goal_access`
 
 ---
 
@@ -1576,7 +1656,11 @@ After the access check, `progress` is set to the given value and the goal saved 
 
 Goals may be passed as a list or a JSON text. For each goal the access check runs, `status` is set to the given value, Completed also sets `progress` to 100, and the goal is saved with mandatory checks skipped. A blank status makes the save derive it from progress again. The first failure stops the loop.
 
-**Evidence** [goal.py L232–247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L232-L247) `update_status`
+**Refused when**
+
+- The given status is not one of the options of the goal status field when the goal is saved.
+
+**Evidence** [goal.py L232–247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L232-L247) `update_status`; [document.py L3262–3290](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3262-L3290) `Document._validate_selects`
 
 ---
 
@@ -1610,21 +1694,17 @@ Saving applies the employee naming choice, checks the retirement age, and, unles
 
 `automation` · trigger `validate` · applies to HR Settings · confidence high
 
-When `emp_created_by` is Naming Series, the Employee `naming_series` field is shown and made mandatory, employees without a series get the default one, and `employee_number` is made optional and hidden. Otherwise `naming_series` is made optional and hidden.
+Every save of HR Settings applies the employee naming choice to Employee. When `emp_created_by` is Naming Series, the Employee `naming_series` field is shown and made mandatory, employees with an empty series get the default one, and `employee_number` is made optional and hidden. For any other value `naming_series` is made optional and hidden, `employee_number` is shown and made mandatory, and every employee with an empty `employee_number` gets the record name written into it directly in the database.
 
 **Settings**
 
-- `emp_created_by` switches the behaviour.
+- HR Settings `emp_created_by`: the value Naming Series selects series numbering; any other value selects the employee number.
 
 **Edge cases**
 
 - A missing default series is ignored.
 
-**Open questions**
-
-- In the other modes the settings of `employee_number` made earlier are not restored by these lines.
-
-**Evidence** [hr_settings.py L35–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L35-L43) `HRSettings.set_naming_series`; [naming.py L9–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L38) `set_by_naming_series`
+**Evidence** [hr_settings.py L35–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L35-L43) `HRSettings.set_naming_series`; [naming.py L9–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L9-L38) `set_by_naming_series`; [naming.py L34–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/naming.py#L34-L48) `set_by_naming_series`
 
 ---
 
@@ -1676,33 +1756,17 @@ The warning gives the two dates and stops the save with a validation error, exce
 
 ---
 
-<a id="h-recruit-perf-357"></a>
-
-### H-RECRUIT-PERF-357 · HR Settings: proceed flag
-
-`state` · trigger `api:set_proceed_with_frequency_change` · applies to HR Settings · confidence high
-
-This callable sets an in memory flag so that the next validation skips the frequency check once. It has no permission check of its own.
-
-**Porting notes**
-
-- The flag is per server process and shared between users.
-
-**Evidence** [hr_settings.py L105–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L105-L108) `set_proceed_with_frequency_change`; [hr_settings.py L16–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.py#L16-L24) `HRSettings.validate`
-
----
-
 <a id="h-recruit-perf-358"></a>
 
 ### H-RECRUIT-PERF-358 · Interview: one submitted interview per applicant and type
 
 `validation` · trigger `validate` · applies to Interview · confidence high
 
-Saving is refused when a submitted Interview already exists for the same `job_applicant` and `interview_type`.
+Saving is refused when a submitted Interview (`docstatus` 1) already exists for the same `job_applicant` and `interview_type`. Draft and cancelled interviews do not count, so several drafts and any number of cancelled ones can exist for the same pair; once one of them is submitted, the next validation of another is refused. The message names the submitted interview and the applicant.
 
 **Refused when**
 
-- A submitted interview exists for the applicant and type.
+- A submitted interview already exists for the same applicant and interview type; the user is told an applicant cannot sit the same interview type twice and is shown the existing interview.
 
 **Evidence** [interview.py L46–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L46-L48) `Interview.validate`; [interview.py L58–72](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L58-L72) `Interview.validate_duplicate_interview`
 
@@ -1737,5 +1801,58 @@ Only an interview with `status` Cleared or Rejected can be submitted. After subm
 - The status is neither Cleared nor Rejected.
 
 **Evidence** [interview.py L50–56](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L50-L56) `Interview.on_submit`
+
+---
+
+<a id="h-recruit-perf-361"></a>
+
+### H-RECRUIT-PERF-361 · Interview: offer to update the applicant
+
+`automation` · trigger `on_submit` · applies to Interview · confidence high
+
+Cleared maps to the applicant status Accepted and Rejected to Rejected. A message with a button offers to set that status on the applicant; nothing changes unless the user clicks it. Other statuses show nothing.
+
+**Evidence** [interview.py L87–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L87-L104) `Interview.show_job_applicant_update_dialog`; [interview.py L106–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L106-L108) `Interview.get_job_applicant_status`
+
+---
+
+<a id="h-recruit-perf-362"></a>
+
+### H-RECRUIT-PERF-362 · Interview: rescheduling
+
+`state` · trigger `api:reschedule_interview` · applies to Interview · confidence high
+
+The user needs write permission and the interview must be a draft. If date and both times equal the current ones, only a message is shown. Otherwise the three values are written directly to the database, without the document validation, and open forms are notified.
+
+**Refused when**
+
+- The interview is not a draft.
+
+**Edge cases**
+
+- `reminded` is not reset, so an already reminded interview gets no new reminder.
+- Because validation is skipped, nothing on the server checks the new date and times, for example that `to_time` is after `from_time`.
+
+**Evidence** [interview.py L111–159](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L111-L159) `Interview.reschedule_interview`
+
+---
+
+<a id="h-recruit-perf-363"></a>
+
+### H-RECRUIT-PERF-363 · Interview: reschedule notice
+
+`integration` · trigger `api:reschedule_interview` · applies to Interview · confidence high
+
+After rescheduling, an email with the old and new date and times is sent to all interviewers and the applicant email address. A sending failure is only reported and does not undo the change.
+
+**Refused when**
+
+- Rescheduling a non-draft interview is refused before any mail.
+
+**Edge cases**
+
+- No sender is given for this mail. Only the sending is protected: an error while building the recipient list is raised.
+
+**Evidence** [interview.py L111–159](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L111-L159) `Interview.reschedule_interview`; [interview.py L171–184](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/interview/interview.py#L171-L184) `get_recipients`
 
 ---

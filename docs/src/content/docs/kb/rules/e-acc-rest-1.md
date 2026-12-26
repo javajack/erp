@@ -1,6 +1,6 @@
 ---
 title: "E-ACC-REST: rules 001 to 122"
-description: "Rule catalogue for Remaining accounting documents and helpers, part 1 of 2."
+description: "Rule catalogue for Remaining accounting documents and helpers, part 1 of 1."
 sidebar:
   hidden: true
 tableOfContents: false
@@ -8,7 +8,7 @@ pagefind: true
 ---
 
 
-Part 1 of 2 for [Remaining accounting documents and helpers](/kb/accounting/e-acc-rest/). Source: `frappe/erpnext` at `3eb2a9435466`.
+Part 1 of 1 for [Remaining accounting documents and helpers](/kb/accounting/e-acc-rest/). Source: `frappe/erpnext` at `3eb2a9435466`.
 
 <a id="e-acc-rest-001"></a>
 
@@ -237,7 +237,7 @@ Remove `link_doctype` and `link_name` from the remaining filters. If either valu
 
 ### E-ACC-REST-010 · Resolve and render a company shipping address
 
-`integration` · trigger `api:erpnext.accounts.custom.address.get_shipping_address` · applies to Address · confidence high
+`integration` · trigger `api:erpnext.accounts.custom.address.get_shipping_address` · applies to Address, Company · confidence high
 
 Require select permission on the named Company. Retrieve all fields of company-owned addresses (`is_your_company_address` equal to 1) linked by Dynamic Link to that Company without checking address list permissions. With no requested address require `is_shipping_address` equal to 1. With a requested address, restrict by name only if a Dynamic Link has that parent and the company as `link_name`. Use the first match by descending creation, returning its name and restricted-globals rendering using the country template or default. Return no value if none match.
 

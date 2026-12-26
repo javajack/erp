@@ -1,0 +1,1759 @@
+{
+ "package": "E-MFG-WO",
+ "round": 3,
+ "population": {
+  "rules": 470,
+  "money_rules": 154,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-MFG-WO-103",
+   "package": "E-MFG-WO",
+   "title": "Hour rate of a corrective card",
+   "kind": "defaulting",
+   "applies_to": [
+    "Job Card",
+    "Workstation"
+   ],
+   "trigger": "validate",
+   "statement": "A corrective card keeps its rate, including a manual one, until the workstation differs from the previously saved one. For a first save the previous workstation is that of the amended card, else of the card being corrected. On a change the new workstation's rate is taken.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.set_hour_rate",
+     "start": 211,
+     "end": 214,
+     "anchors": [
+      "set_corrective_hour_rate",
+      "is_corrective_job_card",
+      "set_hour_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.set_corrective_hour_rate",
+     "start": 227,
+     "end": 236,
+     "anchors": [
+      "manual",
+      "rate",
+      "until"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-439",
+   "package": "E-MFG-WO",
+   "title": "Creating job cards on request",
+   "kind": "automation",
+   "applies_to": [
+    "Work Order",
+    "Job Card"
+   ],
+   "trigger": "api:erpnext.manufacturing.doctype.work_order.work_order.make_job_card",
+   "statement": "For each chosen operation, its row data is read from the order (BOM falling back to the parent BOM), the quantity validated, then split by batch size into as many job cards as needed, inserting each. No capacity planning is applied, and no explicit permission check precedes the insert.",
+   "conditions": [
+    "The dialog offers operations whose completed plus loss differs from their target and prefills the positive pending quantity"
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "make_job_card",
+     "start": 4030,
+     "end": 4045,
+     "anchors": [
+      "validate_operation_data",
+      "split_qty_based_on_batch_size",
+      "auto_create"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.js",
+     "symbol": "<module>",
+     "start": 409,
+     "end": 420,
+     "anchors": [
+      "selected_rows",
+      "make_job_card"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "The pending quantity checked is the one sent by the client; the server does not recompute it here."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-214",
+   "package": "E-MFG-WO",
+   "title": "Overlapping time logs of the same job card are merged for capacity checks",
+   "kind": "calculation",
+   "applies_to": [
+    "Job Card"
+   ],
+   "trigger": "called-by:JobCard.get_overlap_for",
+   "statement": "Before counting how many workstation slots are taken, time logs are merged per job card. Logs without a card name are kept as they are. For each named card the logs are sorted by From Time, and a log that starts strictly before the previous merged log of the same card ends extends that log to the later To Time. Logs that only touch stay separate.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The caller is the capacity overlap check of the job card, used when the workstation capacity is above 1 (see E-MFG-WO-123, which covers the lane counting)."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "merge_time_logs_per_job_card",
+     "start": 2609,
+     "end": 2618,
+     "anchors": [
+      "merge_time_logs_per_job_card",
+      "time_logs",
+      "from_time"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.has_overlap",
+     "start": 663,
+     "end": 671,
+     "anchors": [
+      "merge_time_logs_per_job_card",
+      "time_logs",
+      "capacity"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/test_job_card.py",
+     "symbol": "TestJobCard.test_two_operators_on_one_card_take_one_workstation_slot"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-466",
+   "package": "E-MFG-WO",
+   "title": "Returning unconsumed materials of a work order",
+   "kind": "automation",
+   "applies_to": [
+    "Work Order",
+    "Stock Entry"
+   ],
+   "trigger": "api:erpnext.manufacturing.doctype.work_order.work_order.make_stock_return_entry",
+   "statement": "Read permission on the order is required. If transferred material remains unconsumed, an unsaved return transfer entry is built for the order's company and BOM with those items and the standard type; otherwise nothing is returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "make_stock_return_entry",
+     "start": 4551,
+     "end": 4570,
+     "anchors": [
+      "get_available_materials",
+      "is_return",
+      "add_transfered_raw_materials_in_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.add_transfered_raw_materials_in_items",
+     "start": 5296,
+     "end": 5299,
+     "anchors": [
+      "get_available_materials"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_non_consumed_material_return_against_work_order"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_return_entry_uses_work_order_company"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-377",
+   "package": "E-MFG-WO",
+   "title": "Applying consumed quantity to reservations",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order",
+    "Stock Reservation Entry"
+   ],
+   "trigger": "called-by:WorkOrder.update_consumed_qty_for_required_items",
+   "statement": "The row's reservations in the given warehouse are processed serial and batch ones first, then oldest first. Submitted ones are taken, plus cancelled ones with a consumed quantity on a Closed order, and unless transfer is skipped only those with a source voucher. Each gets `consumed_qty` set to the smaller of the consumption still left (not below zero) and its `reserved_qty`. A serial and batch reservation on a serial or batch item is then re-matched against the serial numbers and batch quantities issued by the order's submitted consumption entries, and its consumed quantity is replaced by what matched (each entry capped at its own quantity). The amount the reservation ends up holding, rounded to the `consumed_qty` precision, is subtracted before the next one.",
+   "conditions": [],
+   "steps": [
+    "Gather the issued serial numbers and batch quantities of the order's submitted consumption entries from their serial and batch bundles.",
+    "For each reservation, write the consumed quantity.",
+    "For a cancelled reservation, re-match serial and batch entries if it has them, give what is no longer used back to the reservations it was taken from, and recount their delivered quantity and warehouse stock balances.",
+    "For a submitted reservation, re-match serial and batch entries if it has them, then refresh its status, the reserved stock of the Bin and the reserved quantity on the required row."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.update_consumed_qty_in_stock_reservation",
+     "start": 2708,
+     "end": 2756,
+     "anchors": [
+      "consumed_qty",
+      "reservation_based_on",
+      "release_reversed_usage"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "get_row_wise_serial_batch",
+     "start": 4573,
+     "end": 4625,
+     "anchors": [
+      "row_wise_serial_batch",
+      "is_cancelled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py",
+     "symbol": "StockReservationEntry.release_reversed_usage",
+     "start": 264,
+     "end": 283,
+     "anchors": [
+      "give_back_serial_batch",
+      "matched_serial_batch_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py",
+     "symbol": "StockReservationEntry.consume_serial_batch_for_material_transfer",
+     "start": 866,
+     "end": 887,
+     "anchors": [
+      "delivered_qty",
+      "matched_serial_batch_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_consumption_counts_split_batch_once_across_reservations"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_material_consumption_uses_batch_reservation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-424",
+   "package": "E-MFG-WO",
+   "title": "Proportional split of a quantity over rows",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order"
+   ],
+   "trigger": "called-by:distribute_over_rows",
+   "statement": "Each row but the last gets the quantity times its share of total required quantity (zero if the total is zero); the last gets whatever remains. No rounding is applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": "share = qty * row required / total required; last = qty - other shares",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "split_item_qty",
+     "start": 3911,
+     "end": 3918,
+     "anchors": [
+      "required_qty",
+      "remaining_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-058",
+   "package": "E-MFG-WO",
+   "title": "Starting, pausing and resuming from the form",
+   "kind": "integration",
+   "applies_to": [
+    "Job Card",
+    "Employee"
+   ],
+   "trigger": "client",
+   "statement": "Start uses the card's employees or, when it has none, prompts for Active employees, then calls `start_timer` with the current system time. Resume calls `resume_job` and Pause calls `pause_job` with that time.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.js",
+     "symbol": "<module>",
+     "start": 943,
+     "end": 999,
+     "anchors": [
+      "start",
+      "employee",
+      "time"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.js",
+     "symbol": "<module>",
+     "start": 653,
+     "end": 662,
+     "anchors": [
+      "start_timer",
+      "start_time",
+      "employees"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-373",
+   "package": "E-MFG-WO",
+   "title": "Requested quantity on required rows",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order",
+    "Material Request"
+   ],
+   "trigger": "called-by:MaterialRequest.update_requested_qty_in_work_order",
+   "statement": "Each required row stores the quantity of its item requested but not yet transferred: stock quantity less ordered quantity over submitted, not Stopped Material Transfer requests of the order that have no job card. Rows of the same item each show the full item total.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.update_requested_qty_for_required_items",
+     "start": 2589,
+     "end": 2593,
+     "anchors": [
+      "requested_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder._material_request_pending_qty_by_item",
+     "start": 2595,
+     "end": 2613,
+     "anchors": [
+      "ordered_qty",
+      "Material Transfer"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/material_request/material_request.py",
+     "symbol": "MaterialRequest.update_requested_qty_in_work_order",
+     "start": 560,
+     "end": 568,
+     "anchors": [
+      "update_picked_qty_for_required_items"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_requested_qty_tracks_open_material_requests"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-069",
+   "package": "E-MFG-WO",
+   "title": "Choosing the production item and BOM",
+   "kind": "defaulting",
+   "applies_to": [
+    "Work Order",
+    "Item",
+    "BOM"
+   ],
+   "trigger": "client",
+   "statement": "Choosing the item clears the sales order and fills description, stock unit, project, BOM, alternative item flag, transfer basis and item name from the server. A BOM change clears the source warehouse unless the order is from a subcontracting inward order and reloads items and operations; so do changes of quantity and, with a BOM, of the multi level option. A project change re-runs the item lookup only when no BOM is set. Both the item lookup and the reload from the BOM mark the scrap warehouse as mandatory when the server answers that it is required.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.js",
+     "symbol": "<module>",
+     "start": 614,
+     "end": 691,
+     "anchors": [
+      "item",
+      "project",
+      "description"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-017",
+   "package": "E-MFG-WO",
+   "title": "Virtual cost and secondary item rows",
+   "kind": "data-model",
+   "applies_to": [
+    "Work Order Additional Item"
+   ],
+   "trigger": "validate",
+   "statement": "On Work Order Additional Item: `item_code` is a link to Item. `type` is short text. `qty` is a decimal number. `uom` is a link to UOM. `amount` is a money amount. `rate` is a money amount. The record type is virtual: its rows are not stored in a table of their own.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.json",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 30,
+     "anchors": [
+      "item_code",
+      "Item",
+      "type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.json",
+     "symbol": "<module>",
+     "start": 35,
+     "end": 59,
+     "anchors": [
+      "amount",
+      "rate",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.py",
+     "symbol": "WorkOrderAdditionalItem",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "WorkOrderAdditionalItem",
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-293",
+   "package": "E-MFG-WO",
+   "title": "Refreshing a status without overwriting a concurrent change",
+   "kind": "state",
+   "applies_to": [
+    "Work Order"
+   ],
+   "trigger": "called-by:WorkOrder.update_status, release of reservations for subcontract transfers and subcontracting order updates",
+   "statement": "The computed status is saved only if it differs from the one in memory. The stored status is then read with a row lock, and the new value is written only if the stored one still equals the in memory status and is neither Stopped nor Closed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "It relies on a database row lock held until the transaction ends. Reservation release for subcontract transfers and subcontracting order updates use the same method."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.refresh_status",
+     "start": 986,
+     "end": 994,
+     "anchors": [
+      "for_update",
+      "saved_status"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_subcontracting_refreshes_the_saved_work_order_status"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-128",
+   "package": "E-MFG-WO",
+   "title": "Finding a start time",
+   "kind": "calculation",
+   "applies_to": [
+    "Job Card",
+    "Workstation"
+   ],
+   "trigger": "called-by:capacity planning",
+   "statement": "The proposed start is checked for overlap and then moved to working time; both repeat until the working time step no longer moves it.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.place_row_start",
+     "start": 808,
+     "end": 821,
+     "anchors": [
+      "start",
+      "validate_overlap_for_workstation",
+      "align_start_to_working_time"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-431",
+   "package": "E-MFG-WO",
+   "title": "Matching a row to a BOM item",
+   "kind": "data-model",
+   "applies_to": [
+    "Work Order",
+    "BOM"
+   ],
+   "trigger": "called-by:is_edited_item",
+   "statement": "BOM items are looked up by item and operation, then item and operation row, then item code alone; the first hit wins.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "find_bom_item",
+     "start": 3939,
+     "end": 3942,
+     "anchors": [
+      "operation_row_id",
+      "item_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-469",
+   "package": "E-MFG-WO",
+   "title": "Restoring customer material to work orders after a return is cancelled",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Reservation Entry",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "on_cancel of a Return Raw Material to Customer Stock Entry",
+   "statement": "When a return entry is cancelled, work order reservations from those inward rows are raised back by the smallest of the gap to their original quantity, the inward row's free reserved quantity and the returned quantity, rounded, newest first.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "restore_inward_reservations",
+     "start": 4652,
+     "end": 4670,
+     "anchors": [
+      "voucher_qty",
+      "free_qty",
+      "return_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "SubcontractingInwardController.get_inward_row_qty",
+     "start": 1219,
+     "end": 1224,
+     "anchors": [
+      "scio_detail",
+      "transfer_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_inward_controller.py",
+     "symbol": "<module>",
+     "start": 1211,
+     "end": 1214,
+     "anchors": [
+      "restore_inward_reservations"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-041",
+   "package": "E-MFG-WO",
+   "title": "Work Order Operation table settings",
+   "kind": "data-model",
+   "applies_to": [
+    "Work Order Operation"
+   ],
+   "trigger": "validate",
+   "statement": "Work Order Operation is a child table: its rows exist only inside a parent document and it declares no role permissions of its own. Its default sort is `creation` descending. Changes are tracked (`track_changes`).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json",
+     "symbol": "<module>",
+     "start": 336,
+     "end": 336,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json",
+     "symbol": "<module>",
+     "start": 345,
+     "end": 346,
+     "anchors": [
+      "creation",
+      "sort_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json",
+     "symbol": "<module>",
+     "start": 348,
+     "end": 348,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order_operation/work_order_operation.py",
+     "symbol": "WorkOrderOperation",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "WorkOrderOperation",
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-270",
+   "package": "E-MFG-WO",
+   "title": "Fixed time flags read from BOM operations",
+   "kind": "data-model",
+   "applies_to": [
+    "Work Order"
+   ],
+   "trigger": "called-by:WorkOrder.scale_saved_operation_time",
+   "statement": "The fixed time flags are read from the operation rows of all BOMs used by the order's operations, in row order, and grouped by BOM and operation name, so repeated operations keep separate flags.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.get_fixed_time_flags",
+     "start": 618,
+     "end": 628,
+     "anchors": [
+      "fixed_time",
+      "BOM Operation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-151",
+   "package": "E-MFG-WO",
+   "title": "Overproduction hint in refusals",
+   "kind": "report",
+   "applies_to": [
+    "Job Card"
+   ],
+   "trigger": "called-by:quantity refusals",
+   "statement": "When semi-finished goods are not tracked and a tolerance is set, quantity refusals add the largest completed quantity allowed for this cycle, net of what was already processed.",
+   "conditions": [],
+   "steps": [],
+   "formula": "allowed = with_overproduction(processed_qty + for_quantity) - processed_qty",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.get_overproduction_hint",
+     "start": 1261,
+     "end": 1273,
+     "anchors": [
+      "for_quantity",
+      "processed_qty",
+      "get_qty_with_overproduction"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-357",
+   "package": "E-MFG-WO",
+   "title": "Generating required items from the BOM",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order",
+    "BOM"
+   ],
+   "trigger": "called-by:WorkOrder.validate",
+   "statement": "With a BOM and a quantity, the BOM items scaled to the order quantity (exploded when multi level is on) become the required rows, ordered by BOM row position, rows without one last. Each carries rate, amount as rate times quantity, operation (the single operation of the order when the item has none), unit, flags and operation row. Rows are cleared first unless only quantities are being reset. An empty project is filled from the item.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Without a BOM or with zero quantity, a full rebuild leaves no required rows."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.set_required_items",
+     "start": 2212,
+     "end": 2248,
+     "anchors": [
+      "get_bom_items_as_dict",
+      "reset_only_qty",
+      "required_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.set_required_items",
+     "start": 2263,
+     "end": 2276,
+     "anchors": [
+      "include_item_in_manufacturing",
+      "project"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-384",
+   "package": "E-MFG-WO",
+   "title": "Source operations that keep their own time",
+   "kind": "data-model",
+   "applies_to": [
+    "BOM",
+    "Operation"
+   ],
+   "trigger": "called-by:WorkOrder.get_bom_operation_rows",
+   "statement": "An operation of the order's BOM keeps its own time if it is fixed time, or if its operation creates job cards by batch size and it has a batch size.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.get_source_bom_operations",
+     "start": 2835,
+     "end": 2857,
+     "anchors": [
+      "fixed_time",
+      "create_job_card_based_on_batch_size",
+      "keeps_own_time"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-145",
+   "package": "E-MFG-WO",
+   "title": "Unsubmitted or rejected inspection",
+   "kind": "validation",
+   "applies_to": [
+    "Job Card",
+    "Quality Inspection",
+    "Stock Settings"
+   ],
+   "trigger": "submit",
+   "statement": "For a required inspection: if it is not submitted, the card is refused when `action_if_quality_inspection_is_not_submitted` is Stop, else an orange alert is shown. If submitted and Rejected, it is refused when `action_if_quality_inspection_is_rejected` is Stop, else warned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings `action_if_quality_inspection_is_not_submitted` and `action_if_quality_inspection_is_rejected`, each Stop (default) or Warn"
+   ],
+   "errors": [
+    "Inspection is not submitted.",
+    "Inspection is rejected."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A cancelled inspection counts as not submitted."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.validate_inspection",
+     "start": 1123,
+     "end": 1185,
+     "anchors": [
+      "action_if_quality_inspection_is_not_submitted",
+      "action_if_quality_inspection_is_rejected",
+      "quality_inspection"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_settings/stock_settings.json",
+     "symbol": "<module>",
+     "start": 133,
+     "end": 137,
+     "anchors": [
+      "action_if_quality_inspection_is_not_submitted",
+      "Stop"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_settings/stock_settings.json",
+     "symbol": "<module>",
+     "start": 269,
+     "end": 274,
+     "anchors": [
+      "action_if_quality_inspection_is_rejected",
+      "Stop"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-008",
+   "package": "E-MFG-WO",
+   "title": "Work order operating cost fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Work Order"
+   ],
+   "trigger": "validate",
+   "statement": "On Work Order: `planned_operating_cost` is a money amount (read-only). `actual_operating_cost` is a money amount (read-only; not copied to duplicates or amendments). `additional_operating_cost` is a money amount (not copied to duplicates or amendments). `corrective_operation_cost` is a money amount (read-only; editable after submission; not copied to duplicates or amendments). `total_operating_cost` is a money amount (read-only; not copied to duplicates or amendments). The money fields are in the default currency of the company.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.json",
+     "symbol": "<module>",
+     "start": 385,
+     "end": 406,
+     "anchors": [
+      "planned_operating_cost",
+      "company",
+      "actual_operating_cost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.json",
+     "symbol": "<module>",
+     "start": 411,
+     "end": 418,
+     "anchors": [
+      "total_operating_cost",
+      "company",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.json",
+     "symbol": "<module>",
+     "start": 565,
+     "end": 575,
+     "anchors": [
+      "corrective_operation_cost",
+      "company",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder",
+     "start": 119,
+     "end": 119,
+     "anchors": [
+      "WorkOrder",
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-150",
+   "package": "E-MFG-WO",
+   "title": "Quantity reconciliation at submit",
+   "kind": "validation",
+   "applies_to": [
+    "Job Card"
+   ],
+   "trigger": "submit",
+   "statement": "Except for semi-finished subcontracted cards, and with a non-zero `for_quantity`, completed plus process loss plus pending must equal it at total completed precision, unless the excess is within the allowed overproduction.",
+   "conditions": [],
+   "steps": [],
+   "formula": "total_completed_qty + process_loss_qty + pending_qty = for_quantity",
+   "settings": [],
+   "errors": [
+    "Quantities do not add up to the quantity to manufacture."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.validate_time_logs_present",
+     "start": 1236,
+     "end": 1259,
+     "anchors": [
+      "precision",
+      "total_completed_qty",
+      "process_loss_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard",
+     "start": 1219,
+     "end": 1221,
+     "anchors": [
+      "is_subcontracted"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-066",
+   "package": "E-MFG-WO",
+   "title": "Job card list and calendar views",
+   "kind": "report",
+   "applies_to": [
+    "Job Card"
+   ],
+   "trigger": "client",
+   "statement": "The list shows drafts with their status, coloured by status (Work In Progress orange, Completed green, Cancelled red, Material Transferred blue, Partially Transferred yellow, Open red, others blue; empty means Open). The calendar uses the time log times through `get_job_details` with an employee filter; the Gantt view uses expected start and end dates.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card_list.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 19,
+     "anchors": [
+      "Work",
+      "Progress",
+      "orange"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card_calendar.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 32,
+     "anchors": [
+      "calendar",
+      "start",
+      "employee"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-326",
+   "package": "E-MFG-WO",
+   "title": "Preparing and inserting a job card with capacity planning",
+   "kind": "automation",
+   "applies_to": [
+    "Work Order",
+    "Job Card"
+   ],
+   "trigger": "called-by:WorkOrder.create_job_card",
+   "statement": "Tentative operation times are set and the job card is inserted. With capacity planning, the operation's planned start and end are replaced by the first and last scheduled time log of the card; if that end is more days after the order's planned start than the planning horizon, submission is refused, else the operation row is saved. Without capacity planning the tentative times are not saved on the operation row by this step, although they still feed the order's planned end date.",
+   "conditions": [
+    "The horizon check applies only with capacity planning"
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Manufacturing Settings `capacity_planning_for_days`: horizon; a default constant applies when zero"
+   ],
+   "errors": [
+    "No time slot for the operation falls within the planning horizon; the user is told to increase it"
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The most recent user message is removed before the refusal, to hide the card creation notice."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.prepare_data_for_job_card",
+     "start": 1611,
+     "end": 1635,
+     "anchors": [
+      "enable_capacity_planning",
+      "scheduled_time_logs",
+      "CapacityError"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py",
+     "symbol": "get_capacity_planning_days",
+     "start": 87,
+     "end": 91,
+     "anchors": [
+      "capacity_planning_for_days",
+      "DEFAULT_CAPACITY_PLANNING_DAYS"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "create_job_card",
+     "start": 4248,
+     "end": 4259,
+     "anchors": [
+      "ignore_mandatory",
+      "schedule_time_logs"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-186",
+   "package": "E-MFG-WO",
+   "title": "Maximum completable quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "Job Card"
+   ],
+   "trigger": "onload of a draft card",
+   "statement": "When a draft Job Card is opened, the system computes how much more it may complete given the operations before it. There is no limit for corrective cards, cards without Work Order or sequence number, or cards with no earlier operation. Otherwise the smallest completed quantity of the earlier operations (their manufactured quantity when semi finished goods are tracked) is taken, less what this operation has used, rounded to the precision of `total_completed_qty`. With tracking, used is the submitted completed total plus this card's completed quantity; without it, used also includes the submitted cards' process loss. The completion dialog proposes no more than this value, floored at zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": "without tracking: max = min(previous completed_qty) - (submitted completed + submitted loss + this total_completed_qty)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The result can be negative; the form floors it at zero.",
+    "This card's own process loss is not subtracted."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.get_max_completable_qty",
+     "start": 2044,
+     "end": 2060,
+     "anchors": [
+      "get_max_completable_qty",
+      "get_operation_input_qty",
+      "total_completed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.get_operation_input_qty",
+     "start": 2062,
+     "end": 2065,
+     "anchors": [
+      "get_operation_input_qty",
+      "total_completed_qty",
+      "completed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.onload",
+     "start": 163,
+     "end": 164,
+     "anchors": [
+      "get_max_completable_qty",
+      "max_completable_qty",
+      "set_onload"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.js",
+     "symbol": "<module>",
+     "start": 1157,
+     "end": 1164,
+     "anchors": [
+      "max_completable_qty",
+      "get_completable_qty",
+      "__onload"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/test_job_card.py",
+     "symbol": "TestJobCard.test_max_completable_qty_excludes_process_loss_of_operation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/test_job_card.py",
+     "symbol": "TestJobCard.test_completion_qty_capped_by_previous_operation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-253",
+   "package": "E-MFG-WO",
+   "title": "Non stock cost items shown from the BOM",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order"
+   ],
+   "trigger": "onload",
+   "statement": "The additional cost table of a Work Order lists the BOM's items that are not stock items and not phantom items. Each quantity is scaled from the BOM quantity to the ordered quantity, and the amount is the company currency rate times that scaled quantity. No rounding is applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": "qty = item qty / bom_qty * qty; amount = base_rate * qty",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.non_stock_items",
+     "start": 292,
+     "end": 309,
+     "anchors": [
+      "is_stock_item",
+      "is_phantom_item",
+      "base_rate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_non_stock_items_shown_in_work_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-454",
+   "package": "E-MFG-WO",
+   "title": "Allocating demand over warehouse and operation groups",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order"
+   ],
+   "trigger": "called-by:_allocate_material_demand",
+   "statement": "Each item, source warehouse and operation group gets the smaller of its required quantity times the fraction and its proportional share of the pool, rounded, and never above what remains of the item's demand. Items with no required quantity and zero results are skipped.",
+   "conditions": [],
+   "steps": [],
+   "formula": "group = min(round(min(required * fraction, pool * required / item required)), remaining)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "_allocate_material_demand",
+     "start": 4336,
+     "end": 4348,
+     "anchors": [
+      "pool_share",
+      "remaining_by_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "_allocation_key",
+     "start": 4359,
+     "end": 4361,
+     "anchors": [
+      "operation_row_id",
+      "source_warehouse"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/test_work_order.py",
+     "symbol": "TestWorkOrder.test_material_request_qty_scales_with_requested_qty"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-462",
+   "package": "E-MFG-WO",
+   "title": "Target required quantity used for reservation",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order",
+    "Bin"
+   ],
+   "trigger": "called-by:get_reserved_qty_for_production",
+   "statement": "When the order completes on Manufactured Qty and has process loss, the requirement of a row is `required_qty` times (`qty` plus `process_loss_qty`) divided by `qty`, rounded up when the item's stock unit must be a whole number; otherwise it is the plain required quantity.",
+   "conditions": [],
+   "steps": [],
+   "formula": "required * (qty + loss) / qty",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The round up is applied directly in the database without first trimming floating point noise, unlike the in-document calculation."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "_target_required_qty",
+     "start": 4464,
+     "end": 4478,
+     "anchors": [
+      "process_loss_qty",
+      "Manufactured Qty",
+      "CEIL"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "get_reserved_qty_for_production",
+     "start": 4414,
+     "end": 4417,
+     "anchors": [
+      "must_be_whole_number",
+      "stock_uom"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-417",
+   "package": "E-MFG-WO",
+   "title": "Reloading operations of a saved work order",
+   "kind": "automation",
+   "applies_to": [
+    "Work Order"
+   ],
+   "trigger": "api:erpnext.manufacturing.doctype.work_order.work_order.set_work_order_ops",
+   "statement": "A post only entry point reloads the named order's operations from its BOM and saves it; permission is left to the save.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "set_work_order_ops",
+     "start": 3721,
+     "end": 3725,
+     "anchors": [
+      "set_work_order_operations",
+      "methods"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "No caller was found in the application."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-WO-201",
+   "package": "E-MFG-WO",
+   "title": "Completed, pending and loss quantities must add up to the cycle quantity",
+   "kind": "validation",
+   "applies_to": [
+    "Job Card"
+   ],
+   "trigger": "called-by:JobCard.validate_complete_job_card_qty",
+   "statement": "When a cycle For Quantity is supplied, the completed, pending and process loss quantities are each rounded to the precision of `total_completed_qty`, added, and compared with the rounded cycle quantity. A difference is allowed only as overproduction: the card does not track semi finished goods, the cycle pending quantity is zero, the card's earlier process loss plus the cycle loss is zero, and the processed quantity plus the sum is above the processed quantity plus the cycle quantity but no more than that figure raised by the overproduction percentage (rounded). The processed quantity is that of the chosen sub operation, else the card's total completed quantity plus process loss. Without a cycle For Quantity the check is skipped.",
+   "conditions": [
+    "A nonzero cycle For Quantity was supplied"
+   ],
+   "steps": [],
+   "formula": "allowed when round(for) < round(sum) <= round(for * (1 + percentage / 100)), with processed added to both",
+   "settings": [
+    "Manufacturing Settings `overproduction_percentage_for_work_order`: how far above the cycle total the completion may go."
+   ],
+   "errors": [
+    "The three quantities do not add up to the cycle quantity and the excess is not an allowed overproduction: the user is told all four quantities with the stock unit and, when an overproduction percentage is set and semi finished goods are not tracked, the largest completed quantity allowed."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A shortfall (sum below the cycle quantity) is always refused.",
+    "The workstation screen's completion action sends no cycle For Quantity, so this check does not apply to it."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.validate_completion_qty_split",
+     "start": 2391,
+     "end": 2422,
+     "anchors": [
+      "validate_completion_qty_split",
+      "is_within_overproduction",
+      "total_completed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.get_processed_qty",
+     "start": 2424,
+     "end": 2428,
+     "anchors": [
+      "get_sub_operation_processed_qty",
+      "total_completed_qty",
+      "get_processed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.is_within_overproduction",
+     "start": 398,
+     "end": 408,
+     "anchors": [
+      "is_within_overproduction",
+      "total_completed_qty",
+      "accounted_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.get_qty_with_overproduction",
+     "start": 395,
+     "end": 396,
+     "anchors": [
+      "overproduction_percentage",
+      "get_qty_with_overproduction"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.overproduction_percentage",
+     "start": 390,
+     "end": 393,
+     "anchors": [
+      "overproduction_percentage_for_work_order",
+      "overproduction_percentage",
+      "Manufacturing"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.get_overproduction_hint",
+     "start": 1261,
+     "end": 1273,
+     "anchors": [
+      "overproduction_percentage",
+      "processed_qty",
+      "Manufacturing"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation/workstation.js",
+     "symbol": "<module>",
+     "start": 306,
+     "end": 310,
+     "anchors": [
+      "complete_job_card",
+      "job_card",
+      "this"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/test_job_card.py",
+     "symbol": "TestJobCard.test_completion_qty_split_must_add_up"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/test_job_card.py",
+     "symbol": "TestJobCard.test_completion_within_overproduction_keeps_qty_to_manufacture"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/test_job_card.py",
+     "symbol": "TestJobCard.test_overproduction_is_blocked_with_pending_qty"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+   "symbol": "get_item_details",
+   "start": 3525,
+   "end": 3584,
+   "rule_ids": [
+    "E-MFG-WO-410",
+    "E-MFG-WO-411",
+    "E-MFG-WO-413",
+    "E-MFG-WO-490"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+   "symbol": "JobCard.validate_sequence_id",
+   "start": 1899,
+   "end": 1953,
+   "rule_ids": [
+    "E-MFG-WO-180",
+    "E-MFG-WO-181"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+   "symbol": "get_reserved_qty_for_production",
+   "start": 4406,
+   "end": 4461,
+   "rule_ids": [
+    "E-MFG-WO-460",
+    "E-MFG-WO-461",
+    "E-MFG-WO-462"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+   "symbol": "JobCard.set_required_item",
+   "start": 1064,
+   "end": 1095,
+   "rule_ids": [
+    "E-MFG-WO-138",
+    "E-MFG-WO-140"
+   ]
+  }
+ ]
+}

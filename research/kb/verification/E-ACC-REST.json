@@ -1,14 +1,14 @@
 {
  "package": "E-ACC-REST",
  "source": "erpnext",
- "rules": 122,
+ "rules": 120,
  "by_kind": {
   "permission": 9,
   "validation": 18,
   "defaulting": 15,
   "state": 8,
   "report": 5,
-  "integration": 7,
+  "integration": 5,
   "automation": 12,
   "calculation": 19,
   "data-model": 25,
@@ -17,7 +17,7 @@
  },
  "india_specific": 0,
  "confidence": {
-  "high": 119,
+  "high": 117,
   "medium": 3
  },
  "dispositions": 0,
@@ -30,7 +30,7 @@
  "doctypes": 19,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 407,
+ "citations": 405,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

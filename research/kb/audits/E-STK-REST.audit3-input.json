@@ -1,0 +1,1802 @@
+{
+ "package": "E-STK-REST",
+ "round": 3,
+ "population": {
+  "rules": 158,
+  "money_rules": 40,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-STK-REST-135",
+   "package": "E-STK-REST",
+   "title": "Stock summary of a serial or batch item",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_stock_breakdown",
+   "statement": "For serial items the held serial numbers up to the anchor entry are grouped by rate; for batch items the batch parts are listed. The gap between the ledger value and the parts is computed, and serial labels are filled for parts and gap causes.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "get_stock_summary",
+     "start": 36,
+     "end": 47,
+     "anchors": [
+      "get_serial_summary",
+      "get_batch_parts",
+      "get_stock_gap",
+      "stock_parts"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-122",
+   "package": "E-STK-REST",
+   "title": "Quantity continuity check",
+   "kind": "validation",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "The quantity after a row must equal the previous row quantity after plus the row `actual_qty`, at the quantity precision; otherwise a `qty` problem records the expected and ledger quantities. A `Stock Reconciliation` row without a serial and batch bundle that is not an adjustment entry sets the quantity and is exempt.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/ledger_checks.py",
+     "symbol": "check_qty",
+     "start": 39,
+     "end": 47,
+     "anchors": [
+      "expected",
+      "actual_qty",
+      "is_quantity_reset",
+      "check_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/ledger_checks.py",
+     "symbol": "is_quantity_reset",
+     "start": 50,
+     "end": 55,
+     "anchors": [
+      "Stock Reconciliation",
+      "serial_and_batch_bundle",
+      "is_adjustment_entry",
+      "is_quantity_reset"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-152",
+   "package": "E-STK-REST",
+   "title": "Gap between ledger value and parts",
+   "kind": "calculation",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_stock_breakdown",
+   "statement": "The gap is the ledger `stock_value` of the anchor row minus the sum of the part values; when its absolute value is below 1 no gap is reported. Otherwise the report holds the ledger value, the parts value, the gap, the 5 mismatches with the largest absolute gap as causes, the number of further mismatches, and as explained amount the sum of all mismatch gaps. Batch items have no mismatches, so they show no causes and an explained amount of 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": "gap = ledger value - sum of part values",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "get_stock_gap",
+     "start": 448,
+     "end": 462,
+     "anchors": [
+      "parts_value",
+      "MISMATCHES_SHOWN",
+      "explained",
+      "ROUNDING_GAP"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 12,
+     "anchors": [
+      "ROUNDING_GAP"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "get_stock_summary",
+     "start": 36,
+     "end": 47,
+     "anchors": [
+      "mismatches",
+      "get_batch_parts"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/test_valuation_rate_breakdown.py",
+     "symbol": "TestValuationRateBreakdown.test_serial_that_left_at_a_different_value_explains_the_gap"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/test_valuation_rate_breakdown.py",
+     "symbol": "TestValuationRateBreakdown.test_rounding_sized_gap_is_not_flagged"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-073",
+   "package": "E-STK-REST",
+   "title": "Warehouse wise stock value chart",
+   "kind": "report",
+   "applies_to": [
+    "Dashboard Chart"
+   ],
+   "trigger": "api:erpnext.stock.dashboard_chart_source.warehouse_wise_stock_value.warehouse_wise_stock_value.get",
+   "statement": "The names of non-group warehouses the user can list are collected, filtered by `company` only when the filter is given. `Bin` `stock_value` is then summed per warehouse through a permission-aware list query, over rows of those warehouses with a value above 0, ordered by the total descending and limited to 10. The result has translated warehouse names as labels, one dataset named for stock value and chart type `bar`; with no matching rows the result is an empty list instead of a chart structure. The server applies no default company.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Negative and zero Bin values are excluded before summing."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/dashboard_chart_source/warehouse_wise_stock_value/warehouse_wise_stock_value.py",
+     "symbol": "get",
+     "start": 12,
+     "end": 52,
+     "anchors": [
+      "is_group",
+      "stock_value DESC",
+      "limit_page_length",
+      "group_by"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-149",
+   "package": "E-STK-REST",
+   "title": "When all batches share one rate",
+   "kind": "defaulting",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "Batches share the item rate when the method is `Moving Average` and `do_not_use_batchwise_valuation` of `Stock Settings` is set.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Stock Settings do_not_use_batchwise_valuation"
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "uses_shared_batch_rate",
+     "start": 402,
+     "end": 405,
+     "anchors": [
+      "Moving Average",
+      "do_not_use_batchwise_valuation",
+      "uses_shared_batch_rate"
+     ]
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "tests": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-087",
+   "package": "E-STK-REST",
+   "title": "Reposting requested from the breakdown",
+   "kind": "posting",
+   "applies_to": [
+    "Repost Item Valuation"
+   ],
+   "trigger": "api:erpnext.stock.page.valuation_rate_breakdown.valuation_rate_breakdown.repost_from_entry (POST only)",
+   "statement": "`repost_from_entry` (POST only) refuses a missing or cancelled `Stock Ledger Entry`, then requires read access to the ledger, item and warehouse and create permission on `Repost Item Valuation`. It inserts and submits a repost based on `Item and Warehouse` with the item, warehouse, posting date and posting time of that entry, and returns its name. The company is taken from the warehouse during validation, which also requires write permission. It does not check that the entry has a ledger problem or that no repost is already queued; the repost document applies its own validations.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The ledger entry does not exist or is cancelled.",
+    "No permission to create a repost."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py",
+     "symbol": "repost_from_entry",
+     "start": 61,
+     "end": 85,
+     "anchors": [
+      "is_cancelled",
+      "Item and Warehouse",
+      "submit",
+      "check_access"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py",
+     "symbol": "RepostItemValuation.set_company",
+     "start": 375,
+     "end": 381,
+     "anchors": [
+      "check_permission",
+      "company"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/test_valuation_rate_breakdown.py",
+     "symbol": "TestValuationRateBreakdown.test_repost_needs_permission_to_create_reposts"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/test_valuation_rate_breakdown.py",
+     "symbol": "TestValuationRateBreakdown.test_entry_that_does_not_add_up_is_flagged_and_repost_fixes_it"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-052",
+   "package": "E-STK-REST",
+   "title": "What the stock is made of",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "For pooled views a collapsible section lists the stock parts with quantity, rate and value: first 5 visible, the rest behind a toggle, at most 100 listed with a count of the remainder. A total row sums quantity and value over all parts, listed or not. Parts are labelled as a batch, a group of batches sharing one value, or serial numbers with their count. Below, when quantity is positive, the average per unit is shown with a note that reports show it but deliveries use the value of the batch or serial taken.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 24,
+     "anchors": [
+      "PARTS_SHOWN",
+      "PARTS_LISTED"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1440,
+     "end": 1497,
+     "anchors": [
+      "stock_parts",
+      "reduce",
+      "PARTS_LISTED"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1499,
+     "end": 1533,
+     "anchors": [
+      "shared",
+      "serial",
+      "average_html"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-114",
+   "package": "E-STK-REST",
+   "title": "Replaying the ledger up to one entry",
+   "kind": "calculation",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "The replay starts from a book synchronised to the start row (an empty book when there is none) and processes the history in order, skipping rows that did not exist when the target entry was entered. A row that is uncancelled and not modified after the target was created only resynchronises the book to its stored balance. Every other row is re-applied without a return rate, so earlier returns among them leave at the book rate. The target is applied with its return rate and ends the replay; a target that is never reached yields nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/backdated.py",
+     "symbol": "replay_until",
+     "start": 217,
+     "end": 231,
+     "anchors": [
+      "existed_when_entered",
+      "modified",
+      "sync",
+      "apply"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/backdated.py",
+     "symbol": "make_book",
+     "start": 241,
+     "end": 246,
+     "anchors": [
+      "MovingAverageBook",
+      "QueueBook",
+      "start",
+      "make_book"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/test_valuation_rate_breakdown.py",
+     "symbol": "TestValuationRateBreakdown.test_cancelled_earlier_receipt_is_listed_as_a_change"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-011",
+   "package": "E-STK-REST",
+   "title": "Derived quantities shown on each stock summary row",
+   "kind": "calculation",
+   "applies_to": [
+    "Stock Summary page"
+   ],
+   "trigger": "client",
+   "statement": "For each row the browser computes `actual_or_pending` as projected plus reserved plus reserved for production plus reserved for subcontract quantity, and `pending_qty` as that sum minus `actual_qty` when it is larger, else 0. `total_reserved` is the sum of the three reserved quantities. The bar scale is the largest of `actual_or_pending`, `actual_qty` and `total_reserved` over the rows of the current server response, computed before the extra look-ahead row is removed. The actual and waiting bar widths are whole percentages of that scale, and the waiting part is drawn only when it is above 0. Reserved stock is shown separately; a total reserved bar of zero width is drawn at 5 percent.",
+   "conditions": [],
+   "steps": [],
+   "formula": "pending = max(projected + reserved + reserved for production + reserved for subcontract - actual_qty, 0)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The scale is not carried over between pages (`max_count` of the dashboard stays at 0), so bars of rows loaded by More are not comparable with earlier rows.",
+    "A total reserved share that truncates to 0 percent is also drawn at 5 percent.",
+    "Reserved quantity for production plan is not part of the reserved total or the waiting quantity."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/dashboard/item_dashboard.js",
+     "symbol": "<module>",
+     "start": 149,
+     "end": 180,
+     "anchors": [
+      "actual_or_pending",
+      "pending_qty",
+      "total_reserved",
+      "max_count"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/dashboard/item_dashboard_list.html",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 44,
+     "anchors": [
+      "reserved_stock",
+      "total_reserved",
+      "pending_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/dashboard/item_dashboard.js",
+     "symbol": "<module>",
+     "start": 113,
+     "end": 135,
+     "anchors": [
+      "max_count",
+      "page_length",
+      "splice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-044",
+   "package": "E-STK-REST",
+   "title": "Sentences for issues of batch and serial items",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "For valued-by-part items the total is the absolute value change, and with no parts only quantity and total are given. Serial parts with a rate mismatch give only the total; one serial part gives its rate as the value it came in at, and several say each went out at the value it came in at, with the total. One batch part is described at the batch own value per unit or at the value shared with other batches; several parts give the number of batches and the total.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1024,
+     "end": 1060,
+     "anchors": [
+      "serial_mismatch",
+      "own_rate",
+      "value_change",
+      "parts"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-040",
+   "package": "E-STK-REST",
+   "title": "Mismatch warnings for batches and serial numbers",
+   "kind": "calculation",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "A batch part is flagged when the batch keeps its own rate, the quantity goes out, the quantity before is positive and the outgoing rate differs from value before divided by quantity before. A serial part is flagged when its source rate is known, the quantity goes out and the source rate differs from the outgoing rate. Differences below 0.005 count as equal, and a per unit figure with zero quantity is 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": "batch per unit = value_before / qty_before",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 843,
+     "end": 858,
+     "anchors": [
+      "batch_mismatch",
+      "serial_mismatch"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1389,
+     "end": 1400,
+     "anchors": [
+      "own_rate",
+      "qty_before",
+      "source_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1586,
+     "end": 1588,
+     "anchors": [
+      "value",
+      "qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1775,
+     "end": 1777,
+     "anchors": [
+      "same",
+      "0.005"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-059",
+   "package": "E-STK-REST",
+   "title": "Single row of a dashboard stock entry",
+   "kind": "defaulting",
+   "applies_to": [
+    "Stock Entry"
+   ],
+   "trigger": "api:erpnext.stock.dashboard.item_dashboard.make_stock_entry",
+   "statement": "Exactly one item row is added to the draft with the item, the source and target warehouses, `qty` and `transfer_qty` both equal to the given quantity, `basic_rate` equal to the given rate, `uom` and `stock_uom` both the item stock unit, and `conversion_factor` 1. A missing quantity or rate becomes 0. The server does not check that the quantity is positive, that stock is available or that source and target differ, and it fills no batch or serial number.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A zero or negative quantity is copied onto the draft row unchanged.",
+    "Those checks exist only in the dashboard dialog (E-STK-REST-013)."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/dashboard/item_dashboard.py",
+     "symbol": "make_stock_entry",
+     "start": 25,
+     "end": 66,
+     "anchors": [
+      "transfer_qty",
+      "basic_rate",
+      "conversion_factor",
+      "make_stock_entry"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-034",
+   "package": "E-STK-REST",
+   "title": "Method explanations offered to the user",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "A collapsible guide explains the method. Moving Average: receipts are blended into one rate and issues leave at it, a purchase return leaving at the rate of its receipt. FIFO and LIFO: each receipt is a lot with its own rate, issues take the oldest or newest lot first, and the unit value is that of the lots left. Standard Cost: stock stays at standard cost and purchase differences go to the Purchase Price Variance account. Batch and serial guides say which values are kept per batch or serial number and which are shared. Without a guide for the method nothing is shown.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 552,
+     "end": 590,
+     "anchors": [
+      "guide_key",
+      "batch_shared",
+      "batch_mixed"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 591,
+     "end": 661,
+     "anchors": [
+      "batch_own",
+      "serial",
+      "FIFO",
+      "LIFO"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-074",
+   "package": "E-STK-REST",
+   "title": "Access checks of the quick balance lookup",
+   "kind": "permission",
+   "applies_to": [
+    "Quick Stock Balance"
+   ],
+   "trigger": "api:erpnext.stock.doctype.quick_stock_balance.quick_stock_balance.get_stock_item_details",
+   "statement": "The lookup refuses with a generic permission error unless the user can read `Item`, a warehouse is given and the user permissions cover that warehouse. For a group warehouse every descendant warehouse must also be within the user permissions. No role permission on `Warehouse` or on the `Quick Stock Balance` record itself is checked here.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The user may not read items.",
+    "No warehouse, or the warehouse or one of its descendants is outside the user permissions."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A warehouse name that does not exist fails while its document is loaded."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.py",
+     "symbol": "get_stock_item_details",
+     "start": 42,
+     "end": 52,
+     "anchors": [
+      "has_permission",
+      "has_user_permission",
+      "is_group",
+      "require_user_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/__init__.py",
+     "symbol": "require_user_permission",
+     "start": 235,
+     "end": 238,
+     "anchors": [
+      "_is_within_user_permissions",
+      "_refuse"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/test_quick_stock_balance.py",
+     "symbol": "TestQuickStockBalance.test_warehouse_outside_company_fence_is_refused"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-133",
+   "package": "E-STK-REST",
+   "title": "Reading old serial rows",
+   "kind": "report",
+   "applies_to": [
+    "Stock Ledger Entry"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "Old serial lines and serial totals read the selected old rows that have a non-empty serial text. When at most 50 serial numbers are wanted, the database query keeps only rows with a whole line equal to one of them, and an empty wanted set reads nothing; with more, or with no wanted set, all such rows are read and filtered afterwards. Serial lines are produced only when old data exists for the pair.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The database filter matches line-separated values only, while the splitter also accepts commas, so a comma-separated old value is missed when 50 or fewer serial numbers are filtered in the query."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/legacy.py",
+     "symbol": "get_serial_rows",
+     "start": 147,
+     "end": 163,
+     "anchors": [
+      "SQL_FILTERED_SERIALS",
+      "has_serial",
+      "serial_no",
+      "get_serial_rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/legacy.py",
+     "symbol": "get_serial_lines",
+     "start": 138,
+     "end": 144,
+     "anchors": [
+      "to_lines",
+      "wanted",
+      "get_serial_lines"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/legacy.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "SQL_FILTERED_SERIALS"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/legacy.py",
+     "symbol": "has_serial",
+     "start": 90,
+     "end": 92,
+     "anchors": [
+      "Locate",
+      "serial_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-008",
+   "package": "E-STK-REST",
+   "title": "Stock Summary page filters and sorting",
+   "kind": "report",
+   "applies_to": [
+    "Stock Summary page"
+   ],
+   "trigger": "client",
+   "statement": "The Stock Summary page offers the filters `warehouse`, `item_code` and `item_group`, each pre-filled from the route options. It sorts by `projected_qty` ascending by default and lets the user sort by projected, reserved, reserved for production, for subcontract, for production plan, reserved stock, ordered, requested (`indented_qty`), planned or actual quantity. Any change of filter or sort restarts from row 0 and reloads. Rows are loaded 20 at a time through `get_data` of the item dashboard.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/stock_balance/stock_balance.js",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 43,
+     "anchors": [
+      "warehouse",
+      "item_code",
+      "item_group",
+      "route_options"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/stock_balance/stock_balance.js",
+     "symbol": "<module>",
+     "start": 45,
+     "end": 90,
+     "anchors": [
+      "projected_qty",
+      "indented_qty",
+      "page_length",
+      "get_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-022",
+   "package": "E-STK-REST",
+   "title": "Limits of the backdated-entry and ledger consistency checks",
+   "kind": "data-model",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:set_backdated_details, set_ledger_problems",
+   "statement": "Replaying history to find rates as entered is considered too long when more than `REPLAY_LIMIT` 2000 rows exist. Replay supports `Moving Average`, FIFO and LIFO. The ledger checks treat FIFO and LIFO as queue methods and walk older rows in batches of `WALK_SIZE` 500.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/backdated.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 11,
+     "anchors": [
+      "REPLAY_LIMIT",
+      "MA_METHOD",
+      "QUEUE_CLASSES"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/ledger_checks.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 10,
+     "anchors": [
+      "QUEUE_METHODS",
+      "WALK_SIZE"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-091",
+   "package": "E-STK-REST",
+   "title": "Validation of the batch or serial focus",
+   "kind": "validation",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "Without `batch_no` or `serial_no` there is no focus; `batch_no` takes precedence. The record must belong to the item and be readable by the user. The focus is ignored when the item is not valued by that kind of part. Its label is the batch id or serial number, else the record name.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The batch or serial number does not belong to the item.",
+    "No read permission on the batch or serial number."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py",
+     "symbol": "get_focus",
+     "start": 123,
+     "end": 144,
+     "anchors": [
+      "does not belong",
+      "has_permission",
+      "valued_by",
+      "batch_id"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-105",
+   "package": "E-STK-REST",
+   "title": "Opening and closing balances of a focused view",
+   "kind": "calculation",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "With a focus, every entry with parts is first recomputed (E-STK-REST-104). The opening balance is then the before-figures of the first entry, with no lots, and the focus carries the after quantity, value and rate of the last entry; all are zero with no entries. Ledger problem and repost-start checks are skipped.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py",
+     "symbol": "apply_focus",
+     "start": 147,
+     "end": 164,
+     "anchors": [
+      "opening",
+      "focus_entry",
+      "first",
+      "last"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py",
+     "symbol": "get_valuation_steps",
+     "start": 51,
+     "end": 55,
+     "anchors": [
+      "apply_focus",
+      "set_ledger_problems",
+      "set_repost_start"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/test_valuation_rate_breakdown.py",
+     "symbol": "TestValuationRateBreakdown.test_serial_filter_follows_one_serial_number"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-140",
+   "package": "E-STK-REST",
+   "title": "Reading the history of serial numbers",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "The given serial numbers, de-duplicated, blanks dropped and sorted, are read in batches of 500 from submitted, uncancelled bundle entries of the item and warehouse joined to uncancelled ledger rows, up to the given row (at the same posting time only rows created no later than it). Old-style serial lines are added when at least one serial number is given, and the result is ordered by posting time, creation and line.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "get_serial_history",
+     "start": 125,
+     "end": 134,
+     "anchors": [
+      "create_batch",
+      "legacy",
+      "history_order",
+      "get_serial_history"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "history_order",
+     "start": 137,
+     "end": 138,
+     "anchors": [
+      "posting_datetime",
+      "creation",
+      "idx",
+      "history_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/serial_batch.py",
+     "symbol": "serial_history_query",
+     "start": 141,
+     "end": 160,
+     "anchors": [
+      "docstatus",
+      "posting_datetime",
+      "warehouse",
+      "item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/serial_batch_bundle.py",
+     "symbol": "<module>",
+     "start": 37,
+     "end": 37,
+     "anchors": [
+      "SERIAL_NO_QUERY_BATCH_SIZE"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-027",
+   "package": "E-STK-REST",
+   "title": "Showing older entries",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "When the server reports earlier entries (`has_earlier`), a button loads them by calling `get_valuation_steps` with `before` set to the oldest shown entry and the current batch or serial focus. The older entries are put in front, the opening balance is replaced, and the scroll position stays on the previously oldest entry. A failure shows a short alert.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 289,
+     "end": 309,
+     "anchors": [
+      "load_older",
+      "before",
+      "has_earlier",
+      "opening"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 322,
+     "end": 325,
+     "anchors": [
+      "focus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 701,
+     "end": 710,
+     "anchors": [
+      "older_button",
+      "load_older"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1721,
+     "end": 1733,
+     "anchors": [
+      "step_element",
+      "scrollBy"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-036",
+   "package": "E-STK-REST",
+   "title": "Layout of one ledger entry",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "Each entry shows date and time to the minute, the voucher type (returns relabelled as purchase, subcontracting or sales returns by voucher type), the voucher link, badges and a quantity badge, then a headline, the resulting balance, up to three warning notes and a collapsible calculation. The entry the page was opened from is highlighted and opened; an entry with ledger problems is outlined. The quantity badge reads Stock count or Value change for those kinds and otherwise the signed quantity. The opened entry carries a line saying it was opened from the Stock Ledger. The calculation holds the late-entry line, the parts, the before and after figures, the lots for queue methods, the closing statement and the rate and change explanations. A dot icon marks inward, outward, stock count, value change or return.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 712,
+     "end": 752,
+     "anchors": [
+      "focus",
+      "ledger_problems"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 865,
+     "end": 893,
+     "anchors": [
+      "is_return",
+      "kind",
+      "posting_time"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 910,
+     "end": 930,
+     "anchors": [
+      "is_return",
+      "reconciliation",
+      "revaluation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 754,
+     "end": 769,
+     "anchors": [
+      "toggle_open",
+      "aria-expanded"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 860,
+     "end": 863,
+     "anchors": [
+      "opened_html",
+      "Stock Ledger"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-009",
+   "package": "E-STK-REST",
+   "title": "Clicking an item or warehouse on the dashboard pages",
+   "kind": "integration",
+   "applies_to": [
+    "Stock Summary page",
+    "Warehouse Capacity Summary page"
+   ],
+   "trigger": "client",
+   "statement": "Clicking an item or warehouse name sets the matching page filter and reloads; clicking the value the filter already holds opens that record instead.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The click sets the filter without firing its change handler and does not reset the row offset. After More has been used, the reload therefore asks from the later offset and appends those rows to the list already shown, instead of starting over."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/stock_balance/stock_balance.js",
+     "symbol": "<module>",
+     "start": 92,
+     "end": 108,
+     "anchors": [
+      "setup_click",
+      "set_route",
+      "set_input"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/warehouse_capacity_summary/warehouse_capacity_summary.js",
+     "symbol": "<module>",
+     "start": 104,
+     "end": 119,
+     "anchors": [
+      "setup_click",
+      "set_route",
+      "set_input"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/dashboard/item_dashboard.js",
+     "symbol": "<module>",
+     "start": 113,
+     "end": 117,
+     "anchors": [
+      "start",
+      "empty"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/public/js/frappe/form/controls/data.js",
+     "symbol": "ControlData.set_input",
+     "start": 271,
+     "end": 277,
+     "anchors": [
+      "set_input",
+      "set_formatted_input"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-005",
+   "package": "E-STK-REST",
+   "title": "Quick balance form asks for warehouse and date before an item",
+   "kind": "validation",
+   "applies_to": [
+    "Quick Stock Balance"
+   ],
+   "trigger": "client",
+   "statement": "The lookup needs both `warehouse` and `date`. When the item picker searches, or when `item` or `item_barcode` changes, while either is empty, a message asks for both, the `item` value is cleared and the form is redrawn. Changing `warehouse` or `date` does the same only if an item or barcode is already entered and one of the two required values is empty. The item picker itself applies no filter.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Only `item` is cleared; a typed `item_barcode` stays on the form."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 11,
+     "anchors": [
+      "set_query",
+      "check_warehouse_and_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 33,
+     "anchors": [
+      "check_warehouse_and_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js",
+     "symbol": "<module>",
+     "start": 59,
+     "end": 61,
+     "anchors": [
+      "get_stock_and_item_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js",
+     "symbol": "<module>",
+     "start": 35,
+     "end": 57,
+     "anchors": [
+      "item_barcode",
+      "warehouse",
+      "get_stock_and_item_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "package": "E-STK-REST",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Buying Settings set_valuation_rate_for_rejected_materials: lets rejected-only receipt rows take part of a charge."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "id": "E-STK-REST-159",
+   "title": "Quantity basis of a returned-charge spread when rows have no net amount",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Receipt",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:ReturnChargesService.set_returned_valuation_charges, from the buying controller set_missing_values for a Purchase Receipt or a document with update_stock, which runs on validate except on update after submit",
+   "statement": "When the original rows have no net amount to spread by (E-STK-REST-082), each row is weighted by its `qty`. For a `Purchase Receipt` that is not an internal transfer, and only when `set_valuation_rate_for_rejected_materials` is on, a row with zero `qty` is weighted by its `rejected_qty` instead. When the document being spread is itself a return, a rejected-only row is left at zero weight if its original receipt row accepted quantity or carried no `item_tax_amount`.",
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_chargeable_qty",
+     "start": 1149,
+     "end": 1166,
+     "anchors": [
+      "chargeable_qty",
+      "set_valuation_rate_for_rejected_materials",
+      "rejected_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.get_uncharged_receipt_rows",
+     "start": 1168,
+     "end": 1175,
+     "anchors": [
+      "item_tax_amount",
+      "Purchase Receipt Item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/services/return_charges.py",
+     "symbol": "ReturnChargesService.get_returned_base_share",
+     "start": 62,
+     "end": 63,
+     "anchors": [
+      "_spread_charge_over_items",
+      "charge_per_item"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-043",
+   "package": "E-STK-REST",
+   "title": "Sentences for issues and returns",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "An issue is described as a return against its source, a delivery (Delivery Note or Sales Invoice) or an issue. For pooled items: queue methods list the lots used; Standard Cost names the standard cost; a return at its original rate that differs from the average says it is the rate it came in at; otherwise the current value per unit is named.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1012,
+     "end": 1022,
+     "anchors": [
+      "is_queue",
+      "Standard",
+      "at_original_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1062,
+     "end": 1069,
+     "anchors": [
+      "is_return",
+      "Delivery",
+      "return_link"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1266,
+     "end": 1273,
+     "anchors": [
+      "original_rate",
+      "rate_before"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-041",
+   "package": "E-STK-REST",
+   "title": "Sentences for counts, revaluations and receipts",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "A stock count states the quantity and rate set, adding for queue methods that earlier lots are replaced by one. A revaluation states the value change without units. A receipt states quantity and rate, or the return it receives back against, followed for a return by the rate it went out at, and otherwise by a reason: standard cost, covering negative stock, first stock so the rate is the receipt rate, a new lot under queue methods, or blending with the quantity held. A zero rate receipt is said to add no value.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 942,
+     "end": 966,
+     "anchors": [
+      "qty_after",
+      "rate_after",
+      "value_change"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 992,
+     "end": 1010,
+     "anchors": [
+      "Standard",
+      "qty_before",
+      "original_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-086",
+   "package": "E-STK-REST",
+   "title": "Result envelope of the breakdown",
+   "kind": "report",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "called-by:get_valuation_steps",
+   "statement": "The result carries the item context, warehouse, company, the company `default_currency`, entries, the opening balance, the repost status and an empty focus. The currency defines how values are displayed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.py",
+     "symbol": "make_result",
+     "start": 110,
+     "end": 120,
+     "anchors": [
+      "default_currency",
+      "repost_status",
+      "opening",
+      "make_result"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-001",
+   "package": "E-STK-REST",
+   "title": "Quick Stock Balance is a single, non-submittable lookup form",
+   "kind": "data-model",
+   "applies_to": [
+    "Quick Stock Balance"
+   ],
+   "trigger": "validate",
+   "statement": "`Quick Stock Balance` is a single settings-style record (`issingle`) of the Stock module, not a child table and not submittable, so it holds one set of values. It has quick entry, track changes, a hidden toolbar, copying allowed, grid editing enabled, appears by name in global search and sorts by `creation` in `DESC` order. The form lays out `warehouse`, `date`, `item_barcode` and `item` first, then the item name, description and image, then quantity and value. It declares no naming rule and no status list.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.json",
+     "symbol": "<module>",
+     "start": 100,
+     "end": 140,
+     "anchors": [
+      "issingle",
+      "track_changes",
+      "hide_toolbar",
+      "sort_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 8,
+     "anchors": [
+      "allow_copy",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 91,
+     "anchors": [
+      "frappe.ui.form.on",
+      "Quick Stock Balance",
+      "get_stock_item_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.json",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 22,
+     "anchors": [
+      "field_order",
+      "item_barcode"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-STK-REST-056",
+   "package": "E-STK-REST",
+   "title": "Number and money display on the breakdown page",
+   "kind": "calculation",
+   "applies_to": [
+    "Valuation Rate Breakdown page"
+   ],
+   "trigger": "client",
+   "statement": "Quantities are rounded to 3 decimals and shown without trailing zeros, followed by the stock unit. Money is formatted in the currency sent by the server. Signed values show a plus or minus sign, a signed quantity that rounds to zero shows a dash, and money within 0.005 of zero shows unsigned zero. Two figures are treated as equal when they differ by less than 0.005.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1739,
+     "end": 1769,
+     "anchors": [
+      "flt",
+      "number",
+      "currency",
+      "signed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/page/valuation_rate_breakdown/valuation_rate_breakdown.js",
+     "symbol": "<module>",
+     "start": 1775,
+     "end": 1777,
+     "anchors": [
+      "same",
+      "0.005"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/stock/dashboard/item_dashboard.py",
+   "symbol": "make_stock_entry",
+   "start": 25,
+   "end": 66,
+   "rule_ids": [
+    "E-STK-REST-057",
+    "E-STK-REST-058",
+    "E-STK-REST-059",
+    "E-STK-REST-060"
+   ]
+  },
+  {
+   "path": "erpnext/stock/dashboard_chart_source/warehouse_wise_stock_value/warehouse_wise_stock_value.py",
+   "symbol": "get",
+   "start": 12,
+   "end": 52,
+   "rule_ids": [
+    "E-STK-REST-073",
+    "E-STK-REST-157"
+   ]
+  },
+  {
+   "path": "erpnext/stock/dashboard/item_dashboard.py",
+   "symbol": "get_data",
+   "start": 70,
+   "end": 148,
+   "rule_ids": [
+    "E-STK-REST-061",
+    "E-STK-REST-062",
+    "E-STK-REST-063",
+    "E-STK-REST-064",
+    "E-STK-REST-065"
+   ]
+  },
+  {
+   "path": "erpnext/stock/doctype/quick_stock_balance/quick_stock_balance.py",
+   "symbol": "get_stock_item_details",
+   "start": 42,
+   "end": 71,
+   "rule_ids": [
+    "E-STK-REST-074",
+    "E-STK-REST-075",
+    "E-STK-REST-076"
+   ]
+  }
+ ]
+}

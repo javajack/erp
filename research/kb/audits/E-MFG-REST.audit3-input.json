@@ -1,0 +1,1799 @@
+{
+ "package": "E-MFG-REST",
+ "round": 3,
+ "population": {
+  "rules": 395,
+  "money_rules": 102,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-MFG-REST-246",
+   "package": "E-MFG-REST",
+   "title": "Consumed quantity per material row",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM Variance Report"
+   ],
+   "trigger": "report:BOM Variance Report",
+   "statement": "Consumption is the `transfer_qty` of source-warehouse rows in submitted Manufacture and Material Consumption for Manufacture entries, counted under `original_item` when set. It is shared among rows of the same item in proportion to `required_qty`, the last row taking the remainder.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The split uses the unscaled `required_qty` of the work order rows; when those add up to zero the last row takes everything. Consumption of an item that is on no Work Order Item row is not shown."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py",
+     "symbol": "set_consumed_qty",
+     "start": 134,
+     "end": 144,
+     "anchors": [
+      "set_consumed_qty",
+      "consumed_qty",
+      "get_consumed_qty_by_work_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "get_consumed_qty_by_work_order",
+     "start": 3864,
+     "end": 3886,
+     "anchors": [
+      "get_consumed_qty_by_work_order",
+      "work_orders",
+      "work_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "split_item_qty",
+     "start": 3911,
+     "end": 3918,
+     "anchors": [
+      "split_item_qty",
+      "qty_by_row",
+      "required_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "<module>",
+     "start": 61,
+     "end": 61,
+     "anchors": [
+      "CONSUMPTION_PURPOSES",
+      "Manufacture",
+      "Material"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "split_item_qty",
+     "start": 3912,
+     "end": 3918,
+     "anchors": [
+      "required_qty",
+      "remaining_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "distribute_over_rows",
+     "start": 3890,
+     "end": 3897,
+     "anchors": [
+      "rows_by_item",
+      "split_item_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py",
+     "symbol": "get_data",
+     "start": 83,
+     "end": 91,
+     "anchors": [
+      "get_materials_by_work_order",
+      "required_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-268",
+   "package": "E-MFG-REST",
+   "title": "MRP run order",
+   "kind": "automation",
+   "applies_to": [
+    "Material Requirements Planning Report"
+   ],
+   "trigger": "report:Material Requirements Planning Report",
+   "statement": "The Material Requirements Planning Report refuses a From date later than the To date, builds the rows and chart and then the columns. The run builds the time buckets, reads the schedule demand and the items planned, adds sales forecast demand, loads item data and BOM component trees, reads stock balances, adds sales order demand beyond the schedule, reads open work orders, purchase and subcontracting orders and component sales orders, and finally nets the rows. The quantity precision `qty_precision` is that of the Master Production Schedule Item `planned_qty` field.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "The precision of `planned_qty` comes from the field's own precision if set, else the system default `float_precision`, else 3."
+   ],
+   "errors": [
+    "Refused when the From date is later than the To date; the user is told From Date must be before To Date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The supply, demand and safety-stock state is rebuilt on every run; nothing is stored in any document."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "execute",
+     "start": 29,
+     "end": 35,
+     "anchors": [
+      "validate_date_range",
+      "obj.generate_mrp",
+      "obj.get_columns"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "validate_date_range",
+      "from_field",
+      "from_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "MaterialRequirementsPlanningReport.__init__",
+     "start": 39,
+     "end": 41,
+     "anchors": [
+      "__init__",
+      "self.qty_precision",
+      "frappe.get_precision"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "MaterialRequirementsPlanningReport.generate_mrp",
+     "start": 43,
+     "end": 63,
+     "anchors": [
+      "generate_mrp",
+      "self.fg_items",
+      "self.rm_items"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/meta.py",
+     "symbol": "get_field_precision",
+     "start": 942,
+     "end": 954,
+     "anchors": [
+      "df.precision",
+      "float_precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-023",
+   "package": "E-MFG-REST",
+   "title": "Operation permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Operation"
+   ],
+   "trigger": "validate",
+   "statement": "Manufacturing User and Manufacturing Manager may create, read, write, delete, import, export and share Operations. Only Manufacturing Manager also has the report right.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/operation/operation.json",
+     "symbol": "<module>",
+     "start": 120,
+     "end": 140,
+     "anchors": [
+      "create",
+      "delete",
+      "export"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/operation/operation.py",
+     "symbol": "Operation",
+     "start": 10,
+     "end": 29,
+     "anchors": [
+      "Operation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-161",
+   "package": "E-MFG-REST",
+   "title": "Settings change clears the boot cache",
+   "kind": "automation",
+   "applies_to": [
+    "Manufacturing Settings"
+   ],
+   "trigger": "on_update",
+   "statement": "When `enable_operations_and_job_cards` changed, the cached boot information is deleted immediately and again after the database commit.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py",
+     "symbol": "ManufacturingSettings.on_update",
+     "start": 49,
+     "end": 50,
+     "anchors": [
+      "on_update",
+      "self.clear_boot_cache",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.py",
+     "symbol": "ManufacturingSettings.clear_boot_cache",
+     "start": 65,
+     "end": 68,
+     "anchors": [
+      "clear_boot_cache",
+      "self.has_value_changed",
+      "enable_operations_and_job_cards"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-328",
+   "package": "E-MFG-REST",
+   "title": "Unit conversion factor of an item",
+   "kind": "calculation",
+   "applies_to": [
+    "all transactions"
+   ],
+   "trigger": "called-by:get_purchase_order_item; called-by:get_uom_conversion_factor",
+   "statement": "The conversion factor of a unit for an item is 1.0 when the item code or item is missing or the unit is the stock unit. Otherwise it is taken from the unit conversion table of the item or its template (`variant_of`) with the same stock unit, failing that from the general unit conversion between the two units, and finally 1.0. When both the item and its template define the unit, the definition of the record without variants (the item rather than the template) is taken first.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The report caches the factor per item and unit within a request."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/get_item_details.py",
+     "symbol": "get_conversion_factor",
+     "start": 1883,
+     "end": 1915,
+     "anchors": [
+      "variant_of",
+      "stock_uom",
+      "conversion_factor",
+      "get_uom_conv_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "get_uom_conversion_factor",
+     "start": 1617,
+     "end": 1619,
+     "anchors": [
+      "get_conversion_factor",
+      "uom"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-188",
+   "package": "E-MFG-REST",
+   "title": "After update checks and propagation",
+   "kind": "automation",
+   "applies_to": [
+    "Workstation"
+   ],
+   "trigger": "on_update",
+   "statement": "After saving, working hour overlaps are checked and then BOM Operation rates are updated.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Both steps run on every save, whether or not working hours or the rate changed; a refused overlap undoes the save together with the request."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation/workstation.py",
+     "symbol": "Workstation.on_update",
+     "start": 148,
+     "end": 150,
+     "anchors": [
+      "on_update",
+      "self.validate_overlap_for_operation_timings",
+      "self.update_bom_operation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation/workstation.py",
+     "symbol": "Workstation.on_update",
+     "start": 148,
+     "end": 150,
+     "anchors": [
+      "validate_overlap_for_operation_timings",
+      "update_bom_operation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-146",
+   "package": "E-MFG-REST",
+   "title": "Unticked rows lose their blanket order link",
+   "kind": "defaulting",
+   "applies_to": [
+    "Sales Order",
+    "Quotation",
+    "Purchase Order"
+   ],
+   "trigger": "before_validate",
+   "statement": "Before validating a Sales Order, Quotation or Purchase Order, each row without `against_blanket_order` has `blanket_order` and `blanket_order_rate` emptied.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.py",
+     "symbol": "clear_unticked_blanket_orders",
+     "start": 394,
+     "end": 398,
+     "anchors": [
+      "clear_unticked_blanket_orders",
+      "order_doc",
+      "order_doc.get"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "SalesOrder.before_validate",
+     "start": 293,
+     "end": 293,
+     "anchors": [
+      "clear_unticked_blanket_orders",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation/quotation.py",
+     "symbol": "Quotation.before_validate",
+     "start": 142,
+     "end": 145,
+     "anchors": [
+      "before_validate",
+      "self.set_has_unit_price_items",
+      "self.flags.allow_zero_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "PurchaseOrder.before_validate",
+     "start": 214,
+     "end": 216,
+     "anchors": [
+      "self.set_has_unit_price_items",
+      "self.flags.allow_zero_qty",
+      "self.has_unit_price_items"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-102",
+   "package": "E-MFG-REST",
+   "title": "Quality Inspection Summary filters",
+   "kind": "report",
+   "applies_to": [
+    "Quality Inspection Summary report"
+   ],
+   "trigger": "client",
+   "statement": "The report requires `from_date` (default 12 months ago) and `to_date` (default today) and offers `status` (Accepted or Rejected), `item_code` and `inspected_by`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 40,
+     "anchors": [
+      "frappe.query_reports",
+      "from_date",
+      "frappe.datetime.add_months"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-175",
+   "package": "E-MFG-REST",
+   "title": "Routing operating cost",
+   "kind": "calculation",
+   "applies_to": [
+    "Routing"
+   ],
+   "trigger": "validate",
+   "statement": "After hour rates are resolved, each row `operating_cost` is `hour_rate` times `time_in_mins` divided by 60, rounded to the field precision; missing values count as 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": "operating_cost = round(hour_rate * time_in_mins / 60)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/routing/routing.py",
+     "symbol": "Routing.calculate_operating_cost",
+     "start": 34,
+     "end": 40,
+     "anchors": [
+      "calculate_operating_cost",
+      "self.set_workstation_hour_rates",
+      "operation.operating_cost"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-287",
+   "package": "E-MFG-REST",
+   "title": "MRP bucket view rows",
+   "kind": "calculation",
+   "applies_to": [
+    "Material Requirements Planning Report"
+   ],
+   "trigger": "report:Material Requirements Planning Report",
+   "statement": "Bucket view gives one row per item code, in order of first appearance, keeping the first row's item name, lead time, parent BOM, BOM, indent and capacity, with every bucket starting at zero. Each row's `required_qty` is added to the bucket that contains its `delivery_date` when `bucket_view` is Delivery Date, and its `release_date` for any other value. No rounding is applied.",
+   "conditions": [],
+   "steps": [],
+   "formula": "cell(item, bucket) = sum(required_qty of the item's rows dated inside the bucket)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A quantity whose date lies outside all buckets, for example a release date before the first bucket, is not shown anywhere.",
+    "Separator rows have no item code and form one extra blank row."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "MaterialRequirementsPlanningReport.get_bucket_view_data",
+     "start": 437,
+     "end": 476,
+     "anchors": [
+      "get_bucket_view_data",
+      "new_data",
+      "item_wise_data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-055",
+   "package": "E-MFG-REST",
+   "title": "Blanket Order item entry and terms",
+   "kind": "defaulting",
+   "applies_to": [
+    "Blanket Order"
+   ],
+   "trigger": "client",
+   "statement": "The items grid allows adding several items at once, filling `item_code` and `qty`. When a terms template `tc_name` is chosen, its text is loaded into `terms`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.js",
+     "symbol": "<module>",
+     "start": 76,
+     "end": 86,
+     "anchors": [
+      "onload_post_render",
+      "frm.get_field",
+      "grid.set_multiple_add"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-334",
+   "package": "E-MFG-REST",
+   "title": "Process Loss Report: manufactured and output quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "Process Loss Report"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "Per Manufacture Stock Entry, over its lines flagged `is_finished_item`, the manufactured quantity is the sum of `transfer_qty` of lines whose item is the work order's `production_item`, and the output quantity is the sum of `transfer_qty` of all such lines. Both are summed per work order, with 0 when there are none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An entry whose finished item differs from the work order's `production_item` counts in the output quantity but not in the manufactured quantity."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/process_loss_report.py",
+     "symbol": "get_finished_items",
+     "start": 68,
+     "end": 86,
+     "anchors": [
+      "is_finished_item",
+      "production_item",
+      "transfer_qty",
+      "output_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/process_loss_report.py",
+     "symbol": "get_data",
+     "start": 37,
+     "end": 44,
+     "anchors": [
+      "Coalesce",
+      "produced_qty",
+      "output_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/test_process_loss_report.py",
+     "symbol": "TestProcessLossReport.test_quantities_follow_the_report_dates"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/test_process_loss_report.py",
+     "symbol": "TestProcessLossReport.test_process_loss_value_for_intermediate_operation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-220",
+   "package": "E-MFG-REST",
+   "title": "BOM browser nesting and cycle guard",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "called-by:as_dict",
+   "statement": "Each component node carries the parent BOM quantity and unit and the item's stock. It is expanded only when its sub BOM was loaded and is not already among its ancestors. Quantities are per parent BOM quantity and are not multiplied down the levels.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Any row naming a loaded sub BOM is expanded, whatever its `do_not_explode` or `is_phantom_item` flags."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/page/bom_browser/bom_browser.py",
+     "symbol": "BOMTree.get_children",
+     "start": 136,
+     "end": 151,
+     "anchors": [
+      "get_children",
+      "parent_bom_qty",
+      "parent_bom_uom"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/page/bom_browser/bom_browser.py",
+     "symbol": "BOMTree.get_children",
+     "start": 147,
+     "end": 148,
+     "anchors": [
+      "bom_no",
+      "children"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/page/bom_browser/bom_browser.py",
+     "symbol": "<module>",
+     "start": 30,
+     "end": 31,
+     "anchors": [
+      "is_phantom_item",
+      "do_not_explode"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-339",
+   "package": "E-MFG-REST",
+   "title": "Production Analytics: which work orders are counted",
+   "kind": "report",
+   "applies_to": [
+    "Production Analytics"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "Submitted work orders of the company that the user is permitted to see are read when their `creation` time or their `actual_end_date` lies from the from date to 23:59:59 on the to date.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/production_analytics/production_analytics.py",
+     "symbol": "get_work_orders",
+     "start": 35,
+     "end": 55,
+     "anchors": [
+      "actual_end_date",
+      "creation",
+      "ignore_permissions",
+      "docstatus"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/production_analytics/test_production_analytics.py",
+     "symbol": "TestProductionAnalytics.test_counts_follow_user_permissions"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/production_analytics/test_production_analytics.py",
+     "symbol": "TestProductionAnalytics.test_counts_follow_user_permissions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-275",
+   "package": "E-MFG-REST",
+   "title": "Scheduled sales orders are released from reservations",
+   "kind": "calculation",
+   "applies_to": [
+    "Material Requirements Planning Report"
+   ],
+   "trigger": "report:Material Requirements Planning Report",
+   "statement": "When an `mps` filter is set and that schedule lists sales orders, every submitted line of those orders for a planned or component item gives a pending quantity of `qty` minus `delivered_qty`, times `conversion_factor`. A positive pending quantity is subtracted from the item's summed `reserved_qty` and added to its `projected_qty`. Netting uses neither of these two figures, so this adjustment does not change the free stock or any reported quantity.",
+   "conditions": [
+    "An `mps` filter is set.",
+    "There are items, the schedule lists sales orders and those orders have matching submitted lines.",
+    "The item has a `Bin` balance entry."
+   ],
+   "steps": [],
+   "formula": "pending = (qty - delivered_qty) * conversion_factor; reserved_qty -= pending; projected_qty += pending",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Lines with zero or negative pending quantity are skipped.",
+    "The order lines are not filtered by warehouse or order status."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "MaterialRequirementsPlanningReport.update_mps_data_with_bin_details",
+     "start": 205,
+     "end": 239,
+     "anchors": [
+      "reserved_qty",
+      "projected_qty",
+      "Production Plan Sales Order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "get_free_stock",
+     "start": 1360,
+     "end": 1369,
+     "anchors": [
+      "get_free_stock",
+      "reserved_qty_for_production",
+      "actual_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "MaterialRequirementsPlanningReport.add_bin_details",
+     "start": 558,
+     "end": 564,
+     "anchors": [
+      "get_free_stock",
+      "_bin_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-377",
+   "package": "E-MFG-REST",
+   "title": "Work Order Stock Report: material already in WIP for a line",
+   "kind": "calculation",
+   "applies_to": [
+    "Work Order Stock Report",
+    "Work Order"
+   ],
+   "trigger": "called-by:get_row",
+   "statement": "The quantity of a material line already in work in progress is `transferred_qty` minus `consumed_qty`, not below zero. No separate deduction is made for returned material, because the stored `consumed_qty` of a line already includes the returned quantity.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py",
+     "symbol": "get_in_wip_qty",
+     "start": 85,
+     "end": 86,
+     "anchors": [
+      "transferred_qty",
+      "consumed_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.update_consumed_qty_for_required_items",
+     "start": 2666,
+     "end": 2668,
+     "anchors": [
+      "consumed_qty",
+      "returned_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/work_order_stock_report/test_work_order_stock_report.py",
+     "symbol": "TestWorkOrderStockReport.test_material_in_wip_counts_as_available"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-238",
+   "package": "E-MFG-REST",
+   "title": "BOM components and quantity per unit",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM Stock Analysis report"
+   ],
+   "trigger": "report:BOM Stock Analysis",
+   "statement": "Components come from BOM Explosion Item when `show_exploded_view` is set, else from BOM Item. They are grouped by item, their `stock_qty` summed and divided by the BOM `quantity` (1 when empty or zero). Items without stock show 0. Exploded data is returned as is; direct items have phantom components expanded.",
+   "conditions": [],
+   "steps": [],
+   "formula": "qty_per_unit = sum(stock_qty) / bom_quantity",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Grouping is by item only, so for an item on several rows the description, `bom_no` and `is_phantom_item` come from one of them, not a defined one. The BOM filtered on is not checked for permission or status."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py",
+     "symbol": "get_bom_data",
+     "start": 242,
+     "end": 272,
+     "anchors": [
+      "get_bom_data",
+      "bom_item_table",
+      "show_exploded_view"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py",
+     "symbol": "get_bom_data",
+     "start": 259,
+     "end": 265,
+     "anchors": [
+      "groupby",
+      "is_phantom_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-110",
+   "package": "E-MFG-REST",
+   "title": "BOM browser fields read",
+   "kind": "data-model",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "called-by:module",
+   "statement": "The BOM browser reads for each BOM its item, quantity, UOM, company, status flags including `is_phantom_bom` and the three base costs; for component lines the item, sub-BOM, phantom and do-not-explode flags, quantities, conversion factor and base rate and amount; and for operations the operation, workstation, `time_in_mins`, `base_hour_rate` and `base_operating_cost`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/page/bom_browser/bom_browser.py",
+     "symbol": "<module>",
+     "start": 10,
+     "end": 47,
+     "anchors": [
+      "BOM_FIELDS",
+      "item_name",
+      "is_active"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-128",
+   "package": "E-MFG-REST",
+   "title": "Party item codes copied onto rows",
+   "kind": "defaulting",
+   "applies_to": [
+    "Blanket Order"
+   ],
+   "trigger": "validate",
+   "statement": "For a Selling order the other party's item code comes from Item Customer Detail rows of the listed items whose `customer_name` equals the order customer (`ref_code`). For any other type it comes from Item Supplier rows for the supplier (`supplier_part_no`). When no codes are found nothing changes; when some are found every row is overwritten, rows without a match becoming empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When several reference rows match the same item and party, the rows are read in the default order of the child records and the last one read supplies the code."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.py",
+     "symbol": "BlanketOrder.set_party_item_code",
+     "start": 242,
+     "end": 253,
+     "anchors": [
+      "set_party_item_code",
+      "item_ref",
+      "self.blanket_order_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.py",
+     "symbol": "BlanketOrder.get_customer_items_ref",
+     "start": 255,
+     "end": 265,
+     "anchors": [
+      "get_customer_items_ref",
+      "d.item_code",
+      "frappe._dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.py",
+     "symbol": "BlanketOrder.get_supplier_items_ref",
+     "start": 267,
+     "end": 277,
+     "anchors": [
+      "get_supplier_items_ref",
+      "d.item_code",
+      "frappe._dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.py",
+     "symbol": "BlanketOrder.get_supplier_items_ref",
+     "start": 267,
+     "end": 277,
+     "anchors": [
+      "supplier_part_no",
+      "filters"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-332",
+   "package": "E-MFG-REST",
+   "title": "Process Loss Report: run, filters and columns",
+   "kind": "report",
+   "applies_to": [
+    "Process Loss Report"
+   ],
+   "trigger": "report:Process Loss Report",
+   "statement": "The Process Loss Report refuses a `from_date` later than `to_date` and then lists work order, `production_item`, status, `qty_to_manufacture`, `produced_qty`, `process_loss_qty`, `total_pl_value`, `total_fg_value` and `total_rm_value`, the values being shown as plain numbers. The screen offers company (default the user's), item, work order, and dates defaulting to the start of the year and today. The report is open to the Manufacturing User role only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The from date is after the to date."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The screen marks its filters with a key named `mandatory`; the server code does not check that company or dates are given."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/process_loss_report.py",
+     "symbol": "execute",
+     "start": 19,
+     "end": 25,
+     "anchors": [
+      "validate_date_range",
+      "get_columns",
+      "get_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/process_loss_report.py",
+     "symbol": "get_columns",
+     "start": 98,
+     "end": 151,
+     "anchors": [
+      "total_pl_value",
+      "total_fg_value",
+      "total_rm_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/process_loss_report.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 42,
+     "anchors": [
+      "work_order",
+      "year_start",
+      "get_today"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "from_date",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/process_loss_report.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 27,
+     "anchors": [
+      "roles"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/process_loss_report/test_process_loss_report.py",
+     "symbol": "TestProcessLossReport.test_quantities_follow_the_report_dates"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-269",
+   "package": "E-MFG-REST",
+   "title": "Demand from the Master Production Schedule",
+   "kind": "calculation",
+   "applies_to": [
+    "Material Requirements Planning Report"
+   ],
+   "trigger": "report:Material Requirements Planning Report",
+   "statement": "The report reads the item lines of Master Production Schedules whose `delivery_date` lies between the report's From and To dates (bounds included), ordered by delivery date. Each filter is applied only when given: `warehouse` must equal the schedule's `parent_warehouse` exactly, `mps` selects the schedule and `item_code` the line item. Each line's `planned_qty` is converted to stock units by multiplying it with the conversion factor of the line `uom` for the item (1.0 when the unit is the stock unit or no factor is found).",
+   "conditions": [],
+   "steps": [],
+   "formula": "planned_qty (stock units) = planned_qty * conversion factor(item, uom)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A group warehouse is not expanded to its descendants here, unlike the other reads of the report.",
+    "There is no company or document status filter.",
+    "The rows carry the schedule's parent warehouse but no line warehouse."
+   ],
+   "porting_notes": [
+    "The same read is repeated with other date bounds when forecasts are consumed (rule E-MFG-REST-312)."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "MaterialRequirementsPlanningReport.get_mps_data",
+     "start": 854,
+     "end": 901,
+     "anchors": [
+      "get_mps_data",
+      "from_date",
+      "to_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "get_uom_conversion_factor",
+     "start": 1618,
+     "end": 1619,
+     "anchors": [
+      "get_uom_conversion_factor",
+      "item_code",
+      "get_conversion_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/get_item_details.py",
+     "symbol": "get_conversion_factor",
+     "start": 1887,
+     "end": 1915,
+     "anchors": [
+      "conversion_factor",
+      "variant_of",
+      "get_uom_conv_factor"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/test_material_requirements_planning_report.py",
+     "symbol": "TestMaterialRequirementsPlanningReport.test_mps_qty_in_another_uom_is_ordered_in_that_uom"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-215",
+   "package": "E-MFG-REST",
+   "title": "Enabled workstations of a type",
+   "kind": "report",
+   "applies_to": [
+    "Workstation Type"
+   ],
+   "trigger": "called-by:JobCard scheduling of an operation that names only a workstation type",
+   "statement": "The helper returns the names of enabled workstations (`disabled` 0) of a type, oldest first by creation.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation_type/workstation_type.py",
+     "symbol": "get_workstations",
+     "start": 99,
+     "end": 104,
+     "anchors": [
+      "get_workstations",
+      "workstation_type",
+      "frappe.get_all"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation_type/test_workstation_type.py",
+     "symbol": "TestWorkstationType.test_disabled_workstation_not_picked_for_type_only_operation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-183",
+   "package": "E-MFG-REST",
+   "title": "Derivations before saving a workstation",
+   "kind": "automation",
+   "applies_to": [
+    "Workstation"
+   ],
+   "trigger": "before_save",
+   "statement": "Before saving, a changed `workstation_type` reloads the costs from the type, then the hour rate and total working hours are computed, and a disabled workstation gets status Off. On a new workstation the type counts as changed, so cost rows entered by the user are replaced whenever the type has cost rows of its own.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Re-enabling a disabled workstation does not restore an earlier status; the status stays Off until changed."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation/workstation.py",
+     "symbol": "Workstation.before_save",
+     "start": 89,
+     "end": 95,
+     "anchors": [
+      "before_save",
+      "self.has_value_changed",
+      "workstation_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation/workstation.py",
+     "symbol": "Workstation.disabled_workstation",
+     "start": 97,
+     "end": 99,
+     "anchors": [
+      "disabled_workstation",
+      "self",
+      "self.disabled"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.has_value_changed",
+     "start": 958,
+     "end": 961,
+     "anchors": [
+      "get_doc_before_save",
+      "previous"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation/workstation.py",
+     "symbol": "Workstation._set_data_based_on_workstation_type",
+     "start": 135,
+     "end": 136,
+     "anchors": [
+      "workstation_costs",
+      "data"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-107",
+   "package": "E-MFG-REST",
+   "title": "Blanket Order pricing configuration by order type",
+   "kind": "data-model",
+   "applies_to": [
+    "Blanket Order"
+   ],
+   "trigger": "called-by:module",
+   "statement": "Blanket rates apply to Sales Order, Quotation and Purchase Order. Selling pricing uses the party `customer`, the field `selling_price_list`, the exchange rate kind `for_selling` and Selling Settings. Purchasing uses `supplier`, `buying_price_list`, `for_buying` and Buying Settings. In each case the price list field of the other side is treated as the opposite field.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py",
+     "symbol": "<module>",
+     "start": 16,
+     "end": 37,
+     "anchors": [
+      "BLANKET_RATE_DOCTYPES",
+      "_ORDER_TYPE_CONFIG",
+      "exchange_rate_type"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-070",
+   "package": "E-MFG-REST",
+   "title": "Routing form: BOM filter and sequence column",
+   "kind": "defaulting",
+   "applies_to": [
+    "Routing"
+   ],
+   "trigger": "client",
+   "statement": "In a Routing, the `bom_no` picker of the operations table excludes phantom BOMs (`is_phantom_bom` 0), and the `sequence_id` column is shown in the grid.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/routing/routing.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 25,
+     "anchors": [
+      "frm.set_query",
+      "bom_no",
+      "is_phantom_bom"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-143",
+   "package": "E-MFG-REST",
+   "title": "Orders can only be made for matching types",
+   "kind": "validation",
+   "applies_to": [
+    "Blanket Order"
+   ],
+   "trigger": "api:erpnext.manufacturing.doctype.blanket_order.blanket_order.make_order",
+   "statement": "Making an order requires read permission on the Blanket Order. The requested document type must be allowed for the order type: Sales Order or Quotation for Selling, Purchase Order for Purchasing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the requested document type cannot be made from this order type."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.py",
+     "symbol": "make_order",
+     "start": 341,
+     "end": 350,
+     "anchors": [
+      "make_order",
+      "source_name",
+      "blanket_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/blanket_order/blanket_order.py",
+     "symbol": "<module>",
+     "start": 26,
+     "end": 29,
+     "anchors": [
+      "ORDER_DOCTYPES_BY_TYPE",
+      "Selling",
+      "Sales"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-214",
+   "package": "E-MFG-REST",
+   "title": "How workstations still following the type are found",
+   "kind": "calculation",
+   "applies_to": [
+    "Workstation Type"
+   ],
+   "trigger": "called-by:update_workstation_costs",
+   "statement": "All workstations of the type are read with their cost rows, including disabled ones and those without rows, and compared as maps of component to numeric cost.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation_type/workstation_type.py",
+     "symbol": "WorkstationType.get_workstations_with_costs",
+     "start": 74,
+     "end": 92,
+     "anchors": [
+      "get_workstations_with_costs",
+      "frappe.qb.from_",
+      "left_join"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/workstation_type/workstation_type.py",
+     "symbol": "get_cost_map",
+     "start": 95,
+     "end": 96,
+     "anchors": [
+      "get_cost_map",
+      "row.operating_component",
+      "row.operating_cost"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-221",
+   "package": "E-MFG-REST",
+   "title": "BOM browser stock figures",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "called-by:as_dict",
+   "statement": "Without read permission on Bin no stock is shown. Otherwise the actual quantity of each item is summed over the non-group warehouses of the root BOM's company, applying user permissions.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An item with no Bin in those warehouses shows 0, and so does every item when the company has no such warehouse."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/page/bom_browser/bom_browser.py",
+     "symbol": "BOMTree.get_stock",
+     "start": 153,
+     "end": 174,
+     "anchors": [
+      "get_stock",
+      "frappe.has_permission",
+      "item_codes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/page/bom_browser/bom_browser.py",
+     "symbol": "BOMTree.get_stock",
+     "start": 163,
+     "end": 164,
+     "anchors": [
+      "warehouses"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/page/bom_browser/bom_browser.py",
+     "symbol": "BOMTree.get_children",
+     "start": 144,
+     "end": 144,
+     "anchors": [
+      "actual_qty",
+      "stock"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-257",
+   "package": "E-MFG-REST",
+   "title": "Forecast history periods and averages",
+   "kind": "calculation",
+   "applies_to": [
+    "Exponential Smoothing Forecasting report"
+   ],
+   "trigger": "report:Exponential Smoothing Forecasting",
+   "statement": "The history window starts at `from_date` minus `no_of_years` whole years and ends at `to_date`, and is cut into periods of the chosen `periodicity` without regard to fiscal years. Each history line is added, as `qty` or `amount`, to the period whose start and end dates include its document date, per pair of item code and warehouse. The average of a pair is the sum of its period values divided by the number of periods whose value is not zero; negative periods count, and a pair with no non-zero period has no average.",
+   "conditions": [],
+   "steps": [
+    "For Monthly, the first period ends on the last day of the month of the window start; for the other periodicities each period is 3, 6 or 12 months from its start.",
+    "Each next period starts the day after the previous one ends; the last is cut at the window end.",
+    "Each period is keyed by the month and year of its end date, with the day added when that key repeats."
+   ],
+   "formula": "avg = sum(period values) / count(periods with a non-zero value)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "History older than the window start is still read; such a line creates or joins a row but is added to no period, so a pair with only old history appears as a row of zeros.",
+    "Missing amounts or quantities count as zero.",
+    "Return documents with negative quantities reduce the period value."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py",
+     "symbol": "ForecastingReport.prepare_periodical_data",
+     "start": 66,
+     "end": 101,
+     "anchors": [
+      "prepare_periodical_data",
+      "period_wise_data",
+      "no_of_years"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_period_list",
+     "start": 236,
+     "end": 258,
+     "anchors": [
+      "months_to_add",
+      "period_list",
+      "start_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/financial_statements.py",
+     "symbol": "get_period_list",
+     "start": 260,
+     "end": 278,
+     "anchors": [
+      "ignore_fiscal_year",
+      "used_keys",
+      "to_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-REST-279",
+   "package": "E-MFG-REST",
+   "title": "Forecast merged into demand rows",
+   "kind": "calculation",
+   "applies_to": [
+    "Material Requirements Planning Report"
+   ],
+   "trigger": "report:Material Requirements Planning Report",
+   "statement": "The daily forecast quantities are totalled per item and delivery date. When one or more schedule rows exist for the same item and date, the total is shared among them as their `sales_forecast_qty` (rule E-MFG-REST-313). Otherwise a new demand row is added with that `sales_forecast_qty`, the item code as item name, a `projected_qty` of 0, the report's `warehouse` filter as warehouse and no planned quantity. When there is no forecast data nothing is changed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Forecast rows are added after the list of planned items was built, so their items get item data only if already in that list (rule E-MFG-REST-270).",
+    "An existing `sales_forecast_qty` that is missing counts as zero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+     "symbol": "MaterialRequirementsPlanningReport.update_sales_forecast_data",
+     "start": 241,
+     "end": 276,
+     "anchors": [
+      "update_sales_forecast_data",
+      "sales_forecast_data",
+      "self.get_sales_forecast_data"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/test_material_requirements_planning_report.py",
+     "symbol": "TestMaterialRequirementsPlanningReport.test_forecast_is_counted_once_across_warehouse_rows"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/test_material_requirements_planning_report.py",
+     "symbol": "TestMaterialRequirementsPlanningReport.test_forecasts_of_one_date_are_added_before_splitting"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/report/material_requirements_planning_report/test_material_requirements_planning_report.py",
+     "symbol": "TestMaterialRequirementsPlanningReport.test_daily_share_of_a_weekly_forecast_keeps_its_total"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+   "symbol": "get_item_details",
+   "start": 1377,
+   "end": 1402,
+   "rule_ids": [
+    "E-MFG-REST-302",
+    "E-MFG-REST-314"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+   "symbol": "MaterialRequirementsPlanningReport.get_columns",
+   "start": 1000,
+   "end": 1143,
+   "rule_ids": [
+    "E-MFG-REST-305",
+    "E-MFG-REST-306"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+   "symbol": "MaterialRequirementsPlanningReport.get_subcontracted_data",
+   "start": 780,
+   "end": 809,
+   "rule_ids": [
+    "E-MFG-REST-298",
+    "E-MFG-REST-402",
+    "E-MFG-REST-404"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py",
+   "symbol": "MaterialRequirementsPlanningReport.get_dates",
+   "start": 1145,
+   "end": 1180,
+   "rule_ids": [
+    "E-MFG-REST-307"
+   ]
+  }
+ ]
+}

@@ -6,7 +6,7 @@ sidebar:
 pagefind: true
 ---
 
-Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **645 questions in 60 packages**.
+Each rule can carry open questions: points its author could not settle from the code alone, or behaviour of the source that looks unintended. They are listed here so that a decision is taken on each before it is built. There are **655 questions in 60 packages**.
 
 ## Accounts controller and tax totals
 
@@ -62,7 +62,7 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-ACC-BUDGET-070](/kb/rules/e-acc-budget-1/#e-acc-budget-070) | Measure discrepancy | Which report extensions preserve a numeric sixth result? |
+| [E-ACC-BUDGET-070](/kb/rules/e-acc-budget-1/#e-acc-budget-070) | Measure discrepancy | A report returns nothing when no period can be built, or a different shape when a report template filter is used; neither case is handled here (the filters set here include no template). |
 | [E-ACC-BUDGET-103](/kb/rules/e-acc-budget-1/#e-acc-budget-103) | Limit budget pickers | Which site-specific dimension restrictions are installed by the shared form helper? |
 | [E-ACC-BUDGET-183](/kb/rules/e-acc-budget-2/#e-acc-budget-183) | Refresh customer details | Which address and contact wins when multiple defaults exist on a site? |
 | [E-ACC-BUDGET-184](/kb/rules/e-acc-budget-2/#e-acc-budget-184) | Cancel the notice | Which installed regional overrides add electronic invoice requirements? |
@@ -73,15 +73,29 @@ Each rule can carry open questions: points its author could not settle from the 
 | [E-ACC-BUDGET-258](/kb/rules/e-acc-budget-3/#e-acc-budget-258) | Construct statement inputs | How do all external account-selection overrides choose the customer account? |
 | [E-ACC-BUDGET-265](/kb/rules/e-acc-budget-3/#e-acc-budget-265) | Calculate statement receivables | How do external report filters allocate exceptional advances and payment terms across voucher rows? |
 | [E-ACC-BUDGET-316](/kb/rules/e-acc-budget-3/#e-acc-budget-316) | Letter text refresh changes the open notice only | Which permission check the framework applies when a method is called on a document. |
+| [E-ACC-BUDGET-391](/kb/rules/e-acc-budget-4/#e-acc-budget-391) | Which stored filters a category rename can rewrite | That the parser rejects the JSON words true, false and null rests on the behaviour of the language literal parser, which was not run here. |
+| [E-ACC-BUDGET-395](/kb/rules/e-acc-budget-4/#e-acc-budget-395) | A group budget is compared node by node | Is per-node comparison for group budgets intended? It was read from the code and not run. |
+| [E-ACC-BUDGET-396](/kb/rules/e-acc-budget-4/#e-acc-budget-396) | Spend of one fiscal year is compared with a budget amount for the whole range | Is `budget_amount` meant as a total for the range or as a yearly figure? The distribution code treats it as a total. |
+| [E-ACC-BUDGET-397](/kb/rules/e-acc-budget-4/#e-acc-budget-397) | Cancellation during processing can raise a further invoice | Derived from reading the code; the case of period-end billing with an end date and period-end cancellation was not run and no test covering it was found. |
+| [E-ACC-BUDGET-398](/kb/rules/e-acc-budget-4/#e-acc-budget-398) | A restart after the end date builds a period that ends before it starts | Whether another validation blocks such a save was not run; the end date validation reads the start date of the subscription, not the new period. |
 
 ## Link queries, trends, item variants and other shared controllers
 
 | Rule | Subject | Open question |
 |---|---|---|
-| [E-CTL-MISC-006](/kb/rules/e-ctl-misc-1/#e-ctl-misc-006) | Web form list context hook and a print settings hook | The print settings hook appears to be left over; not verified at run time. |
+| [E-CTL-MISC-006](/kb/rules/e-ctl-misc-1/#e-ctl-misc-006) | Additional print settings hook names a missing function | The print settings hook appears to be left over; not verified at run time. |
+| [E-CTL-MISC-011](/kb/rules/e-ctl-misc-1/#e-ctl-misc-011) | Lookup request: manufacturer path or attribute path | That the dialog sends an unticked check box as 0 was read from the client code and not run. |
 | [E-CTL-MISC-042](/kb/rules/e-ctl-misc-1/#e-ctl-misc-042) | Quick-entry variant document | No client call of this method was found in the sources. |
-| [E-CTL-MISC-131](/kb/rules/e-ctl-misc-2/#e-ctl-misc-131) | Quoting of the total label | Why the quotes are needed depends on the grid, which is outside this code. |
+| [E-CTL-MISC-085](/kb/rules/e-ctl-misc-1/#e-ctl-misc-085) | Blanket order picker party | How the framework treats an equality filter against an empty party (match blank values or match nothing) was not checked. |
+| [E-CTL-MISC-090](/kb/rules/e-ctl-misc-1/#e-ctl-misc-090) | Dimension values allowed for an account | The effect of an entry whose value list is empty (an Allow filter with no values, or a restriction of nothing) depends on how the framework renders an empty in-list, which was not checked. |
+| [E-CTL-MISC-092](/kb/rules/e-ctl-misc-1/#e-ctl-misc-092) | Warehouse picker | Whether a title returned in place of the name is mapped back to the record by the framework was not established. |
+| [E-CTL-MISC-095](/kb/rules/e-ctl-misc-1/#e-ctl-misc-095) | Batch name picker | No caller of this picker was found in the application sources. |
+| [E-CTL-MISC-120](/kb/rules/e-ctl-misc-1/#e-ctl-misc-120) | Date used to place a transaction in a period | Whether the Sales Invoice table has a `bill_date` column in this version was not checked. |
+| [E-CTL-MISC-127](/kb/rules/e-ctl-misc-2/#e-ctl-misc-127) | Trend grouped detail rows | A basis key or breakdown value that is empty is compared by equality; whether such rows yield detail lines depends on how the query builder renders a comparison with null. |
+| [E-CTL-MISC-129](/kb/rules/e-ctl-misc-2/#e-ctl-misc-129) | Trend record permission condition | The permission condition string is produced with percent signs doubled for hand-written SQL; its behaviour inside the query builder for conditions containing a percent sign was not checked. |
+| [E-CTL-MISC-130](/kb/rules/e-ctl-misc-2/#e-ctl-misc-130) | Trend total row | Why the label is quoted depends on the report grid, which is outside this code. |
 | [E-CTL-MISC-137](/kb/rules/e-ctl-misc-2/#e-ctl-misc-137) | Month names per period | No caller was found in the application sources searched. |
+| [E-CTL-MISC-155](/kb/rules/e-ctl-misc-2/#e-ctl-misc-155) | Portal search by item name | Whether the portal list types define search fields was not checked type by type. |
 
 ## General ledger, payment ledger, party and deferred accounting
 
@@ -678,14 +692,10 @@ Each rule can carry open questions: points its author could not settle from the 
 
 | Rule | Subject | Open question |
 |---|---|---|
+| [H-RECRUIT-PERF-052](/kb/rules/h-recruit-perf-1/#h-recruit-perf-052) | Employee Referral: fields first_name to department | How `department` of a referral gets a value: the field is read-only and its fetch source field does not exist. |
 | [H-RECRUIT-PERF-168](/kb/rules/h-recruit-perf-2/#h-recruit-perf-168) | Appraisal: manual goal score may not exceed five | After the reset the previously earned score of the row may stay unchanged until another edit. |
 | [H-RECRUIT-PERF-246](/kb/rules/h-recruit-perf-3/#h-recruit-perf-246) | Job Opening: web route when published | The server builds the route with hyphens in the title part, so the two routes can differ. |
-| [H-RECRUIT-PERF-274](/kb/rules/h-recruit-perf-3/#h-recruit-perf-274) | Appointment Letter: shift copied from the employee | What date is used when `appointment_date` is empty depends on the framework date helper, which was not read. |
 | [H-RECRUIT-PERF-289](/kb/rules/h-recruit-perf-3/#h-recruit-perf-289) | Appraisal: no second appraisal for a cycle or overlapping period | Neither date is filled by the code of this package, so the period test may rarely apply. |
-| [H-RECRUIT-PERF-297](/kb/rules/h-recruit-perf-3/#h-recruit-perf-297) | Appraisal: final score | A ticked formula flag with an empty formula passes nothing to the evaluator; the outcome was not established. |
-| [H-RECRUIT-PERF-335](/kb/rules/h-recruit-perf-3/#h-recruit-perf-335) | Employee Referral: creating a job applicant | Whether the applicant save then fails on an unknown status option was not established. |
-| [H-RECRUIT-PERF-353](/kb/rules/h-recruit-perf-3/#h-recruit-perf-353) | HR Settings: employee naming by series | In the other modes the settings of `employee_number` made earlier are not restored by these lines. |
-| [H-RECRUIT-PERF-370](/kb/rules/h-recruit-perf-4/#h-recruit-perf-370) | Interview: reminder before an interview | `scheduled_on` is a date compared with date and time bounds; how the database casts it was not established. |
 
 ## Salary structures, components and salary slip calculation
 

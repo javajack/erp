@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-BUDGET: rules 001 to 120"
+title: "E-ACC-BUDGET: rules 001 to 124"
 description: "Rule catalogue for Budgets, subscriptions, dunning, statements and report templates, part 1 of 4."
 sidebar:
   hidden: true
@@ -987,21 +987,25 @@ h = floor(d / 2); left = [start, start + h]; right = [start + h + 1, end]
 
 `calculation` · trigger `called-by:get_report_summary` · applies to Bisect Accounting Statements · confidence high
 
-For the current endpoints and company, both reports run in yearly date-range mode. Read result index 5 first from Profit and Loss Statement and then from Balance Sheet. Store both results and the absolute gap without further rounding.
+`get_report_summary` builds one filter set (company, filter basis Date Range, the current start and end, yearly periodicity) and runs the script reports Profit and Loss Statement and then Balance Sheet, taking element 5 of each result (the sixth item). For Profit and Loss this element is the net profit, that is the sum over the period keys of the profit row, itself income total less expense total. For Balance Sheet it is total asset less total liability plus total equity, not the provisional profit or loss shown in the report. The two values are stored in `p_l_summary` and `b_s_summary`, and `difference` is the absolute value of their difference, without further rounding.
 
 **Conditions**
 
 - For the current endpoints and company, both reports run in yearly date-range mode.
 
+**Edge cases**
+
+- The method changes only the in-memory settings record; the caller decides whether to save it or copy it to a node.
+
 **Open questions**
 
-- Which report extensions preserve a numeric sixth result?
+- A report returns nothing when no period can be built, or a different shape when a report template filter is used; neither case is handled here (the filters set here include no template).
 
 **Formula**
 
-`difference` = absolute value of `p_l_summary` minus `b_s_summary` taken as a single difference.
+difference = |p_l_summary - b_s_summary|; p_l_summary = net profit; b_s_summary = total asset - total liability + total equity
 
-**Evidence** [bisect_accounting_statements.py L148–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L148-L160) `BisectAccountingStatements.get_report_summary`
+**Evidence** [bisect_accounting_statements.py L148–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L148-L160) `BisectAccountingStatements.get_report_summary`; [profit_and_loss_statement.py L90–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L90-L100) `execute`; [profit_and_loss_statement.py L123–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/profit_and_loss_statement/profit_and_loss_statement.py#L123-L150) `get_report_summary`; [balance_sheet.py L244–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.py#L244-L270) `get_report_summary`; [balance_sheet.py L112–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/balance_sheet/balance_sheet.py#L112-L119) `execute`
 
 ---
 
@@ -1027,54 +1031,6 @@ Navigation checks the destination's stored `generated` flag. When true, copy the
 
 ---
 
-<a id="e-acc-budget-072"></a>
-
-### E-ACC-BUDGET-072 · Move left
-
-`state` · trigger `api:erpnext.accounts.doctype.bisect_accounting_statements.bisect_accounting_statements.BisectAccountingStatements.bisect_left` · applies to Bisect Accounting Statements · confidence high
-
-The POST does nothing for a null current link. With a left child, select it, copy its period endpoints, resolve summaries through the cache and save the investigation. Otherwise notify the user that there is no left interval.
-
-**Conditions**
-
-- The POST does nothing for a null current link.
-
-**Evidence** [bisect_accounting_statements.py L187–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L187-L199) `BisectAccountingStatements.bisect_left`
-
----
-
-<a id="e-acc-budget-073"></a>
-
-### E-ACC-BUDGET-073 · Move right
-
-`state` · trigger `api:erpnext.accounts.doctype.bisect_accounting_statements.bisect_accounting_statements.BisectAccountingStatements.bisect_right` · applies to Bisect Accounting Statements · confidence high
-
-The POST does nothing for a null current link. With a right child, select it, copy its period endpoints, resolve summaries through the cache and save the investigation. Otherwise notify the user that there is no right interval.
-
-**Conditions**
-
-- The POST does nothing for a null current link.
-
-**Evidence** [bisect_accounting_statements.py L201–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L201-L213) `BisectAccountingStatements.bisect_right`
-
----
-
-<a id="e-acc-budget-074"></a>
-
-### E-ACC-BUDGET-074 · Return to parent
-
-`state` · trigger `api:erpnext.accounts.doctype.bisect_accounting_statements.bisect_accounting_statements.BisectAccountingStatements.move_up` · applies to Bisect Accounting Statements · confidence high
-
-The POST does nothing for a null current link. When `root` is non-null, select that parent, copy its endpoints, resolve summaries through the cache and save. Otherwise report that the investigation is at the top.
-
-**Conditions**
-
-- The POST does nothing for a null current link.
-
-**Evidence** [bisect_accounting_statements.py L215–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L215-L227) `BisectAccountingStatements.move_up`
-
----
-
 <a id="e-acc-budget-075"></a>
 
 ### E-ACC-BUDGET-075 · Calendar selection
@@ -1088,26 +1044,6 @@ On load and after each navigation or rebuild response, the form creates or updat
 - On load and after each navigation or rebuild response, the form creates or updates a calendar heatmap.
 
 **Evidence** [bisect_accounting_statements.js L4–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.js#L4-L97) `<module>`
-
----
-
-<a id="e-acc-budget-076"></a>
-
-### E-ACC-BUDGET-076 · Seed calendar allocations
-
-`defaulting` · trigger `api:erpnext.accounts.doctype.monthly_distribution.monthly_distribution.MonthlyDistribution.get_months` · applies to Monthly Distribution · confidence high
-
-Each call appends rows even if allocations exist. Use full English month names from January through December, restart the index at one and assign the same unrounded percentage to each month.
-
-**Conditions**
-
-- Each call appends rows even if allocations exist.
-
-**Formula**
-
-Each share = 100.0 / 12.
-
-**Evidence** [monthly_distribution.py L29–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py#L29-L51) `MonthlyDistribution.get_months`
 
 ---
 
@@ -1176,6 +1112,12 @@ During validation, sum the floating percentage values over every row before roun
 
 - Any other rounded total rejects the distribution and displays the actual percentage.
 
+**Edge cases**
+
+- A distribution without any percentage row totals zero and is refused.
+- The twelve unrounded seeded shares add up to a total that passes the two-decimal comparison.
+- Negative or above-hundred values in a row are accepted when the total rounds to 100.0.
+
 **Evidence** [monthly_distribution.py L53–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py#L53-L57) `MonthlyDistribution.validate`
 
 ---
@@ -1184,19 +1126,24 @@ During validation, sum the floating percentage values over every row before roun
 
 ### E-ACC-BUDGET-080 · Aggregate by month name
 
-`calculation` · trigger `called-by:get_periodwise_distribution_data` · applies to Monthly Distribution · confidence high
+`calculation` · trigger `called-by:get_periodwise_distribution_data, used by the sales target variance report when it spreads targets over periods` · applies to Monthly Distribution · confidence high
 
-The caller supplies a distribution, keyed periods and periodicity. Load that distribution and select 12 months for Yearly, six for Half-Yearly, three for Quarterly and one for Monthly. Build title-case full month names starting with each period start and adding successive month offsets to it. Sum every matching row including duplicates and store by period key, replacing earlier duplicate keys. There is no fiscal-year filter or end-date clipping.
+The caller supplies a distribution name, a period list and a periodicity. The system loads that Monthly Distribution and takes 12 months for Yearly, six for Half-Yearly, three for Quarterly and one for Monthly. For each period it builds the full month names, in title case, of the period start date and of the following months, adds up the percentage of every distribution row whose month is in that list, and stores the sum under the period key. The sum is not rounded, and neither the fiscal year of the distribution nor the period end date is checked. The target variance report multiplies each target by this percentage and divides by 100.
 
 **Conditions**
 
 - The caller supplies a distribution, keyed periods and periodicity.
 
+**Edge cases**
+
+- A month that has no row contributes nothing; rows with the same month are all added.
+- A periodicity other than the four listed fails with a lookup error.
+
 **Formula**
 
-Period percentage = sum of matching allocations, initially zero.
+period percentage = sum of matching allocations, initially zero; period target = target * period percentage / 100
 
-**Evidence** [monthly_distribution.py L60–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py#L60-L70) `get_periodwise_distribution_data`; [monthly_distribution.py L73–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py#L73-L84) `get_percentage`
+**Evidence** [monthly_distribution.py L60–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py#L60-L70) `get_periodwise_distribution_data`; [monthly_distribution.py L73–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/monthly_distribution/monthly_distribution.py#L73-L84) `get_percentage`; [item_group_wise_sales_target_variance.py L188–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py#L188-L196) `prepare_data`
 
 ---
 
@@ -1234,17 +1181,23 @@ The dashboard uses `monthly_distribution` by default and `distribution_id` for S
 
 `validation` · trigger `validate` · applies to Budget · confidence high
 
-Validation first normalizes the selected dimension name into a field key. A false value there stops validation. Otherwise check amount, fiscal years, dates, overlap and account in that order, clear the unused dimension, enforce applicability and finally check prior expenditure.
+When a Budget is validated, the value of `budget_against` is turned into a field name, and saving is refused when the budget has no value in that field. The remaining checks then run in this order: positive amount, fiscal years, fiscal year dates, overlapping budgets, account, clearing of the unused dimension, applicability switches and finally spending already booked.
 
 **Conditions**
 
-- Validation first normalizes the selected dimension name into a field key.
+- Runs on every validation, which includes saving and submitting.
+
+**Steps**
+
+1. Require the dimension value.
+2. Run the amount, fiscal year, date, overlap and account checks.
+3. Clear the unused dimension field, check applicability, check existing spending.
 
 **Refused when**
 
-- A missing dimension value is refused with the selected dimension identified as required.
+- A budget without a value in the field named by `budget_against` is refused, naming the dimension as mandatory.
 
-**Evidence** [budget.py L98–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L98-L108) `Budget.validate`
+**Evidence** [budget.py L98–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L98-L108) `Budget.validate`; [document.py L1733–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1733-L1761) `Document.run_before_save_methods`
 
 ---
 
@@ -1324,6 +1277,11 @@ Skip the duplicate search without an account. Search other names with status cod
 
 - Any overlap, even a shared endpoint, causes a duplicate error naming the first match, dimension and account.
 
+**Edge cases**
+
+- The dimension is matched by exact value only, so budgets on a group cost center and on one of its children for the same account and years do not count as overlapping.
+- The budget itself is excluded by name; cancelled budgets are ignored.
+
 **Porting notes**
 
 - The lookup alone does not serialize concurrent inserts.
@@ -1382,7 +1340,7 @@ Check the cached account in group, company and report order. Only a leaf belongi
 
 `defaulting` · trigger `validate` · applies to Budget · confidence high
 
-For a Cost Center budget clear the project. For every other selection clear the cost center.
+During validation, a budget whose `budget_against` is Cost Center has its `project` cleared. For every other value of `budget_against` only `cost_center` is cleared, so `project` is kept as entered.
 
 **Evidence** [budget.py L195–199](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L195-L199) `Budget.set_null_value`
 
@@ -1431,7 +1389,7 @@ If request, order and actual booking controls are all off, enable actual booking
 
 `validation` · trigger `validate` · applies to Budget · confidence high
 
-Only a new budget marked as a revision bypasses this check. Build the actual spending query with company, account, both budget boundaries and the selected dimension's normalized field, value, document name and cached tree flag. Compare actual spending directly with the new amount, allowing equality irrespective of action settings.
+Validation compares the actual spending already booked for the budget's company, account, dimension value and date range with `budget_amount`, and refuses the budget when spending is strictly greater. The action settings play no part. Only a new record that has `revision_of` set skips the check. The spending is the figure of [E-ACC-BUDGET-126](/kb/rules/e-acc-budget-2/#e-acc-budget-126) (ledger debits less credits from `budget_start_date` to `budget_end_date`, including descendants when the dimension document type is a tree).
 
 **Conditions**
 
@@ -1441,7 +1399,12 @@ Only a new budget marked as a revision bypasses this check. Build the actual spe
 
 - Excess spending refuses the allocation with company, account, dates and formatted actual and proposed amounts.
 
-**Evidence** [budget.py L219–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L219-L258) `Budget.validate_existing_expenses`
+**Edge cases**
+
+- Equal spending passes.
+- Because validation also runs at submission and on later saves, a revision draft that was inserted without the check is refused when it is saved again or submitted while its amount is below the spending.
+
+**Evidence** [budget.py L219–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L219-L258) `Budget.validate_existing_expenses`; [document.py L1733–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1733-L1761) `Document.run_before_save_methods`; [budget.py L856–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L856-L874) `get_actual_expense`
 
 ---
 
@@ -1451,13 +1414,18 @@ Only a new budget marked as a revision bypasses this check. Build the actual spe
 
 `state` · trigger `before_save` · applies to Budget · confidence high
 
-Skip allocation for any manual revision. Otherwise prefer manual rescaling, then regenerate only when required. Even after a skip, set `budget_distribution_total` to the sum of floating row amounts, zero for no rows.
+Before a Budget is saved, the monthly distribution is allocated and `budget_distribution_total` is then set to the sum of the row amounts (zero without rows). Allocation is skipped entirely for a revision (`revision_of` set) whose `distribute_equally` is off. Otherwise the manual rescaling of [E-ACC-BUDGET-095](/kb/rules/e-acc-budget-1/#e-acc-budget-095) applies when its conditions hold, and failing that the rows are rebuilt only when [E-ACC-BUDGET-096](/kb/rules/e-acc-budget-1/#e-acc-budget-096) says so.
 
 **Conditions**
 
 - Skip allocation for any manual revision.
 
-**Evidence** [budget.py L260–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L260-L262) `Budget.before_save`; [budget.py L276–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L276-L287) `Budget.allocate_budget`; [budget.py L289–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L289-L290) `Budget._should_skip_allocation`; [budget.py L292–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L292-L297) `Budget._should_recalculate_manual_distribution`
+**Edge cases**
+
+- A manual revision keeps its copied rows when the amount or fiscal years change; no rescaling or rebuild happens.
+- This step belongs to saving only: a submission runs validation and before-submit but not before-save, so rows are not reallocated when a draft is submitted.
+
+**Evidence** [budget.py L260–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L260-L262) `Budget.before_save`; [budget.py L276–287](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L276-L287) `Budget.allocate_budget`; [budget.py L289–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L289-L290) `Budget._should_skip_allocation`; [budget.py L292–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L292-L297) `Budget._should_recalculate_manual_distribution`; [document.py L1733–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1733-L1761) `Document.run_before_save_methods`
 
 **Tests cited** `TestBudget.test_revision_preserves_distribution`, `TestBudget.test_manual_budget_amount_total`
 
@@ -1557,7 +1525,12 @@ On update skip the totals checks if the regeneration decision is true. Otherwise
 
 - A larger difference rejects the update and compares the rounded distributed total with the budget.
 
-**Evidence** [budget.py L273–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L273-L274) `Budget.on_update`; [budget.py L391–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L391-L403) `Budget.validate_distribution_totals`; [budget.py L315–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L315-L332) `Budget.should_regenerate_budget_distribution`
+**Edge cases**
+
+- The same check runs again at submission, because the update step runs for submission too.
+- On a manual revision whose amount was changed, the save that changes it is not checked and the rows stay unscaled; the mismatch is refused only by a later save or submission in which the fiscal years, amount and frequency are unchanged.
+
+**Evidence** [budget.py L273–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L273-L274) `Budget.on_update`; [budget.py L391–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L391-L403) `Budget.validate_distribution_totals`; [budget.py L315–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L315-L332) `Budget.should_regenerate_budget_distribution`; [budget.py L289–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L289-L290) `Budget._should_skip_allocation`; [document.py L1795–1799](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1795-L1799) `Document.run_post_save_methods`
 
 **Tests cited** `TestBudget.test_manual_budget_amount_total`, `TestBudget.test_manual_distribution_total_equals_budget_amount`
 
@@ -1729,19 +1702,19 @@ Epsilon = scaled magnitude × two to the power minus fifty-two.
 
 ### E-ACC-BUDGET-108 · Route purchasing commitments
 
-`integration` · trigger `on_submit` · applies to Budget, Purchase Order, Material Request · confidence high
+`integration` · trigger `on_submit, update of items after submit` · applies to Budget, Purchase Order, Material Request · confidence high
 
-Purchase Order submit checks after quantity updates. Material Request submit checks only for Purchase requests when any submitted budget enables request control. By default validate the whole document. With legacy control, only submitted documents pass each item's fields plus parent type and company and use the request schedule date or order transaction date as posting date.
+Purchase transactions call the budget check at three points: Purchase Order submission after its quantity updates; Material Request submission, only for requests of type Purchase and only when some submitted Budget has `applicable_on_material_request` on; and an update of the items of a submitted Purchase Order. With the default controller the whole document is validated. With the legacy controller, only a document with document status submitted is checked: each item row is passed to the per-entry check with the document type, company and a posting date, which is the request's `schedule_date` or the order's `transaction_date`, and without an explicit amount.
 
 **Conditions**
 
-- Purchase Order submit checks after quantity updates. Material Request submit checks only for Purchase requests when any submitted budget enables request control.
+- Accounts Settings `use_legacy_budget_controller` chooses the controller.
 
 **Settings**
 
 - Accounts Settings `use_legacy_budget_controller` defaults off and selects per-item checking when enabled.
 
-**Evidence** [budget.py L411–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L411-L415) `validate_expense_against_budget`; [budget_controller.py L19–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L19-L25) `BudgetValidation.__init__`; [material_request.py L379–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L379-L388) `<module>`; [purchase_order.py L573–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L573-L586) `<module>`; [buying_controller.py L1907–1929](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1907-L1929) `<module>`; [accounts_settings.json L626–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L626-L632) `<module>`
+**Evidence** [budget.py L411–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L411-L415) `validate_expense_against_budget`; [budget_controller.py L19–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L19-L25) `BudgetValidation.__init__`; [material_request.py L379–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/material_request/material_request.py#L379-L388) `<module>`; [purchase_order.py L573–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/buying/doctype/purchase_order/purchase_order.py#L573-L586) `<module>`; [buying_controller.py L1907–1929](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1907-L1929) `<module>`; [accounts_settings.json L626–632](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L626-L632) `<module>`; [accounts_controller.py L5401–5404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L5401-L5404) `update_child_qty_rate`
 
 **Tests cited** `TestBudget.test_monthly_budget_crossed_for_mr`, `TestBudget.test_monthly_budget_crossed_for_po`, `TestBudget.test_monthly_budget_crossed_for_po_in_foreign_currency_legacy_controller`
 
@@ -1849,11 +1822,15 @@ For dated budget lookups, select the first active year containing the date inclu
 
 `defaulting` · trigger `called-by:validate_expense_against_budget` · applies to Budget · confidence high
 
-For a supplied company, cache its budget exception role on the request flags. Fill an absent account from expense account and an absent expense account from account. If either account or cost center is missing and an item exists, replace both cost center and account from item defaults. Stop if account remains absent. The expense account alias is not refreshed after replacement.
+Once a submitted budget year has been found, the legacy check stores the company's budget exception role (`exception_budget_approver_role`) on the request flags. A missing `account` is filled from `expense_account`, and a missing `expense_account` from `account`. When either the account or the cost center is missing and there is an item code, both cost center and account are replaced by the item defaults of [E-ACC-BUDGET-115](/kb/rules/e-acc-budget-1/#e-acc-budget-115), even the one that was already present, and possibly by an empty value. The check stops when no account remains. `expense_account`, which the purchase commitment queries use, is not refreshed after that replacement.
 
 **Conditions**
 
 - For a supplied company, cache its budget exception role on the request flags.
+
+**Edge cases**
+
+- The exception role flag stays set on the request for later comparisons.
 
 **Evidence** [budget.py L443–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L443-L458) `validate_expense_against_budget`
 
@@ -1976,5 +1953,105 @@ An empty claim list returns immediately. Deduplicate names and read versions twi
 **Evidence** [budget.py L570–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L570-L591) `claim_budgets`; [budget.py L29–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L29-L31) `<module>`
 
 **Tests cited** `TestBudget.test_concurrent_purchase_orders_respect_stop_budget`, `TestBudget.test_concurrent_purchase_orders_respect_stop_budget_legacy_controller`, `TestBudget.test_warn_only_budget_is_not_claimed`
+
+---
+
+<a id="e-acc-budget-121"></a>
+
+### E-ACC-BUDGET-121 · Determine legacy exposure
+
+`calculation` · trigger `called-by:compare_expense_with_budget` · applies to Budget · confidence high
+
+Always recompute actual spending and reset both commitment totals to zero. When the explicit amount is false, fetch both outstanding sums. An enabled Material Request adds both to actual spending, an enabled Purchase Order adds orders alone, and other types retain the supplied amount. A nonzero explicit amount bypasses both queries.
+
+**Conditions**
+
+- Always recompute actual spending and reset both commitment totals to zero.
+
+**Edge cases**
+
+- When an explicit non-zero amount is passed, the requested and ordered totals shown in the message stay zero.
+- With a Material Request or Purchase Order whose budget does not have the matching switch on, the queries run but nothing is added to actual spending.
+
+**Formula**
+
+Total exposure = actual expense + selected increment.
+
+**Evidence** [budget.py L601–615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L601-L615) `compare_expense_with_budget`
+
+**Tests cited** `TestBudget.test_budget_includes_other_items`, `TestBudget.test_monthly_budget_crossed_for_po_in_foreign_currency_legacy_controller`
+
+---
+
+<a id="e-acc-budget-122"></a>
+
+### E-ACC-BUDGET-122 · Enforce legacy excess
+
+`validation` · trigger `called-by:compare_expense_with_budget` · applies to Budget · confidence high
+
+Only a positive difference after system rounding to Budget amount precision triggers action. If actual alone exceeds the limit, report actual minus limit as already spent in excess. Otherwise report projected total minus limit. Include horizon, account, dimension, company-currency amounts and expense breakdown. Membership in the configured exception role changes the action to Warn. Nonblocking cases display an orange notice.
+
+**Conditions**
+
+- Only a positive difference after system rounding to Budget amount precision triggers action.
+
+**Refused when**
+
+- Stop without an exception refuses the transaction with the calculated overrun and breakdown.
+
+**Edge cases**
+
+- Once actual spending alone exceeds the limit, every checked transaction is stopped or warned, even one that adds nothing to the total.
+- A difference that rounds to zero or below at the amount precision does nothing.
+
+**Evidence** [budget.py L617–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L617-L645) `compare_expense_with_budget`
+
+**Tests cited** `TestBudget.test_monthly_budget_crossed_stop1`, `TestBudget.test_exception_approver_role`, `TestBudget.test_yearly_budget_crossed_stop1`
+
+---
+
+<a id="e-acc-budget-123"></a>
+
+### E-ACC-BUDGET-123 · Explain exposure
+
+`report` · trigger `called-by:get_expense_breakup` · applies to Budget · confidence high
+
+The overrun message ends with a breakdown of three figures, each linked to a report restricted to the matched budget's dimension value, the account and the company, over the period from the start of `from_fiscal_year` to the end of `to_fiscal_year`, even for a monthly breach. Actual expenses link to General Ledger without cancelled rows. Material requests link to submitted Material Request records of type Purchase, not Stopped, less than 100 percent ordered (`per_ordered`), filtered by `schedule_date`. Unbilled orders link to submitted Purchase Order records, not Closed, less than 100 percent billed (`per_billed`), filtered by `transaction_date`. The two latter links open Report Builder. Amounts are those already computed, formatted in the company currency passed in.
+
+**Conditions**
+
+- Overrun messages include three report links sharing budget dimension value, account and company.
+
+**Evidence** [budget.py L648–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L648-L730) `get_expense_breakup`
+
+---
+
+<a id="e-acc-budget-124"></a>
+
+### E-ACC-BUDGET-124 · Value pending legacy requests
+
+`calculation` · trigger `called-by:get_requested_amount` · applies to Budget · confidence high
+
+Join request items to submitted Purchase requests other than Stopped, requiring stock quantity above ordered quantity and matching expense account. Apply exact dimension equality when both field and value exist. Filter parent schedule dates inclusively across the linked budget years. The shared condition builder uses transaction date for other document types. Sum unrounded row values and return zero for null or empty results. Each open line is valued as `stock_qty` minus `ordered_qty`, times `rate`, divided by `conversion_factor`, so the result is in the request rate currency with no exchange conversion.
+
+**Conditions**
+
+- Join request items to submitted Purchase requests other than Stopped, requiring stock quantity above ordered quantity and matching expense account.
+
+**Edge cases**
+
+- The dimension filter uses the transaction's own dimension value, so requests booked on other nodes under a group budget are not counted.
+
+**Porting notes**
+
+- No explicit company predicate or zero divisor guard is present.
+
+**Formula**
+
+Requested = sum((stock_qty - ordered_qty) × rate / conversion_factor)
+
+**Evidence** [budget.py L748–772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L748-L772) `get_requested_amount`; [budget.py L810–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L810-L824) `get_other_condition`
+
+**Tests cited** `TestBudget.test_budget_ignores_over_ordered_requests`, `TestBudget.test_budget_counts_requested_amount_in_purchase_uom`, `TestBudget.test_budget_allows_request_equal_to_budget_with_fractional_uom`
 
 ---

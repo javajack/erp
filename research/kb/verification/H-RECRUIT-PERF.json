@@ -1,22 +1,22 @@
 {
  "package": "H-RECRUIT-PERF",
  "source": "hrms",
- "rules": 461,
+ "rules": 465,
  "by_kind": {
   "naming": 45,
   "data-model": 79,
   "permission": 50,
-  "defaulting": 50,
+  "defaulting": 49,
   "calculation": 43,
-  "report": 30,
-  "integration": 14,
-  "state": 53,
-  "validation": 61,
+  "report": 31,
+  "integration": 16,
+  "state": 52,
+  "validation": 64,
   "automation": 36
  },
  "india_specific": 0,
  "confidence": {
-  "high": 454,
+  "high": 458,
   "medium": 7
  },
  "dispositions": 0,
@@ -29,7 +29,7 @@
  "doctypes": 57,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 827,
+ "citations": 896,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

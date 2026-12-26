@@ -1,0 +1,1936 @@
+{
+ "package": "E-SELL-ORDER",
+ "round": 3,
+ "population": {
+  "rules": 455,
+  "money_rules": 58,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-SELL-ORDER-080",
+   "package": "E-SELL-ORDER",
+   "title": "Parse installation serials",
+   "kind": "validation",
+   "applies_to": [
+    "Installation Note",
+    "Installation Note Item"
+   ],
+   "trigger": "on_submit",
+   "statement": "On submit, the `serial_no` text of a row is trimmed, split at commas and line breaks, and each non-empty piece is trimmed. A repeated serial number is refused. When the row quantity is not zero, the number of serial numbers must equal its absolute value. Each number must then exist as a Serial No record. The serial list of the referenced Delivery Note Item is parsed the same way but without a count check.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A serial number is entered more than once.",
+    "The count of serial numbers differs from the quantity.",
+    "A serial number does not exist."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A piece that holds only spaces survives the empty test and becomes an empty serial number after trimming.",
+    "A fractional quantity can never match the count."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/installation_note/installation_note.py",
+     "symbol": "InstallationNote.is_serial_no_exist",
+     "start": 124,
+     "end": 127,
+     "anchors": [
+      "serial_no",
+      "Serial",
+      "does"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/installation_note/installation_note.py",
+     "symbol": "InstallationNote.get_prevdoc_serial_no",
+     "start": 129,
+     "end": 131,
+     "anchors": [
+      "Delivery",
+      "Note",
+      "Item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/installation_note/installation_note.py",
+     "symbol": "InstallationNote.validate_serial_no",
+     "start": 140,
+     "end": 150,
+     "anchors": [
+      "serial_no",
+      "prevdoc_detail_docname",
+      "get_prevdoc_serial_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/utils.py",
+     "symbol": "get_valid_serial_nos",
+     "start": 624,
+     "end": 641,
+     "anchors": [
+      "split",
+      "serial",
+      "list"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-141",
+   "package": "E-SELL-ORDER",
+   "title": "Quotation fields supplier_quotation to supplier_quotation",
+   "kind": "data-model",
+   "applies_to": [
+    "Quotation"
+   ],
+   "trigger": "validate",
+   "statement": "Definition of the `Quotation` fields. The field `supplier_quotation` is a Link to `Supplier Quotation`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation/quotation.json",
+     "symbol": "<module>",
+     "start": 889,
+     "end": 894,
+     "anchors": [
+      "supplier_quotation",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation/quotation.py",
+     "symbol": "Quotation",
+     "start": 23,
+     "end": 133,
+     "anchors": [
+      "Quotation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-126",
+   "package": "E-SELL-ORDER",
+   "title": "Proforma Invoice Item identity and naming",
+   "kind": "data-model",
+   "applies_to": [
+    "Proforma Invoice Item"
+   ],
+   "trigger": "validate",
+   "statement": "`Proforma Invoice Item` is a child table: its rows exist only inside a parent document and it declares no role permissions of its own. It is not submittable. The definition sets no naming rule. In addition grid rows are editable in place, web pages are indexed for search. Lists sort by `creation` in `DESC` order.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.json",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 5,
+     "anchors": [
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.json",
+     "symbol": "<module>",
+     "start": 85,
+     "end": 95,
+     "anchors": [
+      "index_web_pages_for_search",
+      "istable",
+      "sort_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.py",
+     "symbol": "ProformaInvoiceItem",
+     "start": 7,
+     "end": 30,
+     "anchors": [
+      "ProformaInvoiceItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-400",
+   "package": "E-SELL-ORDER",
+   "title": "Pending invoice quantity of an order row",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Order",
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:make_sales_invoice",
+   "statement": "The pending quantity is the billable quantity (see E-SELL-ORDER-396) less the submitted billed quantity and less the quantity of the same order row already in the unsaved invoice. The result is rounded to the precision of the row's `qty` field and raised to zero when negative. It is computed once per row.",
+   "conditions": [],
+   "steps": [],
+   "formula": "pending = max(round(billable qty - billed_qty - mapped qty, qty precision), 0)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A row with negative ordered quantity gets pending quantity zero."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_sales_invoice.get_pending_qty",
+     "start": 1725,
+     "end": 1733,
+     "anchors": [
+      "billed_qty",
+      "precision"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_sales_invoice",
+     "start": 1678,
+     "end": 1678,
+     "anchors": [
+      "get_qty_already_mapped",
+      "mapped_qty_by_item"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/test_sales_order.py",
+     "symbol": "TestSalesOrder.test_make_sales_invoice_after_partial_billing_return_and_redelivery"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-365",
+   "package": "E-SELL-ORDER",
+   "title": "Delivered quantity and percentage for drop shipments",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "other",
+   "statement": "When a drop shipping Purchase Order is cancelled, has its status changed or has its received quantity updated, and when Sales Order items are updated, each drop ship row gets its delivered quantity from the purchase side. The order delivery percentage is the sum over all rows of delivered quantity capped at the ordered quantity, divided by the total quantity, times 100. The caller then recomputes the order status.",
+   "conditions": [],
+   "steps": [],
+   "formula": "per_delivered = sum(min(delivered_qty, qty)) / sum(qty) * 100",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The percentage is left unchanged when the total quantity is zero.",
+    "Over delivery on one row cannot offset another.",
+    "The percentage is stored unrounded and neither write touches the modified time."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "SalesOrder.update_delivery_status",
+     "start": 806,
+     "end": 818,
+     "anchors": [
+      "update_delivery_status",
+      "delivery",
+      "status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "PurchaseOrder.update_delivered_qty_in_sales_order",
+     "start": 682,
+     "end": 694,
+     "anchors": [
+      "update_delivered_qty_in_sales_order",
+      "delivered",
+      "Sales"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "update_child_qty_rate",
+     "start": 5456,
+     "end": 5456,
+     "anchors": [
+      "update_delivery_status",
+      "parent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "PurchaseOrder.on_cancel",
+     "start": 616,
+     "end": 619,
+     "anchors": [
+      "set_received_qty_to_zero_for_drop_ship_items",
+      "update_delivered_qty_in_sales_order",
+      "update_receiving_percentage"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "update_status",
+     "start": 1108,
+     "end": 1109,
+     "anchors": [
+      "status",
+      "update_delivered_qty_in_sales_order",
+      "update_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "PurchaseOrder.update_dropship_received_qty",
+     "start": 761,
+     "end": 763,
+     "anchors": [
+      "update",
+      "update_delivered_qty_in_sales_order",
+      "update_receiving_percentage"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-156",
+   "package": "E-SELL-ORDER",
+   "title": "Sales Order fields tax_category to taxes",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "validate",
+   "statement": "Definition of the `Sales Order` fields. The field `tax_category` is a Link to `Tax Category`. The field `taxes_and_charges` is a Link to `Sales Taxes and Charges Template`. The field `shipping_rule` is a Link to `Shipping Rule`. The field `incoterm` is a Link to `Incoterm`. The field `named_place` is a Data field; shown only when `incoterm` has a value. The field `taxes` is a child table of `Sales Taxes and Charges` rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 724,
+     "end": 732,
+     "anchors": [
+      "tax_category",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 739,
+     "end": 748,
+     "anchors": [
+      "shipping_rule",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 756,
+     "end": 776,
+     "anchors": [
+      "taxes_and_charges",
+      "taxes",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 1583,
+     "end": 1594,
+     "anchors": [
+      "incoterm",
+      "named_place",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "WarehouseRequired",
+     "start": 80,
+     "end": 83,
+     "anchors": [
+      "WarehouseRequired"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-325",
+   "package": "E-SELL-ORDER",
+   "title": "Proforma settings sent with a submitted order",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Order",
+    "Proforma Invoice"
+   ],
+   "trigger": "on_load",
+   "statement": "For a non draft order, when proforma invoicing is switched on, the form receives that fact and the default print format, because sales users cannot read Selling Settings.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Selling Settings `enable_proforma_invoice`",
+    "Selling Settings `default_proforma_print_format`"
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "SalesOrder.set_proforma_onload",
+     "start": 266,
+     "end": 278,
+     "anchors": [
+      "enable_proforma_invoice",
+      "default_proforma_print_format"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-409",
+   "package": "E-SELL-ORDER",
+   "title": "Purchase Orders from a Sales Order: request checks and supplier grouping",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "api:erpnext.selling.doctype.sales_order.sales_order.make_purchase_order",
+   "statement": "Nothing happens when `selected_items` is empty or missing; a JSON text is parsed first. The user needs read permission on the order. Each selected entry is matched to order rows by row `name` when given, otherwise by `item_code`, and must match exactly one row. The entry's `supplier` is recorded against that row, and one Purchase Order is built from the submitted order for each distinct supplier.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A selected entry matches no order row or more than one: the request is refused asking for a valid order row for that item.",
+    "The order is not submitted: the mapping is refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A row selected twice keeps the last supplier.",
+    "An item that appears on several rows is refused unless the row name is sent.",
+    "A text that parses to an empty list yields one unsaved Purchase Order without item rows.",
+    "When the caller passes `target_doc`, the same target receives the rows of every supplier in turn."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_purchase_order",
+     "start": 2006,
+     "end": 2010,
+     "anchors": [
+      "selected_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_purchase_order",
+     "start": 2081,
+     "end": 2112,
+     "anchors": [
+      "selected_items",
+      "item_code",
+      "supplier"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_purchase_order",
+     "start": 2160,
+     "end": 2161,
+     "anchors": [
+      "target_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/test_sales_order.py",
+     "symbol": "TestSalesOrder.test_purchase_order_rejects_ambiguous_or_foreign_rows"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/test_sales_order.py",
+     "symbol": "TestSalesOrder.test_purchase_order_supplier_selection_uses_sales_order_rows"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-388",
+   "package": "E-SELL-ORDER",
+   "title": "Values of Material Request lines made from an order",
+   "kind": "calculation",
+   "applies_to": [
+    "Material Request",
+    "Sales Order"
+   ],
+   "trigger": "client",
+   "statement": "Each line takes the remaining quantity, the stock quantity by conversion factor, the order project, the actual stock of the row warehouse including its child warehouses, and the rate from the buying price list named in Buying Settings, asked for in the order currency and exchange rate. Amount is quantity times rate. The required by date comes from the row delivery date. Terms are dropped unless the terms template is marked for buying.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Buying Settings `buying_price_list`"
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_material_request.update_item",
+     "start": 1354,
+     "end": 1382,
+     "anchors": [
+      "update_item",
+      "source",
+      "target"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_material_request.postprocess",
+     "start": 1322,
+     "end": 1325,
+     "anchors": [
+      "postprocess",
+      "source",
+      "target"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_material_request",
+     "start": 1395,
+     "end": 1402,
+     "anchors": [
+      "Sales",
+      "Order",
+      "doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-145",
+   "package": "E-SELL-ORDER",
+   "title": "Quotation Item fields ordered_qty to discount_percentage",
+   "kind": "data-model",
+   "applies_to": [
+    "Quotation Item"
+   ],
+   "trigger": "validate",
+   "statement": "Definition of the `Quotation Item` fields. The field `ordered_qty` is a Float field; mandatory, read-only, hidden, not copied to duplicates or amendments, not allowed to be negative; default `0`. The field `actual_qty` is a Float field; read-only, not copied to duplicates or amendments, editable after submission. The field `company_total_stock` is a Float field; read-only, not copied to duplicates or amendments, editable after submission. The field `price_list_rate` is a Currency field with option `currency`; read-only. The field `base_price_list_rate` is a Currency field with option `Company:company:default_currency`; read-only. The field `discount_and_margin` is a Section Break field; its section opens expanded when any of `margin_type`, `discount_amount` or `distributed_discount_amount` is non-empty and non-zero. The field `margin_type` is a Select with the choices blank, `Percentage`, `Amount`; shown only when `price_list_rate` is non-zero. The field `margin_rate_or_amount` is a Float field; shown only when `margin_type` is chosen and `price_list_rate` is non-zero. The field `rate_with_margin` is a Currency field with option `currency`; read-only; shown only when `margin_type`, `price_list_rate` and `margin_rate_or_amount` are all non-empty and non-zero. The field `discount_percentage` is a Percent field; shown only when `price_list_rate` is non-zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.json",
+     "symbol": "<module>",
+     "start": 219,
+     "end": 273,
+     "anchors": [
+      "price_list_rate",
+      "base_price_list_rate",
+      "discount_and_margin"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.json",
+     "symbol": "<module>",
+     "start": 278,
+     "end": 295,
+     "anchors": [
+      "discount_percentage",
+      "discount_amount",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.json",
+     "symbol": "<module>",
+     "start": 472,
+     "end": 481,
+     "anchors": [
+      "actual_qty",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.json",
+     "symbol": "<module>",
+     "start": 678,
+     "end": 683,
+     "anchors": [
+      "distributed_discount_amount",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.json",
+     "symbol": "<module>",
+     "start": 704,
+     "end": 724,
+     "anchors": [
+      "company_total_stock",
+      "ordered_qty",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.py",
+     "symbol": "QuotationItem",
+     "start": 8,
+     "end": 77,
+     "anchors": [
+      "QuotationItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-142",
+   "package": "E-SELL-ORDER",
+   "title": "Quotation Item identity and naming",
+   "kind": "data-model",
+   "applies_to": [
+    "Quotation Item"
+   ],
+   "trigger": "validate",
+   "statement": "`Quotation Item` is a child table: its rows exist only inside a parent document and it declares no role permissions of its own. It is not submittable. The definition sets no naming rule. In addition field changes are tracked, grid rows are editable in place, grid rows can be bulk edited. Lists sort by `creation` in `DESC` order.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 7,
+     "anchors": [
+      "allow_bulk_edit",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.json",
+     "symbol": "<module>",
+     "start": 727,
+     "end": 739,
+     "anchors": [
+      "istable",
+      "sort_field",
+      "sort_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation_item/quotation_item.py",
+     "symbol": "QuotationItem",
+     "start": 8,
+     "end": 77,
+     "anchors": [
+      "QuotationItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-008",
+   "package": "E-SELL-ORDER",
+   "title": "Lead reuse",
+   "kind": "validation",
+   "applies_to": [
+    "Customer"
+   ],
+   "trigger": "validate",
+   "statement": "Only on insertion with a lead, look for any customer referencing that lead. Edits bypass this duplicate check.",
+   "conditions": [
+    "Only on insertion with a lead, look for any customer referencing that lead."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reject an existing conversion and link to the customer."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "Customer.validate",
+     "start": 202,
+     "end": 202,
+     "anchors": [
+      "validate_lead_not_converted",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "Customer.validate_lead_not_converted",
+     "start": 226,
+     "end": 236,
+     "anchors": [
+      "validate_lead_not_converted",
+      "get_link_to_form"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-160",
+   "package": "E-SELL-ORDER",
+   "title": "Sales Order fields customer_address to contact_email",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "validate",
+   "statement": "Definition of the `Sales Order` fields. The field `customer_address` is a Link to `Address`. The field `address_display` is a Text Editor field; read-only, editable after submission. The field `customer_group` is a Link to `Customer Group`; hidden. The field `territory` is a Link to `Territory`. The field `contact_person` is a Link to `Contact`. The field `contact_display` is a Small Text field; read-only. The field `contact_phone` is a Data field with option `Phone`; read-only. The field `contact_mobile` is a Small Text field with option `Phone`; read-only. The field `contact_email` is a Data field with option `Email`; read-only, hidden.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 367,
+     "end": 421,
+     "anchors": [
+      "customer_address",
+      "address_display",
+      "contact_person"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 465,
+     "end": 483,
+     "anchors": [
+      "customer_group",
+      "territory",
+      "fieldname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 1427,
+     "end": 1435,
+     "anchors": [
+      "contact_phone",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "WarehouseRequired",
+     "start": 80,
+     "end": 83,
+     "anchors": [
+      "WarehouseRequired"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-248",
+   "package": "E-SELL-ORDER",
+   "title": "Quotation list bulk actions and indicator",
+   "kind": "report",
+   "applies_to": [
+    "Quotation"
+   ],
+   "trigger": "client",
+   "statement": "The quotation list filter on recipient type offers Customer and Lead only. Users with create permission can bulk create Sales Orders or Sales Invoices from selected quotations. Indicators are Open (orange), Partially Ordered (yellow), Ordered (green), Lost and Expired (gray).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation/quotation_list.js",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 39,
+     "anchors": [
+      "quotation_to",
+      "bulk_transaction_processing",
+      "Partially Ordered",
+      "valid_till"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-209",
+   "package": "E-SELL-ORDER",
+   "title": "Offer purchase order, maintenance, project and internal order",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "client",
+   "statement": "On a submitted order that is neither Closed nor On Hold, a Purchase Order is offered for non-internal customers on non-subcontracted orders. Maintenance Visit and Maintenance Schedule are offered while `per_delivered` is below 100 for Maintenance or custom order types, and Project while `per_delivered` is below 100, each subject to create permission. An internal customer order offers an inter-company purchase order, labelled as internal when `company` equals `represents_company`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.js",
+     "symbol": "<module>",
+     "start": 1155,
+     "end": 1203,
+     "anchors": [
+      "is_internal_customer",
+      "Maintenance Visit",
+      "Project",
+      "represents_company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.js",
+     "symbol": "<module>",
+     "start": 1084,
+     "end": 1088,
+     "anchors": [
+      "order_is_maintenance",
+      "order_is_a_custom_sale"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-063",
+   "package": "E-SELL-ORDER",
+   "title": "Order backlog",
+   "kind": "calculation",
+   "applies_to": [
+    "Customer"
+   ],
+   "trigger": "called-by:pipeline",
+   "statement": "The sales order tiles read the permission-visible submitted Sales Orders of the customer and company whose status is not Closed, Completed or On Hold. The delivery tile takes those with `per_delivered` below 100 and `skip_delivery_note` 0: it reports their number, how many have a `delivery_date` strictly before today, and the undelivered value. The billing tile takes those with `per_billed` below 100 and reports their number and the unbilled value. Empty sums and counts become zero and the values are not rounded.",
+   "conditions": [],
+   "steps": [],
+   "formula": "delivery value = sum(base_grand_total * (100 - per_delivered) / 100); billing value = sum(base_grand_total * (100 - per_billed) / 100)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An order can appear in both tiles.",
+    "The constant that lists the excluded statuses is named OPEN_SO_STATUS although those statuses are excluded."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer_overview.py",
+     "symbol": "<module>",
+     "start": 12,
+     "end": 12,
+     "anchors": [
+      "OPEN_SO_STATUS",
+      "Closed",
+      "Completed"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer_overview.py",
+     "symbol": "sales_order_tiles",
+     "start": 351,
+     "end": 385,
+     "anchors": [
+      "sales_order_tiles",
+      "customer",
+      "company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer_overview.py",
+     "symbol": "permitted",
+     "start": 115,
+     "end": 118,
+     "anchors": [
+      "permitted",
+      "doctype",
+      "get_query"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/test_customer_overview.py",
+     "symbol": "TestCustomerOverview.test_overview_sections"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-095",
+   "package": "E-SELL-ORDER",
+   "title": "Customer identity and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Customer"
+   ],
+   "trigger": "validate",
+   "statement": "`Customer` is a standalone document type, not a child table, not a single settings record and not a tree. It is not submittable. Records are named from a naming series held in `naming_series`, whose choices are `CUST-.YYYY.-`. In addition renaming is allowed, records can be data imported, field changes are tracked, a quick entry dialog is enabled, events can be shown in the timeline, the name is shown in global search, web pages are indexed for search. The title shown for a record comes from `customer_name`. Link searches also look in `customer_group,territory, mobile_no,primary_address, alias`. The record image comes from `image`. Lists sort by `creation` in `DESC` order. Connected documents: `Party Specific Item` through `party` in the group Allowed Items.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.json",
+     "symbol": "<module>",
+     "start": 139,
+     "end": 146,
+     "anchors": [
+      "naming_series",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 6,
+     "anchors": [
+      "allow_events_in_timeline",
+      "allow_import",
+      "allow_rename"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.json",
+     "symbol": "<module>",
+     "start": 801,
+     "end": 814,
+     "anchors": [
+      "image_field",
+      "index_web_pages_for_search",
+      "naming_rule"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.json",
+     "symbol": "<module>",
+     "start": 938,
+     "end": 946,
+     "anchors": [
+      "quick_entry",
+      "search_fields",
+      "show_name_in_global_search"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "Customer",
+     "start": 38,
+     "end": 113,
+     "anchors": [
+      "Customer"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-430",
+   "package": "E-SELL-ORDER",
+   "title": "Subcontracting inward order request refused when nothing remains",
+   "kind": "validation",
+   "applies_to": [
+    "Sales Order",
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "api:erpnext.selling.doctype.sales_order.sales_order.make_subcontracting_inward_order",
+   "statement": "The request is refused for an order whose status is Closed or On Hold. It is then refused when no order row has stock quantity (`stock_qty`) greater than its `subcontracted_qty`. Otherwise the inward order is mapped.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The order status is Closed or On Hold: refused naming the order and status.",
+    "No row has unsubcontracted quantity: refused because the order is fully subcontracted."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An order with no rows counts as fully subcontracted."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/utils.py",
+     "symbol": "check_on_hold_or_closed_status",
+     "start": 127,
+     "end": 138,
+     "anchors": [
+      "status",
+      "Closed",
+      "Hold"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_subcontracting_inward_order",
+     "start": 2566,
+     "end": 2571,
+     "anchors": [
+      "subcontracted",
+      "fully"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "is_so_fully_subcontracted",
+     "start": 2574,
+     "end": 2581,
+     "anchors": [
+      "subcontracted_qty",
+      "stock_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-155",
+   "package": "E-SELL-ORDER",
+   "title": "Sales Order fields items to net_total",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "validate",
+   "statement": "Definition of the `Sales Order` fields. The field `items` is a child table of `Sales Order Item` rows; mandatory. The field `total_qty` is a Float field; read-only. The field `total_net_weight` is a Float field; read-only; shown only when `total_net_weight` is non-empty and non-zero. The field `base_total` is a Currency field with option `Company:company:default_currency`; read-only. The field `base_net_total` is a Currency field with option `Company:company:default_currency`; read-only. The field `total` is a Currency field with option `currency`; read-only. The field `net_total` is a Currency field with option `currency`; read-only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 609,
+     "end": 620,
+     "anchors": [
+      "items",
+      "fieldname",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 649,
+     "end": 679,
+     "anchors": [
+      "total_qty",
+      "base_total",
+      "base_net_total"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 686,
+     "end": 714,
+     "anchors": [
+      "total",
+      "net_total",
+      "total_net_weight"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "WarehouseRequired",
+     "start": 80,
+     "end": 83,
+     "anchors": [
+      "WarehouseRequired"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-222",
+   "package": "E-SELL-ORDER",
+   "title": "Proforma controls on the sales order",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Order",
+    "Proforma Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The proforma tab of a Sales Order is hidden on each refresh. Nothing more happens on a draft or when the server did not flag `enable_proforma_invoice`. Otherwise the list of proformas is rendered, and a submitted order also gets a Create button for a Proforma Invoice.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A cancelled order still renders its proforma list but gets no Create button."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/sales_order_proforma.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 20,
+     "anchors": [
+      "enable_proforma_invoice",
+      "render_list",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/sales_order_proforma.js",
+     "symbol": "<module>",
+     "start": 26,
+     "end": 36,
+     "anchors": [
+      "proforma_html",
+      "proforma_tab"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-410",
+   "package": "E-SELL-ORDER",
+   "title": "Which rows and quantities go to each Purchase Order",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Order",
+    "Purchase Order"
+   ],
+   "trigger": "called-by:make_purchase_order",
+   "statement": "The quantity left to order on a row is its `qty` less the sum of quantity times `conversion_factor` on submitted Purchase Order rows linked through `sales_order_item`, divided by the row `conversion_factor`, rounded to the row quantity precision. An order row goes to a supplier's Purchase Order when that quantity is above zero, the item is not an enabled product bundle and the row was selected for that supplier. A packed component row goes to the supplier selected for its parent order row when its `ordered_qty` is below its `qty`.",
+   "conditions": [],
+   "steps": [],
+   "formula": "qty to order = round(qty - ordered stock qty / conversion_factor, qty precision)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Draft Purchase Orders are not deducted, so repeating the request can order the same quantity twice.",
+    "The bundle parent row itself is replaced by its components.",
+    "Components are chosen by their stored `ordered_qty`, not by the query used for ordinary rows."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_purchase_order.filter_items",
+     "start": 2070,
+     "end": 2079,
+     "anchors": [
+      "supplier",
+      "item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_purchase_order",
+     "start": 2083,
+     "end": 2083,
+     "anchors": [
+      "sales_order_item",
+      "sales_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/utils.py",
+     "symbol": "get_qty_to_order",
+     "start": 199,
+     "end": 215,
+     "anchors": [
+      "conversion_factor",
+      "submitted",
+      "precision"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "is_product_bundle",
+     "start": 2189,
+     "end": 2190,
+     "anchors": [
+      "is_product_bundle",
+      "item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_purchase_order",
+     "start": 2137,
+     "end": 2159,
+     "anchors": [
+      "conversion_factor",
+      "sales_order",
+      "ordered_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/test_sales_order.py",
+     "symbol": "TestSalesOrder.test_purchase_order_for_rest_of_row_ordered_in_parts"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/test_sales_order.py",
+     "symbol": "TestSalesOrder.test_purchase_order_bundle_items_are_filtered_by_supplier"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-383",
+   "package": "E-SELL-ORDER",
+   "title": "Portal list settings for Sales Orders",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "client",
+   "statement": "The customer portal list of orders uses the shared contact based list with sidebar and search, without breadcrumbs, using the generic list template.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "get_list_context",
+     "start": 1251,
+     "end": 1265,
+     "anchors": [
+      "show_sidebar",
+      "list_template",
+      "website_list_for_contact"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-051",
+   "package": "E-SELL-ORDER",
+   "title": "Overdue billing control",
+   "kind": "validation",
+   "applies_to": [
+    "Customer",
+    "Customer Credit Limit"
+   ],
+   "trigger": "called-by:check_overdue_billing_threshold",
+   "statement": "Skip when threshold enforcement is off, the resolved threshold is false or overdue does not exceed it. A member of the configured bypass role may proceed even above the threshold.",
+   "conditions": [
+    "Skip when threshold enforcement is off, the resolved threshold is false or overdue does not exceed it."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `enable_overdue_billing_threshold` enables the check.",
+    "Accounts Settings `role_allowed_to_bypass_overdue_billing` grants the exception."
+   ],
+   "errors": [
+    "Otherwise refuse and display customer, overdue amount and threshold formatted in company currency."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "check_overdue_billing_threshold",
+     "start": 802,
+     "end": 826,
+     "anchors": [
+      "role_allowed_to_bypass_overdue_billing",
+      "enable_overdue_billing_threshold"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/test_customer.py",
+     "symbol": "TestCustomer.test_overdue_billing_threshold_on_submit"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/test_customer.py",
+     "symbol": "TestCustomer.test_overdue_billing_threshold_falls_back_to_customer_group"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/test_customer.py",
+     "symbol": "TestCustomer.test_overdue_threshold_row_without_credit_limit"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-369",
+   "package": "E-SELL-ORDER",
+   "title": "Portal indicator of a Sales Order",
+   "kind": "state",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "client",
+   "statement": "The portal shows the status with a color: red for Draft and Cancelled, orange for On Hold and the pending delivery or billing states, green for Completed and blue for anything else.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Closed and To Pay fall under blue."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "SalesOrder.set_indicator",
+     "start": 875,
+     "end": 887,
+     "anchors": [
+      "indicator_color",
+      "On Hold",
+      "Completed",
+      "Cancelled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-232",
+   "package": "E-SELL-ORDER",
+   "title": "Customer form refresh display",
+   "kind": "permission",
+   "applies_to": [
+    "Customer"
+   ],
+   "trigger": "client",
+   "statement": "The naming series field is shown only when the customer naming setting `cust_master_name` is Naming Series. A saved customer with a customer group offers to copy the group details; with common party accounting enabled and create permission on Party Link it offers linking a supplier. Loyalty points are shown as indicators, one per company when there are several, and the sales team grid hides `allocated_amount` and `incentives`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.js",
+     "symbol": "<module>",
+     "start": 156,
+     "end": 161,
+     "anchors": [
+      "cust_master_name",
+      "naming_series"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.js",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 236,
+     "anchors": [
+      "enable_common_party_accounting",
+      "loyalty_points",
+      "allocated_amount",
+      "incentives"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-391",
+   "package": "E-SELL-ORDER",
+   "title": "Reserved serials for bundle components",
+   "kind": "integration",
+   "applies_to": [
+    "Sales Order",
+    "Delivery Note"
+   ],
+   "trigger": "other",
+   "statement": "For each packed row paired with an order packed row, the reservations of that order row in the same warehouse are carried to it when the first of them is serial and batch based. Otherwise the row is left unchanged.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "set_serial_batch_for_bundle_reservation",
+     "start": 1466,
+     "end": 1474,
+     "anchors": [
+      "set_serial_batch_for_bundle_reservation",
+      "packed_item",
+      "get_order_packed_item_pairs"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_delivery_note",
+     "start": 1645,
+     "end": 1648,
+     "anchors": [
+      "items",
+      "packed_items",
+      "set_serial_batch_for_bundle_reservation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-443",
+   "package": "E-SELL-ORDER",
+   "title": "Returns reduce the customer sales trend",
+   "kind": "report",
+   "applies_to": [
+    "Customer",
+    "Sales Invoice"
+   ],
+   "trigger": "api:erpnext.selling.doctype.customer.customer_overview.get_customer_overview",
+   "statement": "Beyond E-SELL-ORDER-061: the invoice filter of the trend does not exclude returns (`is_return`), so the `base_net_total` of credit notes is added with its sign to the month of its posting date and a month can be zero or negative.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer_overview.py",
+     "symbol": "invoice_filters",
+     "start": 121,
+     "end": 129,
+     "anchors": [
+      "customer",
+      "invoice_filters",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer_overview.py",
+     "symbol": "trend",
+     "start": 290,
+     "end": 304,
+     "anchors": [
+      "trend",
+      "customer",
+      "Sales"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer_overview.py",
+     "symbol": "unpaid_invoices",
+     "start": 405,
+     "end": 405,
+     "anchors": [
+      "is_return"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-033",
+   "package": "E-SELL-ORDER",
+   "title": "Changed credit limits",
+   "kind": "validation",
+   "applies_to": [
+    "Customer"
+   ],
+   "trigger": "validate",
+   "statement": "Skip local documents and empty credit tables. Compare persisted limits selected by parent ordered by company with incoming limits sorted by company, comparing only limit values. If different, check every nonzero floating limit against that company\u2019s exposure, using delivered-only order exposure when its bypass flag is set. Equality passes.",
+   "conditions": [
+    "Skip local documents and empty credit tables.",
+    "Compare persisted limits selected by parent ordered by company with incoming limits sorted by company, comparing only limit values.",
+    "If different, check every nonzero floating limit against that company\u2019s exposure, using delivered-only order exposure when its bypass flag is set."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refuse a limit below exposure and give the minimum amount."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Skip local documents and empty credit tables."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "Customer.validate_credit_limit_on_change",
+     "start": 511,
+     "end": 542,
+     "anchors": [
+      "validate_credit_limit_on_change",
+      "ignore_outstanding_sales_order"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/test_customer.py",
+     "symbol": "TestCustomer.test_customer_credit_limit_on_change"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-037",
+   "package": "E-SELL-ORDER",
+   "title": "Make a quotation from a customer",
+   "kind": "integration",
+   "applies_to": [
+    "Customer"
+   ],
+   "trigger": "api:erpnext.selling.doctype.customer.customer.make_quotation",
+   "statement": "Making a quotation from a customer creates a Quotation whose `party_name` is the customer name and whose `quotation_to` is Customer. The customer default price list becomes `selling_price_list` and the default currency becomes `currency`, each only when set. Missing values are then filled, other charges set and taxes and totals calculated, and the unsaved document is returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Nothing is inserted, and the mapping itself does not test whether the customer is disabled or on hold."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "make_quotation",
+     "start": 581,
+     "end": 604,
+     "anchors": [
+      "calculate_taxes_and_totals",
+      "default_price_list"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/test_customer.py",
+     "symbol": "TestCustomer.test_quotation_from_customer_uses_actual_exchange_rate"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-ORDER-023",
+   "package": "E-SELL-ORDER",
+   "title": "Portal contact linkage",
+   "kind": "automation",
+   "applies_to": [
+    "Customer"
+   ],
+   "trigger": "on_update",
+   "statement": "Skip an empty or unchanged set of nonblank portal users. Find distinct contacts whose user, lowercased email or lowercased child email belongs to the new set. Exclude existing customer links, recheck each remaining contact and append a missing link, saving without permission checks. Removed users cause no unlink here.",
+   "conditions": [
+    "Skip an empty or unchanged set of nonblank portal users.",
+    "Exclude existing customer links, recheck each remaining contact and append a missing link, saving without permission checks."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Skip an empty or unchanged set of nonblank portal users.",
+    "Exclude existing customer links, recheck each remaining contact and append a missing link, saving without permission checks."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.py",
+     "symbol": "Customer.on_update",
+     "start": 360,
+     "end": 360,
+     "anchors": [
+      "link_portal_users_to_contacts",
+      "self"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "link_portal_users_to_contacts",
+     "start": 377,
+     "end": 434,
+     "anchors": [
+      "link_portal_users_to_contacts",
+      "get_doc_before_save"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/test_customer.py",
+     "symbol": "TestCustomer.test_portal_user_contact_link"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/selling/doctype/customer/customer.py",
+   "symbol": "get_customer_primary",
+   "start": 1190,
+   "end": 1220,
+   "rule_ids": [
+    "E-SELL-ORDER-041",
+    "E-SELL-ORDER-281"
+   ]
+  },
+  {
+   "path": "erpnext/selling/doctype/quotation/quotation.py",
+   "symbol": "Quotation.get_valid_items",
+   "start": 228,
+   "end": 260,
+   "rule_ids": [
+    "E-SELL-ORDER-302"
+   ]
+  },
+  {
+   "path": "erpnext/selling/doctype/customer/customer_overview.py",
+   "symbol": "receivables",
+   "start": 214,
+   "end": 249,
+   "rule_ids": [
+    "E-SELL-ORDER-068"
+   ]
+  },
+  {
+   "path": "erpnext/selling/doctype/customer/customer.py",
+   "symbol": "Customer.get_customer_name",
+   "start": 136,
+   "end": 188,
+   "rule_ids": [
+    "E-SELL-ORDER-005"
+   ]
+  }
+ ]
+}

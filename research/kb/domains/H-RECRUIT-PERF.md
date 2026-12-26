@@ -200,7 +200,7 @@ Applicant to hire percentage (H-RECRUIT-PERF-395), offer acceptance rate (H-RECR
 | Appraisal Cycle | end before start; method changed after appraisals exist; no appraisees or a missing template at creation; drafts exist at completion | H-RECRUIT-PERF-305, H-RECRUIT-PERF-308, H-RECRUIT-PERF-310 |
 | Appraisal Template | weightage not 100 | H-RECRUIT-PERF-315 |
 | Employee Performance Feedback | reviewer not yourself (without a suitable role); self review; Inactive party; appraisal of another employee; weightage not 100 | H-RECRUIT-PERF-325 to H-RECRUIT-PERF-327 |
-| Goal | Completed cycle; Inactive employee; parent mismatch; end before start; progress above 100; no right to change another's goal | H-RECRUIT-PERF-266, H-RECRUIT-PERF-338 to H-RECRUIT-PERF-340, H-RECRUIT-PERF-348 |
+| Goal | Completed cycle; Inactive employee; parent mismatch; end before start; progress above 100; no right to change another's goal | H-RECRUIT-PERF-348, H-RECRUIT-PERF-338 to H-RECRUIT-PERF-340, H-RECRUIT-PERF-348 |
 | Employee Grievance | raising for another without a suitable role; submit unless Invalid or Resolved | H-RECRUIT-PERF-322, H-RECRUIT-PERF-323 |
 | Employee Referral | duplicate email among non-cancelled; Inactive referrer | H-RECRUIT-PERF-331, H-RECRUIT-PERF-332 |
 | Job Applicant | invalid email; web application to a closed or unpublished opening; duplicate where prevented; designation mismatch when scheduling | H-RECRUIT-PERF-386, H-RECRUIT-PERF-387, H-RECRUIT-PERF-392, H-RECRUIT-PERF-393 |
@@ -217,7 +217,7 @@ Applicant to hire percentage (H-RECRUIT-PERF-395), offer acceptance rate (H-RECR
 
 ### Permissions
 
-Role rights per document type are listed in H-RECRUIT-PERF-005, H-RECRUIT-PERF-007, H-RECRUIT-PERF-012, H-RECRUIT-PERF-016, H-RECRUIT-PERF-023, H-RECRUIT-PERF-033, H-RECRUIT-PERF-035, H-RECRUIT-PERF-038, H-RECRUIT-PERF-043, H-RECRUIT-PERF-045, H-RECRUIT-PERF-049, H-RECRUIT-PERF-054, H-RECRUIT-PERF-057, H-RECRUIT-PERF-063, H-RECRUIT-PERF-065, H-RECRUIT-PERF-072, H-RECRUIT-PERF-074, H-RECRUIT-PERF-076, H-RECRUIT-PERF-080, H-RECRUIT-PERF-084, H-RECRUIT-PERF-087, H-RECRUIT-PERF-093, H-RECRUIT-PERF-095, H-RECRUIT-PERF-102, H-RECRUIT-PERF-107, H-RECRUIT-PERF-113, H-RECRUIT-PERF-117, H-RECRUIT-PERF-121, H-RECRUIT-PERF-123, H-RECRUIT-PERF-125, H-RECRUIT-PERF-128, H-RECRUIT-PERF-130, H-RECRUIT-PERF-132, H-RECRUIT-PERF-136, H-RECRUIT-PERF-143, H-RECRUIT-PERF-148, H-RECRUIT-PERF-151 and H-RECRUIT-PERF-154. Beyond them: notifications are visible only to their recipient except to System Manager (H-RECRUIT-PERF-442); goals of others need one of HR_ROLES (H-RECRUIT-PERF-266, H-RECRUIT-PERF-348); approver lists are restricted (H-RECRUIT-PERF-316 to H-RECRUIT-PERF-321).
+Role rights per document type are listed in H-RECRUIT-PERF-005, H-RECRUIT-PERF-007, H-RECRUIT-PERF-012, H-RECRUIT-PERF-016, H-RECRUIT-PERF-023, H-RECRUIT-PERF-033, H-RECRUIT-PERF-035, H-RECRUIT-PERF-038, H-RECRUIT-PERF-043, H-RECRUIT-PERF-045, H-RECRUIT-PERF-049, H-RECRUIT-PERF-054, H-RECRUIT-PERF-057, H-RECRUIT-PERF-063, H-RECRUIT-PERF-065, H-RECRUIT-PERF-072, H-RECRUIT-PERF-074, H-RECRUIT-PERF-076, H-RECRUIT-PERF-080, H-RECRUIT-PERF-084, H-RECRUIT-PERF-087, H-RECRUIT-PERF-093, H-RECRUIT-PERF-095, H-RECRUIT-PERF-102, H-RECRUIT-PERF-107, H-RECRUIT-PERF-113, H-RECRUIT-PERF-117, H-RECRUIT-PERF-121, H-RECRUIT-PERF-123, H-RECRUIT-PERF-125, H-RECRUIT-PERF-128, H-RECRUIT-PERF-130, H-RECRUIT-PERF-132, H-RECRUIT-PERF-136, H-RECRUIT-PERF-143, H-RECRUIT-PERF-148, H-RECRUIT-PERF-151 and H-RECRUIT-PERF-154. Beyond them: notifications are visible only to their recipient except to System Manager (H-RECRUIT-PERF-442); goals of others need one of HR_ROLES (H-RECRUIT-PERF-348, H-RECRUIT-PERF-348); approver lists are restricted (H-RECRUIT-PERF-316 to H-RECRUIT-PERF-321).
 
 ## Configuration switches
 
@@ -225,7 +225,7 @@ Role rights per document type are listed in H-RECRUIT-PERF-005, H-RECRUIT-PERF-0
 | --- | --- | --- |
 | HR Settings emp_created_by | Controls whether naming_series or employee_number is used on Employee | H-RECRUIT-PERF-353 |
 | HR Settings retirement_age | Capped at 100; printed in letters | H-RECRUIT-PERF-278, H-RECRUIT-PERF-354 |
-| HR Settings frequency | Holiday reminder frequency; changing it can warn of a gap | H-RECRUIT-PERF-355 to H-RECRUIT-PERF-357 |
+| HR Settings frequency | Holiday reminder frequency; changing it can warn of a gap | H-RECRUIT-PERF-355 to H-RECRUIT-PERF-269 |
 | HR Settings check_vacancies | Turns on the offer vacancy check | H-RECRUIT-PERF-403 |
 | HR Settings send_interview_reminder, remind_before, interview_reminder_template, hiring_sender_email | Interview reminder mail | H-RECRUIT-PERF-370 |
 | HR Settings send_interview_feedback_reminder, feedback_reminder_notification_template | Feedback reminder mail | H-RECRUIT-PERF-371 |
@@ -259,7 +259,7 @@ Role rights per document type are listed in H-RECRUIT-PERF-005, H-RECRUIT-PERF-0
 | set_feedback_criteria | Load rating criteria into feedback | H-RECRUIT-PERF-330 |
 | create_job_applicant, create_additional_salary | Referral actions | H-RECRUIT-PERF-335, H-RECRUIT-PERF-336 |
 | get_children, add_tree_node, update_progress, update_status | Goal tree | H-RECRUIT-PERF-346 to H-RECRUIT-PERF-351 |
-| set_proceed_with_frequency_change | Skip the frequency warning once | H-RECRUIT-PERF-357 |
+| set_proceed_with_frequency_change | Skip the frequency warning once | H-RECRUIT-PERF-269 |
 | reschedule_interview, get_interviewers, get_feedback, get_skill_wise_average_rating, update_job_applicant_status, get_expected_skill_set, create_interview_feedback, get_interviewer_list, get_events, get_applicable_interviewers | Interview operations | H-RECRUIT-PERF-362 to H-RECRUIT-PERF-369, H-RECRUIT-PERF-372 to H-RECRUIT-PERF-375, H-RECRUIT-PERF-381 |
 | create_interview (Interview Round, Interview Type, Job Applicant), schedule_interview, get_interview_details | Create and list interviews | H-RECRUIT-PERF-382, H-RECRUIT-PERF-383, H-RECRUIT-PERF-392 to H-RECRUIT-PERF-394 |
 | make_employee (applicant, offer), create_kanban_board, get_applicant_to_hire_percentage | Applicant actions | H-RECRUIT-PERF-390, H-RECRUIT-PERF-391, H-RECRUIT-PERF-395, H-RECRUIT-PERF-407 |
@@ -304,7 +304,7 @@ The package defines no reports. The dashboard figures are listed under Calculati
 
 - The framework supplies document statuses, mandatory and fetch behaviour, naming series, mapping between documents, permissions and the tree positions of Goal. Rules describe definitions, not framework internals.
 - Many writes go straight to the database and skip validation: discard statuses (H-RECRUIT-PERF-324, H-RECRUIT-PERF-334, H-RECRUIT-PERF-364, H-RECRUIT-PERF-406), appraisal roll ups even on submitted records (H-RECRUIT-PERF-300, H-RECRUIT-PERF-344), rescheduling (H-RECRUIT-PERF-362), referral sync (H-RECRUIT-PERF-389), attendee statuses (H-RECRUIT-PERF-455), requisition association (H-RECRUIT-PERF-436). Make these explicit state transitions.
-- The proceed flag for frequency change is held in one server process and shared by all users, so it is unreliable with several processes (H-RECRUIT-PERF-269, H-RECRUIT-PERF-357).
+- The proceed flag for frequency change is held in one server process and shared by all users, so it is unreliable with several processes (H-RECRUIT-PERF-269, H-RECRUIT-PERF-269).
 - Appraisal creation has no per employee transaction boundary; only duplicate errors are skipped (H-RECRUIT-PERF-309).
 - Uniqueness and limit checks (duplicate appraisal, offer, feedback, staffing limits, vacancies) are read then write with no lock visible in the code, so concurrent saves can pass both. HR Telemetry Milestone instead relies on a primary key (H-RECRUIT-PERF-073).
 - Staffing Plan parent and subsidiary checks use row costs from before the current recomputation (H-RECRUIT-PERF-443).

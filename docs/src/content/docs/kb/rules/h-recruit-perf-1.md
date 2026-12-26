@@ -52,9 +52,9 @@ Field group 2 of Appointment Letter is defined as follows. `shift_type` is a lin
 
 `data-model` · trigger `validate` · applies to Appointment Letter · confidence high
 
-Field group 3 of Appointment Letter is defined as follows. `appointment_letter_preview_section` is a layout section. It is shown only when `appointment_letter_print_format` is filled. `appointment_letter_preview` is a display area with no stored value. `letter_body` is formatted text. `working_hours` is a decimal number, not allowed to be negative.
+Field group 3 of Appointment Letter is defined as follows. `appointment_letter_preview_section` is a layout section. It is shown only when `appointment_letter_print_format` is filled. `appointment_letter_preview` is a display area with no stored value. `letter_body` is formatted text. `working_hours` is a decimal number, not allowed to be negative. The definition tells authors that the body may hold placeholders such as `{{ ctc }}` or `{{ appointment_date }}`, whose real values appear in the print preview.
 
-**Evidence** [appointment_letter.json L190–211](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.json#L190-L211) `<module>`; [appointment_letter.py L29–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L29-L30) `AppointmentLetter`
+**Evidence** [appointment_letter.json L190–211](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.json#L190-L211) `<module>`; [appointment_letter.py L29–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.py#L29-L30) `AppointmentLetter`; [appointment_letter.json L201–201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.json#L201-L201) `<module>`
 
 ---
 
@@ -100,9 +100,9 @@ The Appointment Letter Template definition grants rights by role as follows, and
 
 `naming` · trigger `validate` · applies to Appraisal · confidence high
 
-Appraisal is a standalone record type that is submittable, with draft, submitted and cancelled states. The record name is generated from the series chosen in `naming_series`. The record is titled by `employee_name`. Searching also matches `employee`, `employee_name`, `appraisal_cycle`. Lists are sorted by `creation` in descending order by default. Changes to values are recorded in a version history. Records may be created by data import.
+Appraisal is a standalone record type that is submittable, with draft, submitted and cancelled states. The record name is generated from the series chosen in `naming_series`. The record is titled by `employee_name`. Searching also matches `employee`, `employee_name`, `appraisal_cycle`. Lists are sorted by `creation` in descending order by default. Changes to values are recorded in a version history. Records may be created by data import. The record timeline is linked to the employee in `employee`, and the record picture is taken from `employee_image`.
 
-**Evidence** [appraisal.json L1–47](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L1-L47) `<module>`; [appraisal.json L298–371](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L298-L371) `<module>`; [appraisal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L16-L17) `Appraisal`
+**Evidence** [appraisal.json L1–47](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L1-L47) `<module>`; [appraisal.json L298–371](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L298-L371) `<module>`; [appraisal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L16-L17) `Appraisal`; [appraisal.json L367–367](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L367-L367) `<module>`; [appraisal.json L299–299](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L299-L299) `<module>`
 
 ---
 
@@ -149,6 +149,10 @@ Field group 3 of Appraisal is defined as follows. `rate_goals_manually` is a yes
 `permission` · trigger `validate` · applies to Appraisal · confidence high
 
 The Appraisal definition grants rights by role as follows, and lists no right that is not named here. Employee may create, email, print, read, report, share, write. System Manager may amend, cancel, create, delete, email, print, read, report, share, submit, write. HR User may amend, cancel, create, delete, email, print, read, report, share, submit, write. HR Manager may create, delete, email, export, print, read, report, share, submit, write.
+
+**Edge cases**
+
+- HR Manager is given submit but neither cancel nor amend.
 
 **Evidence** [appraisal.json L309–361](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.json#L309-L361) `<module>`; [appraisal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.py#L16-L17) `Appraisal`
 
@@ -628,7 +632,11 @@ Employee Referral is a standalone record type that is submittable, with draft, s
 
 `data-model` · trigger `validate` · applies to Employee Referral · confidence high
 
-Field group 1 of Employee Referral is defined as follows. `first_name` is a short text, mandatory. `last_name` is a short text, mandatory. `full_name` is a short text, read-only. `contact_no` is a short text holding a phone number. `current_employer` is a short text. `date` is a date, mandatory. `status` is a choice among Pending, In Process, Accepted, Rejected, Cancelled, mandatory, read-only, not carried over when the record is copied or amended, editable after submission, protected at permission level 1. `current_job_title` is a short text. `resume` is a file attachment. `department` is a link to Department, read-only. It is filled from `department` of the record chosen in `employee`.
+Field group 1 of Employee Referral is defined as follows. `first_name` is a short text, mandatory. `last_name` is a short text, mandatory. `full_name` is a short text, read-only. `contact_no` is a short text holding a phone number. `current_employer` is a short text. `date` is a date, mandatory. `status` is a choice among Pending, In Process, Accepted, Rejected, Cancelled, mandatory, read-only, not carried over when the record is copied or amended, editable after submission, protected at permission level 1. `current_job_title` is a short text. `resume` is a file attachment. `department` is a link to Department, read-only. The definition says to fill it from `department` of a record chosen in `employee`, but the document type has no `employee` field, so that setting never fills it.
+
+**Open questions**
+
+- How `department` of a referral gets a value: the field is read-only and its fetch source field does not exist.
 
 **Evidence** [employee_referral.json L39–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.json#L39-L115) `<module>`; [employee_referral.py L13–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_referral/employee_referral.py#L13-L14) `EmployeeReferral`
 
@@ -676,9 +684,9 @@ Employee Training is a child table whose rows exist only inside a parent record.
 
 `naming` · trigger `validate` · applies to Employment Type · confidence high
 
-Employment Type is a standalone record type that is not submittable. The record name is the value of `employee_type_name`. Lists are sorted by `creation` in descending order by default. Records may be renamed. Records may be created by data import. A short entry dialog is offered for new records. Record names are translatable. Its fields are these. `employee_type_name` is a short text, mandatory, unique across records.
+Employment Type is a standalone record type that is not submittable. The record name is the value of `employee_type_name`. Lists are sorted by `creation` in descending order by default. Records may be renamed. Records may be created by data import. A short entry dialog is offered for new records. Record names are translatable. Its fields are these. `employee_type_name` is a short text, mandatory, unique across records. Records appear in the global search.
 
-**Evidence** [employment_type.json L1–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.json#L1-L13) `<module>`; [employment_type.json L26–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.json#L26-L67) `<module>`; [employment_type.json L15–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.json#L15-L24) `<module>`; [employment_type.py L8–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.py#L8-L9) `EmploymentType`
+**Evidence** [employment_type.json L1–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.json#L1-L13) `<module>`; [employment_type.json L26–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.json#L26-L67) `<module>`; [employment_type.json L15–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.json#L15-L24) `<module>`; [employment_type.py L8–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.py#L8-L9) `EmploymentType`; [employment_type.json L62–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employment_type/employment_type.json#L62-L62) `<module>`
 
 ---
 
@@ -712,9 +720,9 @@ Expected Skill Set is a child table whose rows exist only inside a parent record
 
 `naming` · trigger `validate` · applies to Goal · confidence high
 
-Goal is a record type arranged as a tree that is not submittable. The parent of a node is held in `parent_goal`. The record name is the fixed prefix HR-GOAL- followed by the four digit year, a hyphen and a running number of 4 digits. The record is titled by `goal_name`. Searching also matches `employee`, `goal_name`. Lists are sorted by `creation` in descending order by default. Changes to values are recorded in a version history. Records may be renamed.
+Goal is a record type arranged as a tree that is not submittable. The parent of a node is held in `parent_goal`. The record name is the fixed prefix HR-GOAL- followed by the four digit year, a hyphen and a running number of 4 digits. The record is titled by `goal_name`. Searching also matches `employee`, `goal_name`. Lists are sorted by `creation` in descending order by default. Changes to values are recorded in a version history. Records may be renamed. A preview popup is offered for the record, and links to it show its title.
 
-**Evidence** [goal.json L1–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.json#L1-L34) `<module>`; [goal.json L216–286](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.json#L216-L286) `<module>`; [goal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L16-L17) `Goal`
+**Evidence** [goal.json L1–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.json#L1-L34) `<module>`; [goal.json L216–286](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.json#L216-L286) `<module>`; [goal.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.py#L16-L17) `Goal`; [goal.json L278–278](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.json#L278-L278) `<module>`; [goal.json L279–279](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/goal/goal.json#L279-L279) `<module>`
 
 ---
 
@@ -1156,9 +1164,9 @@ The Job Applicant Source definition grants rights by role as follows, and lists 
 
 `naming` · trigger `validate` · applies to Job Offer · confidence high
 
-Job Offer is a standalone record type that is submittable, with draft, submitted and cancelled states. The record name is the fixed prefix HR-OFF- followed by the four digit year, a hyphen and a running number of 5 digits. The record is titled by `applicant_name`. Lists are sorted by `creation` in descending order by default. Records may be created by data import.
+Job Offer is a standalone record type that is submittable, with draft, submitted and cancelled states. The record name is the fixed prefix HR-OFF- followed by the four digit year, a hyphen and a running number of 5 digits. The record is titled by `applicant_name`. Lists are sorted by `creation` in descending order by default. Records may be created by data import. Records appear in the global search.
 
-**Evidence** [job_offer.json L1–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.json#L1-L73) `<module>`; [job_offer.json L480–538](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.json#L480-L538) `<module>`; [job_offer.py L26–27](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L26-L27) `JobOffer`
+**Evidence** [job_offer.json L1–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.json#L1-L73) `<module>`; [job_offer.json L480–538](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.json#L480-L538) `<module>`; [job_offer.py L26–27](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.py#L26-L27) `JobOffer`; [job_offer.json L532–532](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.json#L532-L532) `<module>`
 
 ---
 
@@ -1300,9 +1308,9 @@ The Job Offer Term Template definition grants rights by role as follows, and lis
 
 `naming` · trigger `validate` · applies to Job Opening · confidence high
 
-Job Opening is a standalone record type that is not submittable. The record name is the fixed prefix HR-OPN- followed by the four digit year, a hyphen and a running number of 4 digits. The record is titled by `job_title`. Lists are sorted by `creation` in ascending order by default. Records may be created by data import. Records have public web pages, controlled by `publish`, which visitors who are not logged in may view. Status colours are declared for Open, Closed.
+Job Opening is a standalone record type that is not submittable. The record name is the fixed prefix HR-OPN- followed by the four digit year, a hyphen and a running number of 4 digits. The record is titled by `job_title`. Lists are sorted by `creation` in ascending order by default. Records may be created by data import. Records have public web pages, controlled by `publish`, which visitors who are not logged in may view. Status colours are declared for Open, Closed. Links to the record show its title.
 
-**Evidence** [job_opening.json L1–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.json#L1-L49) `<module>`; [job_opening.json L286–349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.json#L286-L349) `<module>`; [job_opening.py L19–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.py#L19-L20) `JobOpening`
+**Evidence** [job_opening.json L1–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.json#L1-L49) `<module>`; [job_opening.json L286–349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.json#L286-L349) `<module>`; [job_opening.py L19–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.py#L19-L20) `JobOpening`; [job_opening.json L334–334](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_opening/job_opening.json#L334-L334) `<module>`
 
 ---
 

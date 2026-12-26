@@ -88,7 +88,7 @@ PWA Notification is a standalone record type that is not submittable. Records ar
 
 `data-model` · trigger `validate` · applies to PWA Notification · confidence high
 
-Field group 1 of PWA Notification is defined as follows. `from_user` is a link to User. It is filled from `user_id` of the record chosen in `from_employee`. `to_user` is a link to User. It is filled from `user_id` of the record chosen in `to_employee`. `message` is formatted text. `read` is a yes or no flag. Its default is unticked. `reference_document_type` is a link to DocType. `reference_document_name` is a short text.
+Field group 1 of PWA Notification is defined as follows. `from_user` is a link to User. Its definition names `user_id` of `from_employee` as the fill source. `to_user` is a link to User. Its definition names `user_id` of `to_employee` as the fill source. Neither `from_employee` nor `to_employee` is a field of this document type, so these settings fill nothing and the users must be set by whatever creates the notification. `message` is formatted text. `read` is a yes or no flag. Its default is unticked. `reference_document_type` is a link to DocType. `reference_document_name` is a short text.
 
 **Evidence** [pwa_notification.json L22–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/pwa_notification/pwa_notification.json#L22-L78) `<module>`; [pwa_notification.py L9–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/pwa_notification/pwa_notification.py#L9-L10) `PWANotification`
 
@@ -232,9 +232,9 @@ Field group 1 of Staffing Plan Detail is defined as follows. `designation` is a 
 
 `naming` · trigger `validate` · applies to Training Event · confidence high
 
-Training Event is a standalone record type that is submittable, with draft, submitted and cancelled states. The record name is the value of `event_name`. The record is titled by `event_name`. Searching also matches `event_name`. Lists are sorted by `creation` in descending order by default. Records may be renamed. Records may be created by data import.
+Training Event is a standalone record type that is submittable, with draft, submitted and cancelled states. The record name is the value of `event_name`. The record is titled by `event_name`. Searching also matches `event_name`. Lists are sorted by `creation` in descending order by default. Records may be renamed. Records may be created by data import. Records appear in the global search.
 
-**Evidence** [training_event.json L1–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L1-L38) `<module>`; [training_event.json L200–241](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L200-L241) `<module>`; [training_event.py L13–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.py#L13-L14) `TrainingEvent`
+**Evidence** [training_event.json L1–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L1-L38) `<module>`; [training_event.json L200–241](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L200-L241) `<module>`; [training_event.py L13–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.py#L13-L14) `TrainingEvent`; [training_event.json L235–235](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_event/training_event.json#L235-L235) `<module>`
 
 ---
 
@@ -352,9 +352,9 @@ The Training Feedback definition grants rights by role as follows, and lists no 
 
 `naming` · trigger `validate` · applies to Training Program · confidence high
 
-Training Program is a standalone record type that is not submittable. The record name is the value of `training_program`. The record is titled by `training_program`. Lists are sorted by `creation` in descending order by default. Changes to values are recorded in a version history. Records may be renamed. Records may be created by data import.
+Training Program is a standalone record type that is not submittable. The record name is the value of `training_program`. The record is titled by `training_program`. Lists are sorted by `creation` in descending order by default. Changes to values are recorded in a version history. Records may be renamed. Records may be created by data import. Records appear in the global search.
 
-**Evidence** [training_program.json L1–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_program/training_program.json#L1-L25) `<module>`; [training_program.json L106–141](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_program/training_program.json#L106-L141) `<module>`; [training_program.py L8–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_program/training_program.py#L8-L9) `TrainingProgram`
+**Evidence** [training_program.json L1–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_program/training_program.json#L1-L25) `<module>`; [training_program.json L106–141](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_program/training_program.json#L106-L141) `<module>`; [training_program.py L8–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_program/training_program.py#L8-L9) `TrainingProgram`; [training_program.json L134–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/training_program/training_program.json#L134-L134) `<module>`
 
 ---
 
@@ -512,9 +512,9 @@ working_hours = round(((end - start) modulo one day) in seconds / 3600, 2)
 
 `report` · trigger `client` · applies to Appointment Letter · confidence high
 
-The form shows a preview of the letter in `appointment_letter_preview`, rendered with the print format in `appointment_letter_print_format`. It is redrawn on every refresh, when the printing tab is opened, and when the print format, letter head or signature changes.
+The form shows a preview of the letter in `appointment_letter_preview`, rendered with the print format in `appointment_letter_print_format`. It is redrawn on every refresh, when the printing tab is opened, and when the print format, letter head or signature changes. With no print format chosen the preview is emptied. The chosen letter head is used, and none when the field is empty. An answer to an older preview request is ignored.
 
-**Evidence** [appointment_letter.js L20–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.js#L20-L45) `<module>`; [appointment_letter.js L119–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.js#L119-L125) `<module>`
+**Evidence** [appointment_letter.js L20–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.js#L20-L45) `<module>`; [appointment_letter.js L119–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appointment_letter/appointment_letter.js#L119-L125) `<module>`; [print_utils.js L12–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/print_utils.js#L12-L45) `render_print_preview`
 
 ---
 
@@ -536,7 +536,7 @@ A saved Appointment Letter offers a button that opens an email to `applicant_ema
 
 `state` · trigger `client` · applies to Appraisal · confidence high
 
-A saved Appraisal shows a button that opens the Goal tree filtered by the appraisal company, employee and `appraisal_cycle`, and also loads the feedback history and the score chart. The image actions in the sidebar are hidden.
+A saved Appraisal shows a button that opens the Goal tree filtered by the appraisal company, employee and `appraisal_cycle`, and also loads the feedback history and the score chart. On every refresh, for new and saved records alike, the sidebar image actions are hidden.
 
 **Evidence** [appraisal.js L5–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.js#L5-L14) `<module>`; [appraisal.js L55–64](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/appraisal/appraisal.js#L55-L64) `<module>`
 
@@ -729,6 +729,10 @@ The `default_salary_structure` choices are limited to submitted salary structure
 `validation` · trigger `client` · applies to Employee Grievance · confidence high
 
 The party type of a grievance (`grievance_against_party`) can only be Company, Department, Employee Group, Employee Grade or Employee. When it is Employee and `raised_by` is filled, the person raising the grievance is removed from the `grievance_against` choices. These limits exist in the form only.
+
+**Edge cases**
+
+- The `grievance_against` choices are narrowed only by a change of `grievance_against_party`: opening a saved grievance, or changing `raised_by` afterwards, does not reapply the filter.
 
 **Evidence** [employee_grievance.js L5–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_grievance/employee_grievance.js#L5-L15) `<module>`; [employee_grievance.js L42–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_grievance/employee_grievance.js#L42-L52) `<module>`
 
@@ -1192,7 +1196,7 @@ Choosing a `designation` on the Interview Type form clears `expected_skill_set` 
 
 `defaulting` · trigger `client` · applies to Job Applicant · confidence high
 
-The applicant email address for messages is `email_id`. The job opening choices (`job_title`) are limited to openings with status Open. An Employee can be created from the applicant through the server method `make_employee`.
+The applicant email address for messages is `email_id`. The job opening choices (`job_title`) are limited to openings with status Open. An Employee can be created from the applicant through the server method `make_employee`. The form also adds previous and next record navigation when the toolbar does not already have it.
 
 **Evidence** [job_applicant.js L7–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_applicant/job_applicant.js#L7-L35) `<module>`
 
@@ -1368,7 +1372,7 @@ Choosing a `job_offer_term_template` replaces all rows of `offer_terms` with the
 
 `defaulting` · trigger `client` · applies to Job Offer · confidence high
 
-Changing `select_terms` asks the server to render those terms against the offer and writes the result into `terms` when the call has no error.
+Choosing a value in `select_terms` asks the server to render those terms against the offer and writes the result into `terms` when the call has no error. Clearing the field makes no call and leaves `terms` as it is.
 
 **Evidence** [job_offer.js L49–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L49-L55) `<module>`
 
@@ -1500,9 +1504,9 @@ A returned calculation writes `base`, `ctc` and `gross`, then replaces `ctc_brea
 
 `report` · trigger `client` · applies to Job Offer · confidence high
 
-When a structure is chosen, the `per_cycle` column of the breakup is relabelled with the `payroll_frequency` of the Salary Structure.
+When a structure is chosen, and again on every refresh of an offer that has one, the `per_cycle` column of the breakup is relabelled with the `payroll_frequency` of the Salary Structure.
 
-**Evidence** [job_offer.js L41–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L41-L43) `<module>`; [job_offer.js L343–358](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L343-L358) `<module>`
+**Evidence** [job_offer.js L41–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L41-L43) `<module>`; [job_offer.js L343–358](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L343-L358) `<module>`; [job_offer.js L90–91](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L90-L91) `<module>`
 
 ---
 
@@ -1512,9 +1516,9 @@ When a structure is chosen, the `per_cycle` column of the breakup is relabelled 
 
 `report` · trigger `client` · applies to Job Offer · confidence high
 
-The offer letter preview is redrawn on refresh, on opening the printing tab and when the print format, signature or letter head changes. A cancelled offer (`docstatus` 2) is rendered with no print format.
+The offer letter preview is redrawn on refresh, on opening the printing tab and when the print format, signature or letter head changes. For a cancelled offer (`docstatus` 2) no print format is passed, so the preview is left empty, as it also is when no print format is chosen.
 
-**Evidence** [job_offer.js L78–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L78-L88) `<module>`; [job_offer.js L115–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L115-L119) `<module>`; [job_offer.js L168–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L168-L174) `<module>`
+**Evidence** [job_offer.js L78–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L78-L88) `<module>`; [job_offer.js L115–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L115-L119) `<module>`; [job_offer.js L168–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/job_offer/job_offer.js#L168-L174) `<module>`; [print_utils.js L12–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/print_utils.js#L12-L45) `render_print_preview`
 
 ---
 

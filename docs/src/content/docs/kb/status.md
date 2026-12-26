@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,725**. Audit after the line-by-line re-read (13 core packages, a fresh random sample of 30 rules each): **347 of 390** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 430** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
+Generated from the verification and audit files. Rules in total: **25,728**. Audit after the line-by-line re-read (13 core packages, a fresh random sample of 30 rules each): **347 of 390** sampled rules fully faithful, 2 high-severity findings; in whole-function checks **7 of 430** behaviours had no rule. Earlier audits of the first-pass rules: **544 of 898** fully faithful, then **21 of 60** after corrections on rules not sampled before.
 
 Packages marked **done** under line-by-line re-read were re-read in full against the code and revised after audits 1 and 2, so those two columns describe their rules before that revision. Audit 3 describes them after it; its findings were then checked against the code and corrected, and the count of rules changed is shown. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only. The audits used different auditing models (see the method page), so compare the columns with care.
 
@@ -16,8 +16,8 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-CTL-ACC](/kb/accounting/e-ctl-acc/) | Accounts controller and tax totals | 7387 | 479 | pass | done | 39 of 70 | 7 of 20 | 26 of 30, 19 rules then corrected | 1 of 33 (after re-read) |
 | [E-CTL-TRADE](/kb/trade/e-ctl-trade/) | Buying, selling, returns and status tracking controllers | 7002 | 513 | pass | done | 48 of 70 | not run | not run | 9 of 78 (round 1) |
 | [E-CTL-STOCK](/kb/inventory/e-ctl-stock/) | Stock and subcontracting controllers | 7462 | 444 | pass | done | 48 of 70 | not run | not run | 7 of 72 (round 1) |
-| [E-ACC-BUDGET](/kb/accounting/e-acc-budget/) | Budgets, subscriptions, dunning, statements and report templates | 7537 | 385 | pass | single pass | not run | not run | not run | not run |
-| [E-CTL-MISC](/kb/trade/e-ctl-misc/) | Link queries, trends, item variants and other shared controllers | 3303 | 167 | pass | single pass | not run | not run | not run | not run |
+| [E-ACC-BUDGET](/kb/accounting/e-acc-budget/) | Budgets, subscriptions, dunning, statements and report templates | 7537 | 382 | pass | single pass | not run | not run | not run | not run |
+| [E-CTL-MISC](/kb/trade/e-ctl-misc/) | Link queries, trends, item variants and other shared controllers | 3303 | 172 | pass | single pass | not run | not run | not run | not run |
 | [E-ACC-GL](/kb/accounting/e-acc-gl/) | General ledger, payment ledger, party and deferred accounting | 6607 | 483 | pass | done | 40 of 70 | 7 of 20 | 26 of 30, 10 rules then corrected | 0 of 38 (after re-read) |
 | [E-ACC-STRUCT](/kb/accounting/e-acc-struct/) | Accounts, periods, cost centres, dimensions, closing and reposting | 6838 | 456 | pass | done | not run | not run | not run | not run |
 | [E-ACC-SINV](/kb/accounting/e-acc-sinv/) | Sales invoice and point of sale | 8542 | 900 | pass | done | 38 of 70 | not run | 26 of 30, 34 rules then corrected | 0 of 38 (after re-read) |
@@ -28,7 +28,7 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [E-ACC-RPT-CORE-1](/kb/accounting/e-acc-rpt-core-1/) | Financial statements, ledgers and receivable or payable reports (part 1) | 7244 | 307 | pass | single pass | not run | not run | not run | not run |
 | [E-ACC-RPT-CORE-2](/kb/accounting/e-acc-rpt-core-2/) | Financial statements, ledgers and receivable or payable reports (part 2) | 5688 | 216 | pass | single pass | not run | not run | not run | not run |
 | [E-ACC-RPT-OTHER](/kb/accounting/e-acc-rpt-other/) | Registers, margin, tax and other accounting reports | 8713 | 272 | pass | single pass | not run | not run | not run | not run |
-| [E-ACC-REST](/kb/accounting/e-acc-rest/) | Remaining accounting documents and helpers | 1259 | 122 | pass | single pass | not run | not run | not run | not run |
+| [E-ACC-REST](/kb/accounting/e-acc-rest/) | Remaining accounting documents and helpers | 1259 | 120 | pass | single pass | not run | not run | not run | not run |
 | [E-STK-LEDGER](/kb/inventory/e-stk-ledger/) | Stock ledger, valuation, bins, reposting and stock closing | 10742 | 488 | pass | done | 45 of 70 | not run | 26 of 30, 52 rules then corrected | 0 of 27 (after re-read) |
 | [E-STK-SERIAL](/kb/inventory/e-stk-serial/) | Serial numbers, batches and serial-batch bundles | 8007 | 343 | pass | done | not run | not run | not run | not run |
 | [E-STK-ENTRY](/kb/inventory/e-stk-entry/) | Stock entry | 8379 | 456 | pass | done | not run | not run | 26 of 30, 10 rules then corrected | 0 of 24 (after re-read) |
@@ -55,7 +55,7 @@ Packages marked **done** under line-by-line re-read were re-read in full against
 | [H-ATTEND](/kb/hr/h-attend/) | Attendance, shifts, check-ins and overtime | 4584 | 359 | pass | done | not run | not run | not run | not run |
 | [H-CLAIMS-LIFECYCLE](/kb/hr/h-claims-lifecycle/) | Expense claims, advances, full and final settlement and employee lifecycle | 5803 | 630 | pass | done | not run | not run | not run | not run |
 | [H-HR-RPT](/kb/hr/h-hr-rpt/) | HR reports and pages | 5399 | 224 | pass | single pass | not run | not run | not run | not run |
-| [H-RECRUIT-PERF](/kb/hr/h-recruit-perf/) | Recruitment, appraisal, training and remaining HR documents | 4243 | 461 | pass | single pass | not run | not run | not run | not run |
+| [H-RECRUIT-PERF](/kb/hr/h-recruit-perf/) | Recruitment, appraisal, training and remaining HR documents | 4243 | 464 | pass | single pass | not run | not run | not run | not run |
 | [H-PAY-SLIP](/kb/payroll/h-pay-slip/) | Salary structures, components and salary slip calculation | 6041 | 381 | pass | done | 46 of 70 | 7 of 20 | 29 of 30, 47 rules then corrected | 1 of 28 (after re-read) |
 | [H-PAY-RUN-TAX](/kb/payroll/h-pay-run-tax/) | Payroll runs, income tax, benefits, gratuity and payroll reports | 6068 | 619 | pass | done | 42 of 70 | not run | 29 of 30, 9 rules then corrected | 0 of 34 (after re-read) |
 | [H-REST](/kb/hr/h-rest/) | India payroll rules, APIs, setup and hooks | 3571 | 219 | pass | done | not run | not run | not run | not run |

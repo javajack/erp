@@ -1,0 +1,1974 @@
+{
+ "package": "E-ASSETS",
+ "round": 3,
+ "population": {
+  "rules": 429,
+  "money_rules": 85,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ASSETS-078",
+   "package": "E-ASSETS",
+   "title": "Reassign booked depreciation",
+   "kind": "posting",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "called-by:add_reference_in_jv_on_split",
+   "statement": "For each journal entry shared after a split, every line whose reference name is the original asset is copied and then reduced by the new asset's amount: the credit side if it has a credit, otherwise the debit side. The account currency figure is reduced by the line's exchange rate times that amount. The copies are pointed at the new asset, carry exactly that amount on the same side, are numbered after the existing lines and appended. The submitted entry is saved while bypassing edit checks, then its ledger entries are cancelled and posted again.",
+   "conditions": [],
+   "steps": [
+    "Copy and reduce the original asset's lines.",
+    "Append the copies for the new asset.",
+    "Save the entry.",
+    "Cancel and repost its ledger entries."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "original debit role",
+     "credit": "original credit role",
+     "amount": "split term in base and multiplied by exchange rate in account currency",
+     "reversal": "Cancel previous ledger then regenerate"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "Lines are matched by reference name only, not by reference type.",
+    "No rounding is applied to the reduced or new amounts.",
+    "The account currency change multiplies the schedule amount by the exchange rate, although that amount is used unchanged as the company currency figure."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "add_reference_in_jv_on_split",
+     "start": 1855,
+     "end": 1870,
+     "anchors": [
+      "add_reference_in_jv_on_split",
+      "reference"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "adjust_existing_accounts",
+     "start": 1873,
+     "end": 1878,
+     "anchors": [
+      "adjust_existing_accounts",
+      "accounts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "adjust_account_balance",
+     "start": 1881,
+     "end": 1888,
+     "anchors": [
+      "adjust_account_balance",
+      "account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "add_new_entries",
+     "start": 1891,
+     "end": 1904,
+     "anchors": [
+      "add_new_entries",
+      "entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/test_asset.py",
+     "symbol": "TestAsset.test_asset_splitting"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-091",
+   "package": "E-ASSETS",
+   "title": "Failure notification",
+   "kind": "automation",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "called-by:set_depr_entry_posting_status_for_failed_assets",
+   "statement": "Mark each failed asset Failed. Email users in configured role or Accounts Manager, falling back to System Manager when no recipients. Include comma-separated asset links and error log links in supplied order and request support follow-up.",
+   "conditions": [
+    "Email users in configured role or Accounts Manager, falling back to System Manager when no recipients."
+   ],
+   "steps": [
+    "Mark each failed asset Failed.",
+    "Email users in configured role or Accounts Manager, falling back to System Manager when no recipients.",
+    "Include comma-separated asset links and error log links in supplied order and request support follow-up."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `role_to_notify_on_depreciation_failure` chooses first recipient group."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Email users in configured role or Accounts Manager, falling back to System Manager when no recipients."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "set_depr_entry_posting_status_for_failed_assets",
+     "start": 332,
+     "end": 334,
+     "anchors": [
+      "set_depr_entry_posting_status_for_failed_assets",
+      "depr_entry_posting_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "notify_depr_entry_posting_error",
+     "start": 337,
+     "end": 351,
+     "anchors": [
+      "notify_depr_entry_posting_error",
+      "posting"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "get_comma_separated_links",
+     "start": 354,
+     "end": 362,
+     "anchors": [
+      "get_comma_separated_links",
+      "links"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "get_message_for_depr_entry_posting_error",
+     "start": 365,
+     "end": 380,
+     "anchors": [
+      "get_message_for_depr_entry_posting_error",
+      "error"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-124",
+   "package": "E-ASSETS",
+   "title": "Warehouse quantity and rate refresh",
+   "kind": "defaulting",
+   "applies_to": [
+    "Asset Capitalization"
+   ],
+   "trigger": "validate and api:erpnext.assets.doctype.asset_capitalization.asset_capitalization.AssetCapitalization.set_warehouse_details",
+   "statement": "The method requires write permission on the capitalization. For every consumed stock row that has both an item and a warehouse, it reads the previous ledger quantity and the incoming rate for a withdrawal of the row's stock quantity at the posting date and time, passing the row's serial, batch and bundle details, the voucher, the company and the row's `allow_zero_valuation_rate` flag as an integer, and writes `actual_qty` and `valuation_rate` to the row. It then splits rates among rows that share a queue (rule E-ASSETS-116). It runs from the form and also inside every validation, so rates typed by a user are replaced.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A user without write permission on the capitalization is refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Rows without an item or a warehouse keep their values."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "AssetCapitalization.set_warehouse_details",
+     "start": 378,
+     "end": 388,
+     "anchors": [
+      "set_warehouse_details",
+      "warehouse_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "AssetCapitalization.get_args_for_incoming_rate",
+     "start": 404,
+     "end": 420,
+     "anchors": [
+      "get_args_for_incoming_rate",
+      "allow_zero_valuation_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "AssetCapitalization.validate",
+     "start": 97,
+     "end": 104,
+     "anchors": [
+      "set_warehouse_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "_get_warehouse_details",
+     "start": 853,
+     "end": 856,
+     "anchors": [
+      "actual_qty",
+      "valuation_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-297",
+   "package": "E-ASSETS",
+   "title": "Asset Capitalization Stock Item: serial and batch fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Asset Capitalization Stock Item"
+   ],
+   "trigger": "document definition",
+   "statement": "Asset Capitalization Stock Item record, serial and batch fields. `use_serial_batch_fields` is a yes/no flag; it is off by default. `serial_and_batch_bundle` is a link to Serial and Batch Bundle; it is shown only when `doc.use_serial_batch_fields === 0 || doc.docstatus === 1` holds, not copied when a record is duplicated or amended. `serial_no` is a free text; it is shown only when `doc.use_serial_batch_fields === 1` holds. `batch_no` is a link to Batch; it is shown only when `doc.use_serial_batch_fields === 1` holds, not copied when a record is duplicated or amended. A field not called mandatory here is optional unless a condition given for it says otherwise.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json",
+     "symbol": "<module>",
+     "start": 45,
+     "end": 53,
+     "anchors": [
+      "batch_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json",
+     "symbol": "<module>",
+     "start": 108,
+     "end": 114,
+     "anchors": [
+      "serial_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.json",
+     "symbol": "<module>",
+     "start": 153,
+     "end": 167,
+     "anchors": [
+      "serial_and_batch_bundle",
+      "use_serial_batch_fields"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization_stock_item/asset_capitalization_stock_item.py",
+     "symbol": "AssetCapitalizationStockItem",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "AssetCapitalizationStockItem",
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-026",
+   "package": "E-ASSETS",
+   "title": "First interval bound",
+   "kind": "validation",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "called-by:Asset.validate_first_depreciation_period",
+   "statement": "Skip without availability or with nonzero integer opening count. Subtract the integer frequency in months from posting start, restoring month end if start is month end. Availability may equal this boundary.",
+   "conditions": [
+    "Skip without availability or with nonzero integer opening count.",
+    "Subtract the integer frequency in months from posting start, restoring month end if start is month end.",
+    "Earlier availability fails because the first interval exceeds one period.",
+    "The check is reached only from rate processing in on_update (draft save and submission), when `calculate_depreciation` is on and the asset is not a split."
+   ],
+   "steps": [
+    "Skip without availability or with nonzero integer opening count.",
+    "Subtract the integer frequency in months from posting start, restoring month end if start is month end.",
+    "Availability may equal this boundary."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Earlier availability fails because the first interval exceeds one period."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Skip without availability or with nonzero integer opening count."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.validate_first_depreciation_period",
+     "start": 728,
+     "end": 743,
+     "anchors": [
+      "validate_first_depreciation_period",
+      "depreciation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.set_depr_rate_and_value_after_depreciation",
+     "start": 228,
+     "end": 230,
+     "anchors": [
+      "split_from"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.set_depr_rate_and_value_after_depreciation",
+     "start": 239,
+     "end": 240,
+     "anchors": [
+      "calculate_depreciation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.set_depreciation_rate",
+     "start": 687,
+     "end": 688,
+     "anchors": [
+      "validate_asset_finance_books"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.on_update",
+     "start": 255,
+     "end": 256,
+     "anchors": [
+      "create_asset_depreciation_schedule"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/test_asset.py",
+     "symbol": "TestDepreciationBasics.test_depreciation_start_date_against_available_for_use_date"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-183",
+   "package": "E-ASSETS",
+   "title": "Shift recorded on each generated row",
+   "kind": "defaulting",
+   "applies_to": [
+    "Asset Depreciation Schedule"
+   ],
+   "trigger": "called-by:DepreciationScheduleController.add_depr_schedule_row",
+   "statement": "Each generated row stores its date and charge, with a shift only for shift-based schedules. The shift of the row previously at the same position is reused; if there is none, a draft asset gets the default shift at lookup, and when a row is actually added a missing shift is replaced by the default for any asset. New rows carry no journal entry.",
+   "conditions": [
+    "A submitted asset gets no default during lookup for positions beyond the old rows, which lets a shift allocation shorten the schedule.",
+    "The default is the shift name of the Asset Shift Factor marked as default, read from cache."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No default Asset Shift Factor when one is needed: ask to set a default shift factor."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py",
+     "symbol": "DepreciationScheduleController.add_depr_schedule_row",
+     "start": 476,
+     "end": 488,
+     "anchors": [
+      "add_depr_schedule_row",
+      "get_default_shift_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py",
+     "symbol": "DepreciationScheduleController.get_row_shift",
+     "start": 490,
+     "end": 498,
+     "anchors": [
+      "get_row_shift",
+      "shift"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py",
+     "symbol": "get_default_shift_name",
+     "start": 559,
+     "end": 563,
+     "anchors": [
+      "get_default_shift_name",
+      "shift_name"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_factor/test_asset_shift_factor.py",
+     "symbol": "TestAssetShiftFactor.test_shift_based_depreciation_needs_a_default_factor"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-092",
+   "package": "E-ASSETS",
+   "title": "Scrap sequence",
+   "kind": "validation",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "api:erpnext.assets.doctype.asset.depreciation.scrap_asset",
+   "statement": "Require asset write and journal submit. Persist disposal date parsed from input or today before validating state and date. Depreciate with linked scrap note, reload and create disposal journal.",
+   "conditions": [
+    "Require asset write and journal submit.",
+    "Persist disposal date parsed from input or today before validating state and date.",
+    "Depreciate with linked scrap note, reload and create disposal journal.",
+    "Asset write denial prevents scrap.",
+    "Journal submission denial prevents scrap.",
+    "Unsubmitted asset requires submission.",
+    "Cancelled, Sold, Scrapped or Capitalized blocks scrap by state."
+   ],
+   "steps": [
+    "Require asset write and journal submit.",
+    "Persist disposal date parsed from input or today before validating state and date.",
+    "Depreciate with linked scrap note, reload and create disposal journal."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Asset write denial prevents scrap.",
+    "Journal submission denial prevents scrap.",
+    "Unsubmitted asset requires submission.",
+    "Cancelled, Sold, Scrapped or Capitalized blocks scrap by state."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "scrap_asset",
+     "start": 383,
+     "end": 395,
+     "anchors": [
+      "scrap_asset",
+      "asset"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "validate_asset_for_scrap",
+     "start": 398,
+     "end": 404,
+     "anchors": [
+      "validate_asset_for_scrap",
+      "asset"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/depreciation.py",
+     "symbol": "get_note_for_scrap",
+     "start": 445,
+     "end": 448,
+     "anchors": [
+      "get_note_for_scrap",
+      "get_link_to_form"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/test_asset.py",
+     "symbol": "TestAsset.test_scrap_asset"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/test_asset.py",
+     "symbol": "TestAsset.test_scrap_asset_needs_journal_entry_permission"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-190",
+   "package": "E-ASSETS",
+   "title": "Shift-weighted linear charge",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset Depreciation Schedule"
+   ],
+   "trigger": "called-by:StraightLineMethod.get_shift_depr_amount",
+   "statement": "A shift-based schedule spreads the depreciable value over the unposted positions in proportion to each position shift factor, and the current row gets its factor share. When there were no rows before regeneration, the plain fixed charge is used instead. A draft asset considers as many positions as the new period count, taking only shifts from the old rows; a submitted asset considers as many positions as it had rows.",
+   "conditions": [
+    "Positions whose old row already has a journal entry are left out of the sum.",
+    "Each position is weighted by its period share: 1 for every row when the first period is full; the first-period share for position zero without opening accumulated depreciation; one minus that share for the last position; otherwise 1.",
+    "A position with no known shift contributes a factor of zero, and so produces a zero charge that ends generation.",
+    "The period share affects only the sum; the current charge is not multiplied by it here (the first and last row adjustments do that)."
+   ],
+   "steps": [],
+   "formula": "charge = depreciable / sum(factor x period share) x factor of the current row",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A zero factor sum is not guarded."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/depreciation_methods.py",
+     "symbol": "StraightLineMethod.get_shift_depr_amount",
+     "start": 48,
+     "end": 64,
+     "anchors": [
+      "get_shift_depr_amount",
+      "final_number_of_depreciations"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/depreciation_methods.py",
+     "symbol": "StraightLineMethod.get_period_share",
+     "start": 66,
+     "end": 77,
+     "anchors": [
+      "get_period_share",
+      "period"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/depreciation_methods.py",
+     "symbol": "StraightLineMethod.get_asset_shift_factors_map",
+     "start": 79,
+     "end": 80,
+     "anchors": [
+      "get_asset_shift_factors_map",
+      "shift_factor"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_allocation/test_asset_shift_allocation.py",
+     "symbol": "TestAssetShiftAllocation.test_asset_shift_allocation"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_allocation/test_asset_shift_allocation.py",
+     "symbol": "TestAssetShiftAllocation.test_pro_rata_schedule_unchanged_on_resave"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-205",
+   "package": "E-ASSETS",
+   "title": "Submitting a maintenance log",
+   "kind": "state",
+   "applies_to": [
+    "Asset Maintenance Log"
+   ],
+   "trigger": "on_submit",
+   "statement": "Only a Completed or Cancelled log can be submitted. A completion updates the task: the next due date is computed from the log periodicity, the task end date and the completion date, the last completion date is stored and the task returns to Planned. A cancelled occurrence sets the task to Cancelled. The plan is then saved in every case, and an asset that is In Maintenance has its status recalculated when it has no more due logs.",
+   "conditions": [
+    "The task is updated for a completion only when its stored last completion date differs from the log completion date.",
+    "When the end date is reached the computed due date is empty, so no further occurrence is scheduled.",
+    "Saving the plan reruns plan validation and creates the next log; an error there blocks the submission."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Status other than Completed or Cancelled: it has to be Cancelled or Completed to submit."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.py",
+     "symbol": "AssetMaintenanceLog.on_submit",
+     "start": 69,
+     "end": 73,
+     "anchors": [
+      "on_submit",
+      "Maintenance"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.py",
+     "symbol": "AssetMaintenanceLog.update_maintenance_task",
+     "start": 111,
+     "end": 128,
+     "anchors": [
+      "update_maintenance_task",
+      "Maintenance"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.py",
+     "symbol": "AssetMaintenanceLog.update_asset_status",
+     "start": 130,
+     "end": 133,
+     "anchors": [
+      "update_asset_status",
+      "set_status"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance_log/test_asset_maintenance_log.py",
+     "symbol": "TestAssetMaintenanceLog.test_cancelled_log_does_not_reschedule_the_task"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance/test_asset_maintenance.py",
+     "symbol": "TestAssetMaintenance.test_completing_the_last_occurrence_schedules_no_more_maintenance"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [
+    "The comparison of the stored date with the log value is not type-converted; does a text value from the form always count as different?"
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-199",
+   "package": "E-ASSETS",
+   "title": "Cancel open logs of removed or cancelled tasks",
+   "kind": "state",
+   "applies_to": [
+    "Asset Maintenance"
+   ],
+   "trigger": "called-by:AssetMaintenance.sync_maintenance_tasks",
+   "statement": "Synchronisation creates or updates the log of every task that is not Cancelled, and then marks as Cancelled every draft log of the plan in Planned or Overdue status whose task is no longer among those tasks.",
+   "conditions": [
+    "The status is written directly to the database, without log validation or events.",
+    "Submitted and completed logs are left as they are."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance/asset_maintenance.py",
+     "symbol": "AssetMaintenance.sync_maintenance_tasks",
+     "start": 124,
+     "end": 146,
+     "anchors": [
+      "sync_maintenance_tasks",
+      "Maintenance"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance/test_asset_maintenance.py",
+     "symbol": "TestAssetMaintenance.test_removing_a_task_keeps_its_completed_logs"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_maintenance/test_asset_maintenance.py",
+     "symbol": "TestAssetMaintenance.test_cancelled_or_removed_task_cancels_only_its_open_logs"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [
+    "When a plan has no active task, does the not-in filter with an empty list select all open logs on every supported database?"
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-154",
+   "package": "E-ASSETS",
+   "title": "Category lookup",
+   "kind": "integration",
+   "applies_to": [
+    "Asset Category"
+   ],
+   "trigger": "called-by:get_asset_category_account",
+   "statement": "A fixed item replaces supplied category. Otherwise when category or company missing discard a nonfixed account argument and if no account remains load both from asset or clear both. Return requested field from a category account row by parent and company even when an account argument survived.",
+   "conditions": [
+    "Otherwise when category or company missing discard a nonfixed account argument and if no account remains load both from asset or clear both.",
+    "Return requested field from a category account row by parent and company even when an account argument survived."
+   ],
+   "steps": [
+    "A fixed item replaces supplied category.",
+    "Otherwise when category or company missing discard a nonfixed account argument and if no account remains load both from asset or clear both.",
+    "Return requested field from a category account row by parent and company even when an account argument survived."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Otherwise when category or company missing discard a nonfixed account argument and if no account remains load both from asset or clear both."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_category/asset_category.py",
+     "symbol": "get_asset_category_account",
+     "start": 204,
+     "end": 225,
+     "anchors": [
+      "get_asset_category_account",
+      "asset_category"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-414",
+   "package": "E-ASSETS",
+   "title": "Permissions and caller values of the immediate movement",
+   "kind": "permission",
+   "applies_to": [
+    "Asset Movement"
+   ],
+   "trigger": "api:erpnext.assets.doctype.asset.asset.transfer_asset",
+   "statement": "The immediate movement endpoint (rule E-ASSETS-063) accepts only POST requests and builds the movement from whatever fields the decoded arguments contain, including its purpose and asset rows. Insert and submit are called without any bypass flag, so the normal create and submit permissions and all movement validations apply. The quantity derived from a serial number list is placed on the movement header arguments. No caller of this endpoint was found in the browser scripts of the asset form, which call a different movement endpoint. After the submission the transaction is committed explicitly and a message with a link to the new movement is shown.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The serial list is split on line breaks, so a trailing line break counts as one more serial."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "transfer_asset",
+     "start": 1426,
+     "end": 1444,
+     "anchors": [
+      "serial_no",
+      "quantity",
+      "msgprint"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Whether any external client still calls this endpoint cannot be established; the last sentence rests on a search of the application, not on these lines."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-238",
+   "package": "E-ASSETS",
+   "title": "Load the depreciation rows into a new shift allocation",
+   "kind": "defaulting",
+   "applies_to": [
+    "Asset Shift Allocation"
+   ],
+   "trigger": "validate, after_insert",
+   "statement": "On validation the allocation looks up the asset's Active depreciation schedule for its `finance_book`. Immediately after the first insert, the schedule's rows (date, amount, accumulated amount, journal entry and shift) are appended to the allocation and it is saved again with validation skipped. This is allowed only when the schedule is `shift_based`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The insert is refused when no Active schedule exists for the asset and finance book.",
+    "The insert is refused when the schedule is not shift based."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The append does not first clear the table, so a document inserted with rows already filled would end up with those rows followed by a second copy.",
+    "With no `finance_book` chosen, only a schedule without a finance book is found."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py",
+     "symbol": "AssetShiftAllocation.validate",
+     "start": 44,
+     "end": 49,
+     "anchors": [
+      "validate",
+      "validate_invalid_shift_change"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py",
+     "symbol": "AssetShiftAllocation.after_insert",
+     "start": 51,
+     "end": 52,
+     "anchors": [
+      "after_insert",
+      "fetch_and_set_depr_schedule"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py",
+     "symbol": "AssetShiftAllocation.modify_depr_schedule",
+     "start": 196,
+     "end": 207,
+     "anchors": [
+      "modify_depr_schedule",
+      "schedule"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py",
+     "symbol": "AssetShiftAllocation.fetch_and_set_depr_schedule",
+     "start": 209,
+     "end": 227,
+     "anchors": [
+      "fetch_and_set_depr_schedule",
+      "Asset"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py",
+     "symbol": "get_asset_depr_schedule_name",
+     "start": 394,
+     "end": 397,
+     "anchors": [
+      "finance_book"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_shift_allocation/test_asset_shift_allocation.py",
+     "symbol": "TestAssetShiftAllocation.test_asset_shift_allocation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-003",
+   "package": "E-ASSETS",
+   "title": "Total cost and draft status on save",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "before_save",
+   "statement": "On a draft save, after validation, the asset sets `total_asset_cost` to `net_purchase_amount` plus `additional_asset_cost` and sets `status` from the base status calculation, without the repair and maintenance overlay. Because the document is still a draft at this point, the status is Work In Progress for a Composite Asset and Draft for every other type.",
+   "conditions": [
+    "The step runs only on the save action. Frappe does not run it on submit, cancel or update after submission, so `total_asset_cost` is not recalculated there.",
+    "It does not run for assets inserted directly into the database by the automatic creation from a purchase document."
+   ],
+   "steps": [],
+   "formula": "Total cost = net purchase amount + additional cost",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The addition uses the raw field values with no rounding and no substitution for a missing value."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.before_save",
+     "start": 148,
+     "end": 150,
+     "anchors": [
+      "before_save",
+      "additional_asset_cost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.get_status",
+     "start": 938,
+     "end": 944,
+     "anchors": [
+      "Composite Asset",
+      "Work In Progress",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.run_before_save_methods",
+     "start": 1752,
+     "end": 1757,
+     "anchors": [
+      "before_save",
+      "before_submit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/buying_controller.py",
+     "symbol": "BuyingController.make_asset",
+     "start": 2048,
+     "end": 2049,
+     "anchors": [
+      "db_insert"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-268",
+   "package": "E-ASSETS",
+   "title": "Eligible finance books",
+   "kind": "report",
+   "applies_to": [
+    "Asset",
+    "Fixed Asset Register report"
+   ],
+   "trigger": "report:Fixed Asset Register",
+   "statement": "In the Fixed Asset Register, a depreciating asset is eligible when it has an Asset Finance Book row whose book is the selected one, empty or not set. With `include_default_book_assets` ticked, rows for the company default book (`default_finance_book`) also count, and selecting a book different from a non-empty company default is refused. The eligible set is the list of parents of all such rows; this query applies no company or asset status filter. Depreciation and revaluation amounts are read for the company default book when the option is ticked and a default exists, otherwise for the selected book, otherwise without a book.",
+   "conditions": [
+    "When no book is selected, or the company has no default book, the refusal does not apply."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Company `default_finance_book` together with the report option `include_default_book_assets`."
+   ],
+   "errors": [
+    "The report is refused when default book assets are included and the selected finance book differs from the company default book; the user is told to untick the option."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/report/fixed_asset_register/fixed_asset_register.py",
+     "symbol": "get_data",
+     "start": 35,
+     "end": 61,
+     "anchors": [
+      "get_data",
+      "data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/report/fixed_asset_register/fixed_asset_register.py",
+     "symbol": "get_assets_linked_to_fb",
+     "start": 262,
+     "end": 286,
+     "anchors": [
+      "get_assets_linked_to_fb",
+      "assets_linked_to_fb"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/report/fixed_asset_register/test_fixed_asset_register.py",
+     "symbol": "TestFixedAssetRegister.test_asset_with_only_named_finance_books_is_valued_on_its_first_book"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-152",
+   "package": "E-ASSETS",
+   "title": "Work in progress coverage",
+   "kind": "validation",
+   "applies_to": [
+    "Asset Category"
+   ],
+   "trigger": "called-by:AssetCategory.valide_cwip_account",
+   "statement": "Only when enabled collect companies with neither row nor company work in progress account. Empty table yields no failures.",
+   "conditions": [
+    "Only when enabled collect companies with neither row nor company work in progress account.",
+    "Any uncovered company requires account setup on category or listed company."
+   ],
+   "steps": [
+    "Only when enabled collect companies with neither row nor company work in progress account.",
+    "Empty table yields no failures."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Any uncovered company requires account setup on category or listed company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Empty table yields no failures."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_category/asset_category.py",
+     "symbol": "AssetCategory.valide_cwip_account",
+     "start": 143,
+     "end": 159,
+     "anchors": [
+      "valide_cwip_account",
+      "account"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_category/test_asset_category.py",
+     "symbol": "TestAssetCategory.test_cwip_accounting"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-365",
+   "package": "E-ASSETS",
+   "title": "Asset form: accounting ledger button",
+   "kind": "report",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "client",
+   "statement": "A submitted asset offers a General Ledger view filtered to the asset name as voucher, the company, and `available_for_use_date` as both start and end date. The button is withheld for status Capitalized, for Existing Asset or Composite Component assets that have neither a purchase receipt nor a purchase invoice, and when the asset category does not have `enable_cwip_accounting` on. When `depr_entry_posting_status` is Failed, a red headline says that posting depreciation entries failed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.js",
+     "symbol": "<module>",
+     "start": 201,
+     "end": 222,
+     "anchors": [
+      "depr_entry_posting_status",
+      "available_for_use_date",
+      "voucher_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.js",
+     "symbol": "<module>",
+     "start": 256,
+     "end": 289,
+     "anchors": [
+      "enable_cwip_accounting",
+      "Composite Component",
+      "Capitalized"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-343",
+   "package": "E-ASSETS",
+   "title": "Asset Value Adjustment: role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Asset Value Adjustment"
+   ],
+   "trigger": "document definition",
+   "statement": "The standard permission table of Asset Value Adjustment grants the following, per role. System Manager, Accounts User, Accounts Manager: amend, cancel, create, delete, email, export, print, read, run reports on, share, submit, write. A role not listed gets no access from this table.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.json",
+     "symbol": "<module>",
+     "start": 148,
+     "end": 192,
+     "anchors": [
+      "role",
+      "read"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py",
+     "symbol": "AssetValueAdjustment",
+     "start": 26,
+     "end": 26,
+     "anchors": [
+      "AssetValueAdjustment",
+      "Document"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-062",
+   "package": "E-ASSETS",
+   "title": "Adjustment draft",
+   "kind": "integration",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "api:erpnext.assets.doctype.asset.asset.create_asset_value_adjustment",
+   "statement": "Return a new unsaved value adjustment with supplied asset, company and category.",
+   "conditions": [
+    "Return a new unsaved value adjustment with supplied asset, company and category."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "create_asset_value_adjustment",
+     "start": 1419,
+     "end": 1423,
+     "anchors": [
+      "create_asset_value_adjustment",
+      "asset_value_adjustment"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-220",
+   "package": "E-ASSETS",
+   "title": "Purchase invoices on a repair",
+   "kind": "validation",
+   "applies_to": [
+    "Asset Repair"
+   ],
+   "trigger": "called-by:AssetRepair.validate_purchase_invoices",
+   "statement": "A repair may not list the same purchase invoice with the same expense account twice, and every listed invoice must be submitted. After these two checks each row is checked for a valid expense account and for its repair cost.",
+   "conditions": [
+    "These checks run on every save, whether or not the cost is capitalised.",
+    "All offending rows are listed together in one message."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Duplicate rows of invoice and expense account.",
+    "Listed invoices that are not submitted."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_repair/asset_repair.py",
+     "symbol": "AssetRepair.validate_purchase_invoices",
+     "start": 104,
+     "end": 110,
+     "anchors": [
+      "validate_purchase_invoices",
+      "invoices"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_repair/asset_repair.py",
+     "symbol": "AssetRepair.validate_duplicate_purchase_invoices",
+     "start": 112,
+     "end": 131,
+     "anchors": [
+      "validate_duplicate_purchase_invoices",
+      "purchase_invoices"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_repair/asset_repair.py",
+     "symbol": "AssetRepair.validate_purchase_invoice_status",
+     "start": 133,
+     "end": 157,
+     "anchors": [
+      "validate_purchase_invoice_status",
+      "purchase_invoice"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_repair/test_asset_repair.py",
+     "symbol": "TestAssetRepair.test_purchase_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-126",
+   "package": "E-ASSETS",
+   "title": "Capitalization total",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset Capitalization"
+   ],
+   "trigger": "called-by:AssetCapitalization.calculate_totals",
+   "statement": "Reset all three subtotals. Round numeric stock quantity times valuation rate and service quantity times rate to respective amount precision, and consumed value to asset value precision. Write rows, sum each category then round each subtotal at its own precision. Copy rounded grand total to target incoming rate.",
+   "conditions": [],
+   "steps": [
+    "Reset all three subtotals.",
+    "Round numeric stock quantity times valuation rate and service quantity times rate to respective amount precision, and consumed value to asset value precision.",
+    "Write rows, sum each category then round each subtotal at its own precision.",
+    "Copy rounded grand total to target incoming rate."
+   ],
+   "formula": "Total = round(stock subtotal + asset subtotal + service subtotal, total precision)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "AssetCapitalization.calculate_totals",
+     "start": 422,
+     "end": 446,
+     "anchors": [
+      "calculate_totals",
+      "target_incoming_rate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/test_asset_capitalization.py",
+     "symbol": "TestAssetCapitalization.test_capitalization_with_perpetual_inventory"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-289",
+   "package": "E-ASSETS",
+   "title": "Asset Capitalization: consumed rows and totals",
+   "kind": "data-model",
+   "applies_to": [
+    "Asset Capitalization"
+   ],
+   "trigger": "document definition",
+   "statement": "Asset Capitalization record, consumed rows and totals. `stock_items` is a table of Asset Capitalization Stock Item rows. `asset_items` is a table of Asset Capitalization Asset Item rows. `service_items` is a table of Asset Capitalization Service Item rows. `stock_items_total` is a money amount in the company default currency; it is read-only, shown only when `doc.stock_items_total` holds. `asset_items_total` is a money amount in the company default currency; it is read-only, shown only when `doc.asset_items_total` holds. `service_items_total` is a money amount in the company default currency; it is read-only, shown only when `doc.service_items_total` holds. `total_value` is a money amount in the company default currency; it is read-only. `target_incoming_rate` is a money amount in the company default currency; it is read-only. A field not called mandatory here is optional unless a condition given for it says otherwise.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.json",
+     "symbol": "<module>",
+     "start": 147,
+     "end": 152,
+     "anchors": [
+      "stock_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.json",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 181,
+     "anchors": [
+      "asset_items",
+      "stock_items_total",
+      "asset_items_total"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.json",
+     "symbol": "<module>",
+     "start": 195,
+     "end": 208,
+     "anchors": [
+      "service_items",
+      "service_items_total"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.json",
+     "symbol": "<module>",
+     "start": 214,
+     "end": 220,
+     "anchors": [
+      "total_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.json",
+     "symbol": "<module>",
+     "start": 225,
+     "end": 231,
+     "anchors": [
+      "target_incoming_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "AssetCapitalization",
+     "start": 49,
+     "end": 49,
+     "anchors": [
+      "AssetCapitalization",
+      "StockController"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-123",
+   "package": "E-ASSETS",
+   "title": "Service eligibility",
+   "kind": "validation",
+   "applies_to": [
+    "Asset Capitalization"
+   ],
+   "trigger": "called-by:AssetCapitalization.validate_service_item",
+   "statement": "For coded rows check service classification, numeric quantity and rate before item lifetime. Default missing center to cached company center even without code.",
+   "conditions": [
+    "For coded rows check service classification, numeric quantity and rate before item lifetime.",
+    "Default missing center to cached company center even without code.",
+    "Stock or fixed items require service replacement.",
+    "Nonpositive quantity requires positive units.",
+    "Nonpositive rate prompts for positive amount."
+   ],
+   "steps": [
+    "For coded rows check service classification, numeric quantity and rate before item lifetime.",
+    "Default missing center to cached company center even without code."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Stock or fixed items require service replacement.",
+    "Nonpositive quantity requires positive units.",
+    "Nonpositive rate prompts for positive amount."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Default missing center to cached company center even without code."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "AssetCapitalization.validate_service_item",
+     "start": 338,
+     "end": 355,
+     "anchors": [
+      "validate_service_item",
+      "service"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/test_asset_capitalization.py",
+     "symbol": "TestAssetCapitalization.test_capitalize_only_service_item"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-001",
+   "package": "E-ASSETS",
+   "title": "Purchase and opening precision",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "called-by:Asset.validate_precision",
+   "statement": "During validation the asset rounds each truthy net purchase amount and opening accumulated depreciation to its own field precision. Throughout these rules server numeric conversion (flt) removes string commas and substitutes zero for null or conversion failure. Integer conversion tries integer then truncated float then the supplied default or zero. Without precision, float conversion does no rounding. With precision, use the specified method or system choice.",
+   "conditions": [
+    "During validation the asset rounds each truthy net purchase amount and opening accumulated depreciation to its own field precision.",
+    "Without precision, float conversion does no rounding.",
+    "With precision, use the specified method or system choice.",
+    "An unknown method stops rounding with a configuration error."
+   ],
+   "steps": [
+    "Legacy multiplies by ten to the precision and rounds to eight decimal places before nearest integer. Exact halves go to even at zero precision and toward positive infinity otherwise. Undo scaling.",
+    "Modern bankers scales absolute value, rounds to twelve places and chooses even for distance from half strictly below two raised to log base two of scaled magnitude minus fifty-two when that tolerance is below half. Otherwise round to nearest even and restore sign and scale. Zero stays zero.",
+    "Commercial adds one signed unit of floating point spacing before rounding except for zero or finite spacing at least a quarter step, where zero remains zero and large values use exact decimal quantization with halves away from zero."
+   ],
+   "formula": "Rounded field = configured rounding of input to field precision",
+   "settings": [
+    "System Settings `rounding_method` falls back to legacy bankers rounding."
+   ],
+   "errors": [
+    "An unknown method stops rounding with a configuration error."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Throughout these rules server numeric conversion (flt) removes string commas and substitutes zero for null or conversion failure.",
+    "Integer conversion tries integer then truncated float then the supplied default or zero.",
+    "Without precision, float conversion does no rounding."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.validate_precision",
+     "start": 509,
+     "end": 516,
+     "anchors": [
+      "validate_precision",
+      "precision"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "<module>",
+     "start": 1123,
+     "end": 1192,
+     "anchors": [
+      "rounding_method",
+      "InvalidRoundingMethod"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "<module>",
+     "start": 1242,
+     "end": 1337,
+     "anchors": [
+      "_bankers_rounding_legacy",
+      "_round_away_from_zero"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-005",
+   "package": "E-ASSETS",
+   "title": "Linked purchases",
+   "kind": "validation",
+   "applies_to": [
+    "Asset"
+   ],
+   "trigger": "called-by:Asset.validate_linked_purchase_documents",
+   "statement": "Except during a flagged split, inspect receipt then invoice if present and check quantity for each after the draft check. Cancelled references do not fail this specific draft test.",
+   "conditions": [
+    "Except during a flagged split, inspect receipt then invoice if present and check quantity for each after the draft check.",
+    "A linked draft blocks creation until submitted."
+   ],
+   "steps": [
+    "Except during a flagged split, inspect receipt then invoice if present and check quantity for each after the draft check.",
+    "Cancelled references do not fail this specific draft test."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A linked draft blocks creation until submitted."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/asset.py",
+     "symbol": "Asset.validate_linked_purchase_documents",
+     "start": 578,
+     "end": 598,
+     "anchors": [
+      "validate_linked_purchase_documents",
+      "purchase_doc"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset/test_asset.py",
+     "symbol": "TestAsset.test_pr_or_pi_mandatory_if_not_existing_asset"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-138",
+   "package": "E-ASSETS",
+   "title": "Form access",
+   "kind": "permission",
+   "applies_to": [
+    "Asset Capitalization"
+   ],
+   "trigger": "called-by:check_capitalization_access",
+   "statement": "The shared lookup check tests permission on Asset Capitalization itself and does not use its company argument.",
+   "conditions": [
+    "Lack of form permission denies lookup."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Lack of form permission denies lookup."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_capitalization/asset_capitalization.py",
+     "symbol": "check_capitalization_access",
+     "start": 706,
+     "end": 712,
+     "anchors": [
+      "check_capitalization_access",
+      "has_permission"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-350",
+   "package": "E-ASSETS",
+   "title": "Location: tree bookkeeping fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Location"
+   ],
+   "trigger": "document definition",
+   "statement": "Location record, tree bookkeeping fields. `lft` is a whole number; it is read-only, hidden on the form, not copied when a record is duplicated or amended. `rgt` is a whole number; it is read-only, hidden on the form, not copied when a record is duplicated or amended. `old_parent` is a short text; it is read-only, hidden on the form, not copied when a record is duplicated or amended. A field not called mandatory here is optional unless a condition given for it says otherwise.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/location/location.json",
+     "symbol": "<module>",
+     "start": 119,
+     "end": 145,
+     "anchors": [
+      "old_parent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/location/location.py",
+     "symbol": "Location",
+     "start": 16,
+     "end": 16,
+     "anchors": [
+      "Location",
+      "NestedSet"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-186",
+   "package": "E-ASSETS",
+   "title": "Fiscal year of a date for the asset company",
+   "kind": "calculation",
+   "applies_to": [
+    "Asset Depreciation Schedule"
+   ],
+   "trigger": "called-by:DepreciationScheduleController.get_fiscal_year",
+   "statement": "Fiscal year limits are those of the asset company record for the date. If no fiscal year covers the date, the company fiscal year containing today is shifted by whole years: the year offset is the inclusive month difference from its start divided by twelve, reduced by one when that difference is an exact multiple of 12, and the year ends the day before its next anniversary.",
+   "conditions": [],
+   "steps": [],
+   "formula": "m = inclusive month difference (date, current year start); offset = m // 12 if m % 12 else m // 12 - 1; end = start + one year - one day",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Only the lookup for the date itself is allowed to fail silently; the lookup of the current fiscal year still raises when none exists."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py",
+     "symbol": "DepreciationScheduleController.get_fiscal_year",
+     "start": 526,
+     "end": 543,
+     "anchors": [
+      "get_fiscal_year",
+      "fiscal"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "<module>",
+     "start": 350,
+     "end": 354,
+     "anchors": [
+      "string_ed_date",
+      "string_st_date"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/asset_depreciation_schedule/test_asset_depreciation_schedule.py",
+     "symbol": "TestAssetDepreciationSchedule.test_wdv_schedule_uses_asset_company_fiscal_year"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-262",
+   "package": "E-ASSETS",
+   "title": "Location children",
+   "kind": "permission",
+   "applies_to": [
+    "Location"
+   ],
+   "trigger": "api:erpnext.assets.doctype.location.location.get_children",
+   "statement": "Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations. Return name as value and group flag as expandable ignoring root and location parameters.",
+   "conditions": [
+    "Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations.",
+    "No Location permission denies tree access."
+   ],
+   "steps": [
+    "Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations.",
+    "Return name as value and group flag as expandable ignoring root and location parameters."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "No Location permission denies tree access."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Require location permission then list permitted records under supplied parent or unset parent for empty or All Locations."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/location/location.py",
+     "symbol": "get_children",
+     "start": 207,
+     "end": 219,
+     "anchors": [
+      "get_children",
+      "parent_location"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/doctype/location/test_location.py",
+     "symbol": "TestLocation.test_get_children_needs_location_permission"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ASSETS-436",
+   "package": "E-ASSETS",
+   "kind": "calculation",
+   "applies_to": [
+    "Fixed Asset Register report"
+   ],
+   "trigger": "report:Fixed Asset Register",
+   "formula": null,
+   "settings": [],
+   "india_specific": false,
+   "tests": [],
+   "confidence": "high",
+   "conditions": [
+    "`group_by` is Asset Category or Location."
+   ],
+   "steps": [],
+   "errors": [],
+   "ledger_effects": [],
+   "edge_cases": [],
+   "porting_notes": [],
+   "open_questions": [],
+   "title": "Grouped register keeps only four summed amounts",
+   "statement": "In the grouped register the asset name, calculation flag, status and disposal date are removed from each row after its value is computed. When rows are merged, only net purchase amount, opening accumulated depreciation, depreciated amount and asset value are added; the hidden `revaluation_amount` keeps the first asset's figure and must not be read as a group total. Groups appear in the order in which the asset query first returns them. This adds to E-ASSETS-273.",
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/report/fixed_asset_register/fixed_asset_register.py",
+     "symbol": "get_group_by_data",
+     "start": 443,
+     "end": 464,
+     "anchors": [
+      "revaluation_amount",
+      "opening_accumulated_depreciation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/assets/report/fixed_asset_register/fixed_asset_register.py",
+     "symbol": "get_data",
+     "start": 65,
+     "end": 74,
+     "anchors": [
+      "get_group_by_data",
+      "location"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/assets/doctype/asset/asset.py",
+   "symbol": "make_journal_entry",
+   "start": 1513,
+   "end": 1552,
+   "rule_ids": [
+    "E-ASSETS-067",
+    "E-ASSETS-416"
+   ]
+  },
+  {
+   "path": "erpnext/assets/doctype/asset/asset.py",
+   "symbol": "Asset.validate_expected_value_after_useful_life",
+   "start": 825,
+   "end": 851,
+   "rule_ids": [
+    "E-ASSETS-032"
+   ]
+  },
+  {
+   "path": "erpnext/assets/doctype/asset/asset.py",
+   "symbol": "Asset.make_gl_entries",
+   "start": 1114,
+   "end": 1160,
+   "rule_ids": [
+    "E-ASSETS-049",
+    "E-ASSETS-050"
+   ]
+  },
+  {
+   "path": "erpnext/assets/doctype/asset/asset.py",
+   "symbol": "Asset.validate_opening_depreciation_values",
+   "start": 757,
+   "end": 784,
+   "rule_ids": [
+    "E-ASSETS-028"
+   ]
+  }
+ ]
+}

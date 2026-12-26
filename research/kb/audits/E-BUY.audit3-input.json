@@ -1,0 +1,1845 @@
+{
+ "package": "E-BUY",
+ "round": 3,
+ "population": {
+  "rules": 432,
+  "money_rules": 74,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-BUY-018",
+   "package": "E-BUY",
+   "title": "Stored status gate",
+   "kind": "validation",
+   "applies_to": [
+    "Buying transactions"
+   ],
+   "trigger": "called-by:Material Request before_cancel, Stock Entry, Work Order, Subcontracting Order and Subcontracting Inward Order status changes, sales order mapping",
+   "statement": "The stored `status` of the named document is read from the database, and the caller is stopped when it is Closed or On Hold; any other or missing status passes. A material request runs the check on itself before cancellation. A stock entry checks its subcontracting order, else its subcontracting inward order. A work order checks its sales order, unless it is for a production plan sub-assembly item. A subcontracting inward order checks its sales order on validation, and it and a subcontracting order check their source order when their own status is being changed away from Closed. Creating a subcontracting inward order from a sales order checks that sales order first.",
+   "conditions": [
+    "Only the statuses Closed and On Hold block.",
+    "Each caller decides whether to run the check, as listed in the statement."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The referenced document is Closed or On Hold: refused with an invalid status error naming the document type, the document and its status."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/utils.py",
+     "symbol": "check_on_hold_or_closed_status",
+     "start": 127,
+     "end": 138,
+     "anchors": [
+      "Closed",
+      "InvalidStatusError",
+      "get_value"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/material_request/material_request.py",
+     "symbol": "MaterialRequest.before_cancel",
+     "start": 415,
+     "end": 417,
+     "anchors": [
+      "before_cancel",
+      "check_on_hold_or_closed_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.py",
+     "symbol": "StockEntry.validate_closed_subcontracting_order",
+     "start": 3256,
+     "end": 3262,
+     "anchors": [
+      "subcontracting_order",
+      "subcontracting_inward_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.update_status",
+     "start": 424,
+     "end": 425,
+     "anchors": [
+      "Closed",
+      "purchase_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.py",
+     "symbol": "make_subcontracting_inward_order",
+     "start": 2565,
+     "end": 2567,
+     "anchors": [
+      "make_subcontracting_inward_order",
+      "check_on_hold_or_closed_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.validate_sales_order",
+     "start": 642,
+     "end": 659,
+     "anchors": [
+      "production_plan_sub_assembly_item",
+      "check_on_hold_or_closed_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py",
+     "symbol": "SubcontractingInwardOrder.validate",
+     "start": 79,
+     "end": 81,
+     "anchors": [
+      "check_on_hold_or_closed_status",
+      "sales_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py",
+     "symbol": "SubcontractingInwardOrder.update_status",
+     "start": 98,
+     "end": 100,
+     "anchors": [
+      "Closed",
+      "check_on_hold_or_closed_status"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/test_purchase_order.py",
+     "symbol": "TestPurchaseOrder.test_purchase_order_on_hold"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-113",
+   "package": "E-BUY",
+   "title": "Buying Settings role permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Buying Settings"
+   ],
+   "trigger": "called-by:check_permission",
+   "statement": "The Buying Settings definition grants these rights. At document level, System Manager, Purchase Manager each have read, write, create, print, email, share; Accounts User, Accounts Manager, Stock Manager, Stock User, Purchase User each have read. Roles not listed get no rights from the definition.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.json",
+     "symbol": "<module>",
+     "start": 359,
+     "end": 398,
+     "anchors": [
+      "permissions",
+      "role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.py",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 50,
+     "anchors": [
+      "BuyingSettings"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-397",
+   "package": "E-BUY",
+   "title": "Order analysis: run sequence",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "report:Purchase Order Analysis, dashboard chart Purchase Order Analysis",
+   "statement": "Without filters the report returns empty columns and data. A missing company filter is replaced by the default company. After validation the columns and order lines are built; with no lines the report returns empty results. Otherwise received amounts and billed quantities are attached and the rows are totalled, charted and optionally grouped. The report definition grants it to the roles Purchase Manager, Purchase User, Stock User and Supplier and adds a total row. The Buying dashboard chart of the same name runs it for the user's default company, the last month and no grouping by order, and shows the report's donut chart. The Purchase Orders Outstanding print format belongs to this report.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py",
+     "symbol": "execute",
+     "start": 18,
+     "end": 38,
+     "anchors": [
+      "get_default_company",
+      "validate_filters",
+      "update_received_amount",
+      "prepare_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 34,
+     "anchors": [
+      "add_total_row",
+      "roles"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/dashboard_chart/purchase_order_analysis/purchase_order_analysis.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 23,
+     "anchors": [
+      "dynamic_filters_json",
+      "group_by_po",
+      "use_report_chart"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/print_format/purchase_orders_outstanding/purchase_orders_outstanding.json",
+     "symbol": "<module>",
+     "start": 27,
+     "end": 32,
+     "anchors": [
+      "print_format_for",
+      "report"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/purchase_order_analysis/test_purchase_order_analysis.py",
+     "symbol": "TestPurchaseOrderAnalysis.test_company_falls_back_to_the_default"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-214",
+   "package": "E-BUY",
+   "title": "Purchase Order Trends report filters",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Order Trends"
+   ],
+   "trigger": "report:Purchase Order Trends",
+   "statement": "The report takes the shared purchase trend filters: a mandatory company (defaulted to the user company), a period (Monthly, Quarterly, Half-Yearly or Yearly, default Monthly), a fiscal year defaulted to the current one, a basis (Item, Item Group, Supplier, Supplier Group or Project, default Item), an optional grouping by Item or Supplier and an optional set of items. It adds a flag to include closed orders, off by default.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/purchase_order_trends/purchase_order_trends.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 15,
+     "anchors": [
+      "include_closed_orders",
+      "purchase_trends_filters"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/purchase_trends_filters.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 67,
+     "anchors": [
+      "fiscal_year",
+      "based_on",
+      "group_by"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-184",
+   "package": "E-BUY",
+   "title": "Supplier Scorecard Standing document behaviour and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Supplier Scorecard Standing"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "Supplier Scorecard Standing is a standalone document type. It is not submittable. A record is named after the value of its `standing_name` field, unless the controller overrides naming. It is editable directly in a grid. Lists are sorted by `creation` descending by default.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 9,
+     "anchors": [
+      "autoname",
+      "doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json",
+     "symbol": "<module>",
+     "start": 95,
+     "end": 120,
+     "anchors": [
+      "modified_by",
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 29,
+     "anchors": [
+      "SupplierScorecardStanding"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-364",
+   "package": "E-BUY",
+   "title": "Variable: cost of on-time shipments",
+   "kind": "calculation",
+   "applies_to": [
+    "Supplier Scorecard Period"
+   ],
+   "trigger": "called-by:calculate_variables",
+   "statement": "Cost of on-time shipments is the sum of `base_amount` of submitted purchase receipt lines linked to purchase order lines of the supplier that are scheduled within the period, where the receipt `posting_date` is on or before the schedule date; zero when none.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The amount is the receipt value, so it can differ from the ordered value used for the total cost.",
+    "Submitted return receipts dated on or before the schedule date reduce the sum.",
+    "Stock-updating purchase invoices are not considered."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py",
+     "symbol": "get_cost_of_on_time_shipments",
+     "start": 113,
+     "end": 143,
+     "anchors": [
+      "purchase_order_item",
+      "posting_date",
+      "base_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-199",
+   "package": "E-BUY",
+   "title": "Supplier form field clean-up and fetches",
+   "kind": "defaulting",
+   "applies_to": [
+    "Supplier"
+   ],
+   "trigger": "client",
+   "statement": "Turning `restrict_to_companies` off empties `allowed_companies`. A new supplier has `represents_company` cleared. Turning `is_internal_supplier` on makes `represents_company` mandatory; turning it off removes the requirement and clears `represents_company` and `companies`. Choosing a `supplier_group` asks the server to copy the group details and refreshes the form. Choosing a primary address writes its text form to `primary_address` and clearing it empties that field, while clearing the primary contact empties `mobile_no` and `email_id`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.js",
+     "symbol": "<module>",
+     "start": 5,
+     "end": 18,
+     "anchors": [
+      "restrict_to_companies",
+      "allowed_companies",
+      "represents_company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.js",
+     "symbol": "<module>",
+     "start": 112,
+     "end": 116,
+     "anchors": [
+      "get_supplier_group_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.js",
+     "symbol": "<module>",
+     "start": 215,
+     "end": 258,
+     "anchors": [
+      "primary_address",
+      "mobile_no",
+      "is_internal_supplier"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-270",
+   "package": "E-BUY",
+   "title": "Supplier rename and merge",
+   "kind": "validation",
+   "applies_to": [
+    "Supplier"
+   ],
+   "trigger": "before_rename",
+   "statement": "Merging suppliers is refused when, in any company, both have ledger entries in different currencies. After a rename under name-based naming the supplier name field is set to the new identifier.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Global default `supp_master_name`"
+   ],
+   "errors": [
+    "A merge of suppliers with differing ledger currencies is refused."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.py",
+     "symbol": "Supplier.before_rename",
+     "start": 284,
+     "end": 286,
+     "anchors": [
+      "merge",
+      "validate_party_currency_before_merging"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.py",
+     "symbol": "Supplier.after_rename",
+     "start": 288,
+     "end": 290,
+     "anchors": [
+      "supp_master_name",
+      "supplier_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "validate_party_currency_before_merging",
+     "start": 1252,
+     "end": 1265,
+     "anchors": [
+      "old_party_currency",
+      "new_party_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-202",
+   "package": "E-BUY",
+   "title": "Supplier quotation form defaults and row markers",
+   "kind": "defaulting",
+   "applies_to": [
+    "Supplier Quotation"
+   ],
+   "trigger": "client",
+   "statement": "A new Supplier Quotation without `valid_till` receives the transaction date plus one month. The item `warehouse` picker lists only non-group warehouses of the company. A row without quantity is marked yellow when the document has `has_unit_price_items` on, and a draft shows the unit price note.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_quotation/supplier_quotation.js",
+     "symbol": "<module>",
+     "start": 14,
+     "end": 36,
+     "anchors": [
+      "valid_till",
+      "add_months",
+      "has_unit_price_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_quotation/supplier_quotation.js",
+     "symbol": "<module>",
+     "start": 55,
+     "end": 57,
+     "anchors": [
+      "set_unit_price_items_note"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-228",
+   "package": "E-BUY",
+   "title": "Clear previous supplier contact",
+   "kind": "defaulting",
+   "applies_to": [
+    "Request for Quotation"
+   ],
+   "trigger": "validate",
+   "statement": "When a row supplier has changed, a contact carried over unchanged is removed together with its email. If instead the contact was also changed or is empty, only an unchanged email is removed. Values the user changed along with the supplier are kept.",
+   "conditions": [
+    "Applies only to rows whose supplier value changed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/request_for_quotation.py",
+     "symbol": "RequestforQuotation.clear_previous_supplier_contact",
+     "start": 194,
+     "end": 202,
+     "anchors": [
+      "has_value_changed",
+      "contact",
+      "email_id"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/test_request_for_quotation.py",
+     "symbol": "TestRequestforQuotation.test_supplier_change_refills_contact_and_email"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-123",
+   "package": "E-BUY",
+   "title": "Purchase Order fields from cost_center to title",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "The Purchase Order definition declares these fields. `cost_center` is a link to Cost Center. `project` is a link to Project. `is_old_subcontracting_flow` is a yes/no flag; it is read-only, hidden, defaulted to off. `set_from_warehouse` is a link to Warehouse; it is not restricted by user permissions; it is shown only when `is_internal_supplier` is on. `incoterm` is a link to Incoterm. `named_place` is a short text; it is shown only when `incoterm` has a value. `advance_payment_status` is a selection among Not Initiated, Initiated, Partially Paid, Fully Paid; it is hidden, left out of copies. `has_unit_price_items` is a yes/no flag; it is hidden, defaulted to off, left out of copies. `dispatch_address` is a link to Address. `dispatch_address_display` is a formatted text; it is read-only. `supplier_group` is a link to Supplier Group; it is hidden. `last_scanned_warehouse` is a short text; it is computed and not stored; it is shown only when `last_scanned_warehouse` has a value. `mps` is a link to Master Production Schedule; it is read-only. `item_wise_tax_details` is a child table of Item Wise Tax Detail rows; it is hidden, left out of copies. `transaction_time` is a time; it is defaulted to Now; it is shown only when `is_internal_supplier` is on; it becomes mandatory when `is_internal_supplier` is on. `title` is a short text; it is editable after submission, left out of copies.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.json",
+     "symbol": "<module>",
+     "start": 1131,
+     "end": 1280,
+     "anchors": [
+      "fieldname",
+      "cost_center"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.json",
+     "symbol": "<module>",
+     "start": 1281,
+     "end": 1332,
+     "anchors": [
+      "fieldname",
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "<module>",
+     "start": 41,
+     "end": 177,
+     "anchors": [
+      "PurchaseOrder"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-253",
+   "package": "E-BUY",
+   "title": "Supplier form load data",
+   "kind": "report",
+   "applies_to": [
+    "Supplier"
+   ],
+   "trigger": "onload",
+   "statement": "Opening a supplier attaches its address and contact lists and its billing dashboard figures. The figures are omitted for users without non-shared read permission on Purchase Invoice.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.py",
+     "symbol": "Supplier.onload",
+     "start": 94,
+     "end": 97,
+     "anchors": [
+      "load_address_and_contact",
+      "load_dashboard_info"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.py",
+     "symbol": "Supplier.load_dashboard_info",
+     "start": 113,
+     "end": 115,
+     "anchors": [
+      "get_dashboard_info",
+      "dashboard_info"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_dashboard_info",
+     "start": 995,
+     "end": 999,
+     "anchors": [
+      "Purchase Invoice",
+      "ignore_share_permissions"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/test_supplier.py",
+     "symbol": "TestSupplier.test_dashboard_hidden_from_user_with_only_a_shared_invoice"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-225",
+   "package": "E-BUY",
+   "title": "RFQ supplier eligibility",
+   "kind": "validation",
+   "applies_to": [
+    "Request for Quotation"
+   ],
+   "trigger": "validate",
+   "statement": "Each supplier row is checked in turn for disabled or frozen status against the request company, then for the scorecard switches on the supplier. `prevent_rfqs` always refuses the request, reporting the scorecard status even if none is found. `warn_rfqs` shows an orange caution with the standing and lets saving continue.",
+   "conditions": [
+    "A disabled supplier is refused.",
+    "A frozen supplier is refused unless the user holds the company role allowed for frozen entries.",
+    "The disabled and frozen check is skipped entirely when the framework flag `ignore_party_validation` is set."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Supplier.`prevent_rfqs`, Supplier.`warn_rfqs`, Company.`role_allowed_for_frozen_entries`"
+   ],
+   "errors": [
+    "A supplier flagged to prevent requests is refused with its scorecard standing.",
+    "A disabled or frozen supplier is refused by the shared party check."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The purchase order equivalent blocks only when a standing is found; this request blocks regardless."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/request_for_quotation.py",
+     "symbol": "RequestforQuotation.validate_supplier_list",
+     "start": 161,
+     "end": 182,
+     "anchors": [
+      "prevent_rfqs",
+      "warn_rfqs",
+      "Supplier Scorecard",
+      "validate_party_frozen_disabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "validate_party_frozen_disabled",
+     "start": 953,
+     "end": 967,
+     "anchors": [
+      "ignore_party_validation",
+      "is_frozen",
+      "role_allowed_for_frozen_entries"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/test_request_for_quotation.py",
+     "symbol": "TestRequestforQuotation.test_rfq_blocked_for_disabled_supplier"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-063",
+   "package": "E-BUY",
+   "title": "Legacy component reservation",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "called-by:update_reserved_qty_for_subcontract",
+   "statement": "For legacy orders visit supplied lines with raw item codes using their reserve warehouse. For that bin gather submitted legacy orders other than Closed with receipt below 100 percent. Group by order, treating null quantities as zero. Write `reserved_qty_for_sub_contract` and touch modification time. Other orders skip this step. The bin then recalculates and saves its `projected_qty`.",
+   "conditions": [
+    "For that bin gather submitted legacy orders other than Closed with receipt below 100 percent.",
+    "Other orders skip this step."
+   ],
+   "steps": [],
+   "formula": "Reservation = sum over orders of max(sum(`required_qty`) \u2212 sum(`total_supplied_qty`), zero).",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The recomputation also filters supplied rows to the bin's raw item and reserve warehouse."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "PurchaseOrder.update_reserved_qty_for_subcontract",
+     "start": 771,
+     "end": 776,
+     "anchors": [
+      "update_reserved_qty_for_subcontract",
+      "is_old_subcontracting_flow",
+      "supplied_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/bin.py",
+     "symbol": "<module>",
+     "start": 164,
+     "end": 205,
+     "anchors": [
+      "update_reserved_qty_for_sub_contracting",
+      "subcontract_doctype",
+      "update_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-092",
+   "package": "E-BUY",
+   "title": "Portal list",
+   "kind": "integration",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "called-by:get_list_context",
+   "statement": "Extend contact list context with search and sidebar enabled and breadcrumbs suppressed. Use the standard list template and a purchase order heading.",
+   "conditions": [
+    "Extend contact list context with search and sidebar enabled and breadcrumbs suppressed."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "get_list_context",
+     "start": 1083,
+     "end": 1096,
+     "anchors": [
+      "get_list_context",
+      "website_list_for_contact",
+      "list_context"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-444",
+   "package": "E-BUY",
+   "title": "Purchase analytics report runs the shared analytics engine",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice"
+   ],
+   "trigger": "report:Purchase Analytics, client",
+   "statement": "The report refuses a from date later than the to date and then runs the Sales Analytics engine once with the given filters; the engine behaviour is described by E-SELL-REST-170 to E-SELL-REST-194. The special All mode of the sales report is not applied. The report definition grants it to the roles Purchase Manager and Purchase User and asks for a total row, which the engine suppresses for group trees (E-SELL-REST-172). The supplier overview opens it preset to the Supplier tree for that supplier, based on Purchase Invoice, measured by value, for the overview company and period range.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The from date is later than the to date: refused saying the from date must come first."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/purchase_analytics/purchase_analytics.py",
+     "symbol": "execute",
+     "start": 9,
+     "end": 12,
+     "anchors": [
+      "validate_date_range",
+      "Analytics"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/utils.py",
+     "symbol": "validate_date_range",
+     "start": 42,
+     "end": 43,
+     "anchors": [
+      "get_datetime",
+      "from_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/purchase_analytics/purchase_analytics.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 28,
+     "anchors": [
+      "add_total_row",
+      "roles"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/supplier_overview.js",
+     "symbol": "<module>",
+     "start": 264,
+     "end": 275,
+     "anchors": [
+      "tree_type",
+      "doc_type",
+      "route_options"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-339",
+   "package": "E-BUY",
+   "title": "Daily refresh of all scorecards",
+   "kind": "automation",
+   "applies_to": [
+    "Supplier Scorecard"
+   ],
+   "trigger": "scheduler:daily_maintenance",
+   "statement": "A daily maintenance job processes every supplier scorecard. Each one is refreshed after setting a database savepoint; if it raises, the changes of that scorecard are rolled back to the savepoint, an error is logged against it, and the job continues with the next.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py",
+     "symbol": "refresh_scorecards",
+     "start": 219,
+     "end": 239,
+     "anchors": [
+      "savepoint",
+      "rollback",
+      "make_all_scorecards",
+      "log_error"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 569,
+     "end": 576,
+     "anchors": [
+      "daily_maintenance",
+      "refresh_scorecards"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard/test_supplier_scorecard.py",
+     "symbol": "TestSupplierScorecard.test_refresh_continues_after_a_failing_scorecard"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-249",
+   "package": "E-BUY",
+   "title": "Pull material requests by supplier",
+   "kind": "integration",
+   "applies_to": [
+    "Request for Quotation",
+    "Material Request"
+   ],
+   "trigger": "api:erpnext.buying.doctype.request_for_quotation.request_for_quotation.get_item_from_material_requests_based_on_supplier",
+   "statement": "Open demand is found from Material Request lines whose item lists the supplier in Item Supplier, on submitted Purchase requests that are not Stopped and are less than 99.99 percent ordered. Each such request is mapped into the target request, taking only those item codes and keeping request and row references, unit and cost center. The full requested quantity of each selected row is carried over: the quantity already ordered on the row is not subtracted.",
+   "conditions": [
+    "Ordering progress `per_ordered` below 99.99 percent."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "No company or date filter is applied by the lookup; the raw query does not filter by user permission, though the shared mapper then requires create permission on the target and read permission on each mapped request.",
+    "Rows already present on the target request are not removed, so pulling the same supplier twice adds them twice.",
+    "A fully ordered row of a partly ordered request is still carried over when its item matches.",
+    "When no request qualifies, the target is returned unchanged.",
+    "On the request form suppliers can also be added by tag; the tag choices offered are the distinct tags recorded for suppliers (E-BUY-250)."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/request_for_quotation.py",
+     "symbol": "get_item_from_material_requests_based_on_supplier",
+     "start": 692,
+     "end": 744,
+     "anchors": [
+      "Item Supplier",
+      "per_ordered",
+      "material_request_item",
+      "get_mapped_doc"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/mapper.py",
+     "symbol": "get_mapped_doc",
+     "start": 92,
+     "end": 102,
+     "anchors": [
+      "ignore_permissions",
+      "check_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/request_for_quotation.py",
+     "symbol": "get_supplier_tag",
+     "start": 747,
+     "end": 752,
+     "anchors": [
+      "document_type",
+      "Tag Link"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-078",
+   "package": "E-BUY",
+   "title": "Mapped receipt amounts",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "api:erpnext.buying.doctype.purchase_order.purchase_order.make_purchase_receipt",
+   "statement": "For selected lines subtract signed numeric receipts and already mapped amounts in order units. Use this pending quantity for stock and both amounts even when the marked zero-price-quantity line retains its original zero quantity. Apply no explicit intermediate rounding.",
+   "conditions": [
+    "Use this pending quantity for stock and both amounts even when the marked zero-price-quantity line retains its original zero quantity."
+   ],
+   "steps": [],
+   "formula": "Pending = ordered \u2212 received \u2212 mapped. Stock quantity = pending \u00d7 factor. Amount = pending \u00d7 rate. Company amount = pending \u00d7 rate \u00d7 exchange rate.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "For a unit price row the pending quantity is zero minus what was already received, so after earlier receipts the mapped stock quantity and amounts are negative until the receipt recalculates them."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "make_purchase_receipt",
+     "start": 900,
+     "end": 916,
+     "anchors": [
+      "make_purchase_receipt",
+      "source_name",
+      "target_doc"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "make_purchase_receipt.update_item",
+     "start": 909,
+     "end": 916,
+     "anchors": [
+      "update_item",
+      "source_parent",
+      "received_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "is_unit_price_row",
+     "start": 895,
+     "end": 896,
+     "anchors": [
+      "is_unit_price_row",
+      "po_item",
+      "has_unit_price_items"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/test_purchase_order.py",
+     "symbol": "TestPurchaseOrder.test_make_purchase_receipt"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/test_purchase_order.py",
+     "symbol": "TestPurchaseOrder.test_discount_amount_partial_purchase_receipt"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/test_purchase_order.py",
+     "symbol": "TestPurchaseOrder.test_receive_zero_qty_purchase_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-193",
+   "package": "E-BUY",
+   "title": "Actions on a submitted request for quotation",
+   "kind": "integration",
+   "applies_to": [
+    "Request for Quotation"
+   ],
+   "trigger": "client",
+   "statement": "A submitted request (`docstatus` 1) offers: creating a Supplier Quotation, sending emails to suppliers through the server method and then reloading the form, downloading a PDF per supplier, and opening the Supplier Quotation Comparison report. The report is opened with the document company, `from_date` set to the transaction date, `to_date` set to today and the request name. None of these actions is offered on a draft or cancelled request.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/request_for_quotation.js",
+     "symbol": "<module>",
+     "start": 38,
+     "end": 63,
+     "anchors": [
+      "send_supplier_emails",
+      "rfq_name",
+      "make_supplier_quotation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/request_for_quotation.js",
+     "symbol": "<module>",
+     "start": 153,
+     "end": 177,
+     "anchors": [
+      "show_supplier_quotation_comparison",
+      "request_for_quotation",
+      "transaction_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-234",
+   "package": "E-BUY",
+   "title": "RFQ portal link",
+   "kind": "integration",
+   "applies_to": [
+    "Request for Quotation"
+   ],
+   "trigger": "called-by:get_link",
+   "statement": "The supplier link is the site URL of the Portal Menu Item route registered for Request for Quotation followed by the document name.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Portal Menu Item route for Request for Quotation"
+   ],
+   "errors": [
+    "No route configured stops the action and asks for the request to be added to Portal Settings."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/request_for_quotation.py",
+     "symbol": "RequestforQuotation.get_link",
+     "start": 260,
+     "end": 268,
+     "anchors": [
+      "Portal Menu Item",
+      "route",
+      "get_url"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/request_for_quotation/test_request_for_quotation.py",
+     "symbol": "TestRequestforQuotation.test_get_link"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-386",
+   "package": "E-BUY",
+   "title": "Purchase history: selection of order lines and billed amount",
+   "kind": "report",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "report:Item-wise Purchase History",
+   "statement": "The line query takes submitted purchase orders of the company list, joined to their lines, and applies each filter only when given: item code; item group including all its descendant groups; transaction date on or after the from date and on or before the to date; and supplier. The user's record-level permission conditions on purchase orders are added. The billed amount of a line is converted to company currency by multiplying `billed_amt` by the order `conversion_rate`. No ordering is imposed and closed orders are included.",
+   "conditions": [],
+   "steps": [],
+   "formula": "billed amount = billed_amt * conversion_rate",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py",
+     "symbol": "get_purchase_order_details",
+     "start": 212,
+     "end": 258,
+     "anchors": [
+      "billed_amt",
+      "conversion_rate",
+      "item_groups",
+      "build_match_conditions"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/item_wise_purchase_history/test_item_wise_purchase_history.py",
+     "symbol": "TestItemWisePurchaseHistory.test_parent_item_group_filter_includes_child_groups"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/report/item_wise_purchase_history/test_item_wise_purchase_history.py",
+     "symbol": "TestItemWisePurchaseHistory.test_restricted_user_sees_only_permitted_suppliers_in_rows_and_chart"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-359",
+   "package": "E-BUY",
+   "title": "A scorecard variable must point to existing code",
+   "kind": "validation",
+   "applies_to": [
+    "Supplier Scorecard Variable"
+   ],
+   "trigger": "validate",
+   "statement": "A variable `path` containing a dot must resolve as a dotted import path; otherwise it must be the name of an attribute of the variable module.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A dotted path fails with a missing attribute: refused saying the path cannot be found.",
+    "A plain name is not found in the module: refused saying the path cannot be found."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A dotted path whose top module cannot be imported raises the import error itself rather than this message.",
+    "Any attribute of the variable module passes, including one that is not a variable function, which then fails when the period is calculated."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py",
+     "symbol": "SupplierScorecardVariable.validate",
+     "start": 39,
+     "end": 40,
+     "anchors": [
+      "validate_path_exists"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py",
+     "symbol": "SupplierScorecardVariable.validate_path_exists",
+     "start": 42,
+     "end": 55,
+     "anchors": [
+      "import_string_path",
+      "AttributeError",
+      "hasattr",
+      "VariablePathNotFound"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py",
+     "symbol": "import_string_path",
+     "start": 155,
+     "end": 160,
+     "anchors": [
+      "__import__",
+      "getattr"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_variable/test_supplier_scorecard_variable.py",
+     "symbol": "TestSupplierScorecardVariable.test_variable_exist"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_variable/test_supplier_scorecard_variable.py",
+     "symbol": "TestSupplierScorecardVariable.test_path_exists"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-293",
+   "package": "E-BUY",
+   "title": "Delivery performance: classification of order lines",
+   "kind": "report",
+   "applies_to": [
+    "Supplier",
+    "Purchase Order"
+   ],
+   "trigger": "called-by:get_supplier_overview",
+   "statement": "Delivery performance looks at lines of submitted purchase orders of the supplier and company whose order status is not Closed and whose `schedule_date` lies between the period start and the earlier of the period end and today. A line with `received_qty` at least equal to `qty` is classed late when its fulfilment date is after the due date and on time otherwise; a fully received line for which no fulfilment date can be established is ignored. A line not fully received is classed overdue when its due date is before today and the line is not closed; otherwise it is not counted.",
+   "conditions": [
+    "The user has read permission on both `Purchase Order` and `Purchase Receipt`; otherwise the section is null."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A line due today and not yet received is not overdue.",
+    "A fully received closed line is still classed on time or late.",
+    "Fulfilment dates come from the separate fulfilment-date rule."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier_overview.py",
+     "symbol": "delivery",
+     "start": 221,
+     "end": 260,
+     "anchors": [
+      "schedule_date",
+      "received_qty",
+      "fulfilment_dates",
+      "overdue"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier_overview.py",
+     "symbol": "get_supplier_overview",
+     "start": 46,
+     "end": 46,
+     "anchors": [
+      "delivery",
+      "to_date",
+      "as_of"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-131",
+   "package": "E-BUY",
+   "title": "Purchase Order Item fields from margin_type to from_warehouse",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Order Item"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "The Purchase Order Item definition declares these fields. `margin_type` is a selection among Percentage, Amount, or blank; it is shown only when `price_list_rate` is non-zero. `margin_rate_or_amount` is a decimal number; it is shown only when `margin_type` and `price_list_rate` both have values. `rate_with_margin` is a money amount in the document currency; it is read-only; it is shown only when `margin_type`, `price_list_rate` and `margin_rate_or_amount` all have values. `base_rate_with_margin` is a money amount in the currency named by `default_currency`; it is read-only; it is shown only when `margin_type`, `price_list_rate` and `margin_rate_or_amount` all have values. `production_plan` is a link to Production Plan; it is read-only, left out of copies. `production_plan_item` is a short text; it is read-only, hidden, left out of copies. `production_plan_sub_assembly_item` is a short text; it is read-only, hidden, left out of copies. `product_bundle` is a link to Product Bundle; it is read-only. `sales_order_packed_item` is a short text; it is left out of copies. `fg_item` is a link to Item; it is shown only when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off; it becomes mandatory when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off. `fg_item_qty` is a decimal number; it is defaulted to 1; it is shown only when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off; it becomes mandatory when the parent has `is_subcontracted` on and `is_old_subcontracting_flow` off. `from_warehouse` is a link to Warehouse; it is not restricted by user permissions; it is shown only when the parent has `is_internal_supplier` on.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order_item/purchase_order_item.json",
+     "symbol": "<module>",
+     "start": 802,
+     "end": 902,
+     "anchors": [
+      "fieldname",
+      "margin_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order_item/purchase_order_item.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 98,
+     "anchors": [
+      "PurchaseOrderItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-130",
+   "package": "E-BUY",
+   "title": "Purchase Order Item fields from stock_qty to company_total_stock",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Order Item"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "The Purchase Order Item definition declares these fields. `stock_qty` is a decimal number; it is read-only, left out of copies; it is shown only when the row `uom` differs from `stock_uom`. `received_qty` is a decimal number; it is read-only, left out of copies, not allowed to be negative; it is shown only when `received_qty` is non-zero. `returned_qty` is a decimal number; it is read-only, left out of copies; it is shown only when `returned_qty` is non-zero. `billed_amt` is a money amount in the document currency; it is read-only, left out of copies; it is shown only when `billed_amt` is non-zero. `item_tax_rate` is a code text; it is read-only, hidden. `expense_account` is a link to Account. `cost_center` is a link to Cost Center. `page_break` is a yes/no flag; it is defaulted to off, editable after submission, left out of copies. `item_tax_template` is a link to Item Tax Template. `manufacturer` is a link to Manufacturer. `manufacturer_part_no` is a short text. `against_blanket_order` is a yes/no flag; it is defaulted to off. `is_fixed_asset` is a yes/no flag; it is read-only, defaulted to off, filled from field `is_fixed_asset` of the record linked in `item_code`; it is shown only when `is_fixed_asset` is on. `stock_uom_rate` is a money amount in the document currency; it is read-only, left out of copies; it is shown only when the row `uom` differs from `stock_uom`. `actual_qty` is a decimal number; it is read-only, editable after submission. `company_total_stock` is a decimal number; it is read-only, editable after submission, left out of copies.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order_item/purchase_order_item.json",
+     "symbol": "<module>",
+     "start": 618,
+     "end": 767,
+     "anchors": [
+      "fieldname",
+      "stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order_item/purchase_order_item.json",
+     "symbol": "<module>",
+     "start": 768,
+     "end": 794,
+     "anchors": [
+      "fieldname",
+      "stock_uom_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order_item/purchase_order_item.py",
+     "symbol": "<module>",
+     "start": 9,
+     "end": 98,
+     "anchors": [
+      "PurchaseOrderItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-137",
+   "package": "E-BUY",
+   "title": "Purchase Receipt Item Supplied document behaviour and naming",
+   "kind": "data-model",
+   "applies_to": [
+    "Purchase Receipt Item Supplied"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "Purchase Receipt Item Supplied is a child table that exists only as rows of a parent document. The definition sets no naming rule of its own. Changes are tracked as versions. It is editable directly in a grid.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 7,
+     "anchors": [
+      "doctype",
+      "editable_grid"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.json",
+     "symbol": "<module>",
+     "start": 206,
+     "end": 220,
+     "anchors": [
+      "istable",
+      "modified_by"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_receipt_item_supplied/purchase_receipt_item_supplied.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 36,
+     "anchors": [
+      "PurchaseReceiptItemSupplied"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-181",
+   "package": "E-BUY",
+   "title": "Supplier Scorecard Scoring Variable fields from variable_label to path",
+   "kind": "data-model",
+   "applies_to": [
+    "Supplier Scorecard Scoring Variable"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "The Supplier Scorecard Scoring Variable definition declares these fields. `variable_label` is a link to Supplier Scorecard Variable; it is mandatory, read-only. `description` is a long text; it is read-only. `value` is a decimal number; it is read-only. `param_name` is a short text; it is read-only, hidden. `path` is a short text; it is read-only, hidden.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_scoring_variable/supplier_scorecard_scoring_variable.json",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 52,
+     "anchors": [
+      "fieldname",
+      "variable_label"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard_scoring_variable/supplier_scorecard_scoring_variable.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 25,
+     "anchors": [
+      "SupplierScorecardScoringVariable"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-029",
+   "package": "E-BUY",
+   "title": "Scorecard order restrictions",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Order"
+   ],
+   "trigger": "validate",
+   "statement": "Read `prevent_pos` on the supplier. If set, look up the supplier scorecard status and block only for a populated result. Independently if `warn_pos` is set display an orange warning with the retrieved standing even when blank. Otherwise proceed silently.",
+   "conditions": [
+    "If set, look up the supplier scorecard status and block only for a populated result.",
+    "Independently if `warn_pos` is set display an orange warning with the retrieved standing even when blank.",
+    "Otherwise proceed silently."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A prevention flag plus standing blocks ordering and identifies supplier and standing."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "PurchaseOrder.validate",
+     "start": 223,
+     "end": 223,
+     "anchors": [
+      "validate_supplier"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "PurchaseOrder.validate_supplier",
+     "start": 320,
+     "end": 340,
+     "anchors": [
+      "validate_supplier",
+      "prevent_po",
+      "get_value"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_scorecard/test_supplier_scorecard.py",
+     "symbol": "TestSupplierScorecard.test_renamed_supplier_keeps_scorecard_block"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-BUY-004",
+   "package": "E-BUY",
+   "title": "Invoice landed cost exclusion",
+   "kind": "defaulting",
+   "applies_to": [
+    "Buying Settings"
+   ],
+   "trigger": "before_save",
+   "statement": "Before saving, force `set_landed_cost_based_on_purchase_invoice_rate` off if `maintain_same_rate` is enabled. Otherwise retain the selected cost basis.",
+   "conditions": [
+    "Before saving, force `set_landed_cost_based_on_purchase_invoice_rate` off if `maintain_same_rate` is enabled.",
+    "Otherwise retain the selected cost basis."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Buying Settings.`maintain_same_rate` overrides invoice costing."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.py",
+     "symbol": "BuyingSettings.before_save",
+     "start": 69,
+     "end": 70,
+     "anchors": [
+      "before_save",
+      "check_maintain_same_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/buying_settings/buying_settings.py",
+     "symbol": "BuyingSettings.check_maintain_same_rate",
+     "start": 72,
+     "end": 74,
+     "anchors": [
+      "check_maintain_same_rate",
+      "maintain_same_rate",
+      "set_landed_cost_based_on_purchase_invoice_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/buying/doctype/supplier_scorecard_variable/supplier_scorecard_variable.py",
+   "symbol": "get_cost_of_on_time_shipments",
+   "start": 113,
+   "end": 143,
+   "rule_ids": [
+    "E-BUY-364"
+   ]
+  },
+  {
+   "path": "erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py",
+   "symbol": "get_order_items_to_supply",
+   "start": 66,
+   "end": 97,
+   "rule_ids": [
+    "E-BUY-420"
+   ]
+  },
+  {
+   "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+   "symbol": "PurchaseOrder.validate_minimum_order_qty",
+   "start": 344,
+   "end": 371,
+   "rule_ids": [
+    "E-BUY-036",
+    "E-BUY-037"
+   ]
+  },
+  {
+   "path": "erpnext/buying/report/procurement_tracker/procurement_tracker.py",
+   "symbol": "get_data",
+   "start": 154,
+   "end": 194,
+   "rule_ids": [
+    "E-BUY-391"
+   ]
+  }
+ ]
+}

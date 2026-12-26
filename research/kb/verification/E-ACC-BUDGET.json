@@ -1,24 +1,24 @@
 {
  "package": "E-ACC-BUDGET",
  "source": "erpnext",
- "rules": 385,
+ "rules": 382,
  "by_kind": {
-  "permission": 30,
+  "permission": 29,
   "data-model": 51,
-  "validation": 60,
-  "state": 42,
-  "calculation": 68,
-  "report": 51,
+  "validation": 58,
+  "state": 38,
+  "calculation": 67,
+  "report": 52,
   "defaulting": 40,
-  "integration": 24,
+  "integration": 26,
   "automation": 16,
   "naming": 1,
-  "posting": 2
+  "posting": 4
  },
  "india_specific": 0,
  "confidence": {
-  "high": 380,
-  "medium": 5
+  "high": 375,
+  "medium": 7
  },
  "dispositions": 0,
  "by_disposition": {},
@@ -30,7 +30,7 @@
  "doctypes": 20,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 806,
+ "citations": 893,
  "verifier_version": 2,
  "errors": 0,
  "warnings": [],

@@ -1,0 +1,1693 @@
+{
+ "package": "E-PROJECTS",
+ "round": 3,
+ "population": {
+  "rules": 344,
+  "money_rules": 67,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-PROJECTS-313",
+   "package": "E-PROJECTS",
+   "title": "Activity cost lookup: permissions and inputs of the callable method",
+   "kind": "permission",
+   "applies_to": [
+    "Activity Cost",
+    "Activity Type",
+    "Employee"
+   ],
+   "trigger": "api:erpnext.projects.doctype.timesheet.timesheet.get_activity_cost",
+   "statement": "The callable method `get_activity_cost` is refused without read permission on Timesheet, when no activity type is given or the user lacks select permission on it, or when an employee is given and the user lacks select permission on that Employee. The activity type, and the employee when given, are first converted to text, so that a structured value cannot act as a query filter. After the checks it passes `employee`, `activity_type`, `currency` and `transaction_date` to the rate lookup of E-PROJECTS-314 and returns its result.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused as not permitted when the user may not read Timesheet.",
+    "Refused when no activity type is given or the user may not select it.",
+    "Refused when an employee is given and the user may not select it."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "get_activity_cost",
+     "start": 690,
+     "end": 710,
+     "anchors": [
+      "get_activity_cost"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-064",
+   "package": "E-PROJECTS",
+   "title": "Project budgets list",
+   "kind": "report",
+   "applies_to": [
+    "Budget"
+   ],
+   "trigger": "client",
+   "statement": "A saved project lists its budgets to users who can read Budget, from `get_project_budgets`, showing account, budget, status (Active, Draft or Cancelled), amount, fiscal year range, distribution frequency and the over-spend rule; a row opens the Budget form. Add budget is offered only to users who can both create and submit Budget, and passes the accounts that already have an Active budget so they are not offered again.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.js",
+     "symbol": "<module>",
+     "start": 651,
+     "end": 708,
+     "anchors": [
+      "get_project_budgets",
+      "budgeted",
+      "Active",
+      "can_submit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-022",
+   "package": "E-PROJECTS",
+   "title": "Project dashboard panels",
+   "kind": "data-model",
+   "applies_to": [
+    "Project"
+   ],
+   "trigger": "validate",
+   "statement": "The Project form has two computed panels, `overview_dashboard` and `costing_dashboard`, and a `budgets_html` area, all shown only once the project has been saved, plus a `tasks_html` area for its task list. They hold no stored data.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.json",
+     "symbol": "<module>",
+     "start": 91,
+     "end": 97,
+     "anchors": [
+      "overview_dashboard"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.json",
+     "symbol": "<module>",
+     "start": 504,
+     "end": 521,
+     "anchors": [
+      "costing_dashboard",
+      "budgets_html"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.json",
+     "symbol": "<module>",
+     "start": 548,
+     "end": 552,
+     "anchors": [
+      "tasks_html"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "Project",
+     "start": 40,
+     "end": 179,
+     "anchors": [
+      "Project"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-246",
+   "package": "E-PROJECTS",
+   "title": "Completion date may not be in the future",
+   "kind": "validation",
+   "applies_to": [
+    "Task"
+   ],
+   "trigger": "validate",
+   "statement": "A task whose completion date (`completed_on`) is later than today is refused on save. A completion date of today or earlier, or an empty one, passes this check.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when Completed On is after today."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task/task.py",
+     "symbol": "Task.validate_completed_on",
+     "start": 282,
+     "end": 284,
+     "anchors": [
+      "completed_on",
+      "validate_completed_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-176",
+   "package": "E-PROJECTS",
+   "title": "User search for project members",
+   "kind": "permission",
+   "applies_to": [
+    "Project User"
+   ],
+   "trigger": "api:erpnext.projects.doctype.project.project.get_users_for_project",
+   "statement": "The user picker for project members returns enabled users other than Guest and Administrator whose search field or full name contains the typed text, subject to the user's match conditions and any filters passed by the caller, with paging. Each row carries the User name and the first, middle and last names joined by spaces. Rows are ordered by the position of the text in the name, then by its position in the full name, then by `idx` descending, name and full name. For this ranking percent signs are removed from the typed text, and a name (or full name) that does not contain it ranks as position 99999, after every match.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "get_users_for_project",
+     "start": 570,
+     "end": 595,
+     "anchors": [
+      "get_users_for_project"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "get_users_for_project",
+     "start": 574,
+     "end": 594,
+     "anchors": [
+      "concat_ws",
+      "locate",
+      "_txt"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-250",
+   "package": "E-PROJECTS",
+   "title": "A task follows its parent task project",
+   "kind": "defaulting",
+   "applies_to": [
+    "Task"
+   ],
+   "trigger": "validate",
+   "statement": "When a task with a `parent_task` gets a new parent or project: if it has no project and the parent has one, it takes the parent's project and company. Otherwise a project different from the parent's (empty counting as equal to empty) is refused.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the parent task belongs to a different project."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task/task.py",
+     "symbol": "Task.validate_parent_project",
+     "start": 307,
+     "end": 323,
+     "anchors": [
+      "parent_task",
+      "validate_parent_project"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task/test_task.py",
+     "symbol": "TestTask.test_parent_task_must_be_in_the_same_project"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task/test_task.py",
+     "symbol": "TestTask.test_child_takes_the_company_of_the_inherited_project"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-003",
+   "package": "E-PROJECTS",
+   "title": "Activity Cost permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Activity Cost"
+   ],
+   "trigger": "validate",
+   "statement": "Only the Projects User role is listed for Activity Cost, with create, read, write, delete, report, export, email, print and share rights.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/activity_cost/activity_cost.json",
+     "symbol": "<module>",
+     "start": 99,
+     "end": 110,
+     "anchors": [
+      "role",
+      "write"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/activity_cost/activity_cost.py",
+     "symbol": "DuplicationError",
+     "start": 10,
+     "end": 11,
+     "anchors": [
+      "DuplicationError"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-158",
+   "package": "E-PROJECTS",
+   "title": "Copying template dependencies",
+   "kind": "automation",
+   "applies_to": [
+    "Task"
+   ],
+   "trigger": "called-by:Project.dependency_mapping",
+   "statement": "For a template task with dependencies, each predecessor that was also copied from the template is added to the new task's `depends_on` unless already present; predecessors without a copy are skipped. The task is saved only when a row was added.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "Project.check_depends_on_value",
+     "start": 216,
+     "end": 231,
+     "anchors": [
+      "depends_on",
+      "check_depends_on_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-218",
+   "package": "E-PROJECTS",
+   "title": "Planned and completed weights",
+   "kind": "calculation",
+   "applies_to": [
+    "Task",
+    "Project"
+   ],
+   "trigger": "called-by:ProjectOverview.build",
+   "statement": "Each task weighs its `task_weight` under the Task Weight method when the weights do not total zero, else 1. The planned weight at a date sums tasks planned on or before it. The completed weight sums closed tasks (Cancelled included) closed on or before it and, at the latest point, adds each open task's weight times `progress` over 100 unless the method is Task Completion. Percentages are over the total weight, rounded to 1 decimal, 0 with no weight.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "With an empty method, open task progress is counted here, although the project's own percent complete treats an empty method as Task Completion."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_progress.py",
+     "symbol": "PlannedVsCompleted.weights",
+     "start": 194,
+     "end": 199,
+     "anchors": [
+      "task_weight",
+      "weights"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_progress.py",
+     "symbol": "PlannedVsCompleted.planned_weight",
+     "start": 94,
+     "end": 95,
+     "anchors": [
+      "planned_weight"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_progress.py",
+     "symbol": "PlannedVsCompleted.completed_weight",
+     "start": 97,
+     "end": 101,
+     "anchors": [
+      "progress",
+      "completed_weight"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_progress.py",
+     "symbol": "PlannedVsCompleted.open_progress",
+     "start": 103,
+     "end": 110,
+     "anchors": [
+      "progress",
+      "open_progress"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_progress.py",
+     "symbol": "PlannedVsCompleted.percent",
+     "start": 112,
+     "end": 114,
+     "anchors": [
+      "percent"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "Project.update_percent_complete",
+     "start": 303,
+     "end": 305,
+     "anchors": [
+      "percent_complete_method",
+      "Task Completion"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-285",
+   "package": "E-PROJECTS",
+   "title": "Task and project access for time logs",
+   "kind": "permission",
+   "applies_to": [
+    "Timesheet",
+    "Timesheet Detail"
+   ],
+   "trigger": "validate",
+   "statement": "Unless permissions are ignored, the user needs select permission on every task in the rows, every project in the rows and the current project of each such task, because they are saved without permission checks.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when the user may not select a task.",
+    "Refused when the user may not select a project."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.check_task_and_project_access",
+     "start": 304,
+     "end": 323,
+     "anchors": [
+      "check_task_and_project_access"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.validate",
+     "start": 71,
+     "end": 84,
+     "anchors": [
+      "validate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-079",
+   "package": "E-PROJECTS",
+   "title": "Timesheet form: start or resume timer button",
+   "kind": "automation",
+   "applies_to": [
+    "Timesheet"
+   ],
+   "trigger": "client",
+   "statement": "On a draft Timesheet the button reads Resume Timer if any uncompleted row started in the past, else Start Timer. Pressing it takes the first suitable row: a row with an activity type and no `from_time` gets the current system time and the form is saved; otherwise an uncompleted row already started resumes with the elapsed seconds. If no row qualifies, the timer opens for a new row.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.js",
+     "symbol": "<module>",
+     "start": 62,
+     "end": 103,
+     "anchors": [
+      "erpnext.timesheet.timer",
+      "from_time",
+      "completed"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-012",
+   "package": "E-PROJECTS",
+   "title": "Project Update document",
+   "kind": "data-model",
+   "applies_to": [
+    "Project Update"
+   ],
+   "trigger": "validate",
+   "statement": "Project Update records a progress update collected from a project team. It is submittable (`is_submittable`), tracks changes and is named by a naming series whose only listed option is `PROJ-UPD-.YYYY.-`, held in the hidden field `naming_series`. It has a mandatory link `project`, a read-only check `sent` (default 0), read-only `date` and `time`, a `users` table of Project User rows and a read-only, non-copied `amended_from` link to the cancelled update it amends.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project_update/project_update.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 109,
+     "anchors": [
+      "is_submittable",
+      "naming_series",
+      "sent",
+      "amended_from"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project_update/project_update.py",
+     "symbol": "ProjectUpdate",
+     "start": 10,
+     "end": 30,
+     "anchors": [
+      "ProjectUpdate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-293",
+   "package": "E-PROJECTS",
+   "title": "Mandatory time log fields",
+   "kind": "validation",
+   "applies_to": [
+    "Timesheet Detail"
+   ],
+   "trigger": "on_submit and on_update_after_submit",
+   "statement": "On submit every row needs `from_time`; on later saves a row may lack it if it has `to_time`. With an employee on the timesheet, `activity_type` is required. Hours must not be zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused when times are missing.",
+    "Refused when the activity type is missing for an employee timesheet.",
+    "Refused when hours are zero."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.validate_mandatory_fields",
+     "start": 228,
+     "end": 239,
+     "anchors": [
+      "from_time",
+      "to_time",
+      "activity_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.on_submit",
+     "start": 224,
+     "end": 226,
+     "anchors": [
+      "from_time",
+      "on_submit"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-300",
+   "package": "E-PROJECTS",
+   "title": "Row project follows the task",
+   "kind": "defaulting",
+   "applies_to": [
+    "Timesheet Detail",
+    "Task"
+   ],
+   "trigger": "validate, on_update_after_submit",
+   "statement": "On save of a draft and on update of a submitted timesheet, a time log row that names a `task` but has no `project` takes the `project` stored on that Task. A row that already has a project keeps it. A Task without a project leaves the row without one. This happens after the overlap check and before the two project checks of E-PROJECTS-301, so those checks see the filled value.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet_detail/timesheet_detail.py",
+     "symbol": "TimesheetDetail.set_project",
+     "start": 55,
+     "end": 58,
+     "anchors": [
+      "task",
+      "project"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.validate_time_logs",
+     "start": 284,
+     "end": 289,
+     "anchors": [
+      "set_project",
+      "validate_parent_project"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.on_update_after_submit",
+     "start": 138,
+     "end": 141,
+     "anchors": [
+      "validate_time_logs"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-128",
+   "package": "E-PROJECTS",
+   "title": "Monthly costing rows",
+   "kind": "report",
+   "applies_to": [
+    "Project"
+   ],
+   "trigger": "called-by:ProjectCosting.build",
+   "statement": "The monthly series has one row per calendar month from the first month with any value to the last, including empty months in between, each holding every series including hours, with missing values as 0. It is empty when no series has a month.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/project_costing.py",
+     "symbol": "ProjectCosting.monthly",
+     "start": 93,
+     "end": 94,
+     "anchors": [
+      "monthly"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/project_costing.py",
+     "symbol": "monthly_rows",
+     "start": 286,
+     "end": 295,
+     "anchors": [
+      "monthly_rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/project_costing.py",
+     "symbol": "month_range",
+     "start": 298,
+     "end": 305,
+     "anchors": [
+      "month_range"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/test_project_costing.py",
+     "symbol": "TestProjectCosting.test_monthly_rows_fill_the_months_between"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-162",
+   "package": "E-PROJECTS",
+   "title": "Renaming a duplicated project",
+   "kind": "naming",
+   "applies_to": [
+    "Project"
+   ],
+   "trigger": "called-by:after_rename",
+   "statement": "After a Project is renamed, when its old name equals the value of `copied_from`, that field is rewritten to the new name directly in the database. Otherwise nothing happens. Projects that merely point to the renamed project through `copied_from` are not updated by this method.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "Project.after_rename",
+     "start": 426,
+     "end": 428,
+     "anchors": [
+      "copied_from",
+      "after_rename"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "No code that fills `copied_from` was found in the package."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-214",
+   "package": "E-PROJECTS",
+   "title": "Tasks by delivery outcome",
+   "kind": "report",
+   "applies_to": [
+    "Task"
+   ],
+   "trigger": "called-by:ProjectOverview.build",
+   "statement": "Every task of the project, group tasks included, gets one outcome: Cancelled; Still Open when not Completed; No Due Date when it lacks a due date or `completed_on`; otherwise Late when completed after the due date and On Time if not. Only outcomes that occur are listed, in the fixed order of `DELIVERY_OUTCOMES`, with counts and task names, plus the total.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_breakdown.py",
+     "symbol": "TaskBreakdown.by_delivery",
+     "start": 63,
+     "end": 77,
+     "anchors": [
+      "by_delivery"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_breakdown.py",
+     "symbol": "TaskBreakdown.outcome",
+     "start": 119,
+     "end": 126,
+     "anchors": [
+      "outcome"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview.py",
+     "symbol": "ProjectOverview.can_be_late",
+     "start": 321,
+     "end": 321,
+     "anchors": [
+      "due_date",
+      "completed_on"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview_breakdown.py",
+     "symbol": "<module>",
+     "start": 13,
+     "end": 13,
+     "anchors": [
+      "DELIVERY_OUTCOMES"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-175",
+   "package": "E-PROJECTS",
+   "title": "Website portal project list",
+   "kind": "permission",
+   "applies_to": [
+    "Project"
+   ],
+   "trigger": "called-by:website project list (get_list_context)",
+   "statement": "The portal list returns distinct projects with the `PORTAL_LIST_FIELDS`, paged (20 by default) and ordered by creation. For a website user other than Guest who is linked to customers, a filter on those customers is added and record permissions are ignored; all other users get the normal permission-filtered list. A search text is matched with OR against those search fields of Project that are the name or of type Data, Text, Small Text or Text Editor, which in practice excludes its Link and Select search fields; when the document type has no search fields the name is matched instead. The portal context turns on sidebar and search, hides breadcrumbs, sets the title and uses this function as its list source.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Customer filtering skips permission checks; the access rule is the customer link itself."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "get_project_list",
+     "start": 505,
+     "end": 548,
+     "anchors": [
+      "get_project_list"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "get_list_context",
+     "start": 551,
+     "end": 567,
+     "anchors": [
+      "get_list_context"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.json",
+     "symbol": "<module>",
+     "start": 706,
+     "end": 706,
+     "anchors": [
+      "search_fields",
+      "project_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 258,
+     "end": 258,
+     "anchors": [
+      "/project",
+      "Project"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 275,
+     "end": 275,
+     "anchors": [
+      "Projects",
+      "Customer"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "get_customers_suppliers",
+     "start": 286,
+     "end": 305,
+     "anchors": [
+      "get_customers_suppliers",
+      "customers"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-032",
+   "package": "E-PROJECTS",
+   "title": "Task Type permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Task Type"
+   ],
+   "trigger": "validate",
+   "statement": "System Manager and Projects Manager may create, read, write and delete Task Types. HR Manager may create, read, write and delete them. Projects User may only read, report, export, email, print and share them.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task_type/task_type.json",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 73,
+     "anchors": [
+      "role",
+      "write"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task_type/task_type.py",
+     "symbol": "TaskType",
+     "start": 9,
+     "end": 22,
+     "anchors": [
+      "TaskType"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-277",
+   "package": "E-PROJECTS",
+   "title": "Task index and dashboard",
+   "kind": "data-model",
+   "applies_to": [
+    "Task"
+   ],
+   "trigger": "called-by:framework",
+   "statement": "Tasks are indexed on `lft` and `rgt`. The Task dashboard links Timesheet through the `task` field; with the HR application installed it also shows Expense Claim.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task/task.py",
+     "symbol": "on_doctype_update",
+     "start": 739,
+     "end": 740,
+     "anchors": [
+      "on_doctype_update"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/task/task_dashboard.py",
+     "symbol": "get_data",
+     "start": 4,
+     "end": 10,
+     "anchors": [
+      "task",
+      "get_data"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/overrides/dashboard_overrides.py",
+     "symbol": "get_dashboard_for_project",
+     "start": 103,
+     "end": 108,
+     "anchors": [
+      "get_dashboard_for_project"
+     ]
+    },
+    {
+     "source": "hrms",
+     "path": "hrms/hooks.py",
+     "symbol": "<module>",
+     "start": 350,
+     "end": 350,
+     "anchors": [
+      "Task",
+      "get_dashboard_for_project"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-185",
+   "package": "E-PROJECTS",
+   "title": "Which replies count and their content",
+   "kind": "validation",
+   "applies_to": [
+    "Project Update"
+   ],
+   "trigger": "called-by:get_uncollected_replies",
+   "statement": "Received emails of type Communication linked to the update are read oldest first. Per-recipient copies are found from queued emails of the update whose Communication has no reference document. When such copies exist, only a direct reply (`in_reply_to`) to a copy, sent from that copy's recipient address ignoring case, is credited; when none exist the sender is credited. The author must match the email of a User who is listed on the project. The stored row holds the user, full name, image and the reply part of the text (or the full content when that is empty), converted from markdown, sanitised and with links made clickable.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "get_project_update_replies",
+     "start": 809,
+     "end": 848,
+     "anchors": [
+      "get_project_update_replies"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "get_sent_copies",
+     "start": 851,
+     "end": 872,
+     "anchors": [
+      "get_sent_copies"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "get_reply_author",
+     "start": 875,
+     "end": 883,
+     "anchors": [
+      "get_reply_author"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project_update/test_project_update.py",
+     "symbol": "TestProjectUpdate.test_reply_from_someone_other_than_the_copy_recipient_is_skipped"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project_update/test_project_update.py",
+     "symbol": "TestProjectUpdate.test_reply_to_an_earlier_reply_is_skipped"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-149",
+   "package": "E-PROJECTS",
+   "title": "Summing by month",
+   "kind": "calculation",
+   "applies_to": [
+    "Project"
+   ],
+   "trigger": "called-by:ProjectCostQueries",
+   "statement": "An amount is summed either as one total (0 when nothing matches) or grouped by year and month of the posting date into keys of the form year-month. Two such results are added or, with sign -1, subtracted month by month, a month missing from one side counting as 0.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/queries.py",
+     "symbol": "sum_amount",
+     "start": 242,
+     "end": 256,
+     "anchors": [
+      "sum_amount"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/queries.py",
+     "symbol": "combine",
+     "start": 259,
+     "end": 269,
+     "anchors": [
+      "combine"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-125",
+   "package": "E-PROJECTS",
+   "title": "Costing tab data: access and assembly",
+   "kind": "report",
+   "applies_to": [
+    "Project"
+   ],
+   "trigger": "api:erpnext.projects.doctype.project.costing.project_costing.get_project_costing",
+   "statement": "The GET method `get_project_costing` requires read permission on the project and computes cost, billing and contract figures from the booked documents, not from the totals stored on the Project (the status, percent complete and estimate are read from the Project). It returns the project, the company's default currency, the consumption voucher types, the user's access flags, an `errors` map and the sections named in `SECTIONS`. Each section is built separately: one that raises is logged, returned as an empty value and flagged with 1 in `errors`, and the others are still returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Refused with a permission error when the user may not read the project."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "A section failure is swallowed and logged, so the response is partial rather than an error."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/project_costing.py",
+     "symbol": "get_project_costing",
+     "start": 35,
+     "end": 43,
+     "anchors": [
+      "get_project_costing"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/project_costing.py",
+     "symbol": "ProjectCosting.__init__",
+     "start": 64,
+     "end": 68,
+     "anchors": [
+      "__init__"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/project_costing.py",
+     "symbol": "ProjectCosting.build",
+     "start": 70,
+     "end": 86,
+     "anchors": [
+      "SECTIONS",
+      "errors"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/project_costing.py",
+     "symbol": "ProjectCosting",
+     "start": 62,
+     "end": 62,
+     "anchors": [
+      "SECTIONS"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project_overview.py",
+     "symbol": "check_access",
+     "start": 45,
+     "end": 47,
+     "anchors": [
+      "check_access"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-183",
+   "package": "E-PROJECTS",
+   "title": "One copy of a request per recipient",
+   "kind": "integration",
+   "applies_to": [
+    "Project Update"
+   ],
+   "trigger": "called-by:send_project_update_email_to_users",
+   "statement": "For each recipient a sent Communication with the project's `subject` and `message` is created ignoring permissions, its links are removed so it stays off the timeline, and an email referencing the Project Update is sent with that message id, so a reply can be matched to the recipient.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.py",
+     "symbol": "send_project_update_copy",
+     "start": 754,
+     "end": 784,
+     "anchors": [
+      "subject",
+      "message"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-053",
+   "package": "E-PROJECTS",
+   "title": "Project form: create related documents with the project filled",
+   "kind": "defaulting",
+   "applies_to": [
+    "Project"
+   ],
+   "trigger": "client",
+   "statement": "From a Project the user can quick-create a Timesheet, Purchase Order, Purchase Receipt or Purchase Invoice. The new document gets one child row (in `time_logs` for a Timesheet, `items` otherwise) with `project` set to this project; the header `project` is also set, and `company` is copied when the project has one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.js",
+     "symbol": "<module>",
+     "start": 6,
+     "end": 20,
+     "anchors": [
+      "make_methods",
+      "open_form"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/project.js",
+     "symbol": "<module>",
+     "start": 988,
+     "end": 1006,
+     "anchors": [
+      "open_form",
+      "parentfield",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-100",
+   "package": "E-PROJECTS",
+   "title": "Which ledger entries count for a project",
+   "kind": "permission",
+   "applies_to": [
+    "GL Entry",
+    "Project"
+   ],
+   "trigger": "called-by:ProjectAccounts",
+   "statement": "Ledger amounts include only GL Entries that the user is permitted to read, that name the project, belong to the project's company and are not cancelled (`is_cancelled` 0). The fiscal-year figures additionally require the `posting_date` to lie within the fiscal year, both ends included.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/accounts.py",
+     "symbol": "ProjectAccounts.ledger_query",
+     "start": 304,
+     "end": 309,
+     "anchors": [
+      "posting_date",
+      "ledger_query"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/accounts.py",
+     "symbol": "ProjectAccounts.readable_ledger",
+     "start": 311,
+     "end": 325,
+     "anchors": [
+      "is_cancelled",
+      "readable_ledger"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-089",
+   "package": "E-PROJECTS",
+   "title": "Timesheet exchange rate and currency labels",
+   "kind": "defaulting",
+   "applies_to": [
+    "Timesheet"
+   ],
+   "trigger": "client",
+   "statement": "Changing `company` or `currency` fetches the exchange rate from the Timesheet currency to the company currency at the start date with `get_exchange_rate`. With no currency or the same currency the rate is 1; otherwise it is first cleared to 0 and filled only by a current, non-empty reply. Base totals and base row columns are shown only when the Timesheet currency differs from the global default currency, and labels follow the respective currencies.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.js",
+     "symbol": "<module>",
+     "start": 136,
+     "end": 143,
+     "anchors": [
+      "currency",
+      "set_exchange_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.js",
+     "symbol": "<module>",
+     "start": 152,
+     "end": 190,
+     "anchors": [
+      "base_total_costing_amount",
+      "set_currency_labels",
+      "base_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.js",
+     "symbol": "<module>",
+     "start": 480,
+     "end": 513,
+     "anchors": [
+      "get_exchange_rate",
+      "company_currency",
+      "exchange_rate_quote"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-148",
+   "package": "E-PROJECTS",
+   "title": "Expense claim cost of a project",
+   "kind": "calculation",
+   "applies_to": [
+    "Expense Claim",
+    "Project"
+   ],
+   "trigger": "called-by:ProjectCostQueries",
+   "statement": "With the HR application installed, expense cost is the sum of `sanctioned_amount` of rows of submitted Expense Claims whose own project, or the claim's project when the row's is empty, is this project.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/queries.py",
+     "symbol": "ProjectCostQueries.expense_claim_cost",
+     "start": 73,
+     "end": 78,
+     "anchors": [
+      "sanctioned_amount",
+      "expense_claim_cost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project/costing/queries.py",
+     "symbol": "ProjectCostQueries.expense_claim_rows",
+     "start": 206,
+     "end": 217,
+     "anchors": [
+      "expense_claim_rows"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-291",
+   "package": "E-PROJECTS",
+   "title": "Timesheet user and header dates",
+   "kind": "defaulting",
+   "applies_to": [
+    "Timesheet"
+   ],
+   "trigger": "validate",
+   "statement": "`user` is the employee's `user_id` (empty if the employee has none), or the document owner without an employee. Unless cancelled and when there are rows, `start_date` is the earliest row `from_time` date and `end_date` the latest `to_time` date.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A row without `from_time` or `to_time` counts as today in these dates."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.set_user",
+     "start": 196,
+     "end": 197,
+     "anchors": [
+      "user",
+      "user_id"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+     "symbol": "Timesheet.set_dates",
+     "start": 199,
+     "end": 206,
+     "anchors": [
+      "start_date",
+      "from_time",
+      "end_date"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "getdate",
+     "start": 126,
+     "end": 127,
+     "anchors": [
+      "get_datetime",
+      "string_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-PROJECTS-010",
+   "package": "E-PROJECTS",
+   "title": "Project Type master",
+   "kind": "data-model",
+   "applies_to": [
+    "Project Type"
+   ],
+   "trigger": "validate",
+   "statement": "Project Type groups projects. It is named from its mandatory, unique `project_type` value, has an optional `description`, may be renamed, allows quick entry, tracks changes and has translatable values (`translated_doctype`).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project_type/project_type.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 78,
+     "anchors": [
+      "autoname",
+      "project_type",
+      "description",
+      "translated_doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/projects/doctype/project_type/project_type.py",
+     "symbol": "ProjectType",
+     "start": 10,
+     "end": 25,
+     "anchors": [
+      "ProjectType"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/projects/doctype/project/project.py",
+   "symbol": "Project.update_percent_complete",
+   "start": 283,
+   "end": 324,
+   "rule_ids": [
+    "E-PROJECTS-163",
+    "E-PROJECTS-164",
+    "E-PROJECTS-166",
+    "E-PROJECTS-167",
+    "E-PROJECTS-218",
+    "E-PROJECTS-340"
+   ]
+  },
+  {
+   "path": "erpnext/projects/doctype/project/project.py",
+   "symbol": "Project.update_costing",
+   "start": 363,
+   "end": 391,
+   "rule_ids": [
+    "E-PROJECTS-168",
+    "E-PROJECTS-169"
+   ]
+  },
+  {
+   "path": "erpnext/projects/doctype/timesheet/timesheet.py",
+   "symbol": "_get_activity_cost",
+   "start": 713,
+   "end": 752,
+   "rule_ids": [
+    "E-PROJECTS-314"
+   ]
+  },
+  {
+   "path": "erpnext/projects/doctype/timesheet_detail/timesheet_detail.py",
+   "symbol": "TimesheetDetail.update_cost",
+   "start": 88,
+   "end": 120,
+   "rule_ids": [
+    "E-PROJECTS-287",
+    "E-PROJECTS-288",
+    "E-PROJECTS-306"
+   ]
+  }
+ ]
+}

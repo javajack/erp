@@ -1,0 +1,1693 @@
+{
+ "package": "E-SUBCON",
+ "round": 3,
+ "population": {
+  "rules": 309,
+  "money_rules": 96,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-SUBCON-162",
+   "package": "E-SUBCON",
+   "title": "Reserve warehouse cannot be the supplier warehouse",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting Order"
+   ],
+   "trigger": "validate",
+   "statement": "When a supplier warehouse is set, no supplied row may use it as `reserve_warehouse`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Reserve warehouse equals supplier warehouse."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.validate_supplied_items",
+     "start": 272,
+     "end": 277,
+     "anchors": [
+      "supplier_warehouse",
+      "reserve_warehouse"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-053",
+   "package": "E-SUBCON",
+   "title": "Subcontracting Receipt Item: conditional section section_break_jshh",
+   "kind": "data-model",
+   "applies_to": [
+    "Subcontracting Receipt Item"
+   ],
+   "trigger": "client",
+   "statement": "The section or tab `section_break_jshh` of Subcontracting Receipt Item is shown when `use_serial_batch_fields` is on. The section holds `serial_no`, `rejected_serial_no` and `batch_no`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json",
+     "symbol": "<module>",
+     "start": 564,
+     "end": 568,
+     "anchors": [
+      "fieldname",
+      "section_break_jshh"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "SubcontractingReceiptItem"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json",
+     "symbol": "<module>",
+     "start": 10,
+     "end": 84,
+     "anchors": [
+      "field_order"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-005",
+   "package": "E-SUBCON",
+   "title": "Subcontracting Inward Order fields from per_delivered to secondary_items",
+   "kind": "data-model",
+   "applies_to": [
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "validate",
+   "statement": "The Subcontracting Inward Order definition declares these fields. `per_delivered` is a percentage; it is read-only, not copied to duplicates, shown only after the record is first saved. `per_produced` is a percentage; it is read-only, not copied to duplicates, shown only after the record is first saved. `per_process_loss` is a percentage; it is read-only, not copied to duplicates, shown only after the record is first saved. `set_delivery_warehouse` is a link to Warehouse; it is not copied to duplicates. `customer_warehouse` is a link to Warehouse; it is mandatory. `per_returned` is a percentage; it is read-only, not copied to duplicates. `per_raw_material_returned` is a percentage; it is read-only, not copied to duplicates. `per_raw_material_received` is a percentage; it is read-only, not copied to duplicates, shown only after the record is first saved. `currency` is a link to Currency; it is read-only, hidden, filled from `customer.default_currency`. `secondary_items` is a child table of Subcontracting Inward Order Secondary Item rows; it is not copied to duplicates.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json",
+     "symbol": "<module>",
+     "start": 192,
+     "end": 301,
+     "anchors": [
+      "fieldname",
+      "per_delivered"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py",
+     "symbol": "<module>",
+     "start": 19,
+     "end": 19,
+     "anchors": [
+      "SubcontractingInwardOrder"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-215",
+   "package": "E-SUBCON",
+   "title": "A receipt line needs accepted or rejected quantity",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "before_validate",
+   "statement": "Except secondary rows, a line cannot have both `qty` and `rejected_qty` empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Accepted and rejected quantity are both zero."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.validate_items_qty",
+     "start": 427,
+     "end": 438,
+     "anchors": [
+      "secondary_item_type",
+      "valuation_type",
+      "rejected_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-169",
+   "package": "E-SUBCON",
+   "title": "Reserved quantity for subcontracting in bins",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Order"
+   ],
+   "trigger": "update_reserved_qty_for_subcontracting from status updates and stock movements",
+   "statement": "For each supplied row (optionally only those whose `reference_name` is a given line) with a raw material, the bin at `reserve_warehouse` recomputes its subcontracting reserved quantity. The bin sums, per submitted order that is not Closed and has `per_received` below 100, the total `required_qty` less total `total_supplied_qty` of supplied rows for this item and `reserve_warehouse`, floors each order at zero, stores the total as `reserved_qty_for_sub_contract` and recomputes `projected_qty`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.update_reserved_qty_for_subcontracting",
+     "start": 338,
+     "end": 345,
+     "anchors": [
+      "reference_name",
+      "rm_item_code",
+      "reserve_warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/bin/bin.py",
+     "symbol": "Bin.update_reserved_qty_for_sub_contracting",
+     "start": 174,
+     "end": 205,
+     "anchors": [
+      "per_received",
+      "total_supplied_qty",
+      "reserved_qty_for_sub_contract",
+      "projected_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-219",
+   "package": "E-SUBCON",
+   "title": "Expense account of consumed materials",
+   "kind": "defaulting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "validate",
+   "statement": "During validation, each supplied raw material row without `expense_account` takes the first non-empty of: the `expense_account` in the raw material item's company default row, that of its item group's company default row, that of its brand's company default row, and the company `default_expense_account`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.set_supplied_items_expense_account",
+     "start": 499,
+     "end": 513,
+     "anchors": [
+      "rm_item_code",
+      "get_default_expense_account",
+      "default_expense_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/get_item_details.py",
+     "symbol": "get_default_expense_account",
+     "start": 1199,
+     "end": 1204,
+     "anchors": [
+      "item_group",
+      "brand",
+      "expense_account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-203",
+   "package": "E-SUBCON",
+   "title": "Receipt lines checked against order and purchase order rows",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "validate",
+   "statement": "For each receipt line that names a `subcontracting_order_item` or a `purchase_order_item`, the line `project` must equal the `project` of that source row. The comparison is skipped when the source value is empty, and several lines may point at the same source row. A reference to a source row that cannot be found is refused.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The project of a line differs from the non-empty project of its Subcontracting Order or Purchase Order row.",
+    "A line refers to a source row that does not exist."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.validate_with_previous_doc",
+     "start": 271,
+     "end": 287,
+     "anchors": [
+      "subcontracting_order_item",
+      "purchase_order_item",
+      "allow_duplicate_prev_row_id"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/transaction_base.py",
+     "symbol": "TransactionBase.compare_prev_doc_values",
+     "start": 149,
+     "end": 155,
+     "anchors": [
+      "prevdoc_values",
+      "validate_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-280",
+   "package": "E-SUBCON",
+   "title": "Landed cost voucher postings for receipt rows",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "on_submit and reposting (get_gl_entries)",
+   "statement": "When submitted landed cost vouchers refer to the receipt, each row with a `landed_cost_voucher_amount` posts, for every voucher charge entry of that item and row with a non-zero amount: a credit to the charge expense account of the company currency amount (`base_amount` when non-zero or the account currency is foreign, else `amount`), with `amount` as account currency credit, using the dimensions of the entry and falling back to the row cost center and project; and on the item expense account a negative credit of the same amount with `amount` as account currency debit. Without vouchers nothing is posted. The voucher entries are built per item row from the submitted vouchers: each charge is apportioned by the row's share of the voucher basis (amount or quantity as the voucher's `distribute_charges_based_on` says, or `applicable_charges` when distributed manually), and entries with the same expense account and dimensions are added together. When the basis totals zero or less, the row's `applicable_charges` is used, divided by the charge's exchange rate (1 if empty) for the account currency figure.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "item expense account (entered as a negative credit)",
+     "credit": "landed cost charge expense account",
+     "amount": "voucher charge allocated to the row",
+     "reversal": "reversed on cancel"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries_for_lcv",
+     "start": 1755,
+     "end": 1812,
+     "anchors": [
+      "landed_cost_voucher_amount",
+      "base_amount",
+      "credit_in_account_currency",
+      "get_custom_dimension_overrides"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_item_account_wise_lcv_entries",
+     "start": 1638,
+     "end": 1704,
+     "anchors": [
+      "distribute_charges_based_on",
+      "applicable_charges",
+      "exchange_rate",
+      "group_key"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-119",
+   "package": "E-SUBCON",
+   "title": "Which of service qty and finished good qty drives the other",
+   "kind": "calculation",
+   "applies_to": [
+    "Purchase Order",
+    "Sales Order",
+    "Subcontracting BOM"
+   ],
+   "trigger": "called-by:sync_service_and_finished_good_qty (before_validate of Purchase Order and Sales Order)",
+   "statement": "Both quantities are first rounded to their field precision. For a saved row, a change of `qty` or `fg_item_qty` against the last saved values at that precision is detected, and a changed finished good with unchanged service qty also counts as a finished good change. For a new row, a supplied `qty` and a non-zero `fg_item_qty` count as changes. Only when exactly one side changed is the other recomputed: service qty = finished good qty times `service_item_qty` / `finished_good_qty`, or the inverse. When both or neither changed, both are kept. The recomputed quantity is rounded to the precision of the field being written. On a new row where both a quantity is supplied and the finished good quantity is non-zero, neither is changed.",
+   "conditions": [],
+   "steps": [],
+   "formula": "qty = fg_item_qty * service_item_qty / finished_good_qty (or fg_item_qty = qty * finished_good_qty / service_item_qty)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "sync_row_qty",
+     "start": 188,
+     "end": 205,
+     "anchors": [
+      "qty_changed",
+      "fg_changed",
+      "service_item_qty",
+      "finished_good_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "has_qty_changed",
+     "start": 208,
+     "end": 210,
+     "anchors": [
+      "precision",
+      "fieldname"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-055",
+   "package": "E-SUBCON",
+   "title": "Subcontracting Receipt Supplied Item fields from main_item_code to current_stock",
+   "kind": "data-model",
+   "applies_to": [
+    "Subcontracting Receipt Supplied Item"
+   ],
+   "trigger": "validate",
+   "statement": "The Subcontracting Receipt Supplied Item definition declares these fields. `main_item_code` is a link to Item; it is read-only. `rm_item_code` is a link to Item; it is read-only. `description` is a formatted text; it is read-only. `batch_no` is a link to Batch; it is not copied to duplicates, shown when `use_serial_batch_fields` is on. `serial_no` is a long text; it is not copied to duplicates, shown when `use_serial_batch_fields` is on. `required_qty` is a decimal number; it is read-only. `consumed_qty` is a decimal number; it is mandatory, read-only. `stock_uom` is a link to UOM; it is read-only. `rate` is a money amount in the company `default_currency`; it is read-only. `amount` is a money amount in the company `default_currency`; it is read-only. `conversion_factor` is a decimal number; it is read-only, hidden, defaulting to 1, kept to 9 decimals. `current_stock` is a decimal number; it is read-only.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt_supplied_item/subcontracting_receipt_supplied_item.json",
+     "symbol": "<module>",
+     "start": 43,
+     "end": 143,
+     "anchors": [
+      "fieldname",
+      "main_item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt_supplied_item/subcontracting_receipt_supplied_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "SubcontractingReceiptSuppliedItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-158",
+   "package": "E-SUBCON",
+   "title": "Source purchase order must be usable",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting Order"
+   ],
+   "trigger": "validate",
+   "statement": "A purchase order is mandatory; when missing, the three row tables are cleared and it is refused. It must be subcontracted, not of the old flow, submitted, not Closed or On Hold, and `per_received` must not be exactly 100. The test is equality with 100, so a purchase order received above 100 percent is not refused by this check.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The purchase order is not configured for subcontracting.",
+    "The purchase order has no service items (old flow).",
+    "The purchase order is not submitted.",
+    "The purchase order is Closed or On Hold.",
+    "No more orders can be created because it is fully received.",
+    "No purchase order selected."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.validate_purchase_order_for_subcontracting",
+     "start": 181,
+     "end": 207,
+     "anchors": [
+      "is_subcontracted",
+      "is_old_subcontracting_flow",
+      "per_received",
+      "On Hold"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-258",
+   "package": "E-SUBCON",
+   "title": "Company currency amount of additional cost rows",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:set_additional_costs (receipt, not a return)",
+   "statement": "The `base_amount` of each additional cost row is its `amount` times its `exchange_rate`, with a missing or zero exchange rate counted as 1, rounded to the field precision.",
+   "conditions": [],
+   "steps": [],
+   "formula": "base_amount = round(amount * (exchange_rate or 1))",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.set_additional_costs_base_amount",
+     "start": 1185,
+     "end": 1189,
+     "anchors": [
+      "base_amount",
+      "exchange_rate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-096",
+   "package": "E-SUBCON",
+   "title": "Inward order material actions",
+   "kind": "state",
+   "applies_to": [
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "client",
+   "statement": "When not Closed: if any customer provided material has `received_qty` minus `work_order_qty` minus `returned_qty` above 0, returning raw materials is offered, plus Work Order while `per_produced` is below 100. Receiving material from the customer is offered while `per_produced` is below 100. These buttons are not tied to submit permission.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js",
+     "symbol": "<module>",
+     "start": 133,
+     "end": 160,
+     "anchors": [
+      "is_customer_provided_item",
+      "work_order_qty",
+      "per_produced",
+      "make_rm_return"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-131",
+   "package": "E-SUBCON",
+   "title": "Inward order progress percentages",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "update_status",
+   "statement": "Material figures count only customer provided rows; usable received per row is capped at `required_qty`. `per_raw_material_received` = usable / required, `per_raw_material_returned` = returned / received, `per_produced` and `per_delivered` = produced or delivered over ordered qty, `per_process_loss` = loss over produced, `per_returned` = returned over delivered; all times 100 and rounded to 2 decimals. Returned, loss and return ratios are 0 when their denominator is zero; the other three are not guarded. All are stored directly. `per_raw_material_received` fails on a zero denominator, that is when no customer provided row has a required quantity, and so do `per_produced` and `per_delivered` when the lines total zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": "per = round(numerator / denominator * 100, 2)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py",
+     "symbol": "SubcontractingInwardOrder.update_status",
+     "start": 103,
+     "end": 137,
+     "anchors": [
+      "per_raw_material_received",
+      "per_produced",
+      "per_returned",
+      "total_usable"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-100",
+   "package": "E-SUBCON",
+   "title": "Order list status colours",
+   "kind": "report",
+   "applies_to": [
+    "Subcontracting Order"
+   ],
+   "trigger": "client",
+   "statement": "List colours: Draft red, Open orange, Partially Received yellow, Completed and Closed green, Partial Material Transferred purple, Material Transferred blue, Cancelled red.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order_list.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 22,
+     "anchors": [
+      "status_colors",
+      "Material Transferred"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-034",
+   "package": "E-SUBCON",
+   "title": "Subcontracting Order Service Item fields from item_code to material_request_item",
+   "kind": "data-model",
+   "applies_to": [
+    "Subcontracting Order Service Item"
+   ],
+   "trigger": "validate",
+   "statement": "The Subcontracting Order Service Item definition declares these fields. `item_code` is a link to Item; it is mandatory. `item_name` is a short text; it is mandatory, filled from `item_code.item_name`. `qty` is a decimal number; it is mandatory. `rate` is a money amount in the currency held in `supplier_currency`; it is mandatory, filled from `item_code.standard_rate` only when empty. `amount` is a money amount in the currency held in `supplier_currency`; it is mandatory, read-only. `base_rate` is a money amount in the company `default_currency`; it is read-only. `base_amount` is a money amount in the company `default_currency`; it is read-only. `fg_item` is a link to Item; it is mandatory. `fg_item_qty` is a decimal number; it is mandatory, defaulting to 1. `purchase_order_item` is a short text; it is read-only, hidden, not copied to duplicates. `material_request` is a link to Material Request; it is read-only, not copied to duplicates. `material_request_item` is a short text; it is read-only, not copied to duplicates. The row definition itself has no field called `supplier_currency`; the parent order has one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json",
+     "symbol": "<module>",
+     "start": 31,
+     "end": 172,
+     "anchors": [
+      "fieldname",
+      "item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "SubcontractingOrderServiceItem"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 29,
+     "anchors": [
+      "field_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json",
+     "symbol": "<module>",
+     "start": 467,
+     "end": 476,
+     "anchors": [
+      "supplier_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "That the framework takes supplier_currency from the parent order is not shown by the definition."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-247",
+   "package": "E-SUBCON",
+   "title": "Corrective operation cost per unit on a subcontracted receipt",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:get_subcontracted_work_order_costs",
+   "statement": "Corrective cost is charged only when the Work Order has a `corrective_operation_cost` and the Manufacturing Settings option `add_corrective_operation_cost_in_finished_good_valuation` is on. The quantity divisor is the larger of the Work Order `qty` minus the quantity already received for the subcontracted final operation, and the quantity on this receipt. The quantity already received is accepted plus process loss quantity of submitted receipt lines of subcontracted, non-corrective job cards of the order whose finished good is its production item, leaving out returns from the rejected warehouse. The amount to spread is the corrective cost less the corrective cost rows already booked by submitted Manufacture stock entries and submitted receipts, so returns add back.",
+   "conditions": [],
+   "steps": [],
+   "formula": "per unit = (corrective_operation_cost - utilised) / max(qty - received, this receipt qty)",
+   "settings": [
+    "Manufacturing Settings `add_corrective_operation_cost_in_finished_good_valuation` enables the cost."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "_subcontracted_corrective_cost_per_unit",
+     "start": 2432,
+     "end": 2440,
+     "anchors": [
+      "corrective_operation_cost",
+      "remaining_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "_corrective_cost_enabled",
+     "start": 2338,
+     "end": 2343,
+     "anchors": [
+      "add_corrective_operation_cost_in_finished_good_valuation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "_utilised_corrective_cost",
+     "start": 2346,
+     "end": 2360,
+     "anchors": [
+      "has_corrective_cost",
+      "parenttype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "_manufacture_stock_entries",
+     "start": 2363,
+     "end": 2373,
+     "anchors": [
+      "Manufacture",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "_subcontracted_qty_received",
+     "start": 2445,
+     "end": 2465,
+     "anchors": [
+      "process_loss_qty",
+      "is_corrective_job_card",
+      "rejected_warehouse",
+      "production_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.set_work_order_costs",
+     "start": 893,
+     "end": 894,
+     "anchors": [
+      "get_subcontracted_work_order_costs"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-211",
+   "package": "E-SUBCON",
+   "title": "Job card manufactured quantity",
+   "kind": "integration",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "on_submit, on_cancel",
+   "statement": "On submit and cancel of a receipt, every line with a `job_card` makes that Job Card recompute `manufactured_qty`. For a subcontracted card this is the sum of `qty` over all submitted receipt lines naming the card, so negative return lines reduce it, and 0 when there are none. The value is written to the card, after which its semi-finished good details and status are updated.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.update_job_card",
+     "start": 377,
+     "end": 381,
+     "anchors": [
+      "job_card",
+      "set_manufactured_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "JobCard.set_manufactured_qty",
+     "start": 328,
+     "end": 350,
+     "anchors": [
+      "is_subcontracted",
+      "manufactured_qty",
+      "set_status"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-067",
+   "package": "E-SUBCON",
+   "title": "Reserving raw material stock from the form",
+   "kind": "integration",
+   "applies_to": [
+    "Subcontracting Order"
+   ],
+   "trigger": "client",
+   "statement": "The Reserve dialog lists each supplied row with an unreserved quantity, preselected with its `rm_item_code`, `reserve_warehouse` and that quantity, which the user may change. The selected rows are sent to `reserve_raw_materials`; selecting none only shows a message.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js",
+     "symbol": "<module>",
+     "start": 286,
+     "end": 310,
+     "anchors": [
+      "reserve_raw_materials",
+      "qty_to_reserve",
+      "items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js",
+     "symbol": "<module>",
+     "start": 313,
+     "end": 328,
+     "anchors": [
+      "unreserved_qty",
+      "reserve_warehouse",
+      "__checked"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-271",
+   "package": "E-SUBCON",
+   "title": "BOM requirement and consumption totals",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:validate_bom_required_qty",
+   "statement": "The BOM requirement is added up per raw material over all item rows, skipping rows whose BOM allows alternative items (`allow_alternative_item`). For each material of the row's BOM, the quantity per unit times the row's accepted plus rejected plus process loss quantity times `conversion_factor` is rounded to the given precision and added. The materials are the submitted BOM item lines, or the exploded lines when `include_exploded_items` is set, of a BOM of the item or its template, excluding materials sourced by the supplier; phantom lines are replaced by their own materials scaled by the phantom quantity, and with a `job_card` whose Work Order uses this BOM only the card's own materials count. Consumption is the plain sum of `consumed_qty` per raw material over all consumed rows, so shortages are judged per material across the whole document.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_rm_wise_required_qty",
+     "start": 1458,
+     "end": 1476,
+     "anchors": [
+      "allow_alternative_item",
+      "qty_consumed_per_unit",
+      "include_exploded_items",
+      "conversion_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.get_rm_wise_consumed_qty",
+     "start": 1478,
+     "end": 1484,
+     "anchors": [
+      "consumed_qty",
+      "rm_item_code"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_qty_for_costing",
+     "start": 1929,
+     "end": 1931,
+     "anchors": [
+      "rejected_qty",
+      "process_loss_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController._get_materials_from_bom",
+     "start": 1091,
+     "end": 1117,
+     "anchors": [
+      "sourced_by_supplier",
+      "get_applicable_bom_items",
+      "is_phantom_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController._get_materials_from_bom",
+     "start": 1059,
+     "end": 1062,
+     "anchors": [
+      "BOM Explosion Item",
+      "qty_consumed_per_unit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "SubcontractingController.get_job_card_materials",
+     "start": 1121,
+     "end": 1125,
+     "anchors": [
+      "bom_no",
+      "is_own_material"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "get_applicable_bom_items",
+     "start": 124,
+     "end": 125,
+     "anchors": [
+      "variant_of",
+      "template"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/test_subcontracting_receipt.py",
+     "symbol": "TestSubcontractingReceipt.test_bom_required_qty_validation_over_all_rows"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-095",
+   "package": "E-SUBCON",
+   "title": "Inward order close and re-open",
+   "kind": "state",
+   "applies_to": [
+    "Subcontracting Inward Order"
+   ],
+   "trigger": "client",
+   "statement": "On a submitted order, a user with submit permission sees Re-open when Closed and Close otherwise, which call `update_subcontracting_inward_order_status` and reload.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js",
+     "symbol": "<module>",
+     "start": 117,
+     "end": 132,
+     "anchors": [
+      "Closed",
+      "update_subcontracting_inward_order_status"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js",
+     "symbol": "<module>",
+     "start": 192,
+     "end": 205,
+     "anchors": [
+      "update_subcontracting_inward_order_status",
+      "reload_doc"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-235",
+   "package": "E-SUBCON",
+   "title": "Content of an appended secondary row",
+   "kind": "defaulting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "called-by:add_secondary_items_of_fg_row",
+   "statement": "For a BOM secondary entry the per unit quantity is `stock_qty` divided by the BOM `quantity`. `received_qty` is the rounded quantity on that basis, the good quantity is the rounded quantity on the basis net of `process_loss_qty` per unit, and the row `process_loss_qty` is their difference. The row `qty` is set to `received_qty` for percentage valued entries and to the finished good row `qty` times the per unit quantity for `Valuation Rate` and `Manual` entries (the later amount calculation replaces it with received less loss). The row records the item, its type and valuation type, the BOM entry (`bom_secondary_item`), the finished good row (`reference_name`), `conversion_factor` 1, zero material, service, additional and secondary cost per unit, the rate, an `amount` of good quantity times rate, the warehouse chosen by the caller and the header `rejected_warehouse`. On a return whose good quantity is zero the rate is set to 0 without any price lookup.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.append_secondary_item",
+     "start": 775,
+     "end": 813,
+     "anchors": [
+      "secondary_item",
+      "process_loss_qty",
+      "bom_secondary_item",
+      "conversion_factor"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-033",
+   "package": "E-SUBCON",
+   "title": "Subcontracting Order Item document behaviour and naming",
+   "kind": "naming",
+   "applies_to": [
+    "Subcontracting Order Item"
+   ],
+   "trigger": "validate",
+   "statement": "Subcontracting Order Item is a child table that exists only as rows of a parent document. Row names are random hashes. Link searches also use `item_name`. Changes are tracked as versions. It has a quick entry form. It is editable directly in a grid. Lists sort by `creation` descending by default.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 8,
+     "anchors": [
+      "autoname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json",
+     "symbol": "<module>",
+     "start": 428,
+     "end": 443,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "SubcontractingOrderItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-088",
+   "package": "E-SUBCON",
+   "title": "Serial and batch selection for accepted quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "client",
+   "statement": "For an item tracked by batch or serial number, the selector direction is Inward when `qty` is above 0 and Outward otherwise. The chosen bundle is linked, bundle mode is used, and `qty` becomes the absolute total divided by `conversion_factor` (1 when empty), negated for returns; a chosen warehouse is copied. The `conversion_factor` is first rounded to its field precision.",
+   "conditions": [],
+   "steps": [],
+   "formula": "qty = \u00b1|bundle total| / conversion_factor",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js",
+     "symbol": "<module>",
+     "start": 452,
+     "end": 484,
+     "anchors": [
+      "serial_and_batch_bundle",
+      "conversion_factor",
+      "is_return",
+      "qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-286",
+   "package": "E-SUBCON",
+   "title": "Only one Purchase Receipt per Subcontracting Receipt",
+   "kind": "validation",
+   "applies_to": [
+    "Purchase Receipt",
+    "Subcontracting Receipt"
+   ],
+   "trigger": "validate of Purchase Receipt; make_purchase_receipt",
+   "statement": "A Subcontracting Receipt may have only one Purchase Receipt that is not a return and not cancelled. A Purchase Receipt that is not a return and names a `subcontracting_receipt` is checked on its own validation too, excluding itself.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Another draft or submitted non-return Purchase Receipt already refers to the Subcontracting Receipt."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "validate_single_purchase_receipt",
+     "start": 2008,
+     "end": 2022,
+     "anchors": [
+      "subcontracting_receipt",
+      "is_return",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "validate_no_purchase_receipt_made",
+     "start": 1999,
+     "end": 2005,
+     "anchors": [
+      "validate_single_purchase_receipt"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.py",
+     "symbol": "PurchaseReceipt.validate",
+     "start": 303,
+     "end": 305,
+     "anchors": [
+      "subcontracting_receipt",
+      "validate_single_purchase_receipt"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-107",
+   "package": "E-SUBCON",
+   "title": "Subcontracting BOM validation sequence and derived factor",
+   "kind": "validation",
+   "applies_to": [
+    "Subcontracting BOM"
+   ],
+   "trigger": "validate, before_save",
+   "statement": "Saving checks the finished good, its BOM, the service item, the quantities and active uniqueness, in that order. Before saving, `conversion_factor` is set to `service_item_qty` divided by `finished_good_qty`, without rounding in this step.",
+   "conditions": [],
+   "steps": [],
+   "formula": "conversion_factor = service_item_qty / finished_good_qty",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "SubcontractingBOM.validate",
+     "start": 33,
+     "end": 41,
+     "anchors": [
+      "validate_finished_good",
+      "validate_is_active",
+      "set_conversion_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "SubcontractingBOM.set_conversion_factor",
+     "start": 107,
+     "end": 108,
+     "anchors": [
+      "conversion_factor",
+      "service_item_qty",
+      "finished_good_qty"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-216",
+   "package": "E-SUBCON",
+   "title": "BOM copied onto receipt lines",
+   "kind": "defaulting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "before_validate",
+   "statement": "A line without `bom` takes it from the original receipt row for returns, otherwise from its subcontracting order line.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.set_items_bom",
+     "start": 440,
+     "end": 456,
+     "anchors": [
+      "is_return",
+      "subcontracting_receipt_item",
+      "subcontracting_order_item"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-279",
+   "package": "E-SUBCON",
+   "title": "Raw material consumption posting",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Receipt"
+   ],
+   "trigger": "on_submit (get_gl_entries)",
+   "statement": "For every item row, also one with no accepted quantity, each consumed raw material of that row with non-zero `amount` credits the inventory account of the supplier warehouse (`supplier_warehouse`) and debits the raw material expense account, or the item row expense account when none is set. The cost center is that of the raw material row, else of the item row; the project is that of the item row. The supplier warehouse account is the header warehouse's account, or the raw material item's inventory account when the company keeps accounts per item. The debit line records the account currency of the item row expense account even when the raw material row names another account.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "raw material or item expense account",
+     "credit": "supplier warehouse inventory account",
+     "amount": "consumed raw material amount",
+     "reversal": "reversed on cancel"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt._make_supplied_items_gl_entries",
+     "start": 1719,
+     "end": 1753,
+     "anchors": [
+      "supplier_warehouse",
+      "expense_account",
+      "amount",
+      "cost_center"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+     "symbol": "SubcontractingReceipt.make_item_gl_entries",
+     "start": 1562,
+     "end": 1680,
+     "anchors": [
+      "supplied_items_details",
+      "_make_supplied_items_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/stock_controller.py",
+     "symbol": "StockController.get_inventory_account_dict",
+     "start": 335,
+     "end": 357,
+     "anchors": [
+      "use_item_inventory_account",
+      "rm_item_code",
+      "warehouse_field"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/test_subcontracting_receipt.py",
+     "symbol": "TestSubcontractingReceipt.test_rejected_only_row_posts_raw_material_gl_entry"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_receipt/test_subcontracting_receipt.py",
+     "symbol": "TestSubcontractingReceipt.test_subcontracting_receipt_gl_entry_with_different_rm_expense_accounts"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-115",
+   "package": "E-SUBCON",
+   "title": "Lookups require order read access",
+   "kind": "permission",
+   "applies_to": [
+    "Subcontracting BOM"
+   ],
+   "trigger": "get_subcontracting_boms_for_finished_goods, get_subcontracting_boms_for_service_item",
+   "statement": "The Subcontracting BOM lookups are refused unless the user may read Purchase Order or Sales Order. The same check applies when server code calls the lookups, for example while a Purchase Order, a Material Request or a Job Card builds subcontracting rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Permission error when neither order type is readable."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A user who can create the calling document but cannot read either order type is refused."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "check_order_read_permission",
+     "start": 154,
+     "end": 157,
+     "anchors": [
+      "has_permission",
+      "Purchase Order",
+      "Sales Order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "get_subcontracting_boms_for_finished_goods",
+     "start": 213,
+     "end": 215,
+     "anchors": [
+      "check_order_read_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py",
+     "symbol": "get_subcontracting_boms_for_service_item",
+     "start": 233,
+     "end": 235,
+     "anchors": [
+      "check_order_read_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.py",
+     "symbol": "<module>",
+     "start": 796,
+     "end": 798,
+     "anchors": [
+      "get_subcontracting_boms_for_finished_goods"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/material_request/material_request.py",
+     "symbol": "<module>",
+     "start": 757,
+     "end": 757,
+     "anchors": [
+      "get_subcontracting_boms_for_finished_goods"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/job_card/job_card.py",
+     "symbol": "<module>",
+     "start": 2534,
+     "end": 2534,
+     "anchors": [
+      "get_subcontracting_boms_for_finished_goods"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SUBCON-168",
+   "package": "E-SUBCON",
+   "title": "Ordered quantity in stock bins",
+   "kind": "posting",
+   "applies_to": [
+    "Subcontracting Order"
+   ],
+   "trigger": "update_ordered_qty_for_subcontracting from status updates and stock movements",
+   "statement": "For each distinct item and warehouse among the lines (optionally only given rows), stock items with a warehouse get the bin `ordered_qty` recalculated. The recalculated figure is the open purchase order quantity plus the open subcontracting order quantity for the item and warehouse. The subcontracting part sums (`qty` - `received_qty`) times `conversion_factor` over submitted orders whose status is neither Closed nor Completed, for lines received less than ordered; each row is rounded to the bin precision when the stock unit must be a whole number.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py",
+     "symbol": "SubcontractingOrder.update_ordered_qty_for_subcontracting",
+     "start": 325,
+     "end": 336,
+     "anchors": [
+      "is_stock_item",
+      "ordered_qty",
+      "sco_item_rows"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/subcontracting_controller.py",
+     "symbol": "<module>",
+     "start": 1755,
+     "end": 1756,
+     "anchors": [
+      "update_ordered_qty_for_subcontracting"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_balance.py",
+     "symbol": "get_ordered_qty",
+     "start": 184,
+     "end": 199,
+     "anchors": [
+      "get_ordered_qty",
+      "must_be_whole_number"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/stock_balance.py",
+     "symbol": "get_subcontracting_order_qty",
+     "start": 230,
+     "end": 255,
+     "anchors": [
+      "received_qty",
+      "conversion_factor",
+      "Completed"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+   "symbol": "SubcontractingReceipt.set_available_qty_for_consumption",
+   "start": 1191,
+   "end": 1226,
+   "rule_ids": [
+    "E-SUBCON-259"
+   ]
+  },
+  {
+   "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+   "symbol": "SubcontractingReceipt.make_item_gl_entries_for_lcv",
+   "start": 1755,
+   "end": 1812,
+   "rule_ids": [
+    "E-SUBCON-280"
+   ]
+  },
+  {
+   "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+   "symbol": "SubcontractingReceipt.validate_bom_required_qty",
+   "start": 1429,
+   "end": 1456,
+   "rule_ids": [
+    "E-SUBCON-270"
+   ]
+  },
+  {
+   "path": "erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py",
+   "symbol": "SubcontractingReceipt.validate_secondary_items",
+   "start": 1382,
+   "end": 1410,
+   "rule_ids": [
+    "E-SUBCON-268"
+   ]
+  }
+ ]
+}

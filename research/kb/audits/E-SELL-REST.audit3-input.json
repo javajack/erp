@@ -1,0 +1,1672 @@
+{
+ "package": "E-SELL-REST",
+ "round": 3,
+ "population": {
+  "rules": 248,
+  "money_rules": 76,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-SELL-REST-055",
+   "package": "E-SELL-REST",
+   "title": "No duplicate party item restriction",
+   "kind": "validation",
+   "applies_to": [
+    "Party Specific Item"
+   ],
+   "trigger": "validate",
+   "statement": "Saving a Party Specific Item is refused when another record already has the same party type (`party_type`), party, restriction basis (`restrict_based_on`) and value (`based_on_value`). The record being saved is excluded from the search by its name, so re-saving it unchanged is allowed. The check is an exact match on the four values; a rule for a parent item group or for the party's group does not count as a duplicate.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A second record with identical party type, party, basis and value: the user is told the filter has already been applied for that party type."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The check reads then writes without a database uniqueness constraint in this code, so two concurrent saves could both pass."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.py",
+     "symbol": "PartySpecificItem.validate",
+     "start": 31,
+     "end": 43,
+     "anchors": [
+      "restrict_based_on",
+      "based_on_value",
+      "frappe.db.exists"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-023",
+   "package": "E-SELL-REST",
+   "title": "Selling Settings: commissions, UTM, legacy reactivity and proforma invoice",
+   "kind": "data-model",
+   "applies_to": [
+    "Selling Settings",
+    "Proforma Invoice"
+   ],
+   "trigger": "called-by:document type definition",
+   "statement": "The checks `use_legacy_js_reactivity` (legacy client-side calculation), `enable_tracking_sales_commissions` (manage sales partner and sales team commissions), `enable_utm` (campaign tracking parameters on quotations, orders, invoices, leads and delivery notes) and `enable_proforma_invoice` (allow proforma invoices against a Sales Order) all default to off. Only when proforma invoices are enabled are the default proforma print format (`default_proforma_print_format`, link to Print Format) and the proforma email template (`proforma_email_template`, link to Email Template) shown; a blank template means the default text is sent.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/selling_settings.json",
+     "symbol": "<module>",
+     "start": 310,
+     "end": 315,
+     "anchors": [
+      "use_legacy_js_reactivity"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/selling_settings.json",
+     "symbol": "<module>",
+     "start": 323,
+     "end": 341,
+     "anchors": [
+      "enable_tracking_sales_commissions",
+      "enable_utm"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/selling_settings.json",
+     "symbol": "<module>",
+     "start": 354,
+     "end": 376,
+     "anchors": [
+      "enable_proforma_invoice",
+      "default_proforma_print_format",
+      "proforma_email_template"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/selling_settings.py",
+     "symbol": "SellingSettings",
+     "start": 32,
+     "end": 75,
+     "anchors": [
+      "SellingSettings"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-250",
+   "package": "E-SELL-REST",
+   "title": "Quantity measure and the value field of header analyses",
+   "kind": "calculation",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:Analytics queries",
+   "statement": "This adds to E-SELL-REST-176. For analyses that read document headers, the Value measure reads `base_net_total`, one entry per document. Any other measure reads `stock_qty` from the document's item lines, so the query returns one entry per item line, each carrying the parent's party, group, territory or order type and bucketing date; the periodic summing then adds them.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+     "symbol": "Analytics.value_field",
+     "start": 219,
+     "end": 222,
+     "anchors": [
+      "value_quantity",
+      "base_net_total",
+      "stock_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+     "symbol": "Analytics.get_periodic_data",
+     "start": 460,
+     "end": 465,
+     "anchors": [
+      "value_field",
+      "entity"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-236",
+   "package": "E-SELL-REST",
+   "title": "Territory-wise Sales columns and currency",
+   "kind": "report",
+   "applies_to": [
+    "Territory",
+    "Company"
+   ],
+   "trigger": "report:Territory-wise Sales",
+   "statement": "The report shows territory, opportunity, quotation, order and billing amounts. The currency shown is the default currency, replaced by the selected company's default currency when a company is chosen.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Without a company filter, amounts of several company currencies are added and labelled with the default one."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/territory_wise_sales/territory_wise_sales.py",
+     "symbol": "execute",
+     "start": 13,
+     "end": 17,
+     "anchors": [
+      "get_columns",
+      "get_data"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/territory_wise_sales/territory_wise_sales.py",
+     "symbol": "get_columns",
+     "start": 20,
+     "end": 63,
+     "anchors": [
+      "get_default_currency",
+      "billing_amount",
+      "opportunity_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-140",
+   "package": "E-SELL-REST",
+   "title": "Sales history chart",
+   "kind": "report",
+   "applies_to": [
+    "Item"
+   ],
+   "trigger": "report:Item-wise Sales History",
+   "statement": "The chart adds up the company-currency amount of the report rows per item code, treating a missing amount as 0, sorts the items by that sum from largest to smallest and shows at most the first 30 as a bar series. No rounding is applied, and items with equal sums keep the order in which they were first met.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Amounts of companies with different company currencies are added without conversion.",
+    "With no rows the chart has empty labels and values."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py",
+     "symbol": "get_chart_data",
+     "start": 258,
+     "end": 285,
+     "anchors": [
+      "item_wise_sales_map",
+      "datapoints",
+      "labels"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/item_wise_sales_history/test_item_wise_sales_history.py",
+     "symbol": "TestItemWiseSalesHistory.test_chart_aggregates_amount_per_item"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-172",
+   "package": "E-SELL-REST",
+   "title": "Analytics run order and total row",
+   "kind": "report",
+   "applies_to": [
+    "Sales Order",
+    "Sales Invoice"
+   ],
+   "trigger": "called-by:sales_analytics.execute",
+   "statement": "A run computes the company list, the columns, the data, the entity filter and the chart, in that order, and returns a flag that suppresses the automatic total row for the tree types Supplier Group, Item Group, Customer Group, Territory and Order Type. For the other trees (Customer, Supplier, Item, Project) the report definition has the automatic total row enabled, so the framework adds one when there are rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+     "symbol": "Analytics.run",
+     "start": 104,
+     "end": 123,
+     "anchors": [
+      "skip_total_row",
+      "filter_data_by_entities",
+      "Order Type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.json",
+     "symbol": "<module>",
+     "start": 2,
+     "end": 2,
+     "anchors": [
+      "add_total_row"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/desk/query_report.py",
+     "symbol": "generate_report_result",
+     "start": 181,
+     "end": 184,
+     "anchors": [
+      "has_total_row",
+      "skip_total_row"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-070",
+   "package": "E-SELL-REST",
+   "title": "Customer naming mode switches the naming series field",
+   "kind": "defaulting",
+   "applies_to": [
+    "Selling Settings",
+    "Customer"
+   ],
+   "trigger": "validate",
+   "statement": "On every save of Selling Settings the Customer form is reconfigured. When customer naming is Naming Series, the `naming_series` field is shown and made mandatory, and customers with a blank series are updated directly in the database with the default series, which is the first non-empty series option; with no option configured they are left without a series. Otherwise the series field is hidden and not mandatory. The `customer_name` field is left unchanged in both cases because the name field is not to be hidden.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Selling Settings `cust_master_name`"
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/selling_settings.py",
+     "symbol": "SellingSettings.validate",
+     "start": 96,
+     "end": 103,
+     "anchors": [
+      "set_by_naming_series",
+      "customer_name",
+      "hide_name_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/utilities/naming.py",
+     "symbol": "set_by_naming_series",
+     "start": 9,
+     "end": 38,
+     "anchors": [
+      "naming_series",
+      "get_default_naming_series",
+      "NamingSeriesNotSetError"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/naming.py",
+     "symbol": "get_default_naming_series",
+     "start": 493,
+     "end": 501,
+     "anchors": [
+      "get_default_naming_series",
+      "naming_series_options"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-104",
+   "package": "E-SELL-REST",
+   "title": "Bins read for packing stock, limited to permitted warehouses",
+   "kind": "permission",
+   "applies_to": [
+    "Bin",
+    "Warehouse"
+   ],
+   "trigger": "called-by:get_item_warehouse_quantity_map",
+   "statement": "Bins of the component items are read with their projected quantity. If the user has warehouse user permissions that apply to Bin, only those warehouses are included; an empty permission set means no restriction. Warehouses of all companies are otherwise included.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/available_stock_for_packing_items/available_stock_for_packing_items.py",
+     "symbol": "get_component_bins",
+     "start": 130,
+     "end": 141,
+     "anchors": [
+      "projected_qty",
+      "warehouses",
+      "component_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/available_stock_for_packing_items/available_stock_for_packing_items.py",
+     "symbol": "get_user_permitted_warehouses",
+     "start": 144,
+     "end": 148,
+     "anchors": [
+      "get_user_permissions",
+      "get_allowed_docs_for_doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-006",
+   "package": "E-SELL-REST",
+   "title": "Party Specific Item permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Party Specific Item"
+   ],
+   "trigger": "called-by:framework permission check",
+   "statement": "Only the System Manager role is granted rights on Party Specific Item in the definition: create, read, write, delete, share, export, print, email and report. Server code that needs the rules for other users therefore depends on either a permission-filtered list query or an explicit bypass, as described in the rules for the party rule queries.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.json",
+     "symbol": "<module>",
+     "start": 63,
+     "end": 75,
+     "anchors": [
+      "permissions",
+      "System Manager",
+      "delete"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.py",
+     "symbol": "PartySpecificItem",
+     "start": 16,
+     "end": 29,
+     "anchors": [
+      "restrict_based_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-153",
+   "package": "E-SELL-REST",
+   "title": "Payment terms chart for a single order",
+   "kind": "report",
+   "applies_to": [
+    "Sales Order"
+   ],
+   "trigger": "called-by:execute",
+   "statement": "A bar chart of payment amount and paid amount per payment term is produced only when all shown rows belong to one order; otherwise there is no chart.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py",
+     "symbol": "prepare_chart",
+     "start": 274,
+     "end": 292,
+     "anchors": [
+      "payment_term",
+      "base_payment_amount",
+      "paid_amount"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-047",
+   "package": "E-SELL-REST",
+   "title": "Sales Analytics report filters and defaults",
+   "kind": "report",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice",
+    "Payment Entry"
+   ],
+   "trigger": "report:Sales Analytics",
+   "statement": "The report requires a tree type (Customer Group, Customer by default, Item Group, Item, Territory, Order Type or Project), a source (`doc_type`: All, Quotation, Sales Order, Delivery Note, Sales Invoice by default, Sales Invoice (due) or Payment Entry), a measure (Value by default, or Quantity), a from and to date, a company (user default), a range (Weekly, Monthly by default, Quarterly or Yearly) and a chart curve mode (select by default, all, non-zeros or total). The dates default to the user's `sales_start_date` and `sales_end_date` defaults and, when those are unset, to the current fiscal year. A check adds values of subsidiary companies (`show_aggregate_value_from_subsidiary_companies`).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.js",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 143,
+     "anchors": [
+      "tree_type",
+      "doc_type",
+      "sales_start_date",
+      "show_aggregate_value_from_subsidiary_companies"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-082",
+   "package": "E-SELL-REST",
+   "title": "SMS audience: active employees",
+   "kind": "calculation",
+   "applies_to": [
+    "Employee"
+   ],
+   "trigger": "called-by:SMSCenter.create_receiver_list",
+   "statement": "The employee audience is every Active, non-cancelled employee with a non-empty cell number, optionally narrowed to the selected department and branch (both apply when both are set), listed by employee name and cell number.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sms_center/sms_center.py",
+     "symbol": "SMSCenter.get_contact_query_for_all_active_employee",
+     "start": 126,
+     "end": 144,
+     "anchors": [
+      "cell_number",
+      "department",
+      "branch"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-141",
+   "package": "E-SELL-REST",
+   "title": "Lost quotations report execution",
+   "kind": "report",
+   "applies_to": [
+    "Quotation"
+   ],
+   "trigger": "report:Lost Quotations",
+   "statement": "The Lost Quotations report lower-cases the `timespan` text and turns it into a from and to date relative to today, takes the currency from the selected company's `default_currency`, and returns rows grouped by the chosen dimension plus a summary of the lost totals. The first column is Lost Reason when `group_by` is Lost Reason and otherwise Competitor, followed by the lost quotation count, its percentage, the lost value, its percentage and a hidden currency. No chart or message is returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A missing time span fails when the text is lower-cased."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "An empty company is not handled explicitly: it is passed unchanged to the quotation query and the currency lookup."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/lost_quotations/lost_quotations.py",
+     "symbol": "execute",
+     "start": 13,
+     "end": 20,
+     "anchors": [
+      "timespan",
+      "get_timespan_date_range",
+      "default_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/lost_quotations/lost_quotations.py",
+     "symbol": "get_columns",
+     "start": 23,
+     "end": 64,
+     "anchors": [
+      "lost_quotations_pct",
+      "lost_value_pct",
+      "Competitor"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "The boundaries of each time span are computed by a framework helper outside the repository."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-032",
+   "package": "E-SELL-REST",
+   "title": "Selling Settings form: naming table and price list rate default",
+   "kind": "defaulting",
+   "applies_to": [
+    "Selling Settings",
+    "Customer",
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Delivery Note",
+    "Proforma Invoice"
+   ],
+   "trigger": "client",
+   "statement": "The Document Naming tab lists the naming series of Customer, Quotation, Sales Order, Sales Invoice, Delivery Note and Proforma Invoice; Customer is left out unless customer naming is Naming Series. After the settings are saved, the browser session default for `editable_price_list_rate` is updated to the saved value so that open transaction forms follow it without a reload.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/selling_settings.js",
+     "symbol": "<module>",
+     "start": 41,
+     "end": 61,
+     "anchors": [
+      "editable_price_list_rate",
+      "get_transactions",
+      "Proforma Invoice"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-058",
+   "package": "E-SELL-REST",
+   "title": "Group ancestry for restriction rules",
+   "kind": "calculation",
+   "applies_to": [
+    "Customer Group",
+    "Supplier Group"
+   ],
+   "trigger": "called-by:get_party_rules",
+   "statement": "The groups that count for a party's group are the group itself and all of its ancestors in the group tree, found with the nested set bounds: every node whose left bound is at or below and right bound at or above those of the group.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Relies on a nested set tree (`lft`, `rgt`) being kept up to date."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.py",
+     "symbol": "get_group_ancestors",
+     "start": 51,
+     "end": 62,
+     "anchors": [
+      "group_type",
+      "ancestor",
+      "node.lft"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-249",
+   "package": "E-SELL-REST",
+   "title": "Time span of the Lost Quotations report",
+   "kind": "calculation",
+   "applies_to": [
+    "Quotation"
+   ],
+   "trigger": "report:Lost Quotations",
+   "statement": "The lost-quotation period comes from the framework time span function and is calendar based, not fiscal: This Week, This Month, This Quarter and This Year cover the whole current calendar week, month, quarter or year, including days after today. Last Week, Last Month, Last Quarter and Last Year cover the whole previous one. Last 6 months runs from the start of the quarter that contains the day 6 months ago to the end of the quarter that contains the day 3 months ago. A value the function does not know yields no range, and the report then fails.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Because it is built from whole quarters ending 3 months ago, Last 6 months does not include the current quarter."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "get_timespan_date_range",
+     "start": 925,
+     "end": 949,
+     "anchors": [
+      "last week",
+      "get_quarter_start",
+      "get_year_start"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "get_timespan_date_range",
+     "start": 957,
+     "end": 964,
+     "anchors": [
+      "this year",
+      "get_year_ending"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "get_timespan_date_range",
+     "start": 1005,
+     "end": 1006,
+     "anchors": [
+      "case",
+      "return"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/lost_quotations/lost_quotations.py",
+     "symbol": "execute",
+     "start": 15,
+     "end": 15,
+     "anchors": [
+      "get_timespan_date_range",
+      "timespan"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-005",
+   "package": "E-SELL-REST",
+   "title": "Party Specific Item fields",
+   "kind": "data-model",
+   "applies_to": [
+    "Party Specific Item"
+   ],
+   "trigger": "called-by:document type definition",
+   "statement": "A Party Specific Item record restricts which items a party may be offered. It has four mandatory fields: the party type (`party_type`, one of Customer, Customer Group, Supplier or Supplier Group), the party (`party`, a link whose target document type is the chosen party type), the restriction basis (`restrict_based_on`, one of Item, Item Group or Brand) and the value (`based_on_value`, a link whose target document type is the chosen basis). There are no defaults, hidden fields or conditional expressions. The record title is the party (`title_field`), changes are tracked, and data import and bulk edit are allowed. The document type is neither submittable nor a tree.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "No naming rule is declared in the definition, so the record identifier is generated by the framework default."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 9,
+     "anchors": [
+      "allow_import",
+      "allow_bulk_edit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.json",
+     "symbol": "<module>",
+     "start": 11,
+     "end": 54,
+     "anchors": [
+      "party_type",
+      "restrict_based_on",
+      "based_on_value",
+      "reqd"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.json",
+     "symbol": "<module>",
+     "start": 76,
+     "end": 84,
+     "anchors": [
+      "title_field",
+      "track_changes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.py",
+     "symbol": "PartySpecificItem",
+     "start": 16,
+     "end": 29,
+     "anchors": [
+      "restrict_based_on"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-110",
+   "package": "E-SELL-REST",
+   "title": "Territory view of customer acquisition",
+   "kind": "report",
+   "applies_to": [
+    "Territory",
+    "Sales Invoice"
+   ],
+   "trigger": "report:Customer Acquisition and Loyalty",
+   "statement": "Every territory is listed in tree order with its indent depth; root territories are bold. Each territory starts with its own figures, and then, processing the deepest first, every numeric figure is added into its parent, so a parent shows its own plus all descendants' figures. All territories are read without any permission filter, and the automatic total row of the grid is suppressed.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Because headcounts are counted per territory, a customer invoiced in two child territories is counted twice in the parent."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py",
+     "symbol": "get_data_by_territory",
+     "start": 103,
+     "end": 156,
+     "anchors": [
+      "depth_map",
+      "parent_territory",
+      "loop_data",
+      "indent"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-220",
+   "package": "E-SELL-REST",
+   "title": "Actual sales read for target variance",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice",
+    "POS Invoice",
+    "Sales Team"
+   ],
+   "trigger": "called-by:item_group_wise_sales_target_variance.get_data",
+   "statement": "Lines of submitted documents of the chosen type dated within the fiscal year, of the chosen company if any, and permitted to the user, are read with item group, date, stock quantity and company-currency net amount. For Sales Person the lines are joined to the sales team of the document and both figures are multiplied by the allocated percentage over 100; for Territory and Sales Partner the header field is used unscaled.",
+   "conditions": [],
+   "steps": [],
+   "formula": "for Sales Person: quantity = stock_qty * allocated_percentage / 100; amount = base_net_amount * allocated_percentage / 100",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Returns are included as negative figures; document status such as Closed is not considered.",
+    "The fiscal year dates are read without a company argument.",
+    "A document without sales team rows contributes nothing to the Sales Person report."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_partner_target_variance_based_on_item_group/item_group_wise_sales_target_variance.py",
+     "symbol": "get_actual_data",
+     "start": 238,
+     "end": 283,
+     "anchors": [
+      "allocated_percentage",
+      "year_start_date",
+      "permitted_docs",
+      "sales_team"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_person_target_variance_based_on_item_group/test_sales_person_target_variance_based_on_item_group.py",
+     "symbol": "TestSalesPersonTargetVarianceBasedOnItemGroup.test_sales_team_scoped_to_report_doctype"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_person_target_variance_based_on_item_group/test_sales_person_target_variance_based_on_item_group.py",
+     "symbol": "TestSalesPersonTargetVarianceBasedOnItemGroup.test_company_filter_excludes_other_company_sales"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/territory_target_variance_based_on_item_group/test_territory_target_variance_based_on_item_group.py",
+     "symbol": "TestTerritoryTargetVarianceBasedOnItemGroup.test_achieved_respects_user_permissions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-045",
+   "package": "E-SELL-REST",
+   "title": "Pending SO Items For Purchase Request report filters",
+   "kind": "report",
+   "applies_to": [
+    "Sales Order",
+    "Material Request"
+   ],
+   "trigger": "report:Pending SO Items For Purchase Request",
+   "statement": "All filters are optional: company, customer, sales order (the lookup lists only submitted orders, `docstatus` 1), from date and to date. None has a default.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 37,
+     "anchors": [
+      "sales_order",
+      "docstatus",
+      "from_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-122",
+   "package": "E-SELL-REST",
+   "title": "Items listed by customer-wise item price",
+   "kind": "report",
+   "applies_to": [
+    "Item"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "The item query selects items that are sales items (`is_sales_item`) and not `disabled`, limited to the chosen item code when one is given, ordered by item name. It does not check the user's permissions on Item. It applies one restriction: when the user has Company user permissions applicable to Item and at least one Item has company restriction rows, only items that are not restricted to companies (`restrict_to_companies` = 0) or that list one of the user's companies in `allowed_companies` are returned.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Template items and variants are both listed; no filter excludes either."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py",
+     "symbol": "get_selling_items",
+     "start": 111,
+     "end": 124,
+     "anchors": [
+      "is_sales_item",
+      "disabled",
+      "item_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/company_restriction/company_restriction.py",
+     "symbol": "get_allowed_masters_condition",
+     "start": 84,
+     "end": 97,
+     "anchors": [
+      "RESTRICTABLE_MASTER_DOCTYPES",
+      "get_allowed_companies"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/company_restriction/company_restriction.py",
+     "symbol": "get_restriction_criterion",
+     "start": 111,
+     "end": 123,
+     "anchors": [
+      "restrict_to_companies",
+      "allowed_companies"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/customer_wise_item_price/test_customer_wise_item_price.py",
+     "symbol": "TestCustomerWiseItemPrice.test_item_filter_scopes_to_single_item"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-004",
+   "package": "E-SELL-REST",
+   "title": "Industry Type permissions",
+   "kind": "permission",
+   "applies_to": [
+    "Industry Type"
+   ],
+   "trigger": "called-by:framework permission check",
+   "statement": "Sales Manager and Sales Master Manager may create, read, write, share, print, email and report on Industry Type records. Sales User may only read, print, email and report. The definition grants delete to no role.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/industry_type/industry_type.json",
+     "symbol": "<module>",
+     "start": 34,
+     "end": 61,
+     "anchors": [
+      "permissions",
+      "Sales Master Manager",
+      "Sales User"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/industry_type/industry_type.py",
+     "symbol": "IndustryType",
+     "start": 8,
+     "end": 20,
+     "anchors": [
+      "IndustryType"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-248",
+   "package": "E-SELL-REST",
+   "title": "Request handling of the payment terms customer and item lookup",
+   "kind": "validation",
+   "applies_to": [
+    "Customer",
+    "Item"
+   ],
+   "trigger": "api:erpnext.selling.report.payment_terms_status_for_sales_order.payment_terms_status_for_sales_order.get_customers_or_items",
+   "statement": "Beyond what E-SELL-REST-147 describes, the lookup is wrapped by a search-input sanitizer before it runs: the search field name is sanitized, `start` and `page_len` are converted to whole numbers, and a document type that does not exist returns an empty list. A group filter is skipped only when its value is exactly an empty string; any other value, including a missing (null) one, is passed to the group expansion (E-SELL-REST-146), which fails for a name that matches no group.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A group filter value that is not an existing group makes the lookup fail."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "validate_and_sanitize_search_inputs",
+     "start": 1588,
+     "end": 1598,
+     "anchors": [
+      "sanitize_searchfield",
+      "page_len",
+      "exists"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py",
+     "symbol": "get_customers_or_items",
+     "start": 97,
+     "end": 114,
+     "anchors": [
+      "validate_and_sanitize_search_inputs",
+      "get_descendants_of"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py",
+     "symbol": "get_descendants_of",
+     "start": 83,
+     "end": 85,
+     "anchors": [
+      "group_doc",
+      "group_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Whether the client sends null or an empty string when no group is chosen depends on framework code that was not checked."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-121",
+   "package": "E-SELL-REST",
+   "title": "Customer price list resolution for the report",
+   "kind": "defaulting",
+   "applies_to": [
+    "Customer",
+    "Price List"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "The report resolves the customer's selling price list the way a transaction does, but with no company, document type, POS profile or proposed price list. The user must have read permission on the customer, or select permission when that is the only one held. When user permissions leave exactly one Price List allowed, the first allowed list that is enabled and marked for selling is taken. Otherwise the customer's `default_price_list` is used if enabled, else the enabled `default_price_list` of the customer's group; a result outside the allowed lists is replaced by the first enabled selling list among the allowed ones. A disabled result becomes no price list. The company attached to the details is the user's default company, falling back to Global Defaults `default_company`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Global Defaults `default_company` is used when the user has no default company."
+   ],
+   "errors": [
+    "The user lacks read (or select) permission on the selected customer."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The party details are resolved without a company argument, so the company restriction check of the customer is skipped here.",
+    "The attached company is not used by the price lookup of this report."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/customer_wise_item_price/customer_wise_item_price.py",
+     "symbol": "get_customer_details",
+     "start": 102,
+     "end": 108,
+     "anchors": [
+      "_get_party_details",
+      "selling_price_list",
+      "get_default_company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "_get_party_details",
+     "start": 158,
+     "end": 167,
+     "anchors": [
+      "ignore_permissions",
+      "has_permission"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "set_price_list",
+     "start": 453,
+     "end": 481,
+     "anchors": [
+      "get_permitted_price_lists",
+      "get_default_price_list",
+      "is_price_list_enabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_default_price_list",
+     "start": 417,
+     "end": 428,
+     "anchors": [
+      "default_price_list",
+      "Customer Group"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "get_usable_price_list",
+     "start": 441,
+     "end": 448,
+     "anchors": [
+      "enabled",
+      "selling"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/__init__.py",
+     "symbol": "get_default_company",
+     "start": 20,
+     "end": 26,
+     "anchors": [
+      "get_user_default_as_list",
+      "default_company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/party.py",
+     "symbol": "_get_party_details",
+     "start": 190,
+     "end": 190,
+     "anchors": [
+      "set_price_list"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-237",
+   "package": "E-SELL-REST",
+   "title": "Territory totals along the opportunity to invoice chain",
+   "kind": "calculation",
+   "applies_to": [
+    "Opportunity",
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Territory"
+   ],
+   "trigger": "report:Territory-wise Sales",
+   "statement": "Opportunities are read, then the quotations of the surviving opportunities, the orders of the surviving quotations and the invoices of the surviving orders, each stage being restricted before the next. Every territory is listed. Its opportunities are those carrying that territory; quotations, orders and invoices are attributed through the chain regardless of their own territory. Opportunity amounts use the converted value and the others the grand total in company currency.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Sales not originating from an opportunity are not reported.",
+    "An order or invoice linked to chains in two territories is counted in full in both.",
+    "Each territory shows only its own opportunities; a parent territory does not include its child territories.",
+    "A territory with nothing is still listed with 0 in every column."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/territory_wise_sales/territory_wise_sales.py",
+     "symbol": "get_data",
+     "start": 66,
+     "end": 125,
+     "anchors": [
+      "territory_opportunities",
+      "t_quotation_names",
+      "sales_invoices",
+      "restrict"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/territory_wise_sales/test_territory_wise_sales.py",
+     "symbol": "TestTerritoryWiseSales.test_opportunity_amount_grouped_by_territory"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/territory_wise_sales/test_territory_wise_sales.py",
+     "symbol": "TestTerritoryWiseSales.test_quotation_amount_flows_from_opportunity"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-171",
+   "package": "E-SELL-REST",
+   "title": "Including subsidiary companies",
+   "kind": "calculation",
+   "applies_to": [
+    "Company"
+   ],
+   "trigger": "called-by:Analytics.run",
+   "statement": "The company filter is always turned into a list that starts with the selected company. When `show_aggregate_value_from_subsidiary_companies` is on and the selected company is a group (`is_group`), the companies strictly inside its `lft` and `rgt` bounds that the user is permitted to list are added. Queries then take documents of any company in the list; fiscal-year period labels use the first one.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Report filter `show_aggregate_value_from_subsidiary_companies`."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Without a selected company the list holds only an empty value."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+     "symbol": "Analytics.update_company_list_for_parent_company",
+     "start": 86,
+     "end": 102,
+     "anchors": [
+      "is_group",
+      "show_aggregate_value_from_subsidiary_companies",
+      "child_companies"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+     "symbol": "Analytics.get_period",
+     "start": 481,
+     "end": 481,
+     "anchors": [
+      "get_fiscal_year",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-179",
+   "package": "E-SELL-REST",
+   "title": "Entries by customer or supplier",
+   "kind": "calculation",
+   "applies_to": [
+    "Customer",
+    "Supplier",
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Delivery Note"
+   ],
+   "trigger": "called-by:Analytics.get_data",
+   "statement": "For Payment Entry the payment reader is used. Otherwise permission-filtered documents give the party, party name and measure: the customer (for a Quotation the party it is addressed to, `party_name`, whatever its type) or the supplier. The first name seen for a party is shown.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+     "symbol": "Analytics.get_sales_transactions_based_on_customers_or_suppliers",
+     "start": 243,
+     "end": 269,
+     "anchors": [
+      "party_name",
+      "supplier_name",
+      "entity_names"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_analytics/test_sales_analytics.py",
+     "symbol": "TestSalesAnalytics.test_customer_entity_filter"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-199",
+   "package": "E-SELL-REST",
+   "title": "Time taken to deliver",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Order",
+    "Delivery Note"
+   ],
+   "trigger": "called-by:sales_order_analysis.execute",
+   "statement": "For the orders in the result, the delivery time of a line is the number of seconds from the order's `transaction_date` to the latest posting date among the submitted Delivery Notes that have a line pointing to that order line. The values are keyed by order and item code. No delivery note is excluded for being a return, so a later return note extends the time.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When an order has the same item on several lines, the value of the last line in line-name order replaces the others.",
+    "A line without a submitted delivery note has no value."
+   ],
+   "porting_notes": [
+    "The expression differs between PostgreSQL and MariaDB."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_order_analysis/sales_order_analysis.py",
+     "symbol": "get_so_elapsed_time",
+     "start": 149,
+     "end": 197,
+     "anchors": [
+      "elapsed_seconds",
+      "TO_SECONDS",
+      "posting_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-054",
+   "package": "E-SELL-REST",
+   "title": "Territory-wise Sales report filters",
+   "kind": "report",
+   "applies_to": [
+    "Territory"
+   ],
+   "trigger": "report:Territory-wise Sales",
+   "statement": "The report has an optional transaction date range (`transaction_date`, default from one month before today to today) and an optional company with no default.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/territory_wise_sales/territory_wise_sales.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 23,
+     "anchors": [
+      "transaction_date",
+      "DateRange",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-SELL-REST-069",
+   "package": "E-SELL-REST",
+   "title": "Selling Settings mirrors six values into global defaults",
+   "kind": "defaulting",
+   "applies_to": [
+    "Selling Settings"
+   ],
+   "trigger": "validate",
+   "statement": "On every save of Selling Settings the values of `cust_master_name`, `customer_group`, `territory`, `maintain_same_sales_rate`, `editable_price_list_rate` and `selling_price_list` are written as system-wide default values under the same names. A missing value is written as an empty string, while numeric zero is kept as zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/selling_settings.py",
+     "symbol": "SellingSettings.validate",
+     "start": 82,
+     "end": 94,
+     "anchors": [
+      "cust_master_name",
+      "frappe.db.set_default",
+      "selling_price_list"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/test_selling_settings.py",
+     "symbol": "TestSellingSettings.test_defaults_populated"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/selling_settings/test_selling_settings.py",
+     "symbol": "TestSellingSettings.test_boolean_check_value_is_stored_as_1"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+   "symbol": "Analytics.get_payment_entries",
+   "start": 271,
+   "end": 299,
+   "rule_ids": [
+    "E-SELL-REST-180"
+   ]
+  },
+  {
+   "path": "erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py",
+   "symbol": "get_data",
+   "start": 62,
+   "end": 116,
+   "rule_ids": [
+    "E-SELL-REST-157",
+    "E-SELL-REST-158",
+    "E-SELL-REST-162"
+   ]
+  },
+  {
+   "path": "erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py",
+   "symbol": "get_chart_data",
+   "start": 258,
+   "end": 285,
+   "rule_ids": [
+    "E-SELL-REST-140"
+   ]
+  },
+  {
+   "path": "erpnext/selling/report/sales_analytics/sales_analytics.py",
+   "symbol": "Analytics.get_sales_transactions_based_on_item_group",
+   "start": 351,
+   "end": 378,
+   "rule_ids": [
+    "E-SELL-REST-183"
+   ]
+  }
+ ]
+}

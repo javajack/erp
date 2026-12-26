@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-BUDGET: rules 241 to 360"
+title: "E-ACC-BUDGET: rules 246 to 371"
 description: "Rule catalogue for Budgets, subscriptions, dunning, statements and report templates, part 3 of 4."
 sidebar:
   hidden: true
@@ -9,106 +9,6 @@ pagefind: true
 
 
 Part 3 of 4 for [Budgets, subscriptions, dunning, statements and report templates](/kb/accounting/e-acc-budget/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-acc-budget-241"></a>
-
-### E-ACC-BUDGET-241 · Isolate worker transactions
-
-`automation` · trigger `called-by:process_all` · applies to Subscription · confidence high
-
-For each supplied name load the subscription and process it at the supplied optional posting date. Commit each success outside tests. Roll back validation failures, log on the loaded subscription and continue. Other exceptions propagate and there is no fresh cancelled-status filter in this loop.
-
-**Conditions**
-
-- For each supplied name load the subscription and process it at the supplied optional posting date.
-
-**Edge cases**
-
-- The error log call uses the subscription loaded in the loop, so a validation failure while loading would log against the previously loaded one, or fail if none was loaded.
-
-**Porting notes**
-
-- A validation failure during loading could leave the log target unset or stale.
-
-**Evidence** [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`
-
-**Tests cited** `TestSubscription.test_process_all_logs_error_when_first_subscription_fails`
-
----
-
-<a id="e-acc-budget-242"></a>
-
-### E-ACC-BUDGET-242 · Refresh after receipts
-
-`automation` · trigger `called-by:Subscription.set_subscription_status` · applies to Subscription · confidence high
-
-Payment Entry submission and cancellation revisit distinct Sales Invoice then Purchase Invoice references with a subscription set. Load each invoice, refresh the linked subscription status without passing a date and save bypassing permissions. Log exceptions per invoice and continue. The separate invoice-update utility also refreshes a populated subscription link when called.
-
-**Conditions**
-
-- Payment Entry submission and cancellation revisit distinct Sales Invoice then Purchase Invoice references with a subscription set.
-
-**Porting notes**
-
-- The direct utility test does not establish a generic invoice event registration.
-
-**Evidence** [subscription.py L253–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L253-L259) `Subscription.set_subscription_status`; [utils.py L2948–2956](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2948-L2956) `<module>`; [payment_entry.py L273–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L273-L276) `<module>`; [payment_entry.py L388–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L388-L390) `<module>`; [payment_entry.py L606–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L606-L620) `<module>`; [sales_invoice.py L962–964](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L962-L964) `<module>`; [purchase_invoice.py L1044–1046](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1044-L1046) `<module>`
-
-**Tests cited** `TestSubscription.test_status_updates_immediately_when_invoice_paid`, `TestSubscription.test_invoice_update_hook_refreshes_subscription_status`, `TestSubscription.test_payment_entry_triggers_subscription_status_update`, `TestSubscription.test_cancelled_subscription_stays_cancelled_after_payment_and_reprocess`
-
----
-
-<a id="e-acc-budget-243"></a>
-
-### E-ACC-BUDGET-243 · Control billing actions
-
-`state` · trigger `client` · applies to Subscription · confidence high
-
-Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company. New forms have no actions. Saved noncancelled forms offer ordinary and forced processing and confirmed cancellation. Cancelled forms offer confirmed restart. Reload when the response's `exec` property is false. The list colors Trialing, Active and Completed green, Past Due Date orange, Unpaid red and Cancelled gray, leaving Grace Period without a mapping.
-
-**Conditions**
-
-- Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company.
-
-**Evidence** [subscription.js L4–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L4-L58) `<module>`; [subscription.js L61–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L61-L97) `<module>`; [subscription_list.js L1–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription_list.js#L1-L17) `<module>`
-
----
-
-<a id="e-acc-budget-244"></a>
-
-### E-ACC-BUDGET-244 · Fill empty parent dimensions
-
-`defaulting` · trigger `client` · applies to Subscription · confidence high
-
-On selecting a nonempty plan request dimensions with plan, company and party type. Ignore empty responses or a changed or removed row. Write only existing empty subscription fields so earlier selections and manual values survive.
-
-**Conditions**
-
-- On selecting a nonempty plan request dimensions with plan, company and party type.
-
-**Evidence** [subscription.js L100–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L100-L125) `<module>`
-
----
-
-<a id="e-acc-budget-245"></a>
-
-### E-ACC-BUDGET-245 · Check statement account
-
-`validation` · trigger `validate` · applies to Process Statement Of Accounts · confidence high
-
-Validate the optional account before checking cost centers and projects. Use cached account ownership. A missing selection skips this check and a matching company passes.
-
-**Conditions**
-
-- Validate the optional account before checking cost centers and projects.
-
-**Refused when**
-
-- A mismatch blocks saving and identifies the account and required company.
-
-**Evidence** [process_statement_of_accounts.py L87–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L87-L90) `ProcessStatementOfAccounts.validate`; [process_statement_of_accounts.py L152–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L152-L162) `ProcessStatementOfAccounts.validate_account`
-
----
 
 <a id="e-acc-budget-246"></a>
 
@@ -178,9 +78,14 @@ Automatic email must be on with a start date and a change to start, enablement o
 
 - Automatic email must be on with a start date and a change to start, enablement or report.
 
-**Evidence** [process_statement_of_accounts.py L110–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L110-L128) `ProcessStatementOfAccounts.validate`
+**Edge cases**
 
-**Tests cited** `TestProcessStatementOfAccounts.test_auto_email_respects_start_date`, `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`
+- On a new document every watched field counts as changed, so the report date is set from `start_date`, which defaults to today.
+- When only the report changed and the previous report date is empty, the new date field is emptied.
+
+**Evidence** [process_statement_of_accounts.py L110–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L110-L128) `ProcessStatementOfAccounts.validate`; [document.py L958–961](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L958-L961) `Document.has_value_changed`
+
+**Tests cited** `TestProcessStatementOfAccounts.test_auto_email_respects_start_date`, `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`, `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`
 
 ---
 
@@ -196,13 +101,17 @@ Every validation of an automatic General Ledger statement with an end date recom
 
 - Every validation of an automatic General Ledger statement with an end date recomputes the start.
 
+**Edge cases**
+
+- A filter duration of 0 makes the start date equal to the end date.
+
 **Formula**
 
 `from_date` = `to_date` minus `filter_duration` months.
 
 **Evidence** [process_statement_of_accounts.py L130–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L130-L131) `ProcessStatementOfAccounts.validate`
 
-**Tests cited** `TestProcessStatementOfAccounts.test_auto_email_updates_filter_duration_without_resetting_schedule`
+**Tests cited** `TestProcessStatementOfAccounts.test_auto_email_updates_filter_duration_without_resetting_schedule`, `TestProcessStatementOfAccounts.test_auto_email_updates_filter_duration_without_resetting_schedule`
 
 ---
 
@@ -282,17 +191,22 @@ For Sales Person use the team lookup. For Sales Partner list permitted customer 
 
 <a id="e-acc-budget-255"></a>
 
-### E-ACC-BUDGET-255 · Assemble customer suggestions
+### E-ACC-BUDGET-255 · Fetch and filter the suggested customers
 
 `report` · trigger `api:erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.fetch_customers` · applies to Process Statement Of Accounts · confidence high
 
-For each candidate use its email or empty text as primary and request billing-only lookup before filtering. Skip empty primary addresses only when the integer requirement is nonzero. Return name, display name and both email values in candidate order. A missing billing address alone does not exclude the row.
+The bulk customer fetch refuses when the chosen Sales Person has no customer; the other sources, described in [E-ACC-BUDGET-254](/kb/rules/e-acc-budget-3/#e-acc-budget-254), may return nothing without a refusal. For each candidate the customer's email, or an empty text, is the primary email, and the billing email is looked up in the billing-only mode before any filtering. When `primary_mandatory` converts to a non-zero integer, candidates with an empty primary email are left out. The result lists name, display name, primary email and billing email in candidate order. A missing billing email alone does not exclude a customer.
 
 **Conditions**
 
 - For each candidate use its email or empty text as primary and request billing-only lookup before filtering.
 
-**Evidence** [process_statement_of_accounts.py L471–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L471-L487) `fetch_customers`
+**Refused when**
+
+- A Sales Person selection that yields no customer is refused.
+- The billing lookup refuses a user without read permission on a candidate customer.
+
+**Evidence** [process_statement_of_accounts.py L471–487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L471-L487) `fetch_customers`; [process_statement_of_accounts.py L455–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L455-L458) `fetch_customers`; [process_statement_of_accounts.py L496–496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L496-L496) `get_customer_emails`
 
 ---
 
@@ -323,7 +237,7 @@ Require read permission for the named Customer. Join Contact Email and Dynamic L
 
 `report` · trigger `api:erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.get_customer_emails` · applies to Process Statement Of Accounts · confidence high
 
-In combined mode, the default, fetch the primary email from Customer. When mandatory converts to a nonzero integer only null fails, so an empty string passes. Return primary or blank then first billing email. Billing-only mode returns first billing email or empty text.
+The customer email lookup first requires read permission on the Customer and finds the first billing contact email as described in [E-ACC-BUDGET-256](/kb/rules/e-acc-budget-3/#e-acc-budget-256). In the combined mode, which is the default, a missing or null billing email is refused. Otherwise the Customer's `email_id` is read; it is refused only when it is null and `primary_mandatory` converts to a non-zero integer, so an empty text passes. The combined mode returns the primary email, or an empty text, followed by the billing email. The billing-only mode returns the billing email, or an empty text when there is none. The statement form calls the combined mode when a customer is picked in a row.
 
 **Conditions**
 
@@ -331,9 +245,11 @@ In combined mode, the default, fetch the primary email from Customer. When manda
 
 **Refused when**
 
-- A null required primary address is refused and the customer identified.
+- A user without read permission on the Customer is refused.
+- In the combined mode, a customer without a billing contact email is refused and named.
+- In the combined mode, a null primary email that is mandatory is refused and the customer is named.
 
-**Evidence** [process_statement_of_accounts.py L491–491](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L491-L491) `get_customer_emails`; [process_statement_of_accounts.py L529–535](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L529-L535) `get_customer_emails`
+**Evidence** [process_statement_of_accounts.py L491–491](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L491-L491) `get_customer_emails`; [process_statement_of_accounts.py L529–535](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L529-L535) `get_customer_emails`; [process_statement_of_accounts.py L496–527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L496-L527) `get_customer_emails`; [process_statement_of_accounts.js L192–203](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js#L192-L203) `<module>`
 
 ---
 
@@ -371,9 +287,13 @@ For General Ledger add date bounds, Customer type, singleton party and optional 
 
 - For General Ledger add date bounds, Customer type, singleton party and optional name list, presentation and document currencies, categorization, projects, opening and net-value switches and tax ID or null.
 
+**Edge cases**
+
+- A result of exactly three rows is the report's frame without any movement, so that customer gets no statement.
+
 **Evidence** [process_statement_of_accounts.py L226–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L226-L232) `get_statement_dict`; [process_statement_of_accounts.py L282–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L282-L297) `get_gl_filters`
 
-**Tests cited** `TestProcessStatementOfAccounts.test_process_soa_for_gl`, `TestProcessStatementOfAccounts.test_process_soa_for_gl_normalizes_account_labels`, `TestProcessStatementOfAccounts.test_process_soa_for_gl_with_no_transactions`
+**Tests cited** `TestProcessStatementOfAccounts.test_process_soa_for_gl`, `TestProcessStatementOfAccounts.test_process_soa_for_gl_normalizes_account_labels`, `TestProcessStatementOfAccounts.test_process_soa_for_gl_with_no_transactions`, `TestProcessStatementOfAccounts.test_process_soa_for_gl_with_no_transactions`, `TestProcessStatementOfAccounts.test_process_soa_for_gl_normalizes_account_labels`
 
 ---
 
@@ -383,15 +303,20 @@ For General Ledger add date bounds, Customer type, singleton party and optional 
 
 `report` · trigger `called-by:get_statement_dict` · applies to Process Statement Of Accounts · confidence high
 
-For the other report request Accounts Receivable with posting day as report date, Customer type, singleton customer and optional display name, terms template, sales partner, sales person and territory, using null for absent optional inputs. Pass payment-term grouping, future-payment flag, ageing basis and thresholds 30, 60, 90 and 120. Take columns and rows from the first two results and skip empty data.
+For the Accounts Receivable statement the system requests that report with the statement's `posting_date` as report date, party type Customer, the single customer and optionally its display name, the payment terms template, sales partner, sales person and territory, sending null for absent optional values. It also sends the term-grouping and future-payment switches and the ageing basis. The values 30, 60, 90 and 120 are passed as `range1` to `range4`, but the report builds its buckets from its `range` filter, which is not passed, so its default of the same four limits applies. No `age_as_on` is passed, so ages are counted to today even for an earlier report date. A customer with no result rows gets no statement.
 
 **Conditions**
 
 - For the other report request Accounts Receivable with posting day as report date, Customer type, singleton customer and optional display name, terms template, sales partner, sales person and territory, using null for absent optional inputs.
 
-**Evidence** [process_statement_of_accounts.py L233–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L233-L238) `get_statement_dict`; [process_statement_of_accounts.py L300–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L300-L318) `get_ar_filters`
+**Edge cases**
 
-**Tests cited** `TestProcessStatementOfAccounts.test_process_soa_for_ar`, `TestProcessStatementOfAccounts.test_statement_for_ar_shows_draft_payments`
+- An empty `posting_date` makes the report use today as report date.
+- The common filters of company, finance book, account, cost centers and remarks apply as well.
+
+**Evidence** [process_statement_of_accounts.py L233–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L233-L238) `get_statement_dict`; [process_statement_of_accounts.py L300–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L300-L318) `get_ar_filters`; [accounts_receivable.py L57–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L57-L66) `ReceivablePayableReport.__init__`
+
+**Tests cited** `TestProcessStatementOfAccounts.test_process_soa_for_ar`, `TestProcessStatementOfAccounts.test_statement_for_ar_shows_draft_payments`, `TestProcessStatementOfAccounts.test_process_soa_for_ar`
 
 ---
 
@@ -401,15 +326,20 @@ For the other report request Accounts Receivable with posting day as report date
 
 `report` · trigger `called-by:get_statement_dict` · applies to Process Statement Of Accounts · confidence high
 
-With ageing enabled, run receivables summary per customer with company, Customer type, singleton party, selected basis and day boundaries 30, 60, 90 and 120. Ledger uses its end date and ages as of that report date. Receivables uses its posting date but ages as of today. Attach the basis to the first returned row when present. Store by customer, replacing duplicates, as rendered HTML by default or as a pair of rows and full ageing result in data mode. Disabled ageing starts as empty text.
+When `include_ageing` is set, the system runs the receivables summary report for each customer with the company, party type Customer, the single customer and the ageing basis. A General Ledger statement uses `to_date` as report date and ages as of that date; an Accounts Receivable statement uses `posting_date` but ages as of today. The limits 30, 60, 90 and 120 are passed as `range1` to `range4`; the underlying report reads only its `range` filter, whose default has the same four limits. The ageing basis is attached to the first returned row when there is one. The result is computed before it is known whether the customer has a statement; without ageing the value is an empty text.
 
 **Conditions**
 
 - With ageing enabled, run receivables summary per customer with company, Customer type, singleton party, selected basis and day boundaries 30, 60, 90 and 120.
 
-**Evidence** [process_statement_of_accounts.py L204–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L204-L210) `get_statement_dict`; [process_statement_of_accounts.py L240–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L240-L244) `get_statement_dict`; [process_statement_of_accounts.py L247–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L247-L267) `set_ageing`
+**Edge cases**
 
-**Tests cited** `TestProcessStatementOfAccounts.test_ageing_uses_the_statement_report_date`
+- The ageing query receives no account, cost center, finance book or currency filter, so its totals can cover more than the statement body shows.
+- The ledger template labels these figures with the presentation currency although no currency was passed to the ageing query.
+
+**Evidence** [process_statement_of_accounts.py L204–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L204-L210) `get_statement_dict`; [process_statement_of_accounts.py L240–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L240-L244) `get_statement_dict`; [process_statement_of_accounts.py L247–267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L247-L267) `set_ageing`; [accounts_receivable.py L59–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L59-L66) `ReceivablePayableReport.__init__`; [accounts_receivable_summary.py L35–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py#L35-L35) `AccountsReceivableSummary.get_data`; [process_statement_of_accounts.html L102–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html#L102-L125) `<module>`
+
+**Tests cited** `TestProcessStatementOfAccounts.test_ageing_uses_the_statement_report_date`, `TestProcessStatementOfAccounts.test_ageing_uses_the_statement_report_date`
 
 ---
 
@@ -424,6 +354,10 @@ Start with the bundled receivables template or ledger template for General Ledge
 **Conditions**
 
 - Start with the bundled receivables template or ledger template for General Ledger.
+
+**Edge cases**
+
+- A selected Print Format whose CSS or HTML is empty contributes the text None in that place, because the two values are joined into one template text without a check.
 
 **Evidence** [process_statement_of_accounts.py L321–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L321-L337) `get_html`
 
@@ -475,6 +409,11 @@ Use payment ledger entries through report day inclusive, defaulting report day t
 
 - Use payment ledger entries through report day inclusive, defaulting report day to today.
 
+**Edge cases**
+
+- With payment-term grouping, only terms whose outstanding is above zero become rows.
+- A currency precision of 0 is replaced by 2.
+
 **Open questions**
 
 - How do external report filters allocate exceptional advances and payment terms across voucher rows?
@@ -483,7 +422,7 @@ Use payment ledger entries through report day inclusive, defaulting report day t
 
 Outstanding = round(invoiced − paid − credit note, currency precision).
 
-**Evidence** [process_statement_of_accounts.py L233–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L233-L238) `get_statement_dict`; [accounts_receivable.py L43–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L43-L97) `<module>`; [accounts_receivable.py L351–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L351-L383) `<module>`; [accounts_receivable.py L874–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L874-L899) `<module>`
+**Evidence** [process_statement_of_accounts.py L233–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L233-L238) `get_statement_dict`; [accounts_receivable.py L43–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L43-L97) `<module>`; [accounts_receivable.py L351–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L351-L383) `<module>`; [accounts_receivable.py L874–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L874-L899) `<module>`; [accounts_receivable.py L91–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L91-L91) `ReceivablePayableReport.set_defaults`; [accounts_receivable.py L381–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/accounts_receivable/accounts_receivable.py#L381-L390) `ReceivablePayableReport.build_data`
 
 **Tests cited** `TestProcessStatementOfAccounts.test_process_soa_for_ar`
 
@@ -545,7 +484,13 @@ Show date, age, voucher number, invoiced and outstanding amounts, optionally sal
 
 - Show date, age, voucher number, invoiced and outstanding amounts, optionally sales person. Rows without party render as totals.
 
-**Evidence** [process_statement_of_accounts.py L233–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L233-L238) `get_statement_dict`; [process_statement_of_accounts_accounts_receivable.html L163–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html#L163-L204) `<module>`; [process_statement_of_accounts_accounts_receivable.html L227–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html#L227-L315) `<module>`; [process_statement_of_accounts_accounts_receivable.html L342–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html#L342-L397) `<module>`
+**Edge cases**
+
+- The statement passes no `show_sales_person` or `tax_id` filter to this template, so the sales person column and the tax identifier do not appear.
+- The footer adds every data row, including any row printed as a total.
+- No presentation currency is passed for this report, so the fifth ageing bucket is formatted without a given currency.
+
+**Evidence** [process_statement_of_accounts.py L233–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L233-L238) `get_statement_dict`; [process_statement_of_accounts_accounts_receivable.html L163–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html#L163-L204) `<module>`; [process_statement_of_accounts_accounts_receivable.html L227–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html#L227-L315) `<module>`; [process_statement_of_accounts_accounts_receivable.html L342–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html#L342-L397) `<module>`; [process_statement_of_accounts.py L300–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L300-L318) `get_ar_filters`; [process_statement_of_accounts_accounts_receivable.html L31–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html#L31-L33) `<module>`
 
 **Tests cited** `TestProcessStatementOfAccounts.test_process_soa_for_ar`, `TestProcessStatementOfAccounts.test_statement_for_ar_shows_draft_payments`
 
@@ -555,7 +500,7 @@ Show date, age, voucher number, invoiced and outstanding amounts, optionally sal
 
 ### E-ACC-BUDGET-269 · Generate statement PDFs
 
-`integration` · trigger `called-by:get_report_pdf` · applies to Process Statement Of Accounts · confidence high
+`integration` · trigger `api:download_statements (consolidated) and api:send_emails (one file per customer), through get_report_pdf` · applies to Process Statement Of Accounts · confidence high
 
 An empty customer result returns false. By default join HTML in mapping order, inserting page breaks only when requested, and convert once. Otherwise convert each HTML separately in place and return the customer mapping. Pass the selected orientation in either mode.
 
@@ -567,31 +512,11 @@ An empty customer result returns false. By default join HTML in mapping order, i
 
 ---
 
-<a id="e-acc-budget-270"></a>
-
-### E-ACC-BUDGET-270 · Download consolidated statements
-
-`permission` · trigger `api:erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.download_statements` · applies to Process Statement Of Accounts · confidence high
-
-Load the named configuration and check read permission. When consolidated conversion returns content set the download response to the document name with PDF suffix and the resulting bytes. Otherwise leave the response unset.
-
-**Conditions**
-
-- Load the named configuration and check read permission.
-
-**Refused when**
-
-- Missing read permission denies the download.
-
-**Evidence** [process_statement_of_accounts.py L538–546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L538-L546) `download_statements`
-
----
-
 <a id="e-acc-budget-271"></a>
 
 ### E-ACC-BUDGET-271 · Limit email context
 
-`defaulting` · trigger `called-by:get_context` · applies to Process Statement Of Accounts · confidence high
+`defaulting` · trigger `called-by:send_emails` · applies to Process Statement Of Accounts · confidence high
 
 Deep-copy the statement, remove the entire customer table, format its start and end dates and expose the copy as `doc` with the separately loaded full Customer as `customer`. The posting date is not reformatted here.
 
@@ -611,6 +536,10 @@ For every matching customer row split truthy billing addresses on commas and tri
 
 - For every matching customer row split truthy billing addresses on commas and trim each part. Also include similarly split primary addresses only when mandatory and present.
 
+**Edge cases**
+
+- With `primary_mandatory` off, primary emails are not used at all, so a customer without a billing email gets no message.
+
 **Evidence** [process_statement_of_accounts.py L419–436](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L419-L436) `get_recipients_and_cc`
 
 ---
@@ -621,7 +550,7 @@ For every matching customer row split truthy billing addresses on commas and tri
 
 `automation` · trigger `api:erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.send_emails` · applies to Process Statement Of Accounts · confidence high
 
-The POST loads and permission-checks the configuration, then requests separate PDFs. No reports returns false. For each customer render a restricted filename and attach its PDF before collecting addresses. Skip customers without recipients. Render restricted subject and body, use the Email Account email if selected or session user otherwise and enqueue immediate sending on the short queue with copies, recipients exposed in headers and the configuration reference. Return true for a nonempty report mapping even if nobody received mail.
+The send method, which accepts only POST, loads the statement configuration, checks read permission on it and builds one PDF per customer. When no customer produced a statement it returns false. For each customer it renders the file name from `pdf_name` with restricted globals and collects the recipients; a customer without recipients is skipped. It then renders subject and body the same way and uses the address of the selected Email Account, or the session user, as sender. The framework send function is run directly within the request, because `now` is set, so naming the short queue has no effect; copies, the exposed-recipient header, the attachment and a reference to the configuration are passed. It returns true whenever some statement was built, even if nobody received a message.
 
 **Conditions**
 
@@ -629,9 +558,14 @@ The POST loads and permission-checks the configuration, then requests separate P
 
 **Refused when**
 
-- A failed document permission check prevents sending.
+- A user without read permission on the configuration is refused.
+- A rendering or sending error is not caught and stops the loop, so later customers get nothing and the dates are not advanced.
 
-**Evidence** [process_statement_of_accounts.py L549–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L549-L586) `send_emails`; [process_statement_of_accounts.py L604–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L604-L606) `send_emails`
+**Porting notes**
+
+- Messages already handed over before a failure are not recalled or marked.
+
+**Evidence** [process_statement_of_accounts.py L549–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L549-L586) `send_emails`; [process_statement_of_accounts.py L604–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L604-L606) `send_emails`; [document.py L650–653](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L650-L653) `Document.check_permission`; [background_jobs.py L200–202](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/background_jobs.py#L200-L202) `enqueue`
 
 **Tests cited** `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`
 
@@ -643,41 +577,25 @@ The POST loads and permission-checks the configuration, then requests separate P
 
 `state` · trigger `api:erpnext.accounts.doctype.process_statement_of_accounts.process_statement_of_accounts.send_emails` · applies to Process Statement Of Accounts · confidence high
 
-Only a nonempty report result with automatic email and the scheduler flag advances the saved dates. Starting from ledger end or receivables posting day, repeatedly advance until strictly after supplied posting day or today. Daily, weekly and biweekly add one, seven and fourteen days. Monthly adds one calendar month and all other frequencies add three. Add a timestamped sent comment. Directly write new ledger end and start reduced by filter duration in months, or receivables posting date alone.
+Dates advance only when the send produced at least one statement, the configuration has automatic email on and the call is marked as a scheduled run (`from_scheduler`). Starting from `to_date` for a General Ledger or `posting_date` for receivables, the system repeats adding the interval until the date is strictly after the supplied posting date or today. Daily, Weekly and Biweekly add one, seven and fourteen days, Monthly adds one month and any other frequency three months, each step counting from the previous result. It adds a comment saying when the emails were sent. It then writes `to_date` and `from_date` (that date minus `filter_duration` months), or `posting_date` alone, directly to the database without running validation.
 
 **Conditions**
 
 - Only a nonempty report result with automatic email and the scheduler flag advances the saved dates.
 
+**Edge cases**
+
+- The dates advance even when every customer was skipped for lack of recipients.
+- When no customer has any statement, nothing is advanced, so the same configuration is selected again by the next scheduled run.
+- Repeated month steps from a month end can leave the schedule on an earlier day of the month.
+
 **Porting notes**
 
-- Enqueuing is not delivery confirmation. Manual calls with the scheduler flag can also advance dates.
+- Completion of the send call is not delivery confirmation. A manual call that sets the scheduler flag also advances the dates.
 
 **Evidence** [process_statement_of_accounts.py L553–555](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L553-L555) `send_emails`; [process_statement_of_accounts.py L588–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L588-L606) `send_emails`
 
-**Tests cited** `TestProcessStatementOfAccounts.test_auto_email_for_process_soa_ar`, `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`, `TestProcessStatementOfAccounts.test_auto_email_updates_filter_duration_without_resetting_schedule`
-
----
-
-<a id="e-acc-budget-275"></a>
-
-### E-ACC-BUDGET-275 · Dispatch due statements
-
-`automation` · trigger `scheduler:daily_maintenance` · applies to Process Statement Of Accounts · confidence high
-
-Daily maintenance and the exposed POST require permission on Process Statement Of Accounts. Visit General Ledger then Accounts Receivable. List accessible automatic configurations with end or posting date respectively no later than today and start unset or no later than today. No explicit order or limit is requested. Invoke sending once per name with scheduler flag and return true even for no matches.
-
-**Conditions**
-
-- Daily maintenance and the exposed POST require permission on Process Statement Of Accounts.
-
-**Refused when**
-
-- A failed document type permission check prevents dispatch.
-
-**Evidence** [process_statement_of_accounts.py L609–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L609-L620) `send_auto_email`; [hooks.py L569–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L589) `<module>`
-
-**Tests cited** `TestProcessStatementOfAccounts.test_auto_email_respects_start_date`, `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`
+**Tests cited** `TestProcessStatementOfAccounts.test_auto_email_for_process_soa_ar`, `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`, `TestProcessStatementOfAccounts.test_auto_email_updates_filter_duration_without_resetting_schedule`, `TestProcessStatementOfAccounts.test_auto_email_respects_start_date`, `TestProcessStatementOfAccounts.test_auto_email_recovers_missed_runs_and_preserves_schedule`
 
 ---
 
@@ -787,15 +705,19 @@ A blank row selection does nothing. Otherwise request both emails with the paren
 
 `defaulting` · trigger `before_validate` · applies to Financial Report Template · confidence high
 
-Before a template is validated, the balance type (`balance_type`) is cleared on every row whose data source is not Account Data, and the formula is cleared on Blank Line, Column Break and Section Break rows. Then every non-empty reference code and every remaining formula is stripped of leading and trailing whitespace, so a whitespace-only value becomes empty.
+Before a Financial Report Template is validated, the system clears the balance type (`balance_type`) on every row whose data source is not Account Data, and clears the formula (`calculation_formula`) on Blank Line, Column Break and Section Break rows. It then strips leading and trailing whitespace from every non-empty reference code and every remaining non-empty formula, so a whitespace-only value becomes empty. This normalisation also happens when validation is bypassed, because the framework runs `before_validate` before it looks at the `ignore_validate` flag.
 
 **Conditions**
 
-- The document is being saved and validation has not been bypassed.
+- The document is being inserted or saved.
 
-**Evidence** [financial_report_template.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L35-L43) `FinancialReportTemplate.before_validate`; [financial_report_template.py L45–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L45-L53) `FinancialReportTemplate.clear_hidden_fields`
+**Edge cases**
 
-**Tests cited** `TestLineReferenceNames.test_surrounding_spaces_are_normalised_before_validation`, `TestLineReferenceNames.test_validation_does_not_modify_the_row`
+- Templates installed by the template synchronisation, which bypasses validation, are still normalised.
+
+**Evidence** [financial_report_template.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L35-L43) `FinancialReportTemplate.before_validate`; [financial_report_template.py L45–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L45-L53) `FinancialReportTemplate.clear_hidden_fields`; [document.py L1743–1750](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1743-L1750) `Document.run_before_save_methods`
+
+**Tests cited** `TestLineReferenceNames.test_surrounding_spaces_are_normalised_before_validation`, `TestLineReferenceNames.test_validation_does_not_modify_the_row`, `TestLineReferenceNames.test_surrounding_spaces_are_normalised_before_validation`
 
 ---
 
@@ -817,21 +739,25 @@ Saving a template runs, in this order, the line reference checks, the required f
 
 <a id="e-acc-budget-283"></a>
 
-### E-ACC-BUDGET-283 · Export standard templates
+### E-ACC-BUDGET-283 · Export a module template to application files
 
 `integration` · trigger `on_update` · applies to Financial Report Template · confidence high
 
-On update with an assigned module request standard document export then category export. Standard file creation requires developer mode outside imports. Write module JSON and an initializer using normalized document type and name directories. No module skips both calls.
+After a Financial Report Template is inserted or saved, and only when it names a `module`, the system asks the framework to export the document as a standard module record and then runs the export of its account categories. The framework writes the record file (a JSON file, in a folder under the module named after the document type and the document) and the package initialiser files only when the site is in `developer_mode` and no import is running. A template without a module exports nothing.
 
 **Conditions**
 
-- On update with an assigned module request standard document export then category export.
+- The template has a non-empty `module`.
 
 **Settings**
 
-- Site `developer_mode` controls file generation.
+- Site configuration `developer_mode` must be on for any file to be written.
 
-**Evidence** [financial_report_template.py L60–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L60-L61) `FinancialReportTemplate.on_update`; [financial_report_template.py L66–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L66-L73) `FinancialReportTemplate._export_template`; [utils.py L28–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/modules/utils.py#L28-L43) `<module>`
+**Edge cases**
+
+- A template installed by the synchronisation is not written back to files, because the import flag (`in_import`) is set while it is inserted.
+
+**Evidence** [financial_report_template.py L60–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L60-L61) `FinancialReportTemplate.on_update`; [financial_report_template.py L66–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L66-L73) `FinancialReportTemplate._export_template`; [utils.py L28–43](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/modules/utils.py#L28-L43) `<module>`; [financial_report_template.py L185–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L185-L200) `_sync_templates_for`
 
 ---
 
@@ -841,11 +767,16 @@ On update with an assigned module request standard document export then category
 
 `integration` · trigger `on_trash` · applies to Financial Report Template · confidence high
 
-On trash require a module and developer mode. Recursively remove the normalized document name directory under the module's financial report template directory, ignoring filesystem errors. Shared categories remain outside that directory.
+When a Financial Report Template is deleted and it names a `module` while the site is in `developer_mode`, the system recursively removes the folder named after the document (the name converted to a file-system form) under the module's `financial_report_template` directory. File-system errors during the removal are ignored. The shared account category file of the module lies outside that folder and is left as it is. Without a module or outside developer mode nothing on disk changes.
 
 **Conditions**
 
-- On trash require a module and developer mode.
+- The template names a `module`.
+- The site is in `developer_mode`.
+
+**Settings**
+
+- Site configuration `developer_mode` enables the file removal.
 
 **Evidence** [financial_report_template.py L63–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L63-L64) `FinancialReportTemplate.on_trash`; [financial_report_template.py L75–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L75-L82) `FinancialReportTemplate._delete_template`
 
@@ -853,15 +784,25 @@ On trash require a module and developer mode. Recursively remove the normalized 
 
 <a id="e-acc-budget-285"></a>
 
-### E-ACC-BUDGET-285 · Identify portable categories
+### E-ACC-BUDGET-285 · Choose which account categories to export
 
 `integration` · trigger `on_update` · applies to Financial Report Template · confidence high
 
-Require a module, developer mode and no import. From Account Data rows collect `account_category` values excluding like and not like. Skip export without names. Otherwise use the module's shared category JSON file.
+The account category export of a template runs only when the template names a `module`, the site is in `developer_mode` and no import is running (`in_import`). From the rows whose data source is Account Data, the system collects the values that the stored filters compare with the field `account_category`, leaving out conditions with the operators like and not like. When no value is found, no file is read or written.
 
 **Conditions**
 
-- Require a module, developer mode and no import.
+- The template names a `module`.
+- The site is in `developer_mode`.
+- No import is running.
+
+**Settings**
+
+- Site configuration `developer_mode` enables the export.
+
+**Edge cases**
+
+- How values are read from each filter, including that unparsable filters are skipped, is stated by [E-ACC-BUDGET-349](/kb/rules/e-acc-budget-3/#e-acc-budget-349).
 
 **Evidence** [financial_report_template.py L84–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L84-L106) `FinancialReportTemplate._export_account_categories`
 
@@ -873,17 +814,23 @@ Require a module, developer mode and no import. From Account Data rows collect `
 
 `integration` · trigger `on_update` · applies to Financial Report Template · confidence high
 
-For an existing file index parsed records by category name, starting empty on malformed JSON or missing keys. Fetch names and descriptions matching the extracted names, replacing matching definitions while retaining unrelated ones. Sort by category name, ensure the directory exists and rewrite with two-space indentation.
+The categories are kept in one file, `account_categories.json`, in the module's `financial_report_template` directory. An existing file is read and indexed by `account_category_name`; if it is not valid JSON or an entry lacks that key, the system starts from an empty list. It then reads the Account Category records whose names are among the collected values, fetching only `account_category_name` and `description`, and each fetched record replaces the file entry of the same name. Other entries of the file are kept. The merged entries are sorted by category name, the directory is created if needed, and the file is rewritten with two-space indentation.
 
 **Conditions**
 
-- For an existing file index parsed records by category name, starting empty on malformed JSON or missing keys.
+- At least one category name was collected from the template.
+
+**Edge cases**
+
+- The root type of a category is not exported, and a replaced file entry loses any key other than name and description.
+- A collected name with no Account Category record adds nothing to the file.
+- A malformed existing file is overwritten, so entries that only it held are lost.
 
 **Porting notes**
 
 - Parallel exports can lose updates because the read and rewrite have no file lock.
 
-**Evidence** [financial_report_template.py L108–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L108-L137) `FinancialReportTemplate._export_account_categories`
+**Evidence** [financial_report_template.py L108–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L108-L137) `FinancialReportTemplate._export_account_categories`; [financial_report_template.py L104–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L104-L106) `FinancialReportTemplate._export_account_categories`
 
 ---
 
@@ -893,31 +840,41 @@ For an existing file index parsed records by category name, starting empty on ma
 
 `automation` · trigger `called-by:sync_financial_report_templates` · applies to Financial Report Template · confidence high
 
-Company update invokes synchronization before creating accounts when no account below cancelled status exists for the company and chart setup is not suppressed. The account-category migration also invokes it without arguments. An existing company argument skips synchronization. Otherwise read any selected chart and visit installed applications in order, skipping only ERPNext when that chart suppresses default templates.
+The template synchronisation is run by the Company save handler just before it creates the default accounts, when the company has no Account record with document status below 2 and chart creation is not suppressed (`ignore_chart_of_accounts`). It is also run, without arguments, by the account category upgrade patch. When the caller passes an `existing_company` (a chart copied from another company) nothing is done. Otherwise the system visits every installed application in order and installs its templates. The application erpnext is skipped when the selected chart of accounts carries the flag `disable_default_financial_report_template`.
 
 **Conditions**
 
-- Company update invokes synchronization before creating accounts when no account below cancelled status exists for the company and chart setup is not suppressed. The account-category migration also invokes it without arguments.
+- For the company caller: no Account below document status 2 exists for the company and `ignore_chart_of_accounts` is not set.
+- No `existing_company` is passed.
 
 **Settings**
 
-- Chart `disable_default_financial_report_template` defaults false and suppresses ERPNext imports.
+- Chart of accounts key `disable_default_financial_report_template` (absent means false) suppresses the ERPNext templates.
 
-**Evidence** [financial_report_template.py L140–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L140-L162) `sync_financial_report_templates`; [company.py L441–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L441-L445) `<module>`; [update_account_categories_for_existing_accounts.py L14–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/update_account_categories_for_existing_accounts.py#L14-L20) `<module>`
+**Edge cases**
+
+- The flag is looked up in what the chart loader returns; for a chart read from a JSON file that is the chart's `tree` element, not the top level of the file.
+- A chart name that matches no standard chart and no chart file makes the loader return nothing, and reading the flag then fails with an error.
+
+**Evidence** [financial_report_template.py L140–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L140-L162) `sync_financial_report_templates`; [company.py L441–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L441-L445) `<module>`; [update_account_categories_for_existing_accounts.py L14–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v16_0/update_account_categories_for_existing_accounts.py#L14-L20) `<module>`; [chart_of_accounts.py L102–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L102-L134) `get_chart`
 
 ---
 
 <a id="e-acc-budget-288"></a>
 
-### E-ACC-BUDGET-288 · Import categories first
+### E-ACC-BUDGET-288 · Import account categories and collect template files
 
 `automation` · trigger `called-by:_sync_templates_for` · applies to Financial Report Template · confidence high
 
-For each registered application module with a financial template directory, import its shared category file if present. Skip empty lists and missing or already known names. Construct Account Category records using the supplied category names and bulk insert new records, suppressing repeated names within the file. Collect template files whose JSON basename matches the containing subdirectory, without explicit sorting.
+For each module of an installed application that has a `financial_report_template` directory, the system first imports the module's `account_categories.json` file when it exists. Entries without a category name and names that already exist as an Account Category (or were already seen in the file) are skipped; the others are bulk inserted with all the values the file supplies, named by the category name. Existing categories are never updated. It then collects every subdirectory that holds a JSON file of the same name as the subdirectory, in the order the file system lists them.
 
 **Conditions**
 
-- For each registered application module with a financial template directory, import its shared category file if present.
+- The module has a `financial_report_template` directory.
+
+**Edge cases**
+
+- Categories are imported even when the directory holds no template file.
 
 **Evidence** [financial_report_template.py L165–181](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L165-L181) `_sync_templates_for`; [account_category.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L10-L10) `<module>`; [account_category.py L59–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L59-L96) `<module>`
 
@@ -929,11 +886,11 @@ For each registered application module with a financial template directory, impo
 
 `automation` · trigger `called-by:_sync_templates_for` · applies to Financial Report Template · confidence high
 
-Without collected files return before changing flags. Set the import flag, parse each file and check existence by template name. Only absent templates are inserted with mandatory checks, permissions and validation bypass flags. Reset the import flag to false after the loop.
+When no template file was collected, the system returns without touching any flag. Otherwise it sets the import flag (`in_import`), reads each file and takes the template name from its `name` value. A Financial Report Template that does not yet exist under that name is inserted with the flags that skip the mandatory check, the permission check and validation; an existing one is left unchanged, even if the file is newer. After the loop the import flag is set to false.
 
 **Conditions**
 
-- Without collected files return before changing flags.
+- At least one template file was collected.
 
 **Porting notes**
 
@@ -949,7 +906,7 @@ Without collected files return before changing flags. Set the import flag, parse
 
 `validation` · trigger `validate` · applies to Financial Report Template · confidence high
 
-Issues carry an optional row index and details defaulting to an empty mapping. Append warnings and errors independently when merging, preserving order. Only errors affect validity. Prefix truthy row numbers, escape rendered issue strings, separate messages by double breaks and show orange warnings first.
+Each validation issue carries a message, an optional row number and a details mapping that defaults to empty. Merging two results appends the errors and the warnings of the second after those of the first, and only errors make a result invalid. When the result is presented, an issue with a row number is prefixed with that row number, every text is HTML-escaped and texts are separated by blank lines. Warnings are shown first as an orange message, and then any errors are raised together as one refusal.
 
 **Conditions**
 
@@ -957,11 +914,15 @@ Issues carry an optional row index and details defaulting to an empty mapping. A
 
 **Refused when**
 
-- A nonempty rendered error list blocks processing and displays all escaped errors.
+- At least one error was collected: the save or report is refused and all error texts are shown together.
 
-**Evidence** [financial_report_validation.py L81–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L81-L91) `ValidationIssue.__post_init__`; [financial_report_validation.py L93–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L93-L96) `ValidationIssue.__str__`; [financial_report_validation.py L105–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L105-L106) `ValidationResult.is_valid`; [financial_report_validation.py L109–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L109-L110) `ValidationResult.has_warnings`; [financial_report_validation.py L113–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L113-L114) `ValidationResult.error_count`; [financial_report_validation.py L117–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L117-L118) `ValidationResult.warning_count`; [financial_report_validation.py L120–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L120-L123) `ValidationResult.merge`; [financial_report_validation.py L125–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L125-L127) `ValidationResult.add_error`; [financial_report_validation.py L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L129-L131) `ValidationResult.add_warning`; [financial_report_validation.py L133–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L133-L142) `ValidationResult.notify_user`
+**Edge cases**
 
-**Tests cited** `TestAccountFilter.test_error_message_labels_and_escapes_field`, `TestLineReferenceNames.test_invalid_reference_code_is_escaped`
+- None of the template checks in this version adds a warning.
+
+**Evidence** [financial_report_validation.py L81–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L81-L91) `ValidationIssue.__post_init__`; [financial_report_validation.py L93–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L93-L96) `ValidationIssue.__str__`; [financial_report_validation.py L105–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L105-L106) `ValidationResult.is_valid`; [financial_report_validation.py L109–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L109-L110) `ValidationResult.has_warnings`; [financial_report_validation.py L113–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L113-L114) `ValidationResult.error_count`; [financial_report_validation.py L117–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L117-L118) `ValidationResult.warning_count`; [financial_report_validation.py L120–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L120-L123) `ValidationResult.merge`; [financial_report_validation.py L125–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L125-L127) `ValidationResult.add_error`; [financial_report_validation.py L129–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L129-L131) `ValidationResult.add_warning`; [financial_report_validation.py L133–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L133-L142) `ValidationResult.notify_user`; [financial_report_validation.py L339–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L339-L377) `CalculationFormulaValidator.validate`
+
+**Tests cited** `TestAccountFilter.test_error_message_labels_and_escapes_field`, `TestLineReferenceNames.test_invalid_reference_code_is_escaped`, `TestLineReferenceNames.test_invalid_reference_code_is_escaped`
 
 ---
 
@@ -971,7 +932,7 @@ Issues carry an optional row index and details defaulting to an empty mapping. A
 
 `validation` · trigger `validate` · applies to Financial Report Template · confidence high
 
-Skip blank references. Require an ASCII letter first followed only by ASCII letters, digits or underscores. Reject language keywords and names of shared formula functions after syntax passes. Independently record each exact code, including invalid ones, for case-sensitive duplicate checking.
+Rows without a reference code are skipped. A reference code must start with an ASCII letter and continue with ASCII letters, digits or underscores only. A code that passes this syntax test is still refused when it is a Python language keyword or the name of one of the shared formula functions (`FORMULA_FUNCTIONS`). Independently of those two tests, a row whose code, compared with case, was already used by an earlier row gets a duplicate error.
 
 **Conditions**
 
@@ -979,13 +940,17 @@ Skip blank references. Require an ASCII letter first followed only by ASCII lett
 
 **Refused when**
 
-- Invalid syntax reports the row and required identifier format.
-- A reserved code is refused with the offending name.
-- Every repeated code yields a duplicate error for its row.
+- A code with invalid syntax is refused, naming the row and the required format.
+- A reserved code is refused, naming it.
+- Each second or later use of the same code is refused as a duplicate on that row.
+
+**Edge cases**
+
+- Names of other built-in functions that are not in the shared list are accepted as reference codes.
 
 **Evidence** [financial_report_validation.py L185–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L185-L225) `TemplateStructureValidator._validate_reference_codes`; [financial_report_validation.py L19–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L19-L29) `<module>`
 
-**Tests cited** `TestLineReferenceNames.test_plain_codes_are_accepted`, `TestLineReferenceNames.test_hyphen_is_rejected`, `TestLineReferenceNames.test_python_keyword_is_rejected`, `TestLineReferenceNames.test_formula_function_name_is_rejected`, `TestLineReferenceNames.test_invalid_reference_code_is_escaped`
+**Tests cited** `TestLineReferenceNames.test_plain_codes_are_accepted`, `TestLineReferenceNames.test_hyphen_is_rejected`, `TestLineReferenceNames.test_python_keyword_is_rejected`, `TestLineReferenceNames.test_formula_function_name_is_rejected`, `TestLineReferenceNames.test_invalid_reference_code_is_escaped`, `TestLineReferenceNames.test_hyphen_is_rejected`
 
 ---
 
@@ -1066,6 +1031,11 @@ Start each unvisited graph key with an empty traversal path. Mark nodes active o
 
 - A circular chain blocks validation and identifies the closed path.
 
+**Edge cases**
+
+- Every cycle found during the traversal adds its own error, without a row number.
+- Codes that have no dependencies of their own are not traversal nodes and end a path.
+
 **Evidence** [financial_report_validation.py L284–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L284-L328) `DependencyValidator._validate_circular_dependencies`; [financial_report_validation.py L298–322](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L298-L322) `DependencyValidator._validate_circular_dependencies.dfs`
 
 **Tests cited** `TestDependencyResolver.test_detect_circular_dependency`
@@ -1108,6 +1078,7 @@ Only calculated rows enter this check. Trim string formulas and substitute empty
 **Edge cases**
 
 - During a report run the known codes are only those of lines already computed, and issues are logged rather than shown.
+- Parentheses in the wrong order pass the count and are caught only by the trial evaluation.
 
 **Evidence** [financial_report_validation.py L337–366](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L337-L366) `CalculationFormulaValidator.validate`; [financial_report_validation.py L379–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L379-L383) `CalculationFormulaValidator._preprocess_formula`; [financial_report_validation.py L386–387](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L386-L387) `CalculationFormulaValidator._are_parentheses_balanced`
 
@@ -1144,7 +1115,7 @@ For a structurally eligible calculation assign every available code a floating o
 
 `validation` · trigger `validate, and called-by:FilterExpressionParser.build_condition when a report or account preview runs` · applies to Financial Report Template · confidence high
 
-Use supplied nonempty allowed columns or the Account metadata's valid columns. Ordinary row validation skips non-account sources. Direct filter validation always parses the expression as JSON and applies recursive structure checks, passing the advanced flag through. Record the first structure problem as a labeled row issue.
+The account filter check uses the supplied set of allowed columns when one is given and non-empty, and otherwise the valid columns of the Account document type. The per-row entry point skips rows whose data source is not Account Data, while the direct filter check does not look at the data source. The direct check reads the formula as JSON and applies the recursive structure checks, passing on the row's `advanced_filtering` flag. A structure problem (only the first one found) or a JSON parse failure becomes one error on the row, prefixed with the account filter label.
 
 **Conditions**
 
@@ -1152,10 +1123,14 @@ Use supplied nonempty allowed columns or the Account metadata's valid columns. O
 
 **Refused when**
 
-- Malformed JSON reports the parser error under the account filter label.
-- Invalid structure reports its first reason for the row.
+- Text that is not valid JSON is reported as an invalid format with the parser's reason.
+- An invalid structure is reported with its first reason for the row.
 
-**Evidence** [financial_report_validation.py L409–411](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L409-L411) `AccountFilterValidator.__init__`; [financial_report_validation.py L413–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L413-L418) `AccountFilterValidator.validate`; [financial_report_validation.py L420–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L420-L457) `AccountFilterValidator.validate_filter`
+**Edge cases**
+
+- The check parses the formula as JSON, while the query is later built by reading it as a Python literal; a filter containing JSON true, false or null passes this check and then fails to build, which is only logged.
+
+**Evidence** [financial_report_validation.py L409–411](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L409-L411) `AccountFilterValidator.__init__`; [financial_report_validation.py L413–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L413-L418) `AccountFilterValidator.validate`; [financial_report_validation.py L420–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L420-L457) `AccountFilterValidator.validate_filter`; [financial_report_validation.py L499–503](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L499-L503) `AccountFilterValidator._validate_filter_structure`; [financial_report_engine.py L859–864](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L859-L864) `FilterExpressionParser.build_condition`
 
 **Tests cited** `TestAccountFilter.test_validate_filter_enforces_allow_list_without_data_source`, `TestAccountFilter.test_validate_gate_still_opts_out_for_non_account_data`, `TestAccountFilter.test_error_message_labels_and_escapes_field`
 
@@ -1180,6 +1155,10 @@ A list must contain exactly field, operator and value. Field and operator must b
 - Unknown fields are identified as invalid Account columns.
 - Unknown operators are refused by name.
 - A scalar membership argument requires a list.
+
+**Edge cases**
+
+- The value of an operator other than in and not in is not type-checked here; a wrong shape shows up only when the query is built.
 
 **Evidence** [financial_report_validation.py L459–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L459-L484) `AccountFilterValidator._validate_filter_structure`; [operator_map.py L138–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/operator_map.py#L138-L161) `<module>`
 
@@ -1218,7 +1197,7 @@ For a dictionary require a single key matching and or or after lowercasing. Its 
 
 `permission` · trigger `called-by:FormulaValidator._validate_custom_api on save, and RowProcessor._validate_api_rows and RowProcessor._process_api_row when a report runs` · applies to Financial Report Template · confidence high
 
-Before importing any custom method require a string exactly matching an installed application's current `financial_report_template_methods` registration. Resolve it, enforce framework whitelisting and require GET among allowed methods, treating missing method metadata as empty. Return the callable on success. Registration and verb errors escape the path and include a supplied nonzero row index.
+Before a custom method path is imported, it must be a string that exactly equals a path registered by an installed application in the `financial_report_template_methods` hook; the hook list is read at each check. The system then resolves the method, applies the framework's whitelist check (which also refuses a guest user unless the method allows guests) and requires GET among the method's allowed HTTP verbs, treating a method with no verb record as allowing none. On success the callable is returned. The registration and GET refusals quote the escaped path and are prefixed with the template row number when the caller passes a non-zero one.
 
 **Conditions**
 
@@ -1234,7 +1213,7 @@ Before importing any custom method require a string exactly matching an installe
 - A non-whitelisted method fails the framework permission check.
 - A registered method lacking GET permission is refused as an unsupported method.
 
-**Evidence** [financial_report_validation.py L32–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L32-L58) `get_valid_api_method`; [financial_report_validation.py L61–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L61-L62) `is_registered_api_method`; [financial_report_validation.py L65–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L65-L69) `throw_api_method_error`; [hooks.py L827–827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L827-L827) `<module>`
+**Evidence** [financial_report_validation.py L32–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L32-L58) `get_valid_api_method`; [financial_report_validation.py L61–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L61-L62) `is_registered_api_method`; [financial_report_validation.py L65–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L65-L69) `throw_api_method_error`; [hooks.py L827–827](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L827-L827) `<module>`; [__init__.py L493–504](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L493-L504) `is_whitelisted`
 
 **Tests cited** `TestCustomAPIValidation.test_get_valid_api_method`, `TestCustomAPIValidation.test_unregistered_get_method_is_rejected`, `TestCustomAPIValidation.test_registration_is_checked_before_import`, `TestCustomAPIValidation.test_registration_needs_exact_path`, `TestCustomAPIValidation.test_malformed_paths_are_rejected`, `TestCustomAPIValidation.test_request_cannot_register_method`
 
@@ -1356,7 +1335,15 @@ Each refresh clears the tree and queries filtered accounts with company and acco
 
 - Each refresh clears the tree and queries filtered accounts with company and account rows.
 
-**Evidence** [financial_report_template.js L221–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.js#L221-L285) `<module>`
+**Refused when**
+
+- The account preview is refreshed while no company is chosen: the server method `get_filtered_accounts` refuses the request and says that a company is required.
+
+**Edge cases**
+
+- The first refresh runs as soon as the dialog is shown, even when the user has no default company; the server then refuses the request because a company is required.
+
+**Evidence** [financial_report_template.js L221–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.js#L221-L285) `<module>`; [financial_report_engine.py L1043–1046](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1043-L1046) `get_filtered_accounts`; [financial_report_template.js L150–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.js#L150-L219) `<module>`
 
 ---
 
@@ -1366,9 +1353,9 @@ Each refresh clears the tree and queries filtered accounts with company and acco
 
 `data-model` · trigger `metadata` · applies to Bisect Accounting Statements, Bisect Nodes, Budget, Dunning, Budget Account, Process Statement Of Accounts Customer, Subscription Invoice, Subscription Plan Detail, Subscription Settings · confidence high
 
-Several definitions set form-level flags. Bisect Accounting Statements and Bisect Nodes are marked `read_only` and open in the List view. Budget sets `allow_import`, so records can be data imported. Dunning sets `allow_events_in_timeline`. Budget Account, Process Statement Of Accounts Customer, Subscription Invoice, Subscription Plan Detail and Subscription Settings set `quick_entry`.
+Several definitions set form-level flags. Bisect Accounting Statements and Bisect Nodes are marked `read_only` and open in the List view. Budget sets `allow_import`, so records can be data imported. Dunning sets `allow_events_in_timeline`. Budget Account, Process Statement Of Accounts Customer, Subscription Invoice, Subscription Plan Detail and Subscription Settings set `quick_entry`. Bisect Accounting Statements also sets `hide_toolbar`.
 
-**Evidence** [bisect_accounting_statements.json L191–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json#L191-L191) `<module>`; [bisect_accounting_statements.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json#L5-L5) `<module>`; [bisect_nodes.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_nodes/bisect_nodes.json#L5-L5) `<module>`; [bisect_nodes.json L94–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_nodes/bisect_nodes.json#L94-L94) `<module>`; [budget.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.json#L3-L3) `<module>`; [dunning.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.json#L3-L3) `<module>`; [budget_account.json L38–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget_account/budget_account.json#L38-L38) `<module>`; [process_statement_of_accounts_customer.json L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts_customer/process_statement_of_accounts_customer.json#L50-L50) `<module>`; [subscription_invoice.json L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_invoice/subscription_invoice.json#L39-L39) `<module>`; [subscription_plan_detail.json L36–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan_detail/subscription_plan_detail.json#L36-L36) `<module>`; [subscription_settings.json L76–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_settings/subscription_settings.json#L76-L76) `<module>`; [bisect_accounting_statements.py L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L1-L18) `<module>`
+**Evidence** [bisect_accounting_statements.json L191–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json#L191-L191) `<module>`; [bisect_accounting_statements.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json#L5-L5) `<module>`; [bisect_nodes.json L5–5](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_nodes/bisect_nodes.json#L5-L5) `<module>`; [bisect_nodes.json L94–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_nodes/bisect_nodes.json#L94-L94) `<module>`; [budget.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.json#L3-L3) `<module>`; [dunning.json L3–3](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.json#L3-L3) `<module>`; [budget_account.json L38–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget_account/budget_account.json#L38-L38) `<module>`; [process_statement_of_accounts_customer.json L50–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts_customer/process_statement_of_accounts_customer.json#L50-L50) `<module>`; [subscription_invoice.json L39–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_invoice/subscription_invoice.json#L39-L39) `<module>`; [subscription_plan_detail.json L36–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan_detail/subscription_plan_detail.json#L36-L36) `<module>`; [subscription_settings.json L76–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_settings/subscription_settings.json#L76-L76) `<module>`; [bisect_accounting_statements.py L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L1-L18) `<module>`; [bisect_accounting_statements.json L169–169](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json#L169-L169) `<module>`
 
 ---
 
@@ -1402,29 +1389,22 @@ The report engine names each column segment by the prefix `seg_` followed by the
 
 `state` · trigger `api:erpnext.accounts.doctype.bisect_accounting_statements.bisect_accounting_statements.BisectAccountingStatements.build_tree` · applies to Bisect Accounting Statements, Bisect Nodes · confidence medium
 
-The rebuild request deletes every Bisect Nodes record and builds the new tree before the investigation is saved, so the date order check of the save happens only after the tree is built. The text format is guessed from `from_date` and used to parse both `from_date` and `to_date`. Only the `algorithm` values BFS and DFS build nodes. The current node is the first record found without a `root`, and the node tables are shared by all users of this single settings record.
+The rebuild request `build_tree` (POST only) first deletes every Bisect Nodes record. It guesses the text format from `from_date`, parses both `from_date` and `to_date` with it, and builds the tree breadth-first when `algorithm` is BFS or depth-first when it is DFS; any other value builds nothing. It then takes the first node without a `root` as `current_node`, copies the header dates into `current_from_date` and `current_to_date`, runs both reports for the whole range and saves the settings record. The result is not written to the root node and the root is not marked generated, so moving up to the root later runs the reports again. The date order check of the save therefore happens only after the tree has been built.
+
+**Refused when**
+
+- A value of `algorithm` other than BFS or DFS builds no node, and taking the first parentless node then fails.
 
 **Edge cases**
 
-- If `from_date` is after `to_date`, halving a negative day span can create a child with the same negative span again, so the build may never finish before validation is reached.
+- If `from_date` is after `to_date`, halving a negative day span can create a child with a negative span again, so the build may never finish before validation is reached.
+- The node records and the single settings record are shared, so a rebuild by one user discards the tree another user is navigating.
 
 **Porting notes**
 
 - Validate the date order before building, and keep the tree per investigation.
 
-**Evidence** [bisect_accounting_statements.py L124–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L124-L146) `BisectAccountingStatements.build_tree`; [bisect_accounting_statements.py L59–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L59-L82) `BisectAccountingStatements.bfs`; [bisect_accounting_statements.py L40–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L40-L46) `BisectAccountingStatements.validate_dates`
-
----
-
-<a id="e-acc-budget-314"></a>
-
-### E-ACC-BUDGET-314 · Navigation is a saving POST request
-
-`state` · trigger `api:erpnext.accounts.doctype.bisect_accounting_statements.bisect_accounting_statements.BisectAccountingStatements.bisect_left, bisect_right, move_up` · applies to Bisect Accounting Statements · confidence high
-
-The three navigation requests `bisect_left`, `bisect_right` and `move_up` accept only POST. Each successful move saves the investigation, so the save validations of the document, including the date order check, apply to it again. A request that finds no destination shows a message and saves nothing.
-
-**Evidence** [bisect_accounting_statements.py L187–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L187-L227) `BisectAccountingStatements.bisect_left`; [bisect_accounting_statements.py L201–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L201-L213) `BisectAccountingStatements.bisect_right`; [bisect_accounting_statements.py L215–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L215-L227) `BisectAccountingStatements.move_up`
+**Evidence** [bisect_accounting_statements.py L124–146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L124-L146) `BisectAccountingStatements.build_tree`; [bisect_accounting_statements.py L59–82](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L59-L82) `BisectAccountingStatements.bfs`; [bisect_accounting_statements.py L40–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L40-L46) `BisectAccountingStatements.validate_dates`; [bisect_accounting_statements.py L148–160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py#L148-L160) `BisectAccountingStatements.get_report_summary`
 
 ---
 
@@ -1434,7 +1414,7 @@ The three navigation requests `bisect_left`, `bisect_right` and `move_up` accept
 
 `state` · trigger `api:erpnext.accounts.doctype.budget.budget.revise_budget` · applies to Budget · confidence high
 
-The revision request `revise_budget` cancels a submitted budget first, then inserts a draft copy that names the old budget in `revision_of`. The copy is a new record with `revision_of` set, so the check that actual spending does not exceed the new amount is skipped on its insert. The overlap check still counts every other budget with document status below 2, so copying a budget that is still a draft collides with the original and is refused.
+The revision request `revise_budget` cancels a submitted budget first, then inserts a draft copy that names the old budget in `revision_of` and returns the new name (see [E-ACC-BUDGET-102](/kb/rules/e-acc-budget-1/#e-acc-budget-102)). The copy is a new record with `revision_of` set, so the check that actual spending does not exceed the new amount is skipped on its insert, but it applies again when the draft is later saved or submitted ([E-ACC-BUDGET-093](/kb/rules/e-acc-budget-1/#e-acc-budget-093)). The overlap check counts every other budget with document status below 2, so copying a budget that is still a draft collides with the original and is refused.
 
 **Refused when**
 
@@ -1473,34 +1453,6 @@ The callable method `get_dunning_letter_text` fills `body_text`, `closing_text` 
 A period figure of an account is chosen by the row balance type: Opening Balance gives `opening`, Closing Balance gives `closing`, Period Movement (Debits - Credits) gives `movement`, and any other value gives 0.0. When values are listed in period order, a period for which the account has no entry gives 0.0.
 
 **Evidence** [financial_report_engine.py L60–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L60-L67) `PeriodValue.get_value`; [financial_report_engine.py L93–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L93-L97) `AccountData.get_ordered_values`
-
----
-
-<a id="e-acc-budget-318"></a>
-
-### E-ACC-BUDGET-318 · Sign reversal works on a copy
-
-`calculation` · trigger `report:financial statement` · applies to Financial Report Template · confidence high
-
-For an account row with `reverse_sign` set, the engine copies each account's data, including every period value, and negates `opening`, `closing` and `movement`; a zero stays 0.0. The original data is unchanged, so other rows using the same account are not affected.
-
-**Evidence** [financial_report_engine.py L112–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L112-L125) `AccountData.copy`; [financial_report_engine.py L423–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L423-L431) `DataCollector.collect_all_data`; [financial_report_engine.py L121–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L121-L125) `AccountData.reverse_values`
-
----
-
-<a id="e-acc-budget-319"></a>
-
-### E-ACC-BUDGET-319 · Accumulated values filter rewrites period figures
-
-`calculation` · trigger `report:financial statement` · applies to Financial Report Template · confidence high
-
-When the report filter `accumulated_values` is absent, the fetched figures are left as they are. When it is true, the opening balance of each period is added to its `movement`. When it is present and false, the opening balance is subtracted from its `closing`.
-
-**Formula**
-
-accumulated: movement = movement + opening; otherwise: closing = closing - opening
-
-**Evidence** [financial_report_engine.py L102–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L102-L109) `AccountData.accumulate_values`; [financial_report_engine.py L722–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L722-L732) `<module>`
 
 ---
 
@@ -1567,34 +1519,23 @@ The engine loads the template named by `report_template` and refuses a disabled 
 
 `calculation` · trigger `report:financial statement` · applies to Financial Report Template · confidence high
 
-For a Fiscal Year basis the range runs from the earliest start to the latest end of the fiscal years lying within the two chosen years; otherwise it runs from `period_start_date` to `period_end_date`. `periodicity` Yearly, Half-Yearly, Quarterly or Monthly steps by 12, 6, 3 or 1 months. Each bucket ends one day before the next step, capped at the range end, and the next starts the following day. A Monthly date range aligns the first bucket to the calendar month end. The bucket key is the abbreviated month and year of its end date in lower case, with the day appended if that key is already used.
+For a Fiscal Year basis the range runs from the earliest start to the latest end of all fiscal years lying within the two chosen years; otherwise it runs from `period_start_date` to `period_end_date`. `periodicity` Yearly, Half-Yearly, Quarterly or Monthly steps by 12, 6, 3 or 1 months. Each bucket ends one day before the next step, capped at the range end, and the next starts the following day. A Monthly date range aligns the first bucket to the calendar month end. The start and end of each bucket are looked up as fiscal years of the company. The bucket key is the abbreviated month and year of its end date in lower case, with the day appended if that key is already used. The column label of a Monthly report is the month and year; a Yearly label is the year, or the two years joined by a hyphen when start and end differ; Half-Yearly and Quarterly labels are the first and last month joined by a hyphen.
 
 **Refused when**
 
-- The fiscal year bounds cannot be established: both years are reported as mandatory.
+- The fiscal year bounds cannot be established for a Fiscal Year basis: both years are reported as mandatory.
 - The end of the range of years is before its start.
+- A Date Range basis without both dates is refused.
+- A From date later than the To date is refused.
+- A bucket date that falls in no usable fiscal year of the company is refused by the fiscal year lookup.
 
 **Edge cases**
 
 - The filter check does not require `periodicity`, and the step lookup has no default for a missing value.
+- The search for fiscal years between the chosen ones is not limited to the company or to enabled years.
+- Choosing an end year earlier than the start year matches no year, so the mandatory message is the one shown.
 
-**Evidence** [financial_statements.py L209–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L209-L283) `get_period_list`; [financial_statements.py L272–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L272-L278) `get_period_list`; [financial_statements.py L318–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L318-L334) `get_fiscal_year_data`; [financial_report_engine.py L290–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L290-L299) `FinancialReportEngine._initialize_context`
-
----
-
-<a id="e-acc-budget-325"></a>
-
-### E-ACC-BUDGET-325 · Account rows collect balances and reference totals
-
-`calculation` · trigger `report:financial statement` · applies to Financial Report Template · confidence medium
-
-Only rows with data source Account Data request balances. Each row's account filter selects enabled, non-group accounts, restricted to the company when one is given, ordered by account name; a row whose filter yields no condition gets no accounts. If no row yields an account, nothing is fetched. Totals per period, using the row balance type and sign, are kept only for rows that have a `reference_code`; accounts without fetched data are skipped.
-
-**Edge cases**
-
-- The same account named by two rows is fetched once and contributes to each row.
-
-**Evidence** [financial_report_engine.py L317–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L317-L328) `FinancialReportEngine.collect_financial_data`; [financial_report_engine.py L369–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L369-L386) `DataCollector.__init__`; [financial_report_engine.py L388–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L388-L440) `DataCollector.collect_all_data`; [financial_report_engine.py L456–474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L456-L474) `DataCollector._parse_account_filter`
+**Evidence** [financial_statements.py L209–283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L209-L283) `get_period_list`; [financial_statements.py L304–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L304-L318) `get_fiscal_year_data`; [financial_statements.py L321–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L321-L326) `validate_fiscal_year`; [financial_statements.py L329–333](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L329-L333) `validate_dates`; [financial_statements.py L341–350](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L341-L350) `get_label`; [utils.py L35–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/utils.py#L35-L43) `validate_date_range`; [financial_report_engine.py L290–299](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L290-L299) `FinancialReportEngine._initialize_context`
 
 ---
 
@@ -1612,25 +1553,25 @@ The engine computes rows in the order given by the dependency resolver, after fi
 
 <a id="e-acc-budget-327"></a>
 
-### E-ACC-BUDGET-327 · Formatting, growth view and chart
+### E-ACC-BUDGET-327 · Order of formatting, growth view and chart
 
 `report` · trigger `report:financial statement` · applies to Financial Report Template · confidence high
 
-Formatting turns the computed rows into display rows and columns. Only the `selected_view` value Growth then transforms the display values; any other value leaves them. The chart uses rows marked `include_in_charts` whose source is not Blank Line, Column Break or Section Break. With no such row the chart is empty; otherwise each row gives one value per period rounded to 2 places, 0.0 where it has none.
+Formatting turns the computed rows into display rows and columns. Only the `selected_view` value Growth then transforms the display values; any other value leaves them. The chart is generated after that step; its content is stated in [E-ACC-BUDGET-372](/kb/rules/e-acc-budget-4/#e-acc-budget-372).
 
-**Evidence** [financial_report_engine.py L336–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L336-L358) `FinancialReportEngine.format_report_data`; [financial_report_engine.py L1827–1850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1827-L1850) `ChartDataGenerator.generate`; [financial_report_engine.py L345–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L345-L352) `FinancialReportEngine.apply_view_transformation`; [financial_report_engine.py L354–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L354-L358) `FinancialReportEngine.generate_chart_data`
+**Evidence** [financial_report_engine.py L336–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L336-L358) `FinancialReportEngine.format_report_data`; [financial_report_engine.py L345–352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L345-L352) `FinancialReportEngine.apply_view_transformation`; [financial_report_engine.py L354–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L354-L358) `FinancialReportEngine.generate_chart_data`
 
 ---
 
 <a id="e-acc-budget-328"></a>
 
-### E-ACC-BUDGET-328 · Skip collection when no accounts are requested
+### E-ACC-BUDGET-328 · Which rows request balances and when collection is skipped
 
 `report` · trigger `report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)` · applies to Financial Report Template · confidence high
 
-The data collector returns an empty account data map, an empty summary and an empty account detail map, without querying balances, in two cases: no Account Data row registered a request, or all registered requests together matched no account.
+Only template rows whose `data_source` is Account Data register a balance request, each with its matched accounts, balance type, reference code and reverse sign setting. The data collector returns an empty account data map, an empty summary and an empty account detail map, without querying balances, when no row registered a request or all requests together matched no account.
 
-**Evidence** [financial_report_engine.py L388–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L388-L399) `DataCollector.collect_all_data`
+**Evidence** [financial_report_engine.py L317–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L317-L328) `FinancialReportEngine.collect_financial_data`; [financial_report_engine.py L377–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L377-L386) `DataCollector.add_account_request`; [financial_report_engine.py L388–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L388-L399) `DataCollector.collect_all_data`; [financial_report_engine.py L369–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L369-L375) `DataCollector.__init__`
 
 ---
 
@@ -1647,12 +1588,14 @@ Balances are fetched once for the concatenation of the accounts of all requests.
 - A period key that an account has no entry for counts as 0.0 in the total.
 - Two requests with the same reference code overwrite each other in the summary and the details; the later one wins.
 - No rounding is applied to the totals.
+- Negating a zero figure gives 0.0.
+- An account named by two rows is fetched once and contributes to each of them.
 
 **Formula**
 
 line total(period) = sum over matched accounts of value(account, period, balance type), with each value negated when reverse_sign is set
 
-**Evidence** [financial_report_engine.py L401–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L401-L442) `DataCollector.collect_all_data`; [financial_report_engine.py L93–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L93-L97) `AccountData.get_ordered_values`; [financial_report_engine.py L121–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L121-L125) `AccountData.reverse_values`
+**Evidence** [financial_report_engine.py L401–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L401-L442) `DataCollector.collect_all_data`; [financial_report_engine.py L93–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L93-L97) `AccountData.get_ordered_values`; [financial_report_engine.py L121–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L121-L125) `AccountData.reverse_values`; [financial_report_engine.py L112–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L112-L119) `AccountData.copy`
 
 ---
 
@@ -1838,6 +1781,10 @@ closing(p) = opening(p) + movement(p); opening(p+1) = closing(p)
 `calculation` · trigger `report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)` · applies to GL Entry, Account Closing Balance, Account · confidence high
 
 After the balances are rolled, the report filter `accumulated_values` rewrites each account. When the filter is absent, nothing changes. When it is truthy, each period's movement has that period's opening added, so the movement balance type shows the cumulative figure. When it is present and falsy, each period's closing has that period's opening subtracted, so the closing balance type shows only the period's movement. The opening value is never changed.
+
+**Formula**
+
+accumulated: movement = movement + opening; otherwise: closing = closing - opening
 
 **Evidence** [financial_report_engine.py L716–732](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L716-L732) `FinancialQueryBuilder._handle_balance_accumulation`; [financial_report_engine.py L102–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L102-L110) `AccountData.accumulate_values`
 
@@ -2036,9 +1983,9 @@ The method requires read permission on the given document type and fetches the d
 
 `report` · trigger `called-by:get_children_accounts` · applies to Account · confidence high
 
-Tree children are read with a permission-checked list query of records whose document status is below cancelled, excluding disabled ones unless `include_disabled` is set. Root nodes are records of the company with an empty parent; other nodes are selected by their parent only. Account nodes also carry root type, name, number, currency and freeze flag, and are sorted by the account sorting helper.
+Tree children for the account preview are read with a permission-checked list query of records with document status below 2. When the document type has a `disabled` column, disabled records are excluded unless `include_disabled` is set, in which case the flag is returned with each node. Root nodes (`is_root`) are the records of the given company with an empty parent; other nodes are selected only by their parent, without a company condition. Account nodes also carry root type, account name, number, currency and freeze flag, and root account nodes the report type. Accounts are then sorted: a name starting with a number sorts by name; at root level Balance Sheet accounts come first, then Asset first, Liability before Equity and Income before Expense; otherwise by name.
 
-**Evidence** [utils.py L1478–1517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1478-L1517) `get_children`; [financial_report_engine.py L1102–1104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1102-L1104) `get_children_accounts`
+**Evidence** [utils.py L1478–1517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1478-L1517) `get_children`; [financial_report_engine.py L1102–1104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1102-L1104) `get_children_accounts`; [financial_statements.py L599–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L599-L620) `sort_accounts`
 
 ---
 
@@ -2084,15 +2031,20 @@ Calculated lines that have a reference code are sorted so that each comes after 
 
 `report` · trigger `report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)` · applies to Financial Report Template · confidence high
 
-Before any line is processed, every Custom API line's method is authorized, so one rejected method stops the report before any custom method runs. Lines are then processed in dependency order, and finally sorted back by their row position (`idx`, a missing value counting as 0).
+The row processor starts with an empty store of values per reference code and builds the dependency resolver, which runs the circular dependency check. It takes the resolver's processing order, then checks every template row whose data source is Custom API, in template order, against the method authorisation, so that one rejected method stops the report before any custom method runs. Rows are processed in the resolver's order and finally sorted back by their row position (`idx`, a missing value counting as 0).
 
 **Refused when**
 
-- An unauthorized custom method refuses the whole report.
+- A circular formula dependency refuses the report while the processor is being built.
+- An unauthorized custom method refuses the whole report and names its row.
 
-**Evidence** [financial_report_engine.py L1141–1145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1141-L1145) `RowProcessor.__init__`; [financial_report_engine.py L1147–1164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1147-L1164) `RowProcessor.process_all_rows`; [financial_report_engine.py L1192–1195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1192-L1195) `RowProcessor._validate_api_rows`
+**Edge cases**
 
-**Tests cited** `TestCustomAPIValidation.test_report_checks_all_api_rows_before_calling_any`
+- [E-ACC-BUDGET-326](/kb/rules/e-acc-budget-3/#e-acc-budget-326) states the same ordering from the engine's side.
+
+**Evidence** [financial_report_engine.py L1141–1145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1141-L1145) `RowProcessor.__init__`; [financial_report_engine.py L1147–1164](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1147-L1164) `RowProcessor.process_all_rows`; [financial_report_engine.py L1192–1195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1192-L1195) `RowProcessor._validate_api_rows`; [financial_report_engine.py L1250–1257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1250-L1257) `DependencyResolver._validate_dependencies`
+
+**Tests cited** `TestCustomAPIValidation.test_report_checks_all_api_rows_before_calling_any`, `TestCustomAPIValidation.test_report_checks_all_api_rows_before_calling_any`
 
 ---
 
@@ -2114,13 +2066,13 @@ Each line's values depend on its data source. Account Data, Custom API and Calcu
 
 `report` · trigger `called-by:RowProcessor._process_single_row` · applies to Financial Report Template · confidence high
 
-An account line takes the collected totals and account details of its reference code; without a match it gets 0.0 per period and no details. When it has a reference code, its values become available to later formulas under that code.
+An Account Data line takes the totals and the account details that the data collection stored under its reference code; without a match it gets 0.0 per period and an empty set of details. The totals are not rounded here. When the line has a reference code, its values become available under that code to the formulas evaluated later.
 
 **Edge cases**
 
 - An Account Data line without a reference code shows zeros even if its filter matches accounts, because the collector stores totals only under reference codes.
 
-**Evidence** [financial_report_engine.py L1182–1190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1182-L1190) `RowProcessor._process_account_row`
+**Evidence** [financial_report_engine.py L1182–1190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1182-L1190) `RowProcessor._process_account_row`; [financial_report_engine.py L409–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L409-L440) `DataCollector.collect_all_data`
 
 ---
 
@@ -2130,7 +2082,7 @@ An account line takes the collected totals and account details of its reference 
 
 `integration` · trigger `called-by:RowProcessor._process_single_row` · applies to Financial Report Template · confidence high
 
-The method path is authorized again outside the error handler, so a rejected method stops the report. The method is then called with the report filters, the period list and the row. When the line has `reverse_sign`, every returned value is multiplied by -1. Any error during the call or the sign change is logged and replaced by 0.0 for every period. The values become available to formulas under the line's reference code, if it has one.
+The method path is authorized again outside the error handler, so a rejected method stops the report. The method is then called through the framework with the report filters (`filters`), the period list (`periods`) and the template row (`row`), and runs with the permissions of the user running the report. When the line has `reverse_sign`, every returned value is multiplied by -1. Any error raised by the call or by the sign change, including a permission error raised inside the method, is logged and replaced by 0.0 for every period. The values become available to formulas under the line's reference code, if it has one.
 
 **Refused when**
 
@@ -2138,11 +2090,12 @@ The method path is authorized again outside the error handler, so a rejected met
 
 **Edge cases**
 
-- The returned list is not rounded and its length is not checked.
+- The returned values are not rounded and their number is not checked against the number of periods; a shorter list leaves later periods without a value.
+- Without `reverse_sign`, a result that is not a list is not caught here and can make the later formatting fail.
 
-**Evidence** [financial_report_engine.py L1197–1219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1197-L1219) `RowProcessor._process_api_row`
+**Evidence** [financial_report_engine.py L1197–1219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1197-L1219) `RowProcessor._process_api_row`; [financial_report_engine.py L1679–1683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1679-L1683) `RowFormatterBase._get_period_value`
 
-**Tests cited** `TestCustomAPIValidation.test_engine_calls_valid_api_method`
+**Tests cited** `TestCustomAPIValidation.test_engine_calls_valid_api_method`, `TestCustomAPIValidation.test_engine_calls_valid_api_method`, `TestCustomAPIValidation.test_report_runs_registered_method`, `TestCustomAPIValidation.test_registered_method_runs_with_runner_permissions`
 
 ---
 
@@ -2157,8 +2110,10 @@ A calculated line is checked against the reference codes that already have value
 **Edge cases**
 
 - A formula naming a line that has no values yet, or a layout line, fails the trial evaluation and yields zeros.
+- A calculated line with an empty formula fails the trial evaluation, is logged and is 0.0 in every period.
+- The zeros of a rejected line are still offered to later formulas under its reference code.
 
-**Evidence** [financial_report_engine.py L1221–1228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1221-L1228) `RowProcessor._process_formula_row`; [financial_report_engine.py L1327–1331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1327-L1331) `FormulaCalculator.__init__`; [financial_report_engine.py L1333–1349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1333-L1349) `FormulaCalculator.evaluate_formula`
+**Evidence** [financial_report_engine.py L1221–1228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1221-L1228) `RowProcessor._process_formula_row`; [financial_report_engine.py L1327–1331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1327-L1331) `FormulaCalculator.__init__`; [financial_report_engine.py L1333–1349](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1333-L1349) `FormulaCalculator.evaluate_formula`; [financial_report_validation.py L389–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L389-L403) `CalculationFormulaValidator._test_formula_evaluation`; [financial_report_validation.py L379–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L379-L383) `CalculationFormulaValidator._preprocess_formula`
 
 **Tests cited** `TestFormulaCalculator.test_handle_invalid_reference_codes`
 
@@ -2174,18 +2129,200 @@ For each period, every available reference code is bound to its value in that pe
 
 **Settings**
 
-- The currency precision default, and failing that the number format, set the decimals; the System Settings rounding method sets how halves round.
+- The default `currency_precision`, and when it is unset the default `number_format`, set the number of decimals.
+- System Settings `rounding_method` sets how halves are rounded; when unset it is Banker's Rounding (legacy).
 
 **Edge cases**
 
 - Only calculated lines are rounded here.
+- A call to `round` inside a formula is the language's own rounding function, applied before the final rounding.
 
 **Formula**
 
 value(p) = round(evaluate(formula, p) * sign, currency precision)
 
-**Evidence** [financial_report_engine.py L1365–1378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1365-L1378) `FormulaCalculator._build_context`; [financial_report_engine.py L1351–1363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1351-L1363) `FormulaCalculator._evaluate_for_period`; [financial_report_engine.py L1335–1336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1335-L1336) `FormulaCalculator.evaluate_formula`; [financial_report_engine.py L1327–1331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1327-L1331) `FormulaCalculator.__init__`; [data.py L1242–1255](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1255) `rounded`; [utils.py L1328–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1328-L1334) `get_currency_precision`
+**Evidence** [financial_report_engine.py L1365–1378](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1365-L1378) `FormulaCalculator._build_context`; [financial_report_engine.py L1351–1363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1351-L1363) `FormulaCalculator._evaluate_for_period`; [financial_report_engine.py L1335–1336](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1335-L1336) `FormulaCalculator.evaluate_formula`; [financial_report_engine.py L1327–1331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1327-L1331) `FormulaCalculator.__init__`; [data.py L1242–1255](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1255) `rounded`; [utils.py L1328–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1328-L1334) `get_currency_precision`; [financial_report_validation.py L19–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_validation.py#L19-L29) `<module>`
 
-**Tests cited** `TestFormulaCalculator.test_handle_division_by_zero`, `TestFormulaCalculator.test_handle_missing_values`, `TestFormulaCalculator.test_handle_mismatched_period_data_lengths`
+**Tests cited** `TestFormulaCalculator.test_handle_division_by_zero`, `TestFormulaCalculator.test_handle_missing_values`, `TestFormulaCalculator.test_handle_mismatched_period_data_lengths`, `TestFormulaCalculator.test_handle_division_by_zero`, `TestFormulaCalculator.test_handle_missing_values`
+
+---
+
+<a id="e-acc-budget-361"></a>
+
+### E-ACC-BUDGET-361 · Choose layout and add account breakdown
+
+`report` · trigger `report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)` · applies to Financial Report Template · confidence high
+
+The formatter lays the lines out as a single table when no section has more than one column segment, and side by side otherwise. When account details were requested, each line that has account details is followed directly by one detail line per account, inside the same segment. This happens after the lines were hidden or shown, so detail lines are not filtered again.
+
+**Evidence** [financial_report_engine.py L1387–1399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1387-L1399) `DataFormatter.__init__`; [financial_report_engine.py L1432–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1432-L1444) `DataFormatter._expand_segments_with_details`; [financial_report_engine.py L1592–1593](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1592-L1593) `SegmentOrganizer.is_single_segment`
+
+---
+
+<a id="e-acc-budget-362"></a>
+
+### E-ACC-BUDGET-362 · Emit formatted rows and columns
+
+`report` · trigger `report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)` · applies to Financial Report Template · confidence high
+
+For each section, rows are formatted position by position up to the length of its longest segment, and every non-empty result is kept and given `_segment_info` with the number of segments and the period keys. The columns start from the standard financial statement columns, with values treated as accumulated when the `accumulated_values` filter is 1 or absent: an account column, hidden account name and account number columns, a hidden currency column when a company is given, and one Currency column per period. A Total column is added when the periodicity is not Yearly and the values are not accumulated. The columns are then shaped for the section with the most segments.
+
+**Edge cases**
+
+- The selected view is not passed to the column builder, so the Total column can also appear in the Growth view.
+
+**Evidence** [financial_report_engine.py L1401–1404](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1401-L1404) `DataFormatter.format_for_display`; [financial_report_engine.py L1406–1420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1406-L1420) `DataFormatter._format_rows`; [financial_report_engine.py L1422–1430](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1422-L1430) `DataFormatter._generate_columns`; [financial_report_engine.py L1595–1604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1595-L1604) `SegmentOrganizer.max_rows`; [financial_statements.py L857–950](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L857-L950) `get_columns`
+
+---
+
+<a id="e-acc-budget-363"></a>
+
+### E-ACC-BUDGET-363 · Attach line presentation flags
+
+`report` · trigger `called-by:SingleSegmentFormatter.format_row, MultiSegmentFormatter._add_segment_data` · applies to Financial Report Template · confidence high
+
+A formatted line carries these keys when the source line calls for them: `bold`, `italic` and `warn_if_negative` for the matching row checkboxes, `fieldtype` and `color` with surrounding whitespace removed when they are set, `is_detail` with the bullet `prefix` for a detail line, `is_blank_line` for a Blank Line, and `account_filters` with the trimmed formula for an Account Data line. A line without any of these gets no presentation keys.
+
+**Edge cases**
+
+- An Account Data line that was saved without a formula, which only a save that bypasses validation allows, has no text to trim and the formatting fails.
+
+**Evidence** [financial_report_engine.py L1489–1496](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1489-L1496) `FormattingEngine.get_formatting`; [financial_report_engine.py L1453–1487](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1453-L1487) `FormattingEngine.initialize_rules`; [financial_report_engine.py L1450–1451](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1450-L1451) `FormattingEngine.__init__`
+
+---
+
+<a id="e-acc-budget-364"></a>
+
+### E-ACC-BUDGET-364 · Split lines into sections
+
+`report` · trigger `report:Balance Sheet, Profit and Loss Statement, Cash Flow, Custom Financial Statement (when the report template filter is set)` · applies to Financial Report Template · confidence high
+
+Lines that should be shown are read in order. A Section Break closes the current section if it holds any line, and its display name labels the next section. Break lines themselves are not output here. The last section is added if it holds lines or if no section exists yet. Sections with fewer segments than the widest one are padded with empty segments.
+
+**Edge cases**
+
+- Of consecutive section breaks only the last label is used.
+- A trailing section break produces nothing when an earlier section exists; when the shown lines contain no other line at all, one empty section with that label is created.
+- A break line that is itself hidden does not split: a Section Break or Column Break marked `hidden_calculation`, or marked `hide_when_empty` (it has no values), is ignored.
+
+**Evidence** [financial_report_engine.py L1515–1545](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1515-L1545) `SegmentOrganizer._organize_into_sections`; [financial_report_engine.py L1502–1513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1502-L1513) `SegmentOrganizer.__init__`; [financial_report_engine.py L1606–1622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1606-L1622) `SegmentOrganizer._should_show_row`; [financial_report_engine.py L1236–1237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1236-L1237) `RowProcessor._process_section_break_row`
+
+---
+
+<a id="e-acc-budget-365"></a>
+
+### E-ACC-BUDGET-365 · Split a section into column segments
+
+`report` · trigger `called-by:SegmentOrganizer._organize_into_sections` · applies to Financial Report Template · confidence high
+
+Within a section each Column Break ends the current segment, if it has lines, and its display name labels the next one. A labelled section inserts a bold header line carrying the section label at the top of the first non-empty segment, and an empty spacer line at the top of every later non-empty segment so that rows stay aligned. A final segment is added if it has lines or if the section would otherwise have none.
+
+**Edge cases**
+
+- The header and spacer lines have no values, so their period cells are empty.
+- A labelled section with a single segment also gets the header line.
+- A segment label is taken from the Column Break before it even when that break ended no segment.
+
+**Evidence** [financial_report_engine.py L1547–1589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1547-L1589) `SegmentOrganizer._organize_into_segments`; [financial_report_engine.py L1679–1683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1679-L1683) `RowFormatterBase._get_period_value`
+
+---
+
+<a id="e-acc-budget-366"></a>
+
+### E-ACC-BUDGET-366 · Hide calculation-only and empty lines
+
+`report` · trigger `called-by:SegmentOrganizer._organize_into_sections` · applies to Financial Report Template · confidence high
+
+A Blank Line is always shown. Otherwise a line marked `hidden_calculation` is hidden. A line marked `hide_when_empty` is shown only if at least one of its numeric values has an absolute value greater than 0.01. All other lines are shown. Hidden lines were already computed and remain usable in formulas.
+
+**Edge cases**
+
+- A value of exactly 0.01 counts as empty.
+
+**Evidence** [financial_report_engine.py L1606–1622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1606-L1622) `SegmentOrganizer._should_show_row`
+
+---
+
+<a id="e-acc-budget-367"></a>
+
+### E-ACC-BUDGET-367 · Build the common cells of a line
+
+`report` · trigger `called-by:SingleSegmentFormatter.format_row, MultiSegmentFormatter._add_segment_data` · applies to Financial Report Template · confidence high
+
+A line's cells are: `account` (the account of the line, else its display name), `account_name` (the display name), `acc_name` and `acc_number` (the account name and number of the line, empty for template lines), `child_accounts` (the names of the accounts behind the line), `currency` (the company currency), `indent` (the indentation level, default 0), the filter values `period_start_date` and `period_end_date`, one value per period and `total`. A period without a value shows an empty text. The total stays 0 unless the `accumulated_values` filter equals 0; then it is the sum of the period values with no rounding, and for a line of field type Percent that sum divided by the number of periods.
+
+**Edge cases**
+
+- The total adds the period values of any line, including an opening or closing balance line.
+- When the report is filtered by fiscal year and the date filters are empty, the two date cells are empty.
+
+**Formula**
+
+total = sum of period values (non-numeric counting as 0); Percent lines: total = that sum / number of periods
+
+**Evidence** [financial_report_engine.py L1639–1677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1639-L1677) `RowFormatterBase._get_values`; [financial_report_engine.py L1679–1683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1679-L1683) `RowFormatterBase._get_period_value`; [financial_report_engine.py L1626–1629](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1626-L1629) `RowFormatterBase.__init__`; [financial_report_engine.py L304–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L304-L312) `FinancialReportEngine._initialize_context`
+
+---
+
+<a id="e-acc-budget-368"></a>
+
+### E-ACC-BUDGET-368 · Format a single-segment report
+
+`report` · trigger `called-by:DataFormatter._format_rows` · applies to Financial Report Template · confidence high
+
+With one segment, each output row is the common cells of the line at that position merged with its presentation flags; a position beyond the segment gives nothing. The base columns are used unchanged except that the account column is left-aligned.
+
+**Evidence** [financial_report_engine.py L1687–1698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1687-L1698) `SingleSegmentFormatter.format_row`; [financial_report_engine.py L1700–1705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1700-L1705) `SingleSegmentFormatter.get_columns`
+
+---
+
+<a id="e-acc-budget-369"></a>
+
+### E-ACC-BUDGET-369 · Format a side-by-side report
+
+`report` · trigger `called-by:DataFormatter._format_rows` · applies to Financial Report Template · confidence high
+
+With several segments, one output row holds the lines of all segments at the same position. Each cell key is prefixed with the segment identifier, and a map of per-segment cells and presentation flags is kept under `segment_values`. A segment with no line at that position gets an empty account cell and empty period cells and is marked blank.
+
+**Edge cases**
+
+- The empty account cell of a missing line is keyed with account before the segment identifier, the reverse of the order used for filled cells.
+- Presentation flags are stored only in the per-segment map, not in the prefixed cells.
+
+**Evidence** [financial_report_engine.py L1709–1719](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1709-L1719) `MultiSegmentFormatter.format_row`; [financial_report_engine.py L1742–1751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1742-L1751) `MultiSegmentFormatter._add_segment_data`; [financial_report_engine.py L1753–1758](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1753-L1758) `MultiSegmentFormatter._add_empty_segment`; [financial_report_engine.py L148–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L148-L149) `SegmentData.id`
+
+---
+
+<a id="e-acc-budget-370"></a>
+
+### E-ACC-BUDGET-370 · Build side-by-side columns
+
+`report` · trigger `called-by:DataFormatter._generate_columns` · applies to Financial Report Template · confidence high
+
+The base columns are repeated once per segment, each field name prefixed with the segment identifier. The account column is left-aligned and titled with the segment label, or with Account and the segment number counted from 1. When a segment has a label, its period column titles are prefixed with that label and a dash.
+
+**Edge cases**
+
+- The column set comes from the first section that has the most segments, so column break labels of other sections do not appear in any column title.
+- Only the account column and the period columns take the segment label; the other columns, including a Total column, keep their base titles.
+
+**Evidence** [financial_report_engine.py L1721–1740](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1721-L1740) `MultiSegmentFormatter.get_columns`; [financial_report_engine.py L1603–1604](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1603-L1604) `SegmentOrganizer.section_with_max_segments`
+
+---
+
+<a id="e-acc-budget-371"></a>
+
+### E-ACC-BUDGET-371 · Create account breakdown lines
+
+`report` · trigger `called-by:DataFormatter._expand_segments_with_details` · applies to Financial Report Template · confidence high
+
+For each account behind a line, in the order the account details are held, a detail line is created whose values are the account's figures of the line's balance type (`balance_type`) for each period; a reversed sign is already contained in them. Its account cell is the account and its label is the account number, a hyphen and the account name, or only the name when there is no number, each passed through translation. It is indented one level deeper than the parent, italic and not bold, and inherits the parent's field type, reverse sign, negative warning and hide-when-empty settings.
+
+**Edge cases**
+
+- A line without account details produces no detail lines.
+- Accounts whose balances are all zero still get a detail line, because detail lines are added after the hiding step.
+
+**Evidence** [financial_report_engine.py L1768–1790](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1768-L1790) `DetailRowBuilder.build`; [financial_report_engine.py L1792–1816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1792-L1816) `DetailRowBuilder._create_detail_row_object`; [financial_report_engine.py L90–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L90-L91) `AccountData.get_values_by_type`; [financial_report_engine.py L1432–1444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L1432-L1444) `DataFormatter._expand_segments_with_details`
 
 ---

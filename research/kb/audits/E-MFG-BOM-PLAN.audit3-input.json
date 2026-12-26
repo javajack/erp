@@ -1,0 +1,1899 @@
+{
+ "package": "E-MFG-BOM-PLAN",
+ "round": 3,
+ "population": {
+  "rules": 647,
+  "money_rules": 205,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-MFG-BOM-PLAN-227",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Deactivating or cancelling a BOM that is in use",
+   "kind": "validation",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "on_cancel; on_update_after_submit",
+   "statement": "When a BOM is inactive (cancelling first writes `is_active` = 0 and `is_default` = 0), the system refuses the operation if a row in BOM Item or BOM Operation with `docstatus` 1 names it as `bom_no` inside a BOM that is submitted and active. It also refuses if an active Subcontracting BOM uses it as `finished_good_bom`. An active BOM skips both checks. The checks run on every later save of an inactive submitted BOM, not only on the save that deactivates it.",
+   "conditions": [
+    "`is_active` is not set."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "An active submitted BOM uses this BOM in a component or operation row: deactivation or cancellation is refused because it is linked with other BOMs.",
+    "An active Subcontracting BOM has this BOM as its finished good BOM: refused, with a link to that record."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "BOM.validate_bom_links",
+     "start": 1513,
+     "end": 1544,
+     "anchors": [
+      "finished_good_bom",
+      "parenttype",
+      "is_active"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "BOM.on_cancel",
+     "start": 479,
+     "end": 484,
+     "anchors": [
+      "is_default",
+      "validate_bom_links"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "BOM.on_update_after_submit",
+     "start": 537,
+     "end": 539,
+     "anchors": [
+      "validate_bom_links"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/test_bom.py",
+     "symbol": "TestBOM.test_bom_used_in_another_boms_operation_cannot_be_deactivated"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-026",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Exploded material row properties",
+   "kind": "naming",
+   "applies_to": [
+    "BOM Explosion Item"
+   ],
+   "trigger": "validate",
+   "statement": "Exploded material rows are child records named by a random hash with changes tracked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.json",
+     "symbol": "<module>",
+     "start": 179,
+     "end": 179,
+     "anchors": [
+      "istable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 3,
+     "anchors": [
+      "autoname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.json",
+     "symbol": "<module>",
+     "start": 192,
+     "end": 192,
+     "anchors": [
+      "track_changes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_explosion_item/bom_explosion_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 34,
+     "anchors": [
+      "class BOMExplosionItem",
+      "BOMExplosionItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-062",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Production Plan raw material options",
+   "kind": "data-model",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "validate",
+   "statement": "On a Production Plan, including non stock items (`include_non_stock_items`), including subcontracted items (`include_subcontracted_items`) and `ignore_existing_ordered_qty` are all on by default. Despite its name, `ignore_existing_ordered_qty` when on means the projected quantity is deducted from the BOM requirement. Safety stock (`include_safety_stock`), minimum order quantity (`consider_minimum_order_qty`) and stock reservation (`reserve_stock`) are off. Raw material is received into the target warehouse (`for_warehouse`), while availability can be checked across an optional group warehouse (`raw_material_group_warehouse`). A hidden, read only list of warehouses (`warehouses`) is also kept.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.json",
+     "symbol": "<module>",
+     "start": 225,
+     "end": 243,
+     "anchors": [
+      "include_non_stock_items",
+      "include_subcontracted_items",
+      "ignore_existing_ordered_qty",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.json",
+     "symbol": "<module>",
+     "start": 319,
+     "end": 352,
+     "anchors": [
+      "for_warehouse",
+      "raw_material_group_warehouse",
+      "warehouses",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.json",
+     "symbol": "<module>",
+     "start": 441,
+     "end": 452,
+     "anchors": [
+      "consider_minimum_order_qty",
+      "reserve_stock",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "<module>",
+     "start": 53,
+     "end": 129,
+     "anchors": [
+      "class ProductionPlan",
+      "ProductionPlan"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-525",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Quantity still to request for a plan material row",
+   "kind": "calculation",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "called-by:ProductionPlan.make_material_request",
+   "statement": "For each plan material row the open quantity is the row `quantity` minus the already requested quantity (`requested_qty`) minus the draft request quantity converted into the row unit by dividing by `conversion_factor` (1 when missing or zero). The result is rounded to the precision of `quantity`. If it is positive and the row unit is marked as whole-number only, it is rounded up to the next integer. A row whose result is zero or less is skipped.",
+   "conditions": [],
+   "steps": [],
+   "formula": "open = round(quantity - requested_qty - (draft stock quantity) / (conversion_factor or 1), precision of quantity); if open > 0 and the unit is whole-number then open = ceil(open)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "`requested_qty` is not written by this action: when Material Requests that carry plan links are submitted (or cancelled) it is recalculated as the stock quantity of the submitted request lines divided by `conversion_factor` (1 when missing), and the plan status is recomputed."
+   ],
+   "porting_notes": [
+    "Rounding follows the framework system rounding method, which is the legacy banker rounding when none is configured."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "get_qty_to_request",
+     "start": 1751,
+     "end": 1761,
+     "anchors": [
+      "requested_qty",
+      "conversion_factor",
+      "must_be_whole_number",
+      "draft_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.make_material_request",
+     "start": 1244,
+     "end": 1246,
+     "anchors": [
+      "qty_to_request",
+      "draft_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/material_request/material_request.py",
+     "symbol": "update_plan_item_requested_qty",
+     "start": 643,
+     "end": 656,
+     "anchors": [
+      "requested_qty",
+      "docstatus",
+      "conversion_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/material_request/material_request.py",
+     "symbol": "update_production_plan_status",
+     "start": 632,
+     "end": 637,
+     "anchors": [
+      "set_status",
+      "db_set"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/material_request/material_request.py",
+     "symbol": "MaterialRequest.update_requested_qty_in_production_plan",
+     "start": 623,
+     "end": 629,
+     "anchors": [
+      "material_request_plan_item",
+      "production_plan"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "rounded",
+     "start": 1242,
+     "end": 1248,
+     "anchors": [
+      "rounding_method",
+      "get_system_settings"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_draft_request_in_another_unit_counts_in_plan_units"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_remaining_request_in_a_whole_number_unit_is_rounded_up"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_partial_material_request_keeps_the_plan_open_for_requests"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-337",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Design is complete when every planned item has its BOM",
+   "kind": "state",
+   "applies_to": [
+    "BOM Creator",
+    "BOM"
+   ],
+   "trigger": "called-by:get_status",
+   "statement": "All BOMs exist when every node the plan would build maps to an item and each of those items has a submitted BOM made from this design.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_plan.py",
+     "symbol": "BOMPlan.has_all_boms",
+     "start": 66,
+     "end": 68,
+     "anchors": [
+      "get_bom_node_ids",
+      "get_existing_boms"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_plan.py",
+     "symbol": "BOMPlan.get_existing_boms",
+     "start": 52,
+     "end": 64,
+     "anchors": [
+      "bom_creator"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-077",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Operations require the manufacturing setting",
+   "kind": "permission",
+   "applies_to": [
+    "BOM",
+    "BOM Creator"
+   ],
+   "trigger": "client",
+   "statement": "When operations and job cards are not enabled in Manufacturing Settings, a BOM without operations cannot turn them on, and a BOM Creator cannot turn on semi finished goods tracking; each shows a hint linking to the setting. Records that already have the option keep it editable.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "`enable_operations_and_job_cards` from Manufacturing Settings"
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "On the design form the tracking box is disabled only while it is unticked."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.js",
+     "symbol": "<module>",
+     "start": 273,
+     "end": 292,
+     "anchors": [
+      "enable_operations_and_job_cards",
+      "toggle_enable"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_creator.js",
+     "symbol": "<module>",
+     "start": 45,
+     "end": 68,
+     "anchors": [
+      "enable_operations_and_job_cards",
+      "track_semi_finished_goods"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-382",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "BOM Update Log validation: checks by update type and status reset",
+   "kind": "validation",
+   "applies_to": [
+    "BOM Update Log"
+   ],
+   "trigger": "validate",
+   "statement": "Every time a BOM Update Log is validated, the checks depend on its `update_type`. For `Replace BOM` the system checks, in this order, that both BOMs are given, that they differ, that the pair is compatible, and that the current BOM is not used by an operation of a BOM that tracks semi-finished goods. For any other type (that is, `Update Cost`) it only checks that no other cost update is in progress. When the checks pass, `status` is set to `Queued`, whatever it was before.",
+   "conditions": [
+    "The log is being saved or submitted; logs are normally created and submitted in one step by `create_bom_update_log`."
+   ],
+   "steps": [
+    "Branch on `update_type`.",
+    "Run the checks of that branch; any failure stops the save.",
+    "Set `status` to `Queued`."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py",
+     "symbol": "BOMUpdateLog.validate",
+     "start": 58,
+     "end": 67,
+     "anchors": [
+      "validate_boms_are_specified",
+      "validate_bom_cost_update_in_progress",
+      "Queued"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.py",
+     "symbol": "create_bom_update_log",
+     "start": 98,
+     "end": 114,
+     "anchors": [
+      "create_bom_update_log",
+      "submit"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_log/test_bom_update_log.py",
+     "symbol": "TestBOMUpdateLog.test_bom_update_log_validate"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-630",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Pending quantity still to be ordered per plan row",
+   "kind": "calculation",
+   "applies_to": [
+    "Production Plan",
+    "Work Order"
+   ],
+   "trigger": "onload of a submitted Production Plan; called-by: ProductionPlan.get_production_items, make_work_order_for_subassembly_items and prepare_data_for_sub_assembly_items",
+   "statement": "For every finished-good row and every sub-assembly row made In House, the pending quantity is the order quantity before process loss, left unrounded, less the committed quantity of the row's draft and submitted Work Orders with produced output credited (E-MFG-BOM-PLAN-626). Only the remainder is rounded up to a whole unit (when the row's stock unit requires it), so output already made is not ordered again because of rounding. The result is rounded to the Work Order `qty` precision and never below 0. No overproduction allowance is added. Subcontract and Material Request sub-assembly rows get no entry. The values become the quantities of the new Work Orders, and a row with a quantity of 0 or less gets none. They are also sent to the form of a submitted plan as `pending_work_order_qty`, and the form treats a row as still needing a Work Order only while its value is above 0.",
+   "conditions": [],
+   "steps": [
+    "Sum committed quantities including drafts, crediting produced output.",
+    "For each eligible row: base grossed up for planned loss without unit rounding.",
+    "Subtract the committed total of that row.",
+    "Round up for whole-number units, round to precision, floor at 0.",
+    "Return the values keyed by reference field and row name."
+   ],
+   "formula": "pending = max(0, round(roundup(unrounded quantity before loss - committed)))",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A draft Work Order reduces the pending quantity, so pressing the create button again does not duplicate it.",
+    "The sub-assembly creation step looks up the pending value for any row that is neither Subcontract nor Material Request, while only In House rows have one; a row with another or blank manufacturing type would fail on the lookup."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/work_order_quantities.py",
+     "symbol": "ProductionPlanWorkOrderQuantities.get_pending_quantities",
+     "start": 111,
+     "end": 142,
+     "anchors": [
+      "get_pending_quantities",
+      "credit_produced_qty",
+      "include_drafts"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.onload",
+     "start": 137,
+     "end": 141,
+     "anchors": [
+      "pending_work_order_qty",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.get_production_items",
+     "start": 996,
+     "end": 1028,
+     "anchors": [
+      "get_production_items",
+      "production_plan_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.make_work_order_for_subassembly_items",
+     "start": 1075,
+     "end": 1106,
+     "anchors": [
+      "pending",
+      "Material Request",
+      "create_work_order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.prepare_data_for_sub_assembly_items",
+     "start": 1124,
+     "end": 1128,
+     "anchors": [
+      "pending_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.create_work_order",
+     "start": 1200,
+     "end": 1201,
+     "anchors": [
+      "qty",
+      "item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "round_up_to_whole_unit",
+     "start": 1931,
+     "end": 1935,
+     "anchors": [
+      "must_be_whole_number",
+      "Work Order"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.js",
+     "symbol": "<module>",
+     "start": 249,
+     "end": 266,
+     "anchors": [
+      "pending_work_order_qty",
+      "pending_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_work_order_quantities.py",
+     "symbol": "TestProductionPlanWorkOrderQuantities.test_whole_number_replacement_rounds_up"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_work_order_quantities.py",
+     "symbol": "TestProductionPlanWorkOrderQuantities.test_unplanned_sub_assembly_loss_creates_replacement"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_work_order_quantities.py",
+     "symbol": "TestProductionPlanWorkOrderQuantities.test_material_request_plan_uses_remaining_quantity"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-608",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Allocating transfers from source locations",
+   "kind": "calculation",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "called-by:get_materials_from_other_locations",
+   "statement": "Locations are used in order until the need is zero at the material quantity precision. The receiving warehouse of the row is never a source. From each location the smaller of need and location quantity is taken, rounded to that precision, and removed from the location for later rows. Amounts from the same warehouse are combined into one Material Transfer row with that `from_warehouse`, in the stock unit with factor 1.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Zero or negative takes are skipped.",
+    "The unmet need is returned for purchase."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "_transfer_from_locations",
+     "start": 2861,
+     "end": 2896,
+     "anchors": [
+      "transfers_by_warehouse",
+      "Material",
+      "from_warehouse",
+      "stock_uom"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_transfer_batches_keep_source_warehouses_and_requirements_separate"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_transfer_shared_stock_rounds_away_float_residue"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_material_request_qty_purchase_and_material_transfer"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-069",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Sales Forecast item row",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Forecast Item"
+   ],
+   "trigger": "validate",
+   "statement": "A Sales Forecast row requires an item (`item_code`), which is read only. The item name, the sales unit (`uom`, taken from the item sales unit when empty), the delivery date and the warehouse are read only, and the demand quantity (`demand_qty`) is non negative and editable.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json",
+     "symbol": "<module>",
+     "start": 17,
+     "end": 72,
+     "anchors": [
+      "item_code",
+      "item_name",
+      "delivery_date",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 26,
+     "anchors": [
+      "class SalesForecastItem",
+      "SalesForecastItem"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-236",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Rate by costing basis",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "called-by:BOM.get_rm_rate; called-by:MaterialCost.get_rate",
+   "statement": "The material rate lookup follows `rm_cost_as_per` of the calling document. For Valuation Rate it takes the valuation rate (see E-MFG-BOM-PLAN-239 and E-MFG-BOM-PLAN-240) times `conversion_factor` (1 when empty). For Last Purchase Rate it takes the `last_purchase_rate` passed in, or when that is empty or zero the one on the Item, times `conversion_factor` (1 when empty). For Price List see E-MFG-BOM-PLAN-237; no conversion factor is applied to it in this function. The result is returned as a number (0 when empty) without rounding.",
+   "conditions": [],
+   "steps": [],
+   "formula": "rate = base rate * (conversion_factor or 1)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "get_bom_item_rate",
+     "start": 1652,
+     "end": 1659,
+     "anchors": [
+      "rm_cost_as_per",
+      "last_purchase_rate",
+      "conversion_factor"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "get_bom_item_rate",
+     "start": 1685,
+     "end": 1685,
+     "anchors": [
+      "rate"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/test_bom.py",
+     "symbol": "TestBOM.test_bom_pricing_based_on_lpp"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-309",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "A submitted design can change only before BOMs are made",
+   "kind": "state",
+   "applies_to": [
+    "BOM Creator"
+   ],
+   "trigger": "before_update_after_submit",
+   "statement": "An edit of a submitted design is allowed only when the status derived from the previously saved version is Submitted or Failed. Completed, In Progress and Superseded designs require a new revision.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The design has any other status: the user is told to make a new revision."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_creator.py",
+     "symbol": "BOMCreator.validate_design_can_change",
+     "start": 359,
+     "end": 367,
+     "anchors": [
+      "get_doc_before_save",
+      "get_status",
+      "Submitted",
+      "Failed"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/test_bom_creator.py",
+     "symbol": "TestBOMCreator.test_design_with_created_boms_cannot_be_changed"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-592",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Receiving warehouse required with a group warehouse",
+   "kind": "validation",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "called-by:get_items_for_material_requests",
+   "statement": "If `raw_material_group_warehouse` is set, `for_warehouse` must also be set, because the group only widens where availability is looked up and materials still need a real receiving warehouse.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The group warehouse is set without a receiving warehouse: the user is told For Warehouse is required."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "_validate_group_warehouse_target",
+     "start": 2774,
+     "end": 2782,
+     "anchors": [
+      "raw_material_group_warehouse",
+      "for_warehouse"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_for_warehouse_required_with_group_when_getting_raw_materials"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-185",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Writing sub assembly unit cost to parent rows",
+   "kind": "posting",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "called-by:none found",
+   "statement": "If the BOM has a total cost, unit cost is total cost over good quantity, written as rate and amount (stock quantity times cost) on non cancelled BOM rows using it.",
+   "conditions": [],
+   "steps": [],
+   "formula": "rate = total_cost / good qty; amount = stock_qty * rate",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A BOM whose total cost is zero or empty leaves the unit cost undefined, so the routine would fail with an error instead of writing zero.",
+    "No rounding is applied to the written rate or amount."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "BOM.update_parent_cost",
+     "start": 787,
+     "end": 799,
+     "anchors": [
+      "total_cost",
+      "get_good_qty",
+      "bom_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "No Python caller was found."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-378",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Material cost of an operation-plan design",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM Creator"
+   ],
+   "trigger": "called-by:MaterialCost.set_costs",
+   "statement": "For a design that produces an item at each operation, material rows are grouped by BOM node, and the cost of the materials of node 0, rolled up through part nodes (see E-MFG-BOM-PLAN-379), is multiplied by the design quantity (1 if empty). Operation costs are not included.",
+   "conditions": [],
+   "steps": [],
+   "formula": "material cost = cost(node 0) * (qty or 1)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Materials of a BOM node that no material row under node 0 reaches through a design part, for example a node reached only as an operation output, are not counted."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/material_cost.py",
+     "symbol": "MaterialCost.get_operation_plan_cost",
+     "start": 115,
+     "end": 124,
+     "anchors": [
+      "materials",
+      "bom_node_id",
+      "get_material_cost"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/material_cost.py",
+     "symbol": "MaterialCost.get_material_cost",
+     "start": 128,
+     "end": 134,
+     "anchors": [
+      "from_operation_id",
+      "part_node_id"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/test_bom_creator.py",
+     "symbol": "TestBOMCreator.test_operation_plan_cost_counts_sub_assembly_materials"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-579",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Writing a stock quantity back to a request row",
+   "kind": "calculation",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "called-by:_apply_minimum_order_qty_to_order",
+   "statement": "A target stock quantity is converted into the row unit, using that same target as the minimum so the converted value does not fall short of it. It is rounded up to an integer for a whole-number row unit, and then checked so that the stock unit quantity stays whole.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "_set_stock_quantity",
+     "start": 2265,
+     "end": 2271,
+     "anchors": [
+      "_quantity_in_purchase_uom",
+      "must_be_whole_number",
+      "_keep_stock_qty_whole"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-661",
+   "package": "E-MFG-BOM-PLAN",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "title": "Warehouse scope of the secondary item valuation rate service",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "api:erpnext.manufacturing.doctype.bom.bom.get_secondary_item_valuation_rate",
+   "statement": "Beyond E-MFG-BOM-PLAN-238: the service turns warehouse-based rating on, so a given warehouse limits the stock balance step only. With no warehouse the balances of all warehouses of the company are used, and the later fallbacks of E-MFG-BOM-PLAN-240 are never limited to the warehouse.",
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "get_secondary_item_valuation_rate",
+     "start": 1691,
+     "end": 1694,
+     "anchors": [
+      "set_rate_based_on_warehouse",
+      "warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "get_valuation_rate",
+     "start": 1733,
+     "end": 1738,
+     "anchors": [
+      "set_rate_based_on_warehouse",
+      "warehouse"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "get_valuation_rate",
+     "start": 1750,
+     "end": 1755,
+     "anchors": [
+      "is_cancelled"
+     ]
+    }
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-120",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Reading a design file automatically",
+   "kind": "automation",
+   "applies_to": [
+    "BOM Creator"
+   ],
+   "trigger": "client",
+   "statement": "A draft with a design file, company and item is saved as soon as the file is attached, or when the item is chosen on a new record, so the server reads the file.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_creator.js",
+     "symbol": "<module>",
+     "start": 84,
+     "end": 87,
+     "anchors": [
+      "read_design_file"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_creator.js",
+     "symbol": "<module>",
+     "start": 102,
+     "end": 110,
+     "anchors": [
+      "design_file",
+      "item_code"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-506",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Status Material Requested",
+   "kind": "state",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "called-by:set_status",
+   "statement": "Considering only raw material rows with `quantity` above zero, if there is at least one and every one has `requested_qty` not less than `quantity`, the status becomes `Material Requested`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.update_requested_status",
+     "start": 991,
+     "end": 994,
+     "anchors": [
+      "rows_to_request",
+      "requested_qty",
+      "Material Requested"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_partial_material_request_keeps_the_plan_open_for_requests"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_plan_with_all_raw_materials_in_stock_is_not_material_requested"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-139",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Header fields copied to generated BOMs",
+   "kind": "data-model",
+   "applies_to": [
+    "BOM Creator",
+    "BOM"
+   ],
+   "trigger": "called-by:bom_plan",
+   "statement": "Generated BOMs take company, costing basis, project, currency, conversion rate and buying price list from the creator.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_plan.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 8,
+     "anchors": [
+      "BOM_FIELDS",
+      "rm_cost_as_per"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-212",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Which operation rows are costed per batch of the BOM quantity",
+   "kind": "calculation",
+   "applies_to": [
+    "BOM"
+   ],
+   "trigger": "called-by:BOM.calculate_op_cost",
+   "statement": "When the BOM sums operating cost, an operation row is costed per batch only if it is not marked `fixed_time` and either the row has `set_cost_based_on_bom_qty` or its Operation has `create_job_card_based_on_batch_size`. For such a row the BOM adds the row cost per unit (`cost_per_unit`, and `base_cost_per_unit` for company currency) times the BOM `quantity`. Every other row contributes its own `operating_cost` and `base_operating_cost` unchanged.",
+   "conditions": [
+    "The BOM has `with_operations` set."
+   ],
+   "steps": [],
+   "formula": "per batch: operating_cost = cost_per_unit * quantity; base_operating_cost = base_cost_per_unit * quantity",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "is_costed_per_batch",
+     "start": 1697,
+     "end": 1702,
+     "anchors": [
+      "fixed_time",
+      "set_cost_based_on_bom_qty",
+      "create_job_card_based_on_batch_size"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "BOM.calculate_op_cost",
+     "start": 1198,
+     "end": 1210,
+     "anchors": [
+      "is_costed_per_batch",
+      "base_cost_per_unit",
+      "with_operations"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/test_bom.py",
+     "symbol": "TestBOM.test_fixed_time_operation_is_not_costed_per_batch"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/test_bom.py",
+     "symbol": "TestBOM.test_operation_no_longer_batch_based_is_not_costed_per_batch"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-249",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "BOM must produce the item",
+   "kind": "validation",
+   "applies_to": [
+    "BOM",
+    "Work Order",
+    "Production Plan",
+    "Master Production Schedule"
+   ],
+   "trigger": "validate",
+   "statement": "A production BOM check requires that the BOM is usable (see E-MFG-BOM-PLAN-250) and that its `item` equals the given item or the item's template (`variant_of`), ignoring letter case. It runs for each BOM component row that has a `bom_no`, for the `bom_no` of a Work Order, for the rows of a Production Plan and for the rows of a Master Production Schedule that have a BOM.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The BOM does not produce the item or its template: refused, naming the BOM and item."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "validate_production_bom",
+     "start": 1971,
+     "end": 1975,
+     "anchors": [
+      "_bom_produces_item",
+      "get_usable_bom"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "_bom_produces_item",
+     "start": 1988,
+     "end": 1992,
+     "anchors": [
+      "variant_of"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/bom.py",
+     "symbol": "BOM.validate_materials",
+     "start": 977,
+     "end": 979,
+     "anchors": [
+      "validate_production_bom"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/work_order/work_order.py",
+     "symbol": "WorkOrder.validate",
+     "start": 341,
+     "end": 342,
+     "anchors": [
+      "validate_production_bom"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.validate_boms",
+     "start": 283,
+     "end": 286,
+     "anchors": [
+      "sub_assembly_items",
+      "validate_production_bom"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.py",
+     "symbol": "MasterProductionSchedule.validate_items",
+     "start": 80,
+     "end": 81,
+     "anchors": [
+      "validate_production_bom"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom/test_bom.py",
+     "symbol": "TestBOM.test_sub_bom_that_only_consumes_the_row_item_is_rejected"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-680",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Documents linked on the Sales Forecast dashboard",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Forecast"
+   ],
+   "trigger": "client",
+   "statement": "The connections panel of a Sales Forecast lists the Master Production Schedule documents that refer to it through their `sales_forecast` field.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/sales_forecast/sales_forecast_dashboard.py",
+     "symbol": "get_data",
+     "start": 4,
+     "end": 13,
+     "anchors": [
+      "sales_forecast",
+      "Master Production Schedule"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-034",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "BOM Creator costing settings",
+   "kind": "data-model",
+   "applies_to": [
+    "BOM Creator"
+   ],
+   "trigger": "validate",
+   "statement": "The raw material costing basis (mandatory, default Valuation Rate, or Last Purchase Rate or Price List) may change after submission. Price list fields show only for Price List; warehouse based rating and the default warehouse show only for Valuation Rate. Currency is mandatory, conversion rate defaults to 1 with 9 decimals, and total raw material cost is read only. These fields sit on a costing tab that appears only after the record has been saved, and the total raw material cost is not carried to a copy.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_creator.json",
+     "symbol": "<module>",
+     "start": 160,
+     "end": 238,
+     "anchors": [
+      "rm_cost_as_per",
+      "buying_price_list",
+      "price_list_currency",
+      "fieldtype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_creator.py",
+     "symbol": "<module>",
+     "start": 36,
+     "end": 85,
+     "anchors": [
+      "class BOMCreator",
+      "BOMCreator"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_creator/bom_creator.json",
+     "symbol": "<module>",
+     "start": 154,
+     "end": 159,
+     "anchors": [
+      "costing_tab",
+      "__islocal"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-422",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Loading lead-time data over the whole BOM tree",
+   "kind": "calculation",
+   "applies_to": [
+    "Item Lead Time",
+    "BOM"
+   ],
+   "trigger": "called-by:update_item_details",
+   "statement": "Starting from each demanded item and its default BOM, the system walks the component tree: every item met is collected and every BOM is expanded only once. It then reads for all collected items their `Item Lead Time` records with `capacity_per_day`, `manufacturing_time_in_mins`, `no_of_shift`, `shift_time_in_hours`, `no_of_workstations`, `purchase_time` and `buffer_time`.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Items without such a record simply have no lead-time data."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.py",
+     "symbol": "MasterProductionSchedule.load_lead_times",
+     "start": 167,
+     "end": 193,
+     "anchors": [
+      "visited",
+      "get_bom_materials",
+      "Item Lead Time",
+      "buffer_time"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-522",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Subcontracting request rows must be subcontracted items",
+   "kind": "validation",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "api:ProductionPlan.make_material_request",
+   "statement": "Before Material Requests are created, every plan material row whose `material_request_type` is Subcontracting must belong to an item flagged `is_sub_contracted_item`. The first row that fails stops the whole action, so nothing is created.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A row of type Subcontracting names an item that is not marked as a subcontracted item; the user is told the item is not a subcontracted item."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Only the row type is tested; a row with an empty type that later defaults to Subcontracting from the item is not checked here."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.validate_mr_subcontracted",
+     "start": 1224,
+     "end": 1231,
+     "anchors": [
+      "mr_items",
+      "Subcontracting",
+      "is_sub_contracted_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.make_material_request",
+     "start": 1236,
+     "end": 1236,
+     "anchors": [
+      "validate_mr_subcontracted"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-554",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Other-warehouse stock lines in the download",
+   "kind": "report",
+   "applies_to": [
+    "Production Plan"
+   ],
+   "trigger": "report:download_raw_materials",
+   "statement": "When the plan has no receiving warehouse (`for_warehouse`), each new item and warehouse line is followed by one line for every other warehouse of the company that has a stock record for the item, showing only warehouse, projected, on-hand, ordered, planned and reserved-for-production quantities.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The stock is read through the internal helper, which ignores the user warehouse permissions.",
+    "Merged duplicate rows do not repeat these lines."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "download_raw_materials",
+     "start": 1829,
+     "end": 1849,
+     "anchors": [
+      "for_warehouse",
+      "all_warehouse",
+      "_get_bin_details",
+      "reserved_qty_for_production"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_download_raw_materials_puts_other_warehouse_qty_under_its_columns"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-045",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "BOM Update Tool is a single settings style page",
+   "kind": "data-model",
+   "applies_to": [
+    "BOM Update Tool"
+   ],
+   "trigger": "validate",
+   "statement": "The BOM Update Tool is a single record page that is read only as a document, hides the toolbar and cannot be created from a list.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json",
+     "symbol": "<module>",
+     "start": 62,
+     "end": 62,
+     "anchors": [
+      "issingle"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json",
+     "symbol": "<module>",
+     "start": 78,
+     "end": 78,
+     "anchors": [
+      "read_only"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json",
+     "symbol": "<module>",
+     "start": 61,
+     "end": 61,
+     "anchors": [
+      "in_create"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json",
+     "symbol": "<module>",
+     "start": 58,
+     "end": 58,
+     "anchors": [
+      "hide_toolbar"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 3,
+     "anchors": [
+      "allow_copy"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.py",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 29,
+     "anchors": [
+      "class BOMUpdateTool",
+      "BOMUpdateTool"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-497",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Planned quantity per order line across submitted plans",
+   "kind": "calculation",
+   "applies_to": [
+    "Production Plan",
+    "Sales Order"
+   ],
+   "trigger": "called-by:update_sales_order, validate_sales_order_planned_qty",
+   "statement": "The planned quantity of a Sales Order line is summed from every submitted plan, whatever its `status`, so a closed or completed plan keeps using up its full planned quantity. Three sources are added per order and line: `planned_qty` of submitted assembly rows that have an order line and no bundle parent, grouped by order and line; the shares of consolidated rows allotted to references; and the number of bundles planned through their components. The summed result is not rounded again, and a missing value counts as zero.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.get_so_wise_planned_qty",
+     "start": 890,
+     "end": 912,
+     "anchors": [
+      "product_bundle_item",
+      "get_planned_qty_of_references",
+      "get_planned_bundle_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "get_planned_qty_of_references",
+     "start": 1687,
+     "end": 1705,
+     "anchors": [
+      "get_plans_with_references",
+      "allocate_reference_qty"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "get_plans_with_references",
+     "start": 1726,
+     "end": 1736,
+     "anchors": [
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "get_planned_qty_by_order_row",
+     "start": 1739,
+     "end": 1748,
+     "anchors": [
+      "sales_order_item",
+      "planned_qty"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_consolidated_production_plan_qty_above_references_is_recorded_on_sales_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-MFG-BOM-PLAN-524",
+   "package": "E-MFG-BOM-PLAN",
+   "title": "Draft Material Request quantity per plan row",
+   "kind": "calculation",
+   "applies_to": [
+    "Production Plan",
+    "Material Request"
+   ],
+   "trigger": "called-by:ProductionPlan.make_material_request",
+   "statement": "Quantities already sitting in draft Material Requests are summed as stock-unit quantity (`stock_qty`) of Material Request Item rows that carry this plan and are in document status 0, grouped by the plan material row (`material_request_plan_item`). This stops a second creation from duplicating drafts.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.get_draft_requested_qty",
+     "start": 1334,
+     "end": 1343,
+     "anchors": [
+      "stock_qty",
+      "material_request_plan_item",
+      "docstatus"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+     "symbol": "ProductionPlan.make_material_request",
+     "start": 1241,
+     "end": 1244,
+     "anchors": [
+      "get_draft_requested_qty",
+      "get_qty_to_request"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_material_request_is_not_planned_twice"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/manufacturing/doctype/production_plan/test_production_plan.py",
+     "symbol": "TestProductionPlan.test_draft_request_in_another_unit_counts_in_plan_units"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/manufacturing/doctype/production_plan/production_plan.py",
+   "symbol": "get_material_request_items",
+   "start": 2072,
+   "end": 2131,
+   "rule_ids": [
+    "E-MFG-BOM-PLAN-567",
+    "E-MFG-BOM-PLAN-568"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/doctype/bom/bom.py",
+   "symbol": "BOM.autoname",
+   "start": 188,
+   "end": 222,
+   "rule_ids": [
+    "E-MFG-BOM-PLAN-148",
+    "E-MFG-BOM-PLAN-149"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/doctype/production_plan/work_order_quantities.py",
+   "symbol": "ProductionPlanWorkOrderQuantities.lock_plan_row",
+   "start": 64,
+   "end": 98,
+   "rule_ids": [
+    "E-MFG-BOM-PLAN-622",
+    "E-MFG-BOM-PLAN-629"
+   ]
+  },
+  {
+   "path": "erpnext/manufacturing/doctype/bom/bom.py",
+   "symbol": "BOM.validate",
+   "start": 284,
+   "end": 316,
+   "rule_ids": [
+    "E-MFG-BOM-PLAN-153",
+    "E-MFG-BOM-PLAN-228",
+    "E-MFG-BOM-PLAN-229",
+    "E-MFG-BOM-PLAN-232",
+    "E-MFG-BOM-PLAN-233",
+    "E-MFG-BOM-PLAN-234"
+   ]
+  }
+ ]
+}

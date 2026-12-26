@@ -1,0 +1,2578 @@
+{
+ "package": "E-ACC-REST",
+ "round": 3,
+ "population": {
+  "rules": 120,
+  "money_rules": 22,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-ACC-REST-043",
+   "package": "E-ACC-REST",
+   "title": "Store Customer Item rows",
+   "kind": "data-model",
+   "applies_to": [
+    "Customer Item"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "A Promotional Scheme displays this multi-select table when `applicable_for` equals Customer. Each row stores one optional Customer link (`customer`) and tracks changes. Other selections hide the table. The child has no independent role grants, naming series or submission step.",
+   "conditions": [
+    "The parent selection equals Customer for display."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/customer_item/customer_item.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 23,
+     "anchors": [
+      "customer"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/customer_item/customer_item.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 32,
+     "anchors": [
+      "customer",
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json",
+     "symbol": "<module>",
+     "start": 177,
+     "end": 181,
+     "anchors": [
+      "applicable_for"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-118",
+   "package": "E-ACC-REST",
+   "title": "Test fixture: delete the company's test records",
+   "kind": "data-model",
+   "applies_to": [
+    "GL Entry",
+    "Payment Ledger Entry",
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Payment Entry",
+    "Journal Entry",
+    "Sales Order",
+    "Exchange Rate Revaluation",
+    "Bank Account",
+    "Bank Transaction"
+   ],
+   "trigger": "called-by:AccountsTestMixin",
+   "statement": "This test-support helper deletes, directly in the database, every row of the test company in GL Entry, Payment Ledger Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry, Sales Order, Exchange Rate Revaluation, Bank Account and Bank Transaction, in that order. No document status is considered and no cancellation or deletion hooks run.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Child table rows are not deleted by this statement."
+   ],
+   "porting_notes": [
+    "Destructive and used only by automated tests; it must never be exposed in a running product."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test/accounts_mixin.py",
+     "symbol": "AccountsTestMixin.clear_old_entries",
+     "start": 217,
+     "end": 231,
+     "anchors": [
+      "clear_old_entries",
+      "doctype_list",
+      "delete"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-051",
+   "package": "E-ACC-REST",
+   "title": "Store Transaction Deletion Record Details rows",
+   "kind": "data-model",
+   "applies_to": [
+    "Transaction Deletion Record Details"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "All summary fields are read-only. Require a DocType link (`doctype_name`) and allow a text field name (`docfield_name`), an integer count (`no_of_docs`) and a checkbox (`done`) defaulting to 0. Rename is enabled. Transaction Deletion Record displays the read-only `doctypes` table, excluded from copies, after draft when the explicit deletion list is empty. The child has no independent role grants, naming series or submission step.",
+   "conditions": [
+    "The summary appears if `docstatus` exceeds 0 and `doctypes_to_delete` is absent or has zero length."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/transaction_deletion_record_details/transaction_deletion_record_details.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 26,
+     "anchors": [
+      "doctype_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/transaction_deletion_record_details/transaction_deletion_record_details.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 60,
+     "anchors": [
+      "doctype_name",
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json",
+     "symbol": "<module>",
+     "start": 41,
+     "end": 47,
+     "anchors": [
+      "doctypes"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-089",
+   "package": "E-ACC-REST",
+   "title": "Resume after the latest ledger or journal date",
+   "kind": "defaulting",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "on_submit",
+   "statement": "For an enabled row with a supplied prior date, start the next slice the day after that date without querying history. Otherwise select the latest GL Entry and latest Journal Entry separately by descending `posting_date`, one each. Match company, deferred account, invoice type and name and item identity. Use the sales deferred revenue account or purchase deferred expense account. Use a journal date only if present and later than the ledger date or no ledger row exists. Start the day after the chosen date or at `service_start_date` without history.",
+   "conditions": [
+    "No supplied `prev_posting_date` triggers both history lookups. Rows must match company, account, invoice and item identifiers."
+   ],
+   "steps": [
+    "Require `is_cancelled` equal to 0 and match `voucher_type`, `voucher_no` and `voucher_detail_no` for the ledger.",
+    "Join Journal Entry Account to its parent and match `reference_type`, `reference_name` and `reference_detail_no`, requiring child `docstatus` below 2."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Draft journals can advance the cursor. The run start does not bound catch-up."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.on_submit",
+     "start": 67,
+     "end": 72,
+     "anchors": [
+      "conditions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense._book_deferred_revenue_or_expense",
+     "start": 449,
+     "end": 453,
+     "anchors": [
+      "get_booking_dates"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "get_booking_dates",
+     "start": 135,
+     "end": 180,
+     "anchors": [
+      "prev_posting_date"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-015",
+   "package": "E-ACC-REST",
+   "title": "Require an explicit account",
+   "kind": "validation",
+   "applies_to": [
+    "Account Balance Timeline"
+   ],
+   "trigger": "api:erpnext.accounts.dashboard_chart_source.account_balance_timeline.account_balance_timeline.get",
+   "statement": "Read `account` and `company` from the resolved filters. If the account is missing or falsy, stop even if the company has a default bank account. A supplied account passes this step even without a company.",
+   "conditions": [
+    "The account is falsy. The company value selects the explanation."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If both values are missing, request a company selection.",
+    "If the company is present without an account, request a bank account selection or configuration of the company default."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py",
+     "symbol": "get",
+     "start": 39,
+     "end": 50,
+     "anchors": [
+      "account",
+      "company"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-005",
+   "package": "E-ACC-REST",
+   "title": "Clear earlier preferred addresses",
+   "kind": "state",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "validate",
+   "statement": "Inherited validation considers primary (`is_primary_address`) then shipping (`is_shipping_address`) preference. For each enabled flag and each link, find stored addresses joined by Dynamic Link parent name with that link type and name, the same flag equal to 1 and `disabled` zero or null. Clear the flag directly on the first match only. No match or an unset preference causes no write.",
+   "conditions": [
+    "Inherited validation runs after owner linking and the corresponding preference is truthy for a linked address."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The query specifies neither ordering nor a limit and does not exclude the current address or require a specific parent type.",
+    "Only one stored address is cleared per flag and link. Because the address being saved is not excluded, a resave of an already preferred address can select its own stored row; that row is cleared and then written again by the save, while another preferred address for the same record keeps its flag."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "ERPNextAddress.validate",
+     "start": 14,
+     "end": 19,
+     "anchors": [
+      "validate_reference"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "Address.validate",
+     "start": 75,
+     "end": 79,
+     "anchors": [
+      "validate_preferred_address"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "Address.validate_preferred_address",
+     "start": 92,
+     "end": 101,
+     "anchors": [
+      "preferred_fields"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "get_preferred_address",
+     "start": 120,
+     "end": 139,
+     "anchors": [
+      "preferred_key"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "update_preferred_address",
+     "start": 368,
+     "end": 369,
+     "anchors": [
+      "set_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-050",
+   "package": "E-ACC-REST",
+   "title": "Store PSOA Project rows",
+   "kind": "data-model",
+   "applies_to": [
+    "PSOA Project"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "Process Statement Of Accounts displays the `project` multi-select for General Ledger only. A row has one optional Project link (`project_name`) and tracks changes. The child has no independent role grants, naming series or submission step.",
+   "conditions": [
+    "Display requires `report` equal to General Ledger."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/psoa_project/psoa_project.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 24,
+     "anchors": [
+      "project_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/psoa_project/psoa_project.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 31,
+     "anchors": [
+      "project_name",
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json",
+     "symbol": "<module>",
+     "start": 107,
+     "end": 111,
+     "anchors": [
+      "project"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-055",
+   "package": "E-ACC-REST",
+   "title": "Load peg ratios after stored exchange rates",
+   "kind": "defaulting",
+   "applies_to": [
+    "Pegged Currencies",
+    "Pegged Currency Details"
+   ],
+   "trigger": "called-by:get_exchange_rate",
+   "statement": "For distinct currencies with a valid transaction date, prefer a stored direct rate even at zero, then the reciprocal of a truthy reverse rate. If neither resolves and Currency Exchange Settings is disabled, return zero. Otherwise, with peg conversion enabled, read all Pegged Currency Details under parent Pegged Currencies in descending creation order. Index by `source_currency` with `pegged_against` and the floating `pegged_exchange_rate`, removing commas and treating missing or invalid numbers as zero. Later rows overwrite earlier rows.",
+   "conditions": [
+    "No direct rate, no truthy reverse rate, provider enabled and `allow_pegged_currencies_exchange_rates` set."
+   ],
+   "steps": [
+    "For each direction match Currency Exchange on both currencies and date on or before the transaction date, strictly after the cutoff if set.",
+    "For `for_buying` or `for_selling` require that flag and swap the requested side on reversal. Take one row by descending date, then opposite flag ascending if a side applies, then descending name."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `allow_stale` defaults on. When off the cutoff is the transaction date minus `stale_days`, default one day.",
+    "Accounts Settings `allow_pegged_currencies_exchange_rates` defaults off."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 25,
+     "anchors": [
+      "pegged_exchange_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pegged_currency_details/pegged_currency_details.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 49,
+     "anchors": [
+      "pegged_exchange_rate",
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/utils.py",
+     "symbol": "get_pegged_currencies",
+     "start": 18,
+     "end": 32,
+     "anchors": [
+      "pegged_map"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/utils.py",
+     "symbol": "get_stored_exchange_rate",
+     "start": 72,
+     "end": 97,
+     "anchors": [
+      "checkpoint_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/utils.py",
+     "symbol": "get_exchange_rate",
+     "start": 117,
+     "end": 144,
+     "anchors": [
+      "allow_pegged_currencies_exchange_rates"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+     "symbol": "<module>",
+     "start": 202,
+     "end": 216,
+     "anchors": [
+      "stale_days"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+     "symbol": "<module>",
+     "start": 602,
+     "end": 607,
+     "anchors": [
+      "allow_pegged_currencies_exchange_rates"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "get_all",
+     "start": 1407,
+     "end": 1429,
+     "anchors": [
+      "ignore_permissions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine.apply_order_by",
+     "start": 1336,
+     "end": 1340,
+     "anchors": [
+      "order_by"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine._apply_default_order_by",
+     "start": 1345,
+     "end": 1369,
+     "anchors": [
+      "sort_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/utils.py",
+     "symbol": "get_doctype_sort_info",
+     "start": 114,
+     "end": 131,
+     "anchors": [
+      "sort_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1148,
+     "end": 1163,
+     "anchors": [
+      "precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-110",
+   "package": "E-ACC-REST",
+   "title": "Reverse the ledger entries of a cancelled deferred accounting run",
+   "kind": "posting",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "on_cancel",
+   "statement": "On cancellation the run collects every GL Entry whose `against_voucher_type` is this document type and whose `against_voucher` is this run, with all fields and no filter on the cancelled flag, and passes them to the ledger routine in cancel mode. That routine books a mirror entry for each row by swapping debit and credit in company, account and transaction currency, marks the mirror as cancelled and, unless the immutable ledger is enabled, marks the listed originals as cancelled. When no entry matches, nothing is posted. Under the immutable ledger the mirrors are not marked cancelled, the originals keep their state and the mirrors are dated on the day of cancellation.",
+   "conditions": [
+    "The run is being cancelled and at least one matching GL Entry exists for any posting to happen."
+   ],
+   "steps": [
+    "Create the payment ledger reversal and check the accounting period for the collected entries.",
+    "Check the company frozen date and the period closing date using the posting date and company of the first collected entry, or the cancellation date under the immutable ledger.",
+    "Mark the originals and insert one mirror entry for each row that has a non-zero debit or credit."
+   ],
+   "formula": null,
+   "settings": [
+    "Company `accounts_frozen_till_date` and `role_allowed_for_frozen_entries` can block the reversal. The immutable ledger setting changes dating and flags."
+   ],
+   "errors": [
+    "The reversal is refused when the checked date is on or before the company frozen date and the user lacks the allowed role or is Administrator.",
+    "The reversal is refused when the checked date is on or before the end of the last submitted Period Closing Voucher.",
+    "The reversal is refused when the first collected entry falls in an enabled Accounting Period of its company that closes its voucher type, unless the user holds the exempted role of that period."
+   ],
+   "ledger_effects": [
+    {
+     "ledger": "general",
+     "debit": "the account credited by the recognition entry",
+     "credit": "the account debited by the recognition entry",
+     "amount": "the original company and account currency amounts",
+     "reversal": "this is the reversal itself"
+    }
+   ],
+   "india_specific": false,
+   "edge_cases": [
+    "Only the first collected entry supplies the date and company for the frozen and closed period checks, although the entries can span many invoices and dates.",
+    "Rows already cancelled by an earlier invoice cancellation are also collected and mirrored again.",
+    "Recognition booked through Journal Entries is not collected unless its ledger rows name this run as the against voucher; see E-ACC-REST-111."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.on_cancel",
+     "start": 74,
+     "end": 82,
+     "anchors": [
+      "against_voucher_type",
+      "make_gl_entries",
+      "ignore_linked_doctypes"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_gl_entries",
+     "start": 30,
+     "end": 39,
+     "anchors": [
+      "gl_map",
+      "cancel"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_gl_entries",
+     "start": 69,
+     "end": 70,
+     "anchors": [
+      "make_reverse_gl_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_reverse_gl_entries",
+     "start": 742,
+     "end": 776,
+     "anchors": [
+      "create_payment_ledger_entry",
+      "check_freezing_date",
+      "validate_against_pcv"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "make_reverse_gl_entries",
+     "start": 803,
+     "end": 846,
+     "anchors": [
+      "is_cancelled",
+      "credit_in_transaction_currency",
+      "immutable_ledger_enabled"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "check_freezing_date",
+     "start": 857,
+     "end": 870,
+     "anchors": [
+      "accounts_frozen_till_date",
+      "role_allowed_for_frozen_entries"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "validate_against_pcv",
+     "start": 887,
+     "end": 899,
+     "anchors": [
+      "period_end_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/general_ledger.py",
+     "symbol": "validate_accounting_period",
+     "start": 160,
+     "end": 192,
+     "anchors": [
+      "validate_accounting_period",
+      "exempted_role",
+      "ClosedAccountingPeriod"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/test_process_deferred_accounting.py",
+     "symbol": "TestProcessDeferredAccounting.test_pda_submission_and_cancellation"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-080",
+   "package": "E-ACC-REST",
+   "title": "Reject reversed service intervals on the server",
+   "kind": "validation",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "validate",
+   "statement": "On save or submit compare `end_date` directly to `start_date`. Reject an earlier end before any other controller check. For equal or later ends, check fiscal coverage first and account ownership second. There is no automatic-processing test in this validation.",
+   "conditions": [
+    "Validation is enabled and the action is save or submit. A reversed range triggers refusal."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A service end before the start is rejected with a date ordering error."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.validate",
+     "start": 37,
+     "end": 42,
+     "anchors": [
+      "start_date"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.run_before_save_methods",
+     "start": 1745,
+     "end": 1761,
+     "anchors": [
+      "ignore_validate"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-029",
+   "package": "E-ACC-REST",
+   "title": "Sum outstanding balances by invoice owner",
+   "kind": "calculation",
+   "applies_to": [
+    "Cashier Closing"
+   ],
+   "trigger": "before_save",
+   "statement": "Before saving, overwrite `outstanding_amount` with the sum from Sales Invoice for the selected `date` as `posting_date`, `posting_time` between `from_time` and `time` inclusive, and `owner` equal to `user`. Take the first aggregate cell or zero without rows. Strip string commas and convert to floating point without rounding, treating null or conversion failure as zero. This runs before net calculation. The query has no filter on document status or company, so draft and cancelled invoices that match are included.",
+   "conditions": [
+    "The save action passes validation and `ignore_validate` is false. All three invoice predicates apply."
+   ],
+   "steps": [],
+   "formula": "Outstanding = floating-point sum of matching invoice balances, or zero for no values.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "There is no company, currency, submission, cancellation, return or point-of-sale filter. Submission alone does not run `before_save`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/cashier_closing/cashier_closing.py",
+     "symbol": "CashierClosing.before_save",
+     "start": 41,
+     "end": 43,
+     "anchors": [
+      "get_outstanding"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/cashier_closing/cashier_closing.py",
+     "symbol": "CashierClosing.get_outstanding",
+     "start": 45,
+     "end": 54,
+     "anchors": [
+      "outstanding_amount"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.run_before_save_methods",
+     "start": 1745,
+     "end": 1761,
+     "anchors": [
+      "ignore_validate"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1148,
+     "end": 1163,
+     "anchors": [
+      "precision"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-083",
+   "package": "E-ACC-REST",
+   "title": "Schedule independent monthly runs",
+   "kind": "automation",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "scheduler:monthly_long",
+   "statement": "The monthly long job exits if the integer automatic-processing setting is zero. Otherwise load all companies by ascending creation, without list permissions. For each company insert then submit separate runs for Income then Expense without an account filter. Use the supplied posting date or today, but always compute the start as today minus one calendar month and the end as yesterday.",
+   "conditions": [
+    "Accounts Settings enables automatic processing. Each company and type is attempted independently."
+   ],
+   "steps": [
+    "Set a savepoint before each company and type.",
+    "On any exception roll back to that savepoint in tests or roll back the transaction otherwise, log the type and company against Company, and proceed.",
+    "Outside tests commit after each attempt, including handled failures."
+   ],
+   "formula": null,
+   "settings": [
+    "Accounts Settings `automatically_process_deferred_accounting_entry` defaults on. Integer conversion falls back through truncated float to zero."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Recognition also commits individual successful postings. A later failure need not undo earlier postings."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 604,
+     "end": 605,
+     "anchors": [
+      "monthly_long"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "process_deferred_accounting",
+     "start": 561,
+     "end": 610,
+     "anchors": [
+      "record_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.on_submit",
+     "start": 67,
+     "end": 72,
+     "anchors": [
+      "on_submit"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/setup/doctype/company/company.json",
+     "symbol": "<module>",
+     "start": 1170,
+     "end": 1171,
+     "anchors": [
+      "sort_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounts_settings/accounts_settings.json",
+     "symbol": "<module>",
+     "start": 231,
+     "end": 236,
+     "anchors": [
+      "automatically_process_deferred_accounting_entry"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "get_all",
+     "start": 1407,
+     "end": 1429,
+     "anchors": [
+      "ignore_permissions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine.apply_order_by",
+     "start": 1336,
+     "end": 1340,
+     "anchors": [
+      "order_by"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine._apply_default_order_by",
+     "start": 1345,
+     "end": 1369,
+     "anchors": [
+      "sort_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/utils.py",
+     "symbol": "get_doctype_sort_info",
+     "start": 114,
+     "end": 131,
+     "anchors": [
+      "sort_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "cint",
+     "start": 1166,
+     "end": 1192,
+     "anchors": [
+      "default"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/test_process_deferred_accounting.py",
+     "symbol": "TestProcessDeferredAccounting.test_scheduled_run_continues_after_a_company_fails"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-087",
+   "package": "E-ACC-REST",
+   "title": "Choose items and lock sales before return lookup",
+   "kind": "automation",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "on_submit",
+   "statement": "For a selected Sales Invoice, lock the invoice by name for update before reading credit notes. Purchase Invoice skips this lock and has an empty returns map. Walk the entire invoice's `items` in order and process each truthy `enable_deferred_revenue` on sales or `enable_deferred_expense` on purchases. Skip other rows. This loop does not repeat the amount, overlap or account restrictions used to find invoices.",
+   "conditions": [
+    "An invoice was selected. Only Sales Invoice takes this explicit lock and each item requires its own enable flag."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Intermediate posting commits can release the sales lock before the remaining rows are processed."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.on_submit",
+     "start": 67,
+     "end": 72,
+     "anchors": [
+      "conditions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense",
+     "start": 434,
+     "end": 440,
+     "anchors": [
+      "enable_check"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense",
+     "start": 545,
+     "end": 558,
+     "anchors": [
+      "for_update"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "get_deferred_revenue_returns",
+     "start": 394,
+     "end": 398,
+     "anchors": [
+      "doctype"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-010",
+   "package": "E-ACC-REST",
+   "title": "Resolve and render a company shipping address",
+   "kind": "integration",
+   "applies_to": [
+    "Address",
+    "Company"
+   ],
+   "trigger": "api:erpnext.accounts.custom.address.get_shipping_address",
+   "statement": "Require select permission on the named Company. Retrieve all fields of company-owned addresses (`is_your_company_address` equal to 1) linked by Dynamic Link to that Company without checking address list permissions. With no requested address require `is_shipping_address` equal to 1. With a requested address, restrict by name only if a Dynamic Link has that parent and the company as `link_name`. Use the first match by descending creation, returning its name and restricted-globals rendering using the country template or default. Return no value if none match.",
+   "conditions": [
+    "Company selection is authorized. The name restriction requires both a truthy address and a matching preliminary link. The shipping flag is required only for a falsy address."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "Without select access to the specific company, the caller receives a permission failure.",
+    "If neither a country template nor a default exists, rendering stops and asks for a default Address Template."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The preliminary lookup checks neither link type nor parent type. An unlinked nonempty request can therefore return a different company-owned address with no shipping preference. Disabled rows are not explicitly excluded."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "get_shipping_address",
+     "start": 127,
+     "end": 150,
+     "anchors": [
+      "is_shipping_address",
+      "has_permission",
+      "get_shipping_address"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.json",
+     "symbol": "<module>",
+     "start": 241,
+     "end": 242,
+     "anchors": [
+      "sort_order"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "get_address_templates",
+     "start": 269,
+     "end": 277,
+     "anchors": [
+      "country"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "get_default_address_template",
+     "start": 280,
+     "end": 290,
+     "anchors": [
+      "is_default"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "whitelist",
+     "start": 438,
+     "end": 445,
+     "anchors": [
+      "allow_guest"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "has_permission",
+     "start": 623,
+     "end": 638,
+     "anchors": [
+      "ptype"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/__init__.py",
+     "symbol": "get_all",
+     "start": 1407,
+     "end": 1429,
+     "anchors": [
+      "ignore_permissions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine.apply_order_by",
+     "start": 1336,
+     "end": 1340,
+     "anchors": [
+      "order_by"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine._apply_default_order_by",
+     "start": 1345,
+     "end": 1369,
+     "anchors": [
+      "sort_field"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/utils.py",
+     "symbol": "get_doctype_sort_info",
+     "start": 114,
+     "end": 131,
+     "anchors": [
+      "sort_field"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-117",
+   "package": "E-ACC-REST",
+   "title": "Test fixture: ensure foreign-currency party accounts",
+   "kind": "data-model",
+   "applies_to": [
+    "Account"
+   ],
+   "trigger": "called-by:AccountsTestMixin",
+   "statement": "Two test-support helpers ensure an account in USD for the test company. One creates Debtors USD of type Receivable under Accounts Receivable, the other Creditors USD of type Payable under Accounts Payable, both parent names carrying the company abbreviation. An account with the same account name and company is reused without changes. The account identifier is recorded on the test object.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "Used only by automated tests."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test/accounts_mixin.py",
+     "symbol": "AccountsTestMixin.create_usd_receivable_account",
+     "start": 173,
+     "end": 193,
+     "anchors": [
+      "account_currency",
+      "debtors_usd"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/test/accounts_mixin.py",
+     "symbol": "AccountsTestMixin.create_usd_payable_account",
+     "start": 195,
+     "end": 215,
+     "anchors": [
+      "account_currency",
+      "creditors_usd"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-014",
+   "package": "E-ACC-REST",
+   "title": "Resolve chart definition and filter precedence",
+   "kind": "report",
+   "applies_to": [
+    "Account Balance Timeline"
+   ],
+   "trigger": "api:erpnext.accounts.dashboard_chart_source.account_balance_timeline.account_balance_timeline.get",
+   "statement": "When the source receives `chart_name`, load that Dashboard Chart with read permission. Otherwise parse the inline chart into a mapping. Always take `timespan` and `time_interval` from the chart, ignoring separate values and `heatmap_year`. Select Date Range replaces both incoming dates with chart dates. Use parsed request filters if truthy, otherwise the chart's parsed `filters_json`, without merging.",
+   "conditions": [
+    "The wrapper invokes the source. Only a truthy chart name causes an explicit chart read check. Only Select Date Range forces both dates."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If the named chart cannot be read the permission check stops generation."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Both filter sources being null leaves no mapping for account lookup.",
+    "An inline chart passed without `chart_name` and without `no_cache` is not handed on by the caching wrapper, so the source receives no chart definition and cannot take a timespan or interval from it; inline previews work only on the bypass path."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py",
+     "symbol": "get",
+     "start": 15,
+     "end": 40,
+     "anchors": [
+      "filters_json"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "parse_json",
+     "start": 2771,
+     "end": 2779,
+     "anchors": [
+      "parse_json"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/dashboard.py",
+     "symbol": "cache_source.wrapper",
+     "start": 17,
+     "end": 33,
+     "anchors": [
+      "no_cache",
+      "generate_and_cache_results"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/dashboard.py",
+     "symbol": "generate_and_cache_results",
+     "start": 40,
+     "end": 50,
+     "anchors": [
+      "chart_name",
+      "time_interval"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/dashboard_chart_source/account_balance_timeline/test_account_balance_timeline.py",
+     "symbol": "TestAccountBalanceTimeline.test_every_interval_plots_the_whole_timespan"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-020",
+   "package": "E-ACC-REST",
+   "title": "Assign debit movements to the first eligible date",
+   "kind": "calculation",
+   "applies_to": [
+    "Account Balance Timeline"
+   ],
+   "trigger": "called-by:get",
+   "statement": "Initialize a zero balance for each date. Starting at the first bucket, advance only while the current posting date is later than the bucket date. Add the entry's debit less credit to that bucket and keep the pointer for the next entry. Equality stays in the current bucket. Empty periods retain zero before accumulation.",
+   "conditions": [
+    "Dates and entries are supplied in ascending order and each entry fits a bucket."
+   ],
+   "steps": [],
+   "formula": "Bucket movement = sum of (`debit` \u2212 `credit`) assigned to the date.",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "There is no rounding or currency conversion. The pointer has no out-of-range guard."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py",
+     "symbol": "get",
+     "start": 68,
+     "end": 74,
+     "anchors": [
+      "build_result"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py",
+     "symbol": "build_result",
+     "start": 82,
+     "end": 95,
+     "anchors": [
+      "date_index"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-009",
+   "package": "E-ACC-REST",
+   "title": "Search permitted fields and intersect link constraints",
+   "kind": "report",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "api:erpnext.accounts.custom.address.address_query",
+   "statement": "Remove `link_doctype` and `link_name` from the remaining filters. If either value is truthy, require the address name to occur among Dynamic Link parents with `parenttype` Address matching every truthy link value on the same row. Require `disabled` equal to 0, enforce address permissions and all remaining filters, and for a non-null company selector add equality on `is_your_company_address` after integer conversion, even without field read access. Return the permitted search columns in order, applying a substring pattern across them when text is provided.",
+   "conditions": [
+    "The search passed E-ACC-REST-008.",
+    "Link membership requires at least one nonempty link constraint. The company condition requires a non-null selector. Text matching requires truthy `txt`."
+   ],
+   "steps": [
+    "Collect name, configured title if any, requested search field and trimmed configured search fields (country then state), omitting repeats. Intersect with fields permitted for select-only access or otherwise read access.",
+    "Combine the retained columns with OR for a LIKE pattern wrapping the input in percent wildcards. Omit that group for empty input.",
+    "Sort by descending `idx`, descending `creation`, then `name` (implicit descending in the direct query builder). Skip `start` rows and take `page_len` rows, with zero length imposing no effective cap."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A negative page size is rejected because the limit must be nonnegative.",
+    "A negative starting position is rejected because the offset must be nonnegative."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "The browser callers of this search are described in E-ACC-REST-108."
+   ],
+   "porting_notes": [
+    "The inner link query uses the permission-bypassing default. The outer query explicitly enables permission checks."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "address_query",
+     "start": 96,
+     "end": 124,
+     "anchors": [
+      "link_filters"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/desk/search.py",
+     "symbol": "get_std_fields_list",
+     "start": 485,
+     "end": 500,
+     "anchors": [
+      "sflist"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/__init__.py",
+     "symbol": "get_permitted_fields",
+     "start": 219,
+     "end": 265,
+     "anchors": [
+      "permission_type"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.json",
+     "symbol": "<module>",
+     "start": 240,
+     "end": 242,
+     "anchors": [
+      "search_fields"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine.get_query",
+     "start": 255,
+     "end": 280,
+     "anchors": [
+      "db_query_compat"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine.get_query",
+     "start": 342,
+     "end": 356,
+     "anchors": [
+      "offset"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/database/query.py",
+     "symbol": "Engine._validate_order_by",
+     "start": 1472,
+     "end": 1491,
+     "anchors": [
+      "direction"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_address_lookup_preserves_filters_and_permissions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-081",
+   "package": "E-ACC-REST",
+   "title": "Walk the complete service interval by fiscal year",
+   "kind": "validation",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "validate",
+   "statement": "Starting at the service start date, find an enabled Fiscal Year covering that date inclusively for the run company. Advance to the day after its `year_end_date` and repeat while the cursor is at or before the service end. A gap anywhere fails validation. This walk does not cover earlier catch-up postings outside the interval.",
+   "conditions": [
+    "The date order check passed and the date cursor has not exceeded the service end."
+   ],
+   "steps": [
+    "Resolve date values and use the label of `start_date` for the first lookup and Date for subsequent ones.",
+    "Read years from the company-keyed cache or load all with `disabled` equal to 0. With a company, include years assigned to it and years without any company rows, preferring assigned years. Within priority sort by descending `year_start_date` and cache the list.",
+    "Use the first year whose start and end enclose the cursor."
+   ],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If no active year covers a cursor date, display the label, date and company and raise a fiscal-year error."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.validate",
+     "start": 41,
+     "end": 42,
+     "anchors": [
+      "validate_fiscal_year"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.validate_fiscal_year",
+     "start": 44,
+     "end": 53,
+     "anchors": [
+      "year_end_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_fiscal_year",
+     "start": 66,
+     "end": 96,
+     "anchors": [
+      "raise_on_missing"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "get_fiscal_years",
+     "start": 99,
+     "end": 144,
+     "anchors": [
+      "year_start_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "_get_fiscal_years",
+     "start": 147,
+     "end": 170,
+     "anchors": [
+      "company_years"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "getdate",
+     "start": 119,
+     "end": 133,
+     "anchors": [
+      "getdate"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "add_days",
+     "start": 325,
+     "end": 327,
+     "anchors": [
+      "add_days"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/test_process_deferred_accounting.py",
+     "symbol": "TestProcessDeferredAccounting.test_date_outside_fiscal_year_is_rejected"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/test_process_deferred_accounting.py",
+     "symbol": "TestProcessDeferredAccounting.test_missing_fiscal_year_inside_the_period_is_rejected"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-002",
+   "package": "E-ACC-REST",
+   "title": "Require a company reference before inferring ownership",
+   "kind": "validation",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "validate",
+   "statement": "Address first checks the current flag (`is_your_company_address`). A marked address must already contain a row in `links` whose `link_doctype` is Company. An unmarked address passes this check even with no links. After successful reference validation it evaluates company ownership and then runs inherited validation if available.",
+   "conditions": [
+    "The effective company flag is set and there is no Company link."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A marked address without a Company row is refused with instructions to add the missing company reference."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 93,
+     "end": 93,
+     "anchors": [
+      "extend_doctype_class"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "ERPNextAddress.validate",
+     "start": 14,
+     "end": 19,
+     "anchors": [
+      "validate_reference"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "ERPNextAddress.validate_reference",
+     "start": 54,
+     "end": 63,
+     "anchors": [
+      "is_your_company_address"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/contacts/doctype/address/address.py",
+     "symbol": "Address.validate",
+     "start": 75,
+     "end": 79,
+     "anchors": [
+      "link_address"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_sales_user_cannot_remove_company_link_of_company_address"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-070",
+   "package": "E-ACC-REST",
+   "title": "Prepare the invoice for an eligible cycle",
+   "kind": "integration",
+   "applies_to": [
+    "Process Subscription",
+    "Subscription"
+   ],
+   "trigger": "called-by:Subscription.create_invoice",
+   "statement": "Create a Sales Invoice for a Customer or a Purchase Invoice otherwise. Choose the subscription company, then the first session user company default, then Global Defaults `default_company`. Enable `set_posting_time`. For beginning billing post on the period start, for advance billing on the supplied date or start, and otherwise on the earlier of the supplied invoice end and current end, defaulting to current end. Copy cost center, party and populated active dimensions, use the first plan's currency, and enable `apply_tds` for suppliers with either a tax withholding category or group.",
+   "conditions": [
+    "Invoice generation has been requested. Supplier withholding requires `tax_withholding_category` or `tax_withholding_group`."
+   ],
+   "steps": [
+    "Prepare rows and adjustments under E-ACC-REST-071 through E-ACC-REST-073.",
+    "Set `subscription`, `from_date` and `to_date`, using explicit dates or the current period bounds. Enable `ignore_mandatory`, fill missing invoice values, save and submit only when `submit_invoice` is set."
+   ],
+   "formula": null,
+   "settings": [
+    "Subscription `submit_invoice` defaults on and `generate_invoice_at` defaults to period end."
+   ],
+   "errors": [
+    "Without a resolved company, stop generation and ask for a default company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_subscription/process_subscription.py",
+     "symbol": "ProcessSubscription.process_all_subscription",
+     "start": 28,
+     "end": 36,
+     "anchors": [
+      "process_all"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "process_all",
+     "start": 861,
+     "end": 874,
+     "anchors": [
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "Subscription.process",
+     "start": 621,
+     "end": 625,
+     "anchors": [
+      "generate_invoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "Subscription.invoice_document_type",
+     "start": 326,
+     "end": 328,
+     "anchors": [
+      "party_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "Subscription.create_invoice",
+     "start": 427,
+     "end": 484,
+     "anchors": [
+      "invoice_document_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.py",
+     "symbol": "Subscription.create_invoice",
+     "start": 525,
+     "end": 538,
+     "anchors": [
+      "submit_invoice"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/subscription/subscription.json",
+     "symbol": "<module>",
+     "start": 237,
+     "end": 254,
+     "anchors": [
+      "generate_invoice_at"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/__init__.py",
+     "symbol": "get_default_company",
+     "start": 13,
+     "end": 26,
+     "anchors": [
+      "default_company"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py",
+     "symbol": "get_accounting_dimensions",
+     "start": 301,
+     "end": 315,
+     "anchors": [
+      "disabled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "medium",
+   "open_questions": [
+    "Which additional invoice defaults and postings will apply under the separate sales and purchase controllers and any installed extensions?"
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-024",
+   "package": "E-ACC-REST",
+   "title": "Allocate a closing series number",
+   "kind": "naming",
+   "applies_to": [
+    "Cashier Closing"
+   ],
+   "trigger": "called-by:set_new_name",
+   "statement": "The read-only series (`naming_series`) defaults to its only option, `POS-CLO-`. Use the document type default if the series is empty, then append a decimal counter padded to at least five digits. Start at one per prefix and increment by one.",
+   "conditions": [
+    "Normal series naming applies after higher-priority naming rules."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If no series remains after default lookup, naming fails and requires a series."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "The counter uses a locked read and update or insert, with an atomic upsert on SQLite."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/cashier_closing/cashier_closing.py",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 29,
+     "anchors": [
+      "naming_series"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/cashier_closing/cashier_closing.json",
+     "symbol": "<module>",
+     "start": 3,
+     "end": 3,
+     "anchors": [
+      "autoname"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/cashier_closing/cashier_closing.json",
+     "symbol": "<module>",
+     "start": 23,
+     "end": 33,
+     "anchors": [
+      "naming_series"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/naming.py",
+     "symbol": "set_name_by_naming_series",
+     "start": 261,
+     "end": 269,
+     "anchors": [
+      "naming_series"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/naming.py",
+     "symbol": "parse_naming_series",
+     "start": 341,
+     "end": 360,
+     "anchors": [
+      "digits"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/naming.py",
+     "symbol": "getseries",
+     "start": 411,
+     "end": 435,
+     "anchors": [
+      "current"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-003",
+   "package": "E-ACC-REST",
+   "title": "Compare company membership and infer ownership",
+   "kind": "permission",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "validate",
+   "statement": "After the reference check, collect distinct `link_name` values for Company rows only. An empty set leaves the flag unchanged. With any such links, require a user lacking write access to `is_your_company_address` to preserve exactly the stored set, unless the user is Administrator or `ignore_permissions` is set. Compare against an empty set on insert and the latest pre-save image on update. Every accepted nonempty set forces the flag to 1.",
+   "conditions": [
+    "The incoming Company set is nonempty.",
+    "The comparison applies only without permission bypass, outside Administrator and without field-level write access."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "If the restricted user's set differs, deny permission to associate this address with a company."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Reordering, duplicates and links of other types do not change this set. Removing all links from a still-marked address fails E-ACC-REST-002 first."
+   ],
+   "porting_notes": [
+    "The framework reuses the saved image or loads it with a database update lock."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "ERPNextAddress.validate",
+     "start": 14,
+     "end": 19,
+     "anchors": [
+      "validate_reference"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "ERPNextAddress.update_company_address",
+     "start": 28,
+     "end": 48,
+     "anchors": [
+      "company_links"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "ERPNextAddress.get_company_links",
+     "start": 51,
+     "end": 52,
+     "anchors": [
+      "link_doctype"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.has_permlevel_access_to",
+     "start": 1340,
+     "end": 1354,
+     "anchors": [
+      "permission_type"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.get_latest",
+     "start": 644,
+     "end": 648,
+     "anchors": [
+      "get_latest"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/model/document.py",
+     "symbol": "Document.load_doc_before_save",
+     "start": 1765,
+     "end": 1775,
+     "anchors": [
+      "for_update"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_sales_user_cannot_mark_company_address"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_accounts_manager_can_mark_company_address"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_sales_user_can_edit_existing_company_address"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_sales_user_cannot_change_company_links_of_company_address"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_sales_user_cannot_remove_company_link_of_company_address"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-042",
+   "package": "E-ACC-REST",
+   "title": "Store Item Wise Tax Detail rows",
+   "kind": "data-model",
+   "applies_to": [
+    "Item Wise Tax Detail",
+    "Quotation",
+    "Sales Order",
+    "Delivery Note",
+    "Sales Invoice",
+    "POS Invoice",
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Receipt",
+    "Purchase Invoice"
+   ],
+   "trigger": "called-by:frappe.new_doc",
+   "statement": "Each Item Wise Tax Detail row requires the text identifiers `item_row` and `tax_row` and stores an optional decimal `rate` and the optional currency values `amount` and `taxable_amount`, whose currency is declared as the `default_currency` of the Company named by `company`. The table `item_wise_tax_details` is hidden and excluded from copies on Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice. It is additionally hidden on print everywhere in that list except Purchase Order, Purchase Receipt and Purchase Invoice. The child controller performs no tax computation and the child has no role grants, naming series or submission step of its own.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 27,
+     "anchors": [
+      "item_row"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 63,
+     "anchors": [
+      "item_row",
+      "permissions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/quotation/quotation.json",
+     "symbol": "<module>",
+     "start": 1105,
+     "end": 1113,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/sales_order/sales_order.json",
+     "symbol": "<module>",
+     "start": 1686,
+     "end": 1694,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/delivery_note/delivery_note.json",
+     "symbol": "<module>",
+     "start": 1425,
+     "end": 1433,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/sales_invoice/sales_invoice.json",
+     "symbol": "<module>",
+     "start": 2220,
+     "end": 2228,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pos_invoice/pos_invoice.json",
+     "symbol": "<module>",
+     "start": 1604,
+     "end": 1612,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier_quotation/supplier_quotation.json",
+     "symbol": "<module>",
+     "start": 932,
+     "end": 940,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/purchase_order/purchase_order.json",
+     "symbol": "<module>",
+     "start": 1289,
+     "end": 1296,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/purchase_receipt/purchase_receipt.json",
+     "symbol": "<module>",
+     "start": 1282,
+     "end": 1289,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json",
+     "symbol": "<module>",
+     "start": 1633,
+     "end": 1640,
+     "anchors": [
+      "item_wise_tax_details"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-107",
+   "package": "E-ACC-REST",
+   "title": "Reject an invalid company-address selector in the search",
+   "kind": "validation",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "api:erpnext.accounts.custom.address.address_query",
+   "statement": "The address search returns an empty list for any document type other than Address. For Address it parses the optional filters, takes `is_your_company_address` out of them and accepts it only when it is absent or null, or equals 0 or 1 as a number or as a one-character string. Any other value stops the search before any query is run.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "A company selector outside the accepted values is refused as an invalid company address filter."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [
+    "This rule covers the same lines as E-ACC-REST-008, which also describes the input sanitising done by the decorators."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "address_query",
+     "start": 85,
+     "end": 94,
+     "anchors": [
+      "address_query",
+      "is_your_company_address",
+      "company_address"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/test_address.py",
+     "symbol": "TestERPNextAddress.test_address_lookup_preserves_filters_and_permissions"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-109",
+   "package": "E-ACC-REST",
+   "title": "Preset the company link when an address is marked as company owned",
+   "kind": "defaulting",
+   "applies_to": [
+    "Address"
+   ],
+   "trigger": "client",
+   "statement": "On the Address form, changing `is_your_company_address` first removes every row of the `links` table. When the flag is now set, the form adds one Company row naming the user's default company, limits the link type picker to Company and refreshes the table. When the flag is cleared, the form only re-runs its refresh handling, so the removed rows are not restored.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A user without a default company gets a Company row with no name."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/address.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 24,
+     "anchors": [
+      "is_your_company_address",
+      "clear_table",
+      "link_doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/custom/address.py",
+     "symbol": "ERPNextAddress.validate_reference",
+     "start": 54,
+     "end": 63,
+     "anchors": [
+      "validate_reference",
+      "is_your_company_address"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-053",
+   "package": "E-ACC-REST",
+   "title": "Grant peg administration",
+   "kind": "permission",
+   "applies_to": [
+    "Pegged Currencies"
+   ],
+   "trigger": "called-by:check_permission",
+   "statement": "The sole standard permission row gives System Manager create, delete, email, print, read, share and write rights on the singleton. It does not grant export or report.",
+   "conditions": [
+    "The configured role is System Manager."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pegged_currencies/pegged_currencies.py",
+     "symbol": "<module>",
+     "start": 8,
+     "end": 22,
+     "anchors": [
+      "pegged_currency_item"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/pegged_currencies/pegged_currencies.json",
+     "symbol": "<module>",
+     "start": 1,
+     "end": 48,
+     "anchors": [
+      "pegged_currency_item",
+      "permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-091",
+   "package": "E-ACC-REST",
+   "title": "Resolve the currency used on both legs",
+   "kind": "defaulting",
+   "applies_to": [
+    "Process Deferred Accounting"
+   ],
+   "trigger": "on_submit",
+   "statement": "With valid slice dates, resolve a single currency from `expense_account` if truthy, otherwise `income_account`. With no account the lookup returns nothing. Otherwise use cached Account `account_currency` or its Company's cached `default_currency` and memoize per account. This choice is shared by the two posting legs without a separate deferred-account lookup at this stage.",
+   "conditions": [
+    "There is a usable booking interval. The company fallback requires an account with no currency value."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A sales row that carries an `expense_account` takes the currency of that account, not of its `income_account`."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_deferred_accounting/process_deferred_accounting.py",
+     "symbol": "ProcessDeferredAccounting.on_submit",
+     "start": 67,
+     "end": 72,
+     "anchors": [
+      "conditions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/deferred_revenue.py",
+     "symbol": "book_deferred_income_or_expense._book_deferred_revenue_or_expense",
+     "start": 455,
+     "end": 461,
+     "anchors": [
+      "account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/utils.py",
+     "symbol": "<module>",
+     "start": 40,
+     "end": 41,
+     "anchors": [
+      "get_account_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/account/account.py",
+     "symbol": "get_account_currency",
+     "start": 595,
+     "end": 609,
+     "anchors": [
+      "account_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-106",
+   "package": "E-ACC-REST",
+   "title": "Offer party linking from the customer and supplier forms",
+   "kind": "integration",
+   "applies_to": [
+    "Customer",
+    "Supplier",
+    "Party Link"
+   ],
+   "trigger": "client",
+   "statement": "The Customer and Supplier forms offer a button that opens a one-field dialog only when the default `enable_common_party_accounting` is on and the user may create a Party Link. From a Customer the dialog asks for a Supplier and calls the create method with the Customer as primary party. From a Supplier it asks for a Customer and calls it with the Supplier as primary party. The dialog closes and reports success or failure.",
+   "conditions": [
+    "`enable_common_party_accounting` converts to a non-zero integer and the user has create permission for Party Link."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "`enable_common_party_accounting` controls whether the button is shown."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.js",
+     "symbol": "<module>",
+     "start": 205,
+     "end": 215,
+     "anchors": [
+      "enable_common_party_accounting",
+      "show_party_link_dialog"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/customer/customer.js",
+     "symbol": "<module>",
+     "start": 292,
+     "end": 330,
+     "anchors": [
+      "create_party_link",
+      "primary_role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.js",
+     "symbol": "<module>",
+     "start": 170,
+     "end": 181,
+     "anchors": [
+      "enable_common_party_accounting",
+      "show_party_link_dialog"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/supplier.js",
+     "symbol": "<module>",
+     "start": 260,
+     "end": 295,
+     "anchors": [
+      "create_party_link",
+      "primary_role"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/party_link/party_link.py",
+     "symbol": "create_party_link",
+     "start": 69,
+     "end": 79,
+     "anchors": [
+      "create_party_link"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-ACC-REST-059",
+   "package": "E-ACC-REST",
+   "title": "Grant subscription run privileges",
+   "kind": "permission",
+   "applies_to": [
+    "Process Subscription"
+   ],
+   "trigger": "called-by:check_permission",
+   "statement": "System Manager, Accounts Manager and Accounts User can create, read, write, delete, submit, email, export, print, report and share Process Subscription records. The supplied role rows grant neither cancellation nor amendment.",
+   "conditions": [
+    "The user has a listed role."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_subscription/process_subscription.py",
+     "symbol": "<module>",
+     "start": 18,
+     "end": 23,
+     "anchors": [
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/process_subscription/process_subscription.json",
+     "symbol": "<module>",
+     "start": 40,
+     "end": 90,
+     "anchors": [
+      "permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py",
+   "symbol": "get",
+   "start": 15,
+   "end": 79,
+   "rule_ids": [
+    "E-ACC-REST-012",
+    "E-ACC-REST-013",
+    "E-ACC-REST-014",
+    "E-ACC-REST-015",
+    "E-ACC-REST-016",
+    "E-ACC-REST-017",
+    "E-ACC-REST-018",
+    "E-ACC-REST-019",
+    "E-ACC-REST-020",
+    "E-ACC-REST-022"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/dashboard_chart_source/account_balance_timeline/account_balance_timeline.py",
+   "symbol": "build_result",
+   "start": 82,
+   "end": 108,
+   "rule_ids": [
+    "E-ACC-REST-020",
+    "E-ACC-REST-021"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/doctype/party_link/party_link.py",
+   "symbol": "PartyLink.validate",
+   "start": 24,
+   "end": 66,
+   "rule_ids": [
+    "E-ACC-REST-035",
+    "E-ACC-REST-036",
+    "E-ACC-REST-037",
+    "E-ACC-REST-038",
+    "E-ACC-REST-039"
+   ]
+  },
+  {
+   "path": "erpnext/accounts/custom/address.py",
+   "symbol": "address_query",
+   "start": 85,
+   "end": 124,
+   "rule_ids": [
+    "E-ACC-REST-008",
+    "E-ACC-REST-009",
+    "E-ACC-REST-107",
+    "E-ACC-REST-108"
+   ]
+  }
+ ]
+}

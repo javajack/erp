@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-BUDGET: rules 121 to 240"
+title: "E-ACC-BUDGET: rules 125 to 245"
 description: "Rule catalogue for Budgets, subscriptions, dunning, statements and report templates, part 2 of 4."
 sidebar:
   hidden: true
@@ -9,92 +9,6 @@ pagefind: true
 
 
 Part 2 of 4 for [Budgets, subscriptions, dunning, statements and report templates](/kb/accounting/e-acc-budget/). Source: `frappe/erpnext` at `3eb2a9435466`.
-
-<a id="e-acc-budget-121"></a>
-
-### E-ACC-BUDGET-121 · Determine legacy exposure
-
-`calculation` · trigger `called-by:compare_expense_with_budget` · applies to Budget · confidence high
-
-Always recompute actual spending and reset both commitment totals to zero. When the explicit amount is false, fetch both outstanding sums. An enabled Material Request adds both to actual spending, an enabled Purchase Order adds orders alone, and other types retain the supplied amount. A nonzero explicit amount bypasses both queries.
-
-**Conditions**
-
-- Always recompute actual spending and reset both commitment totals to zero.
-
-**Formula**
-
-Total exposure = actual expense + selected increment.
-
-**Evidence** [budget.py L601–615](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L601-L615) `compare_expense_with_budget`
-
-**Tests cited** `TestBudget.test_budget_includes_other_items`, `TestBudget.test_monthly_budget_crossed_for_po_in_foreign_currency_legacy_controller`
-
----
-
-<a id="e-acc-budget-122"></a>
-
-### E-ACC-BUDGET-122 · Enforce legacy excess
-
-`validation` · trigger `called-by:compare_expense_with_budget` · applies to Budget · confidence high
-
-Only a positive difference after system rounding to Budget amount precision triggers action. If actual alone exceeds the limit, report actual minus limit as already spent in excess. Otherwise report projected total minus limit. Include horizon, account, dimension, company-currency amounts and expense breakdown. Membership in the configured exception role changes the action to Warn. Nonblocking cases display an orange notice.
-
-**Conditions**
-
-- Only a positive difference after system rounding to Budget amount precision triggers action.
-
-**Refused when**
-
-- Stop without an exception refuses the transaction with the calculated overrun and breakdown.
-
-**Evidence** [budget.py L617–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L617-L645) `compare_expense_with_budget`
-
-**Tests cited** `TestBudget.test_monthly_budget_crossed_stop1`, `TestBudget.test_exception_approver_role`, `TestBudget.test_yearly_budget_crossed_stop1`
-
----
-
-<a id="e-acc-budget-123"></a>
-
-### E-ACC-BUDGET-123 · Explain exposure
-
-`report` · trigger `called-by:get_expense_breakup` · applies to Budget · confidence high
-
-Overrun messages include three report links sharing budget dimension value, account and company. Use the full linked fiscal year range even for a monthly breach. Show uncancelled General Ledger actuals, submitted non-Stopped purchase requests below 100 percent ordered by schedule date, and submitted non-Closed orders below 100 percent billed by transaction date. The latter two use Report Builder. Display the already computed amounts in the supplied currency.
-
-**Conditions**
-
-- Overrun messages include three report links sharing budget dimension value, account and company.
-
-**Evidence** [budget.py L648–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L648-L730) `get_expense_breakup`
-
----
-
-<a id="e-acc-budget-124"></a>
-
-### E-ACC-BUDGET-124 · Value pending legacy requests
-
-`calculation` · trigger `called-by:get_requested_amount` · applies to Budget · confidence high
-
-Join request items to submitted Purchase requests other than Stopped, requiring stock quantity above ordered quantity and matching expense account. Apply exact dimension equality when both field and value exist. Filter parent schedule dates inclusively across the linked budget years. The shared condition builder uses transaction date for other document types. Sum unrounded row values and return zero for null or empty results. Each open line is valued as `stock_qty` minus `ordered_qty`, times `rate`, divided by `conversion_factor`, so the result is in the request rate currency with no exchange conversion.
-
-**Conditions**
-
-- Join request items to submitted Purchase requests other than Stopped, requiring stock quantity above ordered quantity and matching expense account.
-
-**Porting notes**
-
-- No explicit company predicate or zero divisor guard is present.
-
-**Formula**
-
-Requested = sum((stock_qty - ordered_qty) × rate / conversion_factor)
-
-**Evidence** [budget.py L748–772](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L748-L772) `get_requested_amount`; [budget.py L810–824](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L810-L824) `get_other_condition`
-
-**Tests cited** `TestBudget.test_budget_ignores_over_ordered_requests`, `TestBudget.test_budget_counts_requested_amount_in_purchase_uom`, `TestBudget.test_budget_allows_request_equal_to_budget_with_fractional_uom`
-
----
 
 <a id="e-acc-budget-125"></a>
 
@@ -107,6 +21,10 @@ Join order items to submitted non-Closed orders with amount above billed amount 
 **Conditions**
 
 - Join order items to submitted non-Closed orders with amount above billed amount and matching expense account.
+
+**Edge cases**
+
+- The dimension filter uses the transaction's own dimension value, so orders booked on other nodes under a group budget are not counted.
 
 **Porting notes**
 
@@ -128,7 +46,7 @@ Company amount = sum of (amount − `billed_amt`) × `conversion_rate` over qual
 
 `calculation` · trigger `called-by:get_actual_expense` · applies to Budget · confidence high
 
-Include submitted uncancelled ledger entries for company and account in the inclusive budget dates, also at or before month end if supplied. Infer the dimension type from its field if absent. For a tree, read and retain the parameter node's bounds and include ledger dimensions contained within them inclusively. Otherwise require exact equality. Convert the aggregate to floating form with missing results treated as zero. The measured amount is the sum of ledger debits minus the sum of ledger credits, so credits reduce spending and the result can be negative.
+Actual budget use is the sum of debits less the sum of credits of GL Entry rows that are submitted, not cancelled, of the given company and account, dated from `budget_start_date` to `budget_end_date` inclusive and, when `month_end_date` is set, not after it. For a tree dimension the rows counted are those on the dimension value held in the parameters and on all its descendants (by `lft` and `rgt`); otherwise the value must match exactly. In the transaction check the parameters hold the transaction's own dimension value, not the budget's, so under a budget on a group node only the subtree of the transaction's node is measured; during budget validation they hold the budget's value. A missing sum counts as zero and the result can be negative.
 
 **Conditions**
 
@@ -136,7 +54,7 @@ Include submitted uncancelled ledger entries for company and account in the incl
 
 **Porting notes**
 
-- Legacy transaction checks retain the transaction node even when a parent budget matched.
+- The tree bounds read for one dimension are stored back into the shared parameters.
 
 **Formula**
 
@@ -189,8 +107,9 @@ Prefer a supplied document's type, company and transaction date. Otherwise use t
 **Porting notes**
 
 - Batches spanning companies or years share the first row's context.
+- A Material Request is dated here by `transaction_date`, while the older budget check uses `schedule_date` for it.
 
-**Evidence** [budget_controller.py L19–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L19-L41) `BudgetValidation.__init__`
+**Evidence** [budget_controller.py L19–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L19-L41) `BudgetValidation.__init__`; [buying_controller.py L1921–1925](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/buying_controller.py#L1921-L1925) `BuyingController.validate_budget`
 
 ---
 
@@ -302,7 +221,7 @@ For each retained key, inspect request, order, actual and cumulative categories.
 
 **Evidence** [budget_controller.py L43–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L43-L46) `BudgetValidation.validate`; [budget.py L34–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L34-L52) `<module>`; [budget.py L594–598](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/budget/budget.py#L594-L598) `has_stop_action`
 
-**Tests cited** `TestBudget.test_concurrent_purchase_orders_respect_stop_budget`, `TestBudget.test_warn_only_budget_is_not_claimed`
+**Tests cited** `TestBudget.test_concurrent_purchase_orders_respect_stop_budget`, `TestBudget.test_warn_only_budget_is_not_claimed`, `TestBudget.test_warn_only_budget_is_not_claimed`
 
 ---
 
@@ -368,7 +287,7 @@ Requested amount = sum of (`stock_qty` − `ordered_qty`) × rate / `conversion_
 
 **Evidence** [budget_controller.py L255–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L255-L286) `BudgetValidation.get_requested_amount`
 
-**Tests cited** `TestBudget.test_monthly_budget_crossed_for_mr`, `TestBudget.test_budget_ignores_over_ordered_requests`, `TestBudget.test_budget_counts_requested_amount_in_purchase_uom`, `TestBudget.test_budget_allows_request_equal_to_budget_with_fractional_uom`
+**Tests cited** `TestBudget.test_monthly_budget_crossed_for_mr`, `TestBudget.test_budget_ignores_over_ordered_requests`, `TestBudget.test_budget_counts_requested_amount_in_purchase_uom`, `TestBudget.test_budget_allows_request_equal_to_budget_with_fractional_uom`, `TestBudget.test_budget_ignores_over_ordered_requests`, `TestBudget.test_budget_counts_requested_amount_in_purchase_uom`
 
 ---
 
@@ -383,6 +302,10 @@ For a supplied key require uncancelled company ledger rows matching account, exa
 **Conditions**
 
 - For a supplied key require uncancelled company ledger rows matching account, exact dimension value, fiscal year and inclusive fiscal year posting dates.
+
+**Edge cases**
+
+- The range runs to the fiscal year end, not to the document date, so later-dated entries of the same year also count against the allocation accumulated up to the document date.
 
 **Formula**
 
@@ -448,7 +371,7 @@ Excess = round(combined exposure − accumulated budget, budget precision).
 
 **Evidence** [budget_controller.py L415–418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L415-L418) `BudgetValidation.handle_cumulative_overlimit`; [budget_controller.py L420–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L420-L433) `BudgetValidation.budget_applicable_for`; [budget_controller.py L435–462](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L435-L462) `BudgetValidation.handle_cumulative_overlimit_for_monthly`
 
-**Tests cited** `TestBudget.test_action_for_cumulative_limit`
+**Tests cited** `TestBudget.test_action_for_cumulative_limit`, `TestBudget.test_action_for_cumulative_limit`
 
 ---
 
@@ -508,7 +431,7 @@ When the configured exception role belongs to the session user, issue a warning 
 
 **Evidence** [budget_controller.py L307–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L307-L308) `BudgetValidation.stop`; [budget_controller.py L310–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L310-L311) `BudgetValidation.warn`; [budget_controller.py L313–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/budget_controller.py#L313-L324) `BudgetValidation.execute_action`
 
-**Tests cited** `TestBudget.test_exception_approver_role`, `TestBudget.test_monthly_budget_crossed_ignore`
+**Tests cited** `TestBudget.test_exception_approver_role`, `TestBudget.test_monthly_budget_crossed_ignore`, `TestBudget.test_exception_approver_role`
 
 ---
 
@@ -597,7 +520,7 @@ For each nonempty body and closing template, compile with restricted globals bef
 
 `validation` · trigger `validate` · applies to Dunning Type · confidence high
 
-If an income account is supplied, load the cached account and collect all violations before failing. Require the same company, enabled status, Income root and a leaf. Missing accounts skip this validation.
+If an income account is supplied, load the cached account and collect all violations before failing. Require the same company, enabled status, Income root and a leaf. A blank income account skips this validation.
 
 **Conditions**
 
@@ -770,7 +693,7 @@ Notice fee = rounded type fee divided by current rate, with rounding applied aft
 
 `permission` · trigger `validate` · applies to Dunning · confidence high
 
-If overdue rows are absent, skip reference validation. Otherwise fetch all distinct referenced Sales Invoices without pagination using the document permission bypass flag. Index by name with customer, company, currency pair, state, return and opening flags, dates, rate, totals and balance. Only when invoices were found, load every Payment Schedule belonging to their Sales Invoice schedule field. Index by name, group by parent and calculate current installment balances per invoice before checking rows.
+If there are no overdue rows, the reference checks are skipped. Otherwise all distinct referenced Sales Invoices are read without pagination through the permission-filtered list, unless the notice carries the ignore-permissions flag; an invoice the user cannot see is therefore treated as missing. Read fields are the name, customer, company, currency, party account currency, document status, return and opening flags, due date, conversion rate, grand and rounded totals and outstanding amount. Only when invoices were found, every Payment Schedule row of those invoices is loaded, without permission filtering. Current installment balances are computed per invoice before the rows are checked.
 
 **Conditions**
 
@@ -1111,9 +1034,9 @@ Collected company amount = −sum of qualifying deduction amounts.
 
 ### E-ACC-BUDGET-173 · Find remaining charges
 
-`calculation` · trigger `called-by:Dunning.get_unpaid_base_dunning_amount` · applies to Dunning · confidence high
+`calculation` · trigger `called-by: payment entry creation from a dunning, dunning status updates, settled successor search` · applies to Dunning · confidence high
 
-Return zero when the base charge is false. Otherwise subtract collected company amounts and round at base charge precision. Only a positive remainder becomes zero for a settled successor, and only when successor checking is enabled. Do not clamp negatives. For notice currency divide the resulting base balance by the floating rate or one if false and round at notice charge precision.
+`get_unpaid_base_dunning_amount` returns the dunning fee and interest still to be collected in company currency. It returns zero when `base_dunning_amount` is empty or zero. Otherwise it subtracts the amount already collected ([E-ACC-BUDGET-172](/kb/rules/e-acc-budget-2/#e-acc-budget-172)) and rounds to the precision of `base_dunning_amount`. When the result is positive, the caller has not asked to ignore successors and a settled later notice exists ([E-ACC-BUDGET-174](/kb/rules/e-acc-budget-2/#e-acc-budget-174)), it returns zero instead. A negative result is returned as is. `get_unpaid_dunning_amount` divides the result by `conversion_rate` (one when empty or zero) and rounds at the precision of `dunning_amount`.
 
 **Conditions**
 
@@ -1121,9 +1044,9 @@ Return zero when the base charge is false. Otherwise subtract collected company 
 
 **Formula**
 
-Base remainder = round(base charge − collected charges, base precision) before successor relief.
+unpaid base = round(base_dunning_amount - collected); unpaid in dunning currency = round(unpaid base / conversion_rate)
 
-**Evidence** [dunning.py L369–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L369-L380) `Dunning.get_unpaid_base_dunning_amount`; [dunning.py L419–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L419-L424) `Dunning.get_unpaid_dunning_amount`
+**Evidence** [dunning.py L369–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L369-L380) `Dunning.get_unpaid_base_dunning_amount`; [dunning.py L419–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L419-L424) `Dunning.get_unpaid_dunning_amount`; [payment_entry.py L3308–3317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3308-L3317) `get_payment_entry`; [payment_entry.py L3607–3617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3607-L3617) `set_grand_total_and_outstanding_amount`
 
 **Tests cited** `TestDunning.test_dunning_not_resolved_by_payment_of_invoiced_sum_only`, `TestDunning.test_unpaid_dunning_amount_is_tracked_in_company_currency`, `TestDunning.test_payment_uses_receivable_currency`
 
@@ -1237,11 +1160,15 @@ When respecting manual choices, leave a Resolved notice without successor or unp
 
 `defaulting` · trigger `api:erpnext.accounts.doctype.dunning.dunning.Dunning.get_dunning_letter_text` · applies to Dunning · confidence high
 
-Without a dunning type the call makes no changes. Read one letter under that type by explicit language, or by default flag when no language is supplied. Render body then closing against successive document dictionaries and set the matched language. A missing match raises a yellow alert identifying type and any requested language, clears both texts to null and preserves language without fallback.
+Without a dunning type the call makes no changes. Read one letter under that type by explicit language, or by default flag when no language is supplied. Render body then closing against successive document dictionaries and set the matched language. A missing match raises a yellow alert identifying type and any requested language, clears both texts to null and preserves language without fallback. The missing match is only an alert: the call is not refused. `body_text` and `closing_text` are assigned on every call that has a dunning type, so earlier content of the two fields, including hand edits, is replaced by the rendered template or by nothing.
 
 **Conditions**
 
 - Without a dunning type the call makes no changes.
+
+**Refused when**
+
+- No letter text exists for the dunning type, or for the type in the chosen language: a yellow alert is shown and the call is not refused.
 
 **Evidence** [dunning.py L466–504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L466-L504) `Dunning.get_dunning_letter_text`
 
@@ -1320,11 +1247,16 @@ During validation request customer details with company, posting date, document 
 - Absent required customer permission blocks retrieval with an access error.
 - A customer barred for the company fails the company restriction check.
 
+**Edge cases**
+
+- The contact is always the customer's default contact, so a contact picked by the user is replaced on every validation, including at submission.
+- An entered customer address or company address is passed in and kept.
+
 **Open questions**
 
 - Which address and contact wins when multiple defaults exist on a site?
 
-**Evidence** [dunning.py L331–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L331-L354) `Dunning.set_party_details`; [party.py L139–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L139-L188) `<module>`; [party.py L230–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L230-L268) `<module>`; [party.py L294–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L294-L298) `<module>`; [party.py L394–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L394-L396) `<module>`
+**Evidence** [dunning.py L331–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/dunning/dunning.py#L331-L354) `Dunning.set_party_details`; [party.py L139–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L139-L188) `<module>`; [party.py L230–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L230-L268) `<module>`; [party.py L294–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L294-L298) `<module>`; [party.py L394–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L394-L396) `<module>`; [party.py L394–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L394-L396) `set_contact_details`
 
 ---
 
@@ -1334,15 +1266,7 @@ During validation request customer details with company, posting date, document 
 
 `state` · trigger `on_cancel` · applies to Dunning · confidence high
 
-Before cancellation run the inherited regional electronic invoice check, empty in the base implementation, then set Cancelled. On cancellation run inherited bank transaction removal and exchange and common party journal cancellation, requesting payment reference unlinking when configured. Ignore links to general, stock and payment ledgers, item valuation repost, payment and accounting repost parents and items, unreconciliation parents and entries, and serial and batch bundles. Payment Entry itself remains outside this list.
-
-**Conditions**
-
-- Before cancellation run the inherited regional electronic invoice check, empty in the base implementation, then set Cancelled.
-
-**Settings**
-
-- Accounts Settings `unlink_payment_on_cancellation_of_invoice` triggers inherited unlink handling.
+Before cancellation the inherited regional electronic invoice check runs, empty in the base implementation, and the status is set to Cancelled. On cancellation the inherited handler removes the notice from bank transactions. Its cancellation of system generated credit and debit notes, exchange gain or loss journals and common party journals, and its unlinking of payment references, apply only to Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry, so none of them runs for a Dunning. Links from general, stock and payment ledger entries, item valuation reposts, payment and accounting repost records, unreconciliation records and serial and batch bundles are ignored when the cancellation is checked. Payment Entry is not on that ignore list.
 
 **Refused when**
 
@@ -1641,7 +1565,7 @@ A plan interval count of one or greater passes validation without adjustment.
 
 **Evidence** [subscription_plan.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L36-L37) `SubscriptionPlan.validate`; [subscription_plan.py L39–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L39-L41) `SubscriptionPlan.validate_interval_count`
 
-**Tests cited** `TestSubscriptionPlan.test_billing_interval_count_must_be_positive`
+**Tests cited** `TestSubscriptionPlan.test_billing_interval_count_must_be_positive`, `TestSubscriptionPlan.test_billing_interval_count_must_be_positive`
 
 ---
 
@@ -1679,6 +1603,11 @@ After plan read authorization, price-list pricing looks up the named customer's 
 
 - After plan read authorization, price-list pricing looks up the named customer's group if supplied.
 
+**Edge cases**
+
+- The Item Price lookup filters only by item and price list; validity dates, unit of measure, customer and the plan's currency are not considered.
+- A plan without a price list yields zero.
+
 **Open questions**
 
 - Which applicable rule wins when multiple external pricing rules compete?
@@ -1687,7 +1616,7 @@ After plan read authorization, price-list pricing looks up the named customer's 
 
 Unit rate = resulting list rate × supplied proration factor.
 
-**Evidence** [subscription_plan.py L45–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L45-L49) `get_plan_rate`; [subscription_plan.py L53–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L53-L70) `get_plan_rate`; [product.py L10–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L10-L49) `<module>`
+**Evidence** [subscription_plan.py L45–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L45-L49) `get_plan_rate`; [subscription_plan.py L53–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L53-L70) `get_plan_rate`; [product.py L10–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L10-L49) `<module>`; [product.py L13–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L13-L27) `get_price`
 
 **Tests cited** `TestSubscriptionPlan.test_price_list_discounts`
 
@@ -1711,7 +1640,7 @@ Discounted unit quote = adjusted price × (1 − discount percentage / 100) × s
 
 **Evidence** [subscription_plan.py L53–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L53-L70) `get_plan_rate`; [product.py L49–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L49-L115) `<module>`
 
-**Tests cited** `TestSubscriptionPlan.test_price_list_discounts`
+**Tests cited** `TestSubscriptionPlan.test_price_list_discounts`, `TestSubscriptionPlan.test_price_list_discounts`
 
 ---
 
@@ -1731,13 +1660,17 @@ Monthly Rate uses calendar dates defaulting missing inputs to today. Take whole 
 
 - Subscription Settings `prorate` activates partial-month deductions.
 
+**Edge cases**
+
+- An end date earlier than the start date is not refused and can give a zero or negative month count.
+
 **Formula**
 
-Month count = years × 12 + months + 1.
+Month count = years × 12 + months + 1; rate = cost × month count − (cost × skipped fraction when proration is on).
 
 **Evidence** [subscription_plan.py L45–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L45-L49) `get_plan_rate`; [subscription_plan.py L72–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L72-L86) `get_plan_rate`; [data.py L119–130](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L130) `<module>`
 
-**Tests cited** `TestSubscriptionPlan.test_monthly_rate_within_year`, `TestSubscriptionPlan.test_monthly_rate_across_year_boundary`
+**Tests cited** `TestSubscriptionPlan.test_monthly_rate_within_year`, `TestSubscriptionPlan.test_monthly_rate_across_year_boundary`, `TestSubscriptionPlan.test_monthly_rate_within_year`, `TestSubscriptionPlan.test_monthly_rate_across_year_boundary`
 
 ---
 
@@ -1805,13 +1738,18 @@ On the `subscription_plan` event, if boot version information exists without Pay
 
 `defaulting` · trigger `validate` · applies to Subscription · confidence high
 
-Check trial, compatible cycles, end date and calendar mode in sequence. Fill a missing cost center from the request-cached Company cost center, returning none without company. Recompute status on new documents only, then validate plan currencies.
+On every save of a Subscription the system checks, in this order, the trial dates, that all plans share one billing cycle, the end date and the calendar month mode. It then fills an empty cost center with the default cost center of the company, which is read once per request and is empty when there is no company. For a new document only, it sets the status, and finally it checks the plan currencies. The status of a new document is evaluated with no posting date, so the current day is used.
 
 **Conditions**
 
 - Check trial, compatible cycles, end date and calendar mode in sequence.
 
-**Evidence** [subscription.py L330–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L330-L341) `Subscription.validate`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `<module>`
+**Edge cases**
+
+- A new subscription has no invoices, so its status becomes Trialing during a trial, Completed when an end date already lies before today, and otherwise Active unless another branch of [E-ACC-BUDGET-223](/kb/rules/e-acc-budget-2/#e-acc-budget-223) applies.
+- The billing period fields are already filled before this validation by the insert hook ([E-ACC-BUDGET-214](/kb/rules/e-acc-budget-2/#e-acc-budget-214)).
+
+**Evidence** [subscription.py L330–341](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L330-L341) `Subscription.validate`; [__init__.py L36–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L36-L45) `<module>`; [subscription.py L260–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L260-L274) `Subscription.set_subscription_status`
 
 **Tests cited** `TestSubscription.test_create_subscription_with_trial_with_correct_period`, `TestSubscription.test_create_subscription_without_trial_with_correct_period`
 
@@ -1857,9 +1795,14 @@ If both trial dates exist require end on or after start. A trial start requires 
 - A start without an end prompts for both dates.
 - A trial beginning after subscription start is refused as too late.
 
-**Evidence** [subscription.py L373–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L373-L385) `Subscription.validate_trial_period`
+**Edge cases**
 
-**Tests cited** `TestSubscription.test_create_subscription_trial_with_wrong_dates`
+- A trial end date without a start date is not refused, and it still moves the first billing period when it is later than the subscription start date.
+- An empty subscription start date is read as the current day in the comparison.
+
+**Evidence** [subscription.py L373–385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L373-L385) `Subscription.validate_trial_period`; [subscription.py L148–149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L148-L149) `Subscription.get_current_invoice_start`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
+
+**Tests cited** `TestSubscription.test_create_subscription_trial_with_wrong_dates`, `TestSubscription.test_create_subscription_trial_with_wrong_dates`
 
 ---
 
@@ -1887,7 +1830,7 @@ Query distinct pairs of billing interval and count among selected plan names wit
 
 ### E-ACC-BUDGET-211 · Compute inclusive offsets
 
-`calculation` · trigger `validate` · applies to Subscription · confidence high
+`calculation` · trigger `validate, and called-by:Subscription.get_current_invoice_end, Subscription.validate_end_date and Subscription.can_generate_new_invoice` · applies to Subscription · confidence high
 
 No returned plan cycle yields no offset. Otherwise use the first pair. Day uses count minus one days and Week uses seven times count minus one days. Month and Year add count in their respective unit plus minus one day. Other units retain only minus one day.
 
@@ -1899,7 +1842,7 @@ No returned plan cycle yields no offset. Otherwise use the first pair. Day uses 
 
 Inclusive cycle end = anchor + specified calendar interval − one day.
 
-**Evidence** [subscription.py L226–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L226-L251) `Subscription.get_billing_cycle_data`
+**Evidence** [subscription.py L226–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L226-L251) `Subscription.get_billing_cycle_data`; [subscription.py L173–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L173-L174) `Subscription.get_current_invoice_end`; [subscription.py L666–668](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L666-L668) `Subscription.can_generate_new_invoice`
 
 **Tests cited** `TestSubscription.test_create_subscription_without_trial_with_correct_period`, `TestSubscription.test_invoice_is_generated_at_end_of_billing_period`, `TestSubscription.test_subscription_with_follow_calendar_months`
 
@@ -1921,7 +1864,12 @@ Skip without plans or cycle data. Apply the inclusive offset to subscription sta
 
 - An equal or earlier end date is refused with the computed threshold.
 
-**Evidence** [subscription.py L387–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L387-L400) `Subscription.validate_end_date`
+**Edge cases**
+
+- The check runs on every save, including saves made by billing runs.
+- An empty subscription start date is replaced by the current date and time when the offset is added.
+
+**Evidence** [subscription.py L387–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L387-L400) `Subscription.validate_end_date`; [data.py L297–298](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L297-L298) `add_to_date`
 
 **Tests cited** `TestSubscription.test_validate_end_date_with_no_plans_does_not_crash`
 
@@ -1962,13 +1910,17 @@ Before insertion initialize both period fields from subscription start. The read
 
 - Before insertion initialize both period fields from subscription start. The read-only period calculation uses the same start and end logic without writes.
 
+**Edge cases**
+
+- When the trial end is later than the subscription start, the first stored period begins after the trial even though the status is Trialing.
+
 **Porting notes**
 
 - A trial endpoint may repeatedly override a requested later start.
 
 **Evidence** [subscription.py L86–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L86-L88) `Subscription.before_insert`; [subscription.py L123–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L123-L132) `Subscription.update_subscription_period`; [subscription.py L134–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L134-L138) `Subscription._get_subscription_period`; [subscription.py L140–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L140-L157) `Subscription.get_current_invoice_start`
 
-**Tests cited** `TestSubscription.test_create_subscription_with_trial_with_correct_period`, `TestSubscription.test_create_subscription_without_trial_with_correct_period`
+**Tests cited** `TestSubscription.test_create_subscription_with_trial_with_correct_period`, `TestSubscription.test_create_subscription_without_trial_with_correct_period`, `TestSubscription.test_create_subscription_with_trial_with_correct_period`, `TestSubscription.test_create_subscription_without_trial_with_correct_period`
 
 ---
 
@@ -1983,6 +1935,10 @@ While trialling, if the input day precedes trial end, use trial end. Otherwise w
 **Conditions**
 
 - While trialling, if the input day precedes trial end, use trial end.
+
+**Edge cases**
+
+- When the stored period end is not earlier than the input date, the result is the subscription start plus one cycle, so for a subscription older than one cycle the computed end can lie before the input date.
 
 **Formula**
 
@@ -2022,11 +1978,16 @@ Aligned end = month end(input + (count − 1) months), capped by termination.
 
 `automation` · trigger `after_insert` · applies to Subscription · confidence high
 
-After insertion skip imports, migrations and subscriptions starting after today. While the next trigger is no later than today, process at that trigger. Stop on cancellation, unchanged start day or if billing past outstanding invoices is disabled. Otherwise advance through every due period.
+After a Subscription is inserted, and unless an import or a migration is running or the start date is after today, the system bills the elapsed periods. While the next trigger date is today or earlier, it runs the processing routine with that trigger date. It stops when the subscription became Cancelled, when the current period start did not change, or after the first run when `generate_new_invoices_past_due_date` is not set. That last stop applies whether or not an invoice is unpaid.
 
 **Conditions**
 
-- After insertion skip imports, migrations and subscriptions starting after today.
+- The import flag (`in_import`) and the migration flag (`in_migrate`) are not set.
+- The start date is today or earlier; an empty start date is read as today.
+
+**Settings**
+
+- Subscription `generate_new_invoices_past_due_date` lets the catch-up run more than one period.
 
 **Evidence** [subscription.py L90–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L90-L97) `Subscription.after_insert`; [subscription.py L99–114](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L99-L114) `Subscription.generate_invoices_till_date`
 
@@ -2038,7 +1999,7 @@ After insertion skip imports, migrations and subscriptions starting after today.
 
 ### E-ACC-BUDGET-218 · Find next trigger
 
-`calculation` · trigger `called-by:Subscription._next_invoice_trigger_date` · applies to Subscription · confidence high
+`calculation` · trigger `called-by:Subscription.generate_invoices_till_date and Subscription.can_generate_new_invoice` · applies to Subscription · confidence high
 
 Beginning mode uses the current period start and advance-days mode subtracts the requested number of days from that start. All other modes use the current period end. There is no lower bound at subscription start.
 
@@ -2050,7 +2011,7 @@ Beginning mode uses the current period start and advance-days mode subtracts the
 
 Advance trigger = `current_invoice_start` − `number_of_days` days.
 
-**Evidence** [subscription.py L116–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L116-L121) `Subscription._next_invoice_trigger_date`
+**Evidence** [subscription.py L116–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L116-L121) `Subscription._next_invoice_trigger_date`; [subscription.py L106–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L106-L108) `Subscription.generate_invoices_till_date`; [subscription.py L659–659](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L659-L659) `Subscription.can_generate_new_invoice`
 
 **Tests cited** `TestSubscription.test_invoice_is_generated_at_end_of_billing_period`, `TestSubscription.test_prepaid_subscriptions`, `TestSubscription.test_subscription_invoice_generation_before_days`, `TestSubscription.test_invoice_generation_days_before_subscription_period_with_prorate`
 
@@ -2126,9 +2087,15 @@ The latest invoice must exist, lack Paid status and have a due date strictly bef
 
 - Subscription Settings `grace_period` adds days to the invoice due date.
 
-**Evidence** [subscription.py L304–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L304-L312) `Subscription.is_past_grace_period`; [subscription.py L314–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L314-L324) `Subscription.current_invoice_is_past_due`; [subscription.py L731–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L731-L735) `Subscription.is_paid`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `<module>`
+**Edge cases**
 
-**Tests cited** `TestSubscription.test_subscription_grace_period_boundaries`, `TestSubscription.test_subscription_is_past_due_doesnt_change_within_grace_period`
+- The latest invoice can be a draft, because it is looked up among documents with status below 2.
+- Any status other than Paid, including a credit note status, counts as unpaid.
+- On the grace boundary day itself the grace period has not yet passed.
+
+**Evidence** [subscription.py L304–312](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L304-L312) `Subscription.is_past_grace_period`; [subscription.py L314–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L314-L324) `Subscription.current_invoice_is_past_due`; [subscription.py L731–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L731-L735) `Subscription.is_paid`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `<module>`; [subscription.py L711–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L711-L716) `Subscription.get_current_invoice`
+
+**Tests cited** `TestSubscription.test_subscription_grace_period_boundaries`, `TestSubscription.test_subscription_is_past_due_doesnt_change_within_grace_period`, `TestSubscription.test_subscription_grace_period_boundaries`
 
 ---
 
@@ -2148,7 +2115,13 @@ Leave Cancelled unchanged. Otherwise set Trialing during trial, then prefer Comp
 
 - Subscription Settings `cancel_after_grace` chooses cancellation over Unpaid.
 
-**Evidence** [subscription.py L253–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L253-L274) `Subscription.set_subscription_status`; [subscription.py L295–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L295-L302) `Subscription.get_status_for_past_grace_period`
+**Edge cases**
+
+- An absent posting day is read as the current day, both in the completion test and in the cancellation date.
+- Cancellation through an expired grace period only sets the status and the cancellation date; it creates no final invoice.
+- A new or unchanged status is persisted only by the caller's save.
+
+**Evidence** [subscription.py L253–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L253-L274) `Subscription.set_subscription_status`; [subscription.py L295–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L295-L302) `Subscription.get_status_for_past_grace_period`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 **Tests cited** `TestSubscription.test_status_goes_back_to_active_after_invoice_is_paid`, `TestSubscription.test_subscription_cancel_after_grace_period`, `TestSubscription.test_subscription_unpaid_after_grace_period`, `TestSubscription.test_subscription_is_past_due_doesnt_change_within_grace_period`, `TestSubscription.test_subscription_remains_active_during_invoice_period`, `TestSubscription.test_subscription_unpaid_back_to_active`
 
@@ -2166,11 +2139,15 @@ When either endpoint is missing, recompute both using the day after current invo
 
 - When either endpoint is missing, recompute both using the day after current invoice end.
 
+**Edge cases**
+
+- The latest invoice may still be a draft; it is looked up among documents with status below 2 and counts as billed.
+
 **Porting notes**
 
 - The latest-only lookup is not a uniqueness constraint.
 
-**Evidence** [subscription.py L674–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L674-L698) `Subscription.is_current_invoice_generated`
+**Evidence** [subscription.py L674–698](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L674-L698) `Subscription.is_current_invoice_generated`; [subscription.py L711–720](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L711-L720) `Subscription.get_current_invoice`
 
 **Tests cited** `TestSubscription.test_subscription_days_before_with_end_date_does_not_rebill`
 
@@ -2192,7 +2169,12 @@ Reject eligibility for any cancellation date or any outstanding invoice unless o
 
 - Subscription `generate_new_invoices_past_due_date` bypasses the outstanding invoice gate.
 
-**Evidence** [subscription.py L651–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L651-L672) `Subscription.can_generate_new_invoice`
+**Edge cases**
+
+- An absent posting date is read as the current day.
+- This eligibility test does not look at `end_date`; a period starting after it is rejected by the already-billed test ([E-ACC-BUDGET-224](/kb/rules/e-acc-budget-2/#e-acc-budget-224)).
+
+**Evidence** [subscription.py L651–672](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L651-L672) `Subscription.can_generate_new_invoice`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`; [subscription.py L684–685](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L684-L685) `Subscription.is_current_invoice_generated`
 
 **Tests cited** `TestSubscription.test_subscription_generate_invoice_past_due`, `TestSubscription.test_subscription_without_generate_invoice_past_due`, `TestSubscription.test_future_subscription`, `TestSubscription.test_invoice_generated_when_scheduler_runs_one_day_late`
 
@@ -2239,32 +2221,12 @@ When no invoice is generated in this run, because the period is already billed o
 **Edge cases**
 
 - Cancellation refuses a subscription that is already Cancelled, so processing a cancelled subscription with period-end cancellation set can fail.
+- Without a posting date the period-end cancellation test compares the current day with the old period end.
+- The method is declared to return a yes/no value but returns nothing.
 
-**Evidence** [subscription.py L621–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L621-L649) `Subscription.process`; [subscription.py L148–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L148-L155) `Subscription.get_current_invoice_start`; [subscription.py L756–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L756-L757) `Subscription.cancel_subscription`
+**Evidence** [subscription.py L621–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L621-L649) `Subscription.process`; [subscription.py L148–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L148-L155) `Subscription.get_current_invoice_start`; [subscription.py L756–757](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L756-L757) `Subscription.cancel_subscription`; [subscription.py L609–610](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L609-L610) `Subscription.process`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
-**Tests cited** `TestSubscription.test_subscription_recovery`, `TestSubscription.test_subscription_auto_cancellation_uneven_cycle`, `TestSubscription.test_subscription_cancels_at_period_end_without_end_date`, `TestSubscription.test_cancelled_subscription_stays_cancelled_after_payment_and_reprocess`
-
----
-
-<a id="e-acc-budget-228"></a>
-
-### E-ACC-BUDGET-228 · Cancel and possibly issue a final invoice
-
-`state` · trigger `api:erpnext.accounts.doctype.subscription.subscription.Subscription.cancel_subscription` · applies to Subscription · confidence high
-
-Only a status other than Cancelled can be cancelled. Remember whether the status was Active and billing mode was not beginning. Mark Cancelled and record today in `cancelation_date`. If the remembered condition holds and today reaches current start, generate a final invoice from current start through today without a separate duplicate check. Save and retain existing invoices.
-
-**Conditions**
-
-- Only a status other than Cancelled can be cancelled.
-
-**Refused when**
-
-- A second cancellation raises an already-cancelled validation error.
-
-**Evidence** [subscription.py L750–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L750-L771) `Subscription.cancel_subscription`
-
-**Tests cited** `TestSubscription.test_subscription_cancellation`, `TestSubscription.test_subscription_cancellation_invoices`, `TestSubscription.test_subscription_cancellation_invoices_with_prorata_false`, `TestSubscription.test_subscription_cancellation_invoices_with_prorata_true`, `TestSubscription.test_subscription_cancellation_and_process`, `TestSubscription.test_cancellation_invoice_with_deferred_item`
+**Tests cited** `TestSubscription.test_subscription_recovery`, `TestSubscription.test_subscription_auto_cancellation_uneven_cycle`, `TestSubscription.test_subscription_cancels_at_period_end_without_end_date`, `TestSubscription.test_cancelled_subscription_stays_cancelled_after_payment_and_reprocess`, `TestSubscription.test_subscription_cancels_at_period_end_without_end_date`
 
 ---
 
@@ -2274,7 +2236,7 @@ Only a status other than Cancelled can be cancelled. Remember whether the status
 
 `state` · trigger `api:erpnext.accounts.doctype.subscription.subscription.Subscription.restart_subscription` · applies to Subscription · confidence high
 
-Restart requires Cancelled status. Set Active, clear cancellation date, rebuild the period using supplied posting date or today and save. The method does not delete or unlink historical invoices.
+Restart requires Cancelled status. Set Active, clear cancellation date, rebuild the billing period from the supplied posting date or today and save. When `trial_period_end` is set and later than `start_date`, the period instead starts on the day after `trial_period_end`, whatever date was passed. The method does not delete or unlink historical invoices.
 
 **Conditions**
 
@@ -2284,7 +2246,7 @@ Restart requires Cancelled status. Set Active, clear cancellation date, rebuild 
 
 - Any other status refuses restart because cancellation is required.
 
-**Evidence** [subscription.py L773–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L773-L786) `Subscription.restart_subscription`
+**Evidence** [subscription.py L773–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L773-L786) `Subscription.restart_subscription`; [subscription.py L140–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L140-L157) `Subscription.get_current_invoice_start`
 
 **Tests cited** `TestSubscription.test_subscription_restart_and_process`, `TestSubscription.test_restart_active_subscription`
 
@@ -2378,7 +2340,7 @@ Only a truthy due-day offset appends a schedule. Give it the entire 100 percent 
 
 **Evidence** [subscription.py L501–509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L501-L509) `Subscription.create_invoice`
 
-**Tests cited** `TestSubscription.test_subscription_invoice_days_until_due`
+**Tests cited** `TestSubscription.test_subscription_invoice_days_until_due`, `TestSubscription.test_subscription_invoice_days_until_due`
 
 ---
 
@@ -2396,7 +2358,7 @@ During trial set the invoice additional discount percentage to 100 and skip the 
 
 **Evidence** [subscription.py L511–523](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L511-L523) `Subscription.create_invoice`
 
-**Tests cited** `TestSubscription.test_subscription_invoice_discount_percentage`, `TestSubscription.test_subscription_invoice_discount_amount`
+**Tests cited** `TestSubscription.test_subscription_invoice_discount_percentage`, `TestSubscription.test_subscription_invoice_discount_amount`, `TestSubscription.test_subscription_invoice_discount_percentage`, `TestSubscription.test_subscription_invoice_discount_amount`
 
 ---
 
@@ -2406,7 +2368,7 @@ During trial set the invoice additional discount percentage to 100 and skip the 
 
 `state` · trigger `called-by:Subscription.create_invoice` · applies to Subscription · confidence high
 
-Set the subscription link and service dates from explicit overrides or the current boundaries. Bypass mandatory-field checks, run invoice default filling and save. Submit only when `submit_invoice` is enabled. Return the saved invoice in either case.
+The invoice is linked to the subscription and receives the service period from the explicit override dates or else the current period. Mandatory-field checks are switched off, the invoice fills its missing values and is saved, and it is submitted only when `submit_invoice` is set. The save and the submission run with the permissions of the current user. The saved invoice is returned in either case.
 
 **Conditions**
 
@@ -2414,13 +2376,13 @@ Set the subscription link and service dates from explicit overrides or the curre
 
 **Settings**
 
-- Subscription `submit_invoice` controls submission after save.
+- Subscription `submit_invoice` (on by default) controls submission after the save.
 
 **Open questions**
 
 - Which ledger rows and validations does the downstream invoice pipeline produce for each item and tax configuration?
 
-**Evidence** [subscription.py L525–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L525-L538) `Subscription.create_invoice`
+**Evidence** [subscription.py L525–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L525-L538) `Subscription.create_invoice`; [subscription.json L236–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.json#L236-L242) `<module>`
 
 **Tests cited** `TestSubscription.test_invoice_is_generated_at_end_of_billing_period`, `TestSubscription.test_first_invoice_generated_on_create_for_prepaid`
 
@@ -2442,11 +2404,16 @@ Start with factor one. When integer proration is enabled, beginning and advance-
 
 - Subscription Settings `prorate` enables this calculation.
 
+**Edge cases**
+
+- A postpaid run later than the period end gives a factor above one, because nothing caps it.
+- A plan priced by Monthly Rate ignores this factor ([E-ACC-BUDGET-203](/kb/rules/e-acc-budget-2/#e-acc-budget-203)).
+
 **Formula**
 
 Postpaid factor = (today − period start + 1) / (period end − period start + 1).
 
-**Evidence** [subscription.py L540–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L540-L559) `Subscription.get_items_from_plans`; [subscription.py L811–812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L811-L812) `is_prorate`; [subscription.py L815–825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L815-L825) `get_prorata_factor`
+**Evidence** [subscription.py L540–559](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L540-L559) `Subscription.get_items_from_plans`; [subscription.py L811–812](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L811-L812) `is_prorate`; [subscription.py L815–825](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L815-L825) `get_prorata_factor`; [subscription_plan.py L72–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L72-L86) `get_plan_rate`
 
 **Tests cited** `TestSubscription.test_subscription_cancellation_invoices_with_prorata_false`, `TestSubscription.test_subscription_cancellation_invoices_with_prorata_true`, `TestSubscription.test_prepaid_subscriptions_with_prorate_true`, `TestSubscription.test_invoice_generation_days_before_subscription_period_with_prorate`
 
@@ -2463,6 +2430,12 @@ For every plan row load its plan, use its item and cost center and the row quant
 **Conditions**
 
 - For every plan row load its plan, use its item and cost center and the row quantity.
+
+**Edge cases**
+
+- The subscription party is passed in the customer position even for a Supplier subscription, and the separate party object is not passed, so customer-specific selling pricing rules are not triggered by party identity.
+- The rate is quoted for the current period even when explicit invoice dates override it; only the deferred service end date uses the override.
+- A missing cost center on the plan is not replaced here by the item default.
 
 **Evidence** [subscription.py L561–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L561-L606) `Subscription.get_items_from_plans`; [subscription_plan.py L45–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription_plan/subscription_plan.py#L45-L49) `get_plan_rate`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `<module>`
 
@@ -2482,7 +2455,12 @@ For cost center and each enabled dimension, prefer a truthy cached plan value. O
 
 - For cost center and each enabled dimension, prefer a truthy cached plan value.
 
-**Evidence** [subscription.py L828–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L828-L841) `get_plan_dimensions`; [subscription.py L844–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L844-L858) `get_item_dimension`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `<module>`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `<module>`; [subscription.js L101–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L101-L125) `<module>`
+**Edge cases**
+
+- The callable method performs no permission check on the plan or the item before returning these values.
+- Without a matching company default row, a value held on the item itself is still used when the field name exists there.
+
+**Evidence** [subscription.py L828–841](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L828-L841) `get_plan_dimensions`; [subscription.py L844–858](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L844-L858) `get_item_dimension`; [item.py L1720–1730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item/item.py#L1720-L1730) `<module>`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `<module>`; [subscription.js L101–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L101-L125) `<module>`; [subscription.py L828–834](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L828-L834) `get_plan_dimensions`
 
 **Tests cited** `TestSubscription.test_plan_dimensions_resolve_from_plan_then_item`
 
@@ -2501,5 +2479,110 @@ Daily maintenance creates and submits a Process Subscription for today. Explicit
 - Daily maintenance creates and submits a Process Subscription for today. Explicit calls can restrict the subscription and posting day.
 
 **Evidence** [subscription.py L861–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L869) `process_all`; [hooks.py L569–594](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L569-L594) `<module>`; [process_subscription.py L25–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_subscription/process_subscription.py#L25-L53) `<module>`
+
+---
+
+<a id="e-acc-budget-241"></a>
+
+### E-ACC-BUDGET-241 · Isolate worker transactions
+
+`automation` · trigger `called-by:process_all` · applies to Subscription · confidence high
+
+For each supplied name load the subscription and process it at the supplied optional posting date. Commit each success outside tests. Roll back validation failures, log on the loaded subscription and continue. Other exceptions propagate and there is no fresh cancelled-status filter in this loop.
+
+**Conditions**
+
+- For each supplied name load the subscription and process it at the supplied optional posting date.
+
+**Edge cases**
+
+- The error log call uses the subscription loaded in the loop, so a validation failure while loading would log against the previously loaded one, or fail if none was loaded.
+
+**Porting notes**
+
+- A validation failure during loading could leave the log target unset or stale.
+
+**Evidence** [subscription.py L861–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L861-L874) `process_all`
+
+**Tests cited** `TestSubscription.test_process_all_logs_error_when_first_subscription_fails`
+
+---
+
+<a id="e-acc-budget-242"></a>
+
+### E-ACC-BUDGET-242 · Refresh after receipts
+
+`automation` · trigger `Payment Entry on_submit and on_cancel` · applies to Subscription · confidence high
+
+When a Payment Entry is submitted or cancelled, the system takes the distinct Sales Invoices and then Purchase Invoices it references that are linked to a subscription. For each, it loads the invoice, recalculates the status of the linked Subscription without a posting date, so as of today, and saves the Subscription without a permission check. An error for one invoice is logged and the others are still processed. A helper for invoice update events that does the same also exists, but no caller of it was found in the applications searched.
+
+**Conditions**
+
+- The payment references a Sales Invoice or Purchase Invoice whose `subscription` is set.
+
+**Porting notes**
+
+- The save runs the subscription validations again; a failure is only logged, so the payment goes through with a stale status.
+- Payments recorded through other vouchers do not use this trigger.
+
+**Evidence** [subscription.py L253–259](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.py#L253-L259) `Subscription.set_subscription_status`; [utils.py L2948–2956](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2948-L2956) `<module>`; [payment_entry.py L273–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L273-L276) `<module>`; [payment_entry.py L388–390](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L388-L390) `<module>`; [payment_entry.py L606–620](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L606-L620) `<module>`; [sales_invoice.py L962–964](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L962-L964) `<module>`; [purchase_invoice.py L1044–1046](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1044-L1046) `<module>`
+
+**Tests cited** `TestSubscription.test_status_updates_immediately_when_invoice_paid`, `TestSubscription.test_invoice_update_hook_refreshes_subscription_status`, `TestSubscription.test_payment_entry_triggers_subscription_status_update`, `TestSubscription.test_cancelled_subscription_stays_cancelled_after_payment_and_reprocess`, `TestSubscription.test_payment_entry_triggers_subscription_status_update`
+
+---
+
+<a id="e-acc-budget-243"></a>
+
+### E-ACC-BUDGET-243 · Control billing actions
+
+`state` · trigger `client` · applies to Subscription · confidence high
+
+Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company. New forms have no actions. Saved noncancelled forms offer ordinary and forced processing and confirmed cancellation. Cancelled forms offer confirmed restart. Reload when the response's `exec` property is false. The list colors Trialing, Active and Completed green, Past Due Date orange, Unpaid red and Cancelled gray, leaving Grace Period without a mapping.
+
+**Conditions**
+
+- Limit parties to Customer or Supplier types and restrict cost center and sales tax template by company.
+
+**Edge cases**
+
+- The company restriction is applied to the sales tax template picker only; no matching filter is set for the purchase tax template.
+
+**Evidence** [subscription.js L4–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L4-L58) `<module>`; [subscription.js L61–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L61-L97) `<module>`; [subscription_list.js L1–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription_list.js#L1-L17) `<module>`
+
+---
+
+<a id="e-acc-budget-244"></a>
+
+### E-ACC-BUDGET-244 · Fill empty parent dimensions
+
+`defaulting` · trigger `client` · applies to Subscription · confidence high
+
+On selecting a nonempty plan request dimensions with plan, company and party type. Ignore empty responses or a changed or removed row. Write only existing empty subscription fields so earlier selections and manual values survive.
+
+**Conditions**
+
+- On selecting a nonempty plan request dimensions with plan, company and party type.
+
+**Evidence** [subscription.js L100–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/subscription/subscription.js#L100-L125) `<module>`
+
+---
+
+<a id="e-acc-budget-245"></a>
+
+### E-ACC-BUDGET-245 · Check statement account
+
+`validation` · trigger `validate` · applies to Process Statement Of Accounts · confidence high
+
+Validate the optional account before checking cost centers and projects. Use cached account ownership. A missing selection skips this check and a matching company passes.
+
+**Conditions**
+
+- Validate the optional account before checking cost centers and projects.
+
+**Refused when**
+
+- A mismatch blocks saving and identifies the account and required company.
+
+**Evidence** [process_statement_of_accounts.py L87–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L87-L90) `ProcessStatementOfAccounts.validate`; [process_statement_of_accounts.py L152–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py#L152-L162) `ProcessStatementOfAccounts.validate_account`
 
 ---

@@ -1,0 +1,1758 @@
+{
+ "package": "E-CTL-MISC",
+ "round": 3,
+ "population": {
+  "rules": 172,
+  "money_rules": 16,
+  "dispositions": 0
+ },
+ "rules": [
+  {
+   "id": "E-CTL-MISC-052",
+   "package": "E-CTL-MISC",
+   "title": "When inclusive tax is shown in print",
+   "kind": "report",
+   "applies_to": [
+    "all transactions with taxes"
+   ],
+   "trigger": "called-by:set_print_templates_for_taxes",
+   "statement": "Inclusive tax is shown only when Accounts Settings `show_inclusive_tax_in_print` is on and at least one tax row of the document has `included_in_print_rate` equal to 1.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/accounts_controller.py",
+     "symbol": "AccountsController.is_inclusive_tax",
+     "start": 2036,
+     "end": 2044,
+     "anchors": [
+      "show_inclusive_tax_in_print",
+      "included_in_print_rate"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/print_settings.py",
+     "symbol": "set_print_templates_for_taxes",
+     "start": 33,
+     "end": 33,
+     "anchors": [
+      "is_inclusive_tax"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-079",
+   "package": "E-CTL-MISC",
+   "title": "Extra batches without stock for inward entry",
+   "kind": "report",
+   "applies_to": [
+    "Batch"
+   ],
+   "trigger": "called-by:get_batch_no",
+   "statement": "For inward picking, enabled batches (`disabled` 0) of the item are read without permission checks with their `batch_qty`, paged. Batches already listed with a positive balance are excluded. A text filter on the batch name is set, but when there are listed batches to exclude it is replaced by the exclusion, so the text then no longer filters. Neither expiry nor warehouse is checked, and a batch whose balance is zero or negative can appear here.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_empty_batches",
+     "start": 576,
+     "end": 592,
+     "anchors": [
+      "batch_qty",
+      "exclude_batches",
+      "disabled"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-165",
+   "package": "E-CTL-MISC",
+   "title": "Customer field per type",
+   "kind": "data-model",
+   "applies_to": [
+    "Sales Order",
+    "Quotation",
+    "Sales Invoice",
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Material Request",
+    "Delivery Note",
+    "Timesheet",
+    "Request for Quotation",
+    "Project"
+   ],
+   "trigger": "called-by:get_customers_suppliers, get_customer_filter",
+   "statement": "The customer field of a document type is `party_name` for Quotation and `customer` for every other type.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "get_customer_field_name",
+     "start": 347,
+     "end": 351,
+     "anchors": [
+      "party_name",
+      "Quotation"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-139",
+   "package": "E-CTL-MISC",
+   "title": "Territory of a quotation party",
+   "kind": "defaulting",
+   "applies_to": [
+    "Quotation"
+   ],
+   "trigger": "called-by:based_wise_columns_query",
+   "statement": "In Quotation trends based on Customer, the territory is read from the current Customer, Lead or Prospect master according to `quotation_to`, not from the quotation. For a CRM Deal or any other type it is empty.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "quotation_territory_expr",
+     "start": 409,
+     "end": 429,
+     "anchors": [
+      "quotation_to",
+      "territory",
+      "prospect"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-152",
+   "package": "E-CTL-MISC",
+   "title": "Portal list party restriction",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Order",
+    "Quotation",
+    "Sales Invoice",
+    "Delivery Note",
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Material Request",
+    "Request for Quotation"
+   ],
+   "trigger": "called-by:get_transaction_list",
+   "statement": "When the signed-in user is not Guest and is a website user, or the type is Request for Quotation (whoever asks), the lister resolves the user's parties (E-CTL-MISC-160), using Request for Quotation Supplier as the lookup type for requests. Customers take precedence: the list is filtered on `customer` in them, or for Quotation on `quotation_to` Customer and `party_name` in them. Otherwise suppliers filter on `supplier`. With neither, a normal list is empty. After this step the party-filtered query ignores desk permissions.",
+   "conditions": [
+    "Website user means the user account type is Website User.",
+    "Party filter keys overwrite request filters on the same fields; other request filters on real fields of the type are kept."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "For a user who is neither a website user nor asking for requests for quotation (including Guest), no party filter is added and normal permissions apply."
+   ],
+   "porting_notes": [
+    "Portal isolation rests entirely on the party filter once permissions are bypassed."
+   ],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "get_transaction_list",
+     "start": 96,
+     "end": 129,
+     "anchors": [
+      "is_website_user",
+      "quotation_to",
+      "party_name",
+      "ignore_permissions"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/user.py",
+     "symbol": "is_website_user",
+     "start": 430,
+     "end": 431,
+     "anchors": [
+      "user_type"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/www/list.py",
+     "symbol": "get_list_data_for_context",
+     "start": 57,
+     "end": 88,
+     "anchors": [
+      "prepare_filters",
+      "limit_page_length",
+      "order_by"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/tests/test_website_list_for_contact.py",
+     "symbol": "TestWebsiteListForContact.test_portal_list_returns_only_row_fields"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/tests/test_website_list_for_contact.py",
+     "symbol": "TestWebsiteListForContact.test_customer_portal_list_leaves_out_drop_ship_purchase_order"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-090",
+   "package": "E-CTL-MISC",
+   "title": "Dimension values allowed for an account",
+   "kind": "validation",
+   "applies_to": [
+    "Accounting Dimension Filter"
+   ],
+   "trigger": "api:erpnext.controllers.queries.get_filtered_dimensions",
+   "statement": "The dimension picker looks up the dimension filter map (E-CTL-MISC-091) with the `dimension` and `account` filters. When an entry exists, the records offered are limited to its listed values if its `allow_or_restrict` mode is Allow, and otherwise exclude those values. A single value is duplicated in the value tuple before the comparison, which does not change the result. Without an entry no account-specific restriction applies.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_filtered_dimensions",
+     "start": 848,
+     "end": 850,
+     "anchors": [
+      "get_dimension_filter_map",
+      "dimension",
+      "account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_filtered_dimensions",
+     "start": 871,
+     "end": 882,
+     "anchors": [
+      "allow_or_restrict",
+      "allowed_dimensions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [
+    "The effect of an entry whose value list is empty (an Allow filter with no values, or a restriction of nothing) depends on how the framework renders an empty in-list, which was not checked."
+   ],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-056",
+   "package": "E-CTL-MISC",
+   "title": "Whether a form field may ignore user permissions for a party",
+   "kind": "permission",
+   "applies_to": [
+    "Payment Entry"
+   ],
+   "trigger": "called-by:payment entry party lookups",
+   "statement": "`has_ignored_field` is true when the referring document type has a field marked to ignore user permissions that is a Link to the given type, or a Dynamic Link whose possible types include it or include DocType. Payment Entry uses it when it looks up outstanding documents or details of a party: when true it checks read permission on the party type only, without naming the party record; when false the check names the party, so the user's record restrictions apply.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "has_ignored_field",
+     "start": 77,
+     "end": 93,
+     "anchors": [
+      "ignore_user_permissions",
+      "Dynamic Link",
+      "get_link_doctype"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "_get_outstanding_reference_documents",
+     "start": 2547,
+     "end": 2547,
+     "anchors": [
+      "has_ignored_field"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/doctype/payment_entry/payment_entry.py",
+     "symbol": "_get_outstanding_reference_documents",
+     "start": 2546,
+     "end": 2548,
+     "anchors": [
+      "party_to_check",
+      "has_permission"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-170",
+   "package": "E-CTL-MISC",
+   "title": "When the batch picker is asked for inward or expired batches",
+   "kind": "integration",
+   "applies_to": [
+    "Purchase Receipt",
+    "Purchase Invoice",
+    "Stock Entry",
+    "Stock Reconciliation",
+    "Sales Invoice",
+    "Delivery Note"
+   ],
+   "trigger": "client",
+   "statement": "The callers decide the batch picker's flags. The serial and batch selector sets `is_inward` for a non-return Purchase Receipt or Purchase Invoice and for a Stock Entry row without source warehouse, and `include_expired_batches` for Stock Reconciliation and for Stock Entry with purpose Material Receipt, Material Transfer or Material Issue. The Stock Entry row picker sets `is_inward` when the row has only a target warehouse, and `include_expired_batches` for those three purposes. The general transaction form sets `is_inward` only for returns of Sales Invoice and Delivery Note and sends no posting time, so no time bound applies there; on a Purchase Receipt, and on a Purchase Invoice that updates stock, it does not use this picker.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/serial_no_batch_selector.js",
+     "symbol": "<module>",
+     "start": 478,
+     "end": 500,
+     "anchors": [
+      "is_inward",
+      "include_expired_batches",
+      "get_batch_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/serial_no_batch_selector.js",
+     "symbol": "<module>",
+     "start": 527,
+     "end": 532,
+     "anchors": [
+      "include_expired_batches",
+      "Stock Reconciliation"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/stock_entry/stock_entry.js",
+     "symbol": "<module>",
+     "start": 89,
+     "end": 98,
+     "anchors": [
+      "is_inward",
+      "include_expired_batches",
+      "get_batch_no"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/controllers/transaction.js",
+     "symbol": "<module>",
+     "start": 3255,
+     "end": 3279,
+     "anchors": [
+      "is_return",
+      "is_inward",
+      "get_batch_no",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_batch_no",
+     "start": 570,
+     "end": 571,
+     "anchors": [
+      "is_inward",
+      "get_empty_batches"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-065",
+   "package": "E-CTL-MISC",
+   "title": "Item picker search index shortcut",
+   "kind": "automation",
+   "applies_to": [
+    "Item"
+   ],
+   "trigger": "api:erpnext.controllers.queries.item_query",
+   "statement": "When the item search index can answer, its candidate codes restrict the query; an empty candidate list returns no rows at once. When the index gives no answer the query runs unrestricted.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Any error from the index is logged and treated as no answer."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "item_query",
+     "start": 313,
+     "end": 319,
+     "anchors": [
+      "get_item_search_candidates",
+      "candidates"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/item/item_search.py",
+     "symbol": "get_item_search_candidates",
+     "start": 285,
+     "end": 290,
+     "anchors": [
+      "get_candidate_item_codes",
+      "log_error"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-035",
+   "package": "E-CTL-MISC",
+   "title": "Fields never copied to a variant",
+   "kind": "defaulting",
+   "applies_to": [
+    "Item"
+   ],
+   "trigger": "called-by:copy_attributes_to_variant",
+   "statement": "Never copied: `naming_series`, `item_code`, `item_name`, `published_in_website`, `opening_stock`, `variant_of` and `valuation_rate`. Manufacturer-based templates also keep `manufacturer` and `manufacturer_part_no` uncopied. For an already saved variant, when Item Variant Settings `allow_different_uom` is on, `stock_uom`, `uoms`, `sales_uom` and `purchase_uom` are not copied.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [
+    "Item Variant Settings `allow_different_uom` protects the unit fields of saved variants."
+   ],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/item_variant.py",
+     "symbol": "get_fields_excluded_from_variant_copy",
+     "start": 518,
+     "end": 536,
+     "anchors": [
+      "opening_stock",
+      "valuation_rate",
+      "allow_different_uom",
+      "manufacturer_part_no"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-070",
+   "package": "E-CTL-MISC",
+   "title": "Items allowed by party rules",
+   "kind": "data-model",
+   "applies_to": [
+    "Party Specific Item",
+    "Item"
+   ],
+   "trigger": "called-by:get_allowed_items_condition",
+   "statement": "An item is allowed when it matches any rule: it or its template is a named Item, its group is in the subtree of a named Item Group, or its brand is a named Brand.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.py",
+     "symbol": "get_rules_condition",
+     "start": 65,
+     "end": 79,
+     "anchors": [
+      "variant_of",
+      "item_group",
+      "brand",
+      "any"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_allowed_items_cond",
+     "start": 361,
+     "end": 369,
+     "anchors": [
+      "get_allowed_items_condition"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-067",
+   "package": "E-CTL-MISC",
+   "title": "Item picker ordering and paging",
+   "kind": "report",
+   "applies_to": [
+    "Item"
+   ],
+   "trigger": "api:erpnext.controllers.queries.item_query",
+   "statement": "Rows are ordered by the position of the text in `name`, then by its position in `item_name`, then `idx` descending, `name` and `item_name`, and paged with start and page length. Rows are returned as tuples unless `as_dict` is asked.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "item_query",
+     "start": 333,
+     "end": 338,
+     "anchors": [
+      "locate",
+      "item_name",
+      "idx",
+      "name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "item_query",
+     "start": 348,
+     "end": 358,
+     "anchors": [
+      "as_dict",
+      "start",
+      "page_len"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-125",
+   "package": "E-CTL-MISC",
+   "title": "Trend grouped column choice",
+   "kind": "report",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Delivery Note",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Purchase Receipt"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "With `group_by`, the breakdown value is the line `item_code` for Item, the header `customer` for Customer (for a Quotation the text made of `quotation_to`, a colon, a space and `party_name`, so equal names of different party types stay apart) and the header `supplier` for Supplier. The main query is grouped by the basis keys as without grouping, and an empty cell is inserted into each of its rows at the position of the group column.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "get_data",
+     "start": 162,
+     "end": 197,
+     "anchors": [
+      "sel_col",
+      "quotation_to",
+      "party_name",
+      "insert"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/quotation_trends/test_quotation_trends.py",
+     "symbol": "TestQuotationTrends.test_group_by_customer_breaks_down_every_party"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-128",
+   "package": "E-CTL-MISC",
+   "title": "Trend grouped grand total",
+   "kind": "calculation",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Delivery Note",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Purchase Receipt"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "With grouping, the grand total row is computed from the basis rows only and not from the detail rows, so no amount is counted twice. It is appended after the last detail row.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "get_data",
+     "start": 228,
+     "end": 229,
+     "anchors": [
+      "calculate_total_row",
+      "data1"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/quotation_trends/test_quotation_trends.py",
+     "symbol": "TestQuotationTrends.test_group_by_chart_matches_table_total_with_mixed_group_sizes"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/sales_order_trends/test_sales_order_trends.py",
+     "symbol": "TestSalesOrderTrends.test_total_row_not_double_counted_in_chart"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-084",
+   "package": "E-CTL-MISC",
+   "title": "Account picker with caller filters",
+   "kind": "report",
+   "applies_to": [
+    "Account"
+   ],
+   "trigger": "api:erpnext.controllers.queries.get_account_list, client: bank reconciliation reports",
+   "statement": "The account picker always searches Account, whatever document type the caller names. Dictionary filters are converted into four-part filter rows (a list value supplies operator and value, any other value means equality) and list filters are used as given. Unless some row names `is_group` as its second element, a condition excluding group accounts is added. When a search field and typed text are both present, that field must contain the text. The permission-checked list returns name and `parent_account` with offset `start` and at most `page_len` rows.",
+   "conditions": [
+    "Disabled accounts and other companies are excluded only if the caller passes such filters; the bank clearance summary passes account type Bank or Cash and non-group only, while the reconciliation reports also pass `disabled` 0 and the company."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A caller row in three-part form does not carry `is_group` in the second position, so the default group exclusion is added as well."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_account_list",
+     "start": 737,
+     "end": 763,
+     "anchors": [
+      "is_group",
+      "filter_list",
+      "parent_account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.js",
+     "symbol": "<module>",
+     "start": 28,
+     "end": 36,
+     "anchors": [
+      "get_account_list",
+      "account_type"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.js",
+     "symbol": "<module>",
+     "start": 29,
+     "end": 40,
+     "anchors": [
+      "get_account_list",
+      "disabled"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/tests/test_queries.py",
+     "symbol": "TestQueries.test_account_query"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-088",
+   "package": "E-CTL-MISC",
+   "title": "Expense account picker",
+   "kind": "report",
+   "applies_to": [
+    "Account"
+   ],
+   "trigger": "api:erpnext.controllers.queries.get_expense_account",
+   "statement": "The expense account picker returns account names that are enabled and not groups, and that are either Profit and Loss accounts or have `account_type` Expense Account, Fixed Asset, Temporary, Asset Received But Not Billed or Capital Work in Progress. Typed text must be contained in the account name, and the `company` filter, when given, must match. The query applies the user's permissions.",
+   "conditions": [
+    "A missing filter set is treated as empty, which applies no company restriction."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [
+    "The user has no permission to read Account: refused by the permission-checked query (demonstrated by the cited test)."
+   ],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "Income accounts are offered too, because every Profit and Loss account qualifies.",
+    "No ordering, offset or limit is set by this function; the page arguments are ignored."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_expense_account",
+     "start": 898,
+     "end": 931,
+     "anchors": [
+      "report_type",
+      "Temporary",
+      "ignore_permissions",
+      "company"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/tests/test_queries.py",
+     "symbol": "TestQueries.test_expense_account_query"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/tests/test_queries.py",
+     "symbol": "TestQueries.test_expense_account_query_requires_account_permission"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-157",
+   "package": "E-CTL-MISC",
+   "title": "Portal row progress percentage and text",
+   "kind": "calculation",
+   "applies_to": [
+    "Sales Order",
+    "Quotation",
+    "Sales Invoice",
+    "Delivery Note",
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Material Request",
+    "Request for Quotation"
+   ],
+   "trigger": "called-by:get_transaction_list, rfq_transaction_list",
+   "statement": "For each listed record the full document is loaded and a progress figure starts at 0. A non-zero `per_billed` is added unrounded and described as Billed when it equals 100 exactly, otherwise as the raw percentage Billed. A non-zero `per_delivered` is added rounded to 2 decimals with the system rounding method and described as Delivered when that rounded value is 100, otherwise as the raw percentage Delivered. The descriptions are joined with a comma.",
+   "conditions": [],
+   "steps": [],
+   "formula": "status_percent = (per_billed or 0) + round(per_delivered, 2)",
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A record both billed and delivered has the two percentages added together, so the progress figure can exceed one hundred.",
+    "Zero or missing figures add neither value nor text."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "post_process",
+     "start": 216,
+     "end": 237,
+     "anchors": [
+      "status_percent",
+      "per_billed",
+      "per_delivered",
+      "Billed"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "post_process",
+     "start": 242,
+     "end": 242,
+     "anchors": [
+      "status_display"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/utils/data.py",
+     "symbol": "flt",
+     "start": 1155,
+     "end": 1157,
+     "anchors": [
+      "precision",
+      "rounded",
+      "rounding_method"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-172",
+   "package": "E-CTL-MISC",
+   "title": "Account used to filter a dimension field on a form",
+   "kind": "defaulting",
+   "applies_to": [
+    "Accounting Dimension Filter"
+   ],
+   "trigger": "client",
+   "statement": "When a form restricts a dimension field, it collects the Link fields of the row that point to Account and uses the first of them that has a value as the `account` filter, or an empty string when none has one. The `dimension` filter is the dimension field name and the `company` filter is the document company. The same request is used for header fields and for child table rows.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/queries.js",
+     "symbol": "<module>",
+     "start": 189,
+     "end": 206,
+     "anchors": [
+      "get_filtered_dimensions",
+      "child_fields",
+      "account"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/utils/dimension_tree_filter.js",
+     "symbol": "<module>",
+     "start": 56,
+     "end": 79,
+     "anchors": [
+      "get_filtered_dimensions",
+      "setup_child_filters"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_filtered_dimensions",
+     "start": 849,
+     "end": 849,
+     "anchors": [
+      "dimension",
+      "account"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-020",
+   "package": "E-CTL-MISC",
+   "title": "Detecting renamed attribute abbreviations",
+   "kind": "state",
+   "applies_to": [
+    "Item Attribute"
+   ],
+   "trigger": "called-by:update_variant_item_codes_for_abbr_renames",
+   "statement": "An abbreviation rename is detected per value row (matched by row name) when `abbr` differs from the version before save. The result maps the current `attribute_value` to the old abbreviation. Numeric attributes and new records report nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/item_variant.py",
+     "symbol": "get_attribute_abbr_renames",
+     "start": 224,
+     "end": 240,
+     "anchors": [
+      "abbr",
+      "get_doc_before_save",
+      "attribute_value"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-122",
+   "package": "E-CTL-MISC",
+   "title": "Trend query skeleton",
+   "kind": "report",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Delivery Note",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Purchase Receipt"
+   ],
+   "trigger": "called-by:get_data",
+   "statement": "Every trend query inner-joins the header to its item lines and then to the master tables the basis needs, keeps only the filtered `company`, keeps only documents whose period date lies between the fiscal year start and end dates inclusive, and applies the common conditions (E-CTL-MISC-121).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "A line or header whose basis master does not exist is dropped by the inner join."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "get_base_query",
+     "start": 129,
+     "end": 141,
+     "anchors": [
+      "inner_join",
+      "company",
+      "year_start_date",
+      "get_conditions"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "get_data",
+     "start": 149,
+     "end": 152,
+     "anchors": [
+      "year_start_date",
+      "year_end_date",
+      "get_base_query"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-038",
+   "package": "E-CTL-MISC",
+   "title": "Variant item code and name from abbreviations",
+   "kind": "naming",
+   "applies_to": [
+    "Item"
+   ],
+   "trigger": "called-by:create_variant, called-by:Item.autoname, called-by:rename_variant_item_code",
+   "statement": "An existing `item_code` is kept. Otherwise, when any abbreviation is found, the code is the template item code followed by the abbreviations joined with hyphens, and the name is the template item name followed by the same suffix. With no abbreviation both stay unset. On insert under naming by Naming Series, a variant without `item_code` gets its code this way with `variant_of`, the template record name, as the template code and the template `item_name` as the template name.",
+   "conditions": [
+    "Item naming calls this for a variant without a code only when the default `item_naming_by` is Naming Series."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/item_variant.py",
+     "symbol": "make_variant_item_code",
+     "start": 572,
+     "end": 579,
+     "anchors": [
+      "template_item_code",
+      "get_variant_abbreviations",
+      "item_name"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/stock/doctype/item/item.py",
+     "symbol": "Item.autoname",
+     "start": 174,
+     "end": 178,
+     "anchors": [
+      "item_naming_by",
+      "make_variant_item_code"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-176",
+   "package": "E-CTL-MISC",
+   "title": "Trend report filter choices and defaults",
+   "kind": "defaulting",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Delivery Note",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Purchase Receipt"
+   ],
+   "trigger": "client",
+   "statement": "The sales and purchase trend forms default the company to the user default, the period to Monthly (choices Monthly, Quarterly, Half-Yearly, Yearly), the basis to Item and the fiscal year to the one containing today, with grouping empty. Sales forms offer the bases Item, Item Group, Customer, Customer Group, Territory and Project and grouping by Item or Customer. Purchase forms offer Item, Item Group, Supplier, Supplier Group and Project and grouping by Item or Supplier, and mark the company as required.",
+   "conditions": [
+    "The Purchase Invoice Trends form adds a `period_based_on` choice defaulting to `posting_date`, with `bill_date` as the alternative."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/sales_trends_filters.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 55,
+     "anchors": [
+      "sales_trends_filters",
+      "based_on",
+      "group_by"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/public/js/purchase_trends_filters.js",
+     "symbol": "<module>",
+     "start": 4,
+     "end": 55,
+     "anchors": [
+      "purchase_trends_filters",
+      "Supplier"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/accounts/report/purchase_invoice_trends/purchase_invoice_trends.js",
+     "symbol": "<module>",
+     "start": 7,
+     "end": 16,
+     "anchors": [
+      "period_based_on",
+      "posting_date"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "validate_filters",
+     "start": 62,
+     "end": 66,
+     "anchors": [
+      "validate_filters",
+      "fiscal_year"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-007",
+   "package": "E-CTL-MISC",
+   "title": "Fields of a portal transaction row",
+   "kind": "report",
+   "applies_to": [
+    "Sales Order",
+    "Purchase Order",
+    "Sales Invoice",
+    "Purchase Invoice",
+    "Delivery Note",
+    "Quotation",
+    "Supplier Quotation",
+    "Request for Quotation",
+    "Material Request"
+   ],
+   "trigger": "website list of transactions",
+   "statement": "A portal list row copies from the document only `name`, `docstatus`, `status`, `modified`, `currency`, `grand_total`, `rounded_total` and `disable_rounded_total`, plus any extra web form columns (E-CTL-MISC-159). It then carries over the display values `indicator_color`, `indicator_title`, `status_percent`, `status_display` and `items_preview`. No other field of the document is put on the row.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "<module>",
+     "start": 15,
+     "end": 32,
+     "anchors": [
+      "PORTAL_ROW_FIELDS",
+      "PORTAL_ROW_DISPLAY_KEYS",
+      "disable_rounded_total",
+      "items_preview"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "get_portal_row",
+     "start": 249,
+     "end": 259,
+     "anchors": [
+      "get_portal_row",
+      "PORTAL_ROW_DISPLAY_KEYS",
+      "extra_fields"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-149",
+   "package": "E-CTL-MISC",
+   "title": "Web form lists use the portal lister",
+   "kind": "integration",
+   "applies_to": [
+    "Web Form"
+   ],
+   "trigger": "hooks: webform_list_context",
+   "statement": "The application registers this function as the web form list context hook. It returns the custom web form lister only when the module of the document type belongs to the `erpnext` app, and nothing otherwise, leaving the framework default.",
+   "conditions": [
+    "The framework consults the hook only for a custom document type shown through a web form whose module is not itself custom, and only the first registered hook is called."
+   ],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "get_webform_list_context",
+     "start": 52,
+     "end": 55,
+     "anchors": [
+      "get_module_app",
+      "erpnext"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/hooks.py",
+     "symbol": "<module>",
+     "start": 151,
+     "end": 151,
+     "anchors": [
+      "webform_list_context"
+     ]
+    },
+    {
+     "source": "frappe",
+     "path": "frappe/www/list.py",
+     "symbol": "get_list_context",
+     "start": 151,
+     "end": 156,
+     "anchors": [
+      "webform_list_contexts",
+      "web_form_name"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-138",
+   "package": "E-CTL-MISC",
+   "title": "Party name of a quotation",
+   "kind": "defaulting",
+   "applies_to": [
+    "Quotation"
+   ],
+   "trigger": "called-by:based_wise_columns_query",
+   "statement": "In Quotation trends based on Customer, the party name is resolved according to `quotation_to`: for Customer it is the master `customer_name`; for Lead the `company_name`, or `lead_name` when the company name is empty; for Prospect the `party_name` itself; for CRM Deal the deal `organization`, a branch added only when the CRM Deal table exists. Any other case gives an empty name.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "quotation_party_name_expr",
+     "start": 378,
+     "end": 406,
+     "anchors": [
+      "quotation_to",
+      "company_name",
+      "lead_name",
+      "organization"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-160",
+   "package": "E-CTL-MISC",
+   "title": "Parties of a portal user",
+   "kind": "permission",
+   "applies_to": [
+    "Sales Order",
+    "Quotation",
+    "Sales Invoice",
+    "Delivery Note",
+    "Supplier Quotation",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Material Request",
+    "Request for Quotation",
+    "Project",
+    "Timesheet"
+   ],
+   "trigger": "called-by:get_transaction_list, has_website_permission, project portal list, request for quotation portal page",
+   "statement": "A user holding the Supplier or Customer role gets as suppliers and customers the parties that list them as a portal user (E-CTL-MISC-162); holding either role triggers both lookups. A user without these roles who may read both the listed type and Customer gets the names of all customers they can list, used as both the customer and the supplier set. Anyone else gets empty sets.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "In the second branch the supplier side holds customer names, so a supplier filter matches only records whose supplier name equals a customer name; this affects desk users listing requests for quotation."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "get_customers_suppliers",
+     "start": 286,
+     "end": 305,
+     "anchors": [
+      "has_common",
+      "get_parents_for_user",
+      "has_permission",
+      "customer_list"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/website_list_for_contact.py",
+     "symbol": "get_transaction_list",
+     "start": 104,
+     "end": 107,
+     "anchors": [
+      "Request",
+      "parties_doctype",
+      "get_customers_suppliers"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/buying/doctype/supplier/test_supplier.py",
+     "symbol": "TestSupplierPortal.test_portal_user_can_access_supplier_data"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-094",
+   "package": "E-CTL-MISC",
+   "title": "Splitting filters by document type",
+   "kind": "data-model",
+   "applies_to": [
+    "Warehouse",
+    "Bin"
+   ],
+   "trigger": "called-by:warehouse_query",
+   "statement": "The warehouse picker splits its filter list by document type: each filter row is grouped under its first element. Only the groups for Warehouse and Bin are used; rows addressed to any other type are ignored.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_doctype_wise_filters",
+     "start": 982,
+     "end": 987,
+     "anchors": [
+      "filter_dict",
+      "defaultdict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "warehouse_query",
+     "start": 940,
+     "end": 940,
+     "anchors": [
+      "get_doctype_wise_filters"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "warehouse_query",
+     "start": 953,
+     "end": 955,
+     "anchors": [
+      "filter_dict"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "warehouse_query",
+     "start": 972,
+     "end": 972,
+     "anchors": [
+      "filter_dict"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-068",
+   "package": "E-CTL-MISC",
+   "title": "Item picker party restriction",
+   "kind": "permission",
+   "applies_to": [
+    "Item",
+    "Party Specific Item"
+   ],
+   "trigger": "api:erpnext.controllers.queries.item_query",
+   "statement": "When the filters carry a `customer` or `supplier`, that party item restrictions are added (customer taken first) and the key is removed from the filters; empty party keys are just removed. A party without rules restricts nothing.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [
+    "When both a `customer` and a `supplier` value are passed, only the customer rules apply and only the `customer` key is removed; the `supplier` key stays among the field filters on Item."
+   ],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "item_query",
+     "start": 285,
+     "end": 298,
+     "anchors": [
+      "customer",
+      "supplier",
+      "get_allowed_items_cond"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/queries.py",
+     "symbol": "get_allowed_items_cond",
+     "start": 361,
+     "end": 369,
+     "anchors": [
+      "get_allowed_items_condition",
+      "allowed_items"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/doctype/party_specific_item/party_specific_item.py",
+     "symbol": "get_allowed_items_condition",
+     "start": 46,
+     "end": 48,
+     "anchors": [
+      "get_party_rules",
+      "ignore_permissions"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-141",
+   "package": "E-CTL-MISC",
+   "title": "Trend rows by quotation party",
+   "kind": "report",
+   "applies_to": [
+    "Quotation"
+   ],
+   "trigger": "called-by:get_columns",
+   "statement": "Based on Customer, Quotation trends show Party, Party Name and Territory columns and group by `party_name` together with `quotation_to`, so two parties of different types with the same name stay on separate rows. No master table is joined; name and territory are looked up per row (E-CTL-MISC-138, E-CTL-MISC-139).",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "based_wise_columns_query",
+     "start": 464,
+     "end": 493,
+     "anchors": [
+      "party_name",
+      "quotation_to",
+      "quotation_party_name_expr"
+     ]
+    }
+   ],
+   "tests": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/quotation_trends/test_quotation_trends.py",
+     "symbol": "TestQuotationTrends.test_based_on_customer_groups_amount_by_party"
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/selling/report/quotation_trends/test_quotation_trends.py",
+     "symbol": "TestQuotationTrends.test_lead_quotation_label_resolves_through_quotation_to"
+    }
+   ],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  },
+  {
+   "id": "E-CTL-MISC-116",
+   "package": "E-CTL-MISC",
+   "title": "Trend query context",
+   "kind": "data-model",
+   "applies_to": [
+    "Quotation",
+    "Sales Order",
+    "Sales Invoice",
+    "Delivery Note",
+    "Purchase Order",
+    "Purchase Invoice",
+    "Purchase Receipt"
+   ],
+   "trigger": "called-by:trend reports",
+   "statement": "The report also prepares the query context: the basis selection, grouping keys and joins, the period selection, the group-by column, the transaction type and the company currency. The company currency is the `default_currency` of the filtered company, cached for the request, and is empty when no company is filtered.",
+   "conditions": [],
+   "steps": [],
+   "formula": null,
+   "settings": [],
+   "errors": [],
+   "ledger_effects": [],
+   "india_specific": false,
+   "edge_cases": [],
+   "porting_notes": [],
+   "sources": [
+    {
+     "source": "erpnext",
+     "path": "erpnext/controllers/trends.py",
+     "symbol": "get_columns",
+     "start": 46,
+     "end": 59,
+     "anchors": [
+      "based_on_select",
+      "company_currency",
+      "get_company_currency"
+     ]
+    },
+    {
+     "source": "erpnext",
+     "path": "erpnext/__init__.py",
+     "symbol": "get_company_currency",
+     "start": 48,
+     "end": 56,
+     "anchors": [
+      "default_currency",
+      "company_currency"
+     ]
+    }
+   ],
+   "tests": [],
+   "confidence": "high",
+   "open_questions": [],
+   "stratum": "round3"
+  }
+ ],
+ "dispositions": [],
+ "functions": [
+  {
+   "path": "erpnext/controllers/item_variant.py",
+   "symbol": "make_variant_based_on_manufacturer",
+   "start": 63,
+   "end": 96,
+   "rule_ids": [
+    "E-CTL-MISC-012",
+    "E-CTL-MISC-013",
+    "E-CTL-MISC-042"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/queries.py",
+   "symbol": "get_party_advance_accounts",
+   "start": 1320,
+   "end": 1358,
+   "rule_ids": [
+    "E-CTL-MISC-112",
+    "E-CTL-MISC-113"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/website_list_for_contact.py",
+   "symbol": "get_webform_transaction_list",
+   "start": 58,
+   "end": 84,
+   "rule_ids": [
+    "E-CTL-MISC-150",
+    "E-CTL-MISC-177",
+    "E-CTL-MISC-178"
+   ]
+  },
+  {
+   "path": "erpnext/controllers/trends.py",
+   "symbol": "get_columns",
+   "start": 23,
+   "end": 59,
+   "rule_ids": [
+    "E-CTL-MISC-115",
+    "E-CTL-MISC-116"
+   ]
+  }
+ ]
+}
