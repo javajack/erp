@@ -24,6 +24,9 @@ These are hand checks by the orchestrating model: for each entry the whole funct
 | 18 | H-PAY-SLIP | Consolidation of 13 duplicate rules in the final task | Rebuilt the pre-consolidation rule set and compared each removed rule with the rule it was folded into: every number and named field of 12 removed rules is present in the kept rule, and every cited range is still cited. The one flagged difference was read by hand; nothing was lost. No dangling rule ids. |
 | 19 | I-GSTR3B-ISD | Bill of entry tax validation, 8 rules the re-read left unchanged (chosen because this lane revised few rules) | All branches covered and accurate: account checks, allowed accounts, charge type, the tolerance of 1 on manual tax, the required integrated-tax row. The low revision rate here reflects sound first-pass rules, not a skipped read. |
 | 20 | H-PAY-RUN-TAX, I-GSTR1 | Consolidation in the final tasks (11 and 2 rules removed) | Same rebuild-and-compare check as entry 18: no number, field name or cited range lost; one flagged pair read by hand, nothing lost. |
+| 21 | E-ACC-PRICE-TAX | Applying a price or discount rule to a line (rules 290, 293, 294) | All branches covered and accurate, including the unit conversion on a rule rate, the discount-on-rate option and the zero-base fallback. The re-read added a true observation the first pass lacked: a flat discount amount is not converted when the rule currency differs. |
+| 22 | E-ACC-BANK | Allocating vouchers to a bank transaction (rules 147, 153, 154, 156) | All branches covered and accurate: over-allocation refusal, removal when nothing remains, partial allocation without clearance, reciprocal update of a linked bank transaction. |
+| 23 | I-GSTR3B-ISD | Verdicts on 15 overlap candidates in the final task | None judged a true duplicate. Read the verdict notes: the added rules state only what the older rule lacked and refer to it, as the revised instructions ask. |
 
 ## What these checks do not show
 

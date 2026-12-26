@@ -76,7 +76,7 @@ Both cumulative and single thresholds are truthy. Allow a cumulative limit equal
 
 ### E-ACC-PRICE-TAX-364 · First applicable withholding rate
 
-`integration` · trigger `called-by:TaxWithholdingCategory.get_applicable_tax_row` · applies to Tax Withholding Category · confidence high
+`integration` · trigger `called-by:TaxWithholdingDetails.get (from invoice, payment entry and journal entry validate)` · applies to Tax Withholding Category · confidence high
 
 The posting date lies between row dates inclusive and normalized group strings match. Scan rates in stored order. Return the first match, including a shared boundary day. Missing and empty group values compare equivalently as text. If no row qualifies, report missing withholding data for the date.
 
@@ -104,7 +104,7 @@ The posting date lies between row dates inclusive and normalized group strings m
 
 ### E-ACC-PRICE-TAX-365 · Withholding account resolution
 
-`integration` · trigger `called-by:TaxWithholdingCategory.get_company_account` · applies to Tax Withholding Category · confidence high
+`integration` · trigger `called-by:TaxWithholdingDetails.get (from invoice, payment entry and journal entry validate)` · applies to Tax Withholding Category · confidence high
 
 A company account is requested from the category. Return the first mapping for that exact company. No cross-company fallback is used. If no mapping matches, stop and identify the missing company and category.
 
@@ -126,7 +126,7 @@ A company account is requested from the category. Return the first mapping for t
 
 ### E-ACC-PRICE-TAX-366 · Party tax identity
 
-`integration` · trigger `called-by:TaxWithholdingDetails.__init__` · applies to Tax Withholding Category · confidence high
+`integration` · trigger `called-by:TaxWithholdingDetails.__init__, LowerDeductionCertificate.set_pan_from_supplier` · applies to Tax Withholding Category · confidence high
 
 Withholding details are initialized for category names, group, posting date, party and company. Retain the inputs and obtain the tax identifier from the party record. Dispatch via regional overrides, using local company country when set, otherwise country flag or system country. Use the last registered implementation for the current region and function, falling back to the party’s `tax_id`.
 
@@ -143,6 +143,10 @@ Withholding details are initialized for category names, group, posting date, par
 **Settings**
 
 - System Settings `country` supplies the region if no company or country flag is set.
+
+**Edge cases**
+
+- The India Compliance application replaces this lookup for companies in India ([E-ACC-PRICE-TAX-367](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-367)).
 
 **Evidence** [tax_withholding_category.py L115–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L115-L130) `TaxWithholdingDetails.__init__`; [tax_withholding_category.py L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L252-L255) `get_tax_id_for_party`; [__init__.py L121–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L121-L155) `<module>`
 
@@ -176,7 +180,7 @@ India is the resolved region and the India Compliance override wins registration
 
 ### E-ACC-PRICE-TAX-368 · Category detail map
 
-`defaulting` · trigger `called-by:TaxWithholdingDetails.get` · applies to Tax Withholding Category · confidence high
+`defaulting` · trigger `called-by:TaxWithholdingController._get_category_details (validate of Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Category · confidence high
 
 The requested category collection is nonempty. Obtain certificate details once. For each cached category resolve the dated group rate and company account. Store name, description, account, rate, period, both thresholds, deduction basis, rounding, excess and threshold switches, zero taxable balance and party tax identifier. Overlay available certificate fields by category. Empty input returns an empty map.
 
@@ -195,6 +199,7 @@ The requested category collection is nonempty. Obtain certificate details once. 
 **Edge cases**
 
 - The detail constructor does not explicitly copy the group into the result.
+- A category with no rate row for the posting date and group, or with no account for the company, stops the whole validation ([E-ACC-PRICE-TAX-364](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-364) and [E-ACC-PRICE-TAX-365](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-365)).
 
 **Evidence** [tax_withholding_category.py L132–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L132-L173) `TaxWithholdingDetails.get`
 
@@ -206,7 +211,7 @@ The requested category collection is nonempty. Obtain certificate details once. 
 
 ### E-ACC-PRICE-TAX-369 · Certificate candidates
 
-`integration` · trigger `called-by:TaxWithholdingDetails.get_ldc_details` · applies to Tax Withholding Category · confidence high
+`integration` · trigger `called-by:TaxWithholdingDetails.get` · applies to Tax Withholding Category · confidence high
 
 Only suppliers are eligible and at least one matching record must exist. Read certificate name, category, rate and limit for the company and requested categories with inclusive validity at posting. Match `pan_no` to tax identity when available and supplier otherwise. There is no explicit submission filter. Nonsuppliers and no matches produce empty details.
 
@@ -231,7 +236,7 @@ Only suppliers are eligible and at least one matching record must exist. Read ce
 
 ### E-ACC-PRICE-TAX-370 · Certificate consumption
 
-`calculation` · trigger `called-by:TaxWithholdingDetails.get_ldc_utilization_by_category` · applies to Tax Withholding Category · confidence high
+`calculation` · trigger `called-by:TaxWithholdingDetails.get_ldc_details` · applies to Tax Withholding Category · confidence high
 
 Submitted Settled or Over Withheld entries match company, party type, categories and certificates plus tax identifier when present or party otherwise. Group by certificate and sum signed taxable amounts, without a further date cutoff. Returns can restore capacity. Duplicate and under-withheld entries do not count.
 
@@ -259,7 +264,7 @@ Consumed capacity = sum of `taxable_amount` per eligible certificate.
 
 ### E-ACC-PRICE-TAX-371 · Certificate remainder
 
-`calculation` · trigger `called-by:TaxWithholdingDetails.get_ldc_details` · applies to Tax Withholding Category · confidence high
+`calculation` · trigger `called-by:TaxWithholdingDetails.get` · applies to Tax Withholding Category · confidence high
 
 The supplier has eligible certificates. Subtract consumption or zero from each limit. Skip exactly zero remainders. Store certificate, balance and rate by category, replacing a prior record on later matches. Negative balances are retained at this stage.
 
@@ -293,7 +298,7 @@ Unused capacity = `certificate_limit` − consumed amount.
 
 ### E-ACC-PRICE-TAX-372 · Entry status precedence
 
-`state` · trigger `called-by:TaxWithholdingEntry.set_status` · applies to Tax Withholding Entry · confidence high
+`state` · trigger `validate, on_cancel (called-by:TaxWithholdingController._process_withholding_entries and TaxWithholdingController.on_cancel)` · applies to Tax Withholding Entry · confidence high
 
 In derived status, cancellation takes precedence and yields `Cancelled`. Otherwise no withholding name and no populated reason means Under Withheld, even without a taxable name. Next, no taxable name means Over Withheld. All remaining entries are Settled. A supplied status is retained verbatim.
 
@@ -309,7 +314,11 @@ In derived status, cancellation takes precedence and yields `Cancelled`. Otherwi
 4. All remaining entries are Settled.
 5. A supplied status is retained verbatim.
 
-**Evidence** [tax_withholding_entry.py L54–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L54-L58) `TaxWithholdingEntry.set_status`; [tax_withholding_entry.py L60–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L60-L73) `TaxWithholdingEntry.get_status`
+**Edge cases**
+
+- During validation each row passes its stored status back in, so a row that already has a status keeps it even if its document links were edited; only rows without a status are derived. On cancellation the status is derived afresh.
+
+**Evidence** [tax_withholding_entry.py L54–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L54-L58) `TaxWithholdingEntry.set_status`; [tax_withholding_entry.py L60–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L60-L73) `TaxWithholdingEntry.get_status`; [tax_withholding_entry.py L1148–1155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1148-L1155) `TaxWithholdingController._process_withholding_entries`; [tax_withholding_entry.py L1162–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1162-L1166) `TaxWithholdingController.on_cancel`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tax_withholding_entry_status_determination`
 
@@ -319,7 +328,7 @@ In derived status, cancellation takes precedence and yields `Cancelled`. Otherwi
 
 ### E-ACC-PRICE-TAX-373 · At least one parent link
 
-`validation` · trigger `called-by:TaxWithholdingEntry.validate_adjustments` · applies to Tax Withholding Entry · confidence high
+`validation` · trigger `validate (every withholding row, generated or manual, of Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry · confidence high
 
 Compare each side’s type and name to the parent. A difference in either component makes that side external. At least one of the taxable and withholding links must equal the full parent identity. This check also treats missing link components as different. If both sides differ from the parent reject the adjustment and identify its row.
 
@@ -337,7 +346,7 @@ Compare each side’s type and name to the parent. A difference in either compon
 
 - If both sides differ from the parent reject the adjustment and identify its row.
 
-**Evidence** [tax_withholding_entry.py L75–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L75-L81) `TaxWithholdingEntry.validate_adjustments`; [tax_withholding_entry.py L99–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L99-L101) `TaxWithholdingEntry.is_taxable_different`; [tax_withholding_entry.py L104–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L104-L105) `TaxWithholdingEntry.is_withholding_different`
+**Evidence** [tax_withholding_entry.py L75–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L75-L81) `TaxWithholdingEntry.validate_adjustments`; [tax_withholding_entry.py L99–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L99-L101) `TaxWithholdingEntry.is_taxable_different`; [tax_withholding_entry.py L104–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L104-L105) `TaxWithholdingEntry.is_withholding_different`; [tax_withholding_entry.py L1148–1155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1148-L1155) `TaxWithholdingController._process_withholding_entries`
 
 **Tests cited** `TestTaxWithholdingCategory.test_manual_tax_withholding_validation`
 
@@ -347,7 +356,7 @@ Compare each side’s type and name to the parent. A difference in either compon
 
 ### E-ACC-PRICE-TAX-374 · Withholding tolerance
 
-`validation` · trigger `called-by:TaxWithholdingEntry.validate_tax_withheld_amount` · applies to Tax Withholding Entry · confidence high
+`validation` · trigger `validate (every withholding row, generated or manual, of Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry · confidence high
 
 A withholding name exists and no under-withholding reason is set. Round the percentage calculation to withholding amount field precision and compare the absolute discrepancy. Accept a difference of exactly 0.5. Missing withholding name or any truthy reason bypasses validation. If discrepancy exceeds 0.5, reject the row and give supplied and computed amounts.
 
@@ -369,7 +378,7 @@ A withholding name exists and no under-withholding reason is set. Round the perc
 
 Expected = `flt`(`taxable_amount` × `tax_rate` ÷ 100, withholding amount precision).
 
-**Evidence** [tax_withholding_entry.py L83–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L83-L97) `TaxWithholdingEntry.validate_tax_withheld_amount`
+**Evidence** [tax_withholding_entry.py L83–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L83-L97) `TaxWithholdingEntry.validate_tax_withheld_amount`; [tax_withholding_entry.py L1148–1155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1148-L1155) `TaxWithholdingController._process_withholding_entries`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_rounding_with_decimal_amounts`, `TestTaxWithholdingCategory.test_invalid_withholding_amount_validation`
 
@@ -379,7 +388,7 @@ Expected = `flt`(`taxable_amount` × `tax_rate` ÷ 100, withholding amount preci
 
 ### E-ACC-PRICE-TAX-375 · Adjustment dispatch
 
-`state` · trigger `on_submit` · applies to Tax Withholding Entry · confidence high
+`state` · trigger `on_submit (Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry)` · applies to Tax Withholding Entry · confidence high
 
 Only Settled rows on submission participate. For each child use the taxable side first when its type or name differs from the parent. Otherwise use a different withholding side. No differing side or a nonsettled status produces no historical update.
 
@@ -451,6 +460,11 @@ The old amount is not opposite in sign to the selected current amount. In return
 
 - Exhaustion without completing the adjustment identifies the row, required status and remaining amount.
 
+**Edge cases**
+
+- The remaining demand is a plain decimal difference that is not rounded before the test for zero or less, so a tiny floating point residue after the last candidate would still raise the shortage error.
+- Renumbering covers only parents that received a split copy: their rows with `docstatus` 1 are numbered again from 1.
+
 **Porting notes**
 
 - Updates precede this possible failure and require rollback as one transaction.
@@ -460,7 +474,7 @@ The old amount is not opposite in sign to the selected current amount. In return
 
 Matched fraction = matched magnitude ÷ absolute old amount, or zero for a zero denominator.
 
-**Evidence** [tax_withholding_entry.py L150–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L150-L171) `TaxWithholdingEntry._adjust_against_old_entries`; [tax_withholding_entry.py L204–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L204-L215) `TaxWithholdingEntry._adjust_against_old_entries`
+**Evidence** [tax_withholding_entry.py L150–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L150-L171) `TaxWithholdingEntry._adjust_against_old_entries`; [tax_withholding_entry.py L204–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L204-L215) `TaxWithholdingEntry._adjust_against_old_entries`; [tax_withholding_entry.py L1533–1546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1533-L1546) `_reset_idx`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_deduction_with_partial_payment_adjustment`, `TestTaxWithholdingCategory.test_manual_tax_adjustment_with_partial_adjustment_and_rate_change`
 
@@ -484,6 +498,11 @@ A prior entry is being matched wholly or partially. Populate the opposite link�
 2. Copy tax rate, mark Duplicate and clear the reason.
 3. When filling taxable data also copy currency, conversion rate, reason and certificate.
 4. Category remains unchanged.
+
+**Edge cases**
+
+- The fraction is measured against the old row, while it is applied to the whole opposite amount of the current row. When one adjustment row is matched with several old rows that are each consumed completely, every one of those old rows receives the full opposite amount of the current row, not a share of it.
+- A fully matched old row takes the current tax rate as written here; its own matched-side amount is not recalculated at that rate.
 
 **Evidence** [tax_withholding_entry.py L217–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L217-L241) `TaxWithholdingEntry._get_values_to_update`
 
@@ -509,11 +528,15 @@ The historical magnitude exceeds the matched part. Update the original row with 
 2. Round its opposite amount times the unused fraction to that field’s precision.
 3. The explicit matching amount assignment occurs last.
 
+**Edge cases**
+
+- At a falsy current rate the matching amount is the taxable amount. When the old row is over-withheld in that case, the other amount computed by the helper is also the taxable amount and is then overwritten by the signed remainder, so the old row keeps its full withholding amount.
+
 **Formula**
 
 Balance = (old magnitude − match) × current direction. Other balance = round(old other amount × (1 − fraction), field precision).
 
-**Evidence** [tax_withholding_entry.py L172–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L172-L180) `TaxWithholdingEntry._adjust_against_old_entries`; [tax_withholding_entry.py L243–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L243-L251) `TaxWithholdingEntry._get_balance_values_to_update`
+**Evidence** [tax_withholding_entry.py L172–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L172-L180) `TaxWithholdingEntry._adjust_against_old_entries`; [tax_withholding_entry.py L243–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L243-L251) `TaxWithholdingEntry._get_balance_values_to_update`; [tax_withholding_entry.py L132–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L132-L133) `TaxWithholdingEntry._adjust_against_old_entries`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_deduction_with_partial_payment_adjustment`, `TestTaxWithholdingCategory.test_manual_tax_adjustment_with_partial_adjustment_and_rate_change`
 
@@ -538,6 +561,10 @@ The historical row was partially matched. For the copied match replace both amou
 3. For another changed rate recalculate taxable value from the proportional withholding at taxable field precision.
 4. Insert the amended copy and queue its original parent for reindexing.
 
+**Edge cases**
+
+- The split row is a copy of the old row, so it stays attached to the old parent document. The copy helper clears `docstatus` outside test mode ([E-ACC-PRICE-TAX-522](/kb/rules/e-acc-price-tax-5/#e-acc-price-tax-522)).
+
 **Formula**
 
 Changed nonzero rate taxable value = round(proportional withholding × 100 ÷ new rate, taxable precision).
@@ -554,7 +581,7 @@ Changed nonzero rate taxable value = round(proportional withholding × 100 ÷ ne
 
 `state` · trigger `on_cancel` · applies to Tax Withholding Entry · confidence high
 
-The cancelling entry was Settled or Duplicate and its taxable reference differs from its parent. Find other submitted rows matching category and both document links. Clear their withholding name, type and date, zero withheld amount, blank reason and certificate and set Under Withheld. Other prior statuses bypass reference cleanup. Recompute the cancelling entry’s status after cleanup.
+The cancelling entry was Settled or Duplicate and its taxable reference differs from its parent. Find other submitted rows matching category and both document links. Clear their withholding name, type and date, zero the withheld amount, blank the reason and certificate and set them to Under Withheld. Entries with any other status trigger no reference cleanup.
 
 **Conditions**
 
@@ -565,9 +592,12 @@ The cancelling entry was Settled or Duplicate and its taxable reference differs 
 1. Find other submitted rows matching category and both document links.
 2. Clear their withholding name, type and date, zero withheld amount, blank reason and certificate and set Under Withheld.
 3. Other prior statuses bypass reference cleanup.
-4. Recompute the cancelling entry’s status after cleanup.
 
-**Evidence** [tax_withholding_entry.py L254–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L254-L281) `TaxWithholdingEntry._clear_old_references`; [tax_withholding_entry.py L1162–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1162-L1166) `TaxWithholdingController.on_cancel`
+**Edge cases**
+
+- Rows of the voucher being cancelled are not matched by the submitted-row filter. The status derived for the cancelling row afterwards is covered by [E-ACC-PRICE-TAX-523](/kb/rules/e-acc-price-tax-5/#e-acc-price-tax-523).
+
+**Evidence** [tax_withholding_entry.py L254–281](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L254-L281) `TaxWithholdingEntry._clear_old_references`; [tax_withholding_entry.py L1162–1165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1162-L1165) `TaxWithholdingController.on_cancel`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_payment_entry_cancellation`, `TestTaxWithholdingCategory.test_tds_purchase_invoice_cancellation`, `TestTaxWithholdingCategory.test_tds_purchase_invoice_cancellation_and_adjustment`
 
@@ -584,6 +614,7 @@ The entry is Settled or Duplicate with parent taxable link and different withhol
 **Conditions**
 
 - The entry is Settled or Duplicate with parent taxable link and different withholding link.
+- The status of the cancelling entry is one of Settled or Duplicate, and only rows with `docstatus` 1 are changed.
 
 **Steps**
 
@@ -616,6 +647,10 @@ The negative taxable cancellation branch selects historical counterparts. Reset 
 3. Otherwise insert a copy with absolute taxable amount, zero withholding, Under Withheld status, empty reason, taxable link to the old withholding document and cleared withholding link and date.
 4. Reindex parents of inserted copies.
 
+**Edge cases**
+
+- The update of a counterpart changes only its taxable type, name and date; its amounts and status stay as they were. The inserted copy is made from the counterpart as it is loaded after that update, and outside test mode it is stored without the submitted `docstatus` ([E-ACC-PRICE-TAX-522](/kb/rules/e-acc-price-tax-5/#e-acc-price-tax-522)).
+
 **Evidence** [tax_withholding_entry.py L283–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L283-L286) `TaxWithholdingEntry._clear_old_references`; [tax_withholding_entry.py L299–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L299-L342) `TaxWithholdingEntry._handle_return_invoice_cancellation`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_for_return_invoices`
@@ -626,9 +661,9 @@ The negative taxable cancellation branch selects historical counterparts. Reset 
 
 ### E-ACC-PRICE-TAX-384 · Reindex split histories
 
-`state` · trigger `called-by:_reset_idx` · applies to Tax Withholding Entry · confidence high
+`state` · trigger `on_submit (after partial adjustments), on_cancel (after a return linkage reversal)` · applies to Tax Withholding Entry · confidence high
 
-At least one affected parent has submitted withholding children. For each parent type and name enumerate submitted entries in returned order beginning at one. Bulk update their indices without changing modification timestamps. Skip the write when empty.
+After split rows were inserted, the withholding rows of each affected parent are renumbered. For each parent type and name, the rows with `docstatus` 1 are listed in the order the database returns them and given `idx` values starting at 1. The values are written in one bulk update that does not change the modification timestamps. Nothing is written when there is nothing to number.
 
 **Conditions**
 
@@ -640,11 +675,15 @@ At least one affected parent has submitted withholding children. For each parent
 2. Bulk update their indices without changing modification timestamps.
 3. Skip the write when empty.
 
+**Edge cases**
+
+- Rows of the same parent that are not submitted, including split copies stored as drafts ([E-ACC-PRICE-TAX-522](/kb/rules/e-acc-price-tax-5/#e-acc-price-tax-522)), are not listed and keep their earlier `idx`.
+
 **Porting notes**
 
 - The query specifies no order.
 
-**Evidence** [tax_withholding_entry.py L1533–1546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1533-L1546) `_reset_idx`
+**Evidence** [tax_withholding_entry.py L1533–1546](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1533-L1546) `_reset_idx`; [tax_withholding_entry.py L202–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L202-L215) `TaxWithholdingEntry._adjust_against_old_entries`; [tax_withholding_entry.py L340–342](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L340-L342) `TaxWithholdingEntry._handle_return_invoice_cancellation`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_deduction_with_partial_payment_adjustment`
 
@@ -692,12 +731,17 @@ Each parent submission reaches its withholding hook. Payment requires zero diffe
 2. Purchase invoices do this after superclass submission and before previous-document checks.
 3. Payments adjust before ledger creation, whereas journals create ledger entries first.
 4. Sales invoices dispatch to their sales controller.
+5. A sales invoice runs the adjustments after its authority and previous-document checks and before the previous-document status update.
 
 **Refused when**
 
 - A nonzero payment difference stops submission before withholding and requires a balanced payment.
 
-**Evidence** [tax_withholding_entry.py L1157–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1157-L1160) `TaxWithholdingController.on_submit`; [sales_invoice.py L576–576](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L576-L576) `SalesInvoice.on_submit`; [purchase_invoice.py L981–985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L981-L985) `PurchaseInvoice.on_submit`; [payment_entry.py L266–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L266-L272) `PaymentEntry.on_submit`; [journal_entry.py L217–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L224) `JournalEntry.on_submit`
+**Edge cases**
+
+- The adjustments run for every row of the withholding table without testing `apply_tds`; a shortage error raised by one row stops the submission ([E-ACC-PRICE-TAX-377](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-377)).
+
+**Evidence** [tax_withholding_entry.py L1157–1160](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1157-L1160) `TaxWithholdingController.on_submit`; [sales_invoice.py L563–579](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L563-L579) `SalesInvoice.on_submit`; [purchase_invoice.py L981–985](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L981-L985) `PurchaseInvoice.on_submit`; [payment_entry.py L266–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L266-L272) `PaymentEntry.on_submit`; [journal_entry.py L217–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L224) `JournalEntry.on_submit`; [tax_withholding_entry.py L1172–1172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1172-L1172) `TaxWithholdingController._is_tax_withholding_applicable`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_deductions_with_payment_entries`, `TestTaxWithholdingCategory.test_journal_entry_with_adjustment_in_invoice`
 
@@ -709,7 +753,7 @@ Each parent submission reaches its withholding hook. Payment requires zero diffe
 
 `integration` · trigger `on_cancel` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
-A parent cancellation reaches its withholding hook. Clear previous references and derive status afresh for each entry. Sales invoices and payments run this before their ledger cancellation. Purchase invoices dispatch after superclass cancellation. Journals dispatch after ledger cancellation.
+When a voucher is cancelled, each of its withholding rows releases the rows of other documents that it had matched and then has its status derived again. A sales invoice does this before its stock and ledger reversal, a purchase invoice after the inherited cancel logic and before its stock and ledger reversal, a payment entry before its ledger reversal, and a journal entry after its ledger reversal. All four add the Tax Withholding Entry type to the link types ignored at cancellation, so withholding rows of other vouchers that name the cancelled one do not block it.
 
 **Conditions**
 
@@ -717,12 +761,14 @@ A parent cancellation reaches its withholding hook. Clear previous references an
 
 **Steps**
 
-1. Clear previous references and derive status afresh for each entry.
-2. Sales invoices and payments run this before their ledger cancellation.
-3. Purchase invoices dispatch after superclass cancellation.
-4. Journals dispatch after ledger cancellation.
+1. Release matched references and derive the status for each row ([E-ACC-PRICE-TAX-381](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-381), [E-ACC-PRICE-TAX-382](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-382), [E-ACC-PRICE-TAX-383](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-383)).
+2. Ignore links from withholding rows when the framework checks back links.
 
-**Evidence** [tax_withholding_entry.py L1162–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1162-L1166) `TaxWithholdingController.on_cancel`; [sales_invoice.py L753–759](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L753-L759) `SalesInvoice.on_cancel`; [purchase_invoice.py L2100–2101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2100-L2101) `PurchaseInvoice.on_cancel`; [payment_entry.py L378–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L378-L384) `PaymentEntry.on_cancel`; [journal_entry.py L327–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L327-L334) `JournalEntry.on_cancel`
+**Edge cases**
+
+- The derived status is set only in memory ([E-ACC-PRICE-TAX-523](/kb/rules/e-acc-price-tax-5/#e-acc-price-tax-523)).
+
+**Evidence** [tax_withholding_entry.py L1162–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1162-L1166) `TaxWithholdingController.on_cancel`; [sales_invoice.py L753–759](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L753-L759) `SalesInvoice.on_cancel`; [purchase_invoice.py L2100–2101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2100-L2101) `PurchaseInvoice.on_cancel`; [payment_entry.py L378–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L378-L384) `PaymentEntry.on_cancel`; [journal_entry.py L327–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L327-L334) `JournalEntry.on_cancel`; [sales_invoice.py L785–799](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L785-L799) `SalesInvoice.on_cancel`; [purchase_invoice.py L2137–2151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L2137-L2151) `PurchaseInvoice.on_cancel`; [payment_entry.py L366–381](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L366-L381) `PaymentEntry.on_cancel`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_payment_entry_cancellation`, `TestTaxWithholdingCategory.test_tds_purchase_invoice_cancellation`, `TestTaxWithholdingCategory.test_tds_purchase_invoice_cancellation_and_adjustment`
 
@@ -751,7 +797,11 @@ Applicability passed. Automatic regeneration requires the override switch to be 
 
 - Parent `override_tax_withholding_entries` preserves manually supplied entries.
 
-**Evidence** [tax_withholding_entry.py L378–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L378-L386) `TaxWithholdingController.calculate`; [tax_withholding_entry.py L388–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L388-L396) `TaxWithholdingController._generate_withholding_entries`
+**Edge cases**
+
+- In manual mode thresholds are not evaluated, so no category has an unused allowance when the item-wise breakup is built. A manual row withheld on this document whose category is not used by any item line is not found among the category details and the validation fails with an unhandled error.
+
+**Evidence** [tax_withholding_entry.py L378–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L378-L386) `TaxWithholdingController.calculate`; [tax_withholding_entry.py L388–396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L388-L396) `TaxWithholdingController._generate_withholding_entries`; [tax_withholding_entry.py L917–921](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L917-L921) `TaxWithholdingController._calculate_account_wise_amount`; [tax_withholding_entry.py L648–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L648-L650) `TaxWithholdingController._evaluate_thresholds`
 
 **Tests cited** `TestTaxWithholdingCategory.test_manual_tax_withholding_validation`, `TestTaxWithholdingCategory.test_manual_tax_adjustment_with_partial_adjustment_and_rate_change`, `TestTaxWithholdingCategory.test_invalid_withholding_amount_validation`
 
@@ -785,9 +835,9 @@ The applicable document’s automatic or manual entries are ready. Update parent
 
 ### E-ACC-PRICE-TAX-390 · Seed references
 
-`defaulting` · trigger `called-by:TaxWithholdingController._create_default_entry` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence medium
+`defaulting` · trigger `called-by:TaxWithholdingController._create_under_withheld_entry, _create_threshold_exemption_entry and _get_open_entries_for_category` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
-A category needs a default withholding entry. Initialize company, party type and party, tax identity, category, category group value, rate and controller conversion rate. Start both document references at the current type, name and posting date with both amounts zero.
+Every default withholding entry starts with the company, party type, party, tax identity, category, category rate and the controller conversion rate. Both document references start at the current document type, name and posting date, and both amounts start at zero. The initializer also copies `tax_withholding_group` from the category detail, but the category detail map never sets that key, so the value is empty on these entries even when the document has a withholding group.
 
 **Conditions**
 
@@ -795,13 +845,9 @@ A category needs a default withholding entry. Initialize company, party type and
 
 **Edge cases**
 
-- The category map does not explicitly supply `tax_withholding_group` here. Do not assume the document’s group is persisted by this initializer.
+- The entries produced by the merging pass are built without `tax_withholding_group` as well.
 
-**Open questions**
-
-- Does downstream document processing ever populate the group omitted by the category detail map?
-
-**Evidence** [tax_withholding_entry.py L759–779](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L759-L779) `TaxWithholdingController._create_default_entry`; [tax_withholding_category.py L147–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L147-L171) `TaxWithholdingDetails.get`
+**Evidence** [tax_withholding_entry.py L759–779](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L759-L779) `TaxWithholdingController._create_default_entry`; [tax_withholding_category.py L147–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L147-L171) `TaxWithholdingDetails.get`; [tax_withholding_entry.py L1118–1136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1118-L1136) `TaxWithholdingController._create_base_entry`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tax_id_is_set_in_all_generated_entries_from_party_doctype`
 
@@ -811,13 +857,17 @@ A category needs a default withholding entry. Initialize company, party type and
 
 ### E-ACC-PRICE-TAX-391 · Below-threshold entry
 
-`state` · trigger `called-by:TaxWithholdingController._create_entries_for_category` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`state` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Return no entries for zero taxable amount. Otherwise when below threshold create one row for the entire taxable amount, blank the withholding type, name and date, set withheld amount to zero, zero the working category amount and stop.
 
 **Conditions**
 
 - The controller tests the category taxable amount before deciding whether to generate a below-threshold entry.
+
+**Edge cases**
+
+- A negative category amount, as on a return, is not zero and therefore produces entries; if the threshold is not crossed it is recorded as a single negative under-withheld entry with no reason, and no certificate processing takes place.
 
 **Evidence** [tax_withholding_entry.py L398–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L398-L408) `TaxWithholdingController._create_entries_for_category`; [tax_withholding_entry.py L435–444](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L435-L444) `TaxWithholdingController._create_under_withheld_entry`
 
@@ -829,9 +879,9 @@ Return no entries for zero taxable amount. Otherwise when below threshold create
 
 ### E-ACC-PRICE-TAX-392 · Apply unused exemption
 
-`calculation` · trigger `called-by:TaxWithholdingController._create_entries_for_category` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
-When the category passes the threshold test and has a nonzero unused allowance, take the smaller of the allowance and the taxable amount. Deduct this portion from the working balance and create a row for it with reason `Threshold Exemption`. Stop if the balance is nonpositive. A zero allowance skips this split.
+When the category passed the threshold test and its unused allowance is not zero, take the smaller of the allowance and the taxable amount, subtract it from the working balance and create a row for it with the reason `Threshold Exemption` and no withholding amount. The row keeps the current document on both the taxable and the withholding side. Stop if the remaining balance is zero or negative.
 
 **Conditions**
 
@@ -846,13 +896,15 @@ When the category passes the threshold test and has a nonzero unused allowance, 
 
 **Edge cases**
 
-- A negative unused threshold is truthy and no floor is applied here.
+- A negative allowance is not floored: the smaller value is the negative allowance, so the exemption row is negative and the working balance grows by the same size.
+- On a return the taxable amount is negative and therefore smaller than a positive allowance, so the whole return amount is booked as exemption and no tax is reversed for it.
+- Because the row has a withholding name and a taxable name, its derived status is Settled, which is how later allowance calculations find it ([E-ACC-PRICE-TAX-397](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-397)).
 
 **Formula**
 
 Exemption = min(`unused_threshold`, `taxable_amount`).
 
-**Evidence** [tax_withholding_entry.py L410–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L410-L414) `TaxWithholdingController._create_entries_for_category`; [tax_withholding_entry.py L446–455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L446-L455) `TaxWithholdingController._create_threshold_exemption_entry`
+**Evidence** [tax_withholding_entry.py L410–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L410-L414) `TaxWithholdingController._create_entries_for_category`; [tax_withholding_entry.py L446–455](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L446-L455) `TaxWithholdingController._create_threshold_exemption_entry`; [tax_withholding_entry.py L770–777](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L770-L777) `TaxWithholdingController._create_default_entry`; [tax_withholding_entry.py L66–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L66-L73) `TaxWithholdingEntry.get_status`
 
 **Tests cited** `TestTaxWithholdingCategory.test_cumulative_threshold_with_tax_on_excess_amount`, `TestTaxWithholdingCategory.test_cumulative_threshold_tcs_on_gross_amount`, `TestTaxWithholdingCategory.test_tax_on_excess_threshold_resets_in_new_fiscal_year`, `TestTaxWithholdingCategory.test_tds_multiple_payments_with_unused_threshold`
 
@@ -862,7 +914,7 @@ Exemption = min(`unused_threshold`, `taxable_amount`).
 
 ### E-ACC-PRICE-TAX-393 · Settlement phase order
 
-`automation` · trigger `called-by:TaxWithholdingController._create_entries_for_category` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`automation` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 A category continues after threshold handling. A linked return requires both return flag and original reference. Build open queues, offset under against over first, then handle original certificates for linked returns. Otherwise process an available certificate balance. Finally process residual queues at the regular rate. Preserve generated order.
 
@@ -887,7 +939,7 @@ A category continues after threshold handling. A linked return requires both ret
 
 ### E-ACC-PRICE-TAX-394 · Threshold decision precedence
 
-`validation` · trigger `called-by:TaxWithholdingController._evaluate_thresholds` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`validation` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Automatic generation evaluates every category. Checks stop at the first applicable branch. A document threshold override always passes. With cumulative checking disabled require current taxable amount at least the single threshold. Otherwise a zero cumulative threshold or excess taxation passes directly. Remaining cases use historical comparison. Compute unused threshold separately even after a forced pass.
 
@@ -908,7 +960,12 @@ Automatic generation evaluates every category. Checks stop at the first applicab
 - Parent `ignore_tax_withholding_threshold` forces passage.
 - Category `disable_cumulative_threshold` makes the single limit decisive before `tax_on_excess_amount`.
 
-**Evidence** [tax_withholding_entry.py L639–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L639-L650) `TaxWithholdingController._evaluate_thresholds`; [tax_withholding_entry.py L652–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L652-L670) `TaxWithholdingController._is_threshold_crossed_for_category`
+**Edge cases**
+
+- When cumulative checking is disabled the single threshold decides even if transaction checking is also disabled; a single threshold of zero then passes every non-negative amount and fails a negative one.
+- Payment entries replace both the threshold test and the allowance calculation: they always pass and have no allowance.
+
+**Evidence** [tax_withholding_entry.py L639–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L639-L650) `TaxWithholdingController._evaluate_thresholds`; [tax_withholding_entry.py L652–670](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L652-L670) `TaxWithholdingController._is_threshold_crossed_for_category`; [tax_withholding_entry.py L1277–1283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1277-L1283) `PaymentTaxWithholding._is_threshold_crossed_for_category`
 
 **Tests cited** `TestTaxWithholdingCategory.test_single_threshold_tds`, `TestTaxWithholdingCategory.test_cumulative_threshold_with_tax_on_excess_amount`, `TestTaxWithholdingCategory.test_threshold_resets_in_new_fiscal_year`
 
@@ -918,7 +975,7 @@ Automatic generation evaluates every category. Checks stop at the first applicab
 
 ### E-ACC-PRICE-TAX-395 · Threshold history population
 
-`calculation` · trigger `called-by:TaxWithholdingController._base_threshold_query` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Use submitted rows of this company, category and party type whose taxable date falls within the rate period inclusively. Match tax identity across parties when present and otherwise require the exact party. Sum taxable amounts by status. The query does not constrain group or cut off at the transaction date.
 
@@ -946,7 +1003,7 @@ Historical status amount = sum of signed `taxable_amount` per status.
 
 ### E-ACC-PRICE-TAX-396 · Historical threshold test
 
-`calculation` · trigger `called-by:TaxWithholdingController._check_historical_threshold_status` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Normal threshold mode examines Settled and Under Withheld totals only. A strictly positive settled sum immediately qualifies. Otherwise subtract the under-withheld sum from the cumulative threshold. Unless transaction checking is disabled, take the lower of that difference and the single threshold. Missing sums count as zero. Pass for current amount at least the result.
 
@@ -966,6 +1023,11 @@ Normal threshold mode examines Settled and Under Withheld totals only. A strictl
 
 - Category `disable_transaction_threshold` removes the single ceiling.
 
+**Edge cases**
+
+- With a `single_threshold` of zero and `disable_transaction_threshold` off, the lower of the two limits is zero or less, so every non-negative current amount crosses the threshold regardless of the cumulative limit. A cumulative-only category therefore needs the single check disabled.
+- The settled test uses the signed sum: settled returns that net the sum to zero or below no longer force passage.
+
 **Formula**
 
 Required amount = cumulative threshold − prior under-withheld amount, capped at single threshold when enabled.
@@ -980,7 +1042,7 @@ Required amount = cumulative threshold − prior under-withheld amount, capped a
 
 ### E-ACC-PRICE-TAX-397 · Unused excess allowance
 
-`calculation` · trigger `called-by:TaxWithholdingController._get_unused_threshold` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 The category taxes only excess amounts. Restrict history to the Threshold Exemption reason. Subtract only the settled taxable total, default zero, from the cumulative limit. Do not clamp. Return zero when excess taxation is off.
 
@@ -999,11 +1061,15 @@ The category taxes only excess amounts. Restrict history to the Threshold Exempt
 
 - Category `tax_on_excess_amount` activates this calculation.
 
+**Edge cases**
+
+- The settled total includes negative exemption rows from returns, which give allowance back. Exemption rows of the document being validated are not counted because only rows with `docstatus` 1 are read. The history is matched by tax identity when present and by party otherwise, within the rate period.
+
 **Formula**
 
 Unused allowance = `cumulative_threshold` − settled exempt amount.
 
-**Evidence** [tax_withholding_entry.py L693–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L693-L705) `TaxWithholdingController._get_unused_threshold`
+**Evidence** [tax_withholding_entry.py L693–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L693-L705) `TaxWithholdingController._get_unused_threshold`; [tax_withholding_entry.py L707–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L707-L728) `TaxWithholdingController._base_threshold_query`
 
 **Tests cited** `TestTaxWithholdingCategory.test_cumulative_threshold_with_tax_on_excess_amount`, `TestTaxWithholdingCategory.test_tax_on_excess_threshold_resets_in_new_fiscal_year`
 
@@ -1013,7 +1079,7 @@ Unused allowance = `cumulative_threshold` − settled exempt amount.
 
 ### E-ACC-PRICE-TAX-398 · Open adjustment history
 
-`integration` · trigger `called-by:TaxWithholdingController._get_historical_entries` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`integration` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Submitted rows match category, party type, exact party and company. Union under-withheld rows within the inclusive taxable-date period with over-withheld rows from any date. This lookup does not group by shared tax identity or require matching withholding group.
 
@@ -1035,7 +1101,7 @@ Submitted rows match category, party type, exact party and company. Union under-
 
 ### E-ACC-PRICE-TAX-399 · Prioritize current invoice
 
-`state` · trigger `called-by:TaxWithholdingController._get_open_entries_for_category` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`state` · trigger `validate (Sales Invoice, Purchase Invoice, Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 The standard invoice or journal path needs open rows. Classify historical entries into under and over queues using linked advances. Prepend the current default entry with remaining taxable amount and blank withholding type, name and date to the under queue. Earlier historical under entries wait behind it.
 
@@ -1059,7 +1125,7 @@ The standard invoice or journal path needs open rows. Classify historical entrie
 
 ### E-ACC-PRICE-TAX-400 · Advance reference value
 
-`calculation` · trigger `called-by:TaxWithholdingController._get_linked_payments` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Iterate the parent’s advance rows. Map reference type and name to the allocated value converted using the document rate. Repeated keys overwrite, without summing. Empty advances produce an empty map.
 
@@ -1087,7 +1153,7 @@ Linked value = `allocated_amount` × `conversion_rate`.
 
 ### E-ACC-PRICE-TAX-401 · Queue linked advance fractions
 
-`calculation` · trigger `called-by:TaxWithholdingController._categorize_historical_entries` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Historical under entries always append. Other entries need a linked key for preferential processing. For a linked withholding type and name, skip a zero net value. Cap the allocated-to-net ratio above at one, multiply only withheld money by it and prepend the entry to the over queue. Ignore unlinked Payment Entry and Journal Entry rows. Append other unlinked over entries at the back.
 
@@ -1120,7 +1186,7 @@ Adjusted withholding = original withholding × min(linked amount ÷ (taxable amo
 
 ### E-ACC-PRICE-TAX-402 · Pair outstanding amounts
 
-`calculation` · trigger `called-by:TaxWithholdingController._adjust_under_over_withheld` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 While both withholding queues have rows, use the first over-withheld row’s rate on the first under-withheld taxable amount, respecting the category rounding flag. Cap the computed tax at the available withheld amount and round it at controller precision. At a zero rate the covered taxable amount is the smaller of the two taxable values. Otherwise divide the capped tax by the rate and multiply by 100 at controller precision. If either queue starts empty, the pass returns no matches.
 
@@ -1136,11 +1202,22 @@ While both withholding queues have rows, use the first over-withheld row’s rat
 4. Otherwise divide the capped tax by the rate and multiply by 100 at controller precision.
 5. If either queue starts empty, the pass returns no matches.
 
+**Edge cases**
+
+- A negative under-withheld amount gives a negative computed tax, which is the smaller value against a positive over-withheld balance. The pair is therefore negative, and subtracting it raises the over-withheld balance; on a return or other negative basis the current row can be netted against an earlier over-withheld row instead of reducing tax on this voucher.
+- Rounding the tax up to whole units can make the covered taxable amount larger than the under-withheld amount.
+- When the tax on the remaining under-withheld amount rounds to zero at a nonzero rate while both balances stay positive, neither balance changes and neither row is removed, so the loop does not end. With whole-unit rounding a small remainder such as an amount whose tax is below one unit is enough.
+- At a zero rate the over-withheld taxable amount used as the cap is never reduced by the pass.
+
+**Porting notes**
+
+- Add an explicit exit for a pair that makes no progress.
+
 **Formula**
 
 Covered taxable = `flt`(100 ÷ over rate × matched tax, controller precision) for nonzero rate.
 
-**Evidence** [tax_withholding_entry.py L930–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L930-L962) `TaxWithholdingController._adjust_under_over_withheld`
+**Evidence** [tax_withholding_entry.py L930–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L930-L962) `TaxWithholdingController._adjust_under_over_withheld`; [tax_withholding_entry.py L983–989](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L983-L989) `TaxWithholdingController._adjust_under_over_withheld`; [tax_withholding_entry.py L1143–1146](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1143-L1146) `TaxWithholdingController.compute_withheld_amount`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_deductions_with_payment_entries`, `TestTaxWithholdingCategory.test_tds_deduction_with_partial_payment_adjustment`, `TestTaxWithholdingCategory.test_ldc_at_0_rate`
 
@@ -1150,7 +1227,7 @@ Covered taxable = `flt`(100 ÷ over rate × matched tax, controller precision) f
 
 ### E-ACC-PRICE-TAX-403 · Consume paired fronts
 
-`state` · trigger `called-by:TaxWithholdingController._adjust_under_over_withheld` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`state` · trigger `validate (Sales Invoice, Purchase Invoice and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 An under and over pair has been measured. Include only pairs where either document name equals the current name. Copy the under entry, replacing amounts and taking withholding references, reason, rate and certificate from the over entry. Append only eligible pairs. Even for omitted pairs subtract covered taxable value from under and matched money from over. Remove each front whose corresponding rounded remainder is nonpositive. The over taxable value is not decremented here.
 
@@ -1166,6 +1243,11 @@ An under and over pair has been measured. Include only pairs where either docume
 4. Remove each front whose corresponding rounded remainder is nonpositive.
 5. The over taxable value is not decremented here.
 
+**Edge cases**
+
+- An older under-withheld row matched with an older over-withheld row is not recorded, because neither side names the current voucher. Both balances are still consumed in memory, so the later passes no longer withhold on that part of the old under-withheld row.
+- A recorded pair takes its certificate and reason from the over-withheld side; the values of the under-withheld side are replaced.
+
 **Porting notes**
 
 - The inclusion check compares names alone.
@@ -1180,7 +1262,7 @@ An under and over pair has been measured. Include only pairs where either docume
 
 ### E-ACC-PRICE-TAX-404 · Reduced-rate pass
 
-`state` · trigger `called-by:TaxWithholdingController._process_ldc_entries` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`state` · trigger `validate (called-by:TaxWithholdingController.calculate for Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 On the ordinary certificate path, a queue must remain and certificate balance must be positive. Merge with the certificate rate, explicitly preserving zero. Limit processing to unused certificate capacity. Seed the reason and certificate identifier on generated entries. Nonpositive capacity produces no reduced entries.
 
@@ -1205,7 +1287,7 @@ On the ordinary certificate path, a queue must remain and certificate balance mu
 
 ### E-ACC-PRICE-TAX-405 · Return certificate capacity
 
-`calculation` · trigger `called-by:TaxWithholdingController._get_original_ldc_entries` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (linked return invoices)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Submitted settled rows have this taxable document type, category, a nonblank certificate and taxable name equal to the original or a submitted document referencing it. Sum signed taxable amounts by certificate and tax rate. Keep only positive totals in ascending certificate then rate order. Withholding can come from later documents because the match uses the taxable link.
 
@@ -1233,7 +1315,7 @@ Reversible capacity per certificate and rate = positive net sum of `taxable_amou
 
 ### E-ACC-PRICE-TAX-406 · Reverse original certificate rates
 
-`calculation` · trigger `called-by:TaxWithholdingController._is_return_against_invoice` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (linked return invoices)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 A linked return’s under queue starts with the current document and rounded remaining taxable amount is negative. For each available original certificate portion copy the current row, bound its negative part by that certificate’s capacity and subtract the part from the working row. Merge the part alone with the original rate, reason and certificate. Stop at a nonnegative rounded balance and remove the current front only at rounded zero. Without a matching first row return no entries.
 
@@ -1262,7 +1344,7 @@ Part = max(current negative taxable amount, −original net certificate amount).
 
 ### E-ACC-PRICE-TAX-407 · Residual queue priority
 
-`automation` · trigger `called-by:TaxWithholdingController._merge_entries` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`automation` · trigger `validate (Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry, through TaxWithholdingController.on_validate)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 At least one queue has entries and capacity is positive. Default capacity to infinity and use category rate only when no rate was supplied. Process under entries first. Pass the remaining capacity to over processing. Otherwise emit no entries.
 
@@ -1287,7 +1369,7 @@ At least one queue has entries and capacity is positive. Default capacity to inf
 
 ### E-ACC-PRICE-TAX-408 · Residual row identity
 
-`defaulting` · trigger `called-by:TaxWithholdingController._create_base_entry` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`defaulting` · trigger `validate (Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry, through TaxWithholdingController.on_validate)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 A queue front is being processed with an optional set of default values. Start with supplied defaults when truthy. Overlay taxable type, name and date from the source, then category, selected rate, party type and party, document company and category tax identifier. Unspecified fields are not generally copied from the source.
 
@@ -1301,7 +1383,11 @@ A queue front is being processed with an optional set of default values. Start w
 2. Overlay taxable type, name and date from the source, then category, selected rate, party type and party, document company and category tax identifier.
 3. Unspecified fields are not generally copied from the source.
 
-**Evidence** [tax_withholding_entry.py L1118–1136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1118-L1136) `TaxWithholdingController._create_base_entry`
+**Edge cases**
+
+- The new row gets no `conversion_rate` and no withholding group from this helper; only the over-withheld pass adds a conversion rate afterwards.
+
+**Evidence** [tax_withholding_entry.py L1118–1136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1118-L1136) `TaxWithholdingController._create_base_entry`; [tax_withholding_entry.py L1100–1100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1100-L1100) `TaxWithholdingController._process_over_withheld_entries`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tax_id_is_set_in_all_generated_entries_from_party_doctype`
 
@@ -1311,7 +1397,7 @@ A queue front is being processed with an optional set of default values. Start w
 
 ### E-ACC-PRICE-TAX-409 · Residual under treatment
 
-`calculation` · trigger `called-by:TaxWithholdingController._process_under_withheld_entries` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice and Journal Entry)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 A front under entry exists and capacity is positive. Stop when the chosen amount times direction is nonpositive. Use negative direction for negative taxable amounts and positive otherwise. Process the smaller signed taxable amount and capacity. Round taxable value at controller precision, compute tax from the unrounded part and use this document as withholding reference dated at posting. Always append. Subtract the part from taxable balance and capacity, removing the front if its direction-adjusted rounded remainder is nonpositive.
 
@@ -1330,6 +1416,9 @@ A front under entry exists and capacity is positive. Stop when the chosen amount
 **Edge cases**
 
 - A negative part increases remaining capacity.
+- A front row whose taxable amount is zero ends the loop, so rows queued behind it are not processed.
+- Older under-withheld rows of the period are withheld here at the rate of this pass, which puts the earlier shortfall on the current voucher.
+- A negative older row, for example from a return, produces negative withholding on the current voucher.
 
 **Formula**
 
@@ -1345,7 +1434,7 @@ Part = min(front taxable, capacity). Remaining capacity = capacity − part.
 
 ### E-ACC-PRICE-TAX-410 · Residual over treatment
 
-`calculation` · trigger `called-by:TaxWithholdingController._process_over_withheld_entries` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry, through TaxWithholdingController.on_validate)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 A front over entry exists with positive capacity. Stop for a nonpositive direction-adjusted part. Use negative direction for negative taxable amounts, positive otherwise. Take the smaller signed taxable amount and capacity, round taxable at controller precision and recompute withholding from the unrounded part. Keep source withholding references, blank all taxable references and use controller conversion. Include only when either name matches this document. Subtract the part from front taxable and capacity even if omitted, removing the front when signed-direction remainder rounds nonpositive.
 
@@ -1361,11 +1450,17 @@ A front over entry exists with positive capacity. Stop for a nonpositive directi
 4. Include only when either name matches this document.
 5. Subtract the part from front taxable and capacity even if omitted, removing the front when signed-direction remainder rounds nonpositive.
 
+**Edge cases**
+
+- For a payment entry the kept row has no taxable document, so its derived status is Over Withheld until an invoice is matched with it.
+- Over-withheld rows of other documents are left out of the result, yet their amounts still consume the remaining certificate capacity passed to this pass.
+- A front row whose taxable amount is zero ends the loop.
+
 **Formula**
 
 Part = min(front taxable, capacity). Remaining capacity = capacity − part.
 
-**Evidence** [tax_withholding_entry.py L1069–1116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1069-L1116) `TaxWithholdingController._process_over_withheld_entries`; [tax_withholding_entry.py L1138–1139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1138-L1139) `TaxWithholdingController._should_include_entry`
+**Evidence** [tax_withholding_entry.py L1069–1116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1069-L1116) `TaxWithholdingController._process_over_withheld_entries`; [tax_withholding_entry.py L1138–1139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1138-L1139) `TaxWithholdingController._should_include_entry`; [tax_withholding_entry.py L1013–1021](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1013-L1021) `TaxWithholdingController._merge_entries`; [tax_withholding_entry.py L66–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L66-L70) `TaxWithholdingEntry.get_status`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_deductions_with_payment_entries`, `TestTaxWithholdingCategory.test_payment_entry_with_ldc_and_invoice_adjustment`
 
@@ -1375,7 +1470,7 @@ Part = min(front taxable, capacity). Remaining capacity = capacity − part.
 
 ### E-ACC-PRICE-TAX-411 · Withholding precision
 
-`calculation` · trigger `called-by:TaxWithholdingController.compute_withheld_amount` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry, through TaxWithholdingController.on_validate)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 The caller supplies taxable money and percentage. Whole-unit rounding defaults off. Compute the signed percentage of taxable amount. Round once with `flt` at zero places when requested and at controller precision otherwise.
 
@@ -1401,7 +1496,7 @@ Withheld = `flt`(taxable amount × tax rate ÷ 100, chosen precision).
 
 ### E-ACC-PRICE-TAX-412 · Current voucher withholding totals
 
-`calculation` · trigger `called-by:TaxWithholdingController._get_category_withholding_map` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
+`calculation` · trigger `called-by:TaxWithholdingController.update_tax_rows and JournalTaxWithholding.update_tax_rows` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence high
 
 Only entries whose withholding name equals this document name qualify. Build separate sums by withholding category and by the resolved category account. Include signed money from all qualifying entries without a type or status filter. Categories sharing an account combine. Entries withheld elsewhere contribute nothing.
 
@@ -1416,11 +1511,15 @@ Only entries whose withholding name equals this document name qualify. Build sep
 3. Categories sharing an account combine.
 4. Entries withheld elsewhere contribute nothing.
 
+**Edge cases**
+
+- The account total looks the category up in the category details of the current document; a withheld entry for a category that is not there fails with an unhandled error.
+
 **Formula**
 
 Amount per key = sum of qualifying `withholding_amount`.
 
-**Evidence** [tax_withholding_entry.py L904–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L904-L912) `TaxWithholdingController._get_category_withholding_map`; [tax_withholding_entry.py L914–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L914-L923) `TaxWithholdingController._calculate_account_wise_amount`
+**Evidence** [tax_withholding_entry.py L904–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L904-L912) `TaxWithholdingController._get_category_withholding_map`; [tax_withholding_entry.py L914–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L914-L923) `TaxWithholdingController._calculate_account_wise_amount`; [tax_withholding_entry.py L1382–1385](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1382-L1385) `JournalTaxWithholding.update_tax_rows`
 
 **Tests cited** `TestTaxWithholdingCategory.test_cumulative_threshold_tds_with_account_change`, `TestTaxWithholdingCategory.test_multi_category_single_supplier`, `TestTaxWithholdingCategory.test_tds_with_multi_currency_invoice`
 
@@ -1430,7 +1529,7 @@ Amount per key = sum of qualifying `withholding_amount`.
 
 ### E-ACC-PRICE-TAX-413 · Clear stale withholding
 
-`state` · trigger `validate` · applies to Purchase Invoice, Sales Invoice, Payment Entry, Tax Withholding Entry · confidence high
+`state` · trigger `validate` · applies to Purchase Invoice, Sales Invoice, Payment Entry, Tax Withholding Entry · confidence medium
 
 Standard validation runs before applicability. Clearing the table requires a false application flag, opening set to Yes or no categories. On every marked tax row zero tax amount and base after-discount tax and null the fixed base override. Leave other rows unchanged. If ineligible clear withholding entries and skip calculation. Otherwise continue.
 
@@ -1449,7 +1548,17 @@ Standard validation runs before applicability. Clearing the table requires a fal
 
 - Document `apply_tds` enables calculation except for `is_opening` equal to Yes or missing categories.
 
-**Evidence** [tax_withholding_entry.py L1168–1176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1168-L1176) `TaxWithholdingController._is_tax_withholding_applicable`; [tax_withholding_entry.py L1178–1183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1178-L1183) `TaxWithholdingController._clear_existing_tax_amounts`; [tax_withholding_entry.py L1194–1196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1194-L1196) `TaxWithholdingController.on_validate`
+**Edge cases**
+
+- When the voucher is not eligible, the marked rows are only zeroed: they are not removed and this code does not recalculate the voucher totals, which were computed earlier in validation and may still include the former withholding.
+- Rows entered manually in the withholding table are also discarded when the voucher is not eligible, even with `override_tax_withholding_entries` set.
+- For a payment entry the eligibility also needs its header `tax_withholding_category`, and for an invoice at least one item with both `apply_tds` and a category.
+
+**Open questions**
+
+- Whether a later step of the same save recalculates totals after an ineligible voucher had its withholding rows zeroed was not established.
+
+**Evidence** [tax_withholding_entry.py L1168–1176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1168-L1176) `TaxWithholdingController._is_tax_withholding_applicable`; [tax_withholding_entry.py L1178–1183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1178-L1183) `TaxWithholdingController._clear_existing_tax_amounts`; [tax_withholding_entry.py L1194–1196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1194-L1196) `TaxWithholdingController.on_validate`; [tax_withholding_entry.py L370–374](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L370-L374) `TaxWithholdingController._get_category_names`; [tax_withholding_entry.py L1225–1229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1225-L1229) `PaymentTaxWithholding._get_category_names`; [purchase_invoice.py L303–303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L303-L303) `PurchaseInvoice.validate`; [purchase_invoice.py L355–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L355-L356) `PurchaseInvoice.validate`; [tax_withholding_entry.py L383–384](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L383-L384) `TaxWithholdingController.calculate`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tax_withholding_category_checks`
 
@@ -1475,11 +1584,17 @@ Only account totals with nonzero converted amounts produce updates. Index marked
 4. Set Add for Customer and Deduct otherwise, preserve original base money in `_fixed_base_tax_amount` and rebuild item detail.
 5. Finally remove zero rows and recalculate totals.
 
+**Edge cases**
+
+- Before regeneration every marked tax row has its amount set to zero, so a marked row whose account gets no amount, or an amount that rounds to zero, stays at zero and is removed. Removal and recalculation of totals run even when no account has an amount.
+- Updating an existing row changes its amount, its add or deduct direction, the fixed base amount and the recompute flag, but not its charge type, category or cost center. A row the user added for the same account without the withholding mark is not reused.
+- For a payment entry the rows are kept in company currency because its tax row conversion rate is 1.
+
 **Formula**
 
 Tax row amount = `flt`(account base sum ÷ conversion rate, tax amount precision).
 
-**Evidence** [tax_withholding_entry.py L781–816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L781-L816) `TaxWithholdingController.update_tax_rows`
+**Evidence** [tax_withholding_entry.py L781–816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L781-L816) `TaxWithholdingController.update_tax_rows`; [tax_withholding_entry.py L1178–1183](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1178-L1183) `TaxWithholdingController._clear_existing_tax_amounts`; [tax_withholding_entry.py L1252–1254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1252-L1254) `PaymentTaxWithholding.get_tax_row_conversion_rate`
 
 **Tests cited** `TestTaxWithholdingCategory.test_cumulative_threshold_tds_with_account_change`, `TestTaxWithholdingCategory.test_cumulative_threshold_tcs_on_gross_amount`, `TestTaxWithholdingCategory.test_multi_category_single_supplier`, `TestTaxWithholdingCategory.test_tds_with_multi_currency_invoice`
 
@@ -1489,7 +1604,7 @@ Tax row amount = `flt`(account base sum ÷ conversion rate, tax amount precision
 
 ### E-ACC-PRICE-TAX-415 · New tax row defaults
 
-`defaulting` · trigger `called-by:TaxWithholdingController._create_tax_row` · applies to Purchase Invoice, Sales Invoice, Payment Entry, Tax Withholding Entry · confidence high
+`defaulting` · trigger `validate (Sales Invoice, Purchase Invoice, Payment Entry)` · applies to Purchase Invoice, Sales Invoice, Payment Entry, Tax Withholding Entry · confidence high
 
 No marked row exists for a qualifying account. Append a marked Actual charge in Total category with account as both head and description. Set computed tax amount and prevent recomputation. Prefer the document cost center to the company default.
 
@@ -1513,7 +1628,7 @@ No marked row exists for a qualifying account. Append a marked Actual charge in 
 
 ### E-ACC-PRICE-TAX-416 · Zero tax cleanup
 
-`state` · trigger `called-by:TaxWithholdingController.update_tax_rows` · applies to Purchase Invoice, Sales Invoice, Payment Entry, Tax Withholding Entry · confidence high
+`state` · trigger `validate (Sales Invoice, Purchase Invoice, Payment Entry)` · applies to Purchase Invoice, Sales Invoice, Payment Entry, Tax Withholding Entry · confidence high
 
 Parent tax updates have finished. Remove only marked rows with falsy tax amount. Leave ordinary zero rows alone. Recalculate invoice taxes and totals or apply taxes on the payment document.
 
@@ -1537,7 +1652,7 @@ Parent tax updates have finished. Remove only marked rows with falsy tax amount.
 
 ### E-ACC-PRICE-TAX-417 · Invoice party and categories
 
-`defaulting` · trigger `called-by:TaxWithholdingController._get_category_names` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
+`defaulting` · trigger `validate (Sales Invoice, Purchase Invoice)` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
 The invoice controller is initialized. A line needs both `apply_tds` and a category to contribute a name. Use Supplier and supplier link for purchases, Customer and customer link for sales. Deduplicate eligible category names in a set. Both document and tax-row conversion use the document conversion rate or one.
 
@@ -1565,7 +1680,7 @@ The invoice controller is initialized. A line needs both `apply_tds` and a categ
 
 ### E-ACC-PRICE-TAX-418 · Gross basis tax accumulator
 
-`calculation` · trigger `called-by:TaxWithholdingController._update_taxable_amounts` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice)` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
 Invoice base net total is truthy. Only lines enabled for withholding with a category and non-withholding tax details contribute. Start every item tax accumulator at zero. Traverse item-wise tax details and add each eligible detail amount, rounding after each addition at the parent taxes table’s tax amount precision. Do not include withholding tax itself.
 
@@ -1579,11 +1694,15 @@ Invoice base net total is truthy. Only lines enabled for withholding with a cate
 2. Traverse item-wise tax details and add each eligible detail amount, rounding after each addition at the parent taxes table’s tax amount precision.
 3. Do not include withholding tax itself.
 
+**Edge cases**
+
+- The only tax rows left out are those marked as withholding: the category of a tax row and its add or deduct direction are not tested. The amounts added are the signed company-currency item amounts, so a deducted tax lowers the gross base.
+
 **Formula**
 
 Running item tax = `flt`(previous amount + detail amount, tax amount precision).
 
-**Evidence** [tax_withholding_entry.py L596–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L596-L600) `TaxWithholdingController._update_taxable_amounts`; [tax_withholding_entry.py L602–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L602-L608) `TaxWithholdingController._update_amount_for_item`; [tax_withholding_entry.py L623–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L623-L637) `TaxWithholdingController._update_item_wise_tax_amount`
+**Evidence** [tax_withholding_entry.py L596–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L596-L600) `TaxWithholdingController._update_taxable_amounts`; [tax_withholding_entry.py L602–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L602-L608) `TaxWithholdingController._update_amount_for_item`; [tax_withholding_entry.py L623–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L623-L637) `TaxWithholdingController._update_item_wise_tax_amount`; [taxes_and_totals.py L833–845](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L833-L845) `calculate_taxes_and_totals.set_item_wise_tax`; [taxes_and_totals.py L861–868](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L861-L868) `calculate_taxes_and_totals.set_item_wise_tax`
 
 **Tests cited** `TestTaxWithholdingCategory.test_cumulative_threshold_tcs_on_gross_amount`, `TestTaxWithholdingCategory.test_tds_on_gross_total_with_actual_tax_not_applicable_item`
 
@@ -1593,7 +1712,7 @@ Running item tax = `flt`(previous amount + detail amount, tax amount precision).
 
 ### E-ACC-PRICE-TAX-419 · Invoice category taxable base
 
-`calculation` · trigger `called-by:TaxWithholdingController._update_taxable_amounts` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice)` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
 Base net total is nonzero and the item has withholding enabled and a category. Use item base net amount alone unless deduction basis is Gross Total, which adds accumulated item taxes. Round at item base net rate precision, store the per-item result and add the same rounded value to its category. A zero base net total skips the entire pass.
 
@@ -1625,7 +1744,7 @@ Taxable = `flt`(`base_net_amount` + applicable gross taxes, `base_net_rate` prec
 
 ### E-ACC-PRICE-TAX-420 · Prepare tax detail allocation
 
-`state` · trigger `called-by:TaxWithholdingController._set_item_wise_tax_for_tds` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
+`state` · trigger `validate (Sales Invoice, Purchase Invoice, Payment Entry)` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
 At least one category maps to this charge account. Updating requires `for_update`. Initialize missing item tax details. For an update discard details linked to the same tax row, preserving other taxes. Sum each enabled categorized item’s saved taxable base, default zero, by category. Without a matching category skip preparation.
 
@@ -1650,7 +1769,7 @@ At least one category maps to this charge account. Updating requires `for_update
 
 ### E-ACC-PRICE-TAX-421 · Spread unused allowance
 
-`calculation` · trigger `called-by:TaxWithholdingController._set_item_wise_tax_for_tds` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice)` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
 Item withholding is enabled with a category matching this account and both category and item taxable balances are nonzero. When unused threshold and total item base are both truthy, distribute allowance by the item’s share of total category item base. Clamp the reduced item basis at zero. Without either input use the unchanged item base.
 
@@ -1664,11 +1783,16 @@ Item withholding is enabled with a category matching this account and both categ
 2. Clamp the reduced item basis at zero.
 3. Without either input use the unchanged item base.
 
+**Edge cases**
+
+- The category taxable amount used here is the working balance left after the threshold exemption was taken from it; it is zero for a below-threshold category or a fully exempt one, and then no item detail is written for that category, even if tax from earlier documents is withheld on this one.
+- For a negative item base with a nonzero unused allowance, the floor at zero makes the effective base zero.
+
 **Formula**
 
 Effective base = max(0, item base − item base ÷ category item total × unused threshold).
 
-**Evidence** [tax_withholding_entry.py L860–884](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L860-L884) `TaxWithholdingController._set_item_wise_tax_for_tds`
+**Evidence** [tax_withholding_entry.py L860–884](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L860-L884) `TaxWithholdingController._set_item_wise_tax_for_tds`; [tax_withholding_entry.py L405–414](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L405-L414) `TaxWithholdingController._create_entries_for_category`; [tax_withholding_entry.py L448–449](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L448-L449) `TaxWithholdingController._create_threshold_exemption_entry`
 
 **Tests cited** `TestTaxWithholdingCategory.test_cumulative_threshold_with_tax_on_excess_amount`, `TestTaxWithholdingCategory.test_cumulative_threshold_tcs_on_gross_amount`, `TestTaxWithholdingCategory.test_tds_on_gross_total_with_actual_tax_not_applicable_item`
 
@@ -1678,7 +1802,7 @@ Effective base = max(0, item base − item base ÷ category item total × unused
 
 ### E-ACC-PRICE-TAX-422 · Signed item tax allocation
 
-`calculation` · trigger `called-by:TaxWithholdingController._set_item_wise_tax_for_tds` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Sales Invoice, Purchase Invoice)` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
 An enabled item has a matching account category and both taxable bases are truthy. Allocate total category withholding in proportion to effective item base over the working category taxable amount. Round at tax amount precision and use zero if no money exists. Negate only for Deduct. Append item, charge, standard category rate, signed amount and original item taxable base. No residual balancing appears here.
 
@@ -1694,11 +1818,15 @@ An enabled item has a matching account category and both taxable bases are truth
 4. Append item, charge, standard category rate, signed amount and original item taxable base.
 5. No residual balancing appears here.
 
+**Edge cases**
+
+- The category withholding includes every amount withheld on this document, including tax caught up for earlier documents, and it is all spread over the current item lines. The recorded rate stays the category rate even when a certificate rate produced the money. Each item amount is rounded on its own, so the item amounts need not add up exactly to the tax row.
+
 **Formula**
 
 Item money = direction × `flt`(category withholding × effective base ÷ category taxable amount, tax amount precision).
 
-**Evidence** [tax_withholding_entry.py L860–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L860-L874) `TaxWithholdingController._set_item_wise_tax_for_tds`; [tax_withholding_entry.py L885–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L885-L902) `TaxWithholdingController._set_item_wise_tax_for_tds`
+**Evidence** [tax_withholding_entry.py L860–874](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L860-L874) `TaxWithholdingController._set_item_wise_tax_for_tds`; [tax_withholding_entry.py L885–902](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L885-L902) `TaxWithholdingController._set_item_wise_tax_for_tds`; [tax_withholding_entry.py L907–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L907-L912) `TaxWithholdingController._get_category_withholding_map`
 
 **Tests cited** `TestTaxWithholdingCategory.test_cumulative_threshold_tcs_on_gross_amount`, `TestTaxWithholdingCategory.test_multi_category_single_supplier`, `TestTaxWithholdingCategory.test_tds_on_gross_total_with_actual_tax_not_applicable_item`
 
@@ -1708,7 +1836,7 @@ Item money = direction × `flt`(category withholding × effective base ÷ catego
 
 ### E-ACC-PRICE-TAX-423 · Advance payment policy
 
-`defaulting` · trigger `called-by:PaymentTaxWithholding.__init__` · applies to Payment Entry, Tax Withholding Entry · confidence high
+`defaulting` · trigger `validate, on_submit, on_cancel (Payment Entry)` · applies to Payment Entry, Tax Withholding Entry · confidence high
 
 The payment passes standard applicability and has a category. Use the payment’s party type and party and return its header category alone, or no names when absent. Always treat the threshold as crossed and unused threshold as zero for payment processing.
 
@@ -1726,9 +1854,9 @@ The payment passes standard applicability and has a category. Use the payment’
 
 ### E-ACC-PRICE-TAX-424 · Payment advance base
 
-`calculation` · trigger `called-by:PaymentTaxWithholding._update_taxable_amounts` · applies to Payment Entry, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Payment Entry)` · applies to Payment Entry, Tax Withholding Entry · confidence high
 
-A payment has a resolved category. Add allocations only for configured advance reference types. Start with unallocated party-currency money and add numeric allocations to receivable or payable advance types, registered here as Sales Order and Purchase Order. Multiply by source exchange rate for Receive and target rate otherwise, each defaulting to one. Round at controller precision and assign the first category. Tax rows use company currency with factor one.
+For a payment entry the taxable amount is the unallocated amount plus the allocated amounts of references whose type is an advance payment document type, in party currency, converted with the exchange rate of the party side and rounded at controller precision. The advance types are those registered by installed applications: ERPNext registers Sales Order and Purchase Order, and HRMS adds Leave Encashment, Gratuity and Employee Advance. The rate is the source exchange rate for Receive and the target exchange rate for any other payment type, each replaced by 1 when empty. The result is assigned to the single category, and tax rows are kept in company currency with a factor of 1.
 
 **Conditions**
 
@@ -1745,7 +1873,7 @@ A payment has a resolved category. Add allocations only for configured advance r
 
 Base = `flt`((unallocated + eligible allocations) × exchange rate, controller precision).
 
-**Evidence** [tax_withholding_entry.py L1231–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1231-L1244) `PaymentTaxWithholding._update_taxable_amounts`; [tax_withholding_entry.py L1246–1250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1246-L1250) `PaymentTaxWithholding.get_conversion_rate`; [tax_withholding_entry.py L1252–1254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1252-L1254) `PaymentTaxWithholding.get_tax_row_conversion_rate`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`
+**Evidence** [tax_withholding_entry.py L1231–1244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1231-L1244) `PaymentTaxWithholding._update_taxable_amounts`; [tax_withholding_entry.py L1246–1250](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1246-L1250) `PaymentTaxWithholding.get_conversion_rate`; [tax_withholding_entry.py L1252–1254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1252-L1254) `PaymentTaxWithholding.get_tax_row_conversion_rate`; [utils.py L2808–2818](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2808-L2818) `get_advance_payment_doctypes`; [hooks.py L633–634](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L633-L634) `<module>`; [hooks.py L288–288](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L288-L288) `<module>`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tcs_on_allocated_advance_payments`, `TestTaxWithholdingCategory.test_tds_deduction_for_po_via_payment_entry`, `TestTaxWithholdingCategory.test_tds_with_multi_currency_invoice`
 
@@ -1755,7 +1883,7 @@ Base = `flt`((unallocated + eligible allocations) × exchange rate, controller p
 
 ### E-ACC-PRICE-TAX-425 · Payment open queue
 
-`state` · trigger `called-by:PaymentTaxWithholding._get_open_entries_for_category` · applies to Payment Entry, Tax Withholding Entry · confidence high
+`state` · trigger `validate (Payment Entry)` · applies to Payment Entry, Tax Withholding Entry · confidence high
 
 The payment has taxable money to process. Create one default entry with full category taxable amount. Blank taxable type, name and date. Put it alone in the over queue, leaving the under queue empty without loading prior entries.
 
@@ -1769,7 +1897,12 @@ The payment has taxable money to process. Create one default entry with full cat
 2. Blank taxable type, name and date.
 3. Put it alone in the over queue, leaving the under queue empty without loading prior entries.
 
-**Evidence** [tax_withholding_entry.py L1259–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1259-L1275) `PaymentTaxWithholding._get_open_entries_for_category`
+**Edge cases**
+
+- Because the under-withheld queue is empty, a payment never collects earlier shortfalls; its generated rows have no taxable document and are stored as Over Withheld until an invoice settles them.
+- The general threshold history is not consulted, so no below-threshold or exemption row is produced.
+
+**Evidence** [tax_withholding_entry.py L1259–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1259-L1275) `PaymentTaxWithholding._get_open_entries_for_category`; [tax_withholding_entry.py L1277–1283](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1277-L1283) `PaymentTaxWithholding._is_threshold_crossed_for_category`; [tax_withholding_entry.py L69–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L69-L70) `TaxWithholdingEntry.get_status`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_deductions_with_payment_entries`, `TestTaxWithholdingCategory.test_payment_entry_with_ldc_and_invoice_adjustment`
 
@@ -1779,7 +1912,7 @@ The payment has taxable money to process. Create one default entry with full cat
 
 ### E-ACC-PRICE-TAX-426 · Journal party discovery
 
-`defaulting` · trigger `called-by:JournalTaxWithholding.__init__` · applies to Journal Entry, Tax Withholding Entry · confidence medium
+`defaulting` · trigger `validate, on_submit, on_cancel (Journal Entry, each time the controller is built)` · applies to Journal Entry, Tax Withholding Entry · confidence medium
 
 Scan every account row. A party candidate must be a named Customer or Supplier. Initialize empty party and direction state and clear inherited precision. Capture the first qualifying party, type, account and row. Flag multiple parties when a later qualifying name differs, regardless of type. Independently collect every marked tax row. Set directions only for a resolved party.
 
@@ -1809,7 +1942,7 @@ Scan every account row. A party candidate must be a named Customer or Supplier. 
 
 ### E-ACC-PRICE-TAX-427 · Journal direction and context
 
-`defaulting` · trigger `called-by:JournalTaxWithholding._setup_direction_fields` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`defaulting` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 A party has been selected for direction setup. Supplier uses credit as primary and debit as reverse. Customer uses debit as primary and credit as reverse. Use the primary field’s row precision and the party row exchange rate defaulting to one if absent. Use the header category alone when present, and no linked advances.
 
@@ -1824,7 +1957,11 @@ A party has been selected for direction setup. Supplier uses credit as primary a
 3. Use the primary field’s row precision and the party row exchange rate defaulting to one if absent.
 4. Use the header category alone when present, and no linked advances.
 
-**Evidence** [tax_withholding_entry.py L1322–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1322-L1334) `JournalTaxWithholding._setup_direction_fields`; [tax_withholding_entry.py L1336–1340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1336-L1340) `JournalTaxWithholding._get_category_names`; [tax_withholding_entry.py L1366–1367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1366-L1367) `JournalTaxWithholding.get_conversion_rate`; [tax_withholding_entry.py L1528–1530](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1528-L1530) `JournalTaxWithholding._get_linked_payments`
+**Edge cases**
+
+- Because a journal reports no linked advances, earlier over-withheld rows whose withholding document is a Payment Entry or Journal Entry are skipped and are never netted by a journal.
+
+**Evidence** [tax_withholding_entry.py L1322–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1322-L1334) `JournalTaxWithholding._setup_direction_fields`; [tax_withholding_entry.py L1336–1340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1336-L1340) `JournalTaxWithholding._get_category_names`; [tax_withholding_entry.py L1366–1367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1366-L1367) `JournalTaxWithholding.get_conversion_rate`; [tax_withholding_entry.py L1528–1530](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1528-L1530) `JournalTaxWithholding._get_linked_payments`; [tax_withholding_entry.py L489–506](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L489-L506) `TaxWithholdingController._categorize_historical_entries`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`
 
@@ -1852,7 +1989,12 @@ The application flag is true, voucher type is Debit Note or Credit Note and the 
 
 - Journal Entry `apply_tds` enables note withholding.
 
-**Evidence** [tax_withholding_entry.py L1398–1399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1398-L1399) `JournalTaxWithholding._should_apply_tds`; [tax_withholding_entry.py L1517–1526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1517-L1526) `JournalTaxWithholding._is_tax_withholding_applicable`
+**Edge cases**
+
+- Unlike the invoice controller, this test does not look at `is_opening`.
+- Because the calculation is skipped entirely, the tax row update never runs for an ineligible journal: withholding account rows added earlier and the reduction already made on the party row stay as they are.
+
+**Evidence** [tax_withholding_entry.py L1398–1399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1398-L1399) `JournalTaxWithholding._should_apply_tds`; [tax_withholding_entry.py L1517–1526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1517-L1526) `JournalTaxWithholding._is_tax_withholding_applicable`; [tax_withholding_entry.py L1194–1196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1194-L1196) `TaxWithholdingController.on_validate`; [tax_withholding_entry.py L1172–1172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1172-L1172) `TaxWithholdingController._is_tax_withholding_applicable`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`, `TestTaxWithholdingCategory.test_journal_entry_negative_amount_debit_note`
 
@@ -1862,7 +2004,7 @@ The application flag is true, voucher type is Debit Note or Credit Note and the 
 
 ### E-ACC-PRICE-TAX-429 · Journal signed base
 
-`calculation` · trigger `called-by:JournalTaxWithholding._update_taxable_amounts` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 Category details exist. Exclude Tax and Chargeable accounts, the captured party account and all marked withholding rows. Read company account classifications. Sum each remaining account’s reverse side less primary side and round the aggregate to journal controller precision. Assign the result to the first category. A missing category skips assignment.
 
@@ -1877,11 +2019,15 @@ Category details exist. Exclude Tax and Chargeable accounts, the captured party 
 3. Assign the result to the first category.
 4. A missing category skips assignment.
 
+**Edge cases**
+
+- The amounts summed are the company-currency `debit` and `credit`. The result may be negative or zero; a zero basis produces no withholding rows.
+
 **Formula**
 
 Base = `flt`(sum of reverse − primary, party field precision).
 
-**Evidence** [tax_withholding_entry.py L1342–1348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1342-L1348) `JournalTaxWithholding._update_taxable_amounts`; [tax_withholding_entry.py L1350–1364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1350-L1364) `JournalTaxWithholding._calculate_net_total`
+**Evidence** [tax_withholding_entry.py L1342–1348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1342-L1348) `JournalTaxWithholding._update_taxable_amounts`; [tax_withholding_entry.py L1350–1364](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1350-L1364) `JournalTaxWithholding._calculate_net_total`; [tax_withholding_entry.py L1327–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1327-L1334) `JournalTaxWithholding._setup_direction_fields`; [tax_withholding_entry.py L401–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L401-L402) `TaxWithholdingController._create_entries_for_category`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`, `TestTaxWithholdingCategory.test_journal_entry_negative_amount_debit_note`
 
@@ -1891,7 +2037,7 @@ Base = `flt`(sum of reverse − primary, party field precision).
 
 ### E-ACC-PRICE-TAX-430 · Journal row update sequence
 
-`state` · trigger `called-by:JournalTaxWithholding.update_tax_rows` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`state` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 The journal tax update requires `apply_tds` and a `voucher_type` of `Credit Note` or `Debit Note` to continue past cleanup. If ineligible remove all marked rows and exit. Reject multiple parties before fetching account totals. An empty map returns before resetting old rows. Otherwise undo existing tax, then for each nonzero total upsert the tax line and adjust the party. Recalculate totals even when a nonempty map contains only zeros. Different party names prevent withholding and require a single party per entry.
 
@@ -1911,7 +2057,13 @@ The journal tax update requires `apply_tds` and a `voucher_type` of `Credit Note
 
 - Different party names prevent withholding and require a single party per entry.
 
-**Evidence** [tax_withholding_entry.py L1374–1396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1374-L1396) `JournalTaxWithholding.update_tax_rows`; [tax_withholding_entry.py L1398–1399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1398-L1399) `JournalTaxWithholding._should_apply_tds`
+**Edge cases**
+
+- The account totals count only rows withheld on this journal. When a recalculation produces only below-threshold rows, the map is empty and the update returns before undoing anything, so tax rows and the party reduction from an earlier calculation remain.
+- Through validation the cleanup branch for an ineligible journal is not reached, because the whole calculation is skipped first ([E-ACC-PRICE-TAX-428](/kb/rules/e-acc-price-tax-4/#e-acc-price-tax-428)).
+- When totals are present but all zero, earlier tax rows are zeroed and left in place; a later validation refuses rows with neither debit nor credit.
+
+**Evidence** [tax_withholding_entry.py L1374–1396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1374-L1396) `JournalTaxWithholding.update_tax_rows`; [tax_withholding_entry.py L1398–1399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1398-L1399) `JournalTaxWithholding._should_apply_tds`; [tax_withholding_entry.py L917–921](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L917-L921) `TaxWithholdingController._calculate_account_wise_amount`; [journal_entry.py L975–979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L975-L979) `JournalEntry.validate_debit_credit_amount`; [tax_withholding_entry.py L1411–1418](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1411-L1418) `JournalTaxWithholding._reset_existing_tds`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`
 
@@ -1921,7 +2073,7 @@ The journal tax update requires `apply_tds` and a `voucher_type` of `Credit Note
 
 ### E-ACC-PRICE-TAX-431 · Undo prior journal tax
 
-`state` · trigger `called-by:JournalTaxWithholding._reset_existing_tds` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`state` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 For each previously marked journal row, subtract its debit from its credit and round at controller precision. When the difference is nonzero, undo that signed adjustment on the party row and clear both debit and credit in company and account currencies. A row with zero rounded difference stays unchanged.
 
@@ -1945,7 +2097,7 @@ For each previously marked journal row, subtract its debit from its credit and r
 
 ### E-ACC-PRICE-TAX-432 · Party adjustment signs
 
-`calculation` · trigger `called-by:JournalTaxWithholding._update_party_amount` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 A selected party row is adjusted. Reverse operation flips direction. A falsy primary amount selects the opposite field. Round input, then divide that rounded money by party exchange rate default one when absent and round again. Negate both when using the opposite field. Multiply by positive one for Customer and negative one for Supplier, reversing that multiplier for undo. Add to the active field and its account-currency counterpart, rounding both updated amounts to controller precision.
 
@@ -1978,7 +2130,7 @@ Party delta = rounded amount × party direction × active-side sign × reversal 
 
 ### E-ACC-PRICE-TAX-433 · Journal withholding account line
 
-`defaulting` · trigger `called-by:JournalTaxWithholding._create_or_update_tds_row` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`defaulting` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 The account has nonzero computed withholding. Resolve account currency and its posting-date exchange rate to company default currency. Take the first marked account match. If absent append a marked row with currencies, exchange rate, document or default company cost center and all debit and credit fields zero. Existing row metadata is not replaced here.
 
@@ -1993,7 +2145,11 @@ The account has nonzero computed withholding. Resolve account currency and its p
 3. If absent append a marked row with currencies, exchange rate, document or default company cost center and all debit and credit fields zero.
 4. Existing row metadata is not replaced here.
 
-**Evidence** [tax_withholding_entry.py L1456–1488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1456-L1488) `JournalTaxWithholding._create_or_update_tds_row`
+**Edge cases**
+
+- The rate is looked up again on every calculation, but an existing marked row keeps its stored `exchange_rate`. The account-currency amount is derived with the new rate and the company amount is then recomputed from it with the stored rate, so the two can differ from the computed tax when the rates differ.
+
+**Evidence** [tax_withholding_entry.py L1456–1488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1456-L1488) `JournalTaxWithholding._create_or_update_tds_row`; [tax_withholding_entry.py L1490–1498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1490-L1498) `JournalTaxWithholding._create_or_update_tds_row`; [journal_entry.py L1037–1038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1037-L1038) `JournalEntry.set_amounts_in_company_currency`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`
 
@@ -2003,7 +2159,7 @@ The account has nonzero computed withholding. Resolve account currency and its p
 
 ### E-ACC-PRICE-TAX-434 · Journal tax credit
 
-`posting` · trigger `on_submit` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`posting` · trigger `validate (row prepared), on_submit (row posted)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 A tax line was resolved for a nonzero account total and journal submission posts the prepared accounts. Set company credit to tax rounded at controller precision and account credit to that amount divided by the account-to-company exchange rate and rounded again. Zero both debit fields even for negative tax. Remove other marked rows. Journal posting uses the configured merge choice and cancellation passes the cancel flag before withholding cleanup.
 
@@ -2022,6 +2178,14 @@ A tax line was resolved for a nonzero account total and journal submission posts
 
 - Accounts Settings `merge_similar_account_heads` controls journal merging.
 
+**Refused when**
+
+- Submission is refused when total debit and total credit differ.
+
+**Edge cases**
+
+- After the update the company amounts are recomputed as account amount times row rate. With a foreign-currency tax account, rounding can leave the tax row different from the amount taken off the party row, and submission refuses a journal whose debits and credits differ.
+
 **Formula**
 
 Account credit = rounded value of the rounded company tax divided by the withholding exchange rate. Both rounding operations use controller precision.
@@ -2032,7 +2196,7 @@ Account credit = rounded value of the rounded company tax divided by the withhol
 |---|---|---|---|---|
 | general | Customer receivable increases or supplier payable credit decreases | Withholding account | The journal uses the signed tax in company currency and divides it by the withholding exchange rate in account currency. | Full cancellation exchanges debit and credit in each currency under E-ACC-PRICE-TAX-481. |
 
-**Evidence** [tax_withholding_entry.py L1460–1465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1460-L1465) `JournalTaxWithholding._create_or_update_tds_row`; [tax_withholding_entry.py L1490–1500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1490-L1500) `JournalTaxWithholding._create_or_update_tds_row`; [journal_entry.py L217–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L224) `JournalEntry.on_submit`; [journal_entry.py L333–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L333-L334) `JournalEntry.on_cancel`; [journal_entry.py L1254–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1254-L1275) `JournalEntry.make_gl_entries`; [tax_withholding_entry.py L1322–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1322-L1334) `JournalTaxWithholding._setup_direction_fields`; [tax_withholding_entry.py L1420–1454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1420-L1454) `JournalTaxWithholding._update_party_amount`
+**Evidence** [tax_withholding_entry.py L1460–1465](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1460-L1465) `JournalTaxWithholding._create_or_update_tds_row`; [tax_withholding_entry.py L1490–1500](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1490-L1500) `JournalTaxWithholding._create_or_update_tds_row`; [journal_entry.py L217–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L217-L224) `JournalEntry.on_submit`; [journal_entry.py L333–334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L333-L334) `JournalEntry.on_cancel`; [journal_entry.py L1254–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1254-L1275) `JournalEntry.make_gl_entries`; [tax_withholding_entry.py L1322–1334](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1322-L1334) `JournalTaxWithholding._setup_direction_fields`; [tax_withholding_entry.py L1420–1454](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1420-L1454) `JournalTaxWithholding._update_party_amount`; [tax_withholding_entry.py L1512–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1512-L1515) `JournalTaxWithholding._recalculate_totals`; [journal_entry.py L981–988](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L981-L988) `JournalEntry.validate_total_debit_and_credit`; [journal_entry.py L212–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L212-L215) `JournalEntry.before_submit`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`, `TestTaxWithholdingCategory.test_journal_entry_negative_amount_debit_note`
 
@@ -2042,7 +2206,7 @@ Account credit = rounded value of the rounded company tax divided by the withhol
 
 ### E-ACC-PRICE-TAX-435 · Single journal tax row
 
-`state` · trigger `called-by:JournalTaxWithholding._cleanup_duplicate_tds_rows` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`state` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 A cleanup request supplies the row to preserve or null. Remove every marked account row other than the current one. With no current row remove them all. Ordinary rows survive.
 
@@ -2070,15 +2234,19 @@ A cleanup request supplies the row to preserve or null. Remove every marked acco
 
 ### E-ACC-PRICE-TAX-436 · Refresh journal balances
 
-`state` · trigger `called-by:JournalTaxWithholding.calculate_taxes_and_totals` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`state` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
-A journal recalculation is requested. Recompute company currency amounts first, total debits and credits next, then the against-account descriptions. Both journal recalculation methods use the same order.
+After changing the account rows, the journal withholding update recomputes the company-currency amounts, then the total debit, total credit and difference, then the against-account descriptions. The controller also defines `calculate_taxes_and_totals` with the same three steps, but the journal replaces the tax row update that would call it.
 
 **Conditions**
 
-- A journal recalculation is requested.
+- The tax row update reached its end without an early return.
 
-**Evidence** [tax_withholding_entry.py L1369–1372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1369-L1372) `JournalTaxWithholding.calculate_taxes_and_totals`; [tax_withholding_entry.py L1512–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1512-L1515) `JournalTaxWithholding._recalculate_totals`
+**Refused when**
+
+- An account row holding both a debit and a credit is refused while the totals are computed.
+
+**Evidence** [tax_withholding_entry.py L1369–1372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1369-L1372) `JournalTaxWithholding.calculate_taxes_and_totals`; [tax_withholding_entry.py L1512–1515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1512-L1515) `JournalTaxWithholding._recalculate_totals`; [journal_entry.py L990–1003](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L990-L1003) `JournalEntry.set_total_debit_credit`; [tax_withholding_entry.py L1396–1396](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1396-L1396) `JournalTaxWithholding.update_tax_rows`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`
 
@@ -2353,20 +2521,14 @@ The document has a selected tax template. Resolve the type from link metadata an
 
 ### E-ACC-PRICE-TAX-447 · Address category precedence
 
-`defaulting` · trigger `called-by:get_address_tax_category` · applies to Tax Rule · confidence high
+`defaulting` · trigger `api:erpnext.accounts.party.get_address_tax_category (called while party details are filled and from the client party script)` · applies to Tax Rule · confidence high
 
-Party lookup requires a party and no initial category. The selected address must exist to override it. For Customer or Supplier require select access and fetch party category, falling back to POS Profile if missing and supplied. Prefer the selected address’s nonempty category over the prior value. Use shipping only when configured and billing otherwise. Return text.
+The party's tax category is looked up only when a party is given and no tax category was passed in. For a Customer or Supplier the caller needs select access to the party before its category is read, and when that yields nothing the category of a supplied POS Profile is used. Then the tax category of one address replaces the current value when that address has one: the shipping address if the setting says so, the billing address otherwise. This address value also overrides a category the caller passed in. The result is returned as text, empty when nothing was found.
 
 **Conditions**
 
-- Party lookup requires a party and no initial category. The selected address must exist to override it.
-
-**Steps**
-
-1. For Customer or Supplier require select access and fetch party category, falling back to POS Profile if missing and supplied.
-2. Prefer the selected address’s nonempty category over the prior value.
-3. Use shipping only when configured and billing otherwise.
-4. Return text.
+- The party lookup needs a party and no passed tax category.
+- The address override needs the address selected by the setting to be given and to have a nonempty tax category.
 
 **Settings**
 
@@ -2376,7 +2538,11 @@ Party lookup requires a party and no initial category. The selected address must
 
 - Insufficient party select access blocks the party lookup.
 
-**Evidence** [tax_rule.py L232–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L232-L238) `get_tax_template`; [party.py L836–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L836-L869) `<module>`
+**Edge cases**
+
+- A tax rule later has to match this `tax_category` value exactly ([E-ACC-PRICE-TAX-218](/kb/rules/e-acc-price-tax-2/#e-acc-price-tax-218)).
+
+**Evidence** [party.py L835–857](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L835-L857) `get_address_tax_category`; [party.py L860–869](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L860-L869) `get_party_tax_category`; [tax_rule.py L237–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L237-L238) `get_tax_template`
 
 ---
 
@@ -2384,7 +2550,7 @@ Party lookup requires a party and no initial category. The selected address must
 
 ### E-ACC-PRICE-TAX-448 · Transaction tax rule inputs
 
-`integration` · trigger `api:erpnext.accounts.party.set_taxes` · applies to Tax Rule · confidence high
+`integration` · trigger `api:erpnext.accounts.party.set_taxes (also called while party details are filled and by the Lead conversion code)` · applies to Tax Rule · confidence high
 
 Party, type, date and company are passed. Optional filters are added only for truthy inputs. Use normalized party field and company, optional category and groups, resolving missing supplier group from an identified supplier. Merge internal explicit address details if either address is provided and defaults otherwise. Customer, Lead, Prospect and CRM Deal use Sales, with noncustomers replaced by a null customer. Other types use Purchase. Add an integer shopping-cart flag only when truthy and request the ranked template.
 
@@ -2400,7 +2566,11 @@ Party, type, date and company are passed. Optional filters are added only for tr
 4. Other types use Purchase.
 5. Add an integer shopping-cart flag only when truthy and request the ranked template.
 
-**Evidence** [tax_rule.py L165–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L165-L166) `get_tax_rule_party_details`; [tax_rule.py L207–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L207-L220) `get_tax_template`; [party.py L872–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L872-L923) `set_taxes`
+**Edge cases**
+
+- When at least one address is passed, only the passed addresses contribute locality values; the missing one is not filled from the party defaults, so rules restricted by that other locality are not filtered out. The lookup never passes an item or item group, so rules restricted to them are not filtered out either.
+
+**Evidence** [tax_rule.py L165–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L165-L166) `get_tax_rule_party_details`; [tax_rule.py L207–220](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L207-L220) `get_tax_template`; [party.py L872–923](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/party.py#L872-L923) `set_taxes`; [tax_rule.py L232–246](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L232-L246) `get_tax_template`; [tax_rule.py L185–193](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L185-L193) `get_address_details`
 
 **Tests cited** `TestTaxRule.test_for_parent_customer_group`, `TestTaxRule.test_for_parent_supplier_group`, `TestTaxRule.test_use_for_shopping_cart_filter`, `TestTaxRule.test_set_taxes_does_not_check_party_details_permission`
 
@@ -2735,7 +2905,7 @@ Difference = rounded(distribution base − document discount − final row total
 
 ### E-ACC-PRICE-TAX-461 · Base amounts and withholding preservation
 
-`calculation` · trigger `called-by:calculate_taxes` · applies to Sales Taxes and Charges, Purchase Taxes and Charges · confidence high
+`calculation` · trigger `called-by:calculate_taxes_and_totals.calculate_taxes (every tax calculation)` · applies to Sales Taxes and Charges, Purchase Taxes and Charges · confidence high
 
 Whole-unit rounding applies to flagged accounts. A non-null fixed base overrides both base tax values. For flagged heads first round both tax amounts to whole units. Then round both at tax amount precision and net at net amount precision. Convert each by rounding at its own precision then multiplying by conversion rate and rounding at corresponding base precision. Round flagged base taxes to whole units. Replace both base taxes with any fixed amount rounded at base tax precision. Rebuild cumulative total and convert it before final item detail correction.
 
@@ -2756,11 +2926,15 @@ Whole-unit rounding applies to flagged accounts. A non-null fixed base overrides
 
 - The `round_off_applicable_accounts` runtime list identifies whole-unit heads.
 
+**Porting notes**
+
+- Whole-unit rounding of flagged heads uses the built-in rounding of the language, which rounds a half to the even neighbour, unlike the configurable rounding method of the other steps.
+
 **Formula**
 
 Base value = round(round(value, field precision) × conversion rate, base field precision).
 
-**Evidence** [sales_taxes_and_charges.py L23–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges/sales_taxes_and_charges.py#L23-L35) `<module>`; [purchase_taxes_and_charges.py L26–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.py#L26-L34) `<module>`; [tax_withholding_entry.py L808–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L808-L809) `TaxWithholdingController.update_tax_rows`; [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`; [taxes_and_totals.py L643–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L643-L655) `calculate_taxes_and_totals.calculate_taxes`; [taxes_and_totals.py L871–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L871-L894) `<module>`
+**Evidence** [tax_withholding_entry.py L808–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L808-L809) `TaxWithholdingController.update_tax_rows`; [taxes_and_totals.py L359–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L359-L365) `calculate_taxes_and_totals._set_in_company_currency`; [taxes_and_totals.py L643–655](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L643-L655) `calculate_taxes_and_totals.calculate_taxes`; [taxes_and_totals.py L871–894](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L871-L894) `<module>`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_with_multi_currency_invoice`, `TestTaxWithholdingCategory.test_tds_rounding_with_decimal_amounts`
 
@@ -2850,7 +3024,7 @@ Stock quantity = `flt`(quantity × conversion factor, stock precision).
 
 ### E-ACC-PRICE-TAX-465 · Transfer row benefits
 
-`calculation` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:set_missing_item_details` · applies to Pricing Rule · confidence high
 
 The item lookup returns pricing data and the result is not validation-only. For Price set rule references before checking any decoded nonempty alternate list for item code membership. Stop for nonmembers. Set both discounts and replace list rate when a rate flag or Rate mode applies. For a truthy list price compute percentage rate at row rate precision, then prefer list price less a truthy amount discount. A requested successive-rate override with supplied rate wins last. Nonprice results merge supplied gifts.
 
@@ -2881,7 +3055,7 @@ Percentage rate = round(list rate × (1 − percentage ÷ 100), rate precision).
 
 ### E-ACC-PRICE-TAX-466 · Item tracking and orphan gifts
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:set_missing_item_details` · applies to Pricing Rule · confidence high
 
 Returned pricing names are decoded for tracking. Gift removal requires removed rules no longer used by any tracked row. Append one applied tracking row per name with item code and child identity. Remove still-used names from the deletion set. Delete free rows for remaining removed names unless the rule waives quantity enforcement.
 
@@ -3142,7 +3316,7 @@ The sales invoice skips tax rows whose `base_tax_amount_after_discount_amount` i
 
 ### E-ACC-PRICE-TAX-475 · Included payment charge balance
 
-`calculation` · trigger `called-by:get_included_taxes` · applies to Payment Entry, Tax Withholding Entry · confidence high
+`calculation` · trigger `called-by:PaymentEntry.get_base_unallocated_amount and PaymentEntry.set_difference_amount` · applies to Payment Entry, Tax Withholding Entry · confidence high
 
 Only rows with `included_in_paid_amount` participate. The payment totals the company values of included tax rows, starting at zero. It adds the base amount for `Add` and subtracts it for every other direction. Excluded rows leave this balance unchanged.
 
@@ -3247,7 +3421,7 @@ The row is outside the paid amount. Foreign payment accounts require the rate fo
 
 ### E-ACC-PRICE-TAX-478 · Journal currency recalculation
 
-`calculation` · trigger `called-by:JournalTaxWithholding._recalculate_totals` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 Company amounts are recomputed unless this is a multi-currency `Exchange Gain Or Loss` voucher. Ledger mapping skips lines with neither debit nor credit except for that voucher type. After withholding changes the journal, round each account debit and credit at its own precision and convert each to company currency, rounding again at the corresponding company field precision. For posting, default transaction currency to company currency at rate 1. A multi-currency journal instead uses the first foreign account currency and its rate if present. For a matching transaction and account currency use the rounded account amount on each side, otherwise divide the rounded company amount by the transaction rate.
 
@@ -3276,7 +3450,7 @@ Company amount = round(rounded account amount × `exchange_rate`, company side p
 
 ### E-ACC-PRICE-TAX-479 · Normalize signed ledger sides
 
-`calculation` · trigger `called-by:process_gl_map` · applies to Journal Entry, Payment Entry, Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
+`calculation` · trigger `on_submit (ledger map processing)` · applies to Journal Entry, Payment Entry, Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
 The ledger map is nonempty. Netting additionally requires `post_net_value` and two nonzero sides after sign correction. After optional merging, normalize company, account and transaction pairs independently. First turn equal negative sides into their positive magnitudes. If debit is still negative, subtract it from credit and clear debit. Then if credit is negative, subtract it from debit and clear credit. On rows requesting net posting with both sides nonzero, retain only the excess on the larger side and clear both for a tie. Otherwise keep the corrected pair.
 

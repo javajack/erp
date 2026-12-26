@@ -144,7 +144,7 @@ A new coupon receives a name. Trim the coupon name (`coupon_name`) and use it as
 
 **Conditions**
 
-- A new coupon receives a name.
+- A new coupon is being named.
 
 **Steps**
 
@@ -190,7 +190,11 @@ A Gift Card lacks a supplied code. Use the first ten characters of a generated h
 
 - A Gift Card lacks a supplied code.
 
-**Evidence** [coupon_code.py L38–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.py#L38-L39) `CouponCode.autoname`; [coupon_code.py L46–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.py#L46-L47) `CouponCode.autoname`
+**Edge cases**
+
+- A generated or supplied value that collides with an existing code is not regenerated here; the `coupon_code` field is declared unique, so the insert is left to fail on that constraint.
+
+**Evidence** [coupon_code.py L38–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.py#L38-L39) `CouponCode.autoname`; [coupon_code.py L46–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.py#L46-L47) `CouponCode.autoname`; [coupon_code.json L59–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.json#L59-L65) `<module>`
 
 ---
 
@@ -452,7 +456,7 @@ Loyalty Point Entry sets the `exclude_from_linked_with` flag. The module supplie
 
 - The framework loads the linked-document metadata.
 
-**Evidence** [loyalty_point_entry.py L9–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.py#L9-L12) `<module>`
+**Evidence** [loyalty_point_entry.py L9–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.py#L9-L12) `<module>`; [linked_with.py L979–995](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/linked_with.py#L979-L995) `<module>`
 
 ---
 
@@ -460,7 +464,7 @@ Loyalty Point Entry sets the `exclude_from_linked_with` flag. The module supplie
 
 ### E-ACC-PRICE-TAX-147 · Point lots available by expiry
 
-`integration` · trigger `called-by:get_loyalty_point_entries` · applies to Loyalty Point Entry · confidence high
+`integration` · trigger `called-by:SalesInvoice.apply_loyalty_points on submit of a redeeming invoice` · applies to Loyalty Point Entry · confidence high
 
 Customer, program and company match, points are positive and expiry is on or after the cutoff. Default the cutoff to today. Return entry key, points, expiry, tier and invoice type and reference in ascending expiry order. This query does not restrict posting date or subtract redemptions.
 
@@ -484,7 +488,7 @@ Customer, program and company match, points are positive and expiry is on or aft
 
 ### E-ACC-PRICE-TAX-148 · Point usage per lot
 
-`calculation` · trigger `called-by:get_redemption_details` · applies to Loyalty Point Entry · confidence high
+`calculation` · trigger `called-by:SalesInvoice.apply_loyalty_points on submit of a redeeming invoice` · applies to Loyalty Point Entry · confidence high
 
 Only negative entries for the same customer, program and company qualify. Group spent points by their source entry (`redeem_against`). Return the signed sum per key without an expiry or posting date limit.
 
@@ -532,9 +536,9 @@ At least one collection row exists. Sort tiers by numeric minimum spending. The 
 
 ### E-ACC-PRICE-TAX-150 · Point balance on a date
 
-`calculation` · trigger `called-by:get_loyalty_details` · applies to Loyalty Program · confidence high
+`calculation` · trigger `called-by:get_loyalty_program_details_with_points, payment-request point check for web-shop orders, portal order page` · applies to Loyalty Program · confidence high
 
-Customer and program match and posting is no later than the cutoff, which defaults to today. Restrict company only if supplied and require expiry on or after cutoff unless `include_expired_entry` is true. Sum points and purchase amounts independently by customer across the eligible entries. Return the first aggregate or zeros for both fields when none qualify. Including expired entries keeps the posting cutoff.
+Customer and program match and posting is no later than the cutoff, which defaults to today. Restrict company only if supplied and require expiry on or after cutoff unless `include_expired_entry` is true. Sum points and purchase amounts independently by customer across the eligible entries. Return the first aggregate or zeros for both fields when none qualify. Including expired entries keeps the posting cutoff. The purchase amount total also includes redemption entries, because an invoice that redeems points stores its grand total as `purchase_amount` on every redemption entry it creates; the spending figure used for tier selection is therefore raised by redeeming.
 
 **Conditions**
 
@@ -547,11 +551,16 @@ Customer and program match and posting is no later than the cutoff, which defaul
 2. Return the first aggregate or zeros for both fields when none qualify.
 3. Including expired entries keeps the posting cutoff.
 
+**Edge cases**
+
+- An invoice that draws points from several lots writes one redemption entry per lot, so its `grand_total` is added to `total_spent` once per lot (besides the earning entry, if any).
+- Entries dated after the cutoff, including later redemptions, are ignored, so a back-dated lookup does not see points already spent after that date.
+
 **Formula**
 
 Balance = sum of signed points. Spending = sum of purchase amounts.
 
-**Evidence** [loyalty_program.py L53–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L53-L86) `get_loyalty_details`
+**Evidence** [loyalty_program.py L53–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L53-L86) `get_loyalty_details`; [sales_invoice.py L2780–2801](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L2780-L2801) `SalesInvoice.apply_loyalty_points`; [payment_request.py L962–970](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L962-L970) `<module>`; [order.py L55–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/templates/pages/order.py#L55-L61) `<module>`
 
 **Tests cited** `TestLoyaltyProgram.test_loyalty_points_for_dashboard`, `TestLoyaltyProgram.test_tier_selection`, `TestLoyaltyProgram.test_points_never_expire_when_expiry_duration_is_zero`
 
@@ -652,7 +661,7 @@ The caller provides a customer. Enrollment is consulted only if the program is a
 
 `defaulting` · trigger `api:erpnext.accounts.doctype.loyalty_program.loyalty_program.get_loyalty_program_details` · applies to Loyalty Program · confidence high
 
-A program has been supplied or resolved. If company is missing, resolve the default company or take the first listed company. The response still loads by program name alone and includes its name under `loyalty_program` plus all document data. Expiry arguments do not filter this response.
+A program has been supplied or resolved. If company is missing, resolve the default company or take the first listed company. The response still loads by program name alone and includes its name under `loyalty_program` plus all document data. Expiry arguments do not filter this response. When no program is passed, the customer's `loyalty_program` is used; if the customer has none, the call is refused unless `silent` is set, in which case it returns only an empty `loyalty_programs` value (see [E-ACC-PRICE-TAX-153](/kb/rules/e-acc-price-tax-2/#e-acc-price-tax-153) for the access check).
 
 **Conditions**
 
@@ -664,7 +673,11 @@ A program has been supplied or resolved. If company is missing, resolve the defa
 2. The response still loads by program name alone and includes its name under `loyalty_program` plus all document data.
 3. Expiry arguments do not filter this response.
 
-**Evidence** [loyalty_program.py L123–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L123-L130) `get_loyalty_program_details`; [loyalty_program.py L145–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L145-L151) `get_loyalty_program_details`
+**Refused when**
+
+- Without a passed or enrolled program and with `silent` off, the call is refused because the customer is not enrolled.
+
+**Evidence** [loyalty_program.py L123–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L123-L130) `get_loyalty_program_details`; [loyalty_program.py L145–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L145-L151) `get_loyalty_program_details`; [loyalty_program.py L137–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L137-L143) `get_loyalty_program_details`
 
 ---
 
@@ -704,8 +717,9 @@ Invoice and optional customer access checks passed. Prefer the supplied program 
 **Refused when**
 
 - When neither path yields a program, report missing enrollment.
+- The call is refused as not permitted when the user holds neither Sales Invoice nor POS Invoice permission.
 
-**Evidence** [loyalty_program.py L163–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L163-L170) `get_redeemption_factor`
+**Evidence** [loyalty_program.py L163–170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L163-L170) `get_redeemption_factor`; [loyalty_program.py L157–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L157-L158) `get_redeemption_factor`
 
 ---
 
@@ -713,9 +727,9 @@ Invoice and optional customer access checks passed. Prefer the supplied program 
 
 ### E-ACC-PRICE-TAX-157 · Redemption context
 
-`validation` · trigger `called-by:validate_loyalty_points` · applies to Loyalty Program · confidence high
+`validation` · trigger `validate of Sales Invoice and POS Invoice; web-shop payment request on a Sales Order` · applies to Loyalty Program · confidence high
 
-A reference document is being checked. Company comparison requires a resolved program. Use the Sales Invoice posting date or today for every other document. Prefer the document program over customer enrollment. Compare its company even for zero points. Without a program skip the company check.
+A reference document is being checked. Company comparison requires a resolved program. Use the Sales Invoice posting date or today for every other document. Prefer the document program over customer enrollment. Compare its company even for zero points. Without a program skip the company check. The callers add their own guards: a Sales Invoice calls this only when `redeem_loyalty_points` and `loyalty_points` are set and it is not consolidated; the web-shop route accepts only a Sales Order whose `order_type` is Shopping Cart and requires write permission on it, then reports the customer as not enrolled if no amount comes back.
 
 **Conditions**
 
@@ -731,8 +745,14 @@ A reference document is being checked. Company comparison requires a resolved pr
 **Refused when**
 
 - A different program company blocks redemption as invalid for this company.
+- The web-shop route refuses a Sales Order that is not a Shopping Cart order.
+- The web-shop route refuses when the validation returns no amount, saying the customer is not enrolled.
 
-**Evidence** [loyalty_program.py L173–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L173-L187) `validate_loyalty_points`; [loyalty_program.py L222–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L222-L225) `get_loyalty_program`
+**Edge cases**
+
+- A POS Invoice and a Sales Order are checked against the balance as of today, not as of their own dates.
+
+**Evidence** [loyalty_program.py L173–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L173-L187) `validate_loyalty_points`; [loyalty_program.py L222–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L222-L225) `get_loyalty_program`; [sales_invoice.py L445–446](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L445-L446) `SalesInvoice.validate`; [payment_request.py L946–959](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L946-L959) `<module>`
 
 ---
 
@@ -740,9 +760,9 @@ A reference document is being checked. Company comparison requires a resolved pr
 
 ### E-ACC-PRICE-TAX-158 · Redemption sign
 
-`validation` · trigger `called-by:validate_loyalty_points` · applies to Loyalty Program · confidence high
+`validation` · trigger `validate of Sales Invoice and POS Invoice; web-shop payment request on a Sales Order (guards in E-ACC-PRICE-TAX-157)` · applies to Loyalty Program · confidence high
 
-A program and nonzero redemption request exist. Check the sign before reading loyalty balances. Zero or an absent program bypasses the redemption block. Negative requests are refused with a requirement for positive points.
+A program and nonzero redemption request exist. Check the sign before reading loyalty balances. Zero or an absent program bypasses the redemption block. Negative requests are refused with a requirement for positive points. When no program can be resolved, a nonzero request is neither checked nor refused, and no field of the document is rewritten by this routine.
 
 **Conditions**
 
@@ -752,7 +772,7 @@ A program and nonzero redemption request exist. Check the sign before reading lo
 
 - Negative requests are refused with a requirement for positive points.
 
-**Evidence** [loyalty_program.py L189–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L189-L191) `validate_loyalty_points`
+**Evidence** [loyalty_program.py L189–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L189-L191) `validate_loyalty_points`; [loyalty_program.py L222–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L222-L225) `get_loyalty_program`
 
 ---
 
@@ -760,9 +780,9 @@ A program and nonzero redemption request exist. Check the sign before reading lo
 
 ### E-ACC-PRICE-TAX-159 · Available points ceiling
 
-`validation` · trigger `called-by:validate_loyalty_points` · applies to Loyalty Program · confidence high
+`validation` · trigger `validate of Sales Invoice and POS Invoice; web-shop payment request on a Sales Order (guards in E-ACC-PRICE-TAX-157)` · applies to Loyalty Program · confidence high
 
-A program exists and requested points are positive. Look up balances for the reference customer, program, effective date and company. Permit redemption up to and including available points.
+A program exists and requested points are positive. Look up balances for the reference customer, program, effective date and company. Permit redemption up to and including available points. The balance counts only entries posted on or before the effective date and not expired on it, so redemptions posted later than a back-dated document are not subtracted.
 
 **Conditions**
 
@@ -772,7 +792,11 @@ A program exists and requested points are positive. Look up balances for the ref
 
 - A request above the balance fails for insufficient points.
 
-**Evidence** [loyalty_program.py L189–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L189-L189) `validate_loyalty_points`; [loyalty_program.py L193–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L193-L198) `validate_loyalty_points`
+**Edge cases**
+
+- A back-dated redemption can pass this check even though later documents have already spent the same points.
+
+**Evidence** [loyalty_program.py L189–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L189-L189) `validate_loyalty_points`; [loyalty_program.py L193–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L193-L198) `validate_loyalty_points`; [loyalty_program.py L67–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L67-L81) `get_loyalty_details`
 
 **Tests cited** `TestLoyaltyPointEntry.test_redeem_loyalty_points`
 
@@ -782,7 +806,7 @@ A program exists and requested points are positive. Look up balances for the ref
 
 ### E-ACC-PRICE-TAX-160 · Value ceiling
 
-`calculation` · trigger `called-by:validate_loyalty_points` · applies to Loyalty Program · confidence high
+`calculation` · trigger `validate of Sales Invoice and POS Invoice; web-shop payment request on a Sales Order (guards in E-ACC-PRICE-TAX-157)` · applies to Loyalty Program · confidence high
 
 A redemption has passed the points checks. Multiply requested points by the cached program conversion factor and coerce to float without explicit precision. Use grand total when rounding is disabled and rounded total otherwise. Equality passes. Refuse a redemption worth more than the chosen document total and explain the amount limit.
 
@@ -796,6 +820,10 @@ A redemption has passed the points checks. Multiply requested points by the cach
 2. Use grand total when rounding is disabled and rounded total otherwise.
 3. Equality passes.
 
+**Settings**
+
+- A document with a `disable_rounded_total` field uses that field; a document type without it uses Global Defaults `disable_rounded_total`.
+
 **Refused when**
 
 - Refuse a redemption worth more than the chosen document total and explain the amount limit.
@@ -804,7 +832,7 @@ A redemption has passed the points checks. Multiply requested points by the cach
 
 Redemption value = `points_to_redeem` × `conversion_factor`.
 
-**Evidence** [loyalty_program.py L200–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L200-L204) `validate_loyalty_points`; [loyalty_program.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L228-L230) `get_loyalty_amount`
+**Evidence** [loyalty_program.py L200–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L200-L204) `validate_loyalty_points`; [loyalty_program.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L228-L230) `get_loyalty_amount`; [accounts_controller.py L3409–3413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3409-L3413) `<module>`
 
 **Tests cited** `TestLoyaltyProgram.test_loyalty_points_earned_single_tier`
 
@@ -814,9 +842,9 @@ Redemption value = `points_to_redeem` × `conversion_factor`.
 
 ### E-ACC-PRICE-TAX-161 · Redemption output
 
-`defaulting` · trigger `called-by:validate_loyalty_points` · applies to Loyalty Program · confidence high
+`defaulting` · trigger `validate of Sales Invoice and POS Invoice; web-shop payment request on a Sales Order (guards in E-ACC-PRICE-TAX-157)` · applies to Loyalty Program · confidence high
 
-The program and nonzero request passed all checks. Write the loyalty amount. Set points only if the existing value is falsy and differs. On Sales Invoice set the program and fill only missing redemption account and cost center from program expense account and cost center. Sales Order returns the amount.
+The program and nonzero request passed all checks. Write the loyalty amount. Set points only if the existing value is falsy and differs. On Sales Invoice set the program and fill only missing redemption account and cost center from program expense account and cost center. Sales Order returns the amount. A POS Invoice receives only the loyalty amount and, if empty, the points from this routine; program, account and cost center are not written for it here. A Sales Order returns the amount after the same two writes.
 
 **Conditions**
 
@@ -828,6 +856,10 @@ The program and nonzero request passed all checks. Write the loyalty amount. Set
 2. Set points only if the existing value is falsy and differs.
 3. On Sales Invoice set the program and fill only missing redemption account and cost center from program expense account and cost center.
 4. Sales Order returns the amount.
+
+**Edge cases**
+
+- A nonzero `loyalty_points` already on the document is kept even when it differs from the requested number; the amount is still computed from the requested number.
 
 **Evidence** [loyalty_program.py L206–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L206-L219) `validate_loyalty_points`
 
@@ -846,6 +878,10 @@ The form loads or its company changes. On load set the company from the user def
 **Conditions**
 
 - The form loads or its company changes.
+
+**Edge cases**
+
+- The load handler sets `company` from the user default without checking the current value, so opening a saved program can overwrite the stored company on the form.
 
 **Evidence** [loyalty_program.js L47–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.js#L47-L60) `<module>`; [loyalty_program.js L70–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.js#L70-L72) `<module>`
 
@@ -928,6 +964,10 @@ The form refreshes or either direction changes. Start with blank. Selling adds C
 3. Buying adds Supplier and Supplier Group.
 4. Clear any selection outside the resulting choices.
 5. On a scheme, changing either switch also disables editing of the opposite switch while the changed switch is on.
+
+**Edge cases**
+
+- On the scheme form the opposite switch is disabled only by the change handlers; a refresh of a saved scheme does not apply that disabling.
 
 **Evidence** [pricing_rule.js L112–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.js#L112-L113) `<module>`; [pricing_rule.js L138–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.js#L138-L144) `<module>`; [pricing_rule.js L155–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.js#L155-L176) `<module>`; [promotional_scheme.js L17–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/promotional_scheme/promotional_scheme.js#L17-L53) `<module>`
 
@@ -1177,13 +1217,13 @@ The application supplies its accounting dimension document list. Include sales a
 
 `naming` · trigger `autoname` · applies to Sales Taxes and Charges Template · confidence high
 
-Company and title are both populated. Append the cached company abbreviation to the title with a spaced hyphen. Otherwise this naming hook assigns nothing.
+Company and title are both populated. Append the cached company abbreviation to the title with a spaced hyphen. Otherwise this naming hook assigns nothing. The purchase template names itself the same way (see [E-ACC-PRICE-TAX-138](/kb/rules/e-acc-price-tax-2/#e-acc-price-tax-138)).
 
 **Conditions**
 
 - Company and title are both populated.
 
-**Evidence** [sales_taxes_and_charges_template.py L43–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.py#L43-L46) `SalesTaxesandChargesTemplate.autoname`
+**Evidence** [sales_taxes_and_charges_template.py L43–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.py#L43-L46) `SalesTaxesandChargesTemplate.autoname`; [purchase_taxes_and_charges_template.py L39–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.py#L39-L42) `PurchaseTaxesandChargesTemplate.autoname`
 
 ---
 
@@ -1191,7 +1231,7 @@ Company and title are both populated. Append the cached company abbreviation to 
 
 ### E-ACC-PRICE-TAX-180 · Sales template missing rate
 
-`defaulting` · trigger `called-by:SalesTaxesandChargesTemplate.set_missing_values` · applies to Sales Taxes and Charges Template · confidence high
+`defaulting` · trigger `called-by:SalesTaxesandChargesTemplate.set_missing_values (no caller found in the searched server or transaction client code)` · applies to Sales Taxes and Charges Template · confidence high
 
 A tax uses On Net Total and its rate converts to zero. Replace that row’s rate with the cached tax rate of its account. Explicit zero also triggers replacement. Other charge types and nonzero rates survive.
 
@@ -1204,6 +1244,10 @@ A tax uses On Net Total and its rate converts to zero. Replace that row’s rate
 1. Replace that row’s rate with the cached tax rate of its account.
 2. Explicit zero also triggers replacement.
 3. Other charge types and nonzero rates survive.
+
+**Open questions**
+
+- No code that invokes this method on a template was found; whether the framework calls it elsewhere was not established.
 
 **Evidence** [sales_taxes_and_charges_template.py L48–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.py#L48-L51) `SalesTaxesandChargesTemplate.set_missing_values`
 
@@ -1596,6 +1640,11 @@ Compare every pair of distinct positions whose row dictionaries differ. For this
 
 - When overlaps exist, announce the conflict and reject with both ranges and company-currency charges for every pair.
 
+**Edge cases**
+
+- An empty upper bound turns that band into a single point at its lower bound for this test only. A point that lies strictly inside another band is reported as overlapping, while a point that equals an end of that band passes, so an open-ended band starting where the previous band ends is accepted.
+- Two bands with identical bounds and a positive width are reported as overlapping.
+
 **Porting notes**
 
 - Pair comparison is quadratic.
@@ -1610,9 +1659,9 @@ Compare every pair of distinct positions whose row dictionaries differ. For this
 
 ### E-ACC-PRICE-TAX-198 · Destination restriction
 
-`validation` · trigger `called-by:ShippingRule.apply` · applies to Shipping Rule · confidence high
+`validation` · trigger `called-by:ShippingRule.apply, from the totals calculation (E-ACC-PRICE-TAX-462) and the on-demand method (E-ACC-PRICE-TAX-521)` · applies to Shipping Rule · confidence high
 
-The document supplies a shipping address and the rule lists countries. Require the address country to occur in the rule’s country rows. No address or no restriction skips this test.
+The document supplies a shipping address and the rule lists countries. Require the address country to occur in the rule’s country rows. No address or no restriction skips this test. The address is the Address record named in `shipping_address_name`, or else in `shipping_address`, when that field is a link and is filled.
 
 **Conditions**
 
@@ -1623,7 +1672,7 @@ The document supplies a shipping address and the rule lists countries. Require t
 - A missing country blocks application and requests a destination country.
 - An unlisted country blocks application and is identified as unsupported.
 
-**Evidence** [shipping_rule.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L108-L110) `ShippingRule.apply`; [shipping_rule.py L140–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L140-L153) `ShippingRule.validate_countries`
+**Evidence** [shipping_rule.py L108–110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L108-L110) `ShippingRule.apply`; [shipping_rule.py L140–153](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L140-L153) `ShippingRule.validate_countries`; [accounts_controller.py L1891–1903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1891-L1903) `<module>`
 
 ---
 
@@ -1631,7 +1680,7 @@ The document supplies a shipping address and the rule lists countries. Require t
 
 ### E-ACC-PRICE-TAX-199 · Shipping band selection
 
-`calculation` · trigger `called-by:ShippingRule.apply` · applies to Shipping Rule · confidence high
+`calculation` · trigger `called-by:ShippingRule.apply, from the totals calculation (E-ACC-PRICE-TAX-462) and the on-demand method (E-ACC-PRICE-TAX-521)` · applies to Shipping Rule · confidence high
 
 Country checks have passed or were skipped. Fixed uses the configured amount. Net Total compares company-currency net total and Net Weight compares total net weight. Take the first row with no upper bound or with numeric input between both bounds inclusive. Return zero without a match or recognized basis.
 
@@ -1648,8 +1697,8 @@ Country checks have passed or were skipped. Fixed uses the configured amount. Ne
 
 **Edge cases**
 
-- A missing upper bound matches even below its lower limit. Original row order decides ties.
-- An open band qualifies regardless of its lower bound. Two closed bands sharing an endpoint can both qualify, so row order matters.
+- A row with no upper bound matches even a value below its lower bound.
+- The first row in table order wins, so two closed rows sharing an endpoint are decided by row order.
 
 **Formula**
 
@@ -1663,7 +1712,7 @@ Charge = fixed amount or first qualifying band amount, otherwise zero.
 
 ### E-ACC-PRICE-TAX-200 · Shipping currency conversion
 
-`calculation` · trigger `called-by:ShippingRule.apply` · applies to Shipping Rule · confidence high
+`calculation` · trigger `called-by:ShippingRule.apply, from the totals calculation (E-ACC-PRICE-TAX-462) and the on-demand method (E-ACC-PRICE-TAX-521)` · applies to Shipping Rule · confidence high
 
 Document currency differs from company currency. Divide the shipping amount by the document conversion rate and round to two places using `flt`. For equal currencies leave it unchanged. Pass even a zero result to tax row handling.
 
@@ -1693,7 +1742,7 @@ Foreign charge = rounded(company charge ÷ `conversion_rate`, 2).
 
 ### E-ACC-PRICE-TAX-201 · Tax table direction
 
-`validation` · trigger `called-by:ShippingRule.add_shipping_rule_to_tax_table` · applies to Shipping Rule · confidence high
+`validation` · trigger `called-by:ShippingRule.apply, from the totals calculation (E-ACC-PRICE-TAX-462) and the on-demand method (E-ACC-PRICE-TAX-521)` · applies to Shipping Rule · confidence high
 
 The shipping charge is ready to add. Build an Actual charge from the rule account and cost center. Selling requires sales tax rows. Every other direction requires purchase rows with Add and category Valuation and Total if stock or asset items exist, Total otherwise.
 
@@ -1720,7 +1769,7 @@ The shipping charge is ready to add. Build an Actual charge from the rule accoun
 
 ### E-ACC-PRICE-TAX-202 · Replace last freight charge
 
-`state` · trigger `called-by:ShippingRule.add_shipping_rule_to_tax_table` · applies to Shipping Rule · confidence high
+`state` · trigger `called-by:ShippingRule.apply, from the totals calculation (E-ACC-PRICE-TAX-462) and the on-demand method (E-ACC-PRICE-TAX-521)` · applies to Shipping Rule · confidence high
 
 The target table passed direction checks. Match the constructed charge type, account, child type, cost center and any purchase category and direction. A missing rule cost center accepts null, blank or the document company default. Replace only the last matching row’s tax amount. Otherwise append the charge with the rule label as description.
 
@@ -1950,6 +1999,12 @@ Other filter dimensions match. Only the first returned row is checked for equal 
 
 - Equal priority on the first match blocks saving and names that conflicting rule.
 
+**Edge cases**
+
+- A saved rule with no dates is never returned when the rule being saved has a start date or an end date, because a comparison with a missing date is not satisfied; an undated rule and a dated rule with the same filters therefore coexist.
+- With both new dates, a saved rule that has the same start date and a later end date meets none of the four tests, so that overlap is not detected. The same pair is detected when the longer rule is the one being saved and the shorter one is already stored.
+- Ranges that only touch at one end date and do not otherwise overlap are not conflicts.
+
 **Porting notes**
 
 - No result order is requested. Later equal priorities can escape detection.
@@ -2022,7 +2077,7 @@ Check each nonempty address name returned after party validation. With nonempty 
 
 ### E-ACC-PRICE-TAX-213 · Internal address lookup
 
-`integration` · trigger `called-by:get_tax_rule_party_details` · applies to Tax Rule · confidence high
+`integration` · trigger `called-by:erpnext.accounts.party.set_taxes` · applies to Tax Rule · confidence high
 
 An internal caller uses the tax rule party helper. Resolve the two address names and return their fields directly. This path omits the public party and address access checks.
 
@@ -2040,7 +2095,7 @@ An internal caller uses the tax rule party helper. Resolve the two address names
 
 ### E-ACC-PRICE-TAX-214 · Explicit versus default addresses
 
-`defaulting` · trigger `called-by:get_party_address_names` · applies to Tax Rule · confidence high
+`defaulting` · trigger `called-by:get_party_details and get_tax_rule_party_details` · applies to Tax Rule · confidence high
 
 A truthy argument map selects explicit mode, including when one address is absent. Use the supplied billing and shipping names without filling omissions. Otherwise choose one enabled dynamically linked address per purpose, sorting the primary flag descending for billing and shipping flag descending for shipping. Return null for an empty result.
 
@@ -2068,7 +2123,7 @@ A truthy argument map selects explicit mode, including when one address is absen
 
 ### E-ACC-PRICE-TAX-215 · Tax locality mapping
 
-`integration` · trigger `called-by:get_address_details` · applies to Tax Rule · confidence high
+`integration` · trigger `called-by:get_party_details and get_tax_rule_party_details` · applies to Tax Rule · confidence high
 
 Only populated address names are loaded. Merge city, county, state, postal code from `pincode` and country under billing and shipping prefixes, using zipcode as the postal suffix. Return an empty mapping when neither name exists.
 
@@ -2086,7 +2141,7 @@ Only populated address names are loaded. Merge city, county, state, postal code 
 
 ### E-ACC-PRICE-TAX-216 · Effective tax windows
 
-`integration` · trigger `called-by:get_tax_template` · applies to Tax Rule · confidence high
+`integration` · trigger `called-by:erpnext.accounts.party.set_taxes` · applies to Tax Rule · confidence high
 
 A posting date may be supplied. Accept each null boundary as unrestricted and require start no later and end no earlier than a supplied date. Without a posting date only rules with both dates null qualify.
 
@@ -2104,7 +2159,7 @@ A posting date may be supplied. Accept each null boundary as unrestricted and re
 
 ### E-ACC-PRICE-TAX-217 · Parent group tax matching
 
-`integration` · trigger `called-by:get_tax_template` · applies to Tax Rule · confidence high
+`integration` · trigger `called-by:erpnext.accounts.party.set_taxes` · applies to Tax Rule · confidence high
 
 The arguments include a customer or supplier group key. Use the group or its tree root for a missing value. Accept blank rules and the group plus all ancestors whose left bound is no greater and right bound no smaller. Stored null matches blank.
 
@@ -2118,7 +2173,11 @@ The arguments include a customer or supplier group key. Use the group or its tre
 2. Accept blank rules and the group plus all ancestors whose left bound is no greater and right bound no smaller.
 3. Stored null matches blank.
 
-**Evidence** [tax_rule.py L222–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L222-L230) `get_tax_template`; [tax_rule.py L222–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L222-L230) `get_tax_template.get_group_ancestors`; [tax_rule.py L239–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L239-L243) `get_tax_template`; [customer_group.py L101–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.py#L101-L108) `get_parent_customer_groups`; [supplier_group.py L78–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.py#L78-L85) `get_parent_supplier_groups`
+**Edge cases**
+
+- The group condition exists only when the lookup arguments carry the key `customer_group` or `supplier_group`. When the key is absent no group condition is applied, so rules restricted to any customer or supplier group stay eligible.
+
+**Evidence** [tax_rule.py L222–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L222-L230) `get_tax_template`; [tax_rule.py L222–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L222-L230) `get_tax_template.get_group_ancestors`; [tax_rule.py L239–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L239-L243) `get_tax_template`; [customer_group.py L101–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/customer_group/customer_group.py#L101-L108) `get_parent_customer_groups`; [supplier_group.py L78–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/supplier_group/supplier_group.py#L78-L85) `get_parent_supplier_groups`; [tax_rule.py L232–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L232-L249) `get_tax_template`
 
 **Tests cited** `TestTaxRule.test_for_parent_customer_group`, `TestTaxRule.test_for_parent_supplier_group`
 
@@ -2128,7 +2187,7 @@ The arguments include a customer or supplier group key. Use the group or its tre
 
 ### E-ACC-PRICE-TAX-218 · Exact tax category and optional filters
 
-`integration` · trigger `called-by:get_tax_template` · applies to Tax Rule · confidence high
+`integration` · trigger `called-by:erpnext.accounts.party.set_taxes` · applies to Tax Rule · confidence high
 
 Consider only argument keys, adding a blank category when omitted. Require exact shopping cart flag equality when supplied. Require exact tax category equality even when absent, treating null as blank. For ordinary non-group keys accept either blank or the requested value, mapping missing values to blank.
 
@@ -2142,6 +2201,11 @@ Consider only argument keys, adding a blank category when omitted. Require exact
 2. Require exact tax category equality even when absent, treating null as blank.
 3. For ordinary non-group keys accept either blank or the requested value, mapping missing values to blank.
 
+**Edge cases**
+
+- A rule column whose key is not among the arguments is not filtered at all. For example, a lookup that passes no item, item group, shipping city or customer group leaves rules restricted to those values eligible.
+- Because the shopping cart condition is applied only when `use_for_shopping_cart` is passed, a lookup without it can also select rules that are marked for the shopping cart.
+
 **Evidence** [tax_rule.py L232–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L232-L249) `get_tax_template`
 
 **Tests cited** `TestTaxRule.test_use_for_shopping_cart_filter`, `TestTaxRule.test_use_for_shopping_cart_default`, `TestTaxRule.test_select_tax_rule_based_on_customer`, `TestTaxRule.test_select_tax_rule_based_on_tax_category`
@@ -2152,7 +2216,7 @@ Consider only argument keys, adding a blank category when omitted. Require exact
 
 ### E-ACC-PRICE-TAX-219 · Tax rule ranking
 
-`calculation` · trigger `called-by:get_tax_template` · applies to Tax Rule · confidence high
+`calculation` · trigger `called-by:erpnext.accounts.party.set_taxes` · applies to Tax Rule · confidence high
 
 At least one eligible rule exists. Count truthy stored values for keys in the argument map, including any added category key. Sort descending by that count and then descending by numeric priority. Preserve result order for ties and choose the first. No candidates returns null.
 
@@ -2181,7 +2245,7 @@ Score = count of supplied keys with truthy rule values.
 
 ### E-ACC-PRICE-TAX-220 · Tax template resolution
 
-`integration` · trigger `called-by:get_tax_template` · applies to Tax Rule · confidence high
+`integration` · trigger `called-by:erpnext.accounts.party.set_taxes` · applies to Tax Rule · confidence high
 
 The highest-ranked tax rule supplies its sales template if present and its purchase template otherwise. The lookup checks the `disabled` flag on the template type corresponding to the rule’s tax direction. If the flag equals 1, the lookup returns no template and does not try a lower-ranked rule. Otherwise it returns the selected name.
 
@@ -2296,7 +2360,7 @@ The scheme is enabled and scope is not Transaction. Only enabled slabs participa
 
 ### E-ACC-PRICE-TAX-225 · Slab intersection
 
-`calculation` · trigger `called-by:are_slabs_conflicting` · applies to Promotional Scheme · confidence high
+`calculation` · trigger `validate of Promotional Scheme, through validate_overlapping_slabs` · applies to Promotional Scheme · confidence high
 
 Integer priorities agree, stacking is not enabled on both, and neither warehouse nor price list distinguishes the pair. Require intersection on both quantity and amount. Convert bounds to floats, replacing a falsy upper bound with positive infinity. A shared endpoint counts. A failed guard or either disjoint interval prevents conflict.
 
@@ -2325,7 +2389,7 @@ Overlap per dimension holds if the larger minimum ≤ the smaller effective maxi
 
 ### E-ACC-PRICE-TAX-226 · Warehouse separation
 
-`validation` · trigger `called-by:are_warehouses_distinct` · applies to Promotional Scheme · confidence high
+`validation` · trigger `called-by:are_slabs_conflicting` · applies to Promotional Scheme · confidence high
 
 Both warehouses are populated and different. Read both cached nested-set intervals. Only a right edge strictly before the other left edge separates them. Identical, blank or ancestor-related warehouses cannot establish separation.
 
@@ -2349,9 +2413,9 @@ Both warehouses are populated and different. Read both cached nested-set interva
 
 ### E-ACC-PRICE-TAX-227 · Price list separation
 
-`validation` · trigger `called-by:are_price_lists_distinct` · applies to Promotional Scheme · confidence high
+`validation` · trigger `called-by:are_slabs_conflicting` · applies to Promotional Scheme · confidence high
 
-The pair is still being compared for overlap. Normalize absent lists to blank. Equal lists never separate slabs. Different nonblank lists always do. With exactly one blank list require both discount modes to be Discount Percentage, defaulting an absent mode to that value.
+The pair is still being compared for overlap. Normalize absent lists to blank. Equal lists never separate slabs. Different nonblank lists always do. With exactly one blank list require both discount modes to be Discount Percentage, defaulting an absent mode to that value. When that holds, the two slabs count as distinct and cannot conflict; with any other mode on either slab they are treated as sharing a price list. A slab without a `for_price_list` or `rate_or_discount` value (such as a product slab) counts as blank and Discount Percentage.
 
 **Conditions**
 
@@ -2402,7 +2466,7 @@ An existing scheme has invalid generated rules and at least one is referenced by
 
 ### E-ACC-PRICE-TAX-229 · Obsolete party rules
 
-`integration` · trigger `called-by:PromotionalScheme.get_invalid_pricing_rules` · applies to Promotional Scheme · confidence high
+`integration` · trigger `validate and on_update of Promotional Scheme, through validate_pricing_rules` · applies to Promotional Scheme · confidence high
 
 Only generated rules linked to this scheme qualify. With applicability set, select rules of a different dimension or with a selected dimension value outside the scheme’s list. Without applicability, select rules with any nonblank dimension. Treat stored null as blank and return names.
 
@@ -2490,7 +2554,7 @@ A linked rule’s scheme row identifier no longer occurs in either slab table. D
 
 ### E-ACC-PRICE-TAX-233 · Link discovery for retirement
 
-`integration` · trigger `called-by:get_linked_pricing_rules` · applies to Promotional Scheme · confidence high
+`integration` · trigger `on_update of Promotional Scheme, through remove_pricing_rules_of_deleted_slabs` · applies to Promotional Scheme · confidence high
 
 There are candidate generated rules to retire. Enumerate link fields for Pricing Rule. Skip unknown singleton metadata. Read a singleton field directly, otherwise collect distinct field values among candidate names. Union all results without excluding cancelled records or custom links.
 
@@ -2556,6 +2620,10 @@ The update hook supplies existing rules, possibly empty. Index slab identifiers 
 3. Insert local documents and count them, save other documents and announce each update.
 4. Announce new count only when positive.
 
+**Refused when**
+
+- Any validation failure of a generated Pricing Rule stops the regeneration, so the scheme save fails with that rule's error.
+
 **Evidence** [promotional_scheme.py L281–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/promotional_scheme/promotional_scheme.py#L281-L301) `PromotionalScheme.update_pricing_rules`
 
 **Tests cited** `TestPromotionalScheme.test_promotional_scheme`, `TestPromotionalScheme.test_promotional_scheme_without_applicable_for`
@@ -2584,7 +2652,7 @@ The scheme is being deleted. Request document deletion for every rule linked by 
 
 ### E-ACC-PRICE-TAX-237 · Slab traversal
 
-`automation` · trigger `called-by:get_pricing_rules` · applies to Promotional Scheme · confidence high
+`automation` · trigger `on_update of Promotional Scheme, through update_pricing_rules` · applies to Promotional Scheme · confidence high
 
 A slab table is populated. Process price rows before product rows using their respective field lists. Default the existing-rule map to empty, derive scheme arguments and normalize applicability. Empty tables contribute no documents.
 
@@ -2608,7 +2676,7 @@ A slab table is populated. Process price rows before product rows using their re
 
 ### E-ACC-PRICE-TAX-238 · One rule per slab and value
 
-`automation` · trigger `called-by:_get_pricing_rules` · applies to Promotional Scheme · confidence high
+`automation` · trigger `on_update of Promotional Scheme, through update_pricing_rules` · applies to Promotional Scheme · confidence high
 
 A scheme slab is visited with or without selected party values. Generate one document per selected value or one unrestricted document if none. Only for an indexed slab look up the first existing rule by slab identifier and, when applicable, dimension value. A missing match or unindexed slab supplies no existing name.
 
@@ -2636,7 +2704,7 @@ A scheme slab is visited with or without selected party values. Generate one doc
 
 ### E-ACC-PRICE-TAX-239 · Scheme header propagation
 
-`defaulting` · trigger `called-by:get_args_for_pricing_rule` · applies to Promotional Scheme · confidence high
+`defaulting` · trigger `on_update of Promotional Scheme, through update_pricing_rules` · applies to Promotional Scheme · confidence high
 
 Rules are being prepared for a scheme. Build arguments from scheme identity, application scope, mixing, accumulation, other targets, directions, applicability, dates, customer and supplier dimensions, territory, partner, campaign, company, currency and stacking. For the active dimension collect child values into a list. Copy all other named values directly.
 
@@ -2660,7 +2728,7 @@ Rules are being prepared for a scheme. Build arguments from scheme identity, app
 
 ### E-ACC-PRICE-TAX-240 · Prepare individual rule
 
-`defaulting` · trigger `called-by:prepare_pricing_rule` · applies to Promotional Scheme · confidence high
+`defaulting` · trigger `on_update of Promotional Scheme, through update_pricing_rules` · applies to Promotional Scheme · confidence high
 
 One generated rule is needed. Load the named rule or create a fresh one. Set title to scheme name and copy the shared arguments. Replace the active dimension list only for a truthy individual value before applying slab fields.
 
@@ -2673,6 +2741,10 @@ One generated rule is needed. Load the named rule or create a fresh one. Set tit
 1. Load the named rule or create a fresh one.
 2. Set title to scheme name and copy the shared arguments.
 3. Replace the active dimension list only for a truthy individual value before applying slab fields.
+
+**Edge cases**
+
+- For an existing generated rule the shared arguments and slab fields overwrite any manual edits to those fields; fields that are not copied keep their old values.
 
 **Evidence** [promotional_scheme.py L463–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/promotional_scheme/promotional_scheme.py#L463-L477) `prepare_pricing_rule`
 

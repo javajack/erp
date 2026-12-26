@@ -16,13 +16,17 @@ Part 1 of 4 for [Accounts, periods, cost centres, dimensions, closing and repost
 
 `state` · trigger `on_update` · applies to Account · confidence high
 
-The tree uses `parent_account` and indexes the pair of left and right boundaries. Updates delegate to the nested tree controller unless the request sets `ignore_update_nsm`.
+Account is a nested tree keyed by `parent_account`, with a database index on its left and right boundaries (`lft`, `rgt`). After a save, the framework places a new node or moves a node whose parent changed, stores `old_parent`, and then refuses a ledger account (`is_group` false) that still has children with document status other than 2. When the request flag `ignore_update_nsm` is set, all of this is skipped.
 
 **Conditions**
 
 - Updates delegate to the nested tree controller unless the request sets `ignore_update_nsm`.
 
-**Evidence** [account.py L90–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L90-L96) `Account.on_update`; [account.py L612–613](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L612-L613) `on_doctype_update`
+**Refused when**
+
+- A ledger account that still has child accounts cannot be saved.
+
+**Evidence** [account.py L90–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L90-L96) `Account.on_update`; [account.py L612–613](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L612-L613) `on_doctype_update`; [nestedset.py L41–65](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L41-L65) `update_nsm`; [nestedset.py L300–302](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L300-L302) `NestedSet.on_update`; [nestedset.py L404–409](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L404-L409) `NestedSet.validate_ledger`
 
 ---
 
@@ -341,6 +345,10 @@ The saved parent determines editability, even if a parent has just been assigned
 - An edit of a saved root raises `RootNotEditable` and tells the user roots are protected.
 - A proposed root ledger is refused because the root must be a group.
 
+**Edge cases**
+
+- Because every save of a saved root is refused, a root account cannot be renamed through a save, disabled, frozen or converted through this path.
+
 **Evidence** [account.py L282–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L282-L289) `Account.validate_root_details`; [account.py L113–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L113-L129) `Account.validate`
 
 ---
@@ -351,7 +359,7 @@ The saved parent determines editability, even if a parent has just been assigned
 
 `validation` · trigger `validate` · applies to Account · confidence high
 
-Skip company synchronization and validation when either local or document flags set `ignore_root_company_validation`. When there is an ancestor and the company does not allow independent child creation, require an account with the same `account_name` in the returned root company, regardless of number. Child companies do not enter the root propagation branch.
+Skip company synchronization and validation when either local or document flags set `ignore_root_company_validation`. When there is an ancestor and the company does not allow independent child creation, require an account with the same `account_name` in the returned root company, regardless of number. Child companies do not enter the root propagation branch. The check runs on every save of such a company account, not only when the account is created.
 
 **Conditions**
 
@@ -383,7 +391,7 @@ Skip company synchronization and validation when either local or document flags 
 
 `automation` · trigger `validate` · applies to Account · confidence high
 
-Only a company without ancestors and an account with a parent start downward synchronization, unless either `ignore_root_company_validation` flag is active. Find accounts in descendant companies matching the parent name and, if supplied, parent number. Map company to matching parent key and pass all descendants for processing only if the map is nonempty. No descendants or no matches ends the operation.
+Only a company without ancestors and an account with a parent start downward synchronization, unless either `ignore_root_company_validation` flag is active. Find accounts in descendant companies matching the parent name and, if supplied, parent number. Map company to matching parent key and pass all descendants for processing only if the map is nonempty. No descendants or no matches ends the operation. This runs on every save, so later changes are propagated too. The list of descendant companies is permission filtered, so companies the user cannot see receive nothing.
 
 **Conditions**
 
@@ -399,7 +407,7 @@ Only a company without ancestors and an account with a parent start downward syn
 3. Map company to matching parent key and pass all descendants for processing only if the map is nonempty.
 4. No descendants or no matches ends the operation.
 
-**Evidence** [account.py L291–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L291-L300) `Account.validate_root_company_and_sync_account_to_children`; [account.py L305–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L305-L328) `Account.validate_root_company_and_sync_account_to_children`; [account.py L113–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L113-L129) `Account.validate`
+**Evidence** [account.py L291–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L291-L300) `Account.validate_root_company_and_sync_account_to_children`; [account.py L305–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L305-L328) `Account.validate_root_company_and_sync_account_to_children`; [account.py L113–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L113-L129) `Account.validate`; [nestedset.py L455–470](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L455-L470) `get_descendants_of`
 
 **Tests cited** `TestAccount.test_account_sync`
 
@@ -433,7 +441,7 @@ For every descendant passed to synchronization require a mapped parent. When the
 
 `automation` · trigger `called-by:create_account_for_child_company` · applies to Account · confidence high
 
-Find a descendant account by company and name and additionally by number when the source number is populated. If missing, copy the document, suppress recursive root validation, substitute the descendant company and mapped parent and save. Preserve explicitly supplied currency, otherwise use the descendant company currency. Announce the new account.
+Find a descendant account by company and name and additionally by number when the source number is populated. If missing, copy the document, suppress recursive root validation, substitute the descendant company and mapped parent and save. Preserve explicitly supplied currency, otherwise use the descendant company currency. Announce the new account. The copy also carries the remaining source values, including fields marked as not copied such as `account_name`. The new child account is saved with the user's own permissions and runs the normal validation, with only the root company check and the freeze authorization bypassed.
 
 **Conditions**
 
@@ -447,7 +455,7 @@ Find a descendant account by company and name and additionally by number when th
 3. Preserve explicitly supplied currency, otherwise use the descendant company currency.
 4. Announce the new account.
 
-**Evidence** [account.py L460–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L460-L482) `Account.create_account_for_child_company`
+**Evidence** [account.py L460–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L460-L482) `Account.create_account_for_child_company`; [document.py L4044–4083](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4044-L4083) `copy_doc`; [account.py L379–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L379-L380) `Account.validate_frozen_accounts_modifier`
 
 **Tests cited** `TestAccount.test_account_sync`, `TestAccount.test_account_currency_sync`
 
@@ -459,7 +467,7 @@ Find a descendant account by company and name and additionally by number when th
 
 `state` · trigger `called-by:create_account_for_child_company` · applies to Account · confidence high
 
-For an existing child account, suppress recursive root validation and copy only differences in `account_type`, `freeze_account` and `balance_must_be`. Save only if at least one changed. Currency and parent are left untouched by this branch.
+For an existing child account, suppress recursive root validation and copy only differences in `account_type`, `freeze_account` and `balance_must_be`. Save only if at least one changed. Currency and parent are left untouched by this branch. The save uses the user's own write permission, and the same flag lets a changed `freeze_account` pass without the freeze role.
 
 **Conditions**
 
@@ -472,7 +480,7 @@ For an existing child account, suppress recursive root validation and copy only 
 2. Save only if at least one changed.
 3. Currency and parent are left untouched by this branch.
 
-**Evidence** [account.py L483–494](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L483-L494) `Account.create_account_for_child_company`
+**Evidence** [account.py L483–494](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L483-L494) `Account.create_account_for_child_company`; [account.py L379–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L379-L380) `Account.validate_frozen_accounts_modifier`
 
 **Tests cited** `TestAccount.test_freeze_parent_company_account_syncs_to_child_company`
 
@@ -544,7 +552,7 @@ Only an existing record changing its integer group flag is checked. Any general 
 
 `validation` · trigger `validate` · applies to Account · confidence high
 
-For a nonlocal record with `balance_must_be` set, obtain the balance from `get_balance_on` for this account. Positive means debit and negative means credit. Zero permits either direction and local records skip the check.
+For a nonlocal record with `balance_must_be` set, obtain the balance from `get_balance_on` for this account. Positive means debit and negative means credit. Zero permits either direction and local records skip the check. The check runs on every save of an existing account that has a required side, not only when `balance_must_be` changes, so an account whose balance has since moved to the other side cannot be saved.
 
 **Conditions**
 
@@ -631,6 +639,10 @@ Use the supplied `account_number` or fall back to the document's number if falsy
 
 - A duplicate number is rejected with the conflicting account and number.
 
+**Edge cases**
+
+- During ordinary validation the number is compared as entered, without trimming, although the key built from it is trimmed.
+
 **Evidence** [account.py L419–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L419-L433) `Account.validate_account_number`; [account.py L113–129](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L113-L129) `Account.validate`; [account.py L697–697](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L697-L697) `set_account_name_and_number`
 
 **Tests cited** `TestAccount.test_update_account_number_with_spaces`
@@ -643,7 +655,7 @@ Use the supplied `account_number` or fall back to the document's number if falsy
 
 `state` · trigger `api:erpnext.accounts.doctype.account.account.Account.convert_group_to_ledger` · applies to Account · confidence high
 
-Check direct children whose document status is not 2 before looking for any general ledger row, including cancelled rows. If both lookups are empty, clear `is_group`, save and return 1.
+Check direct children whose document status is not 2 before looking for any general ledger row, including cancelled rows. If both lookups are empty, clear `is_group`, save and return 1. The form button and the tree action reach the method. Its save runs the full Account validation, so the group or ledger guard ([E-ACC-STRUCT-019](/kb/rules/e-acc-struct-1/#e-acc-struct-019)) and the root guard ([E-ACC-STRUCT-012](/kb/rules/e-acc-struct-1/#e-acc-struct-012)) apply again.
 
 **Conditions**
 
@@ -655,7 +667,11 @@ Check direct children whose document status is not 2 before looking for any gene
 - Remaining children prevent making a ledger.
 - An existing transaction prevents making a ledger.
 
-**Evidence** [account.py L496–505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L496-L505) `Account.convert_group_to_ledger`; [account.py L519–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L519-L520) `Account.check_gle_exists`; [account.py L522–527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L522-L527) `Account.check_if_child_exists`
+**Edge cases**
+
+- A root account cannot be converted, because saving a saved root is refused.
+
+**Evidence** [account.py L496–505](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L496-L505) `Account.convert_group_to_ledger`; [account.py L519–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L519-L520) `Account.check_gle_exists`; [account.py L522–527](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L522-L527) `Account.check_if_child_exists`; [account.js L94–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.js#L94-L133) `<module>`; [account_tree.js L382–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account_tree.js#L382-L409) `<module>`; [handler.py L321–343](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L321-L343) `run_doc_method`
 
 ---
 
@@ -665,7 +681,7 @@ Check direct children whose document status is not 2 before looking for any gene
 
 `state` · trigger `api:erpnext.accounts.doctype.account.account.Account.convert_ledger_to_group` · applies to Account · confidence high
 
-Check all general ledger rows for this account. When none exist and `account_type` is blank or `exclude_account_type_check` is set, set `is_group`, save and return 1.
+Check all general ledger rows for this account. When none exist and `account_type` is blank or `exclude_account_type_check` is set, set `is_group`, save and return 1. The form button and the tree action reach the method. Its save runs the full Account validation, which also refuses the change when the account is a company default account ([E-ACC-STRUCT-018](/kb/rules/e-acc-struct-1/#e-acc-struct-018)).
 
 **Conditions**
 
@@ -676,7 +692,7 @@ Check all general ledger rows for this account. When none exist and `account_typ
 - Any transaction blocks group conversion.
 - A selected account type prevents conversion unless the bypass is set.
 
-**Evidence** [account.py L507–516](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L507-L516) `Account.convert_ledger_to_group`; [account.py L519–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L519-L520) `Account.check_gle_exists`
+**Evidence** [account.py L507–516](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L507-L516) `Account.convert_ledger_to_group`; [account.py L519–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L519-L520) `Account.check_gle_exists`; [account.js L94–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.js#L94-L133) `<module>`; [account_tree.js L382–409](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account_tree.js#L382-L409) `<module>`; [handler.py L321–343](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/handler.py#L321-L343) `run_doc_method`
 
 ---
 
@@ -708,7 +724,7 @@ After classification, the account must have a root type and report type. Test th
 
 `validation` · trigger `on_trash` · applies to Account · confidence high
 
-If no ledger entry references the account, pass the true argument to nested tree deletion. Even cancelled ledger rows count in this search.
+Deleting an account is refused when any general ledger row refers to it, cancelled rows included. Otherwise the nested tree deletion runs, which refuses an account that has child accounts and then removes the node from the tree. Although Account passes a true argument to that routine, the routine decides about roots from an `allow_root_deletion` attribute that defaults to true, so a childless, unused root account can be deleted.
 
 **Conditions**
 
@@ -717,13 +733,14 @@ If no ledger entry references the account, pass the true argument to nested tree
 **Refused when**
 
 - An account with transactions cannot be removed.
+- An account with child accounts cannot be removed.
 
 **Edge cases**
 
 - If no ledger entry references the account, pass the true argument to nested tree deletion.
 - Even cancelled ledger rows count in this search.
 
-**Evidence** [account.py L536–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L536-L541) `Account.on_trash`; [account.py L519–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L519-L520) `Account.check_gle_exists`
+**Evidence** [account.py L536–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L536-L541) `Account.on_trash`; [account.py L519–520](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L519-L520) `Account.check_gle_exists`; [nestedset.py L325–357](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L325-L357) `NestedSet.on_trash`
 
 ---
 
@@ -735,11 +752,9 @@ If no ledger entry references the account, pass the true argument to nested tree
 
 Sanitize the search inputs and list permitted group accounts in the filtered company with document status other than 2. Match the requested field using the search text surrounded by wildcards. Return names as lists ordered by name using the requested offset and page length.
 
-**Steps**
+**Conditions**
 
-1. Sanitize the search inputs and list permitted group accounts in the filtered company with document status other than 2.
-2. Match the requested field using the search text surrounded by wildcards.
-3. Return names as lists ordered by name using the requested offset and page length.
+- The caller can read Account, because `get_list` applies the user permissions.
 
 **Evidence** [account.py L544–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L544-L560) `get_parent_account`
 
@@ -786,6 +801,10 @@ Look up the company and join trimmed account name and company abbreviation with 
 
 - If company lookup fails, report a nonexistent company.
 
+**Edge cases**
+
+- Unlike automatic naming ([E-ACC-STRUCT-003](/kb/rules/e-acc-struct-1/#e-acc-struct-003)), this builder does not check for a missing company abbreviation.
+
 **Evidence** [account.py L616–625](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L616-L625) `get_account_autoname`
 
 **Tests cited** `TestAccount.test_rename_account`
@@ -802,10 +821,8 @@ Accept POST and warn if the deprecated `from_descendant` flag is true, ignoring 
 
 **Conditions**
 
-- Accept POST and warn if the deprecated `from_descendant` flag is true, ignoring its value for authorization.
-- Check system idleness, load the cached account, require write permission and check ancestor restrictions.
-- Keep the old name and number, change the current account first and then synchronize descendants if any.
-- Return the current account's replacement key when provided.
+- The request is a POST and the idle-system check passes.
+- The caller has write permission on the account.
 
 **Steps**
 
@@ -816,7 +833,12 @@ Accept POST and warn if the deprecated `from_descendant` flag is true, ignoring 
 
 **Refused when**
 
-- Missing write access prevents renaming the source account.
+- A caller without write access cannot rename the account.
+
+**Edge cases**
+
+- The child-company guard, the storing of the new name and number, and the propagation to descendant companies are described by [E-ACC-STRUCT-031](/kb/rules/e-acc-struct-1/#e-acc-struct-031), [E-ACC-STRUCT-032](/kb/rules/e-acc-struct-1/#e-acc-struct-032) and [E-ACC-STRUCT-033](/kb/rules/e-acc-struct-1/#e-acc-struct-033).
+- No replacement key is returned when the rebuilt key equals the current one.
 
 **Evidence** [account.py L628–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L628-L653) `update_account_number`
 
@@ -856,7 +878,7 @@ Unless `allow_account_creation_against_child_company` is enabled, search every a
 
 `naming` · trigger `called-by:update_account_number` · applies to Account · confidence high
 
-Convert proposed name and number to strings and trim both. Validate the number before writing both fields directly. Rebuild the key and force a rename only when different, returning that key. Otherwise return no replacement.
+Convert proposed name and number to strings and trim both. Validate the number before writing both fields directly. Rebuild the key and force a rename only when different, returning that key. Otherwise return no replacement. The stored values are written without running document validation. If the trimmed number is empty, the uniqueness check falls back to the number currently on the record.
 
 **Conditions**
 
@@ -878,7 +900,7 @@ Convert proposed name and number to strings and trim both. Validate the number b
 
 - Otherwise return no replacement.
 
-**Evidence** [account.py L692–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L692-L705) `set_account_name_and_number`
+**Evidence** [account.py L692–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L692-L705) `set_account_name_and_number`; [account.py L419–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L419-L433) `Account.validate_account_number`
 
 **Tests cited** `TestAccount.test_rename_account`, `TestAccount.test_update_account_number_with_spaces`
 
@@ -890,7 +912,7 @@ Convert proposed name and number to strings and trim both. Validate the number b
 
 `automation` · trigger `called-by:update_account_number` · applies to Account · confidence high
 
-Select accounts in descendant companies with the old account name, narrowing by old number only if populated. For every match load its cached document, check write permission and apply the shared name and number change directly, without repeating the ancestor check.
+Select accounts in descendant companies with the old account name, narrowing by old number only if populated. For every match load its cached document, check write permission and apply the shared name and number change directly, without repeating the ancestor check. The descendant companies are read with a permission-filtered query, so companies the user cannot see keep the old name. Each child key is rebuilt with that company's abbreviation by the shared routine.
 
 **Conditions**
 
@@ -901,7 +923,7 @@ Select accounts in descendant companies with the old account name, narrowing by 
 
 - Missing write permission on a matched child prevents its rename.
 
-**Evidence** [account.py L794–805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L794-L805) `sync_update_account_number_in_child`; [account.py L686–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L686-L689) `update_child_company_account_number`
+**Evidence** [account.py L794–805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L794-L805) `sync_update_account_number_in_child`; [account.py L686–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L686-L689) `update_child_company_account_number`; [nestedset.py L455–470](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L455-L470) `get_descendants_of`; [account.py L702–705](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L702-L705) `set_account_name_and_number`; [account.py L647–651](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L647-L651) `update_account_number`
 
 **Tests cited** `TestAccount.test_account_rename_sync`, `TestAccount.test_child_company_account_rename_sync`
 
@@ -913,23 +935,21 @@ Select accounts in descendant companies with the old account name, narrowing by 
 
 `state` · trigger `api:erpnext.accounts.doctype.account.account.merge_account` · applies to Account · confidence high
 
-On POST require an idle system, load both accounts, require write permission on target and source, then check compatibility and resulting balance. If the source is a group ancestor of the destination, first save the destination under the source's parent. Force a merging rename of source into target and return the target key.
+On POST the merge requires an idle system, loads the destination account and then the source account, and requires write permission on both. It then checks that the two have matching properties ([E-ACC-STRUCT-035](/kb/rules/e-acc-struct-1/#e-acc-struct-035)) and that the merged balance respects the destination ([E-ACC-STRUCT-036](/kb/rules/e-acc-struct-1/#e-acc-struct-036)). If the source is a group and is an ancestor of the destination, the destination is first saved under the source's parent. The source record is then renamed into the destination with merge and force set, and the destination key is returned.
 
 **Conditions**
 
-- On POST require an idle system, load both accounts, require write permission on target and source, then check compatibility and resulting balance.
-- If the source is a group ancestor of the destination, first save the destination under the source's parent.
-
-**Steps**
-
-1. On POST require an idle system, load both accounts, require write permission on target and source, then check compatibility and resulting balance.
-2. If the source is a group ancestor of the destination, first save the destination under the source's parent.
-3. Force a merging rename of source into target and return the target key.
+- The request is a POST and the idle-system check passes.
+- The caller has write permission on both accounts.
 
 **Refused when**
 
 - Lack of write access to either record prevents the merge.
-- A missing destination is refused as an unknown account.
+- A source or destination key that does not exist fails as an unknown record when it is loaded (the destination is loaded first); the later explicit unknown-destination check is therefore not reached in practice.
+
+**Edge cases**
+
+- This function performs no matching merge in descendant companies.
 
 **Evidence** [account.py L708–730](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L708-L730) `merge_account`
 
@@ -1006,11 +1026,7 @@ Combined balance equals the enclosing balance for containment and the source plu
 
 `integration` · trigger `api:erpnext.accounts.doctype.account.account.get_root_company` · applies to Account · confidence high
 
-Order company ancestors by ascending left boundary. Return a list containing only the first ancestor, or an empty list if none exists.
-
-**Conditions**
-
-- Return a list containing only the first ancestor, or an empty list if none exists.
+The whitelisted method orders the ancestors of the given company by ascending left tree boundary and returns a list holding only the first one, which is the topmost parent. A company without ancestors gives an empty list. The method performs no permission check of its own.
 
 **Evidence** [account.py L787–791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L787-L791) `get_root_company`
 
@@ -1042,12 +1058,13 @@ Skip in tests. Read a general ledger modification time with a nonwaiting update 
 **Edge cases**
 
 - A missing timestamp or one at least five minutes old passes.
+- A Ledger Merge run reaches this check too, once for every source account it merges.
 
 **Porting notes**
 
 - The query has no explicit sort order and relies on framework ordering and lock semantics.
 
-**Evidence** [account.py L808–833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L808-L833) `_ensure_idle_system`
+**Evidence** [account.py L808–833](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L808-L833) `_ensure_idle_system`; [ledger_merge.py L70–76](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_merge/ledger_merge.py#L70-L76) `start_merge`
 
 ---
 
@@ -1057,22 +1074,16 @@ Skip in tests. Read a general ledger modification time with a nonwaiting update 
 
 `defaulting` · trigger `client` · applies to Account · confidence high
 
-Select same-company group parents and fetch their report and root types. When the root type is present, restrict categories to that type or blank, and clear any category on root change. Show the name and enable group, company and number only on new forms. Make existing roots read only. Show freezing on ledgers only with `can_freeze_account` and apply the ledger type handler to show tax rate for Tax and warehouse for Stock.
+The Account form limits `parent_account` to group accounts of the same company and copies `report_type` and `root_type` from the chosen parent. When `root_type` is set, `account_category` offers only categories with that root type or a blank one, and changing `root_type` clears a chosen category. On refresh `account_name` is shown only on a new record, `is_group`, `company` and `account_number` are editable only on a new record, and `tax_rate` is shown only for ledger accounts. For ledgers `freeze_account` is shown only when the loaded record carries `can_freeze_account`. A saved root account (no parent) is made wholly read only with a notice. A saved non-root ledger shows `tax_rate` only when `account_type` is Tax and toggles a `warehouse` field for type Stock, and the same happens whenever `account_type` changes on a ledger.
 
 **Conditions**
 
-- When the root type is present, restrict categories to that type or blank, and clear any category on root change.
-- Show the name and enable group, company and number only on new forms.
-- Make existing roots read only.
-- Show freezing on ledgers only with `can_freeze_account` and apply the ledger type handler to show tax rate for Tax and warehouse for Stock.
+- The behaviour exists only in the browser form.
 
-**Steps**
+**Edge cases**
 
-1. Select same-company group parents and fetch their report and root types.
-2. When the root type is present, restrict categories to that type or blank, and clear any category on root change.
-3. Show the name and enable group, company and number only on new forms.
-4. Make existing roots read only.
-5. Show freezing on ledgers only with `can_freeze_account` and apply the ledger type handler to show tax rate for Tax and warehouse for Stock.
+- The Account definition cited by [E-ACC-STRUCT-270](/kb/rules/e-acc-struct-3/#e-acc-struct-270) has no `warehouse` field, so that toggle has no target unless a customisation adds one.
+- For group accounts the form does not touch the visibility of `freeze_account`.
 
 **Evidence** [account.js L4–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.js#L4-L83) `<module>`
 
@@ -1088,15 +1099,8 @@ On saved nonroots offer chart navigation and group to ledger conversion for grou
 
 **Conditions**
 
-- Only ledger users with GL Entry read access see the reverse conversion and General Ledger route for this account, company and today's fiscal year.
-- Refresh after conversions.
-
-**Steps**
-
-1. On saved nonroots offer chart navigation and group to ledger conversion for groups.
-2. Only ledger users with GL Entry read access see the reverse conversion and General Ledger route for this account, company and today's fiscal year.
-3. Refresh after conversions.
-4. Saved forms offer merge and identity updates with write access.
+- The record is saved (not new).
+- Conversion, chart and ledger buttons are offered only for accounts that have a parent. The merge and rename buttons need write permission and are also offered on roots.
 
 **Evidence** [account.js L41–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.js#L41-L69) `<module>`; [account.js L85–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.js#L85-L137) `<module>`
 
@@ -1112,13 +1116,7 @@ Default the required merge destination to the current key and submit old and new
 
 **Conditions**
 
-- For renaming, prefill the required title and optional number and skip an unchanged pair.
-
-**Steps**
-
-1. Default the required merge destination to the current key and submit old and new keys.
-2. For renaming, prefill the required title and optional number and skip an unchanged pair.
-3. On success open the returned account or, for a rename with no returned key, update the local fields.
+- The dialog was opened from a saved account.
 
 **Evidence** [account.js L139–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.js#L139-L224) `<module>`
 
@@ -1130,18 +1128,11 @@ Default the required merge destination to the current key and submit old and new
 
 `permission` · trigger `client` · applies to Account · confidence high
 
-Default the company from tree preferences and on change fetch the first root ancestor or blank and the child creation override. The primary add action requires create access and refuses a populated root ancestor. Adding a child also requires an expandable node that permits additions, but allows the child creation override when an ancestor exists.
+The chart of accounts tree has a company filter. Changing it throws if it is cleared; otherwise it stores the first root ancestor company (or blank) in a hidden `root_company` field and reads the company flag `allow_account_creation_against_child_company`. The primary Add Account button appears for users who can create in the tree and refuses to open the dialog whenever a root company is stored, even if that flag is set. The per-node Add Child action needs Account create permission, an expandable node that is not marked `hide_add`, and either no root company or the flag being set.
 
 **Conditions**
 
-- The primary add action requires create access and refuses a populated root ancestor.
-- Adding a child also requires an expandable node that permits additions, but allows the child creation override when an ancestor exists.
-
-**Steps**
-
-1. Default the company from tree preferences and on change fetch the first root ancestor or blank and the child creation override.
-2. The primary add action requires create access and refuses a populated root ancestor.
-3. Adding a child also requires an expandable node that permits additions, but allows the child creation override when an ancestor exists.
+- The behaviour exists only in the browser tree view.
 
 **Settings**
 
@@ -1166,16 +1157,8 @@ Flag numbered, foreign currency and frozen nonroot nodes. Only GL Entry readers 
 
 **Conditions**
 
-- Only GL Entry readers fetch balances, and only when `show_balance_in_coa` is enabled and there is no cached tree data.
-- Where a company balance is defined, show its absolute value and prefix the absolute account amount when currencies differ.
-
-**Steps**
-
-1. Flag numbered, foreign currency and frozen nonroot nodes.
-2. Only GL Entry readers fetch balances, and only when `show_balance_in_coa` is enabled and there is no cached tree data.
-3. Request the company including default book balances and retain nonempty results.
-4. Where a company balance is defined, show its absolute value and prefix the absolute account amount when currencies differ.
-5. Label a positive chosen amount debit and all others credit.
+- The node is not the root and carries data.
+- Balances are fetched only when the user can read GL Entry, `show_balance_in_coa` is on and no balance data is cached on the tree.
 
 **Settings**
 
@@ -1195,21 +1178,11 @@ The sign basis is `balance_in_account_currency` when truthy, otherwise balance.
 
 `defaulting` · trigger `client` · applies to Account · confidence high
 
-Allow company creation with create rights. Require a new account name, offer number, group, metadata type and category and currency, show tax rate only for tax ledgers and root classification only for parentless groups. Clear root classification when group is unselected. Forward company to the cost tree, opening invoice tool and financial reports. Nonroot ledger navigation requires GL Entry read access and supplies current fiscal dates and the account label when a parent label exists.
+The tree offers New Company to users who may create companies. The new account dialog requires `account_name` and offers `account_number`, `is_group`, `root_type` (Asset, Liability, Equity, Income or Expense), `account_type`, `account_category`, `tax_rate` and `account_currency`. `tax_rate` shows only for a ledger of type Tax, `root_type` only for a group without a `parent_account`, and unticking `is_group` clears `root_type`. The toolbar links to the cost center tree, the opening invoice tool and the Trial Balance, General Ledger, Balance Sheet, Profit and Loss Statement, Cash Flow, Accounts Payable and Accounts Receivable reports, each with the tree company. The per-node View Ledger action is offered to users who can read GL Entry on nodes without the `root` flag (group accounts are not excluded), and opens General Ledger for the current fiscal year, passing the account only when the node has a `parent_label`.
 
 **Conditions**
 
-- Require a new account name, offer number, group, metadata type and category and currency, show tax rate only for tax ledgers and root classification only for parentless groups.
-- Clear root classification when group is unselected.
-- Nonroot ledger navigation requires GL Entry read access and supplies current fiscal dates and the account label when a parent label exists.
-
-**Steps**
-
-1. Allow company creation with create rights.
-2. Require a new account name, offer number, group, metadata type and category and currency, show tax rate only for tax ledgers and root classification only for parentless groups.
-3. Clear root classification when group is unselected.
-4. Forward company to the cost tree, opening invoice tool and financial reports.
-5. Nonroot ledger navigation requires GL Entry read access and supplies current fiscal dates and the account label when a parent label exists.
+- The behaviour exists only in the browser tree view.
 
 **Evidence** [account_tree.js L143–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account_tree.js#L143-L219) `<module>`; [account_tree.js L220–268](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account_tree.js#L220-L268) `<module>`; [account_tree.js L309–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account_tree.js#L309-L328) `<module>`
 
@@ -1225,13 +1198,12 @@ Writers may rename nonroot nodes using the current name and number as defaults a
 
 **Conditions**
 
-- Call the document conversion method or identity API and reload the parent branch on success when present.
+- The user has write permission on Account and the node is not the root.
+- Convert to Group needs a non-expandable node. Convert to Non-Group needs an expandable node that is loaded and shows no children.
 
-**Steps**
+**Edge cases**
 
-1. Writers may rename nonroot nodes using the current name and number as defaults and requiring a name.
-2. They may convert a leaf to a group or a loaded expandable nonroot with no displayed children to a ledger.
-3. Call the document conversion method or identity API and reload the parent branch on success when present.
+- The tree rename dialog calls the server even when neither the name nor the number changed, unlike the form dialog described by [E-ACC-STRUCT-041](/kb/rules/e-acc-struct-1/#e-acc-struct-041).
 
 **Evidence** [account_tree.js L329–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account_tree.js#L329-L431) `<module>`
 
@@ -1243,19 +1215,23 @@ Writers may rename nonroot nodes using the current name and number as defaults a
 
 `automation` · trigger `after_rename` · applies to Account Category · confidence high
 
-Find Financial Report Row formulas containing the old name via a wildcard search. If any exist, invoke `FormulaFieldUpdater` for `account_category` with the old to new mapping excluding like and not like operators. Report the number of changed formulas only if any were updated. The merge argument does not change this path.
+After an Account Category is renamed, the system looks for every Financial Report Row whose `calculation_formula` contains the old name, using a pattern match on the old name placed between wildcards. When no row matches, nothing further happens. Otherwise it passes the matching rows to `FormulaFieldUpdater` with field `account_category`, the old-to-new name mapping and the operators like and not like excluded, and it tells the user how many rows were changed only when at least one was changed.
 
 **Conditions**
 
-- If any exist, invoke `FormulaFieldUpdater` for `account_category` with the old to new mapping excluding like and not like operators.
-- Report the number of changed formulas only if any were updated.
+- The category has just been renamed, whether or not the rename is a merge.
 
 **Steps**
 
-1. Find Financial Report Row formulas containing the old name via a wildcard search.
-2. If any exist, invoke `FormulaFieldUpdater` for `account_category` with the old to new mapping excluding like and not like operators.
-3. Report the number of changed formulas only if any were updated.
-4. The merge argument does not change this path.
+1. Select the name and formula of every Financial Report Row whose formula contains the old name.
+2. Stop when none is found.
+3. Run the formula updater over those rows.
+4. Show a message with the number of changed rows when that number is not zero.
+
+**Edge cases**
+
+- The old name is inserted into the search pattern without escaping, so wildcard characters in it widen the candidate set; the updater still replaces only exact operand values.
+- The search is not limited to one report template.
 
 **Evidence** [account_category.py L27–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L27-L56) `AccountCategory.after_rename`
 
@@ -1263,26 +1239,34 @@ Find Financial Report Row formulas containing the old name via a wildcard search
 
 <a id="e-acc-struct-047"></a>
 
-### E-ACC-STRUCT-047 · Load distinct categories
+### E-ACC-STRUCT-047 · Load account categories shipped with report templates
 
-`integration` · trigger `called-by:import_account_categories` · applies to Account Category · confidence high
+`integration` · trigger `called-by:sync_financial_report_templates through _sync_templates_for, during default account creation of a company` · applies to Account Category · confidence high
 
-Read `account_categories`.json under the template path if it exists. Skip empty input, missing category names and names already stored or seen in this batch. Preserve other supplied fields but set the record type to Account Category and key to `account_category_name`. Bulk insert only when new rows remain.
+When report templates are synchronised for an installed application, each module folder `financial_report_template` is searched for the file account_categories.json. A missing file or an empty list does nothing. Otherwise each listed category whose `account_category_name` is present and not already stored or already taken in the same batch is turned into a new Account Category whose name is that value, keeping the other supplied fields, and all new records are inserted in one bulk insert that runs no document events.
 
 **Conditions**
 
-- Read `account_categories`.json under the template path if it exists.
-- Skip empty input, missing category names and names already stored or seen in this batch.
-- Bulk insert only when new rows remain.
+- The file account_categories.json exists in the template folder.
+- Template synchronisation is skipped altogether when an existing company is the source of the chart of accounts.
+- The ERPNext application is left out when the selected chart sets `disable_default_financial_report_template`.
 
 **Steps**
 
-1. Read `account_categories`.json under the template path if it exists.
-2. Skip empty input, missing category names and names already stored or seen in this batch.
-3. Preserve other supplied fields but set the record type to Account Category and key to `account_category_name`.
-4. Bulk insert only when new rows remain.
+1. Read the file.
+2. Load the names of the stored categories.
+3. Skip entries without a name or with a name already seen.
+4. Bulk insert the remaining entries only when there are any.
 
-**Evidence** [account_category.py L59–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L59-L69) `import_account_categories`; [account_category.py L72–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L72-L96) `create_account_categories`; [account_category.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L10-L10) `<module>`
+**Edge cases**
+
+- The duplicate test compares names exactly in memory.
+
+**Porting notes**
+
+- The bulk insert bypasses validation and event hooks. Existing categories are never updated from the file.
+
+**Evidence** [account_category.py L59–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L59-L69) `import_account_categories`; [account_category.py L72–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L72-L96) `create_account_categories`; [account_category.py L10–10](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L10-L10) `<module>`; [financial_report_template.py L140–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L140-L162) `sync_financial_report_templates`; [financial_report_template.py L165–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_template.py#L165-L175) `_sync_templates_for`; [company.py L441–445](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L441-L445) `Company.on_update`; [document.py L3804–3817](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3804-L3817) `bulk_insert`
 
 ---
 
@@ -1292,7 +1276,7 @@ Read `account_categories`.json under the template path if it exists. Skip empty 
 
 `automation` · trigger `called-by:create_charts` · applies to Account · confidence high
 
-Use a truthy custom chart in preference to template or company lookup. If a chart exists, set `ignore_update_nsm` during recursive insertion from parentless roots, rebuild the entire Account tree once and clear the flag. An empty result does nothing.
+Use a truthy custom chart in preference to template or company lookup. If a chart exists, set `ignore_update_nsm` during recursive insertion from parentless roots, rebuild the entire Account tree once and clear the flag. An empty result does nothing. Charts are created when a Company creates its default accounts and by the Chart of Accounts Importer. The company path first sets the local `ignore_root_company_validation` flag and afterwards points `default_receivable_account` and `default_payable_account` at a ledger of type Receivable and Payable. The rebuild renumbers the whole Account tree, ordering roots and siblings by record key rather than by their order in the chart.
 
 **Conditions**
 
@@ -1311,8 +1295,9 @@ Use a truthy custom chart in preference to template or company lookup. If a char
 **Porting notes**
 
 - No finally block restores the request flag after an exception.
+- The rebuild switches on `auto_commit_on_many_writes`, so a large chart can be committed partway.
 
-**Evidence** [chart_of_accounts.py L13–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L13-L18) `create_charts`; [chart_of_accounts.py L69–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L69-L74) `create_charts`
+**Evidence** [chart_of_accounts.py L13–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L13-L18) `create_charts`; [chart_of_accounts.py L69–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L69-L74) `create_charts`; [company.py L520–536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L520-L536) `Company.create_default_accounts`; [chart_of_accounts_importer.py L105–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L105-L106) `import_coa`; [nestedset.py L187–214](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L187-L214) `rebuild_tree`; [nestedset.py L228–235](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L228-L235) `rebuild_node`
 
 ---
 
@@ -1345,7 +1330,17 @@ Walk nonmetadata nodes depth first in mapping order. Take `root_type` at each ro
 
 - Company `default_currency` applies to template creation.
 
-**Evidence** [chart_of_accounts.py L20–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L20-L67) `create_charts._import_accounts`
+**Refused when**
+
+- An account that reaches validation without a root type is refused as missing its root type.
+
+**Edge cases**
+
+- A chart copied from an existing company takes the new company currency, because only a custom chart supplies node currencies.
+- In importer mode the title comes from `account_name` without the duplicate suffix, so two nodes with the same title and number would produce the same record key.
+- Inserted accounts still run Account validation, which requires a root type, unless `allow_unverified_charts` is set.
+
+**Evidence** [chart_of_accounts.py L20–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L20-L67) `create_charts._import_accounts`; [account.py L113–123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L113-L123) `Account.validate`; [account.py L529–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L529-L531) `Account.validate_mandatory`; [account.py L108–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L108-L111) `Account.autoname`
 
 ---
 
@@ -1367,6 +1362,10 @@ Trim and lowercase the title and optionally prefix the number with a spaced hyph
 2. Transliterate the result to ASCII to form a comparison key.
 3. If already present, append a space and the prior occurrence count to the original title.
 4. Return the title and unchanged comparison key.
+
+**Edge cases**
+
+- Repetition is counted across the whole chart, not only among siblings.
 
 **Evidence** [chart_of_accounts.py L77–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L77-L87) `add_suffix_if_duplicate`
 
@@ -1408,16 +1407,7 @@ An existing company takes precedence and requires company permission before copy
 
 **Conditions**
 
-- An existing company takes precedence and requires company permission before copying its account tree.
-- For any other name scan JSON files in directory order, verified first and unverified only with `allow_unverified_charts`.
-- Return the first matching tree without checking disabled status, or no value if absent.
-
-**Steps**
-
-1. An existing company takes precedence and requires company permission before copying its account tree.
-2. Otherwise Standard and Standard with Numbers select built-in charts.
-3. For any other name scan JSON files in directory order, verified first and unverified only with `allow_unverified_charts`.
-4. Return the first matching tree without checking disabled status, or no value if absent.
+- When an existing company is named the caller has permission on that company.
 
 **Refused when**
 
@@ -1437,7 +1427,7 @@ An existing company takes precedence and requires company permission before copy
 
 `integration` · trigger `api:erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country` · applies to Account · confidence high
 
-When a country code exists, scan existing verified folders and, with `allow_unverified_charts`, unverified folders for JSON filenames starting with the code or country name. For nonempty files append names whose disabled value defaults to or equals No, or include disabled entries too under that flag. Append Standard and Standard with Numbers unless exactly one chart was found and `with_standard` is false.
+When a country code exists, scan existing verified folders and, with `allow_unverified_charts`, unverified folders for JSON filenames starting with the code or country name. For nonempty files append names whose disabled value defaults to or equals No, or include disabled entries too under that flag. Append Standard and Standard with Numbers unless exactly one chart was found and `with_standard` is false. A filename qualifies only when it ends in `.json`, and a missing folder is skipped. A country without a code yields only the two standard names. The setup wizard and the Company form call this method with `with_standard` true, and it makes no permission check of its own.
 
 **Conditions**
 
@@ -1450,7 +1440,7 @@ When a country code exists, scan existing verified folders and, with `allow_unve
 2. For nonempty files append names whose disabled value defaults to or equals No, or include disabled entries too under that flag.
 3. Append Standard and Standard with Numbers unless exactly one chart was found and `with_standard` is false.
 
-**Evidence** [chart_of_accounts.py L137–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L137-L140) `get_charts_for_country`; [chart_of_accounts.py L141–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L141-L147) `get_charts_for_country._get_chart_name`; [chart_of_accounts.py L149–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L149-L171) `get_charts_for_country`
+**Evidence** [chart_of_accounts.py L137–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L137-L140) `get_charts_for_country`; [chart_of_accounts.py L141–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L141-L147) `get_charts_for_country._get_chart_name`; [chart_of_accounts.py L149–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L149-L171) `get_charts_for_country`; [setup_wizard.js L217–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/setup_wizard.js#L217-L231) `<module>`; [company.js L259–275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.js#L259-L275) `<module>`
 
 ---
 
@@ -1460,7 +1450,7 @@ When a country code exists, scan existing verified folders and, with `allow_unve
 
 `integration` · trigger `called-by:get_chart` · applies to Account · confidence high
 
-Read all company accounts ordered by left then right boundary. Starting at blank parent, recurse by parent key and index siblings by account title. Include populated number, type, tax rate and currency, with root type only at the top. Mark empty groups explicitly and carry their number even when absent. An empty company gives an empty mapping.
+Read all company accounts ordered by left then right boundary. Starting at blank parent, recurse by parent key and index siblings by account title. Include populated number, type, tax rate and currency, with root type only at the top. Mark empty groups explicitly and carry their number even when absent. An empty company gives an empty mapping. `account_category` is not exported, so a company created from an existing one gets no categories from it. The account currency is exported but template creation ignores it ([E-ACC-STRUCT-049](/kb/rules/e-acc-struct-1/#e-acc-struct-049)). This export reads the accounts without applying permissions; the caller checks permission on the source company.
 
 **Conditions**
 
@@ -1483,7 +1473,7 @@ Read all company accounts ordered by left then right boundary. Starting at blank
 
 - A repeated sibling title overwrites the previous subtree. The recursive filter rescans the full list.
 
-**Evidence** [chart_of_accounts.py L174–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L174-L197) `get_account_tree_from_existing_company`; [chart_of_accounts.py L200–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L200-L228) `build_account_tree`
+**Evidence** [chart_of_accounts.py L174–197](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L174-L197) `get_account_tree_from_existing_company`; [chart_of_accounts.py L200–228](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L200-L228) `build_account_tree`; [chart_of_accounts.py L104–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L104-L107) `get_chart`; [chart_of_accounts.py L51–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L51-L53) `create_charts._import_accounts`; [chart_of_accounts.py L285–295](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L285-L295) `get_chart_metadata_fields`
 
 ---
 
@@ -1508,6 +1498,8 @@ Recursively collect every nonmetadata chart key without restricting account type
 **Edge cases**
 
 - A missing chart returns false.
+- No caller of this whitelisted method was found in the application code.
+- Only titles are compared, so an account number never matches.
 
 **Evidence** [chart_of_accounts.py L231–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L231-L237) `validate_bank_account`; [chart_of_accounts.py L238–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L238-L243) `validate_bank_account._get_account_names`; [chart_of_accounts.py L245–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L245-L247) `validate_bank_account`
 
@@ -1519,7 +1511,7 @@ Recursively collect every nonmetadata chart key without restricting account type
 
 `integration` · trigger `api:erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.build_tree_from_json` · applies to Account · confidence high
 
-Use supplied chart data when truthy, otherwise resolve the template. Return nothing for an empty result. Visit nonmetadata nodes parent first, using `account_name` in importer mode or the mapping key otherwise. Prefix a truthy number after trimming it with a spaced hyphen separator. Return the display value, parent display value or null and expandability from group detection for each node.
+Use supplied chart data when truthy, otherwise resolve the template. Return nothing for an empty result. Visit nonmetadata nodes parent first, using `account_name` in importer mode or the mapping key otherwise. Prefix a truthy number after trimming it with a spaced hyphen separator. Return the display value, parent display value or null and expandability from group detection for each node. The importer preview and the generic chart preview method call it, and each then keeps only the nodes whose parent value equals the requested node.
 
 **Conditions**
 
@@ -1534,7 +1526,11 @@ Use supplied chart data when truthy, otherwise resolve the template. Return noth
 4. Prefix a truthy number after trimming it with a spaced hyphen separator.
 5. Return the display value, parent display value or null and expandability from group detection for each node.
 
-**Evidence** [chart_of_accounts.py L250–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L250-L260) `build_tree_from_json`; [chart_of_accounts.py L261–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L261-L279) `build_tree_from_json._import_accounts`; [chart_of_accounts.py L281–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L281-L282) `build_tree_from_json`
+**Edge cases**
+
+- Because nodes are linked by display value, two nodes with the same display value in different branches share their children in the preview.
+
+**Evidence** [chart_of_accounts.py L250–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L250-L260) `build_tree_from_json`; [chart_of_accounts.py L261–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L261-L279) `build_tree_from_json._import_accounts`; [chart_of_accounts.py L281–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L281-L282) `build_tree_from_json`; [chart_of_accounts_importer.py L187–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L187-L195) `get_coa`; [utils.py L1779–1785](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1779-L1785) `get_coa`
 
 ---
 
@@ -1784,7 +1780,7 @@ Saving with an attachment calls `get_coa` in validation mode. Require importer p
 
 `validation` · trigger `called-by:generate_data_from_rows` · applies to Chart of Accounts Importer · confidence high
 
-Read CSV from the full path or use the corresponding Excel content reader. Drop rows where every stringified cell trims to empty. Check data rows before the header, requiring eight columns throughout. Dictionary mode maps scrubbed header strings to values. Positional mode replaces both parent title and parent number from the row's own title and number whenever the parent title is missing, leaving other rows unchanged.
+A CSV upload is read from its full path with the standard comma separated reader, and an xlsx or xls upload is read from the file content with the matching Excel reader. Rows whose stringified cells all trim to empty are dropped. The data rows are checked before the header row, and every row must have eight columns. In dictionary mode, used for account validation, each data row becomes a mapping from the header text, lower-cased with spaces and hyphens turned into underscores, to the cell, so the columns are found by their header names. In positional mode, used for tree building, the rows stay as lists, and a row whose parent account cell is empty receives its own account name and account number as parent name and parent number; other rows are left unchanged.
 
 **Conditions**
 
@@ -1801,10 +1797,17 @@ Read CSV from the full path or use the corresponding Excel content reader. Drop 
 
 **Refused when**
 
-- No remaining data prompts a blank file error.
-- Any row of the wrong width prompts comparison with the supplied template.
+- A file with no data row left (including a header-only file) is refused as blank.
+- Any row without exactly eight columns is refused, with a request to compare the file with the standard template.
+- In account validation, a row with no value under the header that maps to `account_name` is refused and the user is asked to enter an account name.
+- In account validation, a header that lacks the parent account column (`parent_account`) is refused and the user is told to add it or use the template.
 
-**Evidence** [chart_of_accounts_importer.py L44–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L44-L54) `validate_columns`; [chart_of_accounts_importer.py L131–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L131-L136) `generate_data_from_csv`; [chart_of_accounts_importer.py L139–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L139-L147) `generate_data_from_excel`; [chart_of_accounts_importer.py L150–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L150-L166) `generate_data_from_rows`
+**Edge cases**
+
+- With two equal header texts the later column supplies the value in dictionary mode.
+- Renaming the account name or parent account header makes validation refuse the file even though the column positions are right.
+
+**Evidence** [chart_of_accounts_importer.py L44–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L44-L54) `validate_columns`; [chart_of_accounts_importer.py L131–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L131-L136) `generate_data_from_csv`; [chart_of_accounts_importer.py L139–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L139-L147) `generate_data_from_excel`; [chart_of_accounts_importer.py L150–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L150-L166) `generate_data_from_rows`; [chart_of_accounts_importer.py L377–388](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L377-L388) `validate_accounts`; [__init__.py L863–865](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L863-L865) `scrub`
 
 ---
 
@@ -1812,7 +1815,7 @@ Read CSV from the full path or use the corresponding Excel content reader. Drop 
 
 ### E-ACC-STRUCT-070 · Authorize chart replacement
 
-`permission` · trigger `api:erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer.validate_company` · applies to Chart of Accounts Importer · confidence high
+`permission` · trigger `api:erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer.validate_company; called-by:import_coa` · applies to Chart of Accounts Importer · confidence high
 
 Require importer access. Refuse child companies unless `allow_account_creation_against_child_company` is enabled. Look for any company general ledger row, including cancelled entries. Finally compare the company account count with a permission-filtered count.
 
@@ -1840,7 +1843,7 @@ Require importer access. Refuse child companies unless `allow_account_creation_a
 - Existing transactions prevent chart replacement.
 - Unequal counts prevent removal because the user lacks access to some accounts.
 
-**Evidence** [chart_of_accounts_importer.py L57–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L57-L79) `validate_company`; [chart_of_accounts_importer.py L487–501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L487-L501) `validate_user_perms`
+**Evidence** [chart_of_accounts_importer.py L57–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L57-L79) `validate_company`; [chart_of_accounts_importer.py L487–501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L487-L501) `validate_user_perms`; [chart_of_accounts_importer.py L101–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L101-L101) `import_coa`
 
 ---
 
@@ -1854,8 +1857,8 @@ Require Accounts Manager and company write access. Resolve and validate the file
 
 **Conditions**
 
-- Require Accounts Manager and company write access.
-- Resolve and validate the file, reread positional rows, check width and build the forest before checking company eligibility.
+- The caller has the Accounts Manager role and write permission on the company.
+- The uploaded file, its columns and the company pass their checks before any data is removed.
 
 **Steps**
 
@@ -1882,7 +1885,7 @@ Require Accounts Manager and company write access. Resolve and validate the file
 
 `permission` · trigger `called-by:get_file` · applies to Chart of Accounts Importer · confidence high
 
-Resolve the file by URL and strip leading dots from its extension. Accept only csv, xlsx or xls and return the file document with that extension.
+The uploaded file is looked up by its URL, and only a File record that the current user can download is returned. The extension is taken from the stored file name with its leading dot removed, and it must be exactly csv, xlsx or xls; the comparison is case sensitive. The File record and the extension are returned.
 
 **Conditions**
 
@@ -1890,10 +1893,10 @@ Resolve the file by URL and strip leading dots from its extension. Accept only c
 
 **Refused when**
 
-- An unresolved URL raises a permission error.
-- Another extension prompts use of CSV or Excel.
+- No downloadable File record matches the URL; a permission error is raised.
+- Any other extension, including upper-case spellings, is refused with a request to use CSV or Excel.
 
-**Evidence** [chart_of_accounts_importer.py L112–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L112-L128) `get_file`
+**Evidence** [chart_of_accounts_importer.py L112–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L112-L128) `get_file`; [utils.py L485–498](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/file/utils.py#L485-L498) `find_file_by_url`; [file.py L1024–1026](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/file/file.py#L1024-L1026) `File.get_extension`
 
 ---
 
@@ -1903,7 +1906,7 @@ Resolve the file by URL and strip leading dots from its extension. Accept only c
 
 `validation` · trigger `called-by:build_forest` · applies to Chart of Accounts Importer · confidence high
 
-Check row widths and number data rows starting at 2. Read title, parent title, number, parent number, group flag, type, root type and currency in order. Prefix titles with their respective trimmed numbers and a spaced hyphen if supplied. Key parent links and metadata by the resulting title, retaining the unprefixed title, populated metadata and the original group flag only if its integer value equals 1. Later duplicate keys replace earlier values.
+The importer first checks that every row has eight columns, then reads them in the order account name, parent account, account number, parent account number, group flag, account type, root type and account currency, numbering rows from 2. A non-empty account number is trimmed and prefixed to the title with a spaced hyphen, and a non-empty parent account number is likewise prefixed to the parent title. The resulting title is the key for the parent link and for the node, which keeps the unprefixed name, the number, the group flag only when its integer value is 1, and the account type, root type and currency when filled. A later row with the same key replaces the earlier one.
 
 **Conditions**
 
@@ -1920,9 +1923,15 @@ Check row widths and number data rows starting at 2. Read title, parent title, n
 
 **Refused when**
 
-- After scanning, report each row with a missing account title and reject the file.
+- A row does not have eight columns or there is no data row.
+- After all rows are read, every row without an account name is listed and the file is rejected.
 
-**Evidence** [chart_of_accounts_importer.py L200–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L200-L215) `build_forest`; [chart_of_accounts_importer.py L236–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L236-L279) `build_forest`
+**Edge cases**
+
+- A parent given by title without its number does not match a numbered parent and is later reported as a missing parent.
+- Matching is on the exact prefixed title, so differences in case or spaces in the titles break the link.
+
+**Evidence** [chart_of_accounts_importer.py L200–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L200-L215) `build_forest`; [chart_of_accounts_importer.py L236–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L236-L279) `build_forest`; [chart_of_accounts_importer.py L215–215](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L215-L215) `build_forest`
 
 ---
 
@@ -2020,11 +2029,7 @@ Write columns for account name, parent account, account number, parent account n
 
 `validation` · trigger `called-by:validate_accounts` · applies to Chart of Accounts Importer · confidence high
 
-Read dictionary rows and retain the first occurrence of each raw title for root validation. If a supplied parent is already indexed, mark that indexed row as a group. Later parents are not revisited by this pass.
-
-**Conditions**
-
-- If a supplied parent is already indexed, mark that indexed row as a group.
+Account validation reads the file a second time by header name. Every row must have a value under the account name header, and the parent account column must exist. Only the first row of each raw account name is kept for the root checks. When a row names a parent that already appeared earlier, that kept parent row is marked as a group, but this mark is not used when the account tree is built.
 
 **Steps**
 
@@ -2037,7 +2042,12 @@ Read dictionary rows and retain the first occurrence of each raw title for root 
 - A missing account name on any row requires a name on every row.
 - An absent parent column prompts adding the header or downloading the template.
 
-**Evidence** [chart_of_accounts_importer.py L371–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L371-L392) `validate_accounts`
+**Edge cases**
+
+- A later row repeating an earlier account name is left out of the root checks.
+- Validation looks at header names while the tree builder looks at column positions.
+
+**Evidence** [chart_of_accounts_importer.py L371–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L371-L392) `validate_accounts`; [chart_of_accounts_importer.py L392–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L392-L392) `validate_accounts`
 
 ---
 
@@ -2087,19 +2097,25 @@ Treat rows without a parent as roots. Collect missing or invalid classifications
 - A named root without a type requires one.
 - An unsupported named root classification prompts selection from the permitted set.
 
+**Edge cases**
+
+- A row whose parent column repeats its own name counts as a root when the tree is built but not in this check, because this check treats only rows with an empty parent column as roots.
+- A root row without an account name is not reported for its root type.
+- A missing root class is reported before the collected per-account errors.
+
 **Evidence** [chart_of_accounts_importer.py L409–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L409-L428) `validate_root`; [chart_of_accounts_importer.py L431–437](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L431-L437) `validate_missing_roots`; [chart_of_accounts_importer.py L440–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L440-L441) `get_root_types`
 
 ---
 
 <a id="e-acc-struct-080"></a>
 
-### E-ACC-STRUCT-080 · Map a root to its report
+### E-ACC-STRUCT-080 · Report type mapping helper is not used
 
-`defaulting` · trigger `called-by:get_report_type` · applies to Chart of Accounts Importer · confidence high
+`defaulting` · trigger `none found: no caller of get_report_type in the application` · applies to Chart of Accounts Importer · confidence high
 
-For Asset, Liability and Equity return Balance Sheet. Every other input returns Profit and Loss.
+The helper `get_report_type` returns Balance Sheet for the root types Asset, Liability and Equity and Profit and Loss for every other input. No caller of it was found. The report type of imported accounts is derived by the same mapping inside the chart creation routine.
 
-**Evidence** [chart_of_accounts_importer.py L444–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L444-L448) `get_report_type`
+**Evidence** [chart_of_accounts_importer.py L444–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L444-L448) `get_report_type`; [chart_of_accounts.py L33–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py#L33-L37) `create_charts`
 
 ---
 
@@ -2109,7 +2125,7 @@ For Asset, Liability and Equity return Balance Sheet. Every other input returns 
 
 `state` · trigger `called-by:import_coa` · applies to Chart of Accounts Importer · confidence high
 
-Blank every Company field linked to Account. Delete company sales and purchase tax templates bypassing permissions. Directly delete Party Account, Mode of Payment Account and Tax Withholding Account rows for the company. Delete company accounts through document deletion in descending left boundary order so children go first.
+Before the new chart is created, every Company field that links to Account is set to an empty string. All sales and purchase tax templates of the company are deleted ignoring permissions. The Party Account, Mode of Payment Account and Tax Withholding Account rows of the company are removed directly from the database. Finally the company accounts are deleted one by one through normal document deletion, in descending order of the tree left bound so that children go before parents.
 
 **Steps**
 
@@ -2117,6 +2133,14 @@ Blank every Company field linked to Account. Delete company sales and purchase t
 2. Delete company sales and purchase tax templates bypassing permissions.
 3. Directly delete Party Account, Mode of Payment Account and Tax Withholding Account rows for the company.
 4. Delete company accounts through document deletion in descending left boundary order so children go first.
+
+**Refused when**
+
+- An account deletion that the normal document deletion rejects stops the import.
+
+**Porting notes**
+
+- The code commits nothing between deletion and creation, so a failure relies on the request transaction to restore the old chart.
 
 **Evidence** [chart_of_accounts_importer.py L469–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L469-L484) `unset_existing_data`
 
@@ -2130,7 +2154,7 @@ Blank every Company field linked to Account. Delete company sales and purchase t
 
 `defaulting` · trigger `called-by:import_coa` · applies to Chart of Accounts Importer · confidence high
 
-Select one company ledger each of type Receivable and Payable in `default_currency` and one Service Received But Not Billed ledger without a currency filter for the provisional default. Save the company with these results and enable `update_default_account` before calling its default setter. Only if a cash default exists call the mode of payment setter. Install country fixtures then request default tax template creation.
+After the chart is created, the company is reloaded and three defaults are set: the first ledger (non-group) account of type Receivable in the company `default_currency`, the first of type Payable in that currency, and the first of type Service Received But Not Billed in any currency. The company is saved, `update_default_account` is switched on and the company routine `set_default_accounts` fills its other defaults. When a default cash account results, the mode of payment account is set. Country fixtures are then installed and the default tax template is created.
 
 **Conditions**
 
@@ -2149,6 +2173,10 @@ Select one company ledger each of type Receivable and Payable in `default_curren
 
 - Company `default_currency` restricts both party defaults.
 
+**Edge cases**
+
+- When no matching account exists the corresponding default is left empty.
+
 **Porting notes**
 
 - No ordering is specified for multiple candidates.
@@ -2163,20 +2191,11 @@ Select one company ledger each of type Receivable and Payable in `default_curren
 
 `state` · trigger `client` · applies to Chart of Accounts Importer · confidence high
 
-Clear company and file on load and disable ordinary saving. Require company while blank, hide the upload section until selected and validate a selected company by GET. When an attachment exists build and open the preview and offer import with file and company. Successful import changes the action to a reload reset. Removing the file clears the indicator and preview contents.
+Clear company and file on load and disable ordinary saving. Require company while blank, hide the upload section until selected and validate a selected company by GET. When an attachment exists build and open the preview and offer import with file and company. Successful import changes the action to a reload reset. Removing the file clears the indicator and preview contents. After a successful import the form shows an Import Successful indicator. The attachment block is hidden while no company is chosen, and the preview block stays hidden until the preview area has content.
 
 **Conditions**
 
-- Require company while blank, hide the upload section until selected and validate a selected company by GET.
-- When an attachment exists build and open the preview and offer import with file and company.
-
-**Steps**
-
-1. Clear company and file on load and disable ordinary saving.
-2. Require company while blank, hide the upload section until selected and validate a selected company by GET.
-3. When an attachment exists build and open the preview and offer import with file and company.
-4. Successful import changes the action to a reload reset.
-5. Removing the file clears the indicator and preview contents.
+- The behaviour exists only in the browser form.
 
 **Evidence** [chart_of_accounts_importer.js L1–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js#L1-L29) `<module>`; [chart_of_accounts_importer.js L100–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js#L100-L150) `<module>`
 
@@ -2192,13 +2211,13 @@ Require Excel or CSV, sample or blank and the hidden company defaulted from the 
 
 **Conditions**
 
-- Require Excel or CSV, sample or blank and the hidden company defaulted from the form.
+- A company has been chosen, because the button is shown only then.
 
 **Refused when**
 
 - Missing template choice stops download and requests a template type.
 
-**Evidence** [chart_of_accounts_importer.js L31–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js#L31-L98) `<module>`
+**Evidence** [chart_of_accounts_importer.js L31–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js#L31-L98) `<module>`; [chart_of_accounts_importer.json L42–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L42-L47) `<module>`
 
 ---
 
@@ -2212,8 +2231,7 @@ Build a read-only tree via `get_coa`. Only when expansion state and filtering he
 
 **Conditions**
 
-- Build a read-only tree via `get_coa`.
-- Only when expansion state and filtering helpers exist, debounce searches by 300 milliseconds, deep load on the first nonempty search and suppress stale input.
+- A file is attached to the importer form.
 
 **Steps**
 
@@ -2221,29 +2239,32 @@ Build a read-only tree via `get_coa`. Only when expansion state and filtering he
 2. Only when expansion state and filtering helpers exist, debounce searches by 300 milliseconds, deep load on the first nonempty search and suppress stale input.
 3. Enable expansion on collapsed or partial trees and collapse on expanded or partial trees.
 
+**Edge cases**
+
+- The preview sends `file_type` from the form, but the importer definition cited by [E-ACC-STRUCT-323](/kb/rules/e-acc-struct-3/#e-acc-struct-323) declares no such field, so no value is supplied.
+
 **Evidence** [chart_of_accounts_importer.js L152–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js#L152-L248) `<module>`
 
 ---
 
 <a id="e-acc-struct-086"></a>
 
-### E-ACC-STRUCT-086 · Derive dimension identity
+### E-ACC-STRUCT-086 · Derive dimension label and field name on creation
 
 `defaulting` · trigger `before_insert` · applies to Accounting Dimension · confidence high
 
-Default an empty label to the reference document type as text. If the field name is missing, apply framework scrubbing to the resulting label. Preserve populated values.
+Before a new Accounting Dimension is inserted, an empty `label` is set to the reference document type (`document_type`) as text, and an empty `fieldname` is then set to the label with spaces and hyphens replaced by underscores and all letters lower-cased. Values the user supplied are kept as they are. The derivation runs only on insert, so later edits of the label do not recompute the field name.
 
 **Conditions**
 
-- If the field name is missing, apply framework scrubbing to the resulting label.
+- The record is being inserted.
 
 **Steps**
 
-1. Default an empty label to the reference document type as text.
-2. If the field name is missing, apply framework scrubbing to the resulting label.
-3. Preserve populated values.
+1. Fill the label from the reference type when empty.
+2. Fill the field name from the label when empty.
 
-**Evidence** [accounting_dimension.py L41–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L41-L42) `AccountingDimension.before_insert`; [accounting_dimension.py L134–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L134-L139) `AccountingDimension.set_fieldname_and_label`
+**Evidence** [accounting_dimension.py L41–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L41-L42) `AccountingDimension.before_insert`; [accounting_dimension.py L134–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L134-L139) `AccountingDimension.set_fieldname_and_label`; [__init__.py L863–865](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L863-L865) `scrub`
 
 ---
 
@@ -2337,12 +2358,11 @@ Track every company encountered in `dimension_defaults` in row order, including 
 
 `automation` · trigger `on_update` · applies to Accounting Dimension · confidence high
 
-Clear the document cache first. In tests create fields immediately, otherwise queue creation on the long queue after commit. Refresh filter options immediately after this dispatch.
+After every insert or save of an Accounting Dimension, the document cache is cleared first. The dimension fields are then created on the target document types, immediately in test runs and otherwise by a job on the long queue that starts after the database commit. The choices of Accounting Dimension Filter are refreshed immediately in the same request. The `disabled` flag is not consulted, so saving a disabled dimension also creates any missing fields.
 
 **Conditions**
 
-- In tests create fields immediately, otherwise queue creation on the long queue after commit.
-- Refresh filter options immediately after this dispatch.
+- The document has been inserted or saved.
 
 **Steps**
 
@@ -2362,9 +2382,13 @@ Clear the document cache first. In tests create fields immediately, otherwise qu
 
 `integration` · trigger `called-by:get_doctypes_with_dimensions` · applies to Accounting Dimension · confidence high
 
-Read the `accounting_dimension_doctypes` hook across applications. The application contributes GL Entry, Payment Ledger Entry, Sales Invoice, Purchase Invoice, Payment Entry, Asset, Stock Entry, Budget, Delivery Note, Sales Invoice Item, Purchase Invoice Item, Purchase Order Item, Sales Order Item, Journal Entry Account, Journal Entry Template Account, Material Request Item, Request for Quotation Item, Delivery Note Item, Purchase Receipt Item, Stock Entry Detail, Payment Entry Deduction, Sales Taxes and Charges, Purchase Taxes and Charges, Shipping Rule, Landed Cost Item, Landed Cost Taxes and Charges, Asset Value Adjustment, Asset Repair, Asset Capitalization, Loyalty Program, Stock Reconciliation, POS Profile, Opening Invoice Creation Tool, Opening Invoice Creation Tool Item, Subscription, Subscription Plan, POS Invoice, POS Invoice Item, Purchase Order, Purchase Receipt, Sales Order, Subcontracting Order, Subcontracting Order Item, Subcontracting Receipt, Subcontracting Receipt Item, Account Closing Balance, Supplier Quotation, Supplier Quotation Item, Payment Reconciliation, Payment Reconciliation Allocation, Payment Request, Asset Movement Item, Asset Depreciation Schedule, Advance Taxes and Charges.
+The document types that receive dimension fields are read from the `accounting_dimension_doctypes` hook of all installed applications. ERPNext contributes GL Entry, Payment Ledger Entry, Sales Invoice, Purchase Invoice, Payment Entry, Asset, Stock Entry, Budget, Delivery Note, Sales Invoice Item, Purchase Invoice Item, Purchase Order Item, Sales Order Item, Journal Entry Account, Journal Entry Template Account, Material Request Item, Request for Quotation Item, Delivery Note Item, Purchase Receipt Item, Stock Entry Detail, Payment Entry Deduction, Sales Taxes and Charges, Purchase Taxes and Charges, Shipping Rule, Landed Cost Item, Landed Cost Taxes and Charges, Asset Value Adjustment, Asset Repair, Asset Capitalization, Loyalty Program, Stock Reconciliation, POS Profile, Opening Invoice Creation Tool, Opening Invoice Creation Tool Item, Subscription, Subscription Plan, POS Invoice, POS Invoice Item, Purchase Order, Purchase Receipt, Sales Order, Subcontracting Order, Subcontracting Order Item, Subcontracting Receipt, Subcontracting Receipt Item, Account Closing Balance, Supplier Quotation, Supplier Quotation Item, Payment Reconciliation, Payment Reconciliation Allocation, Payment Request, Asset Movement Item, Asset Depreciation Schedule and Advance Taxes and Charges. Other applications such as HRMS, Lending and India Compliance append their own types through the same hook.
 
-**Evidence** [accounting_dimension.py L297–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L297-L298) `get_doctypes_with_dimensions`; [hooks.py L645–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L645-L700) `<module>`
+**Edge cases**
+
+- The Journal Entry header is not in the list; only its account rows are.
+
+**Evidence** [accounting_dimension.py L297–298](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L297-L298) `get_doctypes_with_dimensions`; [hooks.py L645–700](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L645-L700) `<module>`; [hooks.py L222–224](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/hooks.py#L222-L224) `<module>`; [hooks.py L294–296](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L294-L296) `<module>`; [hooks.py L460–462](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/hooks.py#L460-L462) `<module>`
 
 ---
 
@@ -2372,9 +2396,9 @@ Read the `accounting_dimension_doctypes` hook across applications. The applicati
 
 ### E-ACC-STRUCT-092 · Create missing links
 
-`automation` · trigger `called-by:on_update` · applies to Accounting Dimension · confidence high
+`automation` · trigger `called-by:AccountingDimension.on_update; called-by setup code of other applications and data patches with an explicit list of document types` · applies to Accounting Dimension · confidence high
 
-A missing or empty target list falls back to hooked types. For each target use fresh metadata and skip existing names. Give the Administrator-owned Link the dimension name, label and reference type. Place it after `dimension_col_break` if the enabled count plus one is even, otherwise after `accounting_dimensions_section`. Enable `allow_on_submit` only for repostable types including their child types. Use special Budget creation or ordinary custom field creation bypassing validation. Publish progress and clear each target cache even for a skipped field.
+The field creation job takes the document types passed by its caller, or all hooked dimension types when the list is missing or empty. For each type it builds a Link field with the dimension `fieldname`, `label` and reference type, owned by Administrator. The field is placed after `dimension_col_break` when the number of enabled dimensions plus one is even, and after `accounting_dimensions_section` otherwise. `allow_on_submit` is 1 only for types listed in the Repost Allowed Types records and their child table types. A type that already has a field of this name, standard or custom, gets no new field. Budget uses its own routine; other types get a custom field created with validation skipped. Progress is published and the type cache is cleared for every target, including skipped ones.
 
 **Conditions**
 
@@ -2392,15 +2416,19 @@ A missing or empty target list falls back to hooked types. For each target use f
 6. Use special Budget creation or ordinary custom field creation bypassing validation.
 7. Publish progress and clear each target cache even for a skipped field.
 
+**Settings**
+
+- Repost Allowed Types records (maintained through Accounts Settings `repost_allowed_types`) decide which new dimension fields stay editable after submission.
+
 **Edge cases**
 
-- A missing or empty target list falls back to hooked types.
+- When an existing field is reused, its own label, type and options are not changed.
 
 **Formula**
 
 Progress percent equals processed targets times 100 divided by total targets.
 
-**Evidence** [accounting_dimension.py L142–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L142-L176) `make_dimension_in_accounting_doctypes`
+**Evidence** [accounting_dimension.py L142–176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L142-L176) `make_dimension_in_accounting_doctypes`; [repost_accounting_ledger.py L443–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L443-L457) `get_allowed_types_from_settings`; [__init__.py L76–85](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L76-L85) `create_accounting_dimension_fields`; [accounts_settings.py L210–213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L210-L213) `AccountsSettings.update_property_for_accounting_dimension`
 
 **Tests cited** `TestAccountingDimension.test_dimension_lookups_refresh_after_changes`
 
@@ -2427,7 +2455,11 @@ Place the Budget link after `cost_center` and display it only when `budget_again
 
 **Edge cases**
 
-- Otherwise insert a text options setter ignoring permissions with blank, Cost Center, Project and the reference in order.
+- When no options override exists yet, one is inserted ignoring permissions with a blank line, Cost Center, Project and the reference type in that order.
+
+**Porting notes**
+
+- When an override exists the reference type is appended without checking whether it is already listed.
 
 **Evidence** [accounting_dimension.py L179–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L179-L208) `add_dimension_to_budget_doctype`
 
@@ -2439,7 +2471,7 @@ Place the Budget link after `cost_center` and display it only when `budget_again
 
 `automation` · trigger `on_trash` · applies to Accounting Dimension · confidence high
 
-Delete immediately in tests, otherwise enqueue after commit on the long queue. Directly delete target Custom Fields and Property Setters by field name. Read the Budget options setter, skip its first three entries, remove one matching type if present and restore the blank, Cost Center and Project prefix. Delete all matching dimension filters ignoring permissions, refresh choices excluding this type and clear each target cache.
+When an Accounting Dimension is deleted, a cleanup job runs, immediately in test runs and otherwise on the long queue after commit. For all hooked dimension types it directly deletes every Custom Field with the dimension `fieldname` and every Property Setter on that field name. It reads the Budget options override of `budget_against`, discards its first three lines, removes the reference type once if present and writes the list back behind the blank, Cost Center and Project prefix. It then deletes every Accounting Dimension Filter for the reference type ignoring permissions, refreshes the filter choices without this type and clears the cache of each target type.
 
 **Conditions**
 
@@ -2448,14 +2480,20 @@ Delete immediately in tests, otherwise enqueue after commit on the long queue. D
 
 **Steps**
 
-1. Delete immediately in tests, otherwise enqueue after commit on the long queue.
-2. Directly delete target Custom Fields and Property Setters by field name.
-3. Read the Budget options setter, skip its first three entries, remove one matching type if present and restore the blank, Cost Center and Project prefix.
-4. Delete all matching dimension filters ignoring permissions, refresh choices excluding this type and clear each target cache.
+1. Delete the custom fields by field name and target type.
+2. Delete the property setters by field name and target type.
+3. Rewrite the Budget options.
+4. Delete the dimension filters.
+5. Refresh the filter choices and clear caches.
+
+**Edge cases**
+
+- A custom field of the same name that existed before the dimension was defined, and was reused by it, is deleted too.
+- The Budget options override is loaded without an existence check, so the job fails when the override is absent.
 
 **Porting notes**
 
-- Cleanup assumes the Budget setter exists and does not check field ownership.
+- The custom field rows are removed by direct SQL, so no per-field deletion events run; values already stored in the columns are not touched by this code.
 
 **Evidence** [accounting_dimension.py L128–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L128-L132) `AccountingDimension.on_trash`; [accounting_dimension.py L211–247](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L211-L247) `delete_accounting_dimension`
 
@@ -2467,7 +2505,7 @@ Delete immediately in tests, otherwise enqueue after commit on the long queue. D
 
 ### E-ACC-STRUCT-095 · Refresh filter choices
 
-`state` · trigger `called-by:update_dimension_filter_options` · applies to Accounting Dimension · confidence high
+`state` · trigger `called-by:AccountingDimension.on_update and delete_accounting_dimension` · applies to Accounting Dimension · confidence high
 
 List reference types by creation order including disabled dimensions, omitting a supplied exclusion. Prefix blank, Cost Center and Project. Write newline-separated text options for `accounting_dimension` only if metadata differs.
 
@@ -2493,12 +2531,11 @@ List reference types by creation order including disabled dimensions, omitting a
 
 `permission` · trigger `api:erpnext.accounts.doctype.accounting_dimension.accounting_dimension.disable_dimension` · applies to Accounting Dimension · confidence high
 
-Require dimension write permission on POST. Run inline in tests and enqueue otherwise. Decode the supplied JSON and set `read_only` to 1 for a truthy disabled flag and 0 otherwise. Save matching custom fields by target and supplied field name and clear each target cache even without a match.
+The Enable or Disable button calls a POST method that requires write permission on Accounting Dimension and then runs the toggle, immediately in test runs and otherwise as a background job. The toggle reads the dimension record sent by the browser, not the stored one. When its `disabled` value is truthy the matching custom fields are set to `read_only` 1, otherwise 0. For every hooked dimension type the Custom Field whose `fieldname` equals the supplied one is loaded and saved through the normal save, and the type cache is cleared whether or not a field was found. The method itself does not change the `disabled` flag of the dimension; the form saves that afterwards.
 
 **Conditions**
 
-- Require dimension write permission on POST.
-- Save matching custom fields by target and supplied field name and clear each target cache even without a match.
+- The caller has write permission on Accounting Dimension.
 
 **Steps**
 
@@ -2511,11 +2548,16 @@ Require dimension write permission on POST. Run inline in tests and enqueue othe
 
 - Missing write permission blocks the site-wide change.
 
+**Edge cases**
+
+- The field name comes from the request, so whatever custom field of that name exists on a dimension type is toggled.
+- Fields are not created or removed by disabling.
+
 **Porting notes**
 
-- The worker uses the supplied field name and disabled flag.
+- The custom field save does not skip permission checks, and the queued job is not held back until commit.
 
-**Evidence** [accounting_dimension.py L266–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L266-L274) `disable_dimension`; [accounting_dimension.py L277–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L277-L294) `toggle_disabling`
+**Evidence** [accounting_dimension.py L266–274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L266-L274) `disable_dimension`; [accounting_dimension.py L277–294](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L277-L294) `toggle_disabling`; [accounting_dimension.js L43–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.js#L43-L56) `<module>`
 
 ---
 
@@ -2541,29 +2583,33 @@ Cache label, field name, disabled flag and reference type for enabled dimensions
 
 ### E-ACC-STRUCT-098 · Enforce company dimension requirements
 
-`validation` · trigger `called-by:validate_dimensions_for_pl_and_bs` · applies to Accounting Dimension, Accounting Dimension Detail · confidence high
+`validation` · trigger `called-by:GLEntry.on_update and PaymentLedgerEntry.on_update` · applies to Accounting Dimension, Accounting Dimension Detail · confidence high
 
-Join enabled dimensions to details by parent. Cache labels, disabled flags, field names, defaults, companies and both mandatory flags, reusing the result only while both caches reference the same object. Return copies. For uncancelled ledger rows in the matching company, test the flag for the account's report classification. No other company or cancellation triggers the requirement.
+The mandatory dimension list joins each enabled Accounting Dimension to its company detail rows and is cached until either table changes; callers receive copies. When a ledger row is saved, the report type of its account is compared: for a Profit and Loss account every detail of the same company with `mandatory_for_pl` requires the dimension field to be filled, and for a Balance Sheet account every detail with `mandatory_for_bs` does. A General Ledger entry is checked unless it comes from reposting, belongs to a Period Closing Voucher or is a cancellation row. A Payment Ledger entry is checked unless it comes from reposting or is delinked.
 
 **Conditions**
 
-- Cache labels, disabled flags, field names, defaults, companies and both mandatory flags, reusing the result only while both caches reference the same object.
-- The account report, company and corresponding mandatory flag must match, the ledger row must be active and the dimension must be empty for refusal.
+- The dimension is enabled and has a detail row for the company of the ledger row.
+- GL Entry: the `from_repost` flag is off, the voucher type is not Period Closing Voucher and `is_cancelled` is off.
+- Payment Ledger Entry: the `from_repost` flag is off and `delinked` is off.
 
 **Steps**
 
-1. Join enabled dimensions to details by parent.
-2. Cache labels, disabled flags, field names, defaults, companies and both mandatory flags, reusing the result only while both caches reference the same object.
-3. Return copies.
-4. For uncancelled ledger rows in the matching company, test the flag for the account's report classification.
-5. No other company or cancellation triggers the requirement.
+1. Read the report type of the account.
+2. Walk the mandatory list for the matching company.
+3. Refuse the first dimension that is required and empty.
 
 **Refused when**
 
-- A missing dimension with `mandatory_for_pl` enabled on a Profit and Loss account identifies the dimension and account requiring it.
-- A missing dimension with `mandatory_for_bs` enabled on a Balance Sheet account identifies the dimension and account requiring it.
+- A dimension required for a Profit and Loss account is empty; the message names the dimension and the account.
+- A dimension required for a Balance Sheet account is empty; the message names the dimension and the account.
 
-**Evidence** [accounting_dimension.py L318–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L318-L332) `get_checks_for_pl_and_bs_accounts`; [gl_entry.py L183–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L183-L211) `GLEntry.validate_dimensions_for_pl_and_bs`
+**Edge cases**
+
+- Disabled dimensions are never enforced.
+- Companies without a detail row are not restricted.
+
+**Evidence** [accounting_dimension.py L318–332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L318-L332) `get_checks_for_pl_and_bs_accounts`; [gl_entry.py L183–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L183-L211) `GLEntry.validate_dimensions_for_pl_and_bs`; [gl_entry.py L92–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/gl_entry/gl_entry.py#L92-L96) `GLEntry.on_update`; [payment_ledger_entry.py L129–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L129-L155) `PaymentLedgerEntry.validate_dimensions_for_pl_and_bs`; [payment_ledger_entry.py L160–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L160-L167) `PaymentLedgerEntry.on_update`
 
 **Tests cited** `TestAccountingDimension.test_dimension_lookups_refresh_after_changes`, `TestAccountingDimension.test_mandatory`
 
@@ -2573,7 +2619,7 @@ Join enabled dimensions to details by parent. Cache labels, disabled flags, fiel
 
 ### E-ACC-STRUCT-099 · Expand dimension subtrees
 
-`integration` · trigger `called-by:get_dimension_with_children` · applies to Accounting Dimension · confidence high
+`integration` · trigger `called-by: ledger and financial report filtering code, for dimensions whose type is a tree` · applies to Accounting Dimension · confidence high
 
 Treat a single string as one selection. For each selection fetch the tree boundaries and append all names with left boundary at least the selected left and right boundary at most its right, ordered by left boundary. Include the selected node and preserve duplicates across overlapping subtrees.
 
@@ -2583,7 +2629,12 @@ Treat a single string as one selection. For each selection fetch the tree bounda
 2. For each selection fetch the tree boundaries and append all names with left boundary at least the selected left and right boundary at most its right, ordered by left boundary.
 3. Include the selected node and preserve duplicates across overlapping subtrees.
 
-**Evidence** [accounting_dimension.py L335–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L335-L346) `get_dimension_with_children`
+**Edge cases**
+
+- An empty selection list gives an empty result.
+- A selection that is not found yields no tree boundaries and the unpacking of the lookup fails with a runtime error.
+
+**Evidence** [accounting_dimension.py L335–346](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L335-L346) `get_dimension_with_children`; [financial_report_engine.py L776–783](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/financial_report_template/financial_report_engine.py#L776-L783) `FinancialQueryBuilder._apply_standard_filters`
 
 ---
 
@@ -2609,6 +2660,12 @@ Select label, field name and reference for enabled dimensions only. Separately j
 4. For string flags accept only trimmed case-insensitive true.
 5. Return filters and the defaults map.
 
+**Edge cases**
+
+- A detail row without a default still enters the map with an empty value.
+- The appended Cost Center and Project entries carry a field name and reference type but no label.
+- Defaults of disabled dimensions are included even though those dimensions are absent from the filter list.
+
 **Evidence** [accounting_dimension.py L349–382](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L349-L382) `get_dimensions`
 
 **Tests cited** `TestAccountingDimension.test_dimension_lookups_refresh_after_changes`, `TestAccountingDimension.test_client_dimension_defaults_only_for_companies_the_user_can_see`
@@ -2625,7 +2682,7 @@ The method override routes remote `get_dimensions` calls through `get_dimensions
 
 **Conditions**
 
-- Obtain permitted companies with a list query, pass the caller's built-in dimension choice through and return unchanged filters but defaults only for visible companies.
+- The caller can list Company records.
 
 **Refused when**
 
@@ -2641,15 +2698,13 @@ The method override routes remote `get_dimensions` calls through `get_dimensions
 
 ### E-ACC-STRUCT-102 · Backfill a target
 
-`automation` · trigger `called-by:create_accounting_dimensions_for_doctype` · applies to Accounting Dimension · confidence high
+`automation` · trigger `called-by: data patches of ERPNext, HRMS and Lending that add dimension support to a document type` · applies to Accounting Dimension · confidence high
 
-Load all dimensions including disabled ones and return immediately when none exist. For each missing Custom Field by type and name create a Link after `accounting_dimensions_section` using the stored label and reference, bypassing validation. Clear the target cache after processing.
+For one document type, all Accounting Dimensions, enabled or disabled, are loaded; when there are none the routine ends at once. For each dimension that has no Custom Field of its `fieldname` on the type, a Link field is created after `accounting_dimensions_section` with the stored label and reference type, skipping validation. Unlike the job run on saving a dimension, it sets neither owner nor `allow_on_submit`, has no special handling for Budget and looks only at custom fields when testing for an existing field. The type cache is cleared after the loop.
 
 **Conditions**
 
-- Load all dimensions including disabled ones and return immediately when none exist.
-- For each missing Custom Field by type and name create a Link after `accounting_dimensions_section` using the stored label and reference, bypassing validation.
-- Clear the target cache after processing.
+- At least one Accounting Dimension exists.
 
 **Steps**
 
@@ -2657,7 +2712,7 @@ Load all dimensions including disabled ones and return immediately when none exi
 2. For each missing Custom Field by type and name create a Link after `accounting_dimensions_section` using the stored label and reference, bypassing validation.
 3. Clear the target cache after processing.
 
-**Evidence** [accounting_dimension.py L399–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L399-L423) `create_accounting_dimensions_for_doctype`
+**Evidence** [accounting_dimension.py L399–423](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L399-L423) `create_accounting_dimensions_for_doctype`; [create_accounting_dimensions_for_loan_doctypes.py L8–10](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/patches/v15_0/create_accounting_dimensions_for_loan_doctypes.py#L8-L10) `execute`; [create_accounting_dimensions_in_payment_request.py L6–7](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v15_0/create_accounting_dimensions_in_payment_request.py#L6-L7) `execute`; [accounting_dimension.py L154–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L154-L162) `make_dimension_in_accounting_doctypes`
 
 ---
 
@@ -2665,15 +2720,15 @@ Load all dimensions including disabled ones and return immediately when none exi
 
 ### E-ACC-STRUCT-103 · Find a ledger dimension key
 
-`integration` · trigger `called-by:get_dimension_fieldname` · applies to Accounting Dimension · confidence high
+`integration` · trigger `called-by: financial statement reports that group or filter by a dimension` · applies to Accounting Dimension · confidence high
 
-Scrub Cost Center and Project directly. For other references read the configured field name by document type without checking disabled status.
+To find the General Ledger column of a dimension type, Cost Center and Project are converted directly to their lower-case underscore form. For any other type the `fieldname` of the Accounting Dimension that references it is read, whether or not that dimension is disabled. When no dimension references the type the result is empty.
 
 **Conditions**
 
 - For other references read the configured field name by document type without checking disabled status.
 
-**Evidence** [accounting_dimension.py L426–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L426-L433) `get_dimension_fieldname`
+**Evidence** [accounting_dimension.py L426–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L426-L433) `get_dimension_fieldname`; [financial_statements.py L41–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/financial_statements.py#L41-L41) `get_dimension_values`
 
 ---
 
@@ -2683,20 +2738,12 @@ Scrub Cost Center and Project directly. For other references read the configured
 
 `posting` · trigger `called-by:make_gl_entries` · applies to Accounting Dimension, Accounting Dimension Detail · confidence high
 
-For a nonempty noncancellation batch select enabled dimensions flagged for automatic balancing for the first row's company and having more than one distinct value across rows, counting missing values. If none qualify leave the batch unchanged. Otherwise append a copy of every original row per qualifying dimension using its offsetting account and currency. Swap debit and credit and divide each by the qualifying count, using company amounts also for account currency and independently splitting transaction amounts without explicit rounding. Clear party, party type and both against voucher references and identify the dimension in remarks.
+For a nonempty noncancellation batch select enabled dimensions flagged for automatic balancing for the first row's company and having more than one distinct value across rows, counting missing values. If none qualify leave the batch unchanged. Otherwise append a copy of every original row per qualifying dimension using its offsetting account and currency. Swap debit and credit and divide each by the qualifying count, using company amounts also for account currency and independently splitting transaction amounts without explicit rounding. Clear party, party type and both against voucher references and identify the dimension in remarks. Each added row otherwise copies the original, so it keeps the cost center, the dimension values, the voucher and the posting date. Account-currency amounts are set equal to company-currency amounts even when the offsetting account uses another currency. The rows are added before the accounting period and disabled account checks run.
 
 **Conditions**
 
-- If none qualify leave the batch unchanged.
-- Swap debit and credit and divide each by the qualifying count, using company amounts also for account currency and independently splitting transaction amounts without explicit rounding.
-
-**Steps**
-
-1. For a nonempty noncancellation batch select enabled dimensions flagged for automatic balancing for the first row's company and having more than one distinct value across rows, counting missing values.
-2. If none qualify leave the batch unchanged.
-3. Otherwise append a copy of every original row per qualifying dimension using its offsetting account and currency.
-4. Swap debit and credit and divide each by the qualifying count, using company amounts also for account currency and independently splitting transaction amounts without explicit rounding.
-5. Clear party, party type and both against voucher references and identify the dimension in remarks.
+- The batch is nonempty and is not a cancellation.
+- An enabled Accounting Dimension has, for the company of the first row, a detail row with automatic balancing set, and its values differ across the batch.
 
 **Settings**
 
@@ -2728,12 +2775,9 @@ Offset debit equals source credit divided by qualifying count and offset credit 
 
 Exclude core types, Accounting Dimension, Project, Cost Center, Accounting Dimension Detail, Company, child tables and singletons from reference choices. Set label from reference selection and flag an already registered reference. Lowercase labels and replace spaces and hyphens with underscores for the field name. Copy the reference onto added detail rows and restrict offset accounts to company Asset or Liability ledgers.
 
-**Steps**
+**Conditions**
 
-1. Exclude core types, Accounting Dimension, Project, Cost Center, Accounting Dimension Detail, Company, child tables and singletons from reference choices.
-2. Set label from reference selection and flag an already registered reference.
-3. Lowercase labels and replace spaces and hyphens with underscores for the field name.
-4. Copy the reference onto added detail rows and restrict offset accounts to company Asset or Liability ledgers.
+- The behaviour exists only in the browser form.
 
 **Evidence** [accounting_dimension.js L4–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.js#L4-L34) `<module>`; [accounting_dimension.js L62–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.js#L62-L91) `<module>`
 
@@ -2749,13 +2793,7 @@ Only saved dimensions offer reference list navigation and an enable or disable b
 
 **Conditions**
 
-- Only saved dimensions offer reference list navigation and an enable or disable button.
-
-**Steps**
-
-1. Only saved dimensions offer reference list navigation and an enable or disable button.
-2. Subtract the disabled flag from 1 and call `disable_dimension` with the updated form.
-3. Save and announce the new state in the callback.
+- The record is saved.
 
 **Formula**
 
@@ -2791,18 +2829,17 @@ When `apply_restriction_on_values` is off, set `allow_or_restrict` to Restrict a
 
 `validation` · trigger `validate` · applies to Accounting Dimension Filter, Allowed Dimension · confidence high
 
-Use the configured dimension field name or scrub the selected reference if lookup is empty. Compare every account with those of other filters for this reference, including disabled filters and all companies. This query does not compare rows within the current document.
+On validation of an Accounting Dimension Filter, the hidden `fieldname` is set to the field name of the Accounting Dimension for the selected `accounting_dimension`, or to the lower-case underscore form of the selection when there is none, as for Cost Center and Project. Each account in the `accounts` table is then compared with the accounts listed on all other filters of the same dimension, including disabled filters and filters of other companies. Rows within the current document are not compared with each other.
 
 **Conditions**
 
-- Use the configured dimension field name or scrub the selected reference if lookup is empty.
-- Another filter for the same reference already lists the account.
+- Runs on every validation of the filter.
 
 **Steps**
 
-1. Use the configured dimension field name or scrub the selected reference if lookup is empty.
-2. Compare every account with those of other filters for this reference, including disabled filters and all companies.
-3. This query does not compare rows within the current document.
+1. Set the stored field name.
+2. Load the accounts of other filters for this dimension.
+3. Refuse the first account row already listed.
 
 **Refused when**
 
@@ -2816,9 +2853,9 @@ Use the configured dimension field name or scrub the selected reference if looku
 
 ### E-ACC-STRUCT-109 · Build account restrictions
 
-`integration` · trigger `called-by:get_dimension_filter_map` · applies to Accounting Dimension Filter, Allowed Dimension · confidence high
+`integration` · trigger `called-by:save_entries, PaymentLedgerEntry.validate_allowed_dimensions, LandedCostVoucher.validate_mandatory_dimensions and the get_filtered_dimensions link query` · applies to Accounting Dimension Filter, Allowed Dimension · confidence high
 
-Join enabled filters to applicable accounts and left join values so accounts with no values survive. Group by field name and account. Keep mandatory and mode from the first occurrence, appending every truthy dimension value without deduplicating.
+The restriction map is built from all enabled Accounting Dimension Filters joined to their applicable account rows, with allowed dimension values joined optionally so that an account without listed values still has an entry. Entries are keyed by the filter `fieldname` and the account. The mandatory flag of the account row and the allow or restrict mode are taken from the first row seen for a key, and every non-empty dimension value is appended without removing duplicates. The company of the filter is not part of the query or the key.
 
 **Conditions**
 
@@ -2830,7 +2867,7 @@ Join enabled filters to applicable accounts and left join values so accounts wit
 2. Group by field name and account.
 3. Keep mandatory and mode from the first occurrence, appending every truthy dimension value without deduplicating.
 
-**Evidence** [accounting_dimension_filter.py L71–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L71-L99) `get_dimension_filter_map`; [accounting_dimension_filter.py L109–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L109-L115) `build_map`
+**Evidence** [accounting_dimension_filter.py L71–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L71-L99) `get_dimension_filter_map`; [accounting_dimension_filter.py L109–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L109-L115) `build_map`; [general_ledger.py L450–458](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L450-L458) `save_entries`
 
 **Tests cited** `TestAccountingDimensionFilter.test_allowed_dimension_validation`, `TestAccountingDimensionFilter.test_mandatory_dimension_validation`
 
@@ -2840,15 +2877,14 @@ Join enabled filters to applicable accounts and left join values so accounts wit
 
 ### E-ACC-STRUCT-110 · Apply restrictions at posting
 
-`validation` · trigger `called-by:validate_allowed_dimensions` · applies to Accounting Dimension Filter, Allowed Dimension · confidence high
+`validation` · trigger `called-by:save_entries for each General Ledger row and PaymentLedgerEntry.on_update` · applies to Accounting Dimension Filter, Allowed Dimension · confidence high
 
-Only test entries whose account matches the rule. Resolve the translated ledger field label or expand the field name if metadata is missing. Test mandatory presence first. For a supplied value, Allow requires membership and every other mode forbids membership. Optional blanks pass.
+For each restriction whose account equals the account of the ledger row, the label of the dimension field is resolved, falling back to a title-cased form of the field name when the ledger type has no such field. A mandatory restriction refuses an empty value. For a filled value, mode Allow refuses a value not in the list, and any other mode refuses a value that is in the list; an empty value on a non-mandatory restriction passes. General Ledger rows are tested when new rows are saved, including reposted ones. Payment Ledger rows are tested unless they come from reposting or are delinked.
 
 **Conditions**
 
-- Only test entries whose account matches the rule.
-- Resolve the translated ledger field label or expand the field name if metadata is missing.
-- For a supplied value, Allow requires membership and every other mode forbids membership.
+- A restriction exists for the account of the ledger row.
+- Payment Ledger Entry: the `from_repost` flag is off and `delinked` is off.
 
 **Steps**
 
@@ -2860,11 +2896,11 @@ Only test entries whose account matches the rule. Resolve the translated ledger 
 
 **Refused when**
 
-- A missing mandatory dimension identifies the required label and account.
-- An unlisted supplied value in Allow mode is rejected with value, label and account.
-- A listed supplied value outside Allow mode is rejected with value, label and account.
+- A mandatory dimension is empty; the message names the dimension label and the account.
+- In Allow mode the supplied value is not listed; the message names the value, label and account.
+- In Restrict mode the supplied value is listed; the message names the value, label and account.
 
-**Evidence** [accounting_dimension_filter.py L102–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L102-L106) `get_dimension_label`; [general_ledger.py L914–949](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L914-L949) `validate_allowed_dimensions`
+**Evidence** [accounting_dimension_filter.py L102–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L102-L106) `get_dimension_label`; [general_ledger.py L914–949](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L914-L949) `validate_allowed_dimensions`; [general_ledger.py L457–459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L457-L459) `save_entries`; [payment_ledger_entry.py L92–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L92-L127) `PaymentLedgerEntry.validate_allowed_dimensions`; [payment_ledger_entry.py L160–167](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L160-L167) `PaymentLedgerEntry.on_update`; [__init__.py L868–870](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/__init__.py#L868-L870) `unscrub`
 
 **Tests cited** `TestAccountingDimensionFilter.test_allowed_dimension_validation`, `TestAccountingDimensionFilter.test_mandatory_dimension_validation`, `TestAccountingDimensionFilter.test_mandatory_dimension_message_uses_translated_label`, `TestAccountingDimensionFilter.test_invalid_dimension_message_uses_translated_label`, `TestAccountingDimensionFilter.test_message_names_dimension_whose_field_is_missing`
 
@@ -2880,15 +2916,11 @@ Restrict accounts to the form company. On load and reference change restrict dim
 
 **Conditions**
 
-- On load and reference change restrict dimension values to nongroups for trees with `is_group` and to this company when the type has a company field.
+- The behaviour exists only in the browser form.
 
-**Steps**
+**Edge cases**
 
-1. Restrict accounts to the form company.
-2. On load and reference change restrict dimension values to nongroups for trees with `is_group` and to this company when the type has a company field.
-3. Reference changes replace the table with one row and relabel the value column.
-4. New rows inherit the dimension.
-5. Turning off restrictions clears values and selects Restrict.
+- The value filters are rebuilt on form load and when the dimension changes, not when the company changes, so a company changed afterwards leaves the old company filter on dimension values.
 
 **Evidence** [accounting_dimension_filter.js L4–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.js#L4-L84) `<module>`
 
@@ -2967,13 +2999,13 @@ Skip disabled proposals. For other records find another enabled period of the sa
 
 ### E-ACC-STRUCT-115 · Initialize closed types
 
-`defaulting` · trigger `api:erpnext.accounts.doctype.accounting_period.accounting_period.AccountingPeriod.get_doctypes_for_closing` · applies to Accounting Period, Closed Document · confidence medium
+`defaulting` · trigger `before_insert; api:get_doctypes_for_closing called on the form document by the client` · applies to Accounting Period, Closed Document · confidence high
 
-Return every `period_closing_doctypes` hook entry as a document type marked closed. Before insertion, attempt to append these defaults only when `closed_documents` is empty. Leave partially filled lists unchanged.
+The closing defaults are one entry per document type in the `period_closing_doctypes` hook of all installed applications, each marked closed. The form calls this method to fill an empty table. Before insertion the server also tries to append the defaults when `closed_documents` is empty, but it reads each entry with attribute access while the producer returns plain dictionaries, so inserting a period with an empty table fails with a runtime error instead of being filled. A table that already has rows is left unchanged.
 
 **Conditions**
 
-- Before insertion, attempt to append these defaults only when `closed_documents` is empty.
+- The server fallback runs only when `closed_documents` has no rows.
 
 **Steps**
 
@@ -2981,16 +3013,16 @@ Return every `period_closing_doctypes` hook entry as a document type marked clos
 2. Before insertion, attempt to append these defaults only when `closed_documents` is empty.
 3. Leave partially filled lists unchanged.
 
+**Edge cases**
+
+- HRMS adds Payroll Entry to the default list, although the ERPNext validate hook is wired only to the ERPNext list.
+
 **Porting notes**
 
-- The producer constructs plain mappings but the bootstrap consumer reads attributes.
-- The ordinary browser flow supplies the table before insertion. The server-only empty case is not demonstrated by the period tests.
+- An implementation should fill the default rows; the source server fallback cannot succeed.
+- The ordinary browser flow fills the table before insertion.
 
-**Open questions**
-
-- Does inserting with an empty table encounter an attribute error in this runtime?
-
-**Evidence** [accounting_period.py L85–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L85-L95) `AccountingPeriod.get_doctypes_for_closing`; [accounting_period.py L54–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L54-L55) `AccountingPeriod.before_insert`; [accounting_period.py L97–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L97-L106) `AccountingPeriod.bootstrap_doctypes_for_closing`
+**Evidence** [accounting_period.py L85–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L85-L95) `AccountingPeriod.get_doctypes_for_closing`; [accounting_period.py L54–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L54-L55) `AccountingPeriod.before_insert`; [accounting_period.py L97–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L97-L106) `AccountingPeriod.bootstrap_doctypes_for_closing`; [hooks.py L292–292](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L292-L292) `<module>`; [hooks.py L437–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L437-L439) `<module>`; [accounting_period.js L5–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.js#L5-L26) `<module>`
 
 ---
 
@@ -3000,7 +3032,7 @@ Return every `period_closing_doctypes` hook entry as a document type marked clos
 
 `validation` · trigger `validate` · applies to Accounting Period, all hooked transactions · confidence high
 
-The validate hook covers Sales Invoice, Purchase Invoice, Journal Entry, Bank Clearance, Stock Entry, Dunning, Invoice Discounting, Payment Entry, Period Closing Voucher, Process Deferred Accounting, Asset, Asset Capitalization, Asset Repair, Delivery Note, Landed Cost Voucher, Purchase Receipt, Stock Reconciliation, Subcontracting Receipt. Skip Bank Clearance and Asset records classified as Existing Asset. Use `available_for_use_date` for other assets, `completion_date` for Asset Repair and `period_end_date` for Period Closing Voucher. Otherwise use `posting_date`.
+The validate hook covers Sales Invoice, Purchase Invoice, Journal Entry, Bank Clearance, Stock Entry, Dunning, Invoice Discounting, Payment Entry, Period Closing Voucher, Process Deferred Accounting, Asset, Asset Capitalization, Asset Repair, Delivery Note, Landed Cost Voucher, Purchase Receipt, Stock Reconciliation, Subcontracting Receipt. Skip Bank Clearance and Asset records classified as Existing Asset. Use `available_for_use_date` for other assets, `completion_date` for Asset Repair and `period_end_date` for Period Closing Voucher. Otherwise use `posting_date`. The check is wired to the validate event only, so it runs when such a document is saved or submitted and not when it is cancelled. A document whose selected date is empty matches no period and passes.
 
 **Conditions**
 
@@ -3015,7 +3047,8 @@ The validate hook covers Sales Invoice, Purchase Invoice, Journal Entry, Bank Cl
 
 **Edge cases**
 
-- Otherwise use `posting_date`.
+- The list of checked types is the ERPNext list itself; types that other applications add to the hook are not checked by this handler.
+- Cancellation is not blocked here; ledger posting has its own check.
 
 **Evidence** [accounting_period.py L109–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L109-L122) `validate_accounting_period_on_doc_save`; [hooks.py L406–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L406-L425) `<module>`; [hooks.py L437–439](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L437-L439) `<module>`
 
@@ -3065,23 +3098,17 @@ Join enabled company periods to closed child rows for this document type contain
 
 `validation` · trigger `called-by:validate_accounting_period` · applies to Accounting Period, Closed Document · confidence high
 
-Match the first ledger row's company, voucher type and posting date to enabled periods and closed types using inclusive bounds. An authorized user matching the first result's populated exemption passes. No matches also pass.
+Before posting, and again before reversing on cancellation, the company, voucher type and posting date of the first ledger row are matched against enabled Accounting Periods (`disabled` = 0) whose closed-document row for that voucher type is marked closed, with `start_date` and `end_date` inclusive. No match passes. Otherwise only the first matching period is considered: if it names an `exempted_role` that the user holds the batch passes, else the operation is refused with `ClosedAccountingPeriod`. On cancellation the rows tested are the stored uncancelled rows, so the date is the original posting date, not the reversal date.
 
 **Conditions**
 
-- The first row matches a closed type and enabled company period and the caller lacks the applicable exemption.
-
-**Steps**
-
-1. Match the first ledger row's company, voucher type and posting date to enabled periods and closed types using inclusive bounds.
-2. An authorized user matching the first result's populated exemption passes.
-3. No matches also pass.
+- A ledger batch is being posted, or its stored rows are being reversed.
 
 **Refused when**
 
-- An unexempted match refuses accounting entries and identifies the closed period.
+- An unexempted match refuses the creation or cancellation of accounting entries and names the closed period.
 
-**Evidence** [accounting_period.py L30–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L30-L36) `<module>`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `validate_accounting_period`
+**Evidence** [accounting_period.py L30–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L30-L36) `<module>`; [general_ledger.py L47–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L47-L51) `make_gl_entries`; [general_ledger.py L160–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L160-L192) `validate_accounting_period`; [general_ledger.py L742–768](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L742-L768) `make_reverse_gl_entries`
 
 **Tests cited** `TestAccountingPeriod.test_accounting_period_exempted_role`
 
@@ -3097,14 +3124,7 @@ On load request defaults only for an empty table or a single row with undefined 
 
 **Conditions**
 
-- On load request defaults only for an empty table or a single row with undefined document type.
-- When a result arrives replace the rows with its types and closed flags.
-
-**Steps**
-
-1. On load request defaults only for an empty table or a single row with undefined document type.
-2. When a result arrives replace the rows with its types and closed flags.
-3. Use the closing type query for subsequent choices.
+- The behaviour exists only in the browser form.
 
 **Evidence** [accounting_period.js L4–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.js#L4-L34) `<module>`
 

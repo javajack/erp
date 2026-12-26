@@ -23,11 +23,15 @@ Take submitted paid purchase invoices using this cash or bank ledger in the incl
 - The paid flag is set and account, company, submission and dates qualify.
 - Without `include_reconciled_entries` require a null or all-zero clearance date.
 
+**Edge cases**
+
+- A negative paid amount is returned as a negative credit, so the net of debit less credit is positive and the row is displayed on the debit side.
+
 **Formula**
 
 Debit = zero. Credit = base paid amount for company currency, otherwise paid amount.
 
-**Evidence** [bank_clearance.py L374–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L374-L415) `get_payment_entries_for_bank_clearance`
+**Evidence** [bank_clearance.py L374–415](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L374-L415) `get_payment_entries_for_bank_clearance`; [bank_clearance.py L55–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L55-L66) `BankClearance.get_payment_entries`
 
 ---
 
@@ -109,13 +113,13 @@ Changed = at least one participating date differs. An empty set gives false.
 
 ### E-ACC-BANK-125 · Authorize manual clearance
 
-`permission` · trigger `called-by:BankClearance.update_clearance_date` · applies to Bank Clearance, Bank Clearance Detail · confidence high
+`permission` · trigger `called-by:validate_clearance_date (BankClearance.update_clearance_date, update_clearance_date, clear_clearing_date of the reconciliation tool)` · applies to Bank Clearance, Bank Clearance Detail · confidence high
 
-Require voucher read and write rights and submitted status even before the validator returns for an unchanged date. Identify errors by row if supplied, otherwise by voucher type and name.
+Every manual clearance change passes a shared validator that first requires read and write rights on the voucher and a submitted voucher (`docstatus` 1), and only then returns early when the date is unchanged. The reconciliation tool therefore applies these two checks even to an unchanged date, while the Bank Clearance screen never calls the validator for an unchanged row, so a restricted voucher that is left alone does not block the batch. The refusal names the row number when one is given, otherwise the voucher type and name.
 
 **Conditions**
 
-- The validator is invoked for a manual change.
+- The validator is invoked for a manual change or by a reconciliation tool setter.
 
 **Refused when**
 
@@ -123,9 +127,9 @@ Require voucher read and write rights and submitted status even before the valid
 - A missing write grant denies modification.
 - An unsubmitted voucher is rejected as ineligible for clearance.
 
-**Evidence** [bank_clearance.py L185–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L185-L196) `validate_clearance_date`
+**Evidence** [bank_clearance.py L185–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L185-L196) `validate_clearance_date`; [bank_clearance.py L119–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L119-L121) `BankClearance.update_clearance_date`; [bank_reconciliation_tool.py L501–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L501-L502) `update_clearance_date`; [bank_reconciliation_tool.py L527–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L527-L528) `clear_clearing_date`
 
-**Tests cited** `TestBankReconciliationTool.test_unchanged_restricted_vouchers_do_not_block_clearance`, `TestBankReconciliationTool.test_update_clearance_date_refuses_voucher_outside_cost_center_fence`
+**Tests cited** `TestBankReconciliationTool.test_unchanged_restricted_vouchers_do_not_block_clearance`
 
 ---
 
@@ -133,9 +137,9 @@ Require voucher read and write rights and submitted status even before the valid
 
 ### E-ACC-BANK-126 · Earliest clearance
 
-`validation` · trigger `called-by:BankClearance.update_clearance_date` · applies to Bank Clearance, Bank Clearance Detail · confidence high
+`validation` · trigger `called-by:validate_clearance_date (Bank Clearance screen and reconciliation tool date setter)` · applies to Bank Clearance, Bank Clearance Detail · confidence high
 
-For a changed, nonblank date reject any day earlier than posting or than the first available date among supplied cheque date, voucher cheque date and reference date. Equality passes and clearing skips both comparisons.
+For a changed, nonblank clearance date the system refuses a day earlier than the voucher posting date, and a day earlier than the first available value among the cheque date passed by the caller, the voucher `cheque_date` and its `reference_date`. Equality passes, and clearing a date skips both comparisons. The Bank Clearance screen passes the cheque date of the freshly fetched candidate row; the reconciliation tool passes none, so only the voucher fields are used there.
 
 **Conditions**
 
@@ -147,7 +151,11 @@ For a changed, nonblank date reject any day earlier than posting or than the fir
 - A day before posting causes a posting chronology error.
 - A day before the cheque or fallback reference causes a cheque chronology error.
 
-**Evidence** [bank_clearance.py L195–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L195-L210) `validate_clearance_date`
+**Edge cases**
+
+- A voucher with neither a cheque date nor a reference date is checked against its posting date only.
+
+**Evidence** [bank_clearance.py L195–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L195-L210) `validate_clearance_date`; [bank_clearance.py L126–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L126-L132) `BankClearance.update_clearance_date`; [bank_reconciliation_tool.py L501–502](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L501-L502) `update_clearance_date`
 
 **Tests cited** `TestBankReconciliationTool.test_update_clearance_date_validates_dates_and_reconciliation`
 
@@ -157,9 +165,9 @@ For a changed, nonblank date reject any day earlier than posting or than the fir
 
 ### E-ACC-BANK-127 · Protect allocated vouchers
 
-`validation` · trigger `called-by:BankClearance.update_clearance_date` · applies to Bank Clearance, Bank Clearance Detail · confidence high
+`validation` · trigger `called-by:validate_clearance_date (Bank Clearance screen and both reconciliation tool setters)` · applies to Bank Clearance, Bank Clearance Detail · confidence high
 
-Block manual changes including removal if any submitted bank transaction has a nonzero allocation to this voucher type and name. For a sales invoice with an account, consider only transactions whose bank account maps to that ledger.
+A changed clearance date, including its removal, is refused while any submitted bank transaction holds a nonzero allocation to this voucher type and name. For a sales invoice checked against a ledger, only transactions whose bank account is mapped to that ledger count. The tool action that clears a date passes no ledger, so every allocation of the invoice blocks it. The user must undo the reconciliation first.
 
 **Conditions**
 
@@ -170,9 +178,13 @@ Block manual changes including removal if any submitted bank transaction has a n
 
 - The user must break reconciliation before changing the date.
 
-**Evidence** [bank_clearance.py L195–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L195-L196) `validate_clearance_date`; [bank_clearance.py L212–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L212-L240) `validate_clearance_date`
+**Edge cases**
 
-**Tests cited** `TestBankReconciliationTool.test_update_clearance_date_validates_dates_and_reconciliation`, `TestBankReconciliationTool.test_clear_clearing_date_on_pos_payments`, `TestBankReconciliationTool.test_clear_clearing_date_preserves_reconciliation`
+- When the requested date equals the stored date the allocation check is not reached.
+
+**Evidence** [bank_clearance.py L195–196](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L195-L196) `validate_clearance_date`; [bank_clearance.py L212–240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L212-L240) `validate_clearance_date`; [bank_reconciliation_tool.py L527–528](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L527-L528) `clear_clearing_date`
+
+**Tests cited** `TestBankReconciliationTool.test_update_clearance_date_validates_dates_and_reconciliation`, `TestBankReconciliationTool.test_clear_clearing_date_preserves_reconciliation`, `TestBankReconciliationTool.test_clear_clearing_date_on_pos_payments`
 
 ---
 
@@ -362,7 +374,7 @@ When currency and bank account are supplied and the bank links a ledger, compare
 
 ### E-ACC-BANK-137 · Transaction status
 
-`state` · trigger `validate` · applies to Bank Transaction · confidence high
+`state` · trigger `validate, before_submit, before_update_after_submit, on_cancel` · applies to Bank Transaction · confidence high
 
 Drafts receive Pending in memory, including copies and amendments. Cancelled documents persist Cancelled. Otherwise persist Unreconciled for a strictly positive unallocated amount and Reconciled for zero or less.
 
@@ -370,7 +382,7 @@ Drafts receive Pending in memory, including copies and amendments. Cancelled doc
 
 - Draft status takes precedence, then cancellation, then the sign of the remainder.
 
-**Evidence** [bank_transaction.py L84–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L84-L92) `BankTransaction.set_status`
+**Evidence** [bank_transaction.py L84–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L84-L92) `BankTransaction.set_status`; [bank_transaction.py L134–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L134-L134) `BankTransaction.before_submit`; [bank_transaction.py L144–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L144-L144) `BankTransaction.before_update_after_submit`; [bank_transaction.py L152–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L152-L152) `BankTransaction.on_cancel`
 
 **Tests cited** `TestBankTransaction.test_reconcile`, `TestBankTransaction.test_cancelled_status_cleared_on_amend`, `TestBankTransaction.test_status_reset_on_duplicate`
 
@@ -392,7 +404,7 @@ Discarding a bank transaction directly persists Cancelled as its business status
 
 ### E-ACC-BANK-139 · Unique references
 
-`validation` · trigger `validate` · applies to Bank Transaction · confidence high
+`validation` · trigger `validate, before_update_after_submit` · applies to Bank Transaction · confidence high
 
 Compare each child voucher by type and name within this bank transaction. Empty lists pass and identical names of different types remain distinct.
 
@@ -404,7 +416,7 @@ Compare each child voucher by type and name within this bank transaction. Empty 
 
 - The repeated voucher is identified as allocated twice.
 
-**Evidence** [bank_transaction.py L94–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L94-L108) `BankTransaction.validate_duplicate_references`
+**Evidence** [bank_transaction.py L94–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L94-L108) `BankTransaction.validate_duplicate_references`; [bank_transaction.py L140–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L140-L140) `BankTransaction.before_update_after_submit`
 
 ---
 
@@ -412,7 +424,7 @@ Compare each child voucher by type and name within this bank transaction. Empty 
 
 ### E-ACC-BANK-140 · Transaction remainder
 
-`calculation` · trigger `called-by:BankTransaction.before_validate` · applies to Bank Transaction · confidence high
+`calculation` · trigger `called-by:BankTransaction.before_validate, called-by:BankTransaction.before_update_after_submit, called-by:BankTransaction.allocate_payment_entries` · applies to Bank Transaction · confidence high
 
 Sum child allocations before rounding, using zero for no rows. Deduct that sum from the absolute difference between numeric withdrawal and deposit. Round each result independently to its own field precision without clamping a negative remainder.
 
@@ -420,7 +432,7 @@ Sum child allocations before rounding, using zero for no rows. Deduct that sum f
 
 Allocated = round(sum of child amounts, allocated precision). Remaining = round(abs(withdrawal − deposit) − unrounded sum, remaining precision).
 
-**Evidence** [bank_transaction.py L110–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L110-L117) `BankTransaction.update_allocated_amount`
+**Evidence** [bank_transaction.py L110–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L110-L117) `BankTransaction.update_allocated_amount`; [bank_transaction.py L141–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L141-L141) `BankTransaction.before_update_after_submit`; [bank_transaction.py L242–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L242-L242) `BankTransaction.allocate_payment_entries`
 
 **Tests cited** `TestBankTransaction.test_reconcile`, `TestBankTransaction.test_cancel_voucher`
 
@@ -430,7 +442,7 @@ Allocated = round(sum of child amounts, allocated precision). Remaining = round(
 
 ### E-ACC-BANK-141 · Financial number conversion
 
-`calculation` · trigger `called-by:flt` · applies to Bank Transaction · confidence high
+`calculation` · trigger `called-by:BankTransaction.update_allocated_amount, called-by:BankTransaction.allocate_payment_entries, called-by:get_clearance_details` · applies to Bank Transaction · confidence high
 
 The numeric converter removes string commas and treats missing or unconvertible values as zero. Only an explicit precision invokes rounding. Legacy banker rounding scales by ten to that precision, rounds to 8 places, then rounds to integer with exact halves going to even at zero precision and toward positive infinity otherwise. Modern banker rounding scales the absolute magnitude, rounds to 12 places and treats a fraction within epsilon of half as a tie to even if epsilon is below half, otherwise rounding normally. Restore scale and sign. Commercial rounding offsets by one unit of binary spacing away from zero before rounding, except for finite values with spacing at least a quarter step, which use exact decimal half-up quantization of the binary value.
 
@@ -451,7 +463,7 @@ The numeric converter removes string commas and treats missing or unconvertible 
 
 For nonzero scaled magnitude x, epsilon = 2 raised to (log base 2 of x − 52.0). Commercial step = 10 raised to negative precision.
 
-**Evidence** [bank_transaction.py L110–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L110-L117) `BankTransaction.update_allocated_amount`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1337) `<module>`
+**Evidence** [bank_transaction.py L110–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L110-L117) `BankTransaction.update_allocated_amount`; [data.py L1148–1163](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1148-L1163) `flt`; [data.py L1242–1337](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1242-L1337) `<module>`; [bank_transaction.py L230–233](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L230-L233) `BankTransaction.allocate_payment_entries`; [bank_transaction.py L471–473](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L471-L473) `get_clearance_details`
 
 ---
 
@@ -470,9 +482,9 @@ Allocate payment rows and then refresh status. Only when automatic party matchin
 
 **Settings**
 
-- Accounts Settings `enable_party_matching` enables party assignment.
+- Accounts Settings `enable_party_matching` enables party assignment; its default is 0 (off).
 
-**Evidence** [bank_transaction.py L132–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L132-L137) `BankTransaction.before_submit`
+**Evidence** [bank_transaction.py L132–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L132-L137) `BankTransaction.before_submit`; [accounts_settings.json L427–433](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L427-L433) `<module>`
 
 **Tests cited** `TestAutoMatchParty.test_match_by_account_number`, `TestAutoMatchParty.test_match_by_iban`, `TestAutoMatchParty.test_match_by_party_name`, `TestAutoMatchParty.test_match_by_description`, `TestAutoMatchParty.test_skip_match_if_multiple_close_results`
 
@@ -484,7 +496,7 @@ Allocate payment rows and then refresh status. Only when automatic party matchin
 
 `automation` · trigger `before_update_after_submit` · applies to Bank Transaction · confidence high
 
-Editing a submitted bank transaction causes the system to check for duplicate references and recompute the amounts. The system then updates payment links and derives the status from the resulting allocations.
+Saving a submitted bank transaction runs only the after-submission step: it checks for repeated voucher references, recomputes the allocated and unallocated amounts, disconnects removed payment rows, allocates rows with a zero allocation and derives the status, in that order. The framework does not run the pre-validation or validation steps for such a save, so the excluded fee is not absorbed and the included fee and currency checks are not repeated.
 
 **Conditions**
 
@@ -495,7 +507,11 @@ Editing a submitted bank transaction causes the system to check for duplicate re
 1. A submitted edit checks duplicate references before refreshing totals.
 2. Disconnect removed links, allocate eligible payments and derive status again in that order.
 
-**Evidence** [bank_transaction.py L139–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L139-L144) `BankTransaction.before_update_after_submit`
+**Porting notes**
+
+- A change to fee or currency fields made on a submitted record is not rechecked by this document class.
+
+**Evidence** [bank_transaction.py L139–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L139-L144) `BankTransaction.before_update_after_submit`; [document.py L1746–1761](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1746-L1761) `Document.run_before_save_methods`
 
 **Tests cited** `TestBankTransaction.test_reconcile`, `TestBankTransaction.test_cancel_voucher`
 
@@ -531,6 +547,11 @@ Cancellation places GL Entry on the ignored linked types list, disconnects every
 
 - The bank transaction is being cancelled.
 
+**Edge cases**
+
+- The payment rows and the allocated and unallocated amounts stay on the cancelled record.
+- Disconnecting clears the voucher clearance date even when another bank transaction still allocates the same voucher ([E-ACC-BANK-157](/kb/rules/e-acc-bank-2/#e-acc-bank-157)).
+
 **Evidence** [bank_transaction.py L146–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L146-L152) `BankTransaction.on_cancel`
 
 **Tests cited** `TestBankTransaction.test_reconcile`
@@ -563,7 +584,7 @@ Only a positive remainder permits adding vouchers. Append each requested type an
 
 ### E-ACC-BANK-147 · Allocation pass
 
-`automation` · trigger `called-by:BankTransaction.before_submit` · applies to Bank Transaction · confidence high
+`automation` · trigger `called-by:BankTransaction.before_submit, called-by:BankTransaction.before_update_after_submit` · applies to Bank Transaction · confidence high
 
 Skip reciprocal updates and empty lists. Start with the stored remainder and batch-fetch submitted allocations, bank ledger movements and this account’s ledger. Walk a snapshot in row order and compute clearance details only for zero allocations, using empty maps for missing voucher results.
 
@@ -572,11 +593,16 @@ Skip reciprocal updates and empty lists. Start with the stored remainder and bat
 - There are payment rows and `updating_linked_bank_transaction` is false.
 - Nonzero allocations are left alone.
 
+**Edge cases**
+
+- A row supplied with a non-zero allocation is accepted as it is: it is not compared with the voucher, has no bank ledger check and sets no clearance date.
+- The batch totals are read from submitted rows as stored before this save, so rows being removed in the same save are still counted.
+
 **Porting notes**
 
 - Aggregated reads precede writes without an explicit allocation lock.
 
-**Evidence** [bank_transaction.py L175–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L175-L209) `BankTransaction.allocate_payment_entries`
+**Evidence** [bank_transaction.py L175–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L175-L209) `BankTransaction.allocate_payment_entries`; [bank_transaction.py L142–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L142-L143) `BankTransaction.before_update_after_submit`; [bank_transaction.py L547–549](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L547-L549) `get_total_allocated_amount`
 
 **Tests cited** `TestBankTransaction.test_reconcile`
 
@@ -616,11 +642,15 @@ Join payment rows to submitted transactions and their bank accounts. For each re
 
 - The parent is submitted and the voucher pair was requested.
 
+**Porting notes**
+
+- The same function is imported by the bank reconciliation tool to reduce voucher amounts.
+
 **Formula**
 
 Total = sum of child allocations in the partition. Latest date = first date in descending date order.
 
-**Evidence** [bank_transaction.py L523–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L523-L566) `get_total_allocated_amount`
+**Evidence** [bank_transaction.py L523–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L523-L566) `get_total_allocated_amount`; [bank_reconciliation_tool.py L24–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L24-L25) `<module>`
 
 **Tests cited** `TestBankTransaction.test_reconcile`, `TestBankTransaction.test_over_allocated_voucher_error`
 
@@ -641,6 +671,11 @@ For a Bank Transaction counterpart read its remaining amount and ledger through 
 **Refused when**
 
 - Different ledger links trigger an account mismatch identifying the counterpart.
+
+**Edge cases**
+
+- The counterpart is not checked to be submitted, to run in the opposite direction or to differ from this transaction.
+- A counterpart name that does not exist fails with an unhandled error.
 
 **Formula**
 
@@ -698,7 +733,7 @@ Available = movement minus prior total, rounded to transaction `unallocated_amou
 
 ### E-ACC-BANK-153 · Exhausted allocation cases
 
-`validation` · trigger `called-by:BankTransaction.before_submit` · applies to Bank Transaction · confidence high
+`validation` · trigger `called-by:BankTransaction.before_submit, called-by:BankTransaction.before_update_after_submit` · applies to Bank Transaction · confidence high
 
 Reject negative voucher availability before checking the transaction remainder. If that remainder is nonpositive remove the candidate. Otherwise, when availability is zero, clear only if permitted and then remove the candidate.
 
@@ -710,7 +745,7 @@ Reject negative voucher availability before checking the transaction remainder. 
 
 - Negative availability reports the voucher and absolute excess formatted in transaction currency.
 
-**Evidence** [bank_transaction.py L210–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L210-L226) `BankTransaction.allocate_payment_entries`
+**Evidence** [bank_transaction.py L210–226](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L210-L226) `BankTransaction.allocate_payment_entries`; [bank_transaction.py L143–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L143-L143) `BankTransaction.before_update_after_submit`
 
 **Tests cited** `TestBankTransaction.test_over_allocated_voucher_error`
 
@@ -720,7 +755,7 @@ Reject negative voucher availability before checking the transaction remainder. 
 
 ### E-ACC-BANK-154 · Consume allocation capacity
 
-`calculation` · trigger `called-by:BankTransaction.before_submit` · applies to Bank Transaction · confidence high
+`calculation` · trigger `called-by:BankTransaction.before_submit, called-by:BankTransaction.before_update_after_submit` · applies to Bank Transaction · confidence high
 
 Assign the smaller positive amount and round the new running remainder to its field precision. Mirror an allocation to another bank transaction. For ordinary vouchers apply the computed clearance date only when permitted and the entire available amount fits. Refresh totals after processing the list.
 
@@ -729,11 +764,15 @@ Assign the smaller positive amount and round the new running remainder to its fi
 - Availability and remainder are positive.
 - Ordinary clearance requires `should_clear` and availability no greater than the prior remainder.
 
+**Edge cases**
+
+- A partial use of a voucher sets no clearance date, because the whole available amount does not fit.
+
 **Formula**
 
 Allocation = minimum of availability and remainder. Next remainder = rounded previous remainder less allocation, rounding after subtraction.
 
-**Evidence** [bank_transaction.py L228–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L228-L242) `BankTransaction.allocate_payment_entries`
+**Evidence** [bank_transaction.py L228–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L228-L242) `BankTransaction.allocate_payment_entries`; [bank_transaction.py L143–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L143-L143) `BankTransaction.before_update_after_submit`
 
 **Tests cited** `TestBankTransaction.test_reconcile`, `TestBankTransaction.test_clear_sales_invoice`
 
@@ -743,7 +782,7 @@ Allocation = minimum of availability and remainder. Next remainder = rounded pre
 
 ### E-ACC-BANK-155 · Propagate clearance
 
-`state` · trigger `called-by:BankTransaction.allocate_payment_entries` · applies to Bank Transaction · confidence high
+`state` · trigger `called-by:BankTransaction.allocate_payment_entries, called-by:BankTransaction.delink_payment_entry` · applies to Bank Transaction · confidence high
 
 Ignore document types outside the reconciliation registry. For sales invoices write the date or null to every payment child with the matching parent type and name, without filtering by account or amount. For other supported types update the voucher directly.
 
@@ -751,7 +790,11 @@ Ignore document types outside the reconciliation registry. For sales invoices wr
 
 - The voucher type is recognized.
 
-**Evidence** [bank_transaction.py L262–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L262-L279) `BankTransaction.clear_linked_payment_entry`
+**Porting notes**
+
+- The date is written straight to the database row, without running the voucher validations or a permission check on the voucher.
+
+**Evidence** [bank_transaction.py L262–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L262-L279) `BankTransaction.clear_linked_payment_entry`; [bank_transaction.py L260–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L260-L260) `BankTransaction.delink_payment_entry`
 
 **Tests cited** `TestBankTransaction.test_reconcile`, `TestBankTransaction.test_clear_sales_invoice`
 
@@ -761,16 +804,20 @@ Ignore document types outside the reconciliation registry. For sales invoices wr
 
 ### E-ACC-BANK-156 · Maintain reciprocal link
 
-`state` · trigger `called-by:BankTransaction.allocate_payment_entries` · applies to Bank Transaction · confidence high
+`state` · trigger `called-by:BankTransaction.allocate_payment_entries, called-by:BankTransaction.delink_payment_entry` · applies to Bank Transaction · confidence high
 
-Load the counterpart. A truthy allocation appends a reference back to this transaction with that amount. Otherwise remove the first matching reverse child with the reciprocal update flag set, returning without saving if absent. Save the modified counterpart.
+Allocating or removing a link between two bank transactions also edits the counterpart. A non-zero allocation appends a row to the counterpart that points back with that amount; no check for an existing row is made here. An empty allocation removes the first row that points back, flagged as a reciprocal update so that the counterpart neither disconnects nor allocates during its own save; if no such row exists nothing is saved. The counterpart is saved with the normal permission and validation rules.
 
 **Conditions**
 
 - The target is another bank transaction.
 - Removal requires a reverse link of this type and name.
 
-**Evidence** [bank_transaction.py L281–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L281-L310) `BankTransaction.update_linked_bank_transaction`
+**Refused when**
+
+- Saving the counterpart is refused if it would then list the same voucher twice ([E-ACC-BANK-139](/kb/rules/e-acc-bank-2/#e-acc-bank-139)) or the user lacks permission to save it.
+
+**Evidence** [bank_transaction.py L281–310](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L281-L310) `BankTransaction.update_linked_bank_transaction`; [bank_transaction.py L120–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L120-L121) `BankTransaction.delink_old_payment_entries`; [bank_transaction.py L189–190](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L189-L190) `BankTransaction.allocate_payment_entries`; [bank_transaction.py L102–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L102-L107) `BankTransaction.validate_duplicate_references`; [document.py L836–836](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L836-L836) `Document._save`; [bank_transaction.py L140–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L140-L140) `BankTransaction.before_update_after_submit`
 
 ---
 
@@ -778,7 +825,7 @@ Load the counterpart. A truthy allocation appends a reference back to this trans
 
 ### E-ACC-BANK-157 · Disconnect a reference
 
-`state` · trigger `called-by:BankTransaction.remove_payment_entry` · applies to Bank Transaction · confidence high
+`state` · trigger `called-by:BankTransaction.remove_payment_entry, called-by:BankTransaction.on_cancel, called-by:BankTransaction.delink_old_payment_entries` · applies to Bank Transaction · confidence high
 
 A bank transaction link is disconnected by sending an empty allocation to the counterpart. All other types receive a request to clear their clearance date.
 
@@ -786,7 +833,11 @@ A bank transaction link is disconnected by sending an empty allocation to the co
 
 - The target type chooses the reciprocal or ordinary path.
 
-**Evidence** [bank_transaction.py L256–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L256-L260) `BankTransaction.delink_payment_entry`
+**Edge cases**
+
+- The clearance date is set to empty without looking at other bank transactions that still allocate the same voucher, or at whether this row ever set the date.
+
+**Evidence** [bank_transaction.py L256–260](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L256-L260) `BankTransaction.delink_payment_entry`; [bank_transaction.py L149–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L149-L150) `BankTransaction.on_cancel`; [bank_transaction.py L130–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L130-L130) `BankTransaction.delink_old_payment_entries`
 
 **Tests cited** `TestBankTransaction.test_reconcile`
 
@@ -796,7 +847,7 @@ A bank transaction link is disconnected by sending an empty allocation to the co
 
 ### E-ACC-BANK-158 · Remove all payments
 
-`state` · trigger `api:erpnext.accounts.doctype.bank_transaction.bank_transaction.BankTransaction.remove_payment_entries` · applies to Bank Transaction · confidence high
+`state` · trigger `api:erpnext.accounts.doctype.bank_transaction.bank_transaction.BankTransaction.remove_payment_entries, called-by:unreconcile_transaction, client` · applies to Bank Transaction · confidence high
 
 Removing all payments from a bank transaction disconnects each linked entry and saves the cleared list. The removal procedure is the same for newly created vouchers and previously existing vouchers.
 
@@ -805,7 +856,12 @@ Removing all payments from a bank transaction disconnects each linked entry and 
 1. Walk a copy of the payment list, disconnect each entry before removing it, then save the transaction.
 2. This entry point does not branch on whether reconciliation created the voucher.
 
-**Evidence** [bank_transaction.py L244–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L244-L249) `BankTransaction.remove_payment_entries`; [bank_transaction.py L251–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L251-L254) `BankTransaction.remove_payment_entry`
+**Porting notes**
+
+- The save that follows compares with the stored rows and disconnects each removed row a second time; clearing a date twice has no further effect and a missing reverse link is ignored.
+- The method itself checks no permission; the save at the end requires write permission on the transaction.
+
+**Evidence** [bank_transaction.py L244–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L244-L249) `BankTransaction.remove_payment_entries`; [bank_transaction.py L251–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L251-L254) `BankTransaction.remove_payment_entry`; [bank_transaction.js L38–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L38-L44) `<module>`; [bank_transaction.py L126–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L126-L130) `BankTransaction.delink_old_payment_entries`; [bank_transaction.py L397–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L397-L397) `unreconcile_transaction`; [document.py L836–836](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L836-L836) `Document._save`
 
 **Tests cited** `TestBankReconciliationTool.test_auto_reconcile`
 
@@ -835,6 +891,10 @@ POST collects the type and name of every row tagged Voucher Created before remov
 
 - Only rows tagged Voucher Created cause voucher cancellation.
 
+**Edge cases**
+
+- The request handler itself contains no permission check before changing the transaction.
+
 **Evidence** [bank_transaction.py L376–402](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L376-L402) `unreconcile_transaction`
 
 ---
@@ -852,6 +912,11 @@ POST searches by exact voucher type and identifier. Cancel a matching created vo
 - Both type and identifier match.
 - The reconciliation origin selects cancellation or removal.
 
+**Edge cases**
+
+- The request handler itself contains no permission check before cancelling or removing.
+- Every matching row is processed. For a created voucher the handler does not remove the row itself and relies on the voucher cancellation.
+
 **Evidence** [bank_transaction.py L405–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L405-L422) `unreconcile_transaction_entry`
 
 ---
@@ -862,14 +927,22 @@ POST searches by exact voucher type and identifier. Cancel a matching created vo
 
 `state` · trigger `on_cancel` · applies to Bank Transaction · confidence high
 
-The accounting controller looks up all payment parents referring to the cancelled voucher by type and name. Skip cancelled bank transactions, remove matching children from each other parent and save only modified parents.
+When an accounting voucher that extends the common accounts controller is cancelled, the controller looks up every bank transaction with a payment row for that voucher type and name. Cancelled bank transactions are skipped; from each other one the matching rows are removed and the transaction is saved only if something changed. Saving a submitted transaction recomputes its amounts and status and disconnects the removed voucher, which clears its clearance date.
 
 **Conditions**
 
 - The voucher cancellation reaches the common controller.
 - The parent is not cancelled and still contains the reference.
 
-**Evidence** [bank_transaction.py L569–574](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L569-L574) `get_reconciled_bank_transactions`; [bank_transaction.py L577–592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L577-L592) `remove_from_bank_transaction`; [accounts_controller.py L2410–2420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2410-L2420) `AccountsController.on_cancel`
+**Refused when**
+
+- A user who cancels the voucher but may not save the affected bank transaction cannot complete the cancellation.
+
+**Edge cases**
+
+- A voucher split over several bank transactions is removed from all of them.
+
+**Evidence** [bank_transaction.py L569–574](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L569-L574) `get_reconciled_bank_transactions`; [bank_transaction.py L577–592](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L577-L592) `remove_from_bank_transaction`; [accounts_controller.py L2410–2420](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L2410-L2420) `AccountsController.on_cancel`; [bank_transaction.py L139–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L139-L144) `BankTransaction.before_update_after_submit`; [document.py L836–836](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L836-L836) `Document._save`
 
 **Tests cited** `TestBankTransaction.test_cancel_voucher`
 
@@ -907,9 +980,9 @@ Try account identifiers first. If that produces no match and fuzzy matching is e
 
 **Settings**
 
-- Accounts Settings `enable_fuzzy_matching` permits the second search.
+- Accounts Settings `enable_fuzzy_matching` permits the second search; its default is 0 (off), and the settings form shows it only when party matching is enabled.
 
-**Evidence** [auto_match_party.py L21–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/auto_match_party.py#L21-L35) `AutoMatchParty.match`
+**Evidence** [auto_match_party.py L21–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/auto_match_party.py#L21-L35) `AutoMatchParty.match`; [accounts_settings.json L434–441](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L434-L441) `<module>`
 
 **Tests cited** `TestAutoMatchParty.test_match_by_account_number`, `TestAutoMatchParty.test_match_by_iban`, `TestAutoMatchParty.test_match_by_party_name`, `TestAutoMatchParty.test_match_by_description`
 
@@ -974,6 +1047,11 @@ Use RapidFuzz default preprocessing and token set ratio on display names keyed b
 - A candidate field was supplied.
 - A winning score must strictly exceed 80.
 
+**Edge cases**
+
+- When a party category offers only one candidate name, the search ends at that category even if the score is far below the threshold, so later categories are never tried.
+- Only the first two scores are compared for a tie.
+
 **Open questions**
 
 - How closely can a new scorer reproduce preprocessing and tie ordering of the external RapidFuzz dependency?
@@ -1000,7 +1078,11 @@ Offer party types from boot party account types, company bank accounts and payme
 
 - Voucher selection excludes document status 2.
 
-**Evidence** [bank_transaction.js L4–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L4-L36) `<module>`; [bank_transaction.js L46–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L46-L64) `<module>`
+**Edge cases**
+
+- The Bank Transaction form sets the `bank_statement` restriction, but the transaction definition has no field of that name, so it has no target.
+
+**Evidence** [bank_transaction.js L4–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L4-L36) `<module>`; [bank_transaction.js L46–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L46-L64) `<module>`; [bank_transaction.js L56–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L56-L64) `<module>`
 
 ---
 
@@ -1016,7 +1098,11 @@ A clean form with payment rows offers removal of all payment entries and refresh
 
 - The form is clean and has payment entries.
 
-**Evidence** [bank_transaction.js L38–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L38-L44) `<module>`
+**Edge cases**
+
+- This action only removes the payment rows. It does not cancel vouchers that reconciliation created, unlike the whole-transaction unreconcile request.
+
+**Evidence** [bank_transaction.js L38–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.js#L38-L44) `<module>`; [bank_transaction.py L245–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L245-L249) `BankTransaction.remove_payment_entries`
 
 ---
 
@@ -1052,6 +1138,11 @@ Require transaction creation permission, then read uploaded bytes and use the lo
 
 - Missing create permission blocks parsing.
 
+**Edge cases**
+
+- On the branch that reads a server-side upload path no file name is assigned before the suffix test, so that branch fails.
+- A file name ending in neither supported suffix leaves no rows and fails.
+
 **Porting notes**
 
 - The file-path branch leaves the filename unassigned. Unsupported suffixes leave rows undefined and an empty file lacks the indexed header.
@@ -1071,6 +1162,14 @@ Resolve the cached bank of the given account. Index its mappings by file field a
 **Conditions**
 
 - Unmapped columns are ignored.
+
+**Refused when**
+
+- A bank account whose bank cannot be loaded, for example because none is set, fails before any row is processed.
+
+**Edge cases**
+
+- The column position is taken from the client as `colIndex`; several columns that map to one field leave the last one.
 
 **Evidence** [bank_transaction_upload.py L75–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction_upload.py#L75-L83) `get_header_mapping`; [bank_transaction_upload.py L86–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction_upload.py#L86-L92) `get_bank_mapping`
 
@@ -1262,6 +1361,11 @@ For a token-checked expression translate caret to exponentiation and evaluate in
 - Evaluation failure identifies an invalid amount expression.
 - A nonnumeric result also causes a formula error.
 
+**Edge cases**
+
+- A formula that divides by zero when the trial amount is 1 is rejected although it may be valid for other amounts.
+- A formula whose parentheses are balanced in number but wrongly ordered fails here.
+
 **Evidence** [bank_transaction_rule.py L45–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L45-L54) `validate_amount_formula`
 
 **Tests cited** `TestBankTransactionRule.test_validate_bank_entry_multiple_valid_amount_formulas`, `TestBankTransactionRule.test_validate_bank_entry_multiple_invalid_amount_formulas`
@@ -1294,20 +1398,24 @@ The rule validator attempts to compile each description condition that uses Rege
 
 ### E-ACC-BANK-182 · Rule account company
 
-`validation` · trigger `validate` · applies to Bank Transaction Rule, Bank Transaction Rule Accounts, Bank Transaction Rule Description Conditions · confidence high
+`validation` · trigger `validate` · applies to Bank Transaction Rule, Bank Transaction Rule Accounts, Bank Transaction Rule Description Conditions · confidence medium
 
-Explicit Single Account checks the cached company of the main ledger. Multiple Accounts checks every row. These checks follow the mode independently of classification and a blank mode bypasses them.
+When `bank_entry_type` is Single Account the company of the rule's `account` must equal the rule's company; when it is Multiple Accounts every row account must. The checks depend only on `bank_entry_type`, not on `classify_as`. The field has no declared default, but the framework fills an empty select field of a new document with its first option, Single Account, so Payment Entry and Transfer rules are checked too. A Transfer rule saved without an account therefore fails this check, although no other server check requires its account.
 
 **Conditions**
 
-- An explicit single or multiple mode is set.
+- `bank_entry_type` is one of the two options.
 
 **Refused when**
 
-- A single ledger in another company causes a company mismatch.
-- Any mismatched child ledger causes a company mismatch.
+- A single account of another company, or an empty one, is refused as a company mismatch.
+- Any row account of another company is refused as a company mismatch.
 
-**Evidence** [bank_transaction_rule.py L147–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L147-L156) `BankTransactionRule.validate`
+**Open questions**
+
+- The exact refusal for an empty account depends on the framework lookup of a missing name and was not run.
+
+**Evidence** [bank_transaction_rule.py L147–156](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L147-L156) `BankTransactionRule.validate`; [document.py L1369–1371](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1369-L1371) `Document._set_defaults`; [create_new.py L117–118](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L117-L118) `get_static_default_value`; [bank_transaction_rule.json L125–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json#L125-L130) `<module>`; [RuleForm.tsx L311–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/banking/src/components/features/BankReconciliation/Rules/RuleForm.tsx#L311-L319) `<module>`
 
 ---
 
@@ -1423,9 +1531,9 @@ Hourly maintenance runs ordinary rule evaluation directly when enabled. Otherwis
 
 **Settings**
 
-- Accounts Settings `automatically_run_rules_on_unreconciled_transactions` controls the run.
+- Accounts Settings `automatically_run_rules_on_unreconciled_transactions` controls the run; its default is 1 (on).
 
-**Evidence** [bank_transaction_rule.py L249–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L249-L255) `scheduler_run_rule_evaluation`; [hooks.py L557–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L557-L566) `<module>`
+**Evidence** [bank_transaction_rule.py L249–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L249-L255) `scheduler_run_rule_evaluation`; [hooks.py L557–566](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L557-L566) `<module>`; [accounts_settings.json L745–751](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L745-L751) `<module>`
 
 ---
 
@@ -1455,7 +1563,7 @@ POST requires Bank Transaction write rights. Enqueue an evaluation job deduplica
 
 ### E-ACC-BANK-190 · Evaluation population
 
-`automation` · trigger `called-by:run_rule_evaluation` · applies to Bank Transaction Rule, Bank Transaction Rule Accounts, Bank Transaction Rule Description Conditions · confidence high
+`automation` · trigger `called-by:run_rule_evaluation, called-by:scheduler_run_rule_evaluation` · applies to Bank Transaction Rule, Bank Transaction Rule Accounts, Bank Transaction Rule Description Conditions · confidence high
 
 Load rule names across companies in ascending priority. With no rules stop. Select only submitted Unreconciled transactions, ordinarily requiring `is_rule_evaluated` to be zero. Forced mode drops just that requirement. If any qualify, load the rule documents once.
 
@@ -1463,7 +1571,7 @@ Load rule names across companies in ascending priority. With no rules stop. Sele
 
 - Rules exist and submitted unreconciled rows meet the evaluation flag or forced mode.
 
-**Evidence** [bank_transaction_rule.py L275–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L275-L313) `_run_rule_evaluation`
+**Evidence** [bank_transaction_rule.py L275–313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L275-L313) `_run_rule_evaluation`; [bank_transaction_rule.py L254–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L254-L255) `scheduler_run_rule_evaluation`
 
 ---
 
@@ -1471,7 +1579,7 @@ Load rule names across companies in ascending priority. With no rules stop. Sele
 
 ### E-ACC-BANK-191 · Record first classification
 
-`state` · trigger `called-by:run_rule_evaluation` · applies to Bank Transaction Rule, Bank Transaction Rule Accounts, Bank Transaction Rule Description Conditions · confidence high
+`state` · trigger `called-by:run_rule_evaluation, called-by:scheduler_run_rule_evaluation` · applies to Bank Transaction Rule, Bank Transaction Rule Accounts, Bank Transaction Rule Description Conditions · confidence high
 
 Rule evaluation stores the first matching rule on each selected transaction and clears the link when no rule matches. It marks the transaction as evaluated in either case and does not create a voucher.
 
@@ -1485,11 +1593,16 @@ Rule evaluation stores the first matching rule on each selected transaction and 
 2. Directly persist its name or null if none matched and mark the transaction evaluated in either case.
 3. This pass creates no voucher.
 
+**Edge cases**
+
+- A forced run clears an earlier rule link when no rule matches any more.
+- With no rules at all nothing is changed, so earlier links and evaluation flags remain.
+
 **Porting notes**
 
 - Work can grow as the product of transaction and rule counts.
 
-**Evidence** [bank_transaction_rule.py L315–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L315-L328) `_run_rule_evaluation`
+**Evidence** [bank_transaction_rule.py L315–328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L315-L328) `_run_rule_evaluation`; [bank_transaction_rule.py L281–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L281-L284) `_run_rule_evaluation`; [bank_transaction_rule.py L255–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L255-L255) `scheduler_run_rule_evaluation`
 
 ---
 
@@ -1600,16 +1713,20 @@ Contribution = signed purchase amount minus sales payment amount.
 
 `calculation` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_account_balance` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-Sum all adjustment hook results treating empty as zero. ERPNext uses submitted company items posted after cutoff but cleared by cutoff, on the chosen ledger. Include null or No opening journals without a finance book, payments and paid purchases. Use base purchase amounts for company-currency banks and ordinary amounts otherwise.
+The balance estimate adds an adjustment for items the bank has cleared by the cutoff although they are posted after it. All adjustment hook results are summed, an empty result counting as zero. The ERPNext hook takes submitted records of the company on the ledger with posting date later than the cutoff and clearance date on or before it: journal entries (opening flag null or No, no finance book), payment entries and paid purchase invoices. Sales invoice payments are not part of this adjustment, although they are part of the outstanding items. Purchase amounts use the base paid amount when the bank ledger is in company currency and the paid amount otherwise.
 
 **Conditions**
 
 - Posting is strictly later and clearance no later than cutoff.
 - The ledger, company, submission and type-specific criteria hold.
 
+**Edge cases**
+
+- A point-of-sale payment cleared before its invoice posting date is not added by the ERPNext hook.
+
 **Formula**
 
-Adjustment = journal account-currency debits less credits + after-tax receipts to bank or negative after-tax payments from bank − signed paid purchases.
+Adjustment = journal account-currency debits − journal credits + after-tax received amounts where the ledger receives − after-tax paid amounts where it pays − signed paid purchase amounts.
 
 **Evidence** [bank_reconciliation_tool.py L109–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L109-L131) `get_account_balance`; [bank_reconciliation_statement.py L277–367](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py#L277-L367) `<module>`
 
@@ -1756,11 +1873,16 @@ The journal creation endpoint reads the transaction flows and bank ledger. It re
 
 `calculation` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_journal_entry_bts` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-Use the company of the bank ledger and its default cost center on both rows. Mark multi-currency if either ledger currency or the statement currency differs from company currency. In this case multiply each absolute transaction flow by the statement-to-company posting-day rate. Otherwise retain the original signed amounts. Use full flows even for partially allocated lines.
+The journal takes the company of the bank ledger and puts that company’s default cost center on both rows. It is marked multi-currency if the currency of either ledger or of the statement line differs from the company currency. In that case each absolute flow is multiplied by the rate from the statement currency to the company currency for the posting date; the product is not rounded at this step, and this rate is not checked for being missing or zero. Otherwise the signed statement amounts are used unchanged. The full deposit and withdrawal are used even when the line is partly allocated.
 
 **Conditions**
 
 - Any currency difference triggers conversion.
+
+**Edge cases**
+
+- When the bank ledger is in a foreign currency its row keeps the statement figures as ledger amounts and takes the posting-date rate of the ledger currency, which is also not checked for being missing.
+- A zero rate for the statement currency makes both converted flows zero.
 
 **Formula**
 
@@ -1827,12 +1949,21 @@ Foreign credit = round(base deposit ÷ rate). Foreign debit = round(base withdra
 
 `posting` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_journal_entry_bts` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-Put the counter ledger with party first and bank ledger second. A foreign bank keeps original account amounts and takes its posting-day rate, while a domestic bank uses base amounts and unit rate. Copy voucher type, company, posting date, cheque details and payment mode and enable multi-currency when applicable. If `allow_edit` is truthy return the unsaved journal. Otherwise insert, submit and reconcile as newly created, sending the positive deposit or else withdrawal.
+The generated journal has the counterpart row (with `party_type` and `party`) first and the bank ledger row second, and the bank row also carries the statement `bank_account`. A foreign-currency bank ledger keeps the statement amounts as ledger amounts with its posting-date rate, while a company-currency bank ledger uses the converted amounts with unit rate. The header takes `voucher_type` from `entry_type`, the company, posting date, cheque number and date from the reference number and date, and the mode of payment, and is flagged multi-currency when applicable. If `allow_edit` is truthy the unsaved journal is returned and nothing is written. Otherwise it is inserted, submitted and reconciled as a newly created voucher for the positive deposit, or else the withdrawal, not for the unallocated remainder.
 
 **Conditions**
 
 - Creation checks pass.
 - Only non-edit mode posts and reconciles.
+
+**Refused when**
+
+- A fully reconciled transaction is refused when the new journal is being reconciled.
+
+**Edge cases**
+
+- No explicit check of the transaction status or remaining amount precedes the insert; for a fully reconciled line the later reconciliation step refuses, which relies on the request being rolled back to discard the submitted journal.
+- On insert the journal recomputes each row’s company amount as ledger amount times row rate, rounded to the field precision.
 
 **Ledger effects**
 
@@ -1840,7 +1971,7 @@ Put the counter ledger with party first and bank ledger second. A foreign bank k
 |---|---|---|---|---|
 | general | Bank on deposit or counter ledger on withdrawal | Counter ledger on deposit or bank on withdrawal | Full flows with separate company and ledger amounts | Full cancellation of the accounting voucher exchanges debit and credit in each currency under E-ACC-BANK-386. Unlinking alone does not reverse GL rows. |
 
-**Evidence** [bank_reconciliation_tool.py L223–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L223-L241) `create_journal_entry_bts`; [bank_reconciliation_tool.py L298–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L298-L358) `create_journal_entry_bts`
+**Evidence** [bank_reconciliation_tool.py L223–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L223-L241) `create_journal_entry_bts`; [bank_reconciliation_tool.py L298–358](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L298-L358) `create_journal_entry_bts`; [bank_transaction.py L161–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L161-L162) `BankTransaction.add_payment_entries`; [journal_entry.py L1037–1038](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1037-L1038) `JournalEntry.set_amounts_in_company_currency`
 
 **Tests cited** `TestBankReconciliationTool.test_journal_entry_bts_rounds_the_foreign_amount`, `TestBankReconciliationTool.test_create_journal_entry_bts_refuses_transaction_outside_company_fence`, `TestBankReconciliationTool.test_create_journal_entry_bts_refuses_party_outside_customer_fence`
 
@@ -1878,7 +2009,7 @@ Use the bank ledger company. Without a customer or supplier identifier use the c
 
 `posting` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_payment_entry_bts` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-A positive deposit produces Receive from party ledger to bank, otherwise Pay from bank to party ledger. Initialize the bank side to the remainder and the other to zero. Copy company, party, reference, dates, mode, project and cost center, convert amounts and optionally assign the supplied company bank account. Validate even in edit mode, which returns the unsaved payment. Otherwise insert, submit and reconcile as newly created using the bank remainder.
+A positive deposit produces a Receive payment from the party ledger to the bank ledger, otherwise a Pay from the bank ledger to the party ledger. The bank side amount is the unallocated remainder and the other side starts at zero; exchange rates and the party-side amount are then derived from the bank side ([E-ACC-BANK-219](/kb/rules/e-acc-bank-2/#e-acc-bank-219) and [E-ACC-BANK-220](/kb/rules/e-acc-bank-2/#e-acc-bank-220)). Company, party, reference number and date, posting date, mode of payment, project and cost center are copied, and `company_bank_account`, when supplied, becomes `bank_account`. The payment is validated in every mode. With `allow_edit` truthy the unsaved payment is returned; otherwise it is inserted, submitted and reconciled as newly created for the remainder.
 
 **Conditions**
 
@@ -1891,9 +2022,9 @@ A positive deposit produces Receive from party ledger to bank, otherwise Pay fro
 |---|---|---|---|---|
 | general | Bank for receipt or party for payment | Party for receipt or bank for payment | Unallocated bank amount and converted party amount | Full cancellation of the accounting voucher exchanges debit and credit in each currency under E-ACC-BANK-386. Unlinking alone does not reverse GL rows. |
 
-**Evidence** [bank_reconciliation_tool.py L392–437](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L392-L437) `create_payment_entry_bts`
+**Evidence** [bank_reconciliation_tool.py L392–437](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L392-L437) `create_payment_entry_bts`; [bank_reconciliation_tool.py L1068–1075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1068-L1075) `set_multi_currency_amounts`
 
-**Tests cited** `TestBankReconciliationTool.test_payment_entry_bts_rounds_the_party_amount`, `TestBankReconciliationTool.test_create_payment_entry_bts_refuses_transaction_outside_company_fence`, `TestBankReconciliationTool.test_create_payment_entry_bts_refuses_party_outside_customer_fence`
+**Tests cited** `TestBankReconciliationTool.test_payment_entry_bts_rounds_the_party_amount`
 
 ---
 
@@ -1959,12 +2090,13 @@ POST requires a writable nonempty transaction identifier and the same for any re
 
 `posting` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_internal_transfer` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-The transfer endpoint creates and submits a payment for the outstanding bank transaction amount. It records the voucher as created on the primary transaction and, if supplied, as matched on the opposite transaction.
+The transfer action creates and submits an Internal Transfer payment for the unallocated remainder of the statement line, reconciles it as a voucher created on that line and, when a mirror line is supplied, as a matched voucher on the mirror, for the primary line’s amount. It does not itself check that the remainder is positive, nor that the mirror has the opposite direction, another bank account or an equal amount. The bulk action reaches it once per line with no mirror, no custom remarks and no dimensions.
 
 **Conditions**
 
 - Authorization passes and the direction follows withdrawal positivity.
 - A mirror identifier enables the second reconciliation.
+- A fully reconciled primary line gives zero amounts, which payment validation refuses ([E-ACC-BANK-375](/kb/rules/e-acc-bank-4/#e-acc-bank-375)).
 
 **Steps**
 
@@ -1973,6 +2105,17 @@ The transfer endpoint creates and submits a payment for the outstanding bank tra
 3. Force the bank ledger as source on a positive withdrawal, otherwise as destination.
 4. Insert and submit the transfer, reconcile as created on the primary and as matched on the optional mirror.
 5. Return the primary result and payment.
+
+**Refused when**
+
+- A zero amount is reported as a missing mandatory value and a negative one as not positive.
+- A fully reconciled mirror line is refused as already reconciled.
+- A transfer from a Bank ledger without reference number and date is refused.
+
+**Edge cases**
+
+- A fully reconciled mirror line is refused when the voucher is added to it, which relies on the request being rolled back to discard the transfer.
+- In the bulk action a line with neither reference number nor description gets an empty reference, which payment validation refuses when the source ledger of a transfer is of type Bank ([E-ACC-BANK-378](/kb/rules/e-acc-bank-4/#e-acc-bank-378)).
 
 **Porting notes**
 
@@ -1984,7 +2127,7 @@ The transfer endpoint creates and submits a payment for the outstanding bank tra
 |---|---|---|---|---|
 | general | Destination ledger | Source ledger | Equal nominal amounts using the primary bank remainder | Full cancellation of the accounting voucher exchanges debit and credit in each currency under E-ACC-BANK-386. Unlinking alone does not reverse GL rows. |
 
-**Evidence** [bank_reconciliation_tool.py L629–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L629-L635) `create_internal_transfer`; [bank_reconciliation_tool.py L642–691](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L642-L691) `create_internal_transfer`
+**Evidence** [bank_reconciliation_tool.py L629–635](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L629-L635) `create_internal_transfer`; [bank_reconciliation_tool.py L642–691](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L642-L691) `create_internal_transfer`; [bank_reconciliation_tool.py L577–586](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L577-L586) `create_bulk_internal_transfer`; [bank_transaction.py L161–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L161-L162) `BankTransaction.add_payment_entries`; [payment_entry.py L1437–1443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1437-L1443) `PaymentEntry.validate_transaction_reference`; [payment_entry.py L783–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L783-L789) `PaymentEntry.validate_mandatory`
 
 **Tests cited** `TestBankReconciliationTool.test_create_bulk_internal_transfer_refuses_transaction_outside_company_fence`, `TestBankReconciliationTool.test_create_internal_transfer_refuses_counterpart_outside_account_fence`, `TestBankReconciliationTool.test_create_internal_transfer_refuses_counterpart_outside_company_fence`, `TestBankReconciliationTool.test_create_internal_transfer_refuses_non_dimension_fields`
 
@@ -2009,8 +2152,14 @@ POST converts and checks all transaction identifiers before processing in order.
 **Refused when**
 
 - Any missing or unauthorized identifier denies the entire request.
+- A journal without a cheque number is refused on submission because the cheque date is always set.
 
-**Evidence** [bank_reconciliation_tool.py L694–739](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L694-L739) `create_bulk_bank_entry_and_reconcile`; [bank_reconciliation_tool.py L779–791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L779-L791) `create_bulk_bank_entry_and_reconcile`
+**Edge cases**
+
+- The journal of a line with neither reference number nor description has an empty cheque number, which a Bank Entry refuses on submission; a Credit Card Entry has no such requirement unless a cheque date is given without a number, and this path always gives the statement day as cheque date, so it is refused too.
+- The lines are processed one by one without a per-line recovery, so one refusal stops the whole request.
+
+**Evidence** [bank_reconciliation_tool.py L694–739](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L694-L739) `create_bulk_bank_entry_and_reconcile`; [bank_reconciliation_tool.py L779–791](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L779-L791) `create_bulk_bank_entry_and_reconcile`; [journal_entry.py L683–692](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L683-L692) `JournalEntry.validate_cheque_info`
 
 **Tests cited** `TestBankReconciliationTool.test_create_bulk_bank_entry_and_reconcile_refuses_transaction_outside_company_fence`
 
@@ -2022,12 +2171,22 @@ POST converts and checks all transaction identifiers before processing in order.
 
 `posting` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_bulk_bank_entry_and_reconcile` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-For each positive withdrawal credit the bank ledger and debit the supplied account. Otherwise debit the bank and credit the supplied account. Put the bank first with its account link and equal base and ledger figures, zeroing the opposite side. Pass these rows to single journal creation.
+For a positive withdrawal the bulk bank entry credits the bank ledger and debits the supplied account; otherwise it debits the bank ledger and credits the supplied account. The amount is the line’s `unallocated_amount`, not its full deposit or withdrawal. The bank row comes first with its `bank_account` link and equal account-currency and company-currency figures; the counter row carries only company-currency figures, which the single creation step copies into its account amounts. No exchange rate, party or multi-currency flag is set.
 
 **Conditions**
 
 - The bulk request passed its name checks.
 - A positive withdrawal selects the bank credit branch.
+
+**Refused when**
+
+- A journal with a foreign-currency account is refused without the multi-currency option.
+- A receivable or payable row without a party is refused.
+
+**Edge cases**
+
+- A foreign-currency ledger on either row is refused by the journal because the multi-currency option is not set.
+- A receivable or payable counter account has no party here and is refused by journal party validation.
 
 **Ledger effects**
 
@@ -2035,7 +2194,7 @@ For each positive withdrawal credit the bank ledger and debit the supplied accou
 |---|---|---|---|---|
 | general | Counter account on withdrawal or bank otherwise | Bank on withdrawal or counter account otherwise | Transaction remainder without local conversion | Full cancellation of the accounting voucher exchanges debit and credit in each currency under E-ACC-BANK-386. Unlinking alone does not reverse GL rows. |
 
-**Evidence** [bank_reconciliation_tool.py L734–785](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L734-L785) `create_bulk_bank_entry_and_reconcile`
+**Evidence** [bank_reconciliation_tool.py L734–785](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L734-L785) `create_bulk_bank_entry_and_reconcile`; [journal_entry.py L1018–1023](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1018-L1023) `JournalEntry.validate_multi_currency`; [journal_entry.py L644–652](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L644-L652) `JournalEntry.validate_party`
 
 **Tests cited** `TestBankReconciliationTool.test_create_bulk_bank_entry_and_reconcile_refuses_transaction_outside_company_fence`
 
@@ -2066,11 +2225,21 @@ Use bank ledger company, supplied dates, cheque, remark and voucher type default
 
 `posting` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_bank_entry_and_reconcile` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-Insert and submit the journal with the composed account rows. Send the positive deposit or otherwise the withdrawal as the nominal reconciliation amount and mark the voucher newly created. Return both the transaction result and journal.
+The user journal action inserts and submits the composed journal, then reconciles it as a newly created voucher with the positive deposit, or otherwise the withdrawal, as nominal amount, and returns both the transaction and the journal. The action does not itself check that the supplied rows include the statement’s bank ledger or match the line amount. Allocation later refuses a journal that does not affect that ledger or whose net on it is not positive.
 
 **Conditions**
 
 - The journal was composed and submission succeeds.
+
+**Refused when**
+
+- A journal that does not affect the bank ledger of the line is refused.
+- A journal whose amount on the bank ledger is zero or negative is refused.
+- A fully reconciled transaction is refused.
+
+**Edge cases**
+
+- A fully allocated line is refused only at the reconciliation step, which relies on the request being rolled back to discard the submitted journal.
 
 **Ledger effects**
 
@@ -2078,7 +2247,7 @@ Insert and submit the journal with the composed account rows. Send the positive 
 |---|---|---|---|---|
 | general | Supplied debit rows | Supplied credit rows | Caller amounts, with account amounts initially equal to base amounts unless overridden | Full cancellation of the accounting voucher exchanges debit and credit in each currency under E-ACC-BANK-386. Unlinking alone does not reverse GL rows. |
 
-**Evidence** [bank_reconciliation_tool.py L857–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L857-L899) `create_bank_entry_and_reconcile`
+**Evidence** [bank_reconciliation_tool.py L857–899](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L857-L899) `create_bank_entry_and_reconcile`; [bank_transaction.py L454–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L454-L467) `get_clearance_details`; [bank_transaction.py L161–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L161-L162) `BankTransaction.add_payment_entries`
 
 **Tests cited** `TestBankReconciliationTool.test_create_bank_entry_and_reconcile_refuses_party_outside_customer_fence`, `TestBankReconciliationTool.test_create_bulk_bank_entry_and_reconcile_refuses_transaction_outside_company_fence`
 
@@ -2103,15 +2272,26 @@ The bulk payment endpoint uses the same party account for all authorized stateme
 2. Copy company, bank, party and mode, initialize both amounts to the remainder, use statement day for both dates and truncate reference or description or blank to 140 characters.
 3. Convert amounts, insert and submit, reconcile as created using the paid amount and return each transaction and payment pair.
 
+**Refused when**
+
+- A zero amount is refused as a missing mandatory value.
+- A Bank ledger on the bank side without reference number and date is refused.
+
+**Edge cases**
+
+- The payment company is the company stored on the statement line, and nothing here checks that the line still has an unallocated amount; a zero remainder is refused by payment validation.
+- A line without reference number and description gets an empty reference, which payment validation refuses when the bank side account is of type Bank.
+- The lines are processed one by one without per-line recovery, so one refusal stops the whole request.
+
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
 | general | Destination account | Source account | Bank remainder and converted party amount | Full cancellation of the accounting voucher exchanges debit and credit in each currency under E-ACC-BANK-386. Unlinking alone does not reverse GL rows. |
 
-**Evidence** [bank_reconciliation_tool.py L902–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L902-L912) `create_bulk_payment_entry_and_reconcile`; [bank_reconciliation_tool.py L924–1005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L924-L1005) `create_bulk_payment_entry_and_reconcile`
+**Evidence** [bank_reconciliation_tool.py L902–912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L902-L912) `create_bulk_payment_entry_and_reconcile`; [bank_reconciliation_tool.py L924–1005](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L924-L1005) `create_bulk_payment_entry_and_reconcile`; [payment_entry.py L783–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L783-L789) `PaymentEntry.validate_mandatory`; [payment_entry.py L1437–1443](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1437-L1443) `PaymentEntry.validate_transaction_reference`
 
-**Tests cited** `TestBankReconciliationTool.test_multi_currency_bulk_pay_converts_and_balances`, `TestBankReconciliationTool.test_create_bulk_payment_entry_and_reconcile_refuses_party_outside_customer_fence`
+**Tests cited** `TestBankReconciliationTool.test_multi_currency_bulk_pay_converts_and_balances`
 
 ---
 
@@ -2121,7 +2301,7 @@ The bulk payment endpoint uses the same party account for all authorized stateme
 
 `posting` · trigger `api:erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.create_payment_entry_and_reconcile` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-The endpoint converts the supplied fields into a Payment Entry regardless of the requested document type. It submits that payment and reconciles its paid amount against the authorized transaction before returning both records.
+The action builds a Payment Entry from the supplied fields, forcing the document type to Payment Entry. It then replaces the two ledger currencies and exchange rates with system values and, for Receive or Pay, recomputes the party side amount from the bank side amount, so caller values for these are overwritten. It inserts and submits the payment, reconciles it to the authorized statement line as newly created with `paid_amount`, and returns both records. Accounts, amounts, dates and company are not compared with the statement line here.
 
 **Conditions**
 
@@ -2138,7 +2318,7 @@ The endpoint converts the supplied fields into a Payment Entry regardless of the
 |---|---|---|---|---|
 | general | Payment destination | Payment source | Caller bank amount with derived party amount for Pay or Receive | Full cancellation of the accounting voucher exchanges debit and credit in each currency under E-ACC-BANK-386. Unlinking alone does not reverse GL rows. |
 
-**Evidence** [bank_reconciliation_tool.py L1008–1012](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1008-L1012) `create_payment_entry_and_reconcile`; [bank_reconciliation_tool.py L1022–1048](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1022-L1048) `create_payment_entry_and_reconcile`
+**Evidence** [bank_reconciliation_tool.py L1008–1012](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1008-L1012) `create_payment_entry_and_reconcile`; [bank_reconciliation_tool.py L1022–1048](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1022-L1048) `create_payment_entry_and_reconcile`; [bank_reconciliation_tool.py L1054–1075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1054-L1075) `set_multi_currency_amounts`
 
 **Tests cited** `TestBankReconciliationTool.test_multi_currency_pay_converts_and_balances`, `TestBankReconciliationTool.test_multi_currency_receive_converts_and_balances`, `TestBankReconciliationTool.test_create_payment_entry_and_reconcile_refuses_party_outside_customer_fence`
 
@@ -2180,7 +2360,7 @@ Receive paid = round(received × target rate ÷ source rate). Pay received = rou
 
 **Evidence** [bank_reconciliation_tool.py L1068–1075](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1068-L1075) `set_multi_currency_amounts`
 
-**Tests cited** `TestBankReconciliationTool.test_multi_currency_pay_converts_and_balances`, `TestBankReconciliationTool.test_multi_currency_receive_converts_and_balances`, `TestBankReconciliationTool.test_payment_entry_bts_rounds_the_party_amount`, `TestBankReconciliationTool.test_multi_currency_bulk_pay_converts_and_balances`
+**Tests cited** `TestBankReconciliationTool.test_multi_currency_pay_converts_and_balances`, `TestBankReconciliationTool.test_multi_currency_receive_converts_and_balances`
 
 ---
 
@@ -2190,7 +2370,7 @@ Receive paid = round(received × target rate ÷ source rate). Pay received = rou
 
 `calculation` · trigger `called-by:PaymentEntry.set_amounts` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-The payment amount routine keeps only the first exchange gain or loss deduction, removing even that one for a zero difference. Otherwise update the retained amount or create a flagged deduction with company exchange account and cost center. Missing defaults interrupt creation with a warning in draft and an error on submission.
+The payment amount routine keeps only the first exchange gain or loss deduction row and removes it too when the difference is zero. Otherwise it writes the difference into that row, creating a flagged row with the company exchange account and cost center when none exists. When either company default is missing, a draft gets a warning, no row is added and processing continues, while during submission the same condition raises an error.
 
 **Conditions**
 
@@ -2203,7 +2383,7 @@ The payment amount routine keeps only the first exchange gain or loss deduction,
 
 **Refused when**
 
-- A submitted payment needing a new deduction is blocked if either required company default is missing.
+- A payment being submitted that needs a new deduction row is refused if the company lacks `exchange_gain_loss_account` or `cost_center`.
 
 **Formula**
 
@@ -2368,7 +2548,7 @@ POST converts the transaction name to text and requires a nonempty writable reco
 
 `state` · trigger `called-by:reconcile_vouchers` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-Decode text voucher lists and load the bank transaction. Stage the links with their origin flag, ignoring requested amounts when initializing allocation. Save and return the transaction after the following operations.
+The reconciliation routine decodes a text voucher list and loads the bank transaction. It refuses a transaction with no unallocated amount left, then appends each voucher with zero allocation, ignoring any requested amount, marked as Voucher Created for new vouchers and Matched otherwise. It checks duplicate references, allocates, recomputes totals, derives the status, saves and returns the transaction.
 
 **Conditions**
 
@@ -2380,7 +2560,16 @@ Decode text voucher lists and load the bank transaction. Stage the links with th
 2. Allocate the links and recompute totals.
 3. Derive status before saving.
 
-**Evidence** [bank_reconciliation_tool.py L1280–1292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1280-L1292) `_reconcile_vouchers`; [bank_transaction.py L164–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L164-L173) `BankTransaction.add_payment_entries`
+**Refused when**
+
+- A transaction whose unallocated amount is zero or less is refused as already fully reconciled.
+- The same voucher appearing twice on the transaction is refused.
+
+**Porting notes**
+
+- Saving a submitted transaction runs the after-submission processing again ([E-ACC-BANK-143](/kb/rules/e-acc-bank-2/#e-acc-bank-143)).
+
+**Evidence** [bank_reconciliation_tool.py L1280–1292](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1280-L1292) `_reconcile_vouchers`; [bank_transaction.py L164–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L164-L173) `BankTransaction.add_payment_entries`; [bank_transaction.py L161–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L161-L171) `BankTransaction.add_payment_entries`; [bank_transaction.py L99–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L99-L107) `BankTransaction.validate_duplicate_references`
 
 **Tests cited** `TestBankReconciliationTool.test_auto_reconcile`, `TestBankReconciliationTool.test_reconcile_vouchers_refuses_voucher_outside_cost_center_fence`, `TestBankTransaction.test_reconcile`
 
@@ -2475,11 +2664,17 @@ Fetch allocations in one batch keyed by voucher type, name and ledger. For each 
 
 - A matching voucher and ledger total exists and is truthy, otherwise the amount stays unchanged.
 
+**Edge cases**
+
+- Allocation totals count only submitted bank transactions and are kept per bank ledger.
+- A voucher returned in several rows, such as a sales invoice with several payments on the ledger, has the whole allocated total subtracted from each row.
+- Exact matching compares the voucher amount before this subtraction with the line remainder.
+
 **Formula**
 
 Revised paid amount = original paid amount − applicable total, with absent total treated as zero.
 
-**Evidence** [bank_reconciliation_tool.py L1391–1403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1391-L1403) `subtract_allocations`; [bank_reconciliation_tool.py L1406–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1406-L1413) `get_allocated_amount`
+**Evidence** [bank_reconciliation_tool.py L1391–1403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1391-L1403) `subtract_allocations`; [bank_reconciliation_tool.py L1406–1413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1406-L1413) `get_allocated_amount`; [bank_transaction.py L529–549](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L529-L549) `get_total_allocated_amount`; [bank_reconciliation_tool.py L1745–1747](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1745-L1747) `get_si_matching_query`
 
 ---
 
@@ -2517,7 +2712,11 @@ Choose `paid_to` for a positive deposit and `paid_from` otherwise. Call every ma
 
 - The deposit sign selects the ledger side.
 
-**Evidence** [bank_reconciliation_tool.py L1462–1499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1462-L1499) `get_queries`; [hooks.py L704–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L704-L706) `<module>`
+**Edge cases**
+
+- Lending adds loan disbursement candidates for a withdrawal and loan repayment candidates for a deposit when `loan_disbursement` or `loan_repayment` is requested, and HRMS adds expense claim candidates for a withdrawal when `expense_claim` is requested.
+
+**Evidence** [bank_reconciliation_tool.py L1462–1499](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L1462-L1499) `get_queries`; [hooks.py L704–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L704-L706) `<module>`; [utils.py L99–103](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/utils.py#L99-L103) `get_matching_queries`; [utils.py L912–917](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L912-L917) `get_matching_queries`
 
 **Tests cited** `TestBankTransaction.test_matching_loan_repayment`
 
@@ -2529,7 +2728,7 @@ Choose `paid_to` for a positive deposit and `paid_from` otherwise. Call every ma
 
 `integration` · trigger `called-by:get_queries` · applies to Bank Reconciliation Tool, Bank Transaction · confidence high
 
-Look up ledger currency and append requested queries in payment, journal, sales invoice, purchase invoice and bank transaction order. Sales invoices additionally require positive deposit and purchases require positive withdrawal. Unrequested families contribute nothing.
+The built-in provider looks up the bank ledger currency and builds queries only for the requested type tokens, in this order: `payment_entry`, `journal_entry`, `sales_invoice`, `purchase_invoice` and `bank_transaction`. A sales invoice query is added only for a positive deposit and a purchase invoice query only for a positive withdrawal. Unrequested types contribute nothing.
 
 **Conditions**
 
@@ -2605,6 +2804,10 @@ For submitted journals other than Opening Entry with null clearance, group selec
 **Porting notes**
 
 - Ordering inside a subquery need not determine the outer tie order.
+
+**Open questions**
+
+- As for payment candidates, it is not established how the date range condition behaves when an endpoint is absent.
 
 **Formula**
 

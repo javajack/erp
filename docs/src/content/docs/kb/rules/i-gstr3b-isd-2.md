@@ -234,6 +234,10 @@ On submission of a distribution that is not against a party, and only when `auto
 
 - GST Settings `auto_create_isd_recipient_invoice` (default 1) enables automatic receipts for distributions that are not against a party.
 
+**Refused when**
+
+- A recipient invoice that is not cancelled (document status below 2) already refers to this distribution: the mapping is refused with a message that names the distribution, and the refusal propagates out of the distribution's submit hook.
+
 **Porting notes**
 
 - The receipt is created inline within the distribution's submission, so both share one transaction under the framework's usual request handling.

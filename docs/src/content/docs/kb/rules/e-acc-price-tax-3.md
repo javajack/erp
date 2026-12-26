@@ -14,9 +14,9 @@ Part 3 of 5 for [Pricing rules, promotions, tax rules, tax templates and tax wit
 
 ### E-ACC-PRICE-TAX-241 · Slab overrides
 
-`defaulting` · trigger `called-by:set_args` · applies to Promotional Scheme · confidence high
+`defaulting` · trigger `on_update of Promotional Scheme, through update_pricing_rules` · applies to Promotional Scheme · confidence high
 
-Scheme header values have been assigned. Copy slab quantity and amount limits, priority, warehouse, suggestion threshold and description, translating amount limits to `min_amt` and `max_amt`. Price rows supply mode, basis, successive discount flag, rate, discounts, validation, stacking and price list. Product rows supply gift, quantity, unit, rate, same-item choice, recursion settings, stacking and rounding. Set both scheme links, prefer a truthy slab disable flag over scheme disable and classify by source table.
+Scheme header values have been assigned. Copy slab quantity and amount limits, priority, warehouse, suggestion threshold and description, translating amount limits to `min_amt` and `max_amt`. Price rows supply mode, basis, successive discount flag, rate, discounts, validation, stacking and price list. Product rows supply gift, quantity, unit, rate, same-item choice, recursion settings, stacking and rounding. Set both scheme links, prefer a truthy slab disable flag over scheme disable and classify by source table. The slab values are written even when empty, and `apply_multiple_pricing_rules` from the slab replaces the value copied from the scheme header.
 
 **Conditions**
 
@@ -39,7 +39,7 @@ Scheme header values have been assigned. Copy slab quantity and amount limits, p
 
 ### E-ACC-PRICE-TAX-242 · Rebuild scheme scope rows
 
-`state` · trigger `called-by:set_args` · applies to Promotional Scheme · confidence high
+`state` · trigger `on_update of Promotional Scheme, through update_pricing_rules` · applies to Promotional Scheme · confidence high
 
 For each item, group and brand table, replacement requires a nonempty scheme table. Clear populated target tables before copying rows using the normalized application field and unit. An empty source table does not explicitly clear an existing target here.
 
@@ -346,7 +346,11 @@ A Product rule already has a free item or same-item flag and its numeric interva
 
 - A Product rule already has a free item or same-item flag and its numeric interval is nonpositive.
 
-**Evidence** [pricing_rule.py L299–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L299-L304) `PricingRule.validate_recursion`
+**Edge cases**
+
+- This default runs before `same_item` is switched on automatically for a product rule with no free item, so on that first save `recurse_for` is not defaulted to one; a later save applies it.
+
+**Evidence** [pricing_rule.py L299–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L299-L304) `PricingRule.validate_recursion`; [pricing_rule.py L187–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L187-L189) `PricingRule.validate`; [pricing_rule.py L362–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L362-L362) `PricingRule.validate_rate_or_discount`
 
 **Tests cited** `TestPricingRule.test_pricing_rule_for_product_free_item_rounded_qty_and_recursion`
 
@@ -403,7 +407,7 @@ For a recursive product benefit outside transaction scope, the offset (`apply_re
 
 `state` · trigger `validate` · applies to Pricing Rule · confidence high
 
-The application, party and rate selectors have been validated. For each selector, normalize its value and each nonblank metadata option. Set inactive targets to null using scope table mapping with original option fallback for application and normalized field names for other selectors. Retain the selected targets.
+The application, party and rate selectors have been validated. For each selector, normalize its value and each nonblank metadata option. Set inactive targets to null using scope table mapping with original option fallback for application and normalized field names for other selectors. Retain the selected targets. Concretely, only the table matching `apply_on` survives among `items`, `item_groups` and `brands` (all three are cleared for Transaction). Only the field matching `applicable_for` survives among customer, customer group, territory, sales partner, campaign, supplier and supplier group (all are cleared when it is blank). Only the field matching `rate_or_discount` survives among `rate`, `discount_percentage` and `discount_amount` (all three are cleared when it is blank).
 
 **Conditions**
 
@@ -415,7 +419,7 @@ The application, party and rate selectors have been validated. For each selector
 2. Set inactive targets to null using scope table mapping with original option fallback for application and normalized field names for other selectors.
 3. Retain the selected targets.
 
-**Evidence** [pricing_rule.py L66–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L66-L66) `<module>`; [pricing_rule.py L319–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L319-L337) `PricingRule.cleanup_fields_value`
+**Evidence** [pricing_rule.py L66–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L66-L66) `<module>`; [pricing_rule.py L319–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L319-L337) `PricingRule.cleanup_fields_value`; [pricing_rule.py L85–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L85-L99) `<module>`; [pricing_rule.py L163–163](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L163-L163) `<module>`; [pricing_rule.py L112–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L112-L113) `<module>`
 
 ---
 
@@ -447,17 +451,17 @@ Mixed conditions and same-item together trigger the flag reset. Alternate select
 
 `validation` · trigger `validate` · applies to Pricing Rule · confidence high
 
-The remaining rate converts below zero. Check only the numeric rate for negativity here. Zero and positive prices pass this check. A negative rate blocks saving and the rate must be nonnegative.
+On save, the pricing rule's `rate`, converted to a number, must not be below zero. Only `rate` is tested in this check: `discount_percentage` and `discount_amount` are not tested for negativity here. Zero and positive rates pass.
 
 **Conditions**
 
-- The remaining rate converts below zero.
+- A pricing rule is being validated.
 
 **Refused when**
 
-- A negative rate blocks saving and the rate must be nonnegative.
+- A negative `rate` blocks saving, stating that the rate cannot be negative.
 
-**Evidence** [pricing_rule.py L353–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L353-L356) `PricingRule.validate_rate_or_discount`
+**Evidence** [pricing_rule.py L353–356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L353-L356) `PricingRule.validate_rate_or_discount`; [pricing_rule.py L112–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L112-L113) `<module>`
 
 ---
 
@@ -598,7 +602,7 @@ Both mixed and recursive flags are enabled. Refuse the combination independently
 
 ### E-ACC-PRICE-TAX-268 · Pricing transaction access
 
-`permission` · trigger `called-by:validate_pricing_context` · applies to Pricing Rule · confidence high
+`permission` · trigger `called-by:apply_pricing_rule, remove_pricing_rule_for_item, remove_pricing_rules, get_item_details, get_batch_based_item_price, apply_price_list, get_blanket_order_details and the server-side item detail refresh of a transaction` · applies to Pricing Rule · confidence high
 
 A client supplies a pricing context. Allow Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice, Supplier Quotation, Purchase Order, Purchase Receipt, Purchase Invoice, Material Request, BOM, Request for Quotation and Opportunity. Check document permission for a string name that exists and type permission otherwise.
 
@@ -611,7 +615,7 @@ A client supplies a pricing context. Allow Quotation, Sales Order, Delivery Note
 - Reject an unlisted type with an invalid-type permission error.
 - A failed transaction permission check denies access.
 
-**Evidence** [pricing_rule.py L16–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L16-L36) `<module>`; [pricing_rule.py L921–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L921-L933) `validate_pricing_context`
+**Evidence** [pricing_rule.py L16–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L16-L36) `<module>`; [pricing_rule.py L921–933](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L921-L933) `validate_pricing_context`; [get_item_details.py L95–95](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L95-L95) `<module>`; [get_item_details.py L1591–1591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1591-L1591) `<module>`; [get_item_details.py L1999–1999](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1999-L1999) `<module>`; [get_item_details.py L2213–2213](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2213-L2213) `<module>`; [transaction_base.py L480–481](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L480-L481) `<module>`; [pricing_rule.py L856–856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L856-L856) `remove_pricing_rule_for_item`; [pricing_rule.py L907–907](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L907-L907) `remove_pricing_rules`; [pricing_rule.py L425–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L425-L425) `apply_pricing_rule`
 
 **Tests cited** `TestPricingRule.test_remove_pricing_rule_checks_transaction_permission`
 
@@ -621,7 +625,7 @@ A client supplies a pricing context. Allow Quotation, Sales Order, Delivery Note
 
 ### E-ACC-PRICE-TAX-269 · Pricing party checks
 
-`permission` · trigger `called-by:validate_pricing_context` · applies to Pricing Rule · confidence high
+`permission` · trigger `called-by:validate_pricing_context; blanket order validation and price list application use the party check alone` · applies to Pricing Rule · confidence high
 
 The transaction permission check passed. Each party check requires a supplied existing record. Clear the caller’s transaction direction, then verify customer and supplier before checking price lists. Require select permission on each existing named party. Absent or unknown parties skip this check. Deny the request for a named existing party without select access.
 
@@ -639,7 +643,7 @@ The transaction permission check passed. Each party check requires a supplied ex
 
 - Deny the request for a named existing party without select access.
 
-**Evidence** [pricing_rule.py L935–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L935-L937) `validate_pricing_context`; [pricing_rule.py L940–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L940-L944) `validate_pricing_parties`
+**Evidence** [pricing_rule.py L935–937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L935-L937) `validate_pricing_context`; [pricing_rule.py L940–944](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L940-L944) `validate_pricing_parties`; [blanket_order.py L90–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order.py#L90-L90) `<module>`; [blanket_order_pricing.py L198–198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/blanket_order/blanket_order_pricing.py#L198-L198) `<module>`
 
 ---
 
@@ -647,7 +651,7 @@ The transaction permission check passed. Each party check requires a supplied ex
 
 ### E-ACC-PRICE-TAX-270 · Price list side authorization
 
-`permission` · trigger `called-by:validate_pricing_price_lists` · applies to Pricing Rule · confidence high
+`permission` · trigger `called-by:validate_pricing_context` · applies to Pricing Rule · confidence high
 
 The transaction is not BOM and a nonblank list is supplied. Prefer selling when metadata has a selling list field, otherwise buying when it has a buying list field. Check every distinct list from generic, selling and buying fields. BOM skips these checks. If no side is available or the list fails side compatibility, deny use of the named list for the transaction type.
 
@@ -673,7 +677,7 @@ The transaction is not BOM and a nonblank list is supplied. Prefer selling when 
 
 ### E-ACC-PRICE-TAX-271 · List side exceptions
 
-`permission` · trigger `called-by:fits_price_list_side` · applies to Pricing Rule · confidence high
+`permission` · trigger `called-by:validate_pricing_price_lists` · applies to Pricing Rule · confidence high
 
 A list and a metadata-derived side are available. Accept a list flagged for that side or allowed by the return exception. Otherwise require an internal customer for selling or internal supplier for buying. No matching party means failure.
 
@@ -695,7 +699,7 @@ A list and a metadata-derived side are available. Accept a list flagged for that
 
 ### E-ACC-PRICE-TAX-272 · Return list exception
 
-`permission` · trigger `called-by:is_return_against_price_list` · applies to Pricing Rule · confidence high
+`permission` · trigger `called-by:fits_price_list_side` · applies to Pricing Rule · confidence high
 
 The return flag is true, the reference is a string and the type supports `return_against`. Find a submitted original of this type by name. Require the same side-specific list and party plus permission on that original. Missing data or a failed comparison returns false.
 
@@ -719,7 +723,7 @@ The return flag is true, the reference is a string and the type supports `return
 
 ### E-ACC-PRICE-TAX-273 · Infer trading direction
 
-`defaulting` · trigger `called-by:set_transaction_type` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:apply_pricing_rule and the item details preprocessing` · applies to Pricing Rule · confidence high
 
 No recognized buying or selling direction is already present. Opportunity, Quotation, Sales Order, Delivery Note and Sales Invoice imply selling. Material Request, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice imply buying. For other types use selling with a customer and buying otherwise.
 
@@ -733,7 +737,7 @@ No recognized buying or selling direction is already present. Opportunity, Quota
 2. Material Request, Supplier Quotation, Purchase Order, Purchase Receipt and Purchase Invoice imply buying.
 3. For other types use selling with a customer and buying otherwise.
 
-**Evidence** [pricing_rule.py L1006–1022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L1006-L1022) `set_transaction_type`
+**Evidence** [pricing_rule.py L1006–1022](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L1006-L1022) `set_transaction_type`; [get_item_details.py L84–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L84-L84) `<module>`; [pricing_rule.py L427–427](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L427-L427) `apply_pricing_rule`
 
 ---
 
@@ -743,7 +747,7 @@ No recognized buying or selling direction is already present. Opportunity, Quota
 
 `integration` · trigger `api:erpnext.accounts.doctype.pricing_rule.pricing_rule.apply_pricing_rule` · applies to Pricing Rule · confidence high
 
-The context passes authorization. Material Request exits before processing items. Decode string arguments as JSON and validate the context before setting direction. Return an empty list for Material Request. Separate the items, deep-copy header data for each, overlay row fields, resolve direction again and price against the optional document. Return row results in input order.
+The context passes authorization. Material Request exits before processing items. Decode string arguments as JSON and validate the context before setting direction. Return an empty list for Material Request. Separate the items, deep-copy header data for each, overlay row fields, resolve direction again and price against the optional document. Return row results in input order. Authorization covers only the header values: each row is overlaid on the header afterwards, so a row value with the same name (for example a price list, party or document type) replaces the authorized one without being checked again. The `doc` argument used for rule conditions is taken as sent by the caller.
 
 **Conditions**
 
@@ -755,6 +759,10 @@ The context passes authorization. Material Request exits before processing items
 2. Return an empty list for Material Request.
 3. Separate the items, deep-copy header data for each, overlay row fields, resolve direction again and price against the optional document.
 4. Return row results in input order.
+
+**Edge cases**
+
+- The header's trading direction set from its document type is carried into every row, so a row cannot change it by changing its document type alone.
 
 **Porting notes**
 
@@ -770,9 +778,9 @@ The context passes authorization. Material Request exits before processing items
 
 ### E-ACC-PRICE-TAX-275 · Recover saved rule unit
 
-`defaulting` · trigger `called-by:update_pricing_rule_uom` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:get_pricing_rule_for_item, get_rate_by_pricing_rule` · applies to Pricing Rule · confidence high
 
-A rule document is being evaluated for a row. Start with the row’s application value. Include ancestors for groups or the supplied or cached variant template for codes. Clear the rule unit, then take a matching child unit only for an eligible value with exactly the requested unit. Otherwise it remains null.
+A rule document is being evaluated for a row. Start with the row’s application value. Include ancestors for groups or the supplied or cached variant template for codes. Clear the rule unit, then take a matching child unit only for an eligible value with exactly the requested unit. Otherwise it remains null. When several child rows match, the last matching row's unit wins.
 
 **Conditions**
 
@@ -799,13 +807,14 @@ A rule document is being evaluated for a row. Start with the row’s application
 
 ### E-ACC-PRICE-TAX-276 · Initialize row pricing
 
-`defaulting` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price` · applies to Pricing Rule · confidence high
 
-The input can include a serialized or structured document. Decode a string and load any truthy document. Return an empty mapping for free rows or Material Request parents. Otherwise the response starts with row and parent identifiers, child reference, false margin flag and empty gift collection.
+The input can include a serialized or structured document. Decode a string and load any truthy document. Return an empty mapping for free rows or Material Request parents. Otherwise the response starts with row and parent identifiers, child reference, false margin flag and empty gift collection. The item details lookup and the price list application do not call pricing rules at all for a row locked to its source document's rate (the maintain-same-rate case). The web-shop price calculation calls it with `for_shopping_cart` set and no document, so rule conditions are not evaluated there.
 
 **Conditions**
 
 - The input can include a serialized or structured document.
+- In the item details and price list routes, no rate-locked source row was found.
 
 **Steps**
 
@@ -813,7 +822,7 @@ The input can include a serialized or structured document. Decode a string and l
 2. Return an empty mapping for free rows or Material Request parents.
 3. Otherwise the response starts with row and parent identifiers, child reference, false margin flag and empty gift collection.
 
-**Evidence** [pricing_rule.py L478–504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L478-L504) `get_pricing_rule_for_item`
+**Evidence** [pricing_rule.py L478–504](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L478-L504) `get_pricing_rule_for_item`; [get_item_details.py L209–210](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L209-L210) `<module>`; [get_item_details.py L2083–2084](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L2083-L2084) `<module>`; [get_item_details.py L254–276](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L254-L276) `<module>`; [product.py L28–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/product.py#L28-L48) `<module>`; [utils.py L119–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L119-L130) `filter_pricing_rule_based_on_condition`
 
 ---
 
@@ -821,7 +830,7 @@ The input can include a serialized or structured document. Decode a string and l
 
 ### E-ACC-PRICE-TAX-277 · Ignored or unidentified items
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 The ignore flag is set or item code is absent. Bypass selection. Only for an existing row with saved pricing data reset it using the item code and list rate. Return the initialized details unchanged otherwise.
 
@@ -845,7 +854,7 @@ The ignore flag is set or item code is absent. Bypass selection. Only for an exi
 
 ### E-ACC-PRICE-TAX-278 · Item classification repair
 
-`defaulting` · trigger `called-by:update_args_for_pricing_rule` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 Either item group or brand is missing. Read both from the cached item and replace both, even a supplied one. A missing lookup ends argument enrichment before party changes.
 
@@ -865,7 +874,7 @@ Either item group or brand is missing. Read both from the cached item and replac
 
 ### E-ACC-PRICE-TAX-279 · Trading party enrichment
 
-`defaulting` · trigger `called-by:update_args_for_pricing_rule` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 The item lookup did not exit early and transaction direction is known. On selling, fetch both customer group and territory if a customer lacks either and quotation target is absent or Customer. Assign a truthy result and always clear supplier and supplier group on selling. On the other side only when a supplier lacks its group, fetch it and clear customer, customer group and territory.
 
@@ -903,7 +912,11 @@ Validation mode, stored pricing data, submit action, previous document and previ
 4. Reuse decoded rules only with no differences.
 5. Otherwise perform fresh selection.
 
-**Evidence** [pricing_rule.py L38–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L38-L64) `<module>`; [pricing_rule.py L670–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L670-L676) `select_pricing_rules`; [pricing_rule.py L679–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L679-L689) `is_row_unchanged_since_save`
+**Edge cases**
+
+- The reused names are not selected again, so quantity, amount, priority, conflict and disabled-state filtering are not repeated for that row on submit.
+
+**Evidence** [pricing_rule.py L38–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L38-L64) `<module>`; [pricing_rule.py L670–676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L670-L676) `select_pricing_rules`; [pricing_rule.py L679–689](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L679-L689) `is_row_unchanged_since_save`; [utils.py L52–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L52-L57) `get_pricing_rules`
 
 **Tests cited** `TestPricingRule.test_saved_pricing_rule_is_rechecked_on_save`, `TestPricingRule.test_saved_pricing_rule_stays_on_submit`, `TestPricingRule.test_pricing_rule_posted_on_a_submitted_invoice_is_rechecked`, `TestPricingRule.test_pricing_rule_is_rechecked_on_submit_when_the_row_changed`
 
@@ -913,7 +926,7 @@ Validation mode, stored pricing data, submit action, previous document and previ
 
 ### E-ACC-PRICE-TAX-281 · Dropped rules
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 Prior names are absent from the selected name set. Notices require validation mode. After enrichment, decode old rules, read the coupon’s cached rule if supplied and select candidates. Subtract selected names from previous names in previous order. During validation issue an orange notice per removal identifying row, item and linked rule. Isolate removals whose cached mode is Rate.
 
@@ -938,7 +951,7 @@ Prior names are absent from the selected name set. Notices require validation mo
 
 ### E-ACC-PRICE-TAX-282 · Recover overwritten list price
 
-`defaulting` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 At least one removed rule set the rate. Retry only for a null selling price with fallback enabled. Request the list price for the cached item with both rate fields zeroed on a copy. For the retry use the default selling list and clear unit dependency. A non-null price, including zero, replaces the argument and result list rates as a float. A missing result leaves them unchanged.
 
@@ -967,9 +980,9 @@ At least one removed rule set the rate. Retry only for a null selling price with
 
 ### E-ACC-PRICE-TAX-283 · Prepare replacements
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
-Candidates exist. Reset requires removed rules and hydration requires a string candidate. Reset only dropped rules against the current list rate. Skip empty candidates. Load named candidates from cache, recover their unit and populate target values using alternate scope when selected. Already structured candidates skip hydration.
+Candidates exist. Reset requires removed rules and hydration requires a string candidate. Reset only dropped rules against the current list rate. Skip empty candidates. Load named candidates from cache, recover their unit and populate target values using alternate scope when selected. Already structured candidates skip hydration. The reset of dropped rules zeroes discounts, sets `rate` to the list rate and sets the `pricing_rule_removed` marker (and any free-item removal marker); these stay in the result even when other rules are then applied on top of the cleared values.
 
 **Conditions**
 
@@ -982,7 +995,7 @@ Candidates exist. Reset requires removed rules and hydration requires a string c
 3. Load named candidates from cache, recover their unit and populate target values using alternate scope when selected.
 4. Already structured candidates skip hydration.
 
-**Evidence** [pricing_rule.py L558–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L558-L580) `get_pricing_rule_for_item`
+**Evidence** [pricing_rule.py L558–580](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L558-L580) `get_pricing_rule_for_item`; [pricing_rule.py L874–877](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L874-L877) `reset_pricing_rule_details`; [pricing_rule.py L897–898](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L897-L898) `reset_pricing_rule_details`
 
 **Tests cited** `TestCouponCode.test_change_coupon_on_server_save`, `TestPricingRule.test_parent_item_group_uom_rate_rule_on_submit`
 
@@ -992,7 +1005,7 @@ Candidates exist. Reset requires removed rules and hydration requires a string c
 
 ### E-ACC-PRICE-TAX-284 · Record eligible item rules
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 The item pricing loop skips suggestions. When `coupon_code_based` equals 1, a coupon must be present and its linked pricing rule must be the candidate. Each surviving candidate overwrites the result’s validation flag and benefit type, so the last survivor controls those fields. A missing validation flag defaults to zero. The result tracks the rule name, mode, margin type, item and child reference even for validation-only rules.
 
@@ -1018,7 +1031,7 @@ The item pricing loop skips suggestions. When `coupon_code_based` equals 1, a co
 
 ### E-ACC-PRICE-TAX-285 · Expose combined targets
 
-`defaulting` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 The candidate mixes quantities or targets another scope. Return benefit type and normalized target, preferring alternate scope. Serialize any nonempty target list as JSON. Otherwise omit that list.
 
@@ -1042,7 +1055,7 @@ The candidate mixes quantities or targets another scope. Return benefit type and
 
 ### E-ACC-PRICE-TAX-286 · Automatic benefit order
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 Only rules without `validate_applied_rule` enter automatic application. Process product gifts as encountered and collect price rules. Apply all direct rates first, then every price margin, then every non-rate discount. Retain encounter order within each pass. Validation-only rules contribute no automatic benefit.
 
@@ -1067,7 +1080,7 @@ Only rules without `validate_applied_rule` enter automatic application. Process 
 
 ### E-ACC-PRICE-TAX-287 · Finalize monetary result
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 The candidate collection is nonempty. Flat precedence requires a nonzero amount rule. Margin reset requires an automatic rule and no applied margin. If any flat discount contributes, clear percentage and relabel a percentage result as amount. Clear margin type and zero its value only when automatic processing supplied no margin. Mark the result as having pricing and serialize accepted names, which can be empty.
 
@@ -1091,7 +1104,7 @@ The candidate collection is nonempty. Flat precedence requires a nonzero amount 
 
 ### E-ACC-PRICE-TAX-288 · Missing replacement price
 
-`validation` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`validation` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 When a direct rate rule has been removed, the pricing routine checks for a missing replacement list rate. An explicit zero rate counts as a replacement. If the result is null and any removed rate rule was coupon-based, processing stops and the user must supply an item price. Otherwise a missing result falls back to the incoming list rate.
 
@@ -1113,7 +1126,7 @@ When a direct rate rule has been removed, the pricing routine checks for a missi
 
 ### E-ACC-PRICE-TAX-289 · Final row reset
 
-`state` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule, the item details lookup, the per-item price list application and the web-shop product price (get_pricing_rule_for_item)` · applies to Pricing Rule · confidence high
 
 No accepted rule remains but prior decoded rules exist. Reset the entire previous selection with the item and current list rate. Without an actual prior selection keep the result so a typed rate can survive.
 
@@ -1131,7 +1144,7 @@ No accepted rule remains but prior decoded rules exist. Reset the entire previou
 
 ### E-ACC-PRICE-TAX-290 · Direct rate and unit conversion
 
-`calculation` · trigger `called-by:apply_price_discount_rule` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:get_pricing_rule_for_item, get_rate_by_pricing_rule` · applies to Pricing Rule · confidence high
 
 Rate mode is selected. Override requires matching currency and a truthy rule rate. Record the mode. Override the list rate and mark a rate rule only for eligible prices. Multiply by conversion factor when units differ, defaulting an absent factor to one. Always zero the percentage in Rate mode and zero the amount only for a carried purchase discount.
 
@@ -1160,7 +1173,7 @@ Replacement = rule rate × (one for equal units, otherwise `conversion_factor`).
 
 ### E-ACC-PRICE-TAX-291 · Stacked margin
 
-`calculation` · trigger `called-by:apply_pricing_rule_margin` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:get_pricing_rule_for_item, get_rate_by_pricing_rule, calculate_item_rate` · applies to Pricing Rule · confidence high
 
 Percentage margins qualify in any currency. Amount margins require equal currency. Adding prior margin requires stacking and a non-null existing value. Start with the numeric incoming margin. For different known types convert the percentage component to money against the result list rate or incoming list rate if absent. Add the prior margin when stacking, otherwise replace it. Store type, value and presence flag. Ignore ineligible types.
 
@@ -1176,6 +1189,10 @@ Percentage margins qualify in any currency. Amount margins require equal currenc
 4. Store type, value and presence flag.
 5. Ignore ineligible types.
 
+**Edge cases**
+
+- Two stacked margins of the same type are simply added, so two percentages are summed and not compounded.
+
 **Formula**
 
 Mixed margin = flat component + percentage component × `price_list_rate` ÷ 100.
@@ -1190,7 +1207,7 @@ Mixed margin = flat component + percentage component × `price_list_rate` ÷ 100
 
 ### E-ACC-PRICE-TAX-292 · Margin-adjusted base
 
-`calculation` · trigger `called-by:get_rate_with_rule_margin` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:apply_price_discount_rule, get_rate_by_pricing_rule` · applies to Pricing Rule · confidence high
 
 A rule needs the effective rate. Use the result list rate if present, otherwise the input list rate, coerced to float. Apply the specified percentage or amount. Other margin types leave the base unchanged.
 
@@ -1218,9 +1235,9 @@ Percentage base = rate × (1 + margin ÷ 100). Amount base = rate + margin.
 
 ### E-ACC-PRICE-TAX-293 · Discount accumulation
 
-`calculation` · trigger `called-by:apply_price_discount_rule` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:get_pricing_rule_for_item, get_rate_by_pricing_rule` · applies to Pricing Rule · confidence high
 
-Mode is percentage or amount and margin-adjusted rate is nonzero. Accumulate flat amounts directly. Convert percentage to amount using the adjusted rate, subtracting accumulated discounts first only for `apply_discount_on_rate`. Initialize an absent amount to zero. No explicit precision is applied.
+Mode is percentage or amount and margin-adjusted rate is nonzero. Accumulate flat amounts directly. Convert percentage to amount using the adjusted rate, subtracting accumulated discounts first only for `apply_discount_on_rate`. Initialize an absent amount to zero. No explicit precision is applied. Unlike a direct rate or an Amount margin, a Discount Amount rule is not compared with the transaction currency: its `discount_amount` is added as the plain number even when the rule's currency differs.
 
 **Conditions**
 
@@ -1233,11 +1250,15 @@ Mode is percentage or amount and margin-adjusted rate is nonzero. Accumulate fla
 3. Initialize an absent amount to zero.
 4. No explicit precision is applied.
 
+**Edge cases**
+
+- Currency preference during selection only narrows when more than one rule competes, so a single Discount Amount rule in another currency is applied unconverted.
+
 **Formula**
 
 Added percentage benefit = (adjusted rate − applicable prior amount) × percentage ÷ 100.
 
-**Evidence** [pricing_rule.py L768–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L768-L789) `apply_price_discount_rule`
+**Evidence** [pricing_rule.py L768–789](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L768-L789) `apply_price_discount_rule`; [utils.py L365–369](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L365-L369) `filter_pricing_rules`
 
 **Tests cited** `TestPricingRule.test_pricing_rule_for_discount`, `TestPricingRule.test_multiple_pricing_rules`, `TestPricingRule.test_multiple_pricing_rules_with_apply_discount_on_discounted_rate`
 
@@ -1247,7 +1268,7 @@ Added percentage benefit = (adjusted rate − applicable prior amount) × percen
 
 ### E-ACC-PRICE-TAX-294 · Percentage synchronization
 
-`calculation` · trigger `called-by:apply_price_discount_rule` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:get_pricing_rule_for_item, get_rate_by_pricing_rule` · applies to Pricing Rule · confidence high
 
 A discount is applied. Recompute with a nonzero base only for a converted percentage or an existing truthy percentage. Recompute the effective percentage from accumulated money against the full margin-adjusted rate. With a zero base instead accumulate the raw value in its own mode field, initialized to zero if missing.
 
@@ -1269,7 +1290,7 @@ Effective percentage = `discount_amount` ÷ `discount_rate` × 100.
 
 ### E-ACC-PRICE-TAX-295 · Expected unit rate
 
-`calculation` · trigger `called-by:get_rate_by_pricing_rule` · applies to Pricing Rule · confidence high
+`calculation` · trigger `validate (save or submit), through is_pricing_rule_given` · applies to Pricing Rule · confidence high
 
 An individual rule is evaluated for comparison. Recover the applicable unit, apply a direct rate if selected, then margin, then any non-rate benefit. Return null for a falsy adjusted base, otherwise subtract the numeric discount amount.
 
@@ -1341,7 +1362,7 @@ The caller supplies a list of row records. Parse the list. Authorize every disti
 
 ### E-ACC-PRICE-TAX-298 · Reset price fields
 
-`state` · trigger `called-by:reset_pricing_rule_details` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:get_pricing_rule_for_item, remove_pricing_rule_for_item, remove_pricing_rules` · applies to Pricing Rule · confidence high
 
 For each decoded, nonempty, still-existing price rule load the cached definition. For a rate, percentage or amount mode clear both discounts and restore the supplied rate or zero. For percentage or amount margins also zero the margin and remove its type. Missing rules have no field effects.
 
@@ -1365,7 +1386,7 @@ For each decoded, nonempty, still-existing price rule load the cached definition
 
 ### E-ACC-PRICE-TAX-299 · Reset product and scope markers
 
-`state` · trigger `called-by:reset_pricing_rule_details` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:get_pricing_rule_for_item, remove_pricing_rule_for_item, remove_pricing_rules` · applies to Pricing Rule · confidence high
 
 An existing non-price rule has a gift or same-item setting and does not waive quantity enforcement. Scope cleanup independently requires mixed or alternate targeting. Mark the supplied item for removal for same-item gifts, otherwise mark the explicit gift. For mixed or alternate rules return normalized alternate or main scope and comma-joined target values. After all rules, even none, empty the pricing references and set the removal marker.
 
@@ -1379,6 +1400,10 @@ An existing non-price rule has a gift or same-item setting and does not waive qu
 2. For mixed or alternate rules return normalized alternate or main scope and comma-joined target values.
 3. After all rules, even none, empty the pricing references and set the removal marker.
 
+**Edge cases**
+
+- `remove_free_item`, `apply_on` and `applied_on_items` hold one value each, so when several reset rules set them the last rule wins.
+
 **Evidence** [pricing_rule.py L867–872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L867-L872) `reset_pricing_rule_details`; [pricing_rule.py L881–900](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L881-L900) `reset_pricing_rule_details`
 
 **Tests cited** `TestPricingRule.test_pricing_rule_for_product_discount_on_same_item`, `TestPricingRule.test_dont_enforce_free_item_qty`
@@ -1387,22 +1412,34 @@ An existing non-price rule has a gift or same-item setting and does not waive qu
 
 <a id="e-acc-price-tax-300"></a>
 
-### E-ACC-PRICE-TAX-300 · Unit autocomplete
+### E-ACC-PRICE-TAX-300 · Unit suggestions for a pricing scope
 
 `integration` · trigger `api:erpnext.accounts.doctype.pricing_rule.pricing_rule.get_item_uoms` · applies to Pricing Rule · confidence high
 
-The search passes framework input sanitation. Find visible items by exact name for Item Code or equality on the normalized scope field otherwise. With none return an empty list. Return distinct unit rows from Item conversion details for those parents with unit text matching the requested prefix. No explicit offset or page limit is applied to that final query.
+The unit search for a pricing row first finds items the user is allowed to list: the item with exactly that name when `apply_on` is Item Code, and otherwise the items whose own scope field equals the chosen `value` exactly. Choosing a parent item group therefore does not include items of its child groups. When no item is found the search returns an empty list. Otherwise it returns the distinct units from the unit conversion rows of those items whose unit starts with the typed text. The conversion rows are read without a further permission check, no disabled-item filter is applied, and no offset or page limit is applied to this query.
 
 **Conditions**
 
-- The search passes framework input sanitation.
+- The search request passes the framework input sanitation for search calls.
+- The unit search is run for a scope (`apply_on`) and a chosen `value`.
 
 **Steps**
 
-1. Find visible items by exact name for Item Code or equality on the normalized scope field otherwise.
-2. With none return an empty list.
-3. Return distinct unit rows from Item conversion details for those parents with unit text matching the requested prefix.
-4. No explicit offset or page limit is applied to that final query.
+1. Build the item filter: the name equals `value` for Item Code, otherwise the field named after the scope equals `value`.
+2. List the matching items with the permissions of the user, and return an empty list when there are none.
+3. Return the distinct units of those items that start with the typed text.
+
+**Edge cases**
+
+- A parent group whose items all sit in child groups returns an empty list.
+
+**Porting notes**
+
+- The typed text is placed in a prefix pattern, so pattern wildcard characters in it are not treated literally by this code.
+
+**Open questions**
+
+- Whether the framework escapes wildcard characters before this function receives the text was not established.
 
 **Evidence** [pricing_rule.py L1025–1043](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L1025-L1043) `get_item_uoms`
 
@@ -1412,9 +1449,9 @@ The search passes framework input sanitation. Find visible items by exact name f
 
 ### E-ACC-PRICE-TAX-301 · Enabled-rule shortcut
 
-`integration` · trigger `called-by:has_enabled_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_pricing_rules` · applies to Pricing Rule · confidence high
 
-A lookup begins for the requested trading direction. Cache whether an enabled rule exists separately for buying and selling. For unknown directions test the cached count of all rules instead. Return without querying scopes when the test fails.
+A lookup begins for the requested trading direction. Cache whether an enabled rule exists separately for buying and selling. For unknown directions test the cached count of all rules instead. Return without querying scopes when the test fails. In that case the selection returns nothing, so every rule previously recorded on the row is then treated as removed by the caller.
 
 **Conditions**
 
@@ -1430,7 +1467,7 @@ A lookup begins for the requested trading direction. Cache whether an enabled ru
 
 - Invalidate negative cache results on rule creation or activation.
 
-**Evidence** [utils.py L40–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L40-L49) `has_enabled_pricing_rules`; [utils.py L52–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L52-L57) `get_pricing_rules`
+**Evidence** [utils.py L40–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L40-L49) `has_enabled_pricing_rules`; [utils.py L52–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L52-L57) `get_pricing_rules`; [pricing_rule.py L527–531](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L527-L531) `get_pricing_rule_for_item`
 
 **Tests cited** `TestPricingRule.test_buying_lookup_runs_no_rule_query_when_only_selling_rules_exist`, `TestPricingRule.test_buying_rule_made_after_a_buying_lookup_applies`
 
@@ -1440,7 +1477,7 @@ A lookup begins for the requested trading direction. Cache whether an enabled ru
 
 ### E-ACC-PRICE-TAX-302 · Scope search and stopping
 
-`integration` · trigger `called-by:get_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:select_pricing_rules` · applies to Pricing Rule · confidence high
 
 The existence test passed. A coupon rule needs a matching cached coupon link. Try Item Code, Item Group and Brand in order. Filter coupon mismatches and expressions before appending each batch. Continue if the first accumulated rule has priority enabled or all accumulated rules permit stacking. Otherwise stop at the first nonempty accumulation. Return an empty list if none survived.
 
@@ -1466,7 +1503,7 @@ The existence test passed. A coupon rule needs a matching cached coupon link. Tr
 
 ### E-ACC-PRICE-TAX-303 · Stacking order
 
-`integration` · trigger `called-by:get_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:select_pricing_rules` · applies to Pricing Rule · confidence high
 
 If every candidate permits stacking, the pricing routine tests each rule independently. It assigns a priority of one when the priority is missing or zero and retains only results that permit stacking. It orders the groups by ascending integer priority, preserving encounter order within each group. If any candidate disallows stacking, the routine filters the entire batch together and returns the winner in a list. An unsuccessful search returns an empty list.
 
@@ -1492,7 +1529,7 @@ If every candidate permits stacking, the pricing routine tests each rule indepen
 
 ### E-ACC-PRICE-TAX-304 · Expression eligibility
 
-`integration` · trigger `called-by:filter_pricing_rule_based_on_condition` · applies to Pricing Rule · confidence medium
+`integration` · trigger `called-by:get_pricing_rules and the transaction-level pricing pass` · applies to Pricing Rule · confidence medium
 
 A document is supplied and the rule has a condition. Evaluate the expression in the framework’s restricted evaluator with document data as locals. Keep truthy results and discard false results or evaluation exceptions silently. Unconditional rules and all rules without document context pass.
 
@@ -1520,7 +1557,7 @@ A document is supplied and the rule has a condition. Evaluate the expression in 
 
 ### E-ACC-PRICE-TAX-305 · Scope query prerequisites
 
-`validation` · trigger `called-by:_get_pricing_rules` · applies to Pricing Rule · confidence high
+`validation` · trigger `called-by:get_pricing_rules` · applies to Pricing Rule · confidence high
 
 A missing value for the requested pricing scope returns no candidates immediately. With a value present, the lookup accepts only buying or selling as the direction used to select the rule column. Any other direction stops the lookup with a transaction type error.
 
@@ -1542,7 +1579,7 @@ A missing value for the requested pricing scope returns no candidates immediatel
 
 ### E-ACC-PRICE-TAX-306 · Item scope alternatives
 
-`integration` · trigger `called-by:_get_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_pricing_rules` · applies to Pricing Rule · confidence high
 
 A populated scope is being queried. Unit restrictions apply only when a unit is supplied. Match exact code or brand, or the item group hierarchy excluding blanks. Direct code and group matches accept the requested unit or blank. Brand has no unit filter. Fetch the cached template only if `variant_of` is absent. An exact template hit or a matching alternate field with non-null alternate selector qualifies separately without that unit test.
 
@@ -1568,7 +1605,7 @@ A populated scope is being queried. Unit restrictions apply only when a unit is 
 
 ### E-ACC-PRICE-TAX-307 · Candidate query order
 
-`integration` · trigger `called-by:_get_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_pricing_rules` · applies to Pricing Rule · confidence high
 
 A scope alternative matches a joined child row and the parent is enabled for the requested direction. Apply other context and warehouse restrictions. Normalize a missing list to null and accept rule lists equal to the supplied list or blank, including stored null. Return parent fields plus child scope and unit, ordered by stored priority descending and then name descending. No distinct reduction is requested.
 
@@ -1593,7 +1630,7 @@ A scope alternative matches a joined child row and the parent is enabled for the
 
 ### E-ACC-PRICE-TAX-308 · Scope ancestry cache
 
-`integration` · trigger `called-by:_get_tree_conditions` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_other_conditions, _get_pricing_rules` · applies to Pricing Rule · confidence high
 
 The normalized tree field is populated and a cached condition is unavailable. Cache conditions by tree type and supplied value. On a miss read the nested-set bounds and include all nodes with left bound at most the supplied left and right bound at least the supplied right. A hit returns immediately.
 
@@ -1625,7 +1662,7 @@ The normalized tree field is populated and a cached condition is unavailable. Ca
 
 ### E-ACC-PRICE-TAX-309 · Tree root and blank matching
 
-`integration` · trigger `called-by:_get_tree_conditions` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_other_conditions, _get_pricing_rules` · applies to Pricing Rule · confidence high
 
 The tree condition was not cached. Root addition applies only to Customer Group, Item Group and Territory. Append the first group with unset parent found ignoring permissions for those types. For nonempty ancestry add blank if allowed, compare stored null as blank and cache the condition. For absent input require blank only when blanks are allowed. Otherwise return no restriction.
 
@@ -1650,7 +1687,7 @@ The tree condition was not cached. Root addition applies only to Customer Group,
 
 ### E-ACC-PRICE-TAX-310 · Shared party constraints
 
-`integration` · trigger `called-by:get_other_conditions` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:_get_pricing_rules, apply_pricing_rule_on_transaction, get_transaction_pricing_rules` · applies to Pricing Rule · confidence high
 
 The lookup considers company, customer, supplier, campaign, sales partner and party trees. Prefer campaign over `utm_campaign`. For each scalar accept its supplied value or a blank rule field, and require blank for absent input. Treat null as blank. Add available tree filters for customer group, territory and supplier group.
 
@@ -1675,7 +1712,7 @@ The lookup considers company, customer, supplier, campaign, sales partner and pa
 
 ### E-ACC-PRICE-TAX-311 · Shared date and direction constraints
 
-`integration` · trigger `called-by:get_other_conditions` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:_get_pricing_rules, apply_pricing_rule_on_transaction, get_transaction_pricing_rules` · applies to Pricing Rule · confidence high
 
 Apply date limits only with a resolved date. Direction always follows document type here. Prefer transaction date, then posting date, then the stored posting date by document type and name. Use inclusive validity with missing start and end replaced by 2000-01-01 and 2500-12-31 respectively. Require selling for Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice and their Item types. Require buying otherwise.
 
@@ -1690,7 +1727,11 @@ Apply date limits only with a resolved date. Direction always follows document t
 3. Require selling for Quotation, Sales Order, Delivery Note, Sales Invoice, POS Invoice and their Item types.
 4. Require buying otherwise.
 
-**Evidence** [utils.py L289–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L289-L315) `get_other_conditions`
+**Edge cases**
+
+- An Opportunity is treated as selling when the trading direction is set but is not in this selling list, so item rule lookup for it requires a rule with both `selling` and `buying` enabled.
+
+**Evidence** [utils.py L289–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L289-L315) `get_other_conditions`; [utils.py L193–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L193-L200) `_get_pricing_rules`; [pricing_rule.py L1009–1010](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L1009-L1010) `set_transaction_type`
 
 **Tests cited** `TestPricingRule.test_campaign_pricing_rule_applies_to_transaction_utm_campaign`
 
@@ -1700,9 +1741,9 @@ Apply date limits only with a resolved date. Direction always follows document t
 
 ### E-ACC-PRICE-TAX-312 · First candidate determines measurement
 
-`calculation` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:get_pricing_rules and sorted_by_priority (filter_pricing_rules)` · applies to Pricing Rule · confidence high
 
-A nonempty candidate or list is supplied. Mixed and alternate handling require a document. Wrap single candidates and retain an original copy. Start from stock quantity and list price times transaction quantity. For a mixed first candidate with document use basket totals and attach scope values to every candidate. Otherwise add cumulative figures when enabled. For a nonmixed alternate target with a document use the other-item filter instead of standard band testing.
+A nonempty candidate or list is supplied. Mixed and alternate handling require a document. Wrap single candidates and retain an original copy. Start from stock quantity and list price times transaction quantity. For a mixed first candidate with document use basket totals and attach scope values to every candidate. Otherwise add cumulative figures when enabled. For a nonmixed alternate target with a document use the other-item filter instead of standard band testing. The first candidate alone decides which measurement is used, and the resulting totals are applied to every candidate in the list. Without mixing or accumulation the quantity and amount are those of the current row only, not a sum over other rows.
 
 **Conditions**
 
@@ -1716,11 +1757,15 @@ A nonempty candidate or list is supplied. Mixed and alternate handling require a
 4. Otherwise add cumulative figures when enabled.
 5. For a nonmixed alternate target with a document use the other-item filter instead of standard band testing.
 
+**Edge cases**
+
+- For a mixed rule that also targets another scope, `apply_rule_on_other_items` is overwritten here with the primary scope values returned by the mixed calculation.
+
 **Formula**
 
 Initial amount = `price_list_rate` × `qty`.
 
-**Evidence** [utils.py L318–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L318-L344) `filter_pricing_rules`
+**Evidence** [utils.py L318–344](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L318-L344) `filter_pricing_rules`; [utils.py L496–498](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L496-L498) `get_qty_and_rate_for_mixed_conditions`
 
 **Tests cited** `TestPricingRule.test_mixed_conditions_for_item_group`, `TestPricingRule.test_pricing_rule_for_stock_qty`, `TestPricingRule.test_cumulative_pricing_rule`, `TestPricingRule.test_pricing_rule_for_other_items_cond_with_amount`
 
@@ -1730,7 +1775,7 @@ Initial amount = `price_list_rate` × `qty`.
 
 ### E-ACC-PRICE-TAX-313 · Near-limit suggestion
 
-`calculation` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:get_pricing_rules and sorted_by_priority (filter_pricing_rules)` · applies to Pricing Rule · confidence high
 
 Band filtering left no winners and an original candidate has a truthy threshold percentage. Check minimum quantity, minimum amount, maximum quantity and maximum amount in that order. For a truthy limit accept a strict shortfall below minimum or strict excess above maximum within inclusive tolerance. Last qualifying field wins. Display purchase wording for buying, sale otherwise, with target quantity or currency-formatted amount, item and scheme. Return the first candidate’s successful suggestion and item code without applying a benefit.
 
@@ -1746,6 +1791,10 @@ Band filtering left no winners and an original candidate has a truthy threshold 
 4. Display purchase wording for buying, sale otherwise, with target quantity or currency-formatted amount, item and scheme.
 5. Return the first candidate’s successful suggestion and item code without applying a benefit.
 
+**Edge cases**
+
+- The suggestion compares against the stored limits without converting them by the rule's unit of measure, unlike the eligibility test.
+
 **Formula**
 
 Tolerance = integer truncation of limit × `threshold_percentage` × 0.01.
@@ -1758,7 +1807,7 @@ Tolerance = integer truncation of limit × `threshold_percentage` × 0.01.
 
 ### E-ACC-PRICE-TAX-314 · Currency and priority reduction
 
-`integration` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_pricing_rules and sorted_by_priority (filter_pricing_rules)` · applies to Pricing Rule · confidence high
 
 Only surviving candidates participate. Currency preference needs multiple candidates. Attach the supplied template only to item-code matches, clearing it otherwise. With several candidates, prefer exact currency matches when any exist, retaining all on no match. Then keep only those at maximum integer priority if that maximum is nonzero.
 
@@ -1782,7 +1831,7 @@ Only surviving candidates participate. Currency preference needs multiple candid
 
 ### E-ACC-PRICE-TAX-315 · Final price conflict
 
-`validation` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
+`validation` · trigger `called-by:get_pricing_rules and sorted_by_priority (filter_pricing_rules)` · applies to Pricing Rule · confidence high
 
 Multiple rules remain. Price list preference requires all modes to be Discount Percentage. Prefer exact price list matches if any in the percentage-only case. Return the first survivor for shopping carts or a sole winner. With no survivors return no rule. Outside the shopping cart a remaining tie blocks pricing, lists names and asks for distinct priorities.
 
@@ -1800,7 +1849,15 @@ Multiple rules remain. Price list preference requires all modes to be Discount P
 
 - Outside the shopping cart a remaining tie blocks pricing, lists names and asks for distinct priorities.
 
-**Evidence** [utils.py L376–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L376-L394) `filter_pricing_rules`
+**Edge cases**
+
+- The candidate query returns one entry per matching child row, so a rule matched through its alternate scope that has several primary rows can appear several times and then tie with itself.
+
+**Open questions**
+
+- The self-tie follows from the query and this check; it was not executed or found in a test.
+
+**Evidence** [utils.py L376–394](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L376-L394) `filter_pricing_rules`; [utils.py L178–191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L178-L191) `_get_pricing_rules`
 
 **Tests cited** `TestPricingRule.test_pricing_rule_for_discount`, `TestPricingRule.test_pricing_rules_with_and_without_apply_multiple`
 
@@ -1810,7 +1867,7 @@ Multiple rules remain. Price list preference requires all modes to be Discount P
 
 ### E-ACC-PRICE-TAX-316 · Unit-sensitive quantity limits
 
-`calculation` · trigger `called-by:filter_pricing_rules_for_qty_amount` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:filter_pricing_rules, get_qty_and_rate_for_other_item, apply_pricing_rule_on_transaction, get_transaction_pricing_rules` · applies to Pricing Rule · confidence high
 
 A candidate is tested against the supplied stock quantity. A rule unit triggers factor lookup. Round quantity and each scaled bound independently to nine decimal places. Use the rule item and unit conversion or one. Require quantity at least the scaled minimum and at most the scaled maximum when maximum is truthy.
 
@@ -1824,11 +1881,15 @@ A candidate is tested against the supplied stock quantity. A rule unit triggers 
 2. Use the rule item and unit conversion or one.
 3. Require quantity at least the scaled minimum and at most the scaled maximum when maximum is truthy.
 
+**Edge cases**
+
+- Only candidates matched through item code rows carry an `item_code`; for item group, brand or transaction rules the factor lookup gets no item and yields one, so their limits are not unit scaled.
+
 **Formula**
 
 Scaled limit = `flt`(quantity limit × `conversion_factor`, 9).
 
-**Evidence** [utils.py L435–453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L435-L453) `filter_pricing_rules_for_qty_amount`
+**Evidence** [utils.py L435–453](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L435-L453) `filter_pricing_rules_for_qty_amount`; [get_item_details.py L1883–1886](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1883-L1886) `<module>`; [utils.py L186–188](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L186-L188) `_get_pricing_rules`
 
 **Tests cited** `TestPricingRule.test_pricing_rule_for_stock_qty`, `TestPricingRule.test_pricing_rule_min_qty_with_conversion_factor_float_precision`, `TestPricingRule.test_pricing_rule_max_qty_in_rule_uom_with_conversion_factor_float_precision`, `TestPricingRule.test_price_list_applies_min_qty_pricing_rule_with_conversion_factor_float_precision`, `TestPricingRule.test_multiple_pricing_rules_with_min_qty`
 
@@ -1838,7 +1899,7 @@ Scaled limit = `flt`(quantity limit × `conversion_factor`, 9).
 
 ### E-ACC-PRICE-TAX-317 · Amount bounds after quantity
 
-`calculation` · trigger `called-by:filter_pricing_rules_for_qty_amount` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:filter_pricing_rules, get_qty_and_rate_for_other_item, apply_pricing_rule_on_transaction, get_transaction_pricing_rules` · applies to Pricing Rule · confidence high
 
 The quantity passed. Matching units reset the factor only with row arguments. Round the input amount and scaled amount limits independently to nine decimals. Use one for equal rule and transaction units with arguments, otherwise retain the quantity factor. Require the minimum inclusively and the maximum inclusively only when truthy. Keep passing candidates in order.
 
@@ -1867,7 +1928,7 @@ Scaled amount bound = `flt`(amount limit × `conversion_factor`, 9).
 
 ### E-ACC-PRICE-TAX-318 · Unit conversion source
 
-`defaulting` · trigger `called-by:filter_pricing_rules_for_qty_amount` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:filter_pricing_rules_for_qty_amount, get_product_discount_rule` · applies to Pricing Rule · confidence high
 
 A factor is requested for eligibility or gift setup. Use one for missing item, unknown item or stock unit. Otherwise search the item and any variant template with the same stock unit and requested conversion unit, ordering by has-variants ascending and taking one. Without a row consult the general unit conversion. Default a falsy factor to one.
 
@@ -1892,13 +1953,17 @@ A factor is requested for eligibility or gift setup. Use one for missing item, u
 
 ### E-ACC-PRICE-TAX-319 · Uniform rule fields
 
-`validation` · trigger `called-by:if_all_rules_same` · applies to Pricing Rule · confidence high
+`validation` · trigger `called-by:none found in the searched applications` · applies to Pricing Rule · confidence high
 
 The caller provides at least one rule and a field sequence. Compare the ordered field values of each subsequent rule against the first. Return false at the first mismatch and true otherwise, including for a single rule.
 
 **Conditions**
 
 - The caller provides at least one rule and a field sequence.
+
+**Porting notes**
+
+- No caller of this helper was found, so it does not influence any selection in the searched code.
 
 **Evidence** [utils.py L472–480](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L472-L480) `if_all_rules_same`
 
@@ -1908,7 +1973,7 @@ The caller provides at least one rule and a field sequence. Compare the ordered 
 
 ### E-ACC-PRICE-TAX-320 · Ordered internal preference
 
-`integration` · trigger `called-by:apply_internal_priority` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:none found in the searched applications` · applies to Pricing Rule · confidence high
 
 The caller supplies an ordered set of fields. For each truthy argument in that order select exact matches from the original rules. Stop at the first nonempty subset and return it. If none match return the original rules.
 
@@ -1922,6 +1987,10 @@ The caller supplies an ordered set of fields. For each truthy argument in that o
 2. Stop at the first nonempty subset and return it.
 3. If none match return the original rules.
 
+**Porting notes**
+
+- No caller of this helper was found, so it does not influence any selection in the searched code.
+
 **Evidence** [utils.py L483–493](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L483-L493) `apply_internal_priority`
 
 ---
@@ -1930,7 +1999,7 @@ The caller supplies an ordered set of fields. For each truthy argument in that o
 
 ### E-ACC-PRICE-TAX-321 · Mixed basket values
 
-`calculation` · trigger `called-by:get_qty_and_rate_for_mixed_conditions` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
 
 There are scope values and item rows. Include only nonfree matching rows when mixing is enabled. Use the row’s scope or argument fallback. Identify the priced row by supplied child name or, without it, item code. Value it at argument quantity times argument list rate. Value others at their own numeric quantity times their own list rate or argument rate. For each use first truthy numeric row stock quantity, argument stock quantity or argument quantity.
 
@@ -1960,7 +2029,7 @@ Basket amount = sum of included row values. Basket quantity = sum of fallback-ad
 
 ### E-ACC-PRICE-TAX-322 · Cumulative basket supplement
 
-`calculation` · trigger `called-by:get_qty_and_rate_for_mixed_conditions` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
 
 Scope values and document rows exist, the rule accumulates and historical quantity is truthy. Sum historical quantities and amounts across all returned keys separately. Add both only if the historical quantity sum is nonzero. Return totals and scope values even without history.
 
@@ -1988,7 +2057,7 @@ Combined totals = basket totals + historical totals when historical quantity is 
 
 ### E-ACC-PRICE-TAX-323 · Alternate item qualification
 
-`calculation` · trigger `called-by:get_qty_and_rate_for_other_item` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
 
 The first rule targets another item without mixing and a document is available. Collect primary values, expanding item groups. For each matching row with nonzero quantity, compute stock quantity and value, then filter the remaining candidates using that row. On the first success attach alternate targets to the first candidate and return the survivors. Failed rows narrow the list for subsequent rows. There is no explicit free-row exclusion.
 
@@ -2004,6 +2073,11 @@ The first rule targets another item without mixing and a document is available. 
 4. Failed rows narrow the list for subsequent rows.
 5. There is no explicit free-row exclusion.
 
+**Edge cases**
+
+- Each row is tested alone, without summing rows or adding history.
+- The amount multiplies the stock quantity by a per-transaction-unit price, so it is overstated for a row whose conversion factor exceeds one.
+
 **Formula**
 
 Stock quantity = quantity × (conversion factor or one). Amount = stock quantity × (numeric list rate or numeric row rate).
@@ -2018,7 +2092,7 @@ Stock quantity = quantity × (conversion factor or one). Amount = stock quantity
 
 ### E-ACC-PRICE-TAX-324 · Request-scoped cumulative lookup
 
-`integration` · trigger `called-by:get_cumulative_qty_and_amount_for_row` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:filter_pricing_rules` · applies to Pricing Rule · confidence high
 
 The current row has a truthy normalized scope value. Batch the current and all populated document row values. Request totals keyed by rule, parent type or document type, company, sorted unique values, document name and stringified modification timestamp. Return only the current value’s pair or two zeros. Missing current value returns zeros immediately.
 
@@ -2081,7 +2155,7 @@ Per key totals = sum of `stock_qty` and sum of `amount`.
 
 ### E-ACC-PRICE-TAX-326 · Historical party scope
 
-`integration` · trigger `called-by:filter_cumulative_query_by_applicable_for` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_cumulative_qty_and_amount` · applies to Pricing Rule · confidence high
 
 The rule specifies applicability and the parent metadata supports the mapped field. Map customer, customer group, territory, sales partner, supplier and supplier group to their normalized fields. Map campaign to `utm_campaign` and quotation customer to `party_name`. Require membership in the selected value plus descendants for customer group, supplier group and territory, ignoring permissions and caching by request. Otherwise use the exact value. Skip missing dimensions or unsupported fields.
 
@@ -2133,7 +2207,7 @@ The document is not a Material Request and does not set `ignore_pricing_rule`. R
 
 ### E-ACC-PRICE-TAX-328 · Header price eligibility
 
-`validation` · trigger `called-by:apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
+`validation` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 A Price candidate must either be unrestricted by coupon or match the document coupon’s linked rule. Try additional percentage before amount, skipping zero rule values. For a validation-only rule with a non-null current value below the rule value issue an advisory and skip that field. Equal, higher or null current values still enter assignment.
 
@@ -2161,9 +2235,9 @@ A Price candidate must either be unrestricted by coupon or match the document co
 
 ### E-ACC-PRICE-TAX-329 · Assign header benefits
 
-`state` · trigger `called-by:apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
+`state` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
-The price rule passes coupon checks and the truthy benefit field passes its validation gate. Set the discount basis if specified, overwrite the corresponding header value and record the field and rule. A coupon success stops further fields. If a prior rule owned the discount and anything was set, zero the other unset fields. Recalculate taxes and totals for the processed price rule even without assignment. A successful coupon ends the candidate loop.
+The price rule passes coupon checks and the truthy benefit field passes its validation gate. Set the discount basis if specified, overwrite the corresponding header value and record the field and rule. A coupon success stops further fields. If a prior rule owned the discount and anything was set, zero the other unset fields. Recalculate taxes and totals for the processed price rule even without assignment. A successful coupon ends the candidate loop. Candidates are processed in the order returned by the query, with no priority or conflict check and no currency comparison, so a later rule overwrites an earlier one.
 
 **Conditions**
 
@@ -2177,7 +2251,11 @@ The price rule passes coupon checks and the truthy benefit field passes its vali
 4. Recalculate taxes and totals for the processed price rule even without assignment.
 5. A successful coupon ends the candidate loop.
 
-**Evidence** [utils.py L667–680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L667-L680) `apply_pricing_rule_on_transaction`; [utils.py L687–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L687-L706) `apply_pricing_rule_on_transaction`
+**Edge cases**
+
+- A fixed `discount_amount` from a rule in another currency is written to the document unconverted.
+
+**Evidence** [utils.py L667–680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L667-L680) `apply_pricing_rule_on_transaction`; [utils.py L687–706](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L687-L706) `apply_pricing_rule_on_transaction`; [utils.py L645–665](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L645-L665) `apply_pricing_rule_on_transaction`
 
 **Tests cited** `TestPricingRule.test_transaction_discount_replaced_by_another_pricing_rule`, `TestPricingRule.test_coupon_based_transaction_rule_keeps_manual_discount`
 
@@ -2187,15 +2265,15 @@ The price rule passes coupon checks and the truthy benefit field passes its vali
 
 ### E-ACC-PRICE-TAX-330 · Transaction gifts
 
-`state` · trigger `called-by:apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
+`state` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
-The current candidate is Product. Prepare gift data using the document type and no item arguments, merge gifts, fill missing values and recalculate taxes and totals. This branch has no price-branch coupon check or applied-name append.
+The current candidate is Product. Prepare gift data using the document type and no item arguments, merge gifts, fill missing values and recalculate taxes and totals. This branch has no price-branch coupon check or applied-name append. Neither `coupon_code_based` nor `validate_applied_rule` is checked for a Product candidate, so a coupon gift or a validation-only gift is added automatically when the quantity, amount and condition tests pass.
 
 **Conditions**
 
 - The current candidate is Product.
 
-**Evidence** [utils.py L707–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L707-L712) `apply_pricing_rule_on_transaction`
+**Evidence** [utils.py L707–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L707-L712) `apply_pricing_rule_on_transaction`; [utils.py L660–668](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L660-L668) `apply_pricing_rule_on_transaction`; [utils.py L669–669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L669-L669) `apply_pricing_rule_on_transaction`; [utils.py L682–682](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L682-L682) `apply_pricing_rule_on_transaction`
 
 **Tests cited** `TestPricingRule.test_pricing_rule_for_transaction`, `TestPricingRule.test_pricing_rule_for_transaction_with_condition`, `TestPricingRule.test_saved_recursive_product_rule_on_transaction_does_not_break_invoice`
 
@@ -2205,7 +2283,7 @@ The current candidate is Product. Prepare gift data using the document type and 
 
 ### E-ACC-PRICE-TAX-331 · Header reconciliation
 
-`state` · trigger `called-by:apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
+`state` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 A prior tracked discount is owned only when unchanged by the user. Schedule validation requires a numeric grand total difference. If no price rule applied, remove the unchanged rule-owned discount. Always replace transaction tracking with applied names. Revalidate all document schedules only when final and initial grand totals differ.
 
@@ -2229,7 +2307,7 @@ A prior tracked discount is owned only when unchanged by the user. Schedule vali
 
 ### E-ACC-PRICE-TAX-332 · Header tracking recovery
 
-`integration` · trigger `called-by:get_transaction_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 A document may have a previous saved version. Union nonempty rule names with neither item nor child reference from both current and previous tables. Return that set immediately if populated, if no prior document or prior coupon exists, if coupon is unchanged or if the old document ignored rules.
 
@@ -2247,7 +2325,7 @@ A document may have a previous saved version. Union nonempty rule names with nei
 
 ### E-ACC-PRICE-TAX-333 · Infer untracked coupon benefit
 
-`integration` · trigger `called-by:get_transaction_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 Tracking is empty, a saved coupon changed or disappeared and the prior document did not ignore rules. Look up the old coupon’s enabled transaction Price rule marked for coupon use. Apply shared conditions, quantity and amount and expression tests to the saved document. Prefer a truthy percentage over amount. Recover the name only when discount is nonzero, basis agrees and saved field equals the discount rounded to that field’s precision. Otherwise leave the set empty.
 
@@ -2273,7 +2351,7 @@ Tracking is empty, a saved coupon changed or disappeared and the prior document 
 
 ### E-ACC-PRICE-TAX-334 · Rewrite transaction tracking
 
-`state` · trigger `called-by:set_transaction_pricing_rules` · applies to Pricing Rule · confidence high
+`state` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 The document has the pricing rules field. Keep only rows with item or child references. Append one applied row per distinct supplied name in first occurrence order. Skip unsupported documents.
 
@@ -2297,7 +2375,7 @@ The document has the pricing rules field. Keep only rows with item or child refe
 
 ### E-ACC-PRICE-TAX-335 · Manual discount detection
 
-`validation` · trigger `called-by:is_transaction_discount_changed` · applies to Pricing Rule · confidence high
+`validation` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 A saved document exists. Treat any numeric percentage change as manual. With unchanged percentage compare numeric amounts only when current percentage is falsy. New documents return false.
 
@@ -2321,7 +2399,7 @@ A saved document exists. Treat any numeric percentage change as manual. With unc
 
 ### E-ACC-PRICE-TAX-336 · Clear expired header discount
 
-`state` · trigger `called-by:remove_transaction_discount` · applies to Pricing Rule · confidence high
+`state` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 At least one existing percentage or amount converts to nonzero and removal was requested. Zero both fields and recalculate taxes and totals. Show an orange removal notice with links sorted by rule name. When both fields are already zero do nothing.
 
@@ -2345,7 +2423,7 @@ At least one existing percentage or amount converts to nonzero and removal was r
 
 ### E-ACC-PRICE-TAX-337 · Prune obsolete transaction gifts
 
-`state` · trigger `called-by:remove_free_item` · applies to Pricing Rule · confidence high
+`state` · trigger `validate of transactions, through apply_pricing_rule_on_transaction (guards in E-ACC-PRICE-TAX-327)` · applies to Pricing Rule · confidence high
 
 Free rows have rule references outside the matched set. Query only unmatched names whose rule scope is Transaction. Remove free rows tied to those names while retaining item-rule gifts and untracked rows. Skip the query if all references match.
 
@@ -2369,7 +2447,7 @@ Free rows have rule references outside the matched set. Query only unmatched nam
 
 ### E-ACC-PRICE-TAX-338 · Read saved pricing identifiers
 
-`integration` · trigger `called-by:get_applied_pricing_rules` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:pricing selection and reset, set_missing_item_details, the validation-only price warning and the item rate calculation` · applies to Pricing Rule · confidence high
 
 The pricing reference may be empty, serialized or comma separated. Return an empty list for a falsy reference. Decode JSON only when the first character is an opening square bracket. Otherwise split at commas without stripping whitespace.
 
@@ -2393,7 +2471,7 @@ The pricing reference may be empty, serialized or comma separated. Return an emp
 
 ### E-ACC-PRICE-TAX-339 · Gift defaults
 
-`defaulting` · trigger `called-by:get_product_discount_rule` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:get_pricing_rule_for_item, apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
 
 A product discount is evaluated. Same-item substitution requires nontransaction scope. Start with the explicit gift. For same-item use the result item code or argument code. Default falsy free quantity to one. Transaction rules keep the explicit gift.
 
@@ -2422,7 +2500,7 @@ A product discount is evaluated. Same-item substitution requires nontransaction 
 
 ### E-ACC-PRICE-TAX-340 · Recursive gift quantity
 
-`calculation` · trigger `called-by:get_product_discount_rule` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:get_pricing_rule_for_item, apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
 
 The rule is recursive and nontransactional. Scaling requires positive net quantity. Sum quantities of nonfree rows matching both argument item and pricing references, then subtract the recursion offset. For positive remainder multiply the base gift by the remainder divided by the interval, flooring the interval count first only when rounding is enabled. Add one base gift if the nonzero offset equals minimum quantity. Otherwise a nonpositive remainder leaves the initial gift intact. Suppress a zero final gift.
 
@@ -2438,6 +2516,11 @@ The rule is recursive and nontransactional. Scaling requires positive net quanti
 4. Otherwise a nonpositive remainder leaves the initial gift intact.
 5. Suppress a zero final gift.
 
+**Edge cases**
+
+- For item group or brand rules only rows with the same `item_code` as the current row are summed.
+- This path reads the document's item rows, so it needs a document to be supplied.
+
 **Formula**
 
 Unrounded quantity = remainder × base gift ÷ interval. Rounded quantity = floor(remainder ÷ interval) × base gift, before the offset bonus.
@@ -2452,7 +2535,7 @@ Unrounded quantity = remainder × base gift ÷ interval. Rounded quantity = floo
 
 ### E-ACC-PRICE-TAX-341 · Gift line payload
 
-`defaulting` · trigger `called-by:get_product_discount_rule` · applies to Pricing Rule · confidence high
+`defaulting` · trigger `called-by:get_pricing_rule_for_item, apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
 
 Calculated gift quantity is truthy. Mark the row free and set item, quantity, rule name and both rate fields from gift price or zero. Copy cached item name, description and stock unit. Prefer configured gift unit to stock unit and look up its factor with default one. Purchase orders get schedule date and sales orders delivery date from the document or today when no document exists. Append to the result gifts.
 
@@ -2468,6 +2551,10 @@ Calculated gift quantity is truthy. Mark the row free and set item, quantity, ru
 4. Purchase orders get schedule date and sales orders delivery date from the document or today when no document exists.
 5. Append to the result gifts.
 
+**Edge cases**
+
+- `free_item_rate` is copied as a plain number, without converting it to the document currency.
+
 **Evidence** [utils.py L886–911](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L886-L911) `get_product_discount_rule`
 
 **Tests cited** `TestPricingRule.test_pricing_rule_for_product_discount_on_same_item`, `TestPricingRule.test_pricing_rule_for_product_discount_on_different_item`, `TestPricingRule.test_pricing_rule_for_transaction`
@@ -2478,9 +2565,9 @@ Calculated gift quantity is truthy. Mark the row free and set item, quantity, ru
 
 ### E-ACC-PRICE-TAX-342 · Merge gifts by item and rule
 
-`state` · trigger `called-by:apply_pricing_rule_for_free_items` · applies to Pricing Rule · confidence high
+`state` · trigger `called-by:apply_pricing_rule_on_items, apply_pricing_rule_on_transaction` · applies to Pricing Rule · confidence high
 
-Gift data is present. Appending a missing gift requires a new document or enforced quantity. Key incoming gifts by item and rule, keeping the last payload per pair. Update the first matching existing free row while preserving name text and description, then consume the pair. Append remaining entries unless an existing document’s rule waives enforcement. Leave unmatched existing rows alone.
+Gift data is present. Appending a missing gift requires a new document or enforced quantity. Key incoming gifts by item and rule, keeping the last payload per pair. Update the first matching existing free row while preserving name text and description, then consume the pair. Append remaining entries unless an existing document’s rule waives enforcement. Leave unmatched existing rows alone. Existing free rows are overwritten even on a saved document whose rule does not enforce the gift quantity; `dont_enforce_free_item_qty` only prevents re-adding a missing row.
 
 **Conditions**
 
@@ -2503,7 +2590,7 @@ Gift data is present. Appending a missing gift requires a new document or enforc
 
 ### E-ACC-PRICE-TAX-343 · Scope expansion
 
-`integration` · trigger `called-by:get_pricing_rule_items` · applies to Pricing Rule · confidence high
+`integration` · trigger `called-by:get_pricing_rule_for_item, reset_pricing_rule_details, get_qty_and_rate_for_mixed_conditions, get_qty_and_rate_for_other_item` · applies to Pricing Rule · confidence high
 
 Alternate lookup requires both a configured alternate scope and the caller’s other-items flag. For alternate lookup return the single normalized alternate field value. Otherwise collect primary child values and expand item groups to themselves and descendants using inclusive nested-set bounds. Deduplicate without preserving order.
 
@@ -2527,7 +2614,7 @@ Alternate lookup requires both a configured alternate scope and the caller’s o
 
 ### E-ACC-PRICE-TAX-344 · Gift card customer match
 
-`validation` · trigger `validate` · applies to Coupon Code · confidence high
+`validation` · trigger `validate of Quotation, Sales Order, Sales Invoice and POS Invoice` · applies to Coupon Code · confidence high
 
 The loaded coupon is a Gift Card. Compare the stored customer with the supplied one exactly. Promotional coupons bypass customer matching. Refuse a different customer as ineligible for the gift card.
 
@@ -2549,7 +2636,7 @@ The loaded coupon is a Gift Card. Compare the stored customer with the supplied 
 
 ### E-ACC-PRICE-TAX-345 · Redemption validity today
 
-`validation` · trigger `validate` · applies to Coupon Code · confidence high
+`validation` · trigger `validate of Quotation, Sales Order, Sales Invoice and POS Invoice` · applies to Coupon Code · confidence high
 
 Each date check requires its endpoint and capacity checking requires a truthy maximum. Compare with today, independent of transaction posting date. Accept both boundary days. Check start, then expiry, then availability. A zero maximum imposes no use limit.
 
@@ -2580,7 +2667,7 @@ Each date check requires its endpoint and capacity checking requires a truthy ma
 
 ### E-ACC-PRICE-TAX-346 · Consume one use
 
-`state` · trigger `on_submit` · applies to Coupon Code · confidence high
+`state` · trigger `on_submit of Sales Order, Sales Invoice and POS Invoice` · applies to Coupon Code · confidence high
 
 When the coupon operation is `used`, the system increments its stored usage by one if the maximum is unset or the current count is strictly below it. The save bypasses permission checks. At or above a nonzero maximum, the operation fails and reports the coupon code and current count without incrementing it.
 
@@ -2598,12 +2685,16 @@ When the coupon operation is `used`, the system increments its stored usage by o
 
 - Reject exhaustion and identify the code and number already used.
 
+**Edge cases**
+
+- Saving the coupon runs the Coupon Code's own validation again (see [E-ACC-PRICE-TAX-134](/kb/rules/e-acc-price-tax-2/#e-acc-price-tax-134) and the related coupon rules).
+
 **Porting notes**
 
 - The read and increment have no explicit row lock here.
 - The coupon update reads a document and saves a revised count. The routine does not request a row lock or an atomic conditional increment.
 
-**Evidence** [utils.py L968–983](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L968-L983) `update_coupon_code_count`
+**Evidence** [utils.py L968–983](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L968-L983) `update_coupon_code_count`; [pos_invoice.py L271–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L271-L271) `POSInvoice.on_submit`
 
 **Tests cited** `TestCouponCode.test_sales_order_with_coupon_code`, `TestCouponCode.test_invoice_from_order_consumes_coupon_once`, `TestCouponCode.test_coupon_without_max_use`
 
@@ -2613,7 +2704,7 @@ When the coupon operation is `used`, the system increments its stored usage by o
 
 ### E-ACC-PRICE-TAX-347 · Restore coupon capacity
 
-`state` · trigger `on_cancel` · applies to Coupon Code · confidence high
+`state` · trigger `on_cancel of Sales Order, Sales Invoice and POS Invoice` · applies to Coupon Code · confidence high
 
 Operation is `cancelled` and stored usage is positive. Decrement usage by one and save ignoring permissions. Leave zero or negative usage unchanged. Other unrecognized operations also leave the count intact.
 
@@ -2631,7 +2722,7 @@ Operation is `cancelled` and stored usage is positive. Decrement usage by one an
 
 - The coupon update reads a document and saves a revised count. The routine does not request a row lock or an atomic conditional increment.
 
-**Evidence** [utils.py L968–971](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L968-L971) `update_coupon_code_count`; [utils.py L984–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L984-L987) `update_coupon_code_count`
+**Evidence** [utils.py L968–971](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L968-L971) `update_coupon_code_count`; [utils.py L984–987](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L984-L987) `update_coupon_code_count`; [pos_invoice.py L317–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L317-L317) `POSInvoice.on_cancel`
 
 **Tests cited** `TestCouponCode.test_invoice_from_order_consumes_coupon_once`, `TestCouponCode.test_order_without_coupon_does_not_exempt_invoice`, `TestCouponCode.test_credit_note_does_not_consume_coupon_again`
 
@@ -2643,7 +2734,7 @@ Operation is `cancelled` and stored usage is positive. Decrement usage by one an
 
 `integration` · trigger `validate` · applies to Quotation, Sales Order, Sales Invoice · confidence high
 
-A coupon is linked and for invoices the use-count predicate is true. Validate quotations using the customer resolved from party type and name. Orders and eligible invoices pass the document customer. Without a qualifying coupon skip validation.
+A coupon is linked and for invoices the use-count predicate is true. Validate quotations using the customer resolved from party type and name. Orders and eligible invoices pass the document customer. Without a qualifying coupon skip validation. A POS Invoice validates the coupon with its customer under the same use-count predicate. A Sales Order validates whenever it has a coupon, with no use-count predicate.
 
 **Conditions**
 
@@ -2655,7 +2746,7 @@ A coupon is linked and for invoices the use-count predicate is true. Validate qu
 2. Orders and eligible invoices pass the document customer.
 3. Without a qualifying coupon skip validation.
 
-**Evidence** [utils.py L955–956](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L955-L956) `validate_coupon_code`; [sales_order.py L315–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L315-L316) `SalesOrder.validate`; [quotation.py L155–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L155-L157) `Quotation.validate`; [sales_invoice.py L382–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L382-L383) `SalesInvoice.validate`
+**Evidence** [utils.py L955–956](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L955-L956) `validate_coupon_code`; [sales_order.py L315–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L315-L316) `SalesOrder.validate`; [quotation.py L155–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/quotation/quotation.py#L155-L157) `Quotation.validate`; [sales_invoice.py L382–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L382-L383) `SalesInvoice.validate`; [pos_invoice.py L240–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L240-L241) `POSInvoice.validate`
 
 **Tests cited** `TestCouponCode.test_gift_card_customer`, `TestCouponCode.test_quotation_coupon_validity`, `TestCouponCode.test_sales_order_with_coupon_code`, `TestCouponCode.test_invoice_from_order_consumes_coupon_once`
 
@@ -2667,7 +2758,7 @@ A coupon is linked and for invoices the use-count predicate is true. Validate qu
 
 `integration` · trigger `on_submit` · applies to Sales Order, Sales Invoice · confidence high
 
-A coupon is present and for invoices the usage predicate passes. Sales orders and eligible sales invoices request consumption on submission and restoration on cancellation. Ineligible invoices skip both requests.
+A coupon is present and for invoices the usage predicate passes. Sales orders and eligible sales invoices request consumption on submission and restoration on cancellation. Ineligible invoices skip both requests. POS Invoices follow the same submit and cancel requests under the same predicate. Quotations never consume a use.
 
 **Conditions**
 
@@ -2677,7 +2768,7 @@ A coupon is present and for invoices the usage predicate passes. Sales orders an
 
 - [E-ACC-PRICE-TAX-350](/kb/rules/e-acc-price-tax-3/#e-acc-price-tax-350) specifies which invoices are exempt on both events.
 
-**Evidence** [utils.py L968–971](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L968-L971) `update_coupon_code_count`; [sales_order.py L614–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L614-L617) `SalesOrder.on_submit`; [sales_order.py L657–660](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L657-L660) `SalesOrder.on_cancel`; [sales_invoice.py L636–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L636-L637) `SalesInvoice.on_submit`; [sales_invoice.py L769–770](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L769-L770) `SalesInvoice.on_cancel`
+**Evidence** [utils.py L968–971](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/utils.py#L968-L971) `update_coupon_code_count`; [sales_order.py L614–617](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L614-L617) `SalesOrder.on_submit`; [sales_order.py L657–660](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L657-L660) `SalesOrder.on_cancel`; [sales_invoice.py L636–637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L636-L637) `SalesInvoice.on_submit`; [sales_invoice.py L769–770](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L769-L770) `SalesInvoice.on_cancel`; [pos_invoice.py L268–271](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L268-L271) `POSInvoice.on_submit`; [pos_invoice.py L314–317](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pos_invoice/pos_invoice.py#L314-L317) `POSInvoice.on_cancel`
 
 **Tests cited** `TestCouponCode.test_sales_order_with_coupon_code`, `TestCouponCode.test_invoice_from_order_consumes_coupon_once`, `TestCouponCode.test_credit_note_does_not_consume_coupon_again`, `TestCouponCode.test_multiple_coupons_for_one_pricing_rule`
 
@@ -2784,6 +2875,7 @@ Redemption is enabled on a nonconsolidated invoice with points. Process positive
 **Edge cases**
 
 - Subtracting a negative redemption increases computed availability. Preserve that sign when checking compatibility.
+- If the lots run out before the requested points are covered, no error is raised here and the remainder is simply not recorded.
 
 **Formula**
 
@@ -2864,7 +2956,7 @@ Redemption is enabled and its point count converts to a nonzero integer. Credit 
 
 ### E-ACC-PRICE-TAX-356 · General unit fallback
 
-`calculation` · trigger `called-by:filter_pricing_rules_for_qty_amount` · applies to Pricing Rule · confidence high
+`calculation` · trigger `called-by:filter_pricing_rules, get_qty_and_rate_for_other_item, apply_pricing_rule_on_transaction, get_transaction_pricing_rules` · applies to Pricing Rule · confidence high
 
 A unit-specific lookup lacks a conversion record. Return one for equal units. Prefer a positive direct factor, then the reciprocal of a positive reverse factor. Otherwise try two positive same-category factors sharing a source, then sharing a destination, choosing the first pair in name order. Round reciprocal and indirect results to conversion value precision. A missing or falsy result becomes one in the pricing lookup.
 
@@ -2931,7 +3023,7 @@ List result = numeric item price × `plc_conversion_rate` ÷ `conversion_rate`.
 
 `integration` · trigger `called-by:get_pricing_rule_for_item` · applies to Pricing Rule · confidence high
 
-The stock list lookup is requested after dropping a rate override. Search with item, list, customer, supplier, unit, transaction date and batch. With prices and truthy desired quantity select packing-compatible data, preferring an available stock-unit party price over general data. With no initial rows retry ignoring party only if requested and try stock unit if still empty and different. Use the first price, multiplying by conversion factor default one only for a different unit with a falsy dependency flag.
+The stock list lookup is requested after dropping a rate override. Search with item, list, customer, supplier, unit, transaction date and batch. With prices and truthy desired quantity select packing-compatible data, preferring an available stock-unit party price over general data. With no initial rows retry ignoring party only if requested and try stock unit if still empty and different. Use the first price, multiplying by conversion factor default one only for a different unit with a falsy dependency flag. When prices exist but the requested quantity is zero or missing, no price is returned at all; likewise when no price fits the packing unit and no fitting party price is found.
 
 **Conditions**
 
@@ -2944,7 +3036,7 @@ The stock list lookup is requested after dropping a rate override. Search with i
 3. With no initial rows retry ignoring party only if requested and try stock unit if still empty and different.
 4. Use the first price, multiplying by conversion factor default one only for a different unit with a falsy dependency flag.
 
-**Evidence** [pricing_rule.py L538–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L538-L544) `get_pricing_rule_for_item`; [get_item_details.py L1611–1658](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1611-L1658) `get_price_list_rate_for`
+**Evidence** [pricing_rule.py L538–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L538-L544) `get_pricing_rule_for_item`; [get_item_details.py L1611–1658](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1611-L1658) `get_price_list_rate_for`; [get_item_details.py L1632–1658](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1632-L1658) `<module>`; [get_item_details.py L1691–1699](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1691-L1699) `<module>`
 
 **Tests cited** `TestPricingRule.test_remove_rate_rule_without_item_price`
 

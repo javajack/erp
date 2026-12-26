@@ -1935,7 +1935,7 @@ Only `isd_docty` equal to ISDCN fills credit-note number and date. Other types u
 
 `calculation` · trigger `called-by:build_export` · applies to GST Return Export · India-specific · confidence high
 
-TDS uses `gstin_deductor`, `deductor_name`, raw `month` and `amt_ded`. TCS uses operator `etin`, resolved name, source month, gross `sup_val` and net `tx_val`. Both take integrated, central and state amounts from `iamt`, `camt` and `samt`.
+TDS uses `gstin_deductor`, `deductor_name`, raw `month` and `amt_ded`. TCS uses operator `etin`, resolved name, source month, gross `sup_val` and net `tx_val`. Both take integrated, central and state amounts from `iamt`, `camt` and `samt`. On the operator sections the value of supplies returned is not read from the payload: the computed column takes gross `sup_val` less net `tx_val`, treats a missing or unreadable value as zero and rounds the difference to 2 decimals.
 
 **Conditions**
 
@@ -1945,7 +1945,7 @@ TDS uses `gstin_deductor`, `deductor_name`, raw `month` and `amt_ded`. TCS uses 
 
 Returned supplies = round(numeric gross − numeric net, 2).
 
-**Evidence** [gstr_2_export.py L336–337](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L336-L337) `supplies_returned`; [gstr_2_export.py L455–474](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L455-L474) `<module>`; [gstr_2_export.py L46–46](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L46-L46) `<module>`; [gstr2.py L143–161](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr2.py#L143-L161) `<module>`
+**Evidence** [gstr_2_export.py L336–337](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L336-L337) `supplies_returned`; [gstr_2_export.py L455–474](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L455-L474) `<module>`; [gstr_2_export.py L46–46](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L46-L46) `<module>`; [gstr2.py L143–161](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_returns/fields/gstr2.py#L143-L161) `<module>`; [gstr_2_export.py L336–337](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/doctype/gst_return_export/gstr_2_export.py#L336-L337) `supplies_returned`
 
 **Tests cited** `TestGSTR2AExport.test_tcs_computed_and_group_fields`, `TestGSTR2AExport.test_tcs_period_follows_the_month_the_record_came_from`
 

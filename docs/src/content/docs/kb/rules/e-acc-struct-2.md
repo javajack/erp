@@ -43,16 +43,19 @@ If `allow_stale` is off, the integer `stale_days` must be positive. When stale v
 
 `state` · trigger `validate` · applies to Accounts Settings · confidence high
 
-Only when `show_payment_schedule_in_print` changes, set `print_hide` on the due date to the integer setting and hide the payment schedule when the setting is false. Apply to sales and purchase orders and invoices without validating field existence.
+Only when `show_payment_schedule_in_print` changes, the print settings of Sales Order, Sales Invoice, Purchase Order and Purchase Invoice are rewritten. The `print_hide` property of `due_date` takes the integer value of the setting, and the `print_hide` property of `payment_schedule` takes 0 when the setting is on and 1 when it is off. Turning the setting on therefore prints the schedule instead of the due date, and turning it off does the reverse. Field existence is not validated.
 
 **Conditions**
 
-- Only when `show_payment_schedule_in_print` changes, set `print_hide` on the due date to the integer setting and hide the payment schedule when the setting is false.
-- Apply to sales and purchase orders and invoices without validating field existence.
+- The setting value differs from the stored value.
 
 **Settings**
 
 - Accounts Settings `show_payment_schedule_in_print` exchanges the due date for the schedule.
+
+**Edge cases**
+
+- This branch does not itself request a cache clear.
 
 **Evidence** [accounts_settings.py L138–139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L138-L139) `AccountsSettings.validate`; [accounts_settings.py L173–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L173-L186) `AccountsSettings.enable_payment_schedule_in_print`
 
@@ -62,7 +65,7 @@ Only when `show_payment_schedule_in_print` changes, set `print_hide` on the due 
 
 ### E-ACC-STRUCT-123 · Toggle sections and threshold
 
-`state` · trigger `validate` · applies to Accounts Settings · confidence high
+`state` · trigger `validate; also run by application installation (dimension and subscription sections) and by India Compliance setup (dimension section)` · applies to Accounts Settings · confidence high
 
 For each changed enable switch set the corresponding hidden property to its inverse without field validation and clear caches after changes. Target `accounting_dimensions_section` on dimension hook types, `subscription_section` on subscription hook types including Sales Invoice, Purchase Invoice, Payment Request and POS Invoice, and `overdue_billing_threshold` on Customer Credit Limit.
 
@@ -76,7 +79,11 @@ For each changed enable switch set the corresponding hidden property to its inve
 - Accounts Settings `enable_subscription` controls subscription sections.
 - Accounts Settings `enable_overdue_billing_threshold` controls the credit limit threshold.
 
-**Evidence** [accounts_settings.py L141–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L141-L143) `AccountsSettings.validate`; [accounts_settings.py L153–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L153-L162) `AccountsSettings.validate`; [accounts_settings.py L229–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L229-L232) `toggle_accounting_dimension_sections`; [accounts_settings.py L251–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L251-L254) `toggle_subscription_sections`; [accounts_settings.py L257–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L257-L258) `toggle_overdue_billing_threshold_field`; [accounts_settings.py L261–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L261-L269) `create_property_setter_for_hiding_field`; [hooks.py L702–702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L702-L702) `<module>`
+**Edge cases**
+
+- At installation the dimension and subscription sections are hidden according to the current settings.
+
+**Evidence** [accounts_settings.py L141–143](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L141-L143) `AccountsSettings.validate`; [accounts_settings.py L153–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L153-L162) `AccountsSettings.validate`; [accounts_settings.py L229–232](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L229-L232) `toggle_accounting_dimension_sections`; [accounts_settings.py L251–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L251-L254) `toggle_subscription_sections`; [accounts_settings.py L257–258](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L257-L258) `toggle_overdue_billing_threshold_field`; [accounts_settings.py L261–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L261-L269) `create_property_setter_for_hiding_field`; [hooks.py L702–702](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L702-L702) `<module>`; [install.py L421–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L421-L425) `toggle_hidden_fields`; [__init__.py L87–88](https://github.com/resilient-tech/india-compliance/blob/e5fa881547471e1e668e6c1298310ec408e62948/india_compliance/gst_india/setup/__init__.py#L87-L88) `create_accounting_dimension_fields`
 
 ---
 
@@ -84,7 +91,7 @@ For each changed enable switch set the corresponding hidden property to its inve
 
 ### E-ACC-STRUCT-124 · Toggle discounts and loyalty
 
-`state` · trigger `validate` · applies to Accounts Settings · confidence high
+`state` · trigger `validate; also run by application installation` · applies to Accounts Settings · confidence high
 
 On a changed discount switch show or hide existing `additional_discount_section` and `discount_and_margin` fields on sales invoices, sales orders, delivery notes, quotations, POS invoices, purchase invoices, purchase orders, purchase receipts and all their item types. A changed loyalty switch affects existing `loyalty_points_redemption` on the selling subset only. Hide when disabled and clear caches after changes.
 
@@ -104,7 +111,7 @@ On a changed discount switch show or hide existing `additional_discount_section`
 - Accounts Settings `enable_discounts_and_margin` controls discounts.
 - Accounts Settings `enable_loyalty_point_program` controls redemption.
 
-**Evidence** [accounts_settings.py L18–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L18-L38) `<module>`; [accounts_settings.py L145–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L145-L151) `AccountsSettings.validate`; [accounts_settings.py L161–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L161-L162) `AccountsSettings.validate`; [accounts_settings.py L235–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L235-L241) `toggle_sales_discount_section`; [accounts_settings.py L244–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L244-L248) `toggle_loyalty_point_program_section`; [accounts_settings.py L261–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L261-L269) `create_property_setter_for_hiding_field`
+**Evidence** [accounts_settings.py L18–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L18-L38) `<module>`; [accounts_settings.py L145–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L145-L151) `AccountsSettings.validate`; [accounts_settings.py L161–162](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L161-L162) `AccountsSettings.validate`; [accounts_settings.py L235–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L235-L241) `toggle_sales_discount_section`; [accounts_settings.py L244–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L244-L248) `toggle_loyalty_point_program_section`; [accounts_settings.py L261–269](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L261-L269) `create_property_setter_for_hiding_field`; [install.py L421–425](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L421-L425) `toggle_hidden_fields`
 
 ---
 
@@ -191,7 +198,7 @@ Only when `reconciliation_queue_size` changes, check its integer value against t
 
 `state` · trigger `validate` · applies to Accounts Settings · confidence high
 
-When `repost_allowed_types` contains entries, extend those document types with child types. For each active dimension field present in metadata but lacking `allow_on_submit`, set that flag directly on the Custom Field keyed by type, hyphen and field name. Empty lists skip this work and removal does not reset previous flags.
+On every save of Accounts Settings in which `repost_allowed_types` has rows, the listed document types are extended with their child table types. For each of these types and each enabled accounting dimension whose field exists on the type without `allow_on_submit`, the flag is set directly on the Custom Field named by type, hyphen and field name. An empty list skips the step, and removing a type from the list does not reset flags set earlier.
 
 **Conditions**
 
@@ -207,6 +214,11 @@ When `repost_allowed_types` contains entries, extend those document types with c
 **Settings**
 
 - Accounts Settings `repost_allowed_types` determines the scope.
+
+**Porting notes**
+
+- The flag is written directly to the Custom Field record; the code here does not clear the type metadata cache afterwards.
+- A field of the dimension name that is not a custom field has no matching record to update.
 
 **Evidence** [accounts_settings.py L165–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L165-L165) `AccountsSettings.validate`; [accounts_settings.py L210–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L210-L219) `AccountsSettings.update_property_for_accounting_dimension`; [accounts_settings.py L272–278](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L272-L278) `set_allow_on_submit_for_dimension_fields`
 
@@ -240,14 +252,7 @@ Limit repost types to boot defaults and render series controls for Journal Entry
 
 **Conditions**
 
-- Enabling immutable accounting requires confirmation about cancellation changes and declining clears the flag.
-- Turning either automatic tax option on clears its counterpart, while turning one off leaves the other unchanged.
-
-**Steps**
-
-1. Limit repost types to boot defaults and render series controls for Journal Entry, Payment Entry, Purchase Invoice, Purchase Order, Purchase Receipt and Sales Invoice.
-2. Enabling immutable accounting requires confirmation about cancellation changes and declining clears the flag.
-3. Turning either automatic tax option on clears its counterpart, while turning one off leaves the other unchanged.
+- The behaviour exists only in the browser form.
 
 **Settings**
 
@@ -263,19 +268,13 @@ Limit repost types to boot defaults and render series controls for Journal Entry
 
 `integration` · trigger `client` · applies to Accounts Settings, Company · confidence high
 
-On regional refresh label the credit controller as credit manager and describe the company freeze date as the last closed date. Label the authorized role as responsible for closing and editing closed periods. The script changes labels only.
+On regional refresh label the credit controller as credit manager and describe the company freeze date as the last closed date. Label the authorized role as responsible for closing and editing closed periods. The script changes labels only. The framework adds this regional script to the form only when the System Settings `country` is United States.
 
 **Conditions**
 
-- The script changes labels only.
+- The System Settings country is United States.
 
-**Steps**
-
-1. On regional refresh label the credit controller as credit manager and describe the company freeze date as the last closed date.
-2. Label the authorized role as responsible for closing and editing closed periods.
-3. The script changes labels only.
-
-**Evidence** [united_states.js L1–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/regional/united_states.js#L1-L16) `<module>`
+**Evidence** [united_states.js L1–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/regional/united_states.js#L1-L16) `<module>`; [meta.py L93–98](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/desk/form/meta.py#L93-L98) `FormMeta.add_code`
 
 ---
 
@@ -294,6 +293,10 @@ Use `parent_cost_center` for the nested tree and index left and right boundaries
 **Refused when**
 
 - A missing company or abbreviation prevents naming and identifies the company.
+
+**Porting notes**
+
+- The number is taken as a string and trimmed; the title is trimmed too.
 
 **Evidence** [cost_center.py L31–31](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L31-L31) `<module>`; [cost_center.py L33–36](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L33-L36) `CostCenter.autoname`; [cost_center.py L154–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L154-L155) `on_doctype_update`; [utils.py L1720–1731](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1720-L1731) `get_autoname_with_number`
 
@@ -336,7 +339,7 @@ On existing records compare company first and only when the integer group flag c
 
 `validation` · trigger `validate` · applies to Cost Center · confidence high
 
-A cost centre whose title equals its company must be parentless. All others require a parent. For any supplied parent read its group flag and company.
+A cost center whose name (`cost_center_name`) equals the company name is the root and must have no parent. Every other cost center must name a parent. A named parent must exist, be a group and belong to the same company.
 
 **Conditions**
 
@@ -356,7 +359,11 @@ A cost centre whose title equals its company must be parentless. All others requ
 - An absent or nongroup parent requires choosing a group.
 - A parent in another company is refused as incompatible.
 
-**Evidence** [cost_center.py L57–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L57-L61) `CostCenter.validate_mandatory`; [cost_center.py L63–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L63-L75) `CostCenter.validate_parent_cost_center`
+**Porting notes**
+
+- The parent field is declared mandatory in the document definition, so the company setup inserts the root with the mandatory check skipped.
+
+**Evidence** [cost_center.py L57–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L57-L61) `CostCenter.validate_mandatory`; [cost_center.py L63–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L63-L75) `CostCenter.validate_parent_cost_center`; [company.py L826–848](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L826-L848) `Company.create_default_cost_center`
 
 **Tests cited** `TestCostCenter.test_cost_center_creation_against_child_node`, `TestCostCenter.test_cost_center_save_restrictions`
 
@@ -366,7 +373,7 @@ A cost centre whose title equals its company must be parentless. All others requ
 
 ### E-ACC-STRUCT-135 · Make a posting cost centre
 
-`state` · trigger `api:erpnext.accounts.doctype.cost_center.cost_center.CostCenter.convert_group_to_ledger` · applies to Cost Center · confidence high
+`state` · trigger `api:erpnext.accounts.doctype.cost_center.cost_center.CostCenter.convert_group_to_ledger, offered by the form and tree view; the checks also run when is_group is cleared by an ordinary save` · applies to Cost Center · confidence high
 
 Clear `is_group`, save and return 1 on success. When converting a group, check direct children other than status 2 first and then any ledger entry including cancelled ones.
 
@@ -389,7 +396,7 @@ Clear `is_group`, save and return 1 on success. When converting a group, check d
 
 ### E-ACC-STRUCT-136 · Make a cost centre group
 
-`state` · trigger `api:erpnext.accounts.doctype.cost_center.cost_center.CostCenter.convert_ledger_to_group` · applies to Cost Center · confidence high
+`state` · trigger `api:erpnext.accounts.doctype.cost_center.cost_center.CostCenter.convert_ledger_to_group, offered by the form and tree view; the checks also run when is_group is set by an ordinary save` · applies to Cost Center · confidence high
 
 Set `is_group`, save and return 1 on success. Conversion from a ledger requires absence of submitted allocations as main centre, submitted percentage rows as recipient and all general ledger entries, checked in that order.
 
@@ -415,7 +422,7 @@ Set `is_group`, save and return 1 on success. Conversion from a ledger requires 
 
 `naming` · trigger `before_rename` · applies to Cost Center · confidence high
 
-Append the company abbreviation with a spaced hyphen unless the last such segment matches it case insensitively. Pass the result through nested tree rename checks using `is_group`. Except on merge, prefix the existing number and a spaced hyphen if populated and that exact prefix is absent.
+When a cost center is renamed, the company abbreviation is appended to the new name with a spaced hyphen unless the last such segment already equals it, ignoring case. The nested set rename checks then run, using the group flag. Unless the rename is a merge, the stored `cost_center_number` followed by a spaced hyphen is prefixed when the number is filled and the name does not already start with it.
 
 **Conditions**
 
@@ -428,7 +435,12 @@ Append the company abbreviation with a spaced hyphen unless the last such segmen
 2. Pass the result through nested tree rename checks using `is_group`.
 3. Except on merge, prefix the existing number and a spaced hyphen if populated and that exact prefix is absent.
 
-**Evidence** [cost_center.py L125–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L125-L136) `CostCenter.before_rename`; [cost_center.py L158–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L158-L161) `get_name_with_number`; [company.py L955–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L955-L962) `get_name_with_abbr`
+**Refused when**
+
+- A merge into a descendant of the cost center is refused.
+- A merge between a group and a non-group cost center is refused.
+
+**Evidence** [cost_center.py L125–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L125-L136) `CostCenter.before_rename`; [cost_center.py L158–161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L158-L161) `get_name_with_number`; [company.py L955–962](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/company/company.py#L955-L962) `get_name_with_abbr`; [nestedset.py L359–377](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L359-L377) `NestedSet.before_rename`
 
 **Tests cited** `TestCostCenter.test_rename_preserves_numeric_names_and_explicit_numbers`
 
@@ -440,13 +452,11 @@ Append the company abbreviation with a spaced hyphen unless the last such segmen
 
 `naming` · trigger `after_rename` · applies to Cost Center · confidence high
 
-Run inherited rename handling first. Unless merging, remove the final spaced hyphen segment and then the exact stored number prefix if present. Only if different, update the in-memory and database title. Numeric names without a matching number prefix survive.
+After a rename the nested set handling first updates the old parent reference of the children and, for a merge, rebuilds the whole tree. When the rename is not a merge, the title is derived from the new name by removing the last spaced hyphen segment and then the stored number prefix if present. When it differs from `cost_center_name`, that field is updated in memory and in the database.
 
 **Conditions**
 
-- Unless merging, remove the final spaced hyphen segment and then the exact stored number prefix if present.
-- Only if different, update the in-memory and database title.
-- Numeric names without a matching number prefix survive.
+- The rename is not a merge for the title update.
 
 **Steps**
 
@@ -455,7 +465,12 @@ Run inherited rename handling first. Unless merging, remove the final spaced hyp
 3. Only if different, update the in-memory and database title.
 4. Numeric names without a matching number prefix survive.
 
-**Evidence** [cost_center.py L138–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L138-L151) `CostCenter.after_rename`
+**Edge cases**
+
+- A title that itself contains a spaced hyphen keeps all but the last segment.
+- After a merge the surviving title is left unchanged.
+
+**Evidence** [cost_center.py L138–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L138-L151) `CostCenter.after_rename`; [nestedset.py L379–395](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/nestedset.py#L379-L395) `NestedSet.after_rename`
 
 **Tests cited** `TestCostCenter.test_rename_preserves_numeric_names_and_explicit_numbers`
 
@@ -467,19 +482,11 @@ Run inherited rename handling first. Unless merging, remove the final spaced hyp
 
 `defaulting` · trigger `client` · applies to Cost Center · confidence high
 
-Restrict parents to same-company groups and warn if company is missing on parent change. Show title and enable company and group only for local records. Saved groups receive a posting warning and saved records get update, tree and budget navigation. Offer the opposite conversion and refresh on result 1.
+The Cost Center form limits `parent_cost_center` to group cost centres of the same company and warns when the parent is changed while no company is set. `cost_center_name` is shown, and `is_group` and `company` are editable, only on a new record. A saved group shows a notice that entries cannot be posted to groups. Saved records get buttons to update the name or number, open the cost center tree and list budgets for this cost center. Convert to Non-Group (when `is_group` is 1) or Convert to Group (when 0) is added on every refresh, including on unsaved records, and the form refreshes only when the call returns 1.
 
 **Conditions**
 
-- Restrict parents to same-company groups and warn if company is missing on parent change.
-- Show title and enable company and group only for local records.
-
-**Steps**
-
-1. Restrict parents to same-company groups and warn if company is missing on parent change.
-2. Show title and enable company and group only for local records.
-3. Saved groups receive a posting warning and saved records get update, tree and budget navigation.
-4. Offer the opposite conversion and refresh on result 1.
+- The behaviour exists only in the browser form.
 
 **Evidence** [cost_center.js L6–49](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.js#L6-L49) `<module>`; [cost_center.js L111–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.js#L111-L141) `<module>`
 
@@ -495,18 +502,8 @@ Prefill required title and optional number with merge off. Skip unchanged title 
 
 **Conditions**
 
-- Skip unchanged title and number even if merge is checked.
-- The server checks write access and uniqueness of the supplied number before trimming, limiting by company when provided.
-- Write the trimmed values, clearing absent numbers, and force the chosen rename or merge only for a changed key.
-
-**Steps**
-
-1. Prefill required title and optional number with merge off.
-2. Skip unchanged title and number even if merge is checked.
-3. Send key, title, string number, company and merge choice.
-4. The server checks write access and uniqueness of the supplied number before trimming, limiting by company when provided.
-5. Write the trimmed values, clearing absent numbers, and force the chosen rename or merge only for a changed key.
-6. Route to the returned key or update form values on success.
+- The form dialog is submitted with a changed name or number.
+- The caller has write permission on the cost center.
 
 **Refused when**
 
@@ -525,19 +522,11 @@ Prefill required title and optional number with merge off. Skip unchanged title 
 
 `permission` · trigger `client` · applies to Cost Center · confidence high
 
-Default company from tree preferences and require a title on creation, with optional number and group flag. Offer company creation only with create rights. Nonroot writers can convert leaves or loaded groups with no rendered children and reload the parent branch on success. Forward company to the account tree, budgets, monthly distributions and variance report.
+Default company from tree preferences and require a title on creation, with optional number and group flag. Offer company creation only with create rights. Nonroot writers can convert leaves or loaded groups with no rendered children and reload the parent branch on success. Forward company to the account tree, budgets, monthly distributions and variance report. Tree nodes show `cost_center_number` as a badge. The tree offers no rename or merge action.
 
 **Conditions**
 
-- Default company from tree preferences and require a title on creation, with optional number and group flag.
-- Offer company creation only with create rights.
-
-**Steps**
-
-1. Default company from tree preferences and require a title on creation, with optional number and group flag.
-2. Offer company creation only with create rights.
-3. Nonroot writers can convert leaves or loaded groups with no rendered children and reload the parent branch on success.
-4. Forward company to the account tree, budgets, monthly distributions and variance report.
+- The behaviour exists only in the browser tree view.
 
 **Evidence** [cost_center_tree.js L1–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center_tree.js#L1-L147) `<module>`
 
@@ -561,7 +550,12 @@ Require a strictly positive floating percentage on every row before checking the
 
 - Any zero or negative share raises `WrongPercentageAllocation` naming the row and centre and requiring a positive share.
 
-**Evidence** [cost_center_allocation.py L56–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L56-L58) `CostCenterAllocation.__init__`; [cost_center_allocation.py L60–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L60-L69) `CostCenterAllocation.validate`; [cost_center_allocation.py L71–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L71-L79) `CostCenterAllocation.validate_allocation_percentages`
+**Porting notes**
+
+- The controller itself never sets `_skip_from_date_validation`; a data migration patch for old allocations does.
+- The controller defines no check of its own for cancellation.
+
+**Evidence** [cost_center_allocation.py L56–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L56-L58) `CostCenterAllocation.__init__`; [cost_center_allocation.py L60–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L60-L69) `CostCenterAllocation.validate`; [cost_center_allocation.py L71–79](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L71-L79) `CostCenterAllocation.validate_allocation_percentages`; [migrate_cost_center_allocations.py L21–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches/v14_0/migrate_cost_center_allocations.py#L21-L21) `<module>`
 
 **Tests cited** `TestCostCenterAllocation.test_negative_percentage_is_not_allowed`
 
@@ -784,6 +778,10 @@ Clear the Cost Center type cache before requesting ordinary document cache inval
 
 On setup restrict both main and recipient choices to nongroups of the form company. The client queries include no disabled filter.
 
+**Conditions**
+
+- The behaviour exists only in the browser form.
+
 **Evidence** [cost_center_allocation.js L4–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.js#L4-L24) `<module>`
 
 ---
@@ -798,9 +796,8 @@ Skip distribution for an empty batch or Period Closing Voucher. For each centre 
 
 **Conditions**
 
-- Skip distribution for an empty batch or Period Closing Voucher.
-- For matches check main centre budget on separately rounded debit less rounded credit unless reposting.
-- Assign the entire company rounding account row to the first recipient and split other rows before optional merging and negative side normalization.
+- The batch is nonempty and its voucher type is not Period Closing Voucher.
+- A submitted allocation for the row cost center is effective on the posting date.
 
 **Steps**
 
@@ -845,7 +842,7 @@ Use supplied truthy precision or the ledger debit precision for company currency
 
 **Conditions**
 
-- For transaction amounts use the transaction debit field precision for `transaction_currency` if set, otherwise the same default.
+- The row is not on the company rounding account and its cost center has an effective allocation.
 
 **Steps**
 
@@ -881,8 +878,7 @@ Convert missing or unconvertible amounts to zero and strip commas from text. Use
 
 **Conditions**
 
-- Modern banker's rounding multiplies absolute magnitude by the same power of ten, rounds to 12 places and treats distance from half strictly below epsilon as a tie to even if epsilon is below half, otherwise rounding normally before restoring scale and sign.
-- Commercial rounding adds one signed unit of last place before rounding, except for finite values with that unit at least a quarter rounding step where exact binary value is decimal quantized half away from zero.
+- A precision is supplied to the number conversion.
 
 **Steps**
 
@@ -1007,7 +1003,7 @@ On update or deletion evict `fiscal_years` and bootinfo immediately and register
 
 `automation` · trigger `scheduler:daily_maintenance` · applies to Fiscal Year · confidence high
 
-Scan every nonshort year ending no later than today plus three days, including disabled years. Start its successor the following day and end it one year after that start less one day. Name it by start year alone when both calendar years match, otherwise join both years with a hyphen. Skip names already present regardless of company.
+The daily maintenance job looks at every fiscal year that is not a short year and ends on or before today plus three days, including old and disabled ones. For each it computes a successor that starts the day after that end and ends one year after the new start less one day. The successor is named by the start year alone when start and end fall in one calendar year, otherwise by both years joined with a hyphen, and it is skipped when a fiscal year of that name already exists, whatever its companies.
 
 **Conditions**
 
@@ -1021,6 +1017,11 @@ Scan every nonshort year ending no later than today plus three days, including d
 2. Start its successor the following day and end it one year after that start less one day.
 3. Name it by start year alone when both calendar years match, otherwise join both years with a hyphen.
 4. Skip names already present regardless of company.
+
+**Edge cases**
+
+- The list of candidates is read once, so each run adds at most one successor to a chain and a long gap is filled one year per run.
+- When two company-specific years produce the same successor name, only the first one processed is created, with its own companies.
 
 **Formula**
 
@@ -1036,7 +1037,7 @@ Successor start equals prior end plus one day. Successor end equals successor st
 
 `state` · trigger `scheduler:daily_maintenance` · applies to Fiscal Year · confidence high
 
-For each candidate copy the predecessor's integer disabled state and company rows onto a new year with the calculated dates and title. Set `auto_created` and insert ignoring permissions. Remember successful names. On a framework naming error roll back only this iteration and continue.
+For each candidate the job sets a savepoint, loads the predecessor and builds a new Fiscal Year with its disabled state, its company rows, the calculated dates and name, and `auto_created` set, then inserts it ignoring permissions. A successful name is remembered. Any naming error, which includes a duplicate entry and the overlap refusal of the validation, is caught: the savepoint is rolled back and the job continues without reporting it.
 
 **Conditions**
 
@@ -1049,11 +1050,19 @@ For each candidate copy the predecessor's integer disabled state and company row
 3. Remember successful names.
 4. On a framework naming error roll back only this iteration and continue.
 
+**Refused when**
+
+- A naming refusal raised while inserting a successor, such as a duplicate name or an overlap for the same company, is caught by the job and the successor is skipped.
+
+**Edge cases**
+
+- A successor that would overlap another year for the same company is silently not created.
+
 **Porting notes**
 
 - Concurrent insert failures outside the caught exception type are not handled here.
 
-**Evidence** [fiscal_year.py L130–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L130-L151) `auto_create_fiscal_year`
+**Evidence** [fiscal_year.py L130–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L130-L151) `auto_create_fiscal_year`; [fiscal_year.py L95–101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L95-L101) `FiscalYear.validate_overlap`; [exceptions.py L108–109](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/exceptions.py#L108-L109) `DuplicateEntryError`
 
 ---
 
@@ -1061,9 +1070,9 @@ For each candidate copy the predecessor's integer disabled state and company row
 
 ### E-ACC-STRUCT-160 · Return cached year dates
 
-`integration` · trigger `called-by:get_from_and_to_date` · applies to Fiscal Year · confidence high
+`integration` · trigger `no caller found in the applications searched` · applies to Fiscal Year · confidence high
 
-Fetch the selected year's cached start and end and return them as `from_date` and `to_date` respectively.
+The helper `get_from_and_to_date` returns the cached start and end date of a given fiscal year under the keys `from_date` and `to_date`. It is not exposed for remote calls and no caller of it was found.
 
 **Evidence** [fiscal_year.py L154–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L154-L157) `get_from_and_to_date`
 
@@ -1079,13 +1088,7 @@ Initialize a new local record's start to the current year start. On start date c
 
 **Conditions**
 
-- On start date change set the end to 12 months later minus one day unless `is_short_year` is set.
-
-**Steps**
-
-1. Initialize a new local record's start to the current year start.
-2. On start date change set the end to 12 months later minus one day unless `is_short_year` is set.
-3. Short years retain their end.
+- `is_short_year` is not set when the end date is suggested.
 
 **Formula**
 
@@ -1101,11 +1104,11 @@ Suggested end equals start plus 12 months less one day.
 
 `automation` · trigger `scheduler:daily_maintenance` · applies to Ledger Health, Ledger Health Monitor Company · confidence high
 
-Unless `enable_health_monitor` is active, return. Use the selected companies and today back through the absolute configured day count. For each enabled check execute its report once per company, passing `from_date` and `to_date` for Voucher-wise Balance and `period_start_date` and `period_end_date` for General and Payment Ledger Comparison. Union distinct voucher type and number pairs separately per check and reconcile findings with one run timestamp.
+Unless `enable_health_monitor` is active, return. Use the selected companies and today back through the absolute configured day count. For each enabled check execute its report once per company, passing `from_date` and `to_date` for Voucher-wise Balance and `period_start_date` and `period_end_date` for General and Payment Ledger Comparison. Union distinct voucher type and number pairs separately per check and reconcile findings with one run timestamp. When the settings list no companies, no report is run.
 
 **Conditions**
 
-- Unless `enable_health_monitor` is active, return.
+- `enable_health_monitor` is on.
 
 **Steps**
 
@@ -1135,12 +1138,11 @@ Start equals today minus the absolute value of `monitor_for_last_x_days`.
 
 `calculation` · trigger `called-by:update_ledger_health` · applies to Ledger Health · confidence high
 
-Read rows marked for this check ordered by name. Keep the first per reported voucher type and number and collect all others. Remove extras only for reported pairs or pairs found among distinct general ledger vouchers of scanned companies within inclusive dates, matching candidate numbers then intersecting full pairs. Without candidates or companies the ledger lookup yields no pairs. There is no cancellation predicate.
+All findings flagged for the check are read in name order. The first finding of each voucher that is reported again is kept; every other finding is an extra one, whether it duplicates a kept voucher or belongs to a voucher not reported now. An extra finding is deleted only when its voucher was reported now or was inside the scan: it has a General Ledger entry in one of the monitored companies with a posting date from the start to the end of the window. Findings for vouchers outside the scan stay.
 
 **Conditions**
 
-- Remove extras only for reported pairs or pairs found among distinct general ledger vouchers of scanned companies within inclusive dates, matching candidate numbers then intersecting full pairs.
-- Without candidates or companies the ledger lookup yields no pairs.
+- Without extra vouchers or monitored companies the ledger lookup returns nothing.
 
 **Steps**
 
@@ -1152,8 +1154,7 @@ Read rows marked for this check ordered by name. Keep the first per reported vou
 
 **Edge cases**
 
-- Without candidates or companies the ledger lookup yields no pairs.
-- There is no cancellation predicate.
+- The ledger lookup does not test whether entries are cancelled, so a cancelled voucher inside the window has its old finding removed.
 
 **Formula**
 
@@ -1169,9 +1170,9 @@ Stale rows are extras whose voucher belongs to the union of reported and rescann
 
 ### E-ACC-STRUCT-164 · Reconcile findings by check
 
-`state` · trigger `called-by:run_ledger_health_checks` · applies to Ledger Health · confidence high
+`state` · trigger `called-by:run_ledger_health_checks, a daily maintenance job` · applies to Ledger Health · confidence high
 
-Delete stale records if any and bulk update `checked_on` on retained records. For each reported pair without a retained record save a new finding with type, number, the current flag set to 1 and the run timestamp. Handle each check separately.
+For one check the stale findings are deleted and the retained findings get the current run time in `checked_on`. Each reported voucher that has no retained finding gets a new Ledger Health record with its voucher type and number, the flag of this check set to 1 and the run time, saved normally. The job runs this only when the health monitor is enabled, separately for the debit and credit mismatch check and the general versus payment ledger check, each only when its option is on.
 
 **Conditions**
 
@@ -1184,7 +1185,11 @@ Delete stale records if any and bulk update `checked_on` on retained records. Fo
 2. For each reported pair without a retained record save a new finding with type, number, the current flag set to 1 and the run timestamp.
 3. Handle each check separately.
 
-**Evidence** [ledger_health.py L28–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.py#L28-L43) `update_ledger_health`
+**Settings**
+
+- Ledger Health Monitor `enable_health_monitor`, `debit_credit_mismatch`, `general_and_payment_ledger_mismatch`, `monitor_for_last_x_days` and `companies` control the job (see [E-ACC-STRUCT-162](/kb/rules/e-acc-struct-2/#e-acc-struct-162)).
+
+**Evidence** [ledger_health.py L28–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.py#L28-L43) `update_ledger_health`; [utils.py L2821–2844](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2821-L2844) `run_ledger_health_checks`; [hooks.py L591–591](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L591-L591) `<module>`
 
 **Tests cited** `TestLedgerHealth.test_mismatch_recorded_once_and_cleared_after_fix`, `TestLedgerHealth.test_duplicate_records_collapse_to_oldest`
 
@@ -1231,7 +1236,7 @@ On POST load the merge and require write access. Outside tests require an active
 
 `automation` · trigger `called-by:LedgerMerge.start_merge` · applies to Ledger Merge, Ledger Merge Accounts · confidence high
 
-For each row not already merged call `merge_account` with the row account and header destination. Mark the row merged, commit outside tests, increment this run's successes and publish current and total counts. On exception roll back outside tests, log the failure and continue.
+The background job takes the rows of the merge in table order. Each row not yet marked merged has its account merged into the header `account` by `merge_account` ([E-ACC-STRUCT-034](/kb/rules/e-acc-struct-1/#e-acc-struct-034)). On success the row is marked `merged`, the work is committed outside tests, the success count of this run rises and progress with that count and the total number of rows is published. On any error the uncommitted work is rolled back outside tests, the error is logged, and the next row is processed.
 
 **Steps**
 
@@ -1251,18 +1256,17 @@ For each row not already merged call `merge_account` with the row account and he
 
 `state` · trigger `called-by:start_merge` · applies to Ledger Merge, Ledger Merge Accounts · confidence high
 
-After each attempted row write Success when this run's successes equal all rows, Partial Success for a smaller positive count or Error for zero. Publish a refresh after traversal even if all rows were skipped. Previously merged rows count toward the total but do not increment this run's counter.
-
-**Conditions**
-
-- After each attempted row write Success when this run's successes equal all rows, Partial Success for a smaller positive count or Error for zero.
-- Publish a refresh after traversal even if all rows were skipped.
+After every attempted row, successful or not, the status is rewritten: Success when the successes of this run equal the number of all rows, Partial Success when there is at least one success, otherwise Error. A refresh is published after the loop. Rows merged in an earlier run are skipped and not counted, so a retry that completes the remaining rows ends as Partial Success, and Error when nothing further succeeds.
 
 **Steps**
 
 1. After each attempted row write Success when this run's successes equal all rows, Partial Success for a smaller positive count or Error for zero.
 2. Publish a refresh after traversal even if all rows were skipped.
 3. Previously merged rows count toward the total but do not increment this run's counter.
+
+**Edge cases**
+
+- When every row is already merged the status is not rewritten at all.
 
 **Evidence** [ledger_merge.py L66–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_merge/ledger_merge.py#L66-L71) `start_merge`; [ledger_merge.py L90–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_merge/ledger_merge.py#L90-L98) `start_merge`
 
@@ -1280,14 +1284,7 @@ Changing company or root clears the destination and sources. Filter the destinat
 
 **Conditions**
 
-- Filter sources additionally by group flag, exclude destination and all current sources and require matching type or blank for ledgers.
-
-**Steps**
-
-1. Changing company or root clears the destination and sources.
-2. Filter the destination by those two fields.
-3. Filter sources additionally by group flag, exclude destination and all current sources and require matching type or blank for ledgers.
-4. Copy a selected source key into its name field.
+- The behaviour exists only in the browser form.
 
 **Refused when**
 
@@ -1313,16 +1310,7 @@ For matching live events reload the cleared document or show progress with an in
 
 **Conditions**
 
-- Recompute on refresh, row changes and 500 milliseconds after save.
-
-**Steps**
-
-1. For matching live events reload the cleared document or show progress with an in-progress indicator.
-2. Show merged row count out of all rows outside Pending.
-3. Dirty forms enable save.
-4. Clean new forms offer save, saved Pending forms offer start and other saved nonsuccess forms offer retry.
-5. Recompute on refresh, row changes and 500 milliseconds after save.
-6. A true start result disables saving.
+- The behaviour exists only in the browser form.
 
 **Formula**
 
@@ -1336,9 +1324,9 @@ Progress equals the floor of current successes times 100 divided by total rows.
 
 ### E-ACC-STRUCT-170 · Carry the immediately preceding snapshot
 
-`integration` · trigger `called-by:make_closing_entries` · applies to Account Closing Balance · confidence high
+`integration` · trigger `called-by:make_closing_entries, which runs from PeriodClosingVoucher.post_closing_entries and summarize_and_post_ledger_entries of Process Period Closing Voucher` · applies to Account Closing Balance · confidence high
 
-Resolve accounting dimensions and append prior balances after current inputs. Choose the latest submitted company closing ending strictly before this date without filtering processing status or fiscal year. Read all its snapshot rows with company, account, currency, both pairs of amounts, cost centre, project, book, closing flag and current dimensions. Without a previous voucher append nothing. Stop if aggregation yields no keys.
+Before closing balances are stored, the balances of the previous period close are appended to the balances of the current voucher. The previous close is the submitted Period Closing Voucher of the same company with the latest `period_end_date` strictly before the current closing date; processing status and fiscal year are not tested. All Account Closing Balance rows of that voucher are read with company, account, account currency, company and account currency debit and credit, cost center, project, finance book, the closing entry flag and the enabled dimensions. Without a previous voucher, or when it has no rows, only the current entries are used. When the combined set produces no groups, nothing is stored.
 
 **Conditions**
 
@@ -1349,17 +1337,17 @@ Resolve accounting dimensions and append prior balances after current inputs. Ch
 
 **Steps**
 
-1. Resolve accounting dimensions and append prior balances after current inputs.
-2. Choose the latest submitted company closing ending strictly before this date without filtering processing status or fiscal year.
-3. Read all its snapshot rows with company, account, currency, both pairs of amounts, cost centre, project, book, closing flag and current dimensions.
-4. Without a previous voucher append nothing.
-5. Stop if aggregation yields no keys.
+1. Load the enabled dimension field names.
+2. Find the previous voucher and read its rows.
+3. Append them after the current entries.
+4. Aggregate and stop when empty.
 
 **Edge cases**
 
-- Without a previous voucher append nothing.
+- If the rows of the previous voucher are still being produced or were never produced, earlier balances are not carried forward and no error is raised.
+- Balances are carried only from the single preceding voucher, which itself already contains older balances.
 
-**Evidence** [account_closing_balance.py L47–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L47-L55) `make_closing_entries`; [account_closing_balance.py L148–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L148-L182) `get_previous_closing_entries`
+**Evidence** [account_closing_balance.py L47–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L47-L55) `make_closing_entries`; [account_closing_balance.py L148–182](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L148-L182) `get_previous_closing_entries`; [period_closing_voucher.py L395–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L395-L397) `PeriodClosingVoucher.post_closing_entries`; [process_period_closing_voucher.py L504–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L504-L511) `summarize_and_post_ledger_entries`
 
 **Tests cited** `TestPeriodClosingVoucher.test_closing_balance_with_dimensions_and_test_reposting_entry`
 
@@ -1371,7 +1359,7 @@ Resolve accounting dimensions and append prior balances after current inputs. Ch
 
 `calculation` · trigger `called-by:make_closing_entries` · applies to Account Closing Balance · confidence high
 
-Key by string account, currency, cost centre, project and finance book, integer closing flag and each dimension string in supplied order. Keep company with the dimensions but outside the key and retain the last row's dimension values. Starting at zero, independently add debit and credit in company and account currency without netting or zero suppression.
+Current and carried-forward entries are grouped by account, account currency, cost center, project, finance book, the closing entry flag and every enabled dimension value, with missing text values treated as empty strings and the flag as an integer. Each group starts at zero and adds company currency debit and credit and account currency debit and credit separately, with no netting, rounding or removal of zero totals. The company is kept on the group but is not part of the key, and empty values are stored as empty strings.
 
 **Conditions**
 
@@ -1383,11 +1371,16 @@ Key by string account, currency, cost centre, project and finance book, integer 
 2. Keep company with the dimensions but outside the key and retain the last row's dimension values.
 3. Starting at zero, independently add debit and credit in company and account currency without netting or zero suppression.
 
+**Edge cases**
+
+- Only enabled dimensions take part: values of a disabled dimension are not selected from the previous rows, and balances that differed only in that dimension are merged.
+- An entry lacking one of the four amounts is not defaulted and the addition fails.
+
 **Formula**
 
 Each of the four totals equals its column sum over current and previous rows sharing the key.
 
-**Evidence** [account_closing_balance.py L99–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L99-L119) `aggregate_with_last_account_closing_balance`; [account_closing_balance.py L122–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L122-L145) `generate_key`
+**Evidence** [account_closing_balance.py L99–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L99-L119) `aggregate_with_last_account_closing_balance`; [account_closing_balance.py L122–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L122-L145) `generate_key`; [account_closing_balance.py L48–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L48-L50) `make_closing_entries`
 
 **Tests cited** `TestPeriodClosingVoucher.test_dimension_grouped_opening_balance_matches_gl_scan`
 
@@ -1399,7 +1392,7 @@ Each of the four totals equals its column sum over current and previous rows sha
 
 `state` · trigger `called-by:make_closing_entries` · applies to Account Closing Balance · confidence high
 
-Obtain one rate and timestamp per nonempty batch. For each aggregate populate a new document with amounts then dimensions, voucher key, closing date, submitted status, session user as owner and modifier and identical creation and modification times. Apply a truthy exchange rate before running validation and naming. Serialize dates to strings excluding virtual fields and bulk insert in chunks of 10000 using the first row's field order.
+For a non-empty set of groups, one reporting currency rate and one timestamp are obtained. Each group becomes a new Account Closing Balance document with the amounts and dimension values, the voucher in `period_closing_voucher`, the closing date, submitted status, the session user as owner and modifier and the same creation and modification time. When a rate exists the reporting amounts are added, then the validate event runs and a name is assigned. The column values are written with one bulk insert in chunks of 10000, using the column order of the first row. No insert, submit or mandatory field checks of an ordinary save run.
 
 **Conditions**
 
@@ -1407,14 +1400,14 @@ Obtain one rate and timestamp per nonempty batch. For each aggregate populate a 
 
 **Steps**
 
-1. Obtain one rate and timestamp per nonempty batch.
-2. For each aggregate populate a new document with amounts then dimensions, voucher key, closing date, submitted status, session user as owner and modifier and identical creation and modification times.
-3. Apply a truthy exchange rate before running validation and naming.
-4. Serialize dates to strings excluding virtual fields and bulk insert in chunks of 10000 using the first row's field order.
+1. Get the rate and timestamp.
+2. Build each row and run its validate event.
+3. Bulk insert all rows.
 
 **Porting notes**
 
-- Rows carry submitted status despite the ordinary document metadata. Bulk storage invokes validation explicitly.
+- Only the validate event is run for each row, so application hooks and server scripts attached to it still see every row.
+- The rows are written in one bulk operation to stay within the write limit of one transaction.
 
 **Evidence** [account_closing_balance.py L59–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L59-L70) `make_closing_entries`; [account_closing_balance.py L73–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L73-L96) `get_closing_balance_row`
 
@@ -1428,7 +1421,7 @@ Obtain one rate and timestamp per nonempty batch. For each aggregate populate a 
 
 `calculation` · trigger `called-by:make_closing_entries` · applies to Account Closing Balance · confidence high
 
-When Company `reporting_currency` is absent leave reporting amounts alone. Otherwise ask for the rate from `default_currency` to `reporting_currency` at the closing date. Store the rate and multiply company debit and credit separately, defaulting missing amounts to zero and converting products to float without explicit precision.
+Company currency debit and credit of closing balance rows are translated when the company has a `reporting_currency`; otherwise no reporting fields are set. One rate from `default_currency` to `reporting_currency` at the closing date is obtained for the whole batch and stored on every row, and debit and credit are each multiplied by it with no explicit precision. A missing or zero rate refuses the operation before any row is written. The rate helper returns 1 when both currencies are the same, otherwise a stored direct rate, the inverse of a stored opposite rate, or a pegged or provider rate, and it limits stored rates to `stale_days` when `allow_stale` is off.
 
 **Conditions**
 
@@ -1443,7 +1436,9 @@ When Company `reporting_currency` is absent leave reporting amounts alone. Other
 
 **Settings**
 
-- Company `reporting_currency` activates closing translation.
+- Company `reporting_currency` activates the translation.
+- Accounts Settings `allow_stale` and `stale_days` limit how old a stored rate may be.
+- Currency Exchange Settings `disabled` makes the helper return zero when no stored rate exists, which leads to the refusal.
 
 **Refused when**
 
@@ -1451,13 +1446,14 @@ When Company `reporting_currency` is absent leave reporting amounts alone. Other
 
 **Edge cases**
 
-- Otherwise ask for the rate from `default_currency` to `reporting_currency` at the closing date.
+- Balances carried forward from the previous close are translated again at the new closing rate, so reporting amounts need not equal the sum of the reporting amounts on the individual ledger entries.
+- Account currency amounts are not translated.
 
 **Formula**
 
 Reporting amount per side equals company amount times closing rate.
 
-**Evidence** [account_closing_balance.py L185–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L185-L187) `set_amount_in_reporting_currency`; [account_closing_balance.py L190–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L190-L208) `get_reporting_currency_exchange_rate`; [account_closing_balance.py L211–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L211-L221) `set_amount_with_exchange_rate`
+**Evidence** [account_closing_balance.py L185–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L185-L187) `set_amount_in_reporting_currency`; [account_closing_balance.py L190–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L190-L208) `get_reporting_currency_exchange_rate`; [account_closing_balance.py L211–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L211-L221) `set_amount_with_exchange_rate`; [utils.py L109–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L109-L137) `get_exchange_rate`; [utils.py L139–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L139-L150) `get_exchange_rate`; [account_closing_balance.py L54–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L54-L64) `make_closing_entries`
 
 **Tests cited** `TestAccountClosingBalance.test_reporting_currency_rate_is_fetched_once`
 
@@ -1490,7 +1486,11 @@ Validate dates, previous coverage, future closings, closing account, currency an
 - An inverted interval is refused as starting after its end.
 - An end beyond fiscal year end is refused as too late.
 
-**Evidence** [period_closing_voucher.py L51–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L51-L57) `PeriodClosingVoucher.validate`; [period_closing_voucher.py L62–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L62-L81) `PeriodClosingVoucher.validate_start_and_end_date`; [period_closing_voucher.py L738–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L738-L749) `get_previous_closed_period_in_current_year`
+**Porting notes**
+
+- The voucher validation replaces that of the accounts controller it derives from and does not call it.
+
+**Evidence** [period_closing_voucher.py L51–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L51-L57) `PeriodClosingVoucher.validate`; [period_closing_voucher.py L62–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L62-L81) `PeriodClosingVoucher.validate_start_and_end_date`; [period_closing_voucher.py L738–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L738-L749) `get_previous_closed_period_in_current_year`; [period_closing_voucher.py L29–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L29-L29) `PeriodClosingVoucher`
 
 **Tests cited** `TestPeriodClosingVoucher.test_closing_entry`
 
@@ -1693,6 +1693,10 @@ Use `period_end_date` with no advance adjustment bypass. On or before a populate
 
 - An unauthorized change through the freeze date is rejected with the cutoff.
 
+**Edge cases**
+
+- When the company has a freeze date but no exempting role, nobody can submit or cancel a closing ending on or before it.
+
 **Evidence** [period_closing_voucher.py L59–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L59-L60) `PeriodClosingVoucher.validate_accounts_not_frozen`; [period_closing_voucher.py L351–357](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L351-L357) `PeriodClosingVoucher.on_cancel`; [general_ledger.py L849–870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L849-L870) `check_freezing_date`
 
 ---
@@ -1792,18 +1796,20 @@ Absolute difference must be at most absolute stock value times 1 divided by 100.
 
 `integration` · trigger `api:erpnext.accounts.doctype.period_closing_voucher.period_closing_voucher.PeriodClosingVoucher.get_stock_value_difference` · applies to Period Closing Voucher · confidence high
 
-Return an empty mapping if the stock transaction gate fails. Otherwise return account balance, stock value, difference, tolerance of 1 percent and `within_tolerance` true only for a nonzero difference no larger in magnitude than that percentage of absolute stock value.
+A caller can ask a closing voucher how far the stock accounts are from the stock value, so that the browser can ask for confirmation before submission. When the stock transaction check fails, the method returns an empty mapping. Otherwise it returns the account balance, the stock value, their signed difference (all three rounded to the precision of the ledger `debit` field), the tolerance of 1 percent and the flag `within_tolerance`. The flag is true only when the difference is nonzero and its magnitude is less than or equal to 1 percent of the absolute stock value.
 
 **Conditions**
 
-- Return an empty mapping if the stock transaction gate fails.
-- Otherwise return account balance, stock value, difference, tolerance of 1 percent and `within_tolerance` true only for a nonzero difference no larger in magnitude than that percentage of absolute stock value.
+- The company passes `has_stock_transactions`; otherwise the result is empty.
 
 **Edge cases**
 
-- Otherwise return account balance, stock value, difference, tolerance of 1 percent and `within_tolerance` true only for a nonzero difference no larger in magnitude than that percentage of absolute stock value.
+- A zero difference gives `within_tolerance` false, so no confirmation is requested.
+- A zero stock value with a nonzero difference is never within tolerance.
+- A difference exactly equal to the tolerance amount is within it.
+- The method writes nothing to the voucher.
 
-**Evidence** [period_closing_voucher.py L243–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L243-L255) `PeriodClosingVoucher.get_stock_value_difference`; [period_closing_voucher.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L26-L26) `<module>`; [period_closing_voucher.py L759–760](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L759-L760) `is_within_stock_value_tolerance`
+**Evidence** [period_closing_voucher.py L243–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L243-L255) `PeriodClosingVoucher.get_stock_value_difference`; [period_closing_voucher.py L26–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L26-L26) `<module>`; [period_closing_voucher.py L759–760](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L759-L760) `is_within_stock_value_tolerance`; [period_closing_voucher.py L234–241](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L234-L241) `PeriodClosingVoucher.get_stock_value_mismatch`
 
 **Tests cited** `TestPeriodClosingVoucher.test_stock_value_difference_within_tolerance_needs_confirmation`
 
@@ -1938,13 +1944,22 @@ Ignore links to general, stock and payment ledger entries, closing balances and 
 
 `state` · trigger `on_trash` · applies to Period Closing Voucher · confidence high
 
-After inherited deletion handling, force delete every linked submitted or cancelled processing document ignoring permissions. Draft processing records are not selected.
+Deleting a closing voucher first runs the accounts controller deletion handling: a cancelled voucher cannot be deleted while the immutable ledger is enabled, references in repost and unreconcile records are removed, and when `delete_linked_ledger_entries` is on the linked ledger entries of the voucher are deleted. Then every submitted or cancelled Process Period Closing Voucher of this voucher is force deleted ignoring permissions; draft ones are not selected.
 
 **Conditions**
 
 - After inherited deletion handling, force delete every linked submitted or cancelled processing document ignoring permissions.
 
-**Evidence** [period_closing_voucher.py L364–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L364-L370) `PeriodClosingVoucher.on_trash`
+**Settings**
+
+- Accounts Settings `delete_linked_ledger_entries` removes linked ledger entries on deletion.
+- Accounts Settings `enable_immutable_ledger` blocks deleting cancelled vouchers.
+
+**Refused when**
+
+- A cancelled voucher is deleted while the immutable ledger is enabled.
+
+**Evidence** [period_closing_voucher.py L364–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L364-L370) `PeriodClosingVoucher.on_trash`; [accounts_controller.py L604–639](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L604-L639) `AccountsController.on_trash`; [utils.py L2944–2945](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2944-L2945) `is_immutable_ledger_enabled`
 
 ---
 
@@ -1976,7 +1991,7 @@ If the estimated global GL Entry count exceeds 100000, enqueue `process_gl_and_c
 
 `posting` · trigger `called-by:post_closing_entries` · applies to Period Closing Voucher · confidence high
 
-Build closing ledger rows and send a nonempty batch to general ledger posting with merging disabled. For a closing voucher the posting path skips payment ledger creation. Even without ledger rows calculate and store closing balances, then mark Completed. Inline failures propagate before that transition.
+Posting a closing voucher builds the closing ledger rows and, when there are any, sends them to general ledger posting with merging disabled. That path validates the accounting period and disabled accounts, applies dimension offsetting entries, skips budget validation and payment ledger creation for this voucher type, and saves the rows. Whether or not rows exist, the closing balances are then calculated and stored and `gle_processing_status` is set to Completed. An error raised earlier prevents that status.
 
 **Conditions**
 
@@ -2005,7 +2020,7 @@ Build closing ledger rows and send a nonempty batch to general ledger posting wi
 |---|---|---|---|---|
 | general | Loss destination or income reversal | Profit destination or expense reversal | Dimension nets as in E-ACC-STRUCT-194 and E-ACC-STRUCT-195 | The voucher reversal path undoes posted rows. |
 
-**Evidence** [period_closing_voucher.py L388–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L388-L397) `PeriodClosingVoucher.post_closing_entries`; [general_ledger.py L47–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L47-L68) `make_gl_entries`
+**Evidence** [period_closing_voucher.py L388–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L388-L397) `PeriodClosingVoucher.post_closing_entries`; [general_ledger.py L47–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L47-L68) `make_gl_entries`; [general_ledger.py L38–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L38-L51) `make_gl_entries`
 
 **Tests cited** `TestPeriodClosingVoucher.test_closing_entry`, `TestPeriodClosingVoucher.test_closing_error_fails_submit_in_legacy_controller`, `TestPeriodClosingVoucher.test_close_period_with_zero_profit_and_loss_in_legacy_controller`
 
@@ -2048,14 +2063,21 @@ Selection requires a nonzero company net or a nonzero account currency net.
 
 `posting` · trigger `called-by:get_pcv_gl_entries` · applies to Period Closing Voucher · confidence high
 
-Compute debit less credit independently in account and company currencies. Debit the original account for a negative net's magnitude and credit it for a positive net, leaving the other side zero. Use the period end, voucher company, original account currency, fiscal year, remarks and voucher identity. Mark as closing and nonopening and copy the tuple positionally into the dimension fields.
+For one Profit and Loss account within one dimension combination, the legacy controller builds a reversing ledger row. It takes the net as debit less credit, separately in company currency and in account currency. A negative net becomes a debit of its absolute value and a positive net becomes a credit, and the other side is zero. The row carries the voucher company, the period end date as posting date, the account and its account currency, the fiscal year, the remarks, the voucher type Period Closing Voucher and number, the period-closing flag on, `is_opening` No and the dimension values of the combination.
 
-**Steps**
+**Conditions**
 
-1. Compute debit less credit independently in account and company currencies.
-2. Debit the original account for a negative net's magnitude and credit it for a positive net, leaving the other side zero.
-3. Use the period end, voucher company, original account currency, fiscal year, remarks and voucher identity.
-4. Mark as closing and nonopening and copy the tuple positionally into the dimension fields.
+- The account was selected because either currency nets to a nonzero amount.
+
+**Settings**
+
+- Accounts Settings `use_legacy_controller_for_pcv` selects this path (see [E-ACC-STRUCT-188](/kb/rules/e-acc-struct-2/#e-acc-struct-188)).
+
+**Edge cases**
+
+- The two currencies are signed independently, so one may be a debit while the other is a credit.
+- An account that nets to zero in company currency but not in account currency gets a row with zero company amounts.
+- No rounding is applied when the row is built; rounding happens when the batch is posted (see [E-ACC-STRUCT-448](/kb/rules/e-acc-struct-4/#e-acc-struct-448)).
 
 **Formula**
 
@@ -2067,7 +2089,7 @@ For each currency debit equals max of negative net and zero and credit equals ma
 |---|---|---|---|---|
 | general | Original net credit account | Original net debit account | Independent company and account currency balances | Cancellation swaps the two sides. |
 
-**Evidence** [period_closing_voucher.py L429–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L429-L457) `PeriodClosingVoucher.get_gle_for_pl_account`; [period_closing_voucher.py L487–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L487-L489) `PeriodClosingVoucher.update_default_dimensions`
+**Evidence** [period_closing_voucher.py L429–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L429-L457) `PeriodClosingVoucher.get_gle_for_pl_account`; [period_closing_voucher.py L487–489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L487-L489) `PeriodClosingVoucher.update_default_dimensions`; [period_closing_voucher.py L336–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L336-L337) `PeriodClosingVoucher.on_submit`
 
 **Tests cited** `TestPeriodClosingVoucher.test_closing_entry`, `TestPeriodClosingVoucher.test_cost_center_wise_posting`, `TestPeriodClosingVoucher.test_close_foreign_currency_balance_in_legacy_controller`
 
@@ -2079,14 +2101,16 @@ For each currency debit equals max of negative net and zero and credit equals ma
 
 `posting` · trigger `called-by:get_pcv_gl_entries` · applies to Period Closing Voucher · confidence high
 
-For each selected tuple use its floating company balance. Debit `closing_account_head` for a positive balance or credit its magnitude for a negative balance. Repeat those amounts in account currency, reading the destination currency from Account. Use end date, company, fiscal year, remarks and voucher identity, mark closing and nonopening and preserve positional dimensions.
+For each dimension combination that has at least one qualifying Profit and Loss account, the legacy controller builds one row on the account named in `closing_account_head`. The amount is the combination's accumulated company-currency balance (debits less credits over all its accounts): a positive balance (net loss) is debited, a negative balance (net profit) is credited by its absolute value. The same company-currency figures are written as the account-currency amounts, and the account currency is read from the Account record. The row carries the voucher company, period end date, fiscal year, remarks, voucher identity, the period-closing flag on, `is_opening` No and the combination's dimensions.
 
-**Steps**
+**Conditions**
 
-1. For each selected tuple use its floating company balance.
-2. Debit `closing_account_head` for a positive balance or credit its magnitude for a negative balance.
-3. Repeat those amounts in account currency, reading the destination currency from Account.
-4. Use end date, company, fiscal year, remarks and voucher identity, mark closing and nonopening and preserve positional dimensions.
+- The combination produced at least one reversal row.
+
+**Edge cases**
+
+- When the accounts offset each other exactly, the row is still produced with zero debit and zero credit.
+- The accumulated account-currency balance of the combination is not used.
 
 **Formula**
 
@@ -2143,19 +2167,18 @@ Input equals period movements plus all qualifying openings for the first balance
 
 `calculation` · trigger `called-by:set_account_balance_dict` · applies to Period Closing Voucher · confidence high
 
-Key by raw cost centre, finance book, project then configured dimension values. Within the tuple keep the first currency per account and sum floating debits and credits independently in company and account currency. Also accumulate both signed differences across all accounts under balances with no extra rounding or currency partition.
+Each ledger row read for closing is accumulated by dimension combination and account. The combination is the ordered tuple of cost centre, finance book, project and then every accounting dimension that is not disabled. Within a combination each account keeps the currency of the first row seen and sums debit and credit separately in company currency and in account currency. A further entry named balances sums debit less credit over all accounts of the combination, again in both currencies. Missing amounts count as zero and nothing is rounded.
 
-**Steps**
+**Edge cases**
 
-1. Key by raw cost centre, finance book, project then configured dimension values.
-2. Within the tuple keep the first currency per account and sum floating debits and credits independently in company and account currency.
-3. Also accumulate both signed differences across all accounts under balances with no extra rounding or currency partition.
+- The dimension values are used as read, so an empty value and an absent value form different combinations here.
+- Disabled accounting dimensions are left out of the combination.
 
 **Formula**
 
 Tuple net in each amount family equals the sum of row debits less row credits.
 
-**Evidence** [period_closing_voucher.py L549–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L549-L587) `PeriodClosingVoucher.set_account_balance_dict`; [period_closing_voucher.py L589–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L589-L590) `PeriodClosingVoucher.get_key`; [period_closing_voucher.py L509–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L509-L511) `PeriodClosingVoucher.get_accounting_dimension_fields`
+**Evidence** [period_closing_voucher.py L549–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L549-L587) `PeriodClosingVoucher.set_account_balance_dict`; [period_closing_voucher.py L589–590](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L589-L590) `PeriodClosingVoucher.get_key`; [period_closing_voucher.py L509–511](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L509-L511) `PeriodClosingVoucher.get_accounting_dimension_fields`; [accounting_dimension.py L301–315](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L301-L315) `get_accounting_dimensions`
 
 **Tests cited** `TestPeriodClosingVoucher.test_cost_center_wise_posting`, `TestPeriodClosingVoucher.test_period_closing_with_finance_book_entries`, `TestPeriodClosingVoucher.test_closing_balance_with_dimensions_and_test_reposting_entry`
 
@@ -2191,17 +2214,12 @@ Each reversal contributes itself and one opposite ordinary snapshot row.
 
 `calculation` · trigger `called-by:get_account_closing_balances` · applies to Period Closing Voucher · confidence high
 
-For each Balance Sheet tuple ignore the accumulator and any account netting to zero in both currencies. Store the original gross debit and credit totals as floats in company and account currency with account, currency, company, voucher, end date, dimensions and closing flag off. Separately deep copy destination rows with the voucher reference, retaining their closing flag.
+The legacy controller builds the closing balance snapshot for balance sheet accounts from the accumulated ledger figures. For each dimension combination it skips the balances accumulator and any account whose debit less credit is zero in both company and account currency. Every other account yields a record with the four gross side totals (not netted), the account, its currency, the company, the voucher, the period end date as `closing_date`, the dimension values and the period-closing flag off. The destination-account rows are deep copied into the snapshot with the voucher reference added and their period-closing flag left on.
 
-**Conditions**
+**Edge cases**
 
-- For each Balance Sheet tuple ignore the accumulator and any account netting to zero in both currencies.
-
-**Steps**
-
-1. For each Balance Sheet tuple ignore the accumulator and any account netting to zero in both currencies.
-2. Store the original gross debit and credit totals as floats in company and account currency with account, currency, company, voucher, end date, dimensions and closing flag off.
-3. Separately deep copy destination rows with the voucher reference, retaining their closing flag.
+- The zero test is an exact floating-point comparison without rounding, so a tiny floating residue counts as a balance.
+- The balance sheet figures are not rounded to any precision.
 
 **Formula**
 
@@ -2219,21 +2237,16 @@ Snapshot amounts equal the four accumulated side totals for qualifying accounts.
 
 `automation` · trigger `on_cancel` · applies to Period Closing Voucher · confidence high
 
-Count uncancelled GL Entry records for the current closing voucher type and key. Above 5000 enqueue `process_cancellation` on the long queue after commit and notify the user. Otherwise reverse immediately.
+On cancellation the legacy reversal is dispatched by size. The uncancelled general ledger rows of this Period Closing Voucher are counted. When there are more than 5000, `process_cancellation` is queued on the long queue to run after the transaction commits, and the user is told that the reversal runs in the background. When there are 5000 or fewer, the reversal of the ledger rows and the snapshot records runs at once.
 
 **Conditions**
 
-- Above 5000 enqueue `process_cancellation` on the long queue after commit and notify the user.
-
-**Steps**
-
-1. Count uncancelled GL Entry records for the current closing voucher type and key.
-2. Above 5000 enqueue `process_cancellation` on the long queue after commit and notify the user.
-3. Otherwise reverse immediately.
+- The voucher is being cancelled.
 
 **Edge cases**
 
-- Otherwise reverse immediately.
+- An error in the immediate reversal is not caught here, so the cancellation itself fails; only the queued reversal records a failure status ([E-ACC-STRUCT-202](/kb/rules/e-acc-struct-2/#e-acc-struct-202)).
+- With no uncancelled rows the immediate branch still runs.
 
 **Evidence** [period_closing_voucher.py L663–677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L663-L677) `PeriodClosingVoucher.cancel_gl_entries`; [period_closing_voucher.py L679–683](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L679-L683) `PeriodClosingVoucher.get_gle_count_against_current_pcv`
 
@@ -2286,13 +2299,15 @@ Lock uncancelled rows for the voucher. For a nonempty result request payment can
 
 `state` · trigger `called-by:run_and_record_failure` · applies to Period Closing Voucher · confidence high
 
-Wrap posting of the supplied document or reversal of the reloaded voucher in a savepoint. On exception roll back to that point, log the operation-specific failure and store exception text in `error_message` with Failed status. Do not rethrow in this wrapper.
+Background posting and background reversal of a closing voucher run inside a database savepoint. If the operation raises any error, the system rolls back to the savepoint, writes an error log entry whose title names the voucher and the operation (posting or cancellation), and sets the voucher's `error_message` to the error text and `gle_processing_status` to Failed. The error is not raised again. For cancellation the voucher is loaded before the savepoint, so a failure to load it is not recorded on the voucher.
 
-**Steps**
+**Conditions**
 
-1. Wrap posting of the supplied document or reversal of the reloaded voucher in a savepoint.
-2. On exception roll back to that point, log the operation-specific failure and store exception text in `error_message` with Failed status.
-3. Do not rethrow in this wrapper.
+- The work was dispatched through `process_gl_and_closing_entries` or `process_cancellation`.
+
+**Edge cases**
+
+- A later successful run sets the status to Completed through its own routine; this wrapper never clears `error_message`.
 
 **Evidence** [period_closing_voucher.py L686–691](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L686-L691) `process_gl_and_closing_entries`; [period_closing_voucher.py L694–699](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L694-L699) `process_cancellation`; [period_closing_voucher.py L702–713](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L702-L713) `run_and_record_failure`
 
@@ -2306,15 +2321,16 @@ Wrap posting of the supplied document or reversal of the reloaded voucher in a s
 
 `permission` · trigger `api:erpnext.accounts.doctype.period_closing_voucher.period_closing_voucher.get_period_start_end_date` · applies to Period Closing Voucher · confidence high
 
-Check read permission on a provisional voucher for the requested company and fiscal year. Return the day after the latest submitted end for that pair or fiscal start if none exists, followed by fiscal end.
-
-**Conditions**
-
-- Return the day after the latest submitted end for that pair or fiscal start if none exists, followed by fiscal end.
+A caller asking for the default dates of a closing voucher must have read permission on a provisional Period Closing Voucher for the requested company and fiscal year. The system returns two dates. The first is the day after the latest period end date among submitted closing vouchers of that company and fiscal year, or the fiscal year start when there is none. The second is always the fiscal year end.
 
 **Refused when**
 
 - Read denial on the voucher or requested company prevents date retrieval.
+
+**Edge cases**
+
+- When the fiscal year is already closed to its end, the proposed start is later than the proposed end.
+- The processing status of the earlier voucher is ignored when proposing the start date.
 
 **Evidence** [period_closing_voucher.py L723–735](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L723-L735) `get_period_start_end_date`; [period_closing_voucher.py L738–749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L738-L749) `get_previous_closed_period_in_current_year`
 
@@ -2328,19 +2344,11 @@ Check read permission on a provisional voucher for the requested company and fis
 
 `defaulting` · trigger `client` · applies to Period Closing Voucher · confidence high
 
-Default an empty transaction date to the browser date. Exclude processing documents from bulk cancellation. Limit closing selection to unfrozen company liability or equity ledgers. On fiscal year selection request dates for that company and fill both on response. For positive document status offer the company ledger filtered by key and dates with grouping blank, showing cancelled entries only at status 2.
+Default an empty transaction date to the browser date. Exclude processing documents from bulk cancellation. Limit closing selection to unfrozen company liability or equity ledgers. On fiscal year selection request dates for that company and fill both on response. For positive document status offer the company ledger filtered by key and dates with grouping blank, showing cancelled entries only at status 2. The closing account filter is an exact match of `freeze_account` with No, so an account whose value is blank is not offered.
 
 **Conditions**
 
-- For positive document status offer the company ledger filtered by key and dates with grouping blank, showing cancelled entries only at status 2.
-
-**Steps**
-
-1. Default an empty transaction date to the browser date.
-2. Exclude processing documents from bulk cancellation.
-3. Limit closing selection to unfrozen company liability or equity ledgers.
-4. On fiscal year selection request dates for that company and fill both on response.
-5. For positive document status offer the company ledger filtered by key and dates with grouping blank, showing cancelled entries only at status 2.
+- The behaviour exists only in the browser form.
 
 **Evidence** [period_closing_voucher.js L4–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.js#L4-L41) `<module>`; [period_closing_voucher.js L74–89](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.js#L74-L89) `<module>`
 
@@ -2356,15 +2364,7 @@ Clear `stock_value_difference` before calling the stock discrepancy method. Only
 
 **Conditions**
 
-- Clear `stock_value_difference` before calling the stock discrepancy method.
-- Only a `within_tolerance` response prompts with company-formatted balances, difference and percentage.
-
-**Steps**
-
-1. Clear `stock_value_difference` before calling the stock discrepancy method.
-2. Only a `within_tolerance` response prompts with company-formatted balances, difference and percentage.
-3. Acceptance stores the signed difference and refusal clears the validation flag.
-4. Other responses leave the amount at zero for server validation.
+- The user is submitting a Period Closing Voucher from the form.
 
 **Refused when**
 
@@ -2392,15 +2392,20 @@ Discarding a processing document writes Cancelled directly to its status. This h
 
 `validation` · trigger `validate` · applies to Process Period Closing Voucher · confidence high
 
-Validate the parent first and perform an update-lock lookup for another process with the same `parent_pcv` and document status other than 2. When clear, set Queued and rebuild processing tables even on revalidation.
+Every validation of a processing document first checks the parent closing voucher ([E-ACC-STRUCT-209](/kb/rules/e-acc-struct-2/#e-acc-struct-209)). It then looks, with a row lock, for another processing document with the same `parent_pcv` whose document status is not cancelled (2) and whose name differs; drafts count. If one exists the save is refused. Otherwise the status is set to Queued and both processing date tables are rebuilt from scratch, including on each revalidation.
 
 **Conditions**
 
-- When clear, set Queued and rebuild processing tables even on revalidation.
+- The document is being saved or submitted.
 
 **Refused when**
 
-- A second active process is refused with its parent identifier.
+- The parent voucher fails the checks of [E-ACC-STRUCT-209](/kb/rules/e-acc-struct-2/#e-acc-struct-209).
+- Another draft or submitted processing document exists for the same parent voucher; the message names the parent.
+
+**Edge cases**
+
+- A cancelled processing document does not block a new one.
 
 **Evidence** [process_period_closing_voucher.py L45–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L45-L55) `ProcessPeriodClosingVoucher.validate`
 
@@ -2412,24 +2417,17 @@ Validate the parent first and perform an update-lock lookup for another process 
 
 ### E-ACC-STRUCT-208 · Guard processing transitions
 
-`validation` · trigger `called-by:validate_processing` · applies to Process Period Closing Voucher · confidence high
+`validation` · trigger `called-by:start_pcv_processing,pause_pcv_processing,resume_pcv_processing,schedule_next_date,process_individual_date,summarize_and_post_ledger_entries` · applies to Process Period Closing Voucher · confidence high
 
-Require submitted document status before testing the supplied set of eligible processing statuses. Return false for a status outside the set. Only a match triggers parent validation and returns true on success.
-
-**Conditions**
-
-- Require submitted document status before testing the supplied set of eligible processing statuses.
-- Only a match triggers parent validation and returns true on success.
-
-**Steps**
-
-1. Require submitted document status before testing the supplied set of eligible processing statuses.
-2. Return false for a status outside the set.
-3. Only a match triggers parent validation and returns true on success.
+Before any processing step or control action, the processing document must be submitted, otherwise the action is refused. If its status is not one of the statuses the caller accepts, the check returns false and the caller does nothing. If the status is accepted, the parent closing voucher is checked again ([E-ACC-STRUCT-209](/kb/rules/e-acc-struct-2/#e-acc-struct-209)) and the check returns true.
 
 **Refused when**
 
-- An unsubmitted processing document must be submitted before work can proceed.
+- The processing document is not submitted.
+
+**Edge cases**
+
+- Because the parent is rechecked, once the parent has posted rows or has been cancelled every control with an accepted status, including pause, raises the parent's refusal instead of doing nothing.
 
 **Evidence** [process_period_closing_voucher.py L57–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L57-L65) `ProcessPeriodClosingVoucher.validate_processing`
 
@@ -2441,7 +2439,7 @@ Require submitted document status before testing the supplied set of eligible pr
 
 ### E-ACC-STRUCT-209 · Prevent duplicate posting
 
-`validation` · trigger `called-by:validate_parent_pcv` · applies to Process Period Closing Voucher · confidence high
+`validation` · trigger `validate,called-by:validate_processing` · applies to Process Period Closing Voucher · confidence high
 
 Load the linked closing voucher and require submitted status. Reject a Completed ledger status, any uncancelled general ledger entry for that voucher type and key, or any linked closing balance. Failed status alone does not establish prior posting.
 
@@ -2502,23 +2500,22 @@ Ordinary rows equal twice the inclusive day count.
 
 `defaulting` · trigger `validate` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
 
-Clear `z_opening_balances`. Only for the first submitted company close by ascending end date, or when none exists, take the global minimum and maximum ledger posting dates with no company, opening or cancellation filter. Convert both to datetimes and queue one Balance Sheet opening row per inclusive day.
+Opening balance work is queued only when the parent is the company's first submitted closing voucher by period end date, or when the company has no submitted one. The table `z_opening_balances` is cleared first. The system then takes the earliest and latest posting dates of all general ledger entries, with no filter on company, opening flag or cancellation, and appends one Queued Balance Sheet row for every calendar day from the first to the last inclusive.
 
 **Conditions**
 
-- Only for the first submitted company close by ascending end date, or when none exists, take the global minimum and maximum ledger posting dates with no company, opening or cancellation filter.
+- The parent passes `is_first_period_closing_voucher`; otherwise the opening table stays empty.
 
-**Steps**
+**Edge cases**
 
-1. Clear `z_opening_balances`.
-2. Only for the first submitted company close by ascending end date, or when none exists, take the global minimum and maximum ledger posting dates with no company, opening or cancellation filter.
-3. Convert both to datetimes and queue one Balance Sheet opening row per inclusive day.
+- The range can extend beyond the closing period in both directions.
+- When the ledger holds no entry at all, both dates are missing, the date conversion substitutes the current date and time, and one row dated today is queued.
 
 **Porting notes**
 
 - A long global posting history creates work even for dates irrelevant to the company.
 
-**Evidence** [process_period_closing_voucher.py L102–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L102-L116) `ProcessPeriodClosingVoucher.generate_opening_balances_dates`; [process_period_closing_voucher.py L85–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L85-L86) `ProcessPeriodClosingVoucher.get_dates`; [period_closing_voucher.py L652–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L652-L661) `PeriodClosingVoucher.is_first_period_closing_voucher`
+**Evidence** [process_period_closing_voucher.py L102–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L102-L116) `ProcessPeriodClosingVoucher.generate_opening_balances_dates`; [process_period_closing_voucher.py L85–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L85-L86) `ProcessPeriodClosingVoucher.get_dates`; [period_closing_voucher.py L652–661](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L652-L661) `PeriodClosingVoucher.is_first_period_closing_voucher`; [data.py L151–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L151-L166) `get_datetime`
 
 **Tests cited** `TestProcessPeriodClosingVoucher.test_opening_balance_double_counting`
 
@@ -2528,27 +2525,21 @@ Clear `z_opening_balances`. Only for the first submitted company close by ascend
 
 ### E-ACC-STRUCT-212 · Start a closing process
 
-`permission` · trigger `api:erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher.start_pcv_processing` · applies to Process Period Closing Voucher · confidence high
+`permission` · trigger `api:erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher.start_pcv_processing,on_submit,client,called-by:resume_pcv_processing` · applies to Process Period Closing Voucher · confidence high
 
-On submission call `start_pcv_processing`. The POST method requires write permission before reading status. Only submitted Queued or Running requests passing the parent guard initialize parallel work. Other submitted states are ignored.
-
-**Conditions**
-
-- The POST method requires write permission before reading status.
-- Only submitted Queued or Running requests passing the parent guard initialize parallel work.
-
-**Steps**
-
-1. On submission call `start_pcv_processing`.
-2. The POST method requires write permission before reading status.
-3. Only submitted Queued or Running requests passing the parent guard initialize parallel work.
-4. Other submitted states are ignored.
+Processing starts when a processing document is submitted, when a user presses Start on a Queued document, and when a paused run is resumed. The POST method `start_pcv_processing` first requires write permission on the document and only then reads its status. It initializes the date jobs when the document is submitted, has status Queued or Running and its parent passes the checks. For any other status it does nothing.
 
 **Refused when**
 
-- A caller without write access cannot start the process.
+- The caller has no write permission on the processing document.
+- The document is not submitted ([E-ACC-STRUCT-208](/kb/rules/e-acc-struct-2/#e-acc-struct-208)).
+- The parent voucher is not submitted or has already been processed ([E-ACC-STRUCT-209](/kb/rules/e-acc-struct-2/#e-acc-struct-209)).
 
-**Evidence** [process_period_closing_voucher.py L169–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L169-L177) `start_pcv_processing`; [process_period_closing_voucher.py L118–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L118-L119) `ProcessPeriodClosingVoucher.on_submit`
+**Edge cases**
+
+- The submitting user therefore needs write permission for submission to succeed.
+
+**Evidence** [process_period_closing_voucher.py L169–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L169-L177) `start_pcv_processing`; [process_period_closing_voucher.py L118–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L118-L119) `ProcessPeriodClosingVoucher.on_submit`; [process_period_closing_voucher.py L57–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L57-L65) `ProcessPeriodClosingVoucher.validate_processing`; [process_period_closing_voucher.js L5–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.js#L5-L14) `<module>`; [process_period_closing_voucher.py L228–235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L228-L235) `resume_pcv_processing`
 
 **Tests cited** `TestProcessPeriodClosingVoucher.test_start_waits_for_running_dates_and_summary`, `TestProcessPeriodClosingVoucher.test_processing_requires_submitted_vouchers`
 
@@ -2560,35 +2551,27 @@ On submission call `start_pcv_processing`. The POST method requires write permis
 
 `automation` · trigger `called-by:initialize_parallel_threads` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
 
-Set the process Running. Lock up to four Queued details for this parent skipping locked rows in parent field, index, date order. If rows exist and scheduling is active mark each Running and enqueue one asynchronous long job per row after commit with process, row, date, report and parent field. Commit outside tests. An inactive scheduler leaves selected rows queued. If no rows were found ask the next-date scheduler to proceed.
+Initialization sets the processing document to Running and then claims at most 4 date rows that are Queued, ordered by table name (so `normal_balances` comes before the opening rows), row position and processing date, locking them and skipping rows locked elsewhere. When rows are claimed and the scheduler is active, each is marked Running and a long-queue job is queued after commit with the document, row, date, report type and table name; the transaction is then committed except in tests. When rows are claimed but the scheduler is inactive, nothing is queued, nothing is committed by this step and the rows stay Queued. When no row can be claimed, the next-date step runs instead.
 
 **Conditions**
 
-- If rows exist and scheduling is active mark each Running and enqueue one asynchronous long job per row after commit with process, row, date, report and parent field.
-- If no rows were found ask the next-date scheduler to proceed.
-
-**Steps**
-
-1. Set the process Running.
-2. Lock up to four Queued details for this parent skipping locked rows in parent field, index, date order.
-3. If rows exist and scheduling is active mark each Running and enqueue one asynchronous long job per row after commit with process, row, date, report and parent field.
-4. Commit outside tests.
-5. An inactive scheduler leaves selected rows queued.
-6. If no rows were found ask the next-date scheduler to proceed.
+- The caller has passed the checks of [E-ACC-STRUCT-212](/kb/rules/e-acc-struct-2/#e-acc-struct-212).
 
 **Settings**
 
-- Accounts Settings `pcv_job_timeout` supplies seconds or defaults to 3600 when falsy.
+- Accounts Settings `pcv_job_timeout` gives each job's timeout in seconds; when it is empty or zero, 3600 is used.
 
 **Edge cases**
 
-- If no rows were found ask the next-date scheduler to proceed.
+- With an inactive scheduler the document remains Running with no jobs; the Start button is offered only for Queued documents, so the user has to pause and resume.
+- Calling start again on a Running document claims up to 4 more rows, so more than 4 jobs can then be in flight.
 
 **Porting notes**
 
-- Index detail by parent, status, parentfield, idx and `processing_date` in that order. Repeated starts can claim further work.
+- An index on the detail table over parent, status, table name, row position and processing date supports the claim.
+- The commit happens inside the submission of the processing document, which is itself created and submitted while the closing voucher is being submitted; the earlier writes of that submission become permanent at this point.
 
-**Evidence** [process_period_closing_voucher.py L125–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L125-L166) `initialize_parallel_threads`; [process_period_closing_voucher_detail.py L29–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher_detail/process_period_closing_voucher_detail.py#L29-L33) `on_doctype_update`
+**Evidence** [process_period_closing_voucher.py L125–166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L125-L166) `initialize_parallel_threads`; [process_period_closing_voucher_detail.py L29–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher_detail/process_period_closing_voucher_detail.py#L29-L33) `on_doctype_update`; [period_closing_voucher.py L334–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py#L334-L340) `PeriodClosingVoucher.on_submit`; [process_period_closing_voucher.js L5–6](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.js#L5-L6) `<module>`
 
 **Tests cited** `TestProcessPeriodClosingVoucher.test_start_waits_for_running_dates_and_summary`
 
@@ -2604,8 +2587,8 @@ On POST require write permission and a submitted Running request passing parent 
 
 **Conditions**
 
-- On POST require write permission and a submitted Running request passing parent validation.
-- Mark the parent Paused and bulk change only Queued and Running details to Paused, retaining completed results.
+- The caller has write permission.
+- The process is submitted and Running.
 
 **Steps**
 
@@ -2635,24 +2618,19 @@ On POST require write permission and a submitted Running request passing parent 
 
 ### E-ACC-STRUCT-215 · Cancel unfinished work
 
-`state` · trigger `api:erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher.cancel_pcv_processing` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
+`state` · trigger `api:erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher.cancel_pcv_processing,on_cancel` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
 
-On cancellation call the POST control requiring cancel permission and stored document status 2. Set the process Cancelled and change only Queued, Running or Paused details to Cancelled. Completed details are retained.
-
-**Conditions**
-
-- Set the process Cancelled and change only Queued, Running or Paused details to Cancelled.
-
-**Steps**
-
-1. On cancellation call the POST control requiring cancel permission and stored document status 2.
-2. Set the process Cancelled and change only Queued, Running or Paused details to Cancelled.
-3. Completed details are retained.
+Cancelling a processing document calls the POST method `cancel_pcv_processing`. The caller needs cancel permission, and the stored document status must already be cancelled (2). The document's status becomes Cancelled, and every detail row of it that is Queued, Running or Paused becomes Cancelled. Completed rows are kept. No ledger row, closing balance or parent voucher field is changed.
 
 **Refused when**
 
-- Missing cancellation permission prevents stopping the process.
-- A process not already cancelled must first be cancelled as a document.
+- The caller has no cancel permission on the processing document.
+- The stored document is not in cancelled state; the user is told to cancel the document to stop processing.
+
+**Edge cases**
+
+- Cancellation of the parent closing voucher reaches this through the cancellation of each submitted processing document ([E-ACC-STRUCT-189](/kb/rules/e-acc-struct-2/#e-acc-struct-189)).
+- A date job already running is not stopped and may still write its row as Completed ([E-ACC-STRUCT-220](/kb/rules/e-acc-struct-2/#e-acc-struct-220)).
 
 **Evidence** [process_period_closing_voucher.py L199–214](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L199-L214) `cancel_pcv_processing`; [process_period_closing_voucher.py L121–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L121-L122) `ProcessPeriodClosingVoucher.on_cancel`
 
@@ -2670,16 +2648,8 @@ On POST require write access. Accept submitted Paused or Running requests with a
 
 **Conditions**
 
-- On POST require write access.
-- Accept submitted Paused or Running requests with a valid parent and ignore other submitted states.
-- Set Running, change paused details back to Queued and invoke start if any existed.
-
-**Steps**
-
-1. On POST require write access.
-2. Accept submitted Paused or Running requests with a valid parent and ignore other submitted states.
-3. Set Running, change paused details back to Queued and invoke start if any existed.
-4. Otherwise schedule the next date directly.
+- The caller has write permission.
+- The process is submitted and Paused or Running.
 
 **Refused when**
 
@@ -2701,20 +2671,13 @@ On POST require write access. Accept submitted Paused or Running requests with a
 
 `automation` · trigger `api:erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher.schedule_next_date` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence medium
 
-On POST require write access and successful processing validation for Running. Select the first Queued detail for this parent by parent field, index and date with a skip-locked update lock. With an active scheduler mark it Running, commit outside tests and enqueue an asynchronous long date job after commit with the detail identifiers and classification. With an inactive scheduler leave the selected row queued.
+On POST require write access and successful processing validation for Running. Select the first Queued detail for this parent by parent field, index and date with a skip-locked update lock. With an active scheduler mark it Running, commit outside tests and enqueue an asynchronous long date job after commit with the detail identifiers and classification. With an inactive scheduler leave the selected row queued. When no queued row is available the method instead checks whether every row is complete and queues the summary step ([E-ACC-STRUCT-218](/kb/rules/e-acc-struct-2/#e-acc-struct-218)).
 
 **Conditions**
 
-- On POST require write access and successful processing validation for Running.
-- Select the first Queued detail for this parent by parent field, index and date with a skip-locked update lock.
-- With an active scheduler mark it Running, commit outside tests and enqueue an asynchronous long date job after commit with the detail identifiers and classification.
-
-**Steps**
-
-1. On POST require write access and successful processing validation for Running.
-2. Select the first Queued detail for this parent by parent field, index and date with a skip-locked update lock.
-3. With an active scheduler mark it Running, commit outside tests and enqueue an asynchronous long date job after commit with the detail identifiers and classification.
-4. With an inactive scheduler leave the selected row queued.
+- The caller has write permission.
+- The process is submitted and Running.
+- A Queued detail row can be locked.
 
 **Settings**
 
@@ -2742,32 +2705,28 @@ On POST require write access and successful processing validation for Running. S
 
 ### E-ACC-STRUCT-218 · Wait for both sets of dates
 
-`automation` · trigger `called-by:schedule_next_date` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
+`automation` · trigger `called-by:process_individual_date,initialize_parallel_threads,resume_pcv_processing` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
 
-When the permitted Running process has no available queued detail, count all its details and those Completed. Only if the counts agree, including both zero, check the process-specific summary job name and enqueue an asynchronous long summary after commit if it is not running. A remaining incomplete row prevents summary. This branch has no inactive scheduler check.
+When the next-date step finds no Queued detail row that it can lock, it counts all detail rows of the processing document and those that are Completed. Only when the two counts are equal (including both zero) and no job named `summarize_` followed by the document name is running, it queues the summary and posting job on the long queue, to start after commit, under that job name. Otherwise it does nothing. Unlike the date jobs, this branch does not check whether the scheduler is active.
 
 **Conditions**
 
-- When the permitted Running process has no available queued detail, count all its details and those Completed.
-- Only if the counts agree, including both zero, check the process-specific summary job name and enqueue an asynchronous long summary after commit if it is not running.
-- The parent must pass Running validation, no queued row is available, every row is complete and no summary job is running.
-
-**Steps**
-
-1. When the permitted Running process has no available queued detail, count all its details and those Completed.
-2. Only if the counts agree, including both zero, check the process-specific summary job name and enqueue an asynchronous long summary after commit if it is not running.
-3. A remaining incomplete row prevents summary.
-4. This branch has no inactive scheduler check.
+- The document is submitted, Running and its parent passes validation.
 
 **Settings**
 
-- Accounts Settings `pcv_job_timeout` supplies the timeout with fallback 3600 seconds.
+- Accounts Settings `pcv_job_timeout` gives the job timeout; an empty or zero value means 3600 seconds.
 
 **Refused when**
 
-- Write access is required for scheduling.
+- The caller has no write permission on the processing document.
 
-**Evidence** [process_period_closing_voucher.py L309–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L309-L316) `schedule_next_date`; [process_period_closing_voucher.py L349–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L349-L376) `schedule_next_date`
+**Edge cases**
+
+- Any detail row left Running, Paused or Cancelled prevents the summary.
+- The running-job test cannot see a job that is still waiting for the commit, so two summary jobs can be queued; the summary job serializes them ([E-ACC-STRUCT-228](/kb/rules/e-acc-struct-2/#e-acc-struct-228)).
+
+**Evidence** [process_period_closing_voucher.py L309–316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L309-L316) `schedule_next_date`; [process_period_closing_voucher.py L349–376](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L349-L376) `schedule_next_date`; [process_payment_reconciliation.py L127–128](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.py#L127-L128) `is_job_running`
 
 **Tests cited** `TestProcessPeriodClosingVoucher.test_start_waits_for_running_dates_and_summary`
 
@@ -2779,24 +2738,15 @@ When the permitted Running process has no available queued detail, count all its
 
 `calculation` · trigger `called-by:process_individual_date` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
 
-Require the process to pass Running validation and the specified row to be Running. Otherwise do nothing. Select company accounts matching the supplied report type and uncancelled company ledger entries for them on the exact date excluding Period Closing Voucher. Require opening Yes only for `z_opening_balances` and No otherwise. Group by account and every dimension and return account currency alongside the sums.
+A date job does its work only when the processing document is submitted, Running and its parent passes validation, and the named detail row is still Running; otherwise it ends without changes. It selects all accounts of the parent's company with the row's report type (group and disabled accounts included) and sums the uncancelled ledger entries of that company on exactly that date for those accounts, leaving out entries of Period Closing Vouchers. Rows from the table `z_opening_balances` count only entries with `is_opening` Yes, all other rows only entries with `is_opening` No. The sums of debit and credit in company and account currency are grouped by account and by every dimension, with the account currency returned beside them.
 
-**Conditions**
+**Refused when**
 
-- Require the process to pass Running validation and the specified row to be Running.
-- Require opening Yes only for `z_opening_balances` and No otherwise.
-
-**Steps**
-
-1. Require the process to pass Running validation and the specified row to be Running.
-2. Otherwise do nothing.
-3. Select company accounts matching the supplied report type and uncancelled company ledger entries for them on the exact date excluding Period Closing Voucher.
-4. Require opening Yes only for `z_opening_balances` and No otherwise.
-5. Group by account and every dimension and return account currency alongside the sums.
+- The processing document is not submitted ([E-ACC-STRUCT-208](/kb/rules/e-acc-struct-2/#e-acc-struct-208)).
 
 **Edge cases**
 
-- Otherwise do nothing.
+- A parent that is no longer submitted or already processed makes the job raise that refusal ([E-ACC-STRUCT-209](/kb/rules/e-acc-struct-2/#e-acc-struct-209)).
 
 **Porting notes**
 
@@ -2806,7 +2756,7 @@ Require the process to pass Running validation and the specified row to be Runni
 
 Each grouped amount is the sum of the corresponding debit or credit in company or account currency.
 
-**Evidence** [process_period_closing_voucher.py L596–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L596-L645) `process_individual_date`
+**Evidence** [process_period_closing_voucher.py L596–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L596-L645) `process_individual_date`; [process_period_closing_voucher.py L57–65](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L57-L65) `ProcessPeriodClosingVoucher.validate_processing`
 
 **Tests cited** `TestProcessPeriodClosingVoucher.test_opening_balance_double_counting`, `TestProcessPeriodClosingVoucher.test_completed_processing_cannot_post_again`
 
@@ -2818,20 +2768,22 @@ Each grouped amount is the sum of the corresponding debit or credit in company o
 
 `state` · trigger `called-by:process_individual_date` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
 
-Store the query result as JSON in `closing_balance` and then mark the detail Completed. Commit outside tests before calling `schedule_next_date`. The final writes use the row key without conditional status checks.
+A date job stores its grouped result as JSON in the detail row field `closing_balance`, sets the row status to Completed, commits except in tests and only then calls `schedule_next_date` to queue further work. The two writes are not conditional on the current status. A pause or cancellation made while the job was summing is therefore overwritten with Completed for that row.
 
 **Conditions**
 
-- Commit outside tests before calling `schedule_next_date`.
-- The final writes use the row key without conditional status checks.
+- The job passed the checks of [E-ACC-STRUCT-219](/kb/rules/e-acc-struct-2/#e-acc-struct-219).
 
-**Steps**
+**Refused when**
 
-1. Store the query result as JSON in `closing_balance` and then mark the detail Completed.
-2. Commit outside tests before calling `schedule_next_date`.
-3. The final writes use the row key without conditional status checks.
+- The job's user lacks write permission on the processing document when the next date is scheduled.
 
-**Evidence** [process_period_closing_voucher.py L647–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L647-L666) `process_individual_date`
+**Edge cases**
+
+- A date with no entries stores an empty list and still completes.
+- The follow-up call requires write permission of the job's user.
+
+**Evidence** [process_period_closing_voucher.py L647–666](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L647-L666) `process_individual_date`; [process_period_closing_voucher.py L306–311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L306-L311) `schedule_next_date`
 
 **Tests cited** `TestProcessPeriodClosingVoucher.test_opening_balance_double_counting`, `TestProcessPeriodClosingVoucher.test_completed_processing_cannot_post_again`
 
@@ -2867,22 +2819,16 @@ For each tuple the company and account nets independently sum debit less credit 
 
 `calculation` · trigger `called-by:summarize_and_post_ledger_entries` · applies to Process Period Closing Voucher, Process Period Closing Voucher Detail · confidence high
 
-Decode detail JSON and concatenate rows matching the requested report. Profit and Loss uses `normal_balances` alone and Balance Sheet uses `normal_balances` followed by `z_opening_balances`. Build tuple totals and save JSON to `p_l_closing_balance` and `bs_closing_balance` respectively. Stringify tuple components and join by commas for storage only.
+Before posting, the stored daily results are consolidated twice. Profit and Loss figures come from the rows of `normal_balances` whose report type is Profit and Loss. Balance Sheet figures come from the Balance Sheet rows of `normal_balances` followed by those of `z_opening_balances`. Each set is totalled by dimension combination and account, and saved as JSON in `p_l_closing_balance` and `bs_closing_balance` respectively. For storage only, each combination is turned into text by joining its values with commas; posting and snapshot building use the unconverted totals in memory.
 
 **Conditions**
 
-- Stringify tuple components and join by commas for storage only.
+- The summary job passed its status check.
 
-**Steps**
+**Edge cases**
 
-1. Decode detail JSON and concatenate rows matching the requested report.
-2. Profit and Loss uses `normal_balances` alone and Balance Sheet uses `normal_balances` followed by `z_opening_balances`.
-3. Build tuple totals and save JSON to `p_l_closing_balance` and `bs_closing_balance` respectively.
-4. Stringify tuple components and join by commas for storage only.
-
-**Porting notes**
-
-- Comma-containing components can collide, overwriting the earlier stored value.
+- A missing dimension value is written as the text None in the stored key.
+- Two combinations whose values join to the same text overwrite one another in the stored copy only.
 
 **Formula**
 
@@ -2900,22 +2846,13 @@ Each stored map aggregates all matching daily rows by tuple and account.
 
 `posting` · trigger `called-by:get_gl_entries` · applies to Process Period Closing Voucher · confidence medium
 
-Within each Profit and Loss tuple generate a reversal only for a nonzero company debit less credit. The balances accumulator lacks those side fields and contributes no reversal. A foreign amount alone does not qualify. Append one destination row per tuple regardless of net and return separate reversal and destination lists.
+In the parallel path, each Profit and Loss dimension combination yields a reversal row for every account whose company-currency debit less credit is nonzero. The balances accumulator has no debit or credit fields, so it never yields a reversal. Every combination then yields one destination-account row, whatever its net, even when no account qualified. Reversal rows and destination rows are returned as two separate lists.
 
-**Conditions**
+**Edge cases**
 
-- Within each Profit and Loss tuple generate a reversal only for a nonzero company debit less credit.
-
-**Steps**
-
-1. Within each Profit and Loss tuple generate a reversal only for a nonzero company debit less credit.
-2. The balances accumulator lacks those side fields and contributes no reversal.
-3. A foreign amount alone does not qualify.
-4. Append one destination row per tuple regardless of net and return separate reversal and destination lists.
-
-**Open questions**
-
-- Should a company-zero but foreign-nonzero balance also be reversed here as in the legacy path?
+- An account with a zero company net but a nonzero account-currency net is not reversed here, although the legacy controller does reverse it ([E-ACC-STRUCT-193](/kb/rules/e-acc-struct-2/#e-acc-struct-193)).
+- The test is made on the unrounded floating value.
+- A combination whose accounts net to zero produces a zero destination row; see [E-ACC-STRUCT-450](/kb/rules/e-acc-struct-4/#e-acc-struct-450) for the case where that is the only row.
 
 **Formula**
 
@@ -3051,24 +2988,21 @@ Carry gross debit and credit amounts when at least one currency has a nonzero ne
 
 `state` · trigger `called-by:summarize_and_post_ledger_entries` · applies to Process Period Closing Voucher · confidence high
 
-Lock the process for update and continue only on successful Running validation. Retrieve the parent and post reversals followed by destinations without merging if the combined list is nonempty. Calculate balance sheet totals and store income, balance sheet and destination snapshots together for the parent. Mark the parent's ledger processing Completed before marking the process Completed.
+The summary job first locks the processing document and continues only when it is submitted, Running and its parent passes validation. It posts the reversal rows followed by the destination rows to the general ledger without merging, skipping the posting when there are no rows. It then totals the balance sheet figures and writes the closing balance records from the Profit and Loss rows, the balance sheet totals and the destination rows together, dated at the parent's period end. Finally it sets the parent's `gle_processing_status` to Completed and then the processing document's status to Completed.
 
-**Conditions**
+**Refused when**
 
-- Lock the process for update and continue only on successful Running validation.
-- Retrieve the parent and post reversals followed by destinations without merging if the combined list is nonempty.
-- Mark the parent's ledger processing Completed before marking the process Completed.
+- The processing document is not submitted, or the parent is not submitted or already processed ([E-ACC-STRUCT-208](/kb/rules/e-acc-struct-2/#e-acc-struct-208) and [E-ACC-STRUCT-209](/kb/rules/e-acc-struct-2/#e-acc-struct-209)).
+- The general ledger posting refuses the batch ([E-ACC-STRUCT-448](/kb/rules/e-acc-struct-4/#e-acc-struct-448) and [E-ACC-STRUCT-450](/kb/rules/e-acc-struct-4/#e-acc-struct-450)).
 
-**Steps**
+**Edge cases**
 
-1. Lock the process for update and continue only on successful Running validation.
-2. Retrieve the parent and post reversals followed by destinations without merging if the combined list is nonempty.
-3. Calculate balance sheet totals and store income, balance sheet and destination snapshots together for the parent.
-4. Mark the parent's ledger processing Completed before marking the process Completed.
+- The closing balance records are written even when nothing was posted.
 
 **Porting notes**
 
-- The lock prevents a queued retry from passing the same status test after completion. The worker has no local failure transition.
+- The row lock lets a second queued summary job see the Completed status and stop.
+- The job records no failure status of its own ([E-ACC-STRUCT-451](/kb/rules/e-acc-struct-4/#e-acc-struct-451)).
 
 **Evidence** [process_period_closing_voucher.py L486–512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.py#L486-L512) `summarize_and_post_ledger_entries`
 
@@ -3086,15 +3020,7 @@ Only submitted requests offer Start for Queued, Pause for Running or Resume for 
 
 **Conditions**
 
-- Only submitted requests offer Start for Queued, Pause for Running or Resume for Paused.
-- Display completed progress across both tables without a zero denominator guard.
-
-**Steps**
-
-1. Only submitted requests offer Start for Queued, Pause for Running or Resume for Paused.
-2. Alert and reload on a successful control call.
-3. Display completed progress across both tables without a zero denominator guard.
-4. List filters use exact status with blue for Queued, orange for Running, gray for Paused, green for Completed and red for Cancelled.
+- The progress and control buttons exist only in the browser.
 
 **Formula**
 
@@ -3108,25 +3034,19 @@ Progress equals 100 times completed rows across both tables divided by all rows 
 
 ### E-ACC-STRUCT-230 · Resolve configured repost types
 
-`defaulting` · trigger `initialization` · applies to Repost Accounting Ledger, Repost Allowed Types · confidence high
+`defaulting` · trigger `called-by:RepostAccountingLedger.__init__,validate_docs_for_voucher_types,make_dimension_in_accounting_doctypes` · applies to Repost Accounting Ledger, Repost Allowed Types · confidence high
 
-At construction capture distinct document types from Repost Allowed Types. The shared lookup optionally extends a nonempty result with each populated child table returned by the framework, without an additional deduplication pass. The default excludes children.
-
-**Conditions**
-
-- The shared lookup optionally extends a nonempty result with each populated child table returned by the framework, without an additional deduplication pass.
-
-**Steps**
-
-1. At construction capture distinct document types from Repost Allowed Types.
-2. The shared lookup optionally extends a nonempty result with each populated child table returned by the framework, without an additional deduplication pass.
-3. The default excludes children.
+The set of repostable document types is the distinct `document_type` values of all Repost Allowed Types rows. A repost document reads it when it is constructed. When a caller asks for child documents as well and the set is not empty, the child table types of every listed type are appended, without removing repeats. Child types are not asked for by the repost document itself; they are used when making dimension fields editable after submission.
 
 **Settings**
 
-- Repost Allowed Types `document_type` defines the configured set.
+- Repost Allowed Types `document_type`, maintained in Accounts Settings, defines the set; installation adds the types declared in the `repost_allowed_doctypes` hook.
 
-**Evidence** [repost_accounting_ledger.py L44–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L44-L46) `RepostAccountingLedger.__init__`; [repost_accounting_ledger.py L443–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L443-L457) `get_allowed_types_from_settings`; [repost_accounting_ledger.py L460–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L460-L467) `get_child_docs`
+**Edge cases**
+
+- The default set declared by this application is Sales Invoice, Purchase Invoice, Journal Entry, Payment Entry and Purchase Receipt.
+
+**Evidence** [repost_accounting_ledger.py L44–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L44-L46) `RepostAccountingLedger.__init__`; [repost_accounting_ledger.py L443–457](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L443-L457) `get_allowed_types_from_settings`; [repost_accounting_ledger.py L460–467](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L460-L467) `get_child_docs`; [hooks.py L804–810](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L804-L810) `<module>`; [install.py L83–87](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/install.py#L83-L87) `setup_repost_defaults`; [accounting_dimension.py L147–165](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L147-L165) `make_dimension_in_accounting_doctypes`
 
 **Tests cited** `TestRepostAccountingLedger.test_01_basic_functions`
 
@@ -3138,19 +3058,18 @@ At construction capture distinct document types from Repost Allowed Types. The s
 
 `validation` · trigger `validate` · applies to Repost Accounting Ledger · confidence high
 
-Require at least one and at most 50 rows. Check configured types, duplicate pairs and submission in that order before checking closed periods and deferral.
-
-**Conditions**
-
-- Require at least one and at most 50 rows.
-- Check configured types, duplicate pairs and submission in that order before checking closed periods and deferral.
+A repost document must list at least one voucher and at most 50. Validation checks, in this order: the list is not empty, it has no more than 50 rows, every voucher type is allowed, no voucher is listed twice and every listed voucher is submitted. After these it checks closed periods and deferred accounting ([E-ACC-STRUCT-235](/kb/rules/e-acc-struct-2/#e-acc-struct-235) and [E-ACC-STRUCT-236](/kb/rules/e-acc-struct-2/#e-acc-struct-236)). A repost created automatically after a submitted voucher is edited goes through the same validation; it is inserted and submitted ignoring permissions, with one row for that voucher.
 
 **Refused when**
 
-- An empty batch prompts adding vouchers.
-- More than 50 rows requires splitting the request.
+- The list is empty; the user is asked to add a voucher.
+- The list has more than 50 rows; the user is told to split it into several documents.
 
-**Evidence** [repost_accounting_ledger.py L48–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L48-L50) `RepostAccountingLedger.validate`; [repost_accounting_ledger.py L90–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L90-L104) `RepostAccountingLedger.validate_vouchers`; [repost_accounting_ledger.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L15-L15) `<module>`
+**Edge cases**
+
+- Exactly 50 rows are accepted.
+
+**Evidence** [repost_accounting_ledger.py L48–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L48-L50) `RepostAccountingLedger.validate`; [repost_accounting_ledger.py L90–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L90-L104) `RepostAccountingLedger.validate_vouchers`; [repost_accounting_ledger.py L15–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L15-L15) `<module>`; [accounts_controller.py L3616–3622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3616-L3622) `AccountsController.repost_accounting_entries`
 
 **Tests cited** `TestRepostAccountingLedger.test_07_voucher_validations`, `TestRepostAccountingLedger.test_08_voucher_count_limit`
 
@@ -3160,13 +3079,9 @@ Require at least one and at most 50 rows. Check configured types, duplicate pair
 
 ### E-ACC-STRUCT-232 · Check the configured allowlist
 
-`validation` · trigger `validate` · applies to Repost Accounting Ledger, Repost Allowed Types · confidence high
+`validation` · trigger `validate,called-by:validate_for_repost` · applies to Repost Accounting Ledger, Repost Allowed Types · confidence high
 
-Subtract the configured types from the distinct requested voucher types. An empty difference passes.
-
-**Conditions**
-
-- Every requested type must be present in the configured set.
+Every distinct voucher type in the request must be in the configured repostable set, which is read afresh for this check. Any type outside it causes refusal. The same check is made with the voucher's own type by Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry before they create an automatic repost after a post-submission edit.
 
 **Settings**
 
@@ -3174,13 +3089,13 @@ Subtract the configured types from the distinct requested voucher types. An empt
 
 **Refused when**
 
-- Any unconfigured types are listed with a direction to enable them in Accounts Settings.
+- One or more voucher types are not allowed; the message lists them and says to add them to the allowed table in Accounts Settings.
 
 **Edge cases**
 
-- An empty difference passes.
+- With an empty configured set every voucher type is refused.
 
-**Evidence** [repost_accounting_ledger.py L500–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L500-L515) `validate_docs_for_voucher_types`
+**Evidence** [repost_accounting_ledger.py L500–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L500-L515) `validate_docs_for_voucher_types`; [sales_invoice.py L479–484](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L479-L484) `SalesInvoice.validate_for_repost`; [purchase_invoice.py L971–976](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L971-L976) `PurchaseInvoice.validate_for_repost`; [payment_entry.py L283–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L283-L285) `PaymentEntry.validate_for_repost`; [journal_entry.py L193–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L193-L195) `JournalEntry.validate_for_repost`
 
 **Tests cited** `TestRepostAccountingLedger.test_01_basic_functions`, `TestRepostAccountingLedger.test_07_voucher_validations`
 
@@ -3242,33 +3157,25 @@ Group voucher numbers by type. Query each type for those keys with document stat
 
 `validation` · trigger `validate` · applies to Repost Accounting Ledger · confidence high
 
-During validation and worker preflight, if vouchers exist find the latest submitted company closing end. With no closing skip this test. For each configured type represented in the batch, retrieve its latest selected posting date. Reject when that date is populated and no later than the closing end. Earlier rows of the same type do not independently trigger this check.
+During validation and again when the background worker starts, the system finds the latest period end date among submitted closing vouchers of the request's company. When there is none the check is skipped. Otherwise, for each configured voucher type present in the request, it looks only at the latest posting date among the listed vouchers of that type and refuses when that date is on or before the closing end. So a request that mixes, within one type, a voucher inside the closed period with a later voucher passes this check.
 
 **Conditions**
 
-- During validation and worker preflight, if vouchers exist find the latest submitted company closing end.
-- With no closing skip this test.
-- Reject when that date is populated and no later than the closing end.
-
-**Steps**
-
-1. During validation and worker preflight, if vouchers exist find the latest submitted company closing end.
-2. With no closing skip this test.
-3. For each configured type represented in the batch, retrieve its latest selected posting date.
-4. Reject when that date is populated and no later than the closing end.
-5. Earlier rows of the same type do not independently trigger this check.
+- The request has at least one voucher row.
 
 **Refused when**
 
-- A matching type blocks the batch as falling within a closed fiscal year.
+- The latest posting date of some voucher type falls within a closed period.
 
 **Edge cases**
 
-- With no closing skip this test.
+- A request without a company finds no closing voucher when vouchers all carry one, so the check is skipped.
+- A voucher type whose listed documents no longer exist makes the lookup of its first result fail with a system error.
+- A voucher that slips through is still refused when its new ledger rows are posted ([E-ACC-STRUCT-406](/kb/rules/e-acc-struct-4/#e-acc-struct-406)), and is recorded as Failed.
 
 **Porting notes**
 
-- The unguarded first result lookup assumes at least one selected voucher still exists.
+- A faithful port must decide whether to keep the latest-date-only test; checking every voucher would be stricter than the original.
 
 **Evidence** [repost_accounting_ledger.py L52–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L52-L56) `RepostAccountingLedger.validate_repost_preconditions`; [repost_accounting_ledger.py L63–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L63-L88) `RepostAccountingLedger.validate_for_closed_fiscal_year`; [repost_accounting_ledger.py L301–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L301-L301) `repost`
 
@@ -3282,27 +3189,21 @@ During validation and worker preflight, if vouchers exist find the latest submit
 
 `validation` · trigger `validate` · applies to Repost Accounting Ledger · confidence high
 
-Gather selected sales and purchase invoices separately during validation and worker preflight. For each nonempty list check submitted items for `enable_deferred_revenue` on sales and `enable_deferred_expense` on purchases. When neither query finds a match, this test allows the batch.
-
-**Conditions**
-
-- Gather selected sales and purchase invoices separately during validation and worker preflight.
-
-**Steps**
-
-1. Gather selected sales and purchase invoices separately during validation and worker preflight.
-2. For each nonempty list check submitted items for `enable_deferred_revenue` on sales and `enable_deferred_expense` on purchases.
-3. If neither query finds a match, continue processing.
+During validation and again when the background worker starts, the system checks the listed Sales Invoices for submitted item rows with `enable_deferred_revenue` and the listed Purchase Invoices for submitted item rows with `enable_deferred_expense`. Any match refuses the whole request, listing the parent documents (purchases first, one entry per matching item row). Other voucher types are not examined.
 
 **Refused when**
 
-- Matching parents are reported as ineligible due to deferral, purchases before sales.
+- At least one listed invoice has an item with deferred revenue or deferred expense enabled.
+
+**Edge cases**
+
+- Payment Entry and Journal Entry pass their own name as a sales invoice name when they request an automatic repost, which normally matches nothing.
 
 **Porting notes**
 
-- The empty defaults are tuples and returned collections may be lists. Concatenation depends on compatible types.
+- The two results are concatenated; the side that was not queried defaults to an empty tuple while a queried side has whatever collection type the database layer returns, so a port should concatenate like types.
 
-**Evidence** [repost_accounting_ledger.py L58–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L58-L61) `RepostAccountingLedger.validate_for_deferred_accounting`; [repost_accounting_ledger.py L470–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L470-L497) `validate_docs_for_deferred_accounting`; [repost_accounting_ledger.py L52–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L52-L56) `RepostAccountingLedger.validate_repost_preconditions`; [repost_accounting_ledger.py L301–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L301-L301) `repost`
+**Evidence** [repost_accounting_ledger.py L58–61](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L58-L61) `RepostAccountingLedger.validate_for_deferred_accounting`; [repost_accounting_ledger.py L470–497](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L470-L497) `validate_docs_for_deferred_accounting`; [repost_accounting_ledger.py L52–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L52-L56) `RepostAccountingLedger.validate_repost_preconditions`; [repost_accounting_ledger.py L301–301](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L301-L301) `repost`; [payment_entry.py L283–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L283-L285) `PaymentEntry.validate_for_repost`; [journal_entry.py L193–195](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L193-L195) `JournalEntry.validate_for_repost`
 
 **Tests cited** `TestRepostAccountingLedger.test_02_deferred_accounting_valiations`
 
@@ -3314,19 +3215,16 @@ Gather selected sales and purchase invoices separately during validation and wor
 
 `report` · trigger `called-by:generate_preview` · applies to Repost Accounting Ledger · confidence high
 
-Set `through_repost_accounting_ledger` and fetch all uncancelled general ledger rows matching voucher numbers. Group by type and key and flag existing rows old. In request order call `build_gl_map` for payment and journal entries, `get_gl_entries` with the inventory account map for purchase receipts and `get_gl_entries` without arguments otherwise. Append each pair's old rows if present then its proposed rows.
+A preview sets the process flag `through_repost_accounting_ledger` and reads all uncancelled general ledger rows whose voucher number is in the request, grouped by voucher type and number and marked as old. Then, for each request row in order, it appends that voucher's old rows (if any) followed by the rows the voucher would now produce: `build_gl_map` for Payment Entry and Journal Entry, `get_gl_entries` with the inventory account map for Purchase Receipt, and `get_gl_entries` without arguments for every other type. Nothing is written.
 
 **Conditions**
 
-- In request order call `build_gl_map` for payment and journal entries, `get_gl_entries` with the inventory account map for purchase receipts and `get_gl_entries` without arguments otherwise.
-- Append each pair's old rows if present then its proposed rows.
+- The request has at least one voucher ([E-ACC-STRUCT-238](/kb/rules/e-acc-struct-2/#e-acc-struct-238)).
 
-**Steps**
+**Edge cases**
 
-1. Set `through_repost_accounting_ledger` and fetch all uncancelled general ledger rows matching voucher numbers.
-2. Group by type and key and flag existing rows old.
-3. In request order call `build_gl_map` for payment and journal entries, `get_gl_entries` with the inventory account map for purchase receipts and `get_gl_entries` without arguments otherwise.
-4. Append each pair's old rows if present then its proposed rows.
+- The proposed rows are not passed through general ledger processing, so merging, cost centre distribution, offsetting and rounding that happen at posting time are not shown.
+- Voucher document status is not checked and the deletion option does not change the preview.
 
 **Evidence** [repost_accounting_ledger.py L138–152](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L138-L152) `RepostAccountingLedger.get_existing_ledger_entries`; [repost_accounting_ledger.py L154–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L154-L171) `RepostAccountingLedger.generate_preview_data`
 
@@ -3342,15 +3240,7 @@ Without vouchers prompt for them and return nothing. Otherwise generate preview 
 
 **Conditions**
 
-- Without vouchers prompt for them and return nothing.
-- Otherwise generate preview rows and, if present, obtain General Ledger columns for the request company including dimensions, mapping `gl_entry` to name.
-- Render the preview template even when both columns and rows are empty.
-
-**Steps**
-
-1. Without vouchers prompt for them and return nothing.
-2. Otherwise generate preview rows and, if present, obtain General Ledger columns for the request company including dimensions, mapping `gl_entry` to name.
-3. Render the preview template even when both columns and rows are empty.
+- At least one voucher row is present.
 
 **Edge cases**
 
@@ -3397,37 +3287,20 @@ Before cancellation check for both a `scheduled_job` reference and an enqueued j
 
 `permission` · trigger `api:erpnext.accounts.doctype.repost_accounting_ledger.repost_accounting_ledger.RepostAccountingLedger.start_repost` · applies to Repost Accounting Ledger · confidence high
 
-Submission calls the POST start method. Require submitted status, then read the current status under update lock. Reject Completed and Cancelled. Reject an enqueued document job when `scheduled_job` is populated. Otherwise require write permission. Queued or In Progress with no live referenced job remains restartable.
-
-**Conditions**
-
-- Require submitted status, then read the current status under update lock.
-- Reject Completed and Cancelled.
-- Reject an enqueued document job when `scheduled_job` is populated.
-- Otherwise require write permission.
-- The request must be submitted, outside the two terminal states, writable and without a live referenced job.
-
-**Steps**
-
-1. Submission calls the POST start method.
-2. Require submitted status, then read the current status under update lock.
-3. Reject Completed and Cancelled.
-4. Reject an enqueued document job when `scheduled_job` is populated.
-5. Otherwise require write permission.
-6. Queued or In Progress with no live referenced job remains restartable.
+A repost is started by submitting the request and can be restarted by the POST method `start_repost`, offered as a button for submitted requests. The request must be submitted. Its status is then read under a row lock, and Completed or Cancelled refuses the start. Next, a still queued or started background job recorded for this request refuses it, and then the caller must have write permission. Requests that are Failed, Partially Reposted, Queued or In Progress with no live job can be restarted.
 
 **Refused when**
 
-- An unsubmitted request must be submitted first.
-- Completed or Cancelled prevents restarting and identifies the state.
-- An active referenced job prevents a concurrent restart.
-- Missing write access prevents starting.
+- The request is not submitted.
+- The status is Completed or Cancelled; the message names the status.
+- A background job for this request is still queued or running.
+- The caller has no write permission.
 
 **Edge cases**
 
-- Otherwise require write permission.
+- The automatic repost after a voucher edit sets the `ignore_permissions` flag, so the permission check does not block the editing user.
 
-**Evidence** [repost_accounting_ledger.py L200–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L200-L201) `RepostAccountingLedger.on_submit`; [repost_accounting_ledger.py L213–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L213-L227) `RepostAccountingLedger.start_repost`; [repost_accounting_ledger.py L209–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L209-L211) `RepostAccountingLedger._raise_error_if_reposting_in_progress`
+**Evidence** [repost_accounting_ledger.py L200–201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L200-L201) `RepostAccountingLedger.on_submit`; [repost_accounting_ledger.py L213–227](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L213-L227) `RepostAccountingLedger.start_repost`; [repost_accounting_ledger.py L209–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L209-L211) `RepostAccountingLedger._raise_error_if_reposting_in_progress`; [accounts_controller.py L3616–3622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L3616-L3622) `AccountsController.repost_accounting_entries`; [repost_accounting_ledger.js L26–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.js#L26-L29) `<module>`
 
 **Tests cited** `TestRepostAccountingLedger.test_10_start_repost_guards`, `TestRepostAccountingLedger.test_11_repost_job_is_tied_to_the_document`
 

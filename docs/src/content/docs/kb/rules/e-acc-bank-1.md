@@ -16,7 +16,7 @@ Part 1 of 4 for [Banking, statement import and bank reconciliation](/kb/accounti
 
 `data-model` · trigger `called-by:metadata` · applies to Bank · confidence high
 
-The framework defines Bank as enabled for import, renamable, tracked for changes, without a submission stage. The naming specification is `field:bank_name`. The default sort uses `creation` in descending order.
+The framework defines Bank as enabled for import, renamable, tracked for changes, without a submission stage. The naming specification is `field:bank_name`. The default sort uses `creation` in descending order. The definition enables quick entry.
 
 **Evidence** [bank.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.py#L12-L30) `<module>`; [bank.json L1–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.json#L1-L28) `<module>`; [bank.json L105–140](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.json#L105-L140) `<module>`
 
@@ -28,7 +28,7 @@ The framework defines Bank as enabled for import, renamable, tracked for changes
 
 `data-model` · trigger `called-by:metadata` · applies to Bank · confidence high
 
-The Bank schema defines the following fields. The schema defines `bank_name` (Data), required, unique. The schema defines `swift_number` (Data), unique. The schema defines `website` (Data). The schema defines `bank_transaction_mapping` (Table) using `Bank Transaction Mapping`. The schema defines `plaid_access_token` (Password), read-only, hidden, excluded from copies.
+The Bank schema defines the following fields. The schema defines `bank_name` (Data), required, unique. The schema defines `swift_number` (Data), unique. The schema defines `website` (Data). The schema defines `bank_transaction_mapping` (Table) using `Bank Transaction Mapping`. The schema defines `plaid_access_token` (Password), read-only, hidden, excluded from copies. It also declares the display-only HTML fields `address_html` and `contact_html` and a collapsible `data_import_configuration_section`. The `swift_number` field is included in quick entry and in the import template.
 
 **Evidence** [bank.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.py#L12-L30) `<module>`; [bank.json L29–104](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.json#L29-L104) `<module>`
 
@@ -52,7 +52,7 @@ The role grants for Bank apply at the base level unless stated otherwise. System
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Account · confidence high
 
-The framework defines Bank Account as enabled for import, renamable, tracked for changes, without a submission stage. The default sort uses `creation` in descending order.
+The framework defines Bank Account as enabled for import, renamable, tracked for changes, without a submission stage. The default sort uses `creation` in descending order. List search uses `bank,account`.
 
 **Evidence** [bank_account.py L19–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L19-L47) `<module>`; [bank_account.json L1–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.json#L1-L43) `<module>`; [bank_account.json L239–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.json#L239-L338) `<module>`
 
@@ -114,7 +114,7 @@ The Bank Account schema defines the following fields. The schema defines `sectio
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Account · confidence high
 
-The Bank Account schema defines the following fields. The schema defines `bank_account_no` (Data), length `30`. The schema defines `statement_password` (Password). The schema defines `integration_id` (Data), read-only, hidden, unique, excluded from copies. The schema defines `last_integration_date` (Date). The schema defines `mask` (Data), read-only.
+The Bank Account schema defines the following fields. The schema defines `bank_account_no` (Data), length `30`. The schema defines `statement_password` (Password). The schema defines `integration_id` (Data), read-only, hidden, unique, excluded from copies. The schema defines `last_integration_date` (Date). The schema defines `mask` (Data), read-only. It also declares the display-only HTML fields `address_html` and `contact_html`.
 
 **Evidence** [bank_account.py L19–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L19-L47) `<module>`; [bank_account.json L155–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.json#L155-L218) `<module>`
 
@@ -174,9 +174,9 @@ The role grants for Bank Account Balance apply at the base level unless stated o
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Account Subtype · confidence high
 
-The framework defines Bank Account Subtype as enabled for import, renamable, without a submission stage. The naming specification is `field:account_subtype`. The default sort uses `creation` in descending order.
+The framework defines Bank Account Subtype as enabled for import, renamable, without a submission stage. The naming specification is `field:account_subtype`. The default sort uses `creation` in descending order. The definition enables quick entry.
 
-**Evidence** [bank_account_subtype.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.py#L8-L18) `<module>`; [bank_account_subtype.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.json#L1-L14) `<module>`; [bank_account_subtype.json L21–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.json#L21-L71) `<module>`
+**Evidence** [bank_account_subtype.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.py#L8-L18) `<module>`; [bank_account_subtype.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.json#L1-L14) `<module>`; [bank_account_subtype.json L21–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.json#L21-L71) `<module>`; [bank_account_subtype.json L60–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.json#L60-L70) `<module>`
 
 ---
 
@@ -210,9 +210,9 @@ The role grants for Bank Account Subtype apply at the base level unless stated o
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Account Type · confidence high
 
-The framework defines Bank Account Type as enabled for import, renamable, without a submission stage. The naming specification is `field:account_type`. The default sort uses `creation` in descending order.
+The framework defines Bank Account Type as enabled for import, renamable, without a submission stage. The naming specification is `field:account_type`. The default sort uses `creation` in descending order. The definition enables quick entry.
 
-**Evidence** [bank_account_type.py L9–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_type/bank_account_type.py#L9-L19) `<module>`; [bank_account_type.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_type/bank_account_type.json#L1-L14) `<module>`; [bank_account_type.json L21–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_type/bank_account_type.json#L21-L71) `<module>`
+**Evidence** [bank_account_type.py L9–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_type/bank_account_type.py#L9-L19) `<module>`; [bank_account_type.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_type/bank_account_type.json#L1-L14) `<module>`; [bank_account_type.json L21–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_type/bank_account_type.json#L21-L71) `<module>`; [bank_account_type.json L60–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account_type/bank_account_type.json#L60-L70) `<module>`
 
 ---
 
@@ -246,9 +246,9 @@ The role grants for Bank Account Type apply at the base level unless stated othe
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Clearance · confidence high
 
-The framework defines Bank Clearance as a singleton, read-only, without a submission stage. The default sort uses `creation` in ascending order.
+The framework defines Bank Clearance as a singleton, read-only, without a submission stage. The default sort uses `creation` in ascending order. Its toolbar is hidden, copying is allowed and quick entry is enabled.
 
-**Evidence** [bank_clearance.py L19–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L19-L40) `<module>`; [bank_clearance.json L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.json#L1-L20) `<module>`; [bank_clearance.json L88–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.json#L88-L113) `<module>`
+**Evidence** [bank_clearance.py L19–40](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L19-L40) `<module>`; [bank_clearance.json L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.json#L1-L20) `<module>`; [bank_clearance.json L88–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.json#L88-L113) `<module>`; [bank_clearance.json L1–8](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.json#L1-L8) `<module>`; [bank_clearance.json L86–112](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.json#L86-L112) `<module>`
 
 ---
 
@@ -294,9 +294,9 @@ The role grants for Bank Clearance apply at the base level unless stated otherwi
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Clearance Detail · confidence high
 
-The framework defines Bank Clearance Detail as a child table, without a submission stage. The default sort uses `creation` in ascending order.
+The framework defines Bank Clearance Detail as a child table, without a submission stage. The default sort uses `creation` in ascending order. The definition enables quick entry.
 
-**Evidence** [bank_clearance_detail.py L8–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.py#L8-L28) `<module>`; [bank_clearance_detail.json L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json#L1-L18) `<module>`; [bank_clearance_detail.json L99–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json#L99-L115) `<module>`
+**Evidence** [bank_clearance_detail.py L8–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.py#L8-L28) `<module>`; [bank_clearance_detail.json L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json#L1-L18) `<module>`; [bank_clearance_detail.json L99–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json#L99-L115) `<module>`; [bank_clearance_detail.json L105–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json#L105-L115) `<module>`
 
 ---
 
@@ -330,7 +330,7 @@ The Bank Clearance Detail schema defines the following fields. The schema define
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Guarantee · confidence high
 
-The framework defines Bank Guarantee as submittable, enabled for bulk editing. The naming specification is `ACC-BG-.YYYY.-.#####`. The title uses `customer`. The default sort uses `creation` in descending order.
+The framework defines Bank Guarantee as submittable, enabled for bulk editing. The naming specification is `ACC-BG-.YYYY.-.#####`. The title uses `customer`. The default sort uses `creation` in descending order. Quick entry is enabled and list search uses `customer`.
 
 **Evidence** [bank_guarantee.py L10–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.py#L10-L43) `<module>`; [bank_guarantee.json L1–44](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.json#L1-L44) `<module>`; [bank_guarantee.json L219–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.json#L219-L265) `<module>`
 
@@ -409,6 +409,10 @@ The Bank Guarantee schema defines the following fields. The schema defines `marg
 
 The role grants for Bank Guarantee apply at the base level unless stated otherwise. Accounts User has create, email, export, print, read, report, share, submit, write rights. Accounts Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights.
 
+**Edge cases**
+
+- Neither role is granted amend.
+
 **Evidence** [bank_guarantee.py L10–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.py#L10-L43) `<module>`; [bank_guarantee.json L230–265](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.json#L230-L265) `<module>`
 
 ---
@@ -419,9 +423,9 @@ The role grants for Bank Guarantee apply at the base level unless stated otherwi
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Reconciliation Tool · confidence high
 
-The framework defines Bank Reconciliation Tool as a singleton, without a submission stage. The default sort uses `creation` in descending order.
+The framework defines Bank Reconciliation Tool as a singleton, without a submission stage. The default sort uses `creation` in descending order. Its toolbar is hidden and quick entry is enabled.
 
-**Evidence** [bank_reconciliation_tool.py L36–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L36-L55) `<module>`; [bank_reconciliation_tool.json L1–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L1-L25) `<module>`; [bank_reconciliation_tool.json L117–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L117-L144) `<module>`
+**Evidence** [bank_reconciliation_tool.py L36–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L36-L55) `<module>`; [bank_reconciliation_tool.json L1–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L1-L25) `<module>`; [bank_reconciliation_tool.json L117–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L117-L144) `<module>`; [bank_reconciliation_tool.json L116–142](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L116-L142) `<module>`
 
 ---
 
@@ -449,7 +453,7 @@ The Bank Reconciliation Tool schema defines the following fields. The schema def
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Reconciliation Tool · confidence high
 
-The Bank Reconciliation Tool schema defines the following fields. The schema defines `to_reference_date` (Date). The schema defines `filter_by_reference_date` (Check) defaulting to `0`. The schema defines `account_currency` (Link) using `Currency`, hidden. The schema defines `account_opening_balance` (Currency) using `account_currency`, read-only. The schema defines `bank_statement_closing_balance` (Currency) using `account_currency`. The form makes `to_reference_date` visible when `filter_by_reference_date` is set. The form makes `account_opening_balance` visible when `bank_statement_from_date` is set. The form makes `bank_statement_closing_balance` visible when `bank_statement_to_date` is set.
+The Bank Reconciliation Tool schema defines the following fields. The schema defines `to_reference_date` (Date). The schema defines `filter_by_reference_date` (Check) defaulting to `0`. The schema defines `account_currency` (Link) using `Currency`, hidden. The schema defines `account_opening_balance` (Currency) using `account_currency`, read-only. The schema defines `bank_statement_closing_balance` (Currency) using `account_currency`. The form makes `to_reference_date` visible when `filter_by_reference_date` is set. The form makes `account_opening_balance` visible when `bank_statement_from_date` is set. The form makes `bank_statement_closing_balance` visible when `bank_statement_to_date` is set. The display areas `reconciliation_tool_cards`, `reconciliation_tool_dt` and `no_bank_transactions` are HTML fields.
 
 **Conditions**
 
@@ -457,7 +461,7 @@ The Bank Reconciliation Tool schema defines the following fields. The schema def
 - The form makes `account_opening_balance` visible when `bank_statement_from_date` is set.
 - The form makes `bank_statement_closing_balance` visible when `bank_statement_to_date` is set.
 
-**Evidence** [bank_reconciliation_tool.py L36–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L36-L55) `<module>`; [bank_reconciliation_tool.json L59–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L59-L116) `<module>`
+**Evidence** [bank_reconciliation_tool.py L36–55](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py#L36-L55) `<module>`; [bank_reconciliation_tool.json L59–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L59-L116) `<module>`; [bank_reconciliation_tool.json L76–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json#L76-L92) `<module>`
 
 ---
 
@@ -479,9 +483,9 @@ The role grants for Bank Reconciliation Tool apply at the base level unless stat
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Statement Import · confidence high
 
-The framework defines Bank Statement Import as tracked for changes, without a submission stage. The naming specification is `format:Bank Statement Import on {creation}`. The default sort uses `creation` in descending order.
+The framework defines Bank Statement Import as tracked for changes, without a submission stage. The naming specification is `format:Bank Statement Import on {creation}`. The default sort uses `creation` in descending order. Its toolbar is hidden.
 
-**Evidence** [bank_statement_import.py L25–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L25-L51) `<module>`; [bank_statement_import.json L1–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json#L1-L38) `<module>`; [bank_statement_import.json L226–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json#L226-L255) `<module>`
+**Evidence** [bank_statement_import.py L25–51](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L25-L51) `<module>`; [bank_statement_import.json L1–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json#L1-L38) `<module>`; [bank_statement_import.json L226–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json#L226-L255) `<module>`; [bank_statement_import.json L225–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json#L225-L230) `<module>`
 
 ---
 
@@ -527,7 +531,7 @@ The Bank Statement Import schema defines the following fields. The schema define
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Statement Import · confidence high
 
-The Bank Statement Import schema defines the following fields. The schema defines `download_template` (Button). The schema defines `status` (Select) with choices `Pending`, `Success`, `Partial Success`, `Error` defaulting to `Pending`, read-only, hidden. The schema defines `template_options` (Code) using `JSON`, read-only, hidden. The schema defines `use_csv_sniffer` (Check) defaulting to `0`, hidden. The schema defines `template_warnings` (Code) using `JSON`, hidden. The form makes `download_template` visible when `__islocal` is unset.
+The Bank Statement Import schema defines the following fields. The schema defines `download_template` (Button). The schema defines `status` (Select) with choices `Pending`, `Success`, `Partial Success`, `Error` defaulting to `Pending`, read-only, hidden. The schema defines `template_options` (Code) using `JSON`, read-only, hidden. The schema defines `use_csv_sniffer` (Check) defaulting to `0`, hidden. The schema defines `template_warnings` (Code) using `JSON`, hidden. The form makes `download_template` visible when `__islocal` is unset. The display areas `import_preview`, `import_log_preview` and `import_warnings` are HTML fields.
 
 **Conditions**
 
@@ -737,6 +741,10 @@ The Bank Transaction schema defines the following fields. The schema defines `ba
 
 The role grants for Bank Transaction apply at the base level unless stated otherwise. System Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights. Accounts Manager has cancel, create, delete, email, export, print, read, report, share, submit, write rights. Accounts User has create, delete, email, export, print, read, report, share, submit, write rights.
 
+**Edge cases**
+
+- No listed role is granted amend, and Accounts User has no cancel right.
+
 **Evidence** [bank_transaction.py L12–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L12-L50) `<module>`; [bank_transaction.json L291–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.json#L291-L340) `<module>`
 
 ---
@@ -761,7 +769,11 @@ The framework defines Bank Transaction Mapping as a child table, without a submi
 
 The Bank Transaction Mapping schema defines the following fields. The schema defines `bank_transaction_field` (Select), required. The schema defines `file_field` (Data), required.
 
-**Evidence** [bank_transaction_mapping.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_mapping/bank_transaction_mapping.py#L8-L22) `<module>`; [bank_transaction_mapping.json L12–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_mapping/bank_transaction_mapping.json#L12-L25) `<module>`
+**Edge cases**
+
+- The `bank_transaction_field` choices are not stored in this definition. The bank form supplies them from Bank Transaction metadata.
+
+**Evidence** [bank_transaction_mapping.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_mapping/bank_transaction_mapping.py#L8-L22) `<module>`; [bank_transaction_mapping.json L12–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_mapping/bank_transaction_mapping.json#L12-L25) `<module>`; [bank.js L23–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.js#L23-L42) `<module>`
 
 ---
 
@@ -771,9 +783,9 @@ The Bank Transaction Mapping schema defines the following fields. The schema def
 
 `data-model` · trigger `called-by:metadata` · applies to Bank Transaction Payments · confidence high
 
-The framework defines Bank Transaction Payments as a child table, tracked for changes, without a submission stage. The default sort uses `creation` in descending order.
+The framework defines Bank Transaction Payments as a child table, tracked for changes, without a submission stage. The default sort uses `creation` in descending order. The definition enables quick entry.
 
-**Evidence** [bank_transaction_payments.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.py#L8-L25) `<module>`; [bank_transaction_payments.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json#L1-L14) `<module>`; [bank_transaction_payments.json L55–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json#L55-L70) `<module>`
+**Evidence** [bank_transaction_payments.py L8–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.py#L8-L25) `<module>`; [bank_transaction_payments.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json#L1-L14) `<module>`; [bank_transaction_payments.json L55–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json#L55-L70) `<module>`; [bank_transaction_payments.json L60–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_payments/bank_transaction_payments.json#L60-L70) `<module>`
 
 ---
 
@@ -1153,6 +1165,10 @@ Deleting either master looks up linked contacts and addresses. It deletes a pare
 
 - The dynamic link matches both master type and name.
 
+**Porting notes**
+
+- The parent contact or address is deleted or saved without any permission override, so a user who lacks rights on that record can be blocked from deleting the bank or bank account.
+
 **Evidence** [bank.py L36–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.py#L36-L37) `Bank.on_trash`; [bank_account.py L56–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L56-L60) `BankAccount.on_trash`; [address_and_contact.py L142–161](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/contacts/address_and_contact.py#L142-L161) `delete_contact_and_address`
 
 ---
@@ -1217,20 +1233,30 @@ A bank with a token offers link renewal. It reads the environment, requests an u
 
 - The bank has `plaid_access_token` and the user requests renewal.
 
+**Steps**
+
+1. On the server require Plaid Settings access and read access to the Bank, refuse a Bank without a stored `plaid_access_token`, then request a token in update mode.
+
 **Settings**
 
 - Plaid Settings `plaid_env` selects the environment.
 
 **Refused when**
 
-- A falsy immediate call result triggers a token retrieval error.
+- An empty link token is meant to be refused, but the check tests the pending call result rather than its value, so it never fires.
 - Script or opening failure reports a connection issue and logs the error.
+- The server refuses a Bank that is not linked with Plaid.
+
+**Edge cases**
+
+- The client asks for the token with GET while the server method is declared to accept only POST, so as written the declared request methods do not match.
+- The success callback passes its second argument to the account-identifier update.
 
 **Porting notes**
 
 - The token check precedes promise resolution.
 
-**Evidence** [bank.js L17–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.js#L17-L21) `<module>`; [bank.js L44–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.js#L44-L132) `<module>`
+**Evidence** [bank.js L17–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.js#L17-L21) `<module>`; [bank.js L44–132](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.js#L44-L132) `<module>`; [plaid_settings.py L371–383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.py#L371-L383) `get_link_token_for_update`
 
 ---
 
@@ -1314,17 +1340,26 @@ A ledger selected for a company account must be unused by every other bank accou
 
 `state` · trigger `validate` · applies to Bank Account · confidence high
 
-Disabling an account clears its default flag. If still marked default, the system directly unsets existing defaults matching party type, party, company-account flag and company, without excluding the current stored name. Otherwise peers stay unchanged.
+Validating a disabled bank account clears its default flag (`is_default`). If the account is still marked default, the system directly writes `is_default` = 0 on the stored default records whose `party_type`, `party`, `is_company_account` and `company` all equal those of this account; the stored copy of this account is not excluded, and the save that follows writes its own flag again. Accounts that are not marked default leave their peers unchanged. Only the bank account records are written; this step does not touch a default stored on the company or the party.
 
 **Conditions**
 
 - The account is disabled or marked default.
 
+**Edge cases**
+
+- A filter value that is empty in the sense of null matches only stored null values, so for company accounts without a party the peers are those whose party fields are null.
+
 **Porting notes**
 
-- Concurrent saves can race between the bulk reset and save.
+- Concurrent saves can race between the bulk reset and the save.
+- The reset is a direct database write, so the peer records get no validation or document events.
 
-**Evidence** [bank_account.py L62–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L62-L64) `BankAccount.validate`; [bank_account.py L95–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L95-L111) `BankAccount.update_default_bank_account`
+**Open questions**
+
+- It was not established whether unset party fields can be stored as empty text, which the null filter would not match.
+
+**Evidence** [bank_account.py L62–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L62-L64) `BankAccount.validate`; [bank_account.py L95–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L95-L111) `BankAccount.update_default_bank_account`; [query.py L767–784](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L767-L784) `Engine._build_criterion_for_simple_filter`
 
 ---
 
@@ -1332,15 +1367,15 @@ Disabling an account clears its default flag. If still marked default, the syste
 
 ### E-ACC-BANK-099 · Party default
 
-`defaulting` · trigger `called-by:get_party_bank_account` · applies to Bank Account · confidence high
+`defaulting` · trigger `called-by:get_party_bank_account (get_party_details, get_payment_entry, payment request creation)` · applies to Bank Account · confidence high
 
-The lookup returns the name of an enabled default for the given party type and party without further company filtering.
+The party default lookup returns the name of an enabled bank account that is marked default for the given `party_type` and `party`, with no company or company-account filter, and returns nothing when none matches. Payment Entry party details call it only for a Customer or Supplier. Creating a payment from an order or invoice calls it for a Customer or Supplier to set `party_bank_account`, and also when no bank or cash account was resolved, in which case the ledger of the returned bank account is tried. Payment request creation calls it only when the caller passed `party_type`, and otherwise uses an empty value.
 
 **Conditions**
 
 - Both party keys match and the record is default and enabled.
 
-**Evidence** [bank_account.py L114–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L114-L119) `get_party_bank_account`
+**Evidence** [bank_account.py L114–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L114-L119) `get_party_bank_account`; [payment_entry.py L2978–2980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2978-L2980) `get_party_details`; [payment_entry.py L3213–3217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3213-L3217) `get_payment_entry`; [payment_entry.py L3269–3272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L3269-L3272) `get_payment_entry`; [payment_request.py L825–831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_request/payment_request.py#L825-L831) `make_payment_request`
 
 ---
 
@@ -1348,7 +1383,7 @@ The lookup returns the name of an enabled default for the given party type and p
 
 ### E-ACC-BANK-100 · Company default precedence
 
-`defaulting` · trigger `called-by:get_default_company_bank_account` · applies to Bank Account · confidence high
+`defaulting` · trigger `called-by:get_party_details (and any caller of get_default_company_bank_account)` · applies to Bank Account · confidence high
 
 Prefer the party’s `default_bank_account` if found, enabled and in the requested company, without requiring the company-account flag. Otherwise seek an enabled company account marked default for that company. With `ignore_permissions` false return nothing unless the selected record grants select permission, without retrying the fallback.
 
@@ -1357,7 +1392,11 @@ Prefer the party’s `default_bank_account` if found, enabled and in the request
 - The override passes the existence, company and disabled checks or a fallback is sought.
 - Permission bypass defaults to true.
 
-**Evidence** [bank_account.py L122–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L122-L144) `get_default_company_bank_account`
+**Edge cases**
+
+- Payment Entry party details call this lookup only for a Customer or Supplier and pass `ignore_permissions` as false.
+
+**Evidence** [bank_account.py L122–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L122-L144) `get_default_company_bank_account`; [payment_entry.py L2978–2980](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L2978-L2980) `get_party_details`
 
 ---
 
@@ -1468,21 +1507,26 @@ POST converts the bank account argument to text and requires a nonempty value an
 
 ### E-ACC-BANK-107 · Replace or create balance
 
-`state` · trigger `called-by:set_closing_balance_as_per_statement` · applies to Bank Account Balance · confidence high
+`state` · trigger `called-by:set_closing_balance_as_per_statement; called-by:bank statement import completion` · applies to Bank Account Balance · confidence high
 
-For an existing account and date, load the stored balance and save the supplied figure in its place. Otherwise create and save a balance with those keys and the supplied amount.
+The internal writer keeps one statement closing balance per bank account and date. If a `Bank Account Balance` exists for the pair, it loads it, replaces `balance` with the supplied figure and saves; otherwise it creates and saves a new record with the account, date and amount. Both paths save the document normally, so the balance validations and the user’s create or write rights on the balance record apply in addition to any check made by the caller. A completed bank statement import calls the writer with its `bank_account`, the calendar day of `end_date` and `closing_balance`, only when `closing_balance` is not null (zero is written) and `end_date` is set.
 
 **Conditions**
 
-- The existence check uses both account and date.
+- The existence check uses both the bank account and the date.
+- The import path additionally needs a non-null closing balance and a set end date.
+
+**Refused when**
+
+- The public setter refuses an empty bank account or one the user may not write, with a permission denial.
 
 **Porting notes**
 
 - The lookup and insertion are separate operations.
 
-**Evidence** [bank_account.py L226–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L226-L238) `_set_closing_balance_as_per_statement`
+**Evidence** [bank_account.py L226–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L226-L238) `_set_closing_balance_as_per_statement`; [bank_statement_import_log.py L562–565](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L562-L565) `BankStatementImportLog.insert_transactions`; [bank_account.py L214–223](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L214-L223) `set_closing_balance_as_per_statement`
 
-**Tests cited** `TestBankAccountBalance.test_duplicate_balance_and_update`
+**Tests cited** `TestBankAccountBalance.test_duplicate_balance_and_update`, `TestBankAccount.test_set_closing_balance_refuses_bank_account_outside_company_fence`
 
 ---
 
@@ -1660,11 +1704,16 @@ Changing either start date or validity recalculates the guarantee end date in ca
 
 - Either input changes.
 
+**Edge cases**
+
+- A validity of zero gives an end date one day before the start date.
+- Server validation of the guarantee only requires a customer or supplier and does not recompute `end_date`.
+
 **Formula**
 
 End date = start date + (validity − 1) days.
 
-**Evidence** [bank_guarantee.js L66–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.js#L66-L73) `<module>`
+**Evidence** [bank_guarantee.js L66–73](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.js#L66-L73) `<module>`; [bank_guarantee.py L45–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_guarantee/bank_guarantee.py#L45-L47) `BankGuarantee.validate`
 
 ---
 
@@ -1700,7 +1749,7 @@ Net = numeric debit − numeric credit, with absent values treated as zero.
 
 `integration` · trigger `called-by:BankClearance.get_payment_entries` · applies to Bank Clearance, Bank Clearance Detail · confidence high
 
-Require both dates and a readable ledger, then concatenate results from every clearance hook in registration order. Pass both dates, ledger, bank account and inclusion switches, treating an empty response as no entries.
+Collecting clearance candidates requires `from_date`, `to_date` and a ledger `account` that the user may read. The system then concatenates the rows of every `get_payment_entries_for_bank_clearance` hook in registration order, passing the two dates, the ledger, `bank_account` and the switches `include_reconciled_entries` and `include_pos_transactions`, and treats an empty response as no rows. The ERPNext provider accepts `bank_account` but filters only by the ledger, so choosing a bank account does not narrow its result. The Lending application, when installed, registers its own provider that adds loan disbursements (as credits) and loan repayments (as debits).
 
 **Conditions**
 
@@ -1712,7 +1761,11 @@ Require both dates and a readable ledger, then concatenate results from every cl
 - A missing ledger prompts for an account.
 - Missing ledger read permission blocks collection.
 
-**Evidence** [bank_clearance.py L72–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L72-L97) `BankClearance.get_entries_for_account`; [hooks.py L710–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L710-L712) `<module>`
+**Edge cases**
+
+- The ERPNext provider applies no company filter; rows are selected by ledger and posting date.
+
+**Evidence** [bank_clearance.py L72–97](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L72-L97) `BankClearance.get_entries_for_account`; [hooks.py L710–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L710-L712) `<module>`; [bank_clearance.py L257–289](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_clearance/bank_clearance.py#L257-L289) `get_payment_entries_for_bank_clearance`; [hooks.py L275–277](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/hooks.py#L275-L277) `<module>`; [utils.py L12–36](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/utils.py#L12-L36) `get_payment_entries_for_bank_clearance`; [utils.py L43–73](https://github.com/frappe/lending/blob/f81a4491e1cbfc97c16063011382226bf232a452/lending/loan_management/utils.py#L43-L73) `get_payment_entries_for_bank_clearance`
 
 **Tests cited** `TestBankClearance.test_bank_clearance`, `TestBankClearance.test_bank_clearance_with_loan`
 
@@ -1730,6 +1783,11 @@ Select submitted non-opening journals for the ledger in the inclusive posting in
 
 - The ledger matches, submission is complete and `is_opening` is No.
 - Unless `include_reconciled_entries` is set, only null or all-zero clearance dates qualify.
+
+**Edge cases**
+
+- The journal query applies no finance book or company filter. A journal with several rows on the ledger appears once, and its contra account comes from one of those rows.
+- An entry whose `is_opening` value is not exactly No, including a null value, is left out.
 
 **Formula**
 

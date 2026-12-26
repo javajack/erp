@@ -1,5 +1,5 @@
 ---
-title: "E-ACC-PRICE-TAX: rules 481 to 516"
+title: "E-ACC-PRICE-TAX: rules 481 to 524"
 description: "Rule catalogue for Pricing rules, promotions, tax rules, tax templates and tax withholding, part 5 of 5."
 sidebar:
   hidden: true
@@ -51,9 +51,9 @@ For a mutable ledger mark the originals cancelled by name when all names are ava
 
 ### E-ACC-PRICE-TAX-482 · Journal exchange inputs
 
-`defaulting` · trigger `called-by:JournalTaxWithholding._create_or_update_tds_row` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`defaulting` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
-The journal prepares a withholding account line and requests an exchange rate on the posting date. Resolve the account currency through a local cache keyed by account, using its company's default currency if blank. An absent account yields no currency. Request conversion from account to journal company currency. If either currency is missing the rate lookup returns without a value. Validate both codes, then return 1 for matching currencies before checking the date for unlike currencies.
+The journal prepares a withholding account line and requests the exchange rate for the posting date. The account currency comes from the account, or from its company default currency when the account has none, and is cached per account. When either currency is missing the lookup returns no value. Both codes are validated, equal currencies give 1, and otherwise the date is converted, with an empty date replaced by the current date.
 
 **Conditions**
 
@@ -61,22 +61,22 @@ The journal prepares a withholding account line and requests an exchange rate on
 
 **Steps**
 
-1. Resolve the account currency through a local cache keyed by account, using its company's default currency if blank.
-2. An absent account yields no currency.
-3. Request conversion from account to journal company currency.
-4. If either currency is missing the rate lookup returns without a value.
-5. Validate both codes, then return 1 for matching currencies before checking the date for unlike currencies.
+1. Resolve the account currency through the request cache.
+2. Return nothing when a currency is missing.
+3. Validate both currency codes.
+4. Return 1 for equal currencies.
+5. Convert the date and continue with the rate sources.
 
 **Refused when**
 
-- A non-string or unknown currency stops lookup and identifies the invalid currency.
-- If the transaction date resolves to no date for different currencies, lookup refuses it as invalid.
+- A currency code that is not a string or does not exist is refused and named.
+- A date that converts to nothing is refused as invalid; an empty input does not trigger this because it becomes the current date.
 
 **Edge cases**
 
 - The caller divides by the result without guarding against a missing or zero rate.
 
-**Evidence** [tax_withholding_entry.py L1456–1466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1456-L1466) `JournalTaxWithholding._create_or_update_tds_row`; [utils.py L40–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L40-L41) `<module>`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `get_account_currency`; [utils.py L100–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L100-L115) `get_exchange_rate`
+**Evidence** [tax_withholding_entry.py L1456–1466](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1456-L1466) `JournalTaxWithholding._create_or_update_tds_row`; [utils.py L40–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L40-L41) `<module>`; [account.py L595–609](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L595-L609) `get_account_currency`; [utils.py L100–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L100-L115) `get_exchange_rate`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`
 
 **Tests cited** `TestTaxWithholdingCategory.test_tds_on_journal_entry_for_supplier`, `TestTaxWithholdingCategory.test_tcs_on_journal_entry_for_customer`
 
@@ -86,7 +86,7 @@ The journal prepares a withholding account line and requests an exchange rate on
 
 ### E-ACC-PRICE-TAX-483 · Stored journal exchange rate
 
-`calculation` · trigger `called-by:get_exchange_rate` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 The currencies differ and a date has been resolved. The journal passes no buying or selling restriction. Take the latest Currency Exchange record through the posting date for this direction, breaking ties by descending name. If stale rates are forbidden, exclude dates on or before the posting date less `stale_days`. Return a direct result even when zero. On absence, search the opposite direction with the same dates and take the reciprocal only for a nonzero result. If neither supplies a result, disabled exchange service returns zero, otherwise lookup continues.
 
@@ -119,7 +119,7 @@ Inverse rate = 1 divided by the reverse quote.
 
 ### E-ACC-PRICE-TAX-484 · Pegged journal currency fallback
 
-`calculation` · trigger `called-by:get_exchange_rate` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`calculation` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 Stored rates did not resolve the pair, exchange service is enabled and `allow_pegged_currencies_exchange_rates` is on. Index the pegged currency rows by source. For two pegged currencies use the ratio of target to source ratios, multiplying by the recursively resolved rate between their bases on that date if the bases differ. For only a source pegged directly to the target, use the source ratio. For only a target pegged to the source use its reciprocal. No matching peg, a missing cross rate or a falsy result allows lookup to continue.
 
@@ -155,7 +155,7 @@ Cross quote = target ratio × base quote ÷ source ratio, using 1 for identical 
 
 ### E-ACC-PRICE-TAX-485 · Provider fallback for journal exchange
 
-`integration` · trigger `called-by:get_exchange_rate` · applies to Journal Entry, Tax Withholding Entry · confidence high
+`integration` · trigger `validate (Journal Entry, through JournalTaxWithholding.on_validate)` · applies to Journal Entry, Tax Withholding Entry · confidence high
 
 Stored and enabled pegged lookups have no usable result and exchange service is enabled. Only a system user may request a missing quote from a provider. Look for a cached quote keyed by date and the original ordered currency pair. On a falsy cache result, substitute the configured peg bases where present, format the endpoint with escaped values and the query parameters with the request values, then traverse the configured response keys. Cache the positive finite numeric quote before peg adjustment for 21600 seconds. Check positivity and finiteness again on retrieval. With pegs enabled multiply by the target ratio and divide by the source ratio where present. Permission failures propagate, while other failures are logged and prompt manual rate entry before returning zero.
 
@@ -182,6 +182,7 @@ Stored and enabled pegged lookups have no usable result and exchange service is 
 - A boolean provider result fails validation and leads to a manual exchange rate warning.
 - A nonpositive or nonfinite provider rate fails validation and leads to a manual exchange rate warning.
 - A nonpositive or nonfinite retrieved value also fails validation and leads to the same manual entry warning.
+- An HTTP error status from the provider leads to the same manual entry warning and a zero rate.
 
 **Edge cases**
 
@@ -210,7 +211,7 @@ Before the other certificate checks, obtain the supplier's tax identity through 
 3. An absent identity leaves the value unchanged.
 4. Existing certificates already referenced by a submitted entry skip this refresh.
 
-**Evidence** [tax_withholding_category.py L209–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L209-L229) `TaxWithholdingDetails.get_valid_ldc_records`; [tax_withholding_category.py L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L252-L255) `get_tax_id_for_party`; [lower_deduction_certificate.py L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L45-L50) `LowerDeductionCertificate.validate`; [lower_deduction_certificate.py L56–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L56-L62) `LowerDeductionCertificate.set_pan_from_supplier`; [lower_deduction_certificate.py L129–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L129-L134) `LowerDeductionCertificate.is_used`
+**Evidence** [tax_withholding_category.py L252–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L252-L255) `get_tax_id_for_party`; [lower_deduction_certificate.py L45–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L45-L50) `LowerDeductionCertificate.validate`; [lower_deduction_certificate.py L56–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L56-L62) `LowerDeductionCertificate.set_pan_from_supplier`; [lower_deduction_certificate.py L129–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L129-L134) `LowerDeductionCertificate.is_used`
 
 **Tests cited** `TestTaxWithholdingCategory.test_lower_deduction_certificate_application`
 
@@ -240,6 +241,10 @@ The certificate must end on or after its starting date. Both endpoints must fall
 - A start outside the fiscal year is refused with the year and offending endpoint identified.
 - An end outside the fiscal year is refused with the year and offending endpoint identified.
 
+**Edge cases**
+
+- At withholding time a certificate is selected only when the posting date lies between `valid_from` and `valid_upto`, both ends included.
+
 **Evidence** [tax_withholding_category.py L209–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L209-L224) `TaxWithholdingDetails.get_valid_ldc_records`; [lower_deduction_certificate.py L64–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L64-L74) `LowerDeductionCertificate.validate_dates`
 
 ---
@@ -260,6 +265,10 @@ The reduced percentage must be greater than or equal to 0 and less than 100. The
 
 - A negative rate or one at least 100 is rejected with the permitted interval.
 - A limit at or below zero is rejected with a request for a positive limit.
+
+**Edge cases**
+
+- The withholding lookup reads the `rate` and `certificate_limit` of the selected certificate.
 
 **Evidence** [tax_withholding_category.py L209–218](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L209-L218) `TaxWithholdingDetails.get_valid_ldc_records`; [lower_deduction_certificate.py L76–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L76-L80) `LowerDeductionCertificate.validate_rate_and_limit`
 
@@ -289,6 +298,10 @@ Compare the proposed certificate with the single other record returned by the lo
 **Refused when**
 
 - An overlap stops the save and identifies the other certificate, supplier and category.
+
+**Edge cases**
+
+- The withholding lookup orders nothing, so if two valid certificates for one category exist, which one applies is not defined.
 
 **Porting notes**
 
@@ -321,6 +334,10 @@ Protect the company, supplier, withholding category, supplier identity, rate and
 
 - Editing any protected term on a used certificate stops the save with the affected field labels.
 
+**Edge cases**
+
+- The withholding lookup finds certificates by `pan_no` when the supplier has a tax identity and by `supplier` otherwise, which is why these terms are fixed.
+
 **Evidence** [tax_withholding_category.py L209–229](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L209-L229) `TaxWithholdingDetails.get_valid_ldc_records`; [lower_deduction_certificate.py L13–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L13-L21) `<module>`; [lower_deduction_certificate.py L115–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L115-L134) `<module>`
 
 ---
@@ -340,6 +357,10 @@ Check for a submitted withholding entry that refers to the certificate, regardle
 **Refused when**
 
 - A submitted reference prevents deletion and explains that the certificate is in use.
+
+**Edge cases**
+
+- Certificate consumption is computed from withholding entries that name the certificate in `lower_deduction_certificate`.
 
 **Evidence** [tax_withholding_category.py L231–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_category/tax_withholding_category.py#L231-L243) `TaxWithholdingDetails.get_ldc_utilization_by_category`; [lower_deduction_certificate.py L52–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L52-L54) `LowerDeductionCertificate.on_trash`; [lower_deduction_certificate.py L129–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py#L129-L134) `LowerDeductionCertificate.is_used`
 
@@ -503,7 +524,7 @@ The customer check and details call have succeeded but the program argument is n
 
 ### E-ACC-PRICE-TAX-498 · Expression restrictions
 
-`validation` · trigger `called-by:filter_pricing_rule_based_on_condition` · applies to Pricing Rule · confidence high
+`validation` · trigger `called-by:get_pricing_rules and the transaction-level pricing pass` · applies to Pricing Rule · confidence high
 
 The candidate has an expression and the caller supplies a transaction document. Normalize the expression with `NFKC` and parse it as an expression. Remove excluded tracking and thumbnail utilities from dictionary namespaces through depth 3. Evaluate against the transaction fields with empty built-ins and the permitted globals including `int`, `float`, `long` as integer conversion and `round`, using guarded access and iteration. Invalid expressions drop the candidate without a visible error. No document or no expression skips evaluation.
 
@@ -600,7 +621,7 @@ South Africa VAT settings require the `vat_accounts` table. Its South Africa VAT
 
 ### E-ACC-PRICE-TAX-502 · Item tax dashboard
 
-`integration` · trigger `called-by:get_data` · applies to Item Tax Template · confidence high
+`integration` · trigger `client: form dashboard of the document type` · applies to Item Tax Template · confidence high
 
 Use `item_tax_template` to find both quotation types, sales invoices, sales orders, delivery notes, purchase invoices, purchase orders, purchase receipts, item groups and items. The dashboard declares links only.
 
@@ -616,7 +637,7 @@ Use `item_tax_template` to find both quotation types, sales invoices, sales orde
 
 ### E-ACC-PRICE-TAX-503 · Program dashboard
 
-`integration` · trigger `called-by:get_data` · applies to Loyalty Program · confidence high
+`integration` · trigger `client: form dashboard of the document type` · applies to Loyalty Program · confidence high
 
 The dashboard groups Sales Invoice and Customer references under the `loyalty_program` field. This metadata computes no balance.
 
@@ -632,7 +653,7 @@ The dashboard groups Sales Invoice and Customer references under the `loyalty_pr
 
 ### E-ACC-PRICE-TAX-504 · Scheme dashboard
 
-`integration` · trigger `called-by:get_data` · applies to Promotional Scheme · confidence high
+`integration` · trigger `client: form dashboard of the document type` · applies to Promotional Scheme · confidence high
 
 The dashboard exposes Pricing Rule records linked through `promotional_scheme`. It does not regenerate any rules.
 
@@ -648,7 +669,7 @@ The dashboard exposes Pricing Rule records linked through `promotional_scheme`. 
 
 ### E-ACC-PRICE-TAX-505 · Purchase tax dashboard
 
-`integration` · trigger `called-by:get_data` · applies to Purchase Taxes and Charges Template · confidence high
+`integration` · trigger `client: form dashboard of the document type` · applies to Purchase Taxes and Charges Template · confidence high
 
 The dashboard uses `taxes_and_charges` for purchase invoices, orders, receipts and supplier quotations. Tax Rule references instead use `purchase_tax_template`.
 
@@ -664,7 +685,7 @@ The dashboard uses `taxes_and_charges` for purchase invoices, orders, receipts a
 
 ### E-ACC-PRICE-TAX-506 · Sales tax dashboard
 
-`integration` · trigger `called-by:get_data` · applies to Sales Taxes and Charges Template · confidence high
+`integration` · trigger `client: form dashboard of the document type` · applies to Sales Taxes and Charges Template · confidence high
 
 Use `taxes_and_charges` for sales invoices, sales orders, delivery notes and POS profiles. Subscription and Tax Rule instead use `sales_tax_template`.
 
@@ -829,7 +850,7 @@ Check the template and tax account company when the transaction supports a tax t
 
 `defaulting` · trigger `called-by:set_missing_item_details` · applies to Purchase Invoice, Sales Invoice, Tax Withholding Entry · confidence high
 
-An invoice item has an item code and its metadata supports `tax_withholding_category`. Assignment requires a missing category and a populated lookup result. On a sale prefer the item's `sales_tax_withholding_category`, otherwise look for its `purchase_tax_withholding_category`. With no item value use the supplier category for buying with a supplier or the customer category for selling with a customer. Preserve a category already on the line. A missing result leaves the line empty and a populated category alone does not switch on withholding.
+When an invoice line has an item code and no withholding category yet, the category comes from the item: the field `sales_tax_withholding_category` for a selling transaction and `purchase_tax_withholding_category` otherwise. If the item has none, a buying transaction takes the supplier's category and a selling transaction takes the customer's category. A category already on the line is preserved, and finding a category does not by itself switch withholding on.
 
 **Conditions**
 
@@ -837,7 +858,7 @@ An invoice item has an item code and its metadata supports `tax_withholding_cate
 
 **Steps**
 
-1. On a sale prefer the item's `sales_tax_withholding_category`, otherwise look for its `purchase_tax_withholding_category`.
+1. For a selling transaction read `sales_tax_withholding_category` from the item; for any other transaction read `purchase_tax_withholding_category`.
 2. With no item value use the supplier category for buying with a supplier or the customer category for selling with a customer.
 3. Preserve a category already on the line.
 4. A missing result leaves the line empty and a populated category alone does not switch on withholding.
@@ -895,5 +916,198 @@ The transaction supports a taxes and charges template and a charge has an accoun
 - A different company stops validation and identifies the row, account and expected company.
 
 **Evidence** [purchase_taxes_and_charges.py L17–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges/purchase_taxes_and_charges.py#L17-L19) `<module>`; [accounts_controller.py L347–353](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L347-L353) `AccountsController.validate`; [accounts_controller.py L1676–1686](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1676-L1686) `AccountsController.validate_tax_account_company`; [accounts_controller.py L4019–4027](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4019-L4027) `validate_account_is_not_party_account`
+
+---
+
+<a id="e-acc-price-tax-517"></a>
+
+### E-ACC-PRICE-TAX-517 · Pricing rule form guidance
+
+`integration` · trigger `client` · applies to Pricing Rule · confidence high
+
+On each refresh the pricing form fills its help field with fixed notes. The notes describe a rate rule as replacing the price list rate, and discounts as applying to one price list or to all. They describe selection by application scope, then party filters, then quantity, then priority from 0 to 20 with higher values winning. They also state a tie order of item over group over brand, customer over customer group over territory, and supplier over supplier type, and ask the user to set priority when a conflict remains.
+
+**Edge cases**
+
+- The text is display only; the form script does not enforce any of the described selection order.
+
+**Porting notes**
+
+- Treat these notes as user guidance and take selection behaviour from the server rules.
+
+**Evidence** [pricing_rule.js L39–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.js#L39-L113) `<module>`
+
+---
+
+<a id="e-acc-price-tax-518"></a>
+
+### E-ACC-PRICE-TAX-518 · Loyalty program form guidance
+
+`integration` · trigger `client` · applies to Loyalty Program · confidence high
+
+At form setup the loyalty program form supplies fixed help notes. The notes say points come from invoiced spend and the collection factor, tiers may vary the collection factor while one conversion factor serves redemption, and multi-tier customers move tiers by spend. They say an empty or 0 expiry duration means unlimited expiry, automatic opt-in links customers on save, and a customer belongs to only one program.
+
+**Edge cases**
+
+- The text is display only and performs no check of its own.
+
+**Porting notes**
+
+- Verify each stated behaviour against the server rules before relying on the notes.
+
+**Evidence** [loyalty_program.js L7–45](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.js#L7-L45) `<module>`
+
+---
+
+<a id="e-acc-price-tax-519"></a>
+
+### E-ACC-PRICE-TAX-519 · Loyalty value filled in before invoice totals
+
+`calculation` · trigger `validate` · applies to Sales Invoice · confidence high
+
+During Sales Invoice validation, before the common controller validation computes totals, the invoice writes `loyalty_amount` for a redemption so that the totals can count it as paid. It does so only when `redeem_loyalty_points` and `loyalty_points` are both set and the invoice is not consolidated. The program is the one on the invoice, or else the customer's `loyalty_program`; the value is the points multiplied by the program's `conversion_factor`. No balance, sign, company or ceiling check happens at this step; those follow later in the same validation.
+
+**Conditions**
+
+- `redeem_loyalty_points` and `loyalty_points` are set.
+- The invoice is not consolidated (`is_consolidated`).
+
+**Edge cases**
+
+- When no program can be resolved, `loyalty_amount` is left as it was.
+
+**Porting notes**
+
+- The order matters: the value must exist before totals are calculated.
+
+**Formula**
+
+`loyalty_amount` = `loyalty_points` × `conversion_factor` (converted to float, no explicit precision).
+
+**Evidence** [sales_invoice.py L354–355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L354-L355) `SalesInvoice.validate`; [sales_invoice.py L454–460](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L454-L460) `SalesInvoice.set_loyalty_amount`; [loyalty_program.py L222–225](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L222-L225) `get_loyalty_program`; [loyalty_program.py L228–230](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L228-L230) `get_loyalty_amount`
+
+---
+
+<a id="e-acc-price-tax-521"></a>
+
+### E-ACC-PRICE-TAX-521 · On-demand shipping rule application
+
+`integration` · trigger `api:apply_shipping_rule (document method), client when shipping_rule is chosen, and calculate_net_weight` · applies to transaction documents with a shipping rule · confidence high
+
+A document method applies the chosen shipping rule outside the normal totals pass. When `shipping_rule` is filled it loads the Shipping Rule, applies it to the document and then recalculates taxes and totals; with no rule it does nothing. This method has no point-of-sale exemption, unlike the totals pass, which skips shipping rules when `is_pos` is set. Recomputing the net weight, as the sum of each item's `total_weight` (zero when missing), also runs it.
+
+**Conditions**
+
+- `shipping_rule` is filled on the document.
+
+**Steps**
+
+1. Load the Shipping Rule and apply it to the document.
+2. Recalculate taxes and totals.
+
+**Edge cases**
+
+- If the request fails, the form clears the chosen `shipping_rule`.
+
+**Formula**
+
+`total_net_weight` = sum of item `total_weight`, missing values counted as zero.
+
+**Evidence** [accounts_controller.py L1883–1888](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1883-L1888) `<module>`; [transaction_base.py L694–696](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/utilities/transaction_base.py#L694-L696) `<module>`; [taxes_and_totals.py L548–551](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/taxes_and_totals.py#L548-L551) `calculate_taxes_and_totals.calculate_shipping_charges`; [transaction.js L1672–1684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/controllers/transaction.js#L1672-L1684) `<module>`; [shipping_rule.py L102–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L102-L131) `ShippingRule.apply`
+
+---
+
+<a id="e-acc-price-tax-522"></a>
+
+### E-ACC-PRICE-TAX-522 · Split withholding rows are not marked submitted
+
+`state` · trigger `on_submit (partial adjustment), on_cancel (return linkage reversal)` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence medium
+
+The row inserted for a partial adjustment and the row inserted when a return linkage is reversed are made with the framework document copy helper. Outside test mode the helper clears `docstatus` on the copy, and the insert does not set it back, so the new row is stored as a draft row under the old parent. Queries in this module that require `docstatus` 1, such as the search for open entries and the renumbering of rows, therefore do not see it.
+
+**Conditions**
+
+- The application is not running in test mode.
+
+**Edge cases**
+
+- In test mode the copy keeps the submitted `docstatus`, so the automated tests do not show this behaviour.
+- For a return linkage reversal this means the newly opened under-withheld amount would not be offered to later offsetting.
+
+**Porting notes**
+
+- Decide explicitly whether these rows count as submitted; the tests assume that they do.
+
+**Open questions**
+
+- No database hook or later save that sets `docstatus` on these rows was found in the cited code; confirm against a running system.
+
+**Evidence** [tax_withholding_entry.py L198–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L198-L200) `TaxWithholdingEntry._adjust_against_old_entries`; [tax_withholding_entry.py L324–338](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L324-L338) `TaxWithholdingEntry._handle_return_invoice_cancellation`; [document.py L4054–4069](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L4054-L4069) `copy_doc`; [document.py L1080–1085](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1080-L1085) `Document.set_docstatus`; [tax_withholding_entry.py L736–742](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L736-L742) `TaxWithholdingController._get_historical_entries`; [tax_withholding_entry.py L1536–1540](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1536-L1540) `_reset_idx`
+
+---
+
+<a id="e-acc-price-tax-523"></a>
+
+### E-ACC-PRICE-TAX-523 · Status after cancellation is not written back
+
+`state` · trigger `on_cancel` · applies to Tax Withholding Entry, Sales Invoice, Purchase Invoice, Payment Entry, Journal Entry · confidence medium
+
+When a voucher is cancelled, each of its withholding rows first releases its counterparts and then has its status derived again, which gives `Cancelled` for a cancelled row. This happens in the cancel hook, which the framework runs after it has already written the parent and child rows, and this code issues no save of the rows afterwards. The stored status of the cancelled rows can therefore remain the earlier value while their `docstatus` is 2.
+
+**Conditions**
+
+- The voucher is being cancelled.
+
+**Edge cases**
+
+- Readers of the history exclude these rows by requiring `docstatus` 1, not by their status.
+
+**Porting notes**
+
+- Do not rely on the status alone to recognise cancelled withholding rows.
+
+**Open questions**
+
+- A save of the child rows later in the same request by a caller outside this module was not searched exhaustively.
+
+**Evidence** [tax_withholding_entry.py L1162–1166](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1162-L1166) `TaxWithholdingController.on_cancel`; [tax_withholding_entry.py L60–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L60-L62) `TaxWithholdingEntry.get_status`; [document.py L856–866](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L856-L866) `Document._save`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [tax_withholding_entry.py L715–716](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L715-L716) `TaxWithholdingController._base_threshold_query`
+
+---
+
+<a id="e-acc-price-tax-524"></a>
+
+### E-ACC-PRICE-TAX-524 · Payment amounts after tax are not refreshed by withholding
+
+`calculation` · trigger `validate` · applies to Payment Entry · confidence medium
+
+During payment validation the payment amounts are set, the taxes are applied and the amounts after tax are computed before the withholding controller runs. The controller then rewrites the withholding tax rows and recalculates only the taxes. It does not recompute the after-tax paid and received amounts, so on that save they reflect the tax rows as they stood before this withholding calculation.
+
+**Conditions**
+
+- The withholding calculation changes a tax row that is not included in the paid amount.
+
+**Steps**
+
+1. Set amounts, apply taxes and compute the after-tax amounts from tax rows outside the paid amount.
+2. Run withholding validation, which applies taxes again.
+
+**Edge cases**
+
+- On the first save of a new payment the generated withholding row is missing from these amounts.
+- Submitting validates again, so the amounts then use the rows kept from the previous save, which the amount step reads before the controller regenerates them.
+
+**Porting notes**
+
+- Recompute the after-tax amounts once withholding rows are final.
+
+**Open questions**
+
+- Whether a browser or later server step refreshes these fields before they are used was not established.
+
+**Formula**
+
+After-tax paid amount = `paid_amount` + excluded base tax ÷ `source_exchange_rate`, with Deduct rows negative.
+
+**Evidence** [payment_entry.py L191–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L191-L204) `PaymentEntry.validate`; [payment_entry.py L1202–1222](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1202-L1222) `PaymentEntry.set_amounts_after_tax`; [tax_withholding_entry.py L1256–1257](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py#L1256-L1257) `PaymentTaxWithholding.calculate_taxes_and_totals`; [payment_entry.py L1173–1176](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1173-L1176) `PaymentEntry.apply_taxes`
 
 ---

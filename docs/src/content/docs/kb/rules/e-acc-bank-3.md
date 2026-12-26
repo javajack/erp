@@ -86,6 +86,10 @@ Disable saving, build the tool on refresh or retrieval and offer an import form 
 - An absent bank account prompts for selection on automatic matching.
 - A start after the end raises the corresponding date error.
 
+**Edge cases**
+
+- The form shows an informational note linking to `/banking`.
+
 **Porting notes**
 
 - Switching to reference mode clears the dates used by the table render guard.
@@ -126,11 +130,16 @@ Display statement closing balance, cleared system balance and their difference i
 
 - Refreshing requires bank account and statement end.
 
+**Edge cases**
+
+- After an in-table action the currency is passed to the card update rather than to the amount formatter, so the refreshed cleared balance and difference are formatted without the account currency.
+- The tool form has no change handler for the statement closing balance or the statement end date, so the cards reflect new values only after the tool is rebuilt or an action refreshes them.
+
 **Formula**
 
 Difference = statement closing balance − cleared balance.
 
-**Evidence** [number_card.js L9–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/number_card.js#L9-L46) `<module>`; [data_table_manager.js L178–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/data_table_manager.js#L178-L204) `<module>`
+**Evidence** [number_card.js L9–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/number_card.js#L9-L46) `<module>`; [data_table_manager.js L178–204](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/data_table_manager.js#L178-L204) `<module>`; [bank_reconciliation_tool.js L97–109](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js#L97-L109) `<module>`
 
 ---
 
@@ -140,13 +149,13 @@ Difference = statement closing balance − cleared balance.
 
 `state` · trigger `client` · applies to Bank Reconciliation Tool · confidence high
 
-Request transactions by bank account and statement bounds only. Use first-row currency and map names to row positions. After an action replace a row with a positive remainder or remove it and shift subsequent indices. Empty results hide the grid and show the empty state.
+Request transactions by bank account and statement bounds only. Use first-row currency and map names to row positions. After an action replace a row with a positive remainder or remove it and shift subsequent indices. Empty results hide the grid and show the empty state. The columns are Date, Party Type, Party, Description, Deposit, Withdrawal, Unallocated Amount, Reference Number and Actions, with inline filtering. Description and reference number are escaped for display.
 
 **Conditions**
 
 - A returned transaction has positive remaining amount for replacement, otherwise it is removed.
 
-**Evidence** [data_table_manager.js L4–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/data_table_manager.js#L4-L34) `<module>`; [data_table_manager.js L101–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/data_table_manager.js#L101-L174) `<module>`
+**Evidence** [data_table_manager.js L4–34](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/data_table_manager.js#L4-L34) `<module>`; [data_table_manager.js L101–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/data_table_manager.js#L101-L174) `<module>`; [data_table_manager.js L37–99](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/data_table_manager.js#L37-L99) `<module>`
 
 ---
 
@@ -190,6 +199,11 @@ Default to matching and to Payment Entry for creation. Creation requires referen
 
 - Missing required creation details prevent normal dialog submission.
 
+**Edge cases**
+
+- The journal subtype choices are Journal Entry, Inter Company Journal Entry, Bank Entry, Cash Entry, Credit Card Entry, Debit Note, Credit Note, Contra Entry, Excise Entry, Write Off Entry, Opening Entry, Depreciation Entry, Exchange Rate Revaluation, Deferred Revenue and Deferred Expense.
+- The posting date defaults to Today and is marked required, as is the reference date.
+
 **Evidence** [dialog_manager.js L250–380](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L250-L380) `<module>`; [dialog_manager.js L395–482](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L395-L482) `<module>`
 
 ---
@@ -207,7 +221,16 @@ Create checkboxes from registered reconciliation types plus exact amount and Ban
 - Checked rows participate in matching.
 - No results show the empty state.
 
-**Evidence** [dialog_manager.js L140–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L140-L171) `<module>`; [dialog_manager.js L215–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L215-L248) `<module>`; [dialog_manager.js L282–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L282-L330) `<module>`; [dialog_manager.js L545–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L545-L600) `<module>`
+**Refused when**
+
+- A transaction with nothing left unallocated refuses new vouchers.
+
+**Edge cases**
+
+- The submitted `amount` is the formatted remaining text. The server row builder does not read it and adds each voucher with zero allocation to be allocated later.
+- Proposals are requested from the filter checkbox change handlers.
+
+**Evidence** [dialog_manager.js L140–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L140-L171) `<module>`; [dialog_manager.js L215–248](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L215-L248) `<module>`; [dialog_manager.js L282–330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L282-L330) `<module>`; [dialog_manager.js L545–600](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L545-L600) `<module>`; [bank_transaction.py L154–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction/bank_transaction.py#L154-L173) `BankTransaction.add_payment_entries`
 
 ---
 
@@ -226,6 +249,10 @@ Reject creation without a handler. Ordinary creation or reference and party upda
 **Refused when**
 
 - A missing creation handler reports that the chosen type cannot be created.
+
+**Edge cases**
+
+- Full-page editing reads the dialog values with validation errors ignored, so missing mandatory values do not block it.
 
 **Evidence** [dialog_manager.js L602–645](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/public/js/bank_reconciliation_tool/dialog_manager.js#L602-L645) `<module>`
 
@@ -268,6 +295,10 @@ When neither source exists, or a previous document shows a changed file or sheet
 
 - Both sources are empty or a stored source differs.
 
+**Edge cases**
+
+- A newly inserted import that already carries a file or sheet URL has no earlier version, so the bank mapping and the warning reset are not applied to it.
+
 **Evidence** [bank_statement_import.py L56–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L56-L71) `BankStatementImport.validate`
 
 ---
@@ -276,9 +307,9 @@ When neither source exists, or a previous document shows a changed file or sheet
 
 ### E-ACC-BANK-254 · Validate import source
 
-`validation` · trigger `validate` · applies to Bank Statement Import · confidence high
+`validation` · trigger `validate` · applies to Bank Statement Import · confidence medium
 
-Only a present attachment without a case-insensitive text suffix triggers importer creation and sheet validation here. The inherited factory prefers a sheet URL and otherwise checks attachment accessibility. A sheet requires HTTPS, exactly docs.google.com as authority and a path containing /spreadsheets/.
+Only an attachment whose name does not end in .txt, ignoring case, triggers importer creation and sheet URL validation when the document is saved. Creating the importer also reads the source, taking the sheet URL in preference to the attachment, so an unreadable or unparsable source blocks the save. A sheet URL must use HTTPS, have exactly docs.google.com as authority and contain /spreadsheets/ in its path. A document with only a sheet URL, or with a text attachment, gets no such check at save.
 
 **Conditions**
 
@@ -290,7 +321,11 @@ Only a present attachment without a case-insensitive text suffix triggers import
 - A URL outside the required structure is rejected as invalid.
 - An inaccessible attachment without a sheet produces a permission denial.
 
-**Evidence** [bank_statement_import.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L73-L75) `BankStatementImport.validate`; [data_import.py L185–188](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L185-L188) `DataImport.validate_google_sheets_url`; [data_import.py L243–250](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L243-L250) `DataImport.get_importer`; [csvutils.py L275–283](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/csvutils.py#L275-L283) `validate_google_sheets_url`
+**Edge cases**
+
+- The statement import replaces the generic save validation, so the generic checks of the target type, such as the import permission check, are not run by this step.
+
+**Evidence** [bank_statement_import.py L73–75](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L73-L75) `BankStatementImport.validate`; [data_import.py L185–188](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L185-L188) `DataImport.validate_google_sheets_url`; [data_import.py L243–250](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L243-L250) `DataImport.get_importer`; [csvutils.py L275–283](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/csvutils.py#L275-L283) `validate_google_sheets_url`; [importer.py L90–93](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/importer.py#L90-L93) `Importer.__init__`; [data_import.py L106–109](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L106-L109) `DataImport.validate`
 
 ---
 
@@ -298,9 +333,9 @@ Only a present attachment without a case-insensitive text suffix triggers import
 
 ### E-ACC-BANK-255 · Resolve import attachment
 
-`permission` · trigger `called-by:BankStatementImport.start_import` · applies to Bank Statement Import · confidence high
+`permission` · trigger `called-by:BankStatementImport.start_import, called-by:convert_mt940_to_csv` · applies to Bank Statement Import · confidence high
 
-Look up all file records matching the text URL and use the first downloadable attachment. One accessible association suffices.
+`get_accessible_file` turns a file URL into a file record that the current user may read. All `File` records whose `file_url` equals the URL are listed, and each is tested in the order returned with a `read` permission check; the first that passes is returned. Because one URL can be attached to several documents, access through any one of them is enough. When no record exists or none is readable, the operation is refused with a permission error.
 
 **Conditions**
 
@@ -310,7 +345,11 @@ Look up all file records matching the text URL and use the first downloadable at
 
 - No accessible match causes a file permission denial.
 
-**Evidence** [bank_statement_import.py L465–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L465-L469) `get_accessible_file`; [utils.py L485–498](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/file/utils.py#L485-L498) `find_file_by_url`
+**Porting notes**
+
+- The statement import log does not use this check when it reads its own `file`; see [E-ACC-BANK-408](/kb/rules/e-acc-bank-4/#e-acc-bank-408).
+
+**Evidence** [bank_statement_import.py L465–469](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L465-L469) `get_accessible_file`; [utils.py L485–498](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/file/utils.py#L485-L498) `find_file_by_url`; [file.py L1021–1022](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/file/file.py#L1021-L1022) `File.is_downloadable`; [bank_statement_import.py L77–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L77-L80) `BankStatementImport.start_import`; [bank_statement_import.py L177–177](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L177-L177) `convert_mt940_to_csv`
 
 ---
 
@@ -333,8 +372,9 @@ Require access to the named import. Apply truthy file or sheet overrides and ret
 **Refused when**
 
 - Denied document access blocks preview.
+- An import file the user is not permitted to access is refused.
 
-**Evidence** [bank_statement_import.py L238–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L238-L242) `get_preview_from_template`; [data_import.py L197–209](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L197-L209) `DataImport`; [data_import.py L156–165](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L156-L165) `DataImport.set_delimiters_flag`; [importer.py L104–115](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/importer.py#L104-L115) `Importer.get_data_for_import_preview`
+**Evidence** [bank_statement_import.py L238–242](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L238-L242) `get_preview_from_template`; [data_import.py L197–209](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L197-L209) `DataImport`; [data_import.py L156–165](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L156-L165) `DataImport.set_delimiters_flag`; [importer.py L104–115](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/importer.py#L104-L115) `Importer.get_data_for_import_preview`; [data_import.py L243–250](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/data_import.py#L243-L250) `DataImport.get_importer`
 
 ---
 
@@ -507,6 +547,11 @@ Write columns in order for date, deposit, withdrawal, description, reference num
 
 - The parser returned transactions.
 
+**Edge cases**
+
+- An amount whose first token is not a number raises an unhandled error, because amount conversion lies outside the parse error handling.
+- A missing currency is written as an empty value.
+
 **Formula**
 
 Deposit = positive amount or blank. Withdrawal = absolute negative amount or blank. Zero leaves both blank.
@@ -549,19 +594,37 @@ Initial payload count = retained rows − 1.
 
 ### E-ACC-BANK-266 · Persist new bank mapping
 
-`state` · trigger `called-by:start_import` · applies to Bank Statement Import · confidence medium
+`state` · trigger `called-by:start_import` · applies to Bank Statement Import · confidence high
 
-Load the bank and call deletion on every existing mapping child. Append one row per decoded `column_to_field_map` entry with key as file field and value as target, then save the bank.
+At the start of the background import job, `update_mapping_db` replaces the column mapping stored on the `Bank` record. It loads the bank, deletes each existing `bank_transaction_mapping` row, appends one row per entry of `column_to_field_map` in the decoded `template_options` (the key becomes `file_field`, the value becomes `bank_transaction_field`) and saves the bank. The deleted rows stay deleted: saving the parent removes child rows that are not among the retained names and only updates rows by name otherwise, so an update of an already deleted row changes nothing.
+
+**Conditions**
+
+- The import worker is running; this step comes before the file is read and before any error handling of the worker.
+
+**Steps**
+
+1. Load the `Bank` named by the import.
+2. Delete every existing mapping row one by one.
+3. Append the rows built from `template_options`.
+4. Save the `Bank`.
+
+**Refused when**
+
+- A user without delete permission on the parent `Bank` is refused when an existing mapping row is deleted, and nothing is imported.
+- Saving the `Bank` is refused for a user without write permission on it.
+- Missing or malformed `template_options`, or options without `column_to_field_map`, raise an error before anything is imported.
+
+**Edge cases**
+
+- Deleting a row of a child table is permission-checked against the parent document. In the standard `Bank` permissions only System Manager has delete and write rights.
 
 **Porting notes**
 
-- The loop deletes child documents without explicitly clearing the parent collection.
+- The mapping is stored per bank, so importing for one bank account changes the mapping used by every later import of the same bank.
+- The step runs outside the guarded block of the worker, so a failure here does not set the import to Error.
 
-**Open questions**
-
-- Does the parent save restore any previously deleted mapping rows?
-
-**Evidence** [bank_statement_import.py L317–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L317-L326) `update_mapping_db`
+**Evidence** [bank_statement_import.py L317–326](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L317-L326) `update_mapping_db`; [bank_statement_import.py L285–290](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L285-L290) `start_import`; [document.py L836–836](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L836-L836) `Document._save`; [document.py L918–943](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L918-L943) `Document.update_child_table`; [document.py L1722–1731](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1722-L1731) `Document.delete`; [document.py L2958–2978](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2958-L2978) `Document.db_update`; [delete_doc.py L306–312](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L306-L312) `check_permission_and_not_submitted`; [permissions.py L836–931](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L836-L931) `has_child_permission`; [bank.json L113–134](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank/bank.json#L113-L134) `<module>`
 
 ---
 
@@ -594,17 +657,28 @@ Only for an attachment add a missing Bank Account header or locate its last occu
 
 `integration` · trigger `called-by:start_import` · applies to Bank Statement Import · confidence high
 
-Strip leading periods from the extension. For lowercase csv overwrite the original path with CSV rows. For xlsx or xls write a workbook with a sheet named trans at that path. Other extensions receive no rewrite.
+After the account column has been added, `write_files` overwrites the attached statement file itself with the prepared rows, and the generic importer later reads that rewritten file. The extension is taken from the file record, its leading periods are removed and it is compared case-sensitively: `csv` is rewritten as a comma-separated CSV with the default writer settings, and `xlsx` or `xls` is rewritten as an Excel workbook with one sheet named `trans`. Any other extension, including upper-case forms and `txt`, is left unchanged.
 
 **Conditions**
 
-- The stripped extension matches one of the supported lowercase forms.
+- An attached file path was given; imports from a sheet URL are not rewritten.
+- The extension is exactly `csv`, `xlsx` or `xls`.
+
+**Edge cases**
+
+- The rewritten content has no blank rows, because they were removed before this step, and always contains the `Bank Account` values chosen on the import.
+- The same workbook writer is used for `xls`, so the file keeps its `.xls` name while holding the newer workbook format.
+- A CSV that used another delimiter is rewritten with commas.
 
 **Porting notes**
 
-- Database rollback cannot restore overwritten file bytes.
+- Database rollback cannot restore the overwritten file bytes; the original statement is lost.
 
-**Evidence** [bank_statement_import.py L346–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L346-L359) `write_files`
+**Open questions**
+
+- Whether the importer can read back a rewritten `.xls` file depends on the external spreadsheet reader.
+
+**Evidence** [bank_statement_import.py L346–359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L346-L359) `write_files`; [bank_statement_import.py L295–302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L295-L302) `start_import`
 
 **Tests cited** `TestBankStatementImport.test_csv_import_creates_bank_transactions`
 
@@ -616,12 +690,11 @@ Strip leading periods from the extension. For lowercase csv overwrite the origin
 
 `integration` · trigger `called-by:write_files` · applies to Bank Statement Import · confidence high
 
-Use a supplied workbook or create a write-only one. Insert the sheet first, apply truthy widths by position and use bold Calibri on the first row. Except on Data Import Template and Data Export sheets, convert strings containing both angle brackets from HTML to unwrapped text without links, retaining raw input on parse failure. Remove illegal characters from string values, append each row, save and return true.
+`write_xlsx` writes rows to a workbook. It uses the workbook passed in or creates a write-only one, inserts the sheet at position zero, sets a width for each position of `column_widths` that has a truthy value, and makes the first row bold Calibri. For every string cell on a sheet not named Data Import Template or Data Export, text containing both angle brackets is unescaped and converted from HTML to unwrapped plain text without links, with line breaks turned into a comma or a space; if parsing fails the original text is kept. Control and other illegal spreadsheet characters are then removed from string cells, each row is appended, the workbook is saved to `file_path` and true is returned.
 
 **Conditions**
 
-- HTML cleanup applies only to strings on nonexempt sheets.
-- Character filtering applies to string inputs.
+- HTML cleanup applies only to string cells on sheets other than the two exempt names; non-string cells are written as they are.
 
 **Evidence** [bank_statement_import.py L362–399](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L362-L399) `write_xlsx`; [xlsxutils.py L644–657](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/xlsxutils.py#L644-L657) `handle_html`
 
@@ -691,7 +764,7 @@ Set import and email flags, clear previous warnings and recompute the payload co
 
 `automation` · trigger `called-by:start_import` · applies to Bank Statement Import · confidence high
 
-Reuse ordered logs only if a Data Import record with this name exists. After Partial Success, Error or Timed Out with at least as many logs as payloads, delete failures and retain successes. Skip a payload intersecting skipped row numbers or remembered rows, publishing skip progress. Remember successful rows and, for incomplete log sets, even unsuccessful rows. Resume the index from the last reused log.
+The generic importer reuses earlier import logs only when a Data Import record with the same name as the statement import exists. Because Bank Statement Import is a separate type, a Retry normally reuses nothing and processes every row again, including rows that succeeded before. When logs are reused and the previous status is Partial Success, Error or Timed Out with at least as many logs as payloads, failed logs are deleted and successful ones kept. A payload is skipped when it touches a skipped row number or a remembered row; rows of unsuccessful logs are remembered only when the log set is incomplete.
 
 **Conditions**
 
@@ -702,11 +775,15 @@ Reuse ordered logs only if a Data Import record with this name exists. After Par
 
 - Site `data_import_batch_size` defaults to 1000 when falsy.
 
+**Edge cases**
+
+- The form offers Retry for any saved import with a source whose status is neither Pending nor Success.
+
 **Porting notes**
 
 - Bank Statement Import and Data Import are distinct records, so existing log reuse is conditional.
 
-**Evidence** [bank_statement_import.py L304–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L304-L306) `start_import`; [importer.py L213–300](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/importer.py#L213-L300) `Importer.import_data`
+**Evidence** [bank_statement_import.py L304–306](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py#L304-L306) `start_import`; [importer.py L213–300](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/data_import/importer.py#L213-L300) `Importer.import_data`; [bank_statement_import.js L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js#L115-L118) `<module>`
 
 ---
 
@@ -752,6 +829,10 @@ Reload logs and count successes and failures. Zero attempted payloads or exactly
 **Conditions**
 
 - The generic processing loop completes.
+
+**Edge cases**
+
+- The count reads every log stored under the import name, including logs from earlier runs that were not purged, so a fully successful second run can count more successes than attempts and end as Pending.
 
 **Formula**
 
@@ -895,6 +976,10 @@ Limit accounts to company accounts for the selected company and target types to 
 
 - A submittable target is required for the submission control.
 
+**Edge cases**
+
+- The blank template request always names Bank Transaction, whatever target type is selected on the form.
+
 **Evidence** [bank_statement_import.js L4–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js#L4-L14) `<module>`; [bank_statement_import.js L64–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js#L64-L81) `<module>`; [bank_statement_import.js L252–285](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js#L252-L285) `<module>`
 
 ---
@@ -1016,7 +1101,7 @@ Before validating a statement log use the cached ledger linked to its bank accou
 
 `permission` · trigger `validate` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Check write, create and submit privileges on Bank Transaction in that order when validating the log. Stop at the first failed check.
+Every time a statement import log is validated, the current user must have write, then create, then submit permission on the `Bank Transaction` document type. The checks are made on the type, not on a particular record, and the first failure stops the operation. Validation runs on insert and on every later save, including the save that marks the log Completed.
 
 **Conditions**
 
@@ -1028,7 +1113,11 @@ Check write, create and submit privileges on Bank Transaction in that order when
 - Missing creation rights block importing.
 - Missing submission rights prevent importing and submitting transactions.
 
-**Evidence** [bank_statement_import_log.py L70–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L70-L84) `BankStatementImportLog.validate`
+**Porting notes**
+
+- On insert these checks run after `before_insert` has already read and parsed the statement file.
+
+**Evidence** [bank_statement_import_log.py L70–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L70-L84) `BankStatementImportLog.validate`; [document.py L730–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L730-L739) `Document.insert`
 
 ---
 
@@ -1038,7 +1127,7 @@ Check write, create and submit privileges on Bank Transaction in that order when
 
 `validation` · trigger `validate` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-The statement import log first checks that the bank account is designated for company use. It rejects a party account at this stage. A company account must also be enabled.
+Every time a statement import log is validated (on insert and on each later save), its bank account must be a company account (`is_company_account`) and must not be `disabled`. The company-account test is made first. Because the save that completes an import validates again, the same two conditions also apply at that point.
 
 **Conditions**
 
@@ -1049,7 +1138,11 @@ The statement import log first checks that the bank account is designated for co
 - A party account prompts for a company account.
 - A disabled account prompts for reactivation.
 
-**Evidence** [bank_statement_import_log.py L86–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L86-L98) `BankStatementImportLog.validate`
+**Porting notes**
+
+- On insert this runs after the statement file has already been parsed in `before_insert`.
+
+**Evidence** [bank_statement_import_log.py L86–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L86-L98) `BankStatementImportLog.validate`; [document.py L730–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L730-L739) `Document.insert`; [bank_statement_import_log.py L571–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L571-L572) `BankStatementImportLog.insert_transactions`
 
 ---
 
@@ -1059,13 +1152,17 @@ The statement import log first checks that the bank account is designated for co
 
 `automation` · trigger `before_insert` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Find the File by its URL and lowercase its extension. Before inserting the log, prepare tables and summarize them for PDF. Otherwise read the grid and detect its properties.
+Before a statement import log is inserted, the system finds the `File` record whose `file_url` equals the log's `file` and takes the lower-cased extension of that record's file name. A `.pdf` file goes through table extraction and PDF summary; any other file is read as a grid and its properties are detected. This parsing happens after the create-permission and link checks but before the log's own validation and before mandatory fields are checked, so parsing errors are reported ahead of permission or bank account errors.
 
 **Conditions**
 
 - Only the PDF extension selects table processing.
 
-**Evidence** [bank_statement_import_log.py L100–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L100-L106) `BankStatementImportLog.before_insert`; [bank_statement_import_log.py L171–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L171-L172) `BankStatementImportLog.get_file_doc`; [bank_statement_import_log.py L174–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L174-L175) `BankStatementImportLog.get_file_extension`; [bank_statement_import_log.py L177–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L177-L178) `BankStatementImportLog.is_pdf`
+**Porting notes**
+
+- A failure in parsing aborts the insert. The framework stores no log record in that case.
+
+**Evidence** [bank_statement_import_log.py L100–106](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L100-L106) `BankStatementImportLog.before_insert`; [bank_statement_import_log.py L171–172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L171-L172) `BankStatementImportLog.get_file_doc`; [bank_statement_import_log.py L174–175](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L174-L175) `BankStatementImportLog.get_file_extension`; [bank_statement_import_log.py L177–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L177-L178) `BankStatementImportLog.is_pdf`; [document.py L730–739](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L730-L739) `Document.insert`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_pdf_full_lifecycle`
 
@@ -1075,19 +1172,23 @@ Find the File by its URL and lowercase its extension. Before inserting the log, 
 
 ### E-ACC-BANK-291 · Statement decryption key
 
-`defaulting` · trigger `called-by:BankStatementImportLog.prepare_pdf_tables` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`defaulting` · trigger `called-by:BankStatementImportLog.prepare_pdf_tables, called-by:reextract_pdf_table, client` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Return no key if the account is absent. Otherwise request the decrypted statement password on that bank account with missing-password exceptions disabled.
+The key for an encrypted PDF statement is the `statement_password` saved on the log's bank account. With no `bank_account` there is no key. Otherwise the decrypted value is requested with exceptions disabled, so a bank account without a stored or decryptable password yields no key instead of an error. In the banking screen, when the chosen file name ends in `.pdf` and a password is typed, the screen first saves it on the Bank Account and only then uploads the file and creates the log.
 
 **Conditions**
 
-- An account exists for decryption.
+- A bank account exists on the log.
 
 **Settings**
 
 - Bank Account `statement_password` supplies the PDF key.
 
-**Evidence** [bank_statement_import_log.py L180–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L180-L189) `BankStatementImportLog.get_statement_password`
+**Edge cases**
+
+- A password typed at upload stays on the Bank Account and is reused for later statements of that account.
+
+**Evidence** [bank_statement_import_log.py L180–189](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L180-L189) `BankStatementImportLog.get_statement_password`; [BankStatementImporter.tsx L42–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/banking/src/pages/BankStatementImporter.tsx#L42-L68) `<module>`; [bank_statement_import_log.py L351–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L351-L354) `BankStatementImportLog.prepare_pdf_tables`; [bank_statement_import_log.py L1295–1297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1295-L1297) `reextract_pdf_table`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_full_lifecycle`
 
@@ -1097,19 +1198,27 @@ Return no key if the account is absent. Otherwise request the decrypted statemen
 
 ### E-ACC-BANK-292 · Read tabular bytes
 
-`integration` · trigger `called-by:BankStatementImportLog.before_insert` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`integration` · trigger `before_insert, called-by:BankStatementImportLog.apply_column_mapping, called-by:BankStatementImportLog.apply_header_index, called-by:BankStatementImportLog.insert_transactions, called-by:get_statement_details` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Read the attachment content using the matching CSV, XLSX or XLS reader. PDF processing is separate and this grid reader does not accept it.
+For a non-PDF statement the whole file is read as a list of rows, choosing the reader by the lower-cased extension. A CSV is decoded and split with the default comma dialect (no delimiter detection); each value is trimmed, formula-injection escaping is undone and an empty value becomes null. For XLSX the active sheet is read with cached formula results and native cell types. For XLS only the first sheet is read, and its cell values are passed on without any date conversion. PDF files do not use this reader.
 
 **Conditions**
 
-- The extension must be one of the three grid formats.
+- The extension is `.csv`, `.xlsx` or `.xls`.
 
 **Refused when**
 
 - An unsupported extension causes a file type error listing supported statement formats.
 
-**Evidence** [bank_statement_import_log.py L191–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L191-L217) `BankStatementImportLog.get_data`
+**Porting notes**
+
+- The file is read and parsed again at every mapping change, preview and import; rows are not stored.
+
+**Open questions**
+
+- The row detector accepts only text or datetime date cells. The XLS reader is external; if it returns date cells as serial numbers, no row of such a file would be accepted.
+
+**Evidence** [bank_statement_import_log.py L191–217](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L191-L217) `BankStatementImportLog.get_data`; [csvutils.py L90–128](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/csvutils.py#L90-L128) `read_csv_content`; [xlsxutils.py L660–680](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/xlsxutils.py#L660-L680) `read_xlsx_file_from_attached_file`; [xlsxutils.py L683–687](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/xlsxutils.py#L683-L687) `read_xls_file_from_attached_file`; [bank_statement_import_log.py L782–786](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L782-L786) `extract_transaction_rows`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`
 
@@ -1121,13 +1230,14 @@ Read the attachment content using the matching CSV, XLSX or XLS reader. PDF proc
 
 `automation` · trigger `called-by:BankStatementImportLog.before_insert` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Choose the detected header index, map that row and recompute the derived properties in that order. Unlike PDF handling there is no minimum header score here.
+On first insert of a grid statement, the detected header row index is stored, the columns are mapped from that row and all derived properties are then recomputed. Unlike PDF handling there is no minimum header score: when no cell anywhere contains a header keyword, the first row is taken as the header, so it is not read as a transaction.
 
-**Porting notes**
+**Edge cases**
 
-- An empty grid cannot supply the indexed header.
+- A file with no rows fails when the header row is read by index.
+- When the header row yields no `Date` column, no transaction row is accepted and the log is still created.
 
-**Evidence** [bank_statement_import_log.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L115-L118) `BankStatementImportLog.set_file_properties`; [bank_statement_import_log.py L219–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L219-L224) `BankStatementImportLog.set_header_row_index`; [bank_statement_import_log.py L226–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L226-L231) `BankStatementImportLog.set_column_mapping`
+**Evidence** [bank_statement_import_log.py L115–118](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L115-L118) `BankStatementImportLog.set_file_properties`; [bank_statement_import_log.py L219–224](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L219-L224) `BankStatementImportLog.set_header_row_index`; [bank_statement_import_log.py L226–231](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L226-L231) `BankStatementImportLog.set_column_mapping`; [bank_statement_import_log.py L632–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L632-L646) `detect_header_row`; [bank_statement_import_log.py L771–780](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L771-L780) `extract_transaction_rows`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_csv_set_header_index_preserves_mapping`
 
@@ -1137,15 +1247,19 @@ Choose the detected header index, map that row and recompute the derived propert
 
 ### E-ACC-BANK-294 · Refresh grid properties
 
-`calculation` · trigger `called-by:BankStatementImportLog.set_file_properties` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `called-by:BankStatementImportLog.set_file_properties, called-by:BankStatementImportLog.apply_column_mapping, called-by:BankStatementImportLog.apply_header_index` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-The statement log recalculates its row boundaries, formats, balance, date range and totals from the extracted rows. Applying overrides runs the calculation again.
+For a grid statement, the log recalculates from the raw rows the index of the first and last accepted row, the number of accepted rows (`number_of_transactions`), the date and amount formats, the closing balance with the start and end dates, and finally the debit and credit totals, in that order. It does this on first insert and again after the user changes the column mapping or header row.
 
 **Steps**
 
 1. Re-extract rows, record first and last source positions and count accepted rows.
 2. Detect amount and date formats, derive the closing balance and dates and finally calculate debit and credit totals.
 3. Repeat after overrides.
+
+**Edge cases**
+
+- With no accepted rows the start and end indices are empty and the count is zero.
 
 **Formula**
 
@@ -1169,6 +1283,11 @@ Convert accepted rows using the log’s detected formats. Add only positive with
 
 - Each side must be positive to affect its sum and count.
 
+**Edge cases**
+
+- A negative value in a separate withdrawal or deposit column is excluded from the totals and counts although the row is still imported.
+- No rounding is applied to the accumulated totals in code.
+
 **Formula**
 
 Debits = sum of positive withdrawals. Credits = sum of positive deposits. Each count is the number of terms in that sum.
@@ -1183,16 +1302,23 @@ Debits = sum of positive withdrawals. Credits = sum of positive deposits. Each c
 
 ### E-ACC-BANK-296 · Replace grid mapping
 
-`state` · trigger `called-by:update_column_mapping` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`state` · trigger `called-by:BankStatementImportLog.set_column_mapping, called-by:BankStatementImportLog.apply_header_index, called-by:update_column_mapping` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Clear existing mapping children and append the supplied columns in order. Preserve the index, default a blank header to a one-based column label and a blank variable to the column prefix with underscore and zero-based index. Default a missing target to Do not import. On user override reread the file and recompute.
+The column mapping table of a log is replaced as a whole: existing rows are cleared and one row is appended per supplied column, in order, with the supplied `index`. A blank `header_text` becomes the word Column followed by the index plus one, a blank `variable` becomes `column_` followed by the zero-based index, and `maps_to` is Do not import when the key is absent. When the user overrides the mapping, the new table is applied, the file is read again and all derived properties are recomputed; the header row index is not changed and this step does not itself save.
 
 **Conditions**
 
-- Overrides and initial mappings replace the whole table.
-- An override triggers rereading.
+- The override path is reached only for a log that is not Completed (checked by the caller).
 
-**Evidence** [bank_statement_import_log.py L233–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L233-L249) `BankStatementImportLog.set_column_mapping_from_columns`; [bank_statement_import_log.py L251–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L251-L254) `BankStatementImportLog.apply_column_mapping`
+**Refused when**
+
+- The user override of the mapping is refused when the log status is Completed, and the user is told the statement has already been imported.
+
+**Edge cases**
+
+- A supplied column without `index` raises an error.
+
+**Evidence** [bank_statement_import_log.py L233–249](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L233-L249) `BankStatementImportLog.set_column_mapping_from_columns`; [bank_statement_import_log.py L251–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L251-L254) `BankStatementImportLog.apply_column_mapping`; [bank_statement_import_log.py L1372–1379](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1372-L1379) `update_column_mapping`
 
 **Tests cited** `TestBankStatementImportLog.test_csv_update_column_mapping`
 
@@ -1220,7 +1346,7 @@ For an index from zero through the last row, set it as header and replace the ma
 
 ### E-ACC-BANK-298 · Grid target lookup
 
-`defaulting` · trigger `called-by:BankStatementImportLog.recompute_properties` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`defaulting` · trigger `called-by:BankStatementImportLog.recompute_properties, called-by:BankStatementImportLog.insert_transactions, called-by:get_statement_details` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Build a target-to-index map from child rows except Do not import. Later entries for a target replace earlier ones. Extract rows with that map and the detected header.
 
@@ -1228,7 +1354,7 @@ Build a target-to-index map from child rows except Do not import. Later entries 
 
 - The target differs from the skip option.
 
-**Evidence** [bank_statement_import_log.py L276–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L276-L286) `BankStatementImportLog.get_transaction_rows`
+**Evidence** [bank_statement_import_log.py L276–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L276-L286) `BankStatementImportLog.get_transaction_rows`; [bank_statement_import_log.py L514–515](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L514-L515) `BankStatementImportLog.insert_transactions`; [bank_statement_import_log.py L1243–1243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1243-L1243) `get_statement_details`
 
 **Tests cited** `TestBankStatementImportLog.test_csv_update_column_mapping`
 
@@ -1240,22 +1366,28 @@ Build a target-to-index map from child rows except Do not import. Later entries 
 
 `calculation` · trigger `called-by:BankStatementImportLog.recompute_properties` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Skip undated rows and use datetime values directly or parse text using the selected date format. Record the earliest instant and the last row at the latest instant. Convert endpoints to days and parse the latter row’s balance numerically. With no dated rows both missing endpoints convert to the current date.
+The statement start date, end date and closing balance come from the accepted rows. Rows with an empty date are skipped; a datetime cell is used as it is and a text date is parsed with the detected date format. The start is the earliest date. The end is the latest date, and the closing balance is the mapped balance of the last row in file order that carries that latest date. Both dates are reduced to calendar days and the balance text is converted with the statement amount parser. With no dated row, both dates become the current date and the balance is empty.
 
 **Conditions**
 
 - Only truthy dates participate.
 - Equality with the current maximum replaces the closing value.
 
+**Edge cases**
+
+- A statement listed newest first gives the balance of the last listed row of the latest day, which is the oldest entry of that day.
+- The amount parser removes a `Dr` or `Cr` marker without changing the sign, so an overdrawn balance written with `Dr` is stored as positive.
+- Without a mapped balance column the balance is empty in memory but is saved as zero; see [E-ACC-BANK-325](/kb/rules/e-acc-bank-3/#e-acc-bank-325).
+
 **Porting notes**
 
-- A row with a different format can fail when parsed under the dominant format.
+- A date that does not match the single detected format raises a parsing error and aborts the insert or remapping.
 
 **Formula**
 
 Start = day of minimum timestamp. End = day of maximum timestamp. Balance = parsed last balance at that maximum.
 
-**Evidence** [bank_statement_import_log.py L288–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L288-L319) `BankStatementImportLog.set_closing_balance`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `getdate`
+**Evidence** [bank_statement_import_log.py L288–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L288-L319) `BankStatementImportLog.set_closing_balance`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `getdate`; [bank_statement_import_log.py L1069–1076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1069-L1076) `get_float_amount`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_csv_update_column_mapping`
 
@@ -1265,7 +1397,7 @@ Start = day of minimum timestamp. End = day of maximum timestamp. Balance = pars
 
 ### E-ACC-BANK-300 · Find header
 
-`calculation` · trigger `called-by:BankStatementImportLog.set_header_row_index` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `called-by:BankStatementImportLog.set_header_row_index, called-by:BankStatementImportLog.prepare_pdf_tables, called-by:reextract_pdf_table` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Count nonempty string cells containing any of date, amount, description, reference, transaction, type, cr, dr, deposit, withdrawal or balance as a case-insensitive substring. Each cell contributes at most once. Keep the earliest row attaining the highest score. Initialize both index and score to zero.
 
@@ -1273,11 +1405,15 @@ Count nonempty string cells containing any of date, amount, description, referen
 
 - Only strings containing at least one keyword score.
 
+**Edge cases**
+
+- The keywords are matched as substrings, so a data cell such as a description containing cr or dr also scores. Numbers and empty cells never score.
+
 **Formula**
 
 Header index = first maximum of matching-cell counts, default zero.
 
-**Evidence** [bank_statement_import_log.py L627–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L627-L646) `detect_header_row`; [bank_statement_import_log.py L575–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L575-L587) `<module>`
+**Evidence** [bank_statement_import_log.py L627–646](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L627-L646) `detect_header_row`; [bank_statement_import_log.py L575–587](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L575-L587) `<module>`; [bank_statement_import_log.py L369–370](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L369-L370) `BankStatementImportLog.prepare_pdf_tables`; [bank_statement_import_log.py L1310–1311](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1310-L1311) `reextract_pdf_table`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_pdf_set_table_header`, `TestBankStatementImportLog.test_csv_set_header_index_preserves_mapping`
 
@@ -1287,7 +1423,7 @@ Header index = first maximum of matching-cell counts, default zero.
 
 ### E-ACC-BANK-301 · Assign header roles
 
-`defaulting` · trigger `called-by:BankStatementImportLog.set_column_mapping` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`defaulting` · trigger `called-by:BankStatementImportLog.set_column_mapping, called-by:BankStatementImportLog.apply_header_index, called-by:BankStatementImportLog.prepare_pdf_tables, called-by:reextract_pdf_table, called-by:set_pdf_table_header` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Visit nonempty string headers left to right. Strip, lowercase, replace spaces by underscores and remove periods and question marks for variable names. For matching, lowercase and remove periods only. Choose the first still-unused target whose alias occurs anywhere, otherwise mark it skipped. Test targets in the following order.
 
@@ -1301,7 +1437,12 @@ Visit nonempty string headers left to right. Strip, lowercase, replace spaces by
 2. Withdrawal accepts withdrawal or debit. Deposit accepts deposit or credit. Amount accepts amount.
 3. Description accepts description, particulars, remarks, narration, detail or reference. Reference accepts reference, ref, tran id, transaction id, cheque, check, id or chq. Balance accepts balance.
 
-**Evidence** [bank_statement_import_log.py L649–677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L649-L677) `detect_column_mapping`; [bank_statement_import_log.py L589–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L589-L606) `<module>`
+**Edge cases**
+
+- The `Transaction Type`, `Included Fee`, `Excluded Fee`, `Party Name/Account Holder`, `Party Account No.` and `Party IBAN` targets are never assigned automatically; only a user mapping can select them.
+- Empty header cells produce no mapping row.
+
+**Evidence** [bank_statement_import_log.py L649–677](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L649-L677) `detect_column_mapping`; [bank_statement_import_log.py L589–606](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L589-L606) `<module>`; [bank_statement_import_log.py L609–624](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L609-L624) `<module>`; [bank_statement_import_log.py L268–270](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L268-L270) `BankStatementImportLog.apply_header_index`; [bank_statement_import_log.py L370–372](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L370-L372) `BankStatementImportLog.prepare_pdf_tables`; [bank_statement_import_log.py L1311–1313](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1311-L1313) `reextract_pdf_table`; [bank_statement_import_log.py L1353–1355](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1353-L1355) `set_pdf_table_header`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_pdf_set_table_header`, `TestBankStatementImportLog.test_csv_set_header_index_preserves_mapping`
 
@@ -1311,7 +1452,7 @@ Visit nonempty string headers left to right. Strip, lowercase, replace spaces by
 
 ### E-ACC-BANK-302 · Profile headerless columns
 
-`calculation` · trigger `called-by:BankStatementImportLog.prepare_pdf_tables` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `called-by:BankStatementImportLog.prepare_pdf_tables, called-by:reextract_pdf_table` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Consider columns through the widest row. For each count present cells whose string is nonempty after trimming. Among them count recognizable date strings and values the numeric parser accepts, and total untrimmed string lengths. Empty columns receive all-zero statistics.
 
@@ -1319,11 +1460,16 @@ Consider columns through the widest row. For each count present cells whose stri
 
 - Only present cells with nonblank string representations enter the denominator.
 
+**Edge cases**
+
+- The date test accepts any text the format guesser recognizes, which includes a time without a date.
+- The numeric test strips every letter and symbol before converting, so a narration such as a word followed by one number counts as numeric, and so does a date written with slashes.
+
 **Formula**
 
 Date fraction = date hits ÷ count. Numeric fraction = accepted amounts ÷ count. Mean length = total length ÷ count.
 
-**Evidence** [bank_statement_import_log.py L685–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L685-L712) `guess_column_mapping_by_content`
+**Evidence** [bank_statement_import_log.py L685–712](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L685-L712) `guess_column_mapping_by_content`; [bank_statement_import_log.py L1069–1076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1069-L1076) `get_float_amount`; [data.py L2735–2749](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2735-L2749) `guess_date_format`; [bank_statement_import_log.py L1316–1316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1316-L1316) `reextract_pdf_table`
 
 **Tests cited** `TestBankStatementImportLog.test_headerless_content_mapping`
 
@@ -1333,7 +1479,7 @@ Date fraction = date hits ÷ count. Numeric fraction = accepted amounts ÷ count
 
 ### E-ACC-BANK-303 · Infer headerless roles
 
-`defaulting` · trigger `called-by:BankStatementImportLog.prepare_pdf_tables` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`defaulting` · trigger `called-by:BankStatementImportLog.prepare_pdf_tables, called-by:reextract_pdf_table` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Assign Date to the first populated column with date fraction at least 0.6. Count other populated columns with numeric fraction at least 0.6 as numeric. Only a single numeric candidate becomes Amount. Choose the first longest mean text column among remaining populated columns as Description. Emit every position with empty header, indexed variable and a skip target for unused columns.
 
@@ -1342,7 +1488,12 @@ Assign Date to the first populated column with date fraction at least 0.6. Count
 - The date threshold applies until the first date assignment.
 - Amount requires exactly one numeric candidate.
 
-**Evidence** [bank_statement_import_log.py L714–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L714-L746) `guess_column_mapping_by_content`
+**Edge cases**
+
+- A second date column written with slashes (for example a value date) converts to a number, so it is counted as numeric; together with one real amount column this gives two numeric candidates and no column is mapped to `Amount`.
+- `Withdrawal`, `Deposit` and `Balance` are never guessed from content.
+
+**Evidence** [bank_statement_import_log.py L714–746](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L714-L746) `guess_column_mapping_by_content`; [bank_statement_import_log.py L1069–1076](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1069-L1076) `get_float_amount`; [bank_statement_import_log.py L1316–1316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1316-L1316) `reextract_pdf_table`
 
 **Tests cited** `TestBankStatementImportLog.test_headerless_content_mapping`
 
@@ -1352,7 +1503,7 @@ Assign Date to the first populated column with date fraction at least 0.6. Count
 
 ### E-ACC-BANK-304 · Detect transaction rows
 
-`validation` · trigger `called-by:BankStatementImportLog.get_transaction_rows` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`validation` · trigger `called-by:BankStatementImportLog.get_transaction_rows, called-by:build_table_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Start immediately after the zero-based header, treating null or minus one as no header. A missing mapping or index beyond row width returns null. Require a truthy date string or datetime converted to year-month-day for detection and a recognized date pattern. Among amount, withdrawal and deposit require at least one truthy raw and one truthy parsed value. Skip failures including all-zero flows.
 
@@ -1360,7 +1511,13 @@ Start immediately after the zero-based header, treating null or minus one as no 
 
 - The row is after the header, has a recognizable date and passes both amount checks.
 
-**Evidence** [bank_statement_import_log.py L749–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L749-L800) `extract_transaction_rows`; [bank_statement_import_log.py L761–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L761-L765) `extract_transaction_rows.cell`
+**Edge cases**
+
+- A date cell that is neither text nor a datetime, such as a spreadsheet serial number, causes the row to be skipped.
+- A row whose only amounts are zero is skipped; rows such as opening-balance or total lines without a recognizable date are skipped silently.
+- With no column mapped to `Date`, no row is accepted.
+
+**Evidence** [bank_statement_import_log.py L749–800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L749-L800) `extract_transaction_rows`; [bank_statement_import_log.py L761–765](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L761-L765) `extract_transaction_rows.cell`; [bank_statement_import_log.py L915–916](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L915-L916) `build_table_transactions`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_pdf_junk_table_excluded`, `TestBankStatementImportLog.test_csv_update_column_mapping`
 
@@ -1410,19 +1567,29 @@ Trim the input and take the first parsable format. First try day slash abbreviat
 
 ### E-ACC-BANK-307 · Numeric statement parser
 
-`calculation` · trigger `called-by:extract_transaction_rows` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `called-by:extract_transaction_rows, called-by:compute_final_transactions, called-by:BankStatementImportLog.set_closing_balance, called-by:BankStatementImportLog.set_pdf_summary, called-by:guess_column_mapping_by_content` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Falsy input including numeric zero returns null. Lowercase text and remove commas, spaces, cr and dr, then discard everything except digits, minus signs and decimal points. Convert the result or other truthy numeric input to floating point. A conversion value error yields null. Textual zero can therefore return zero.
+`get_float_amount` converts a statement cell to a number. An empty value, including numeric zero, gives null. For text it lower-cases, removes commas, spaces and the letters cr and dr, then deletes every character that is not a digit, a minus sign or a decimal point, and converts the rest; if that fails the result is null. A number is converted to floating point; for other input only a value error is turned into null. The text 0 gives zero rather than null.
 
 **Conditions**
 
 - Only truthy inputs reach conversion.
 
+**Edge cases**
+
+- A currency prefix that ends in a period, such as `Rs.`, keeps that period, so a whole-rupee amount is read as a decimal fraction, and an amount that also has its own decimal point is read as null.
+- Amounts negated by parentheses lose the negative sign, and a `Dr` marker does not make the number negative.
+- A date or time value in an amount column raises an error rather than giving null.
+
+**Porting notes**
+
+- No decimal precision or rounding is applied, and the period is always taken as the decimal separator.
+
 **Formula**
 
 Parsed amount = floating value of the remaining signed decimal text or numeric input.
 
-**Evidence** [bank_statement_import_log.py L1065–1085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1065-L1085) `get_float_amount`
+**Evidence** [bank_statement_import_log.py L1065–1085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1065-L1085) `get_float_amount`; [bank_statement_import_log.py L836–838](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L836-L838) `compute_final_transactions.parse_amount`; [bank_statement_import_log.py L319–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L319-L319) `BankStatementImportLog.set_closing_balance`
 
 **Tests cited** `TestBankStatementImportLog.test_amount_parser`
 
@@ -1432,7 +1599,7 @@ Parsed amount = floating value of the remaining signed decimal text or numeric i
 
 ### E-ACC-BANK-308 · Validate amount direction marker
 
-`validation` · trigger `called-by:get_file_properties` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`validation` · trigger `called-by:get_file_properties, called-by:compute_final_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Only strings can carry a case-insensitive cr or dr marker. Accept a prefix after optional whitespace when the following character is not an ASCII letter, or a suffix at a word boundary preceded by start, whitespace, digit, period or closing parenthesis, with optional final period and whitespace. Remove just the matched letters for checking. Require at least one digit and at most three alphabetic characters in the remainder. Return lowercase marker or null.
 
@@ -1440,7 +1607,7 @@ Only strings can carry a case-insensitive cr or dr marker. Accept a prefix after
 
 - A marker occurs at an eligible edge and the remainder passes digit and letter checks.
 
-**Evidence** [bank_statement_import_log.py L1095–1122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1095-L1122) `get_amount_cr_dr_marker`; [bank_statement_import_log.py L1092–1092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1092-L1092) `<module>`
+**Evidence** [bank_statement_import_log.py L1095–1122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1095-L1122) `get_amount_cr_dr_marker`; [bank_statement_import_log.py L1092–1092](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1092-L1092) `<module>`; [bank_statement_import_log.py L832–832](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L832-L832) `compute_final_transactions`; [bank_statement_import_log.py L1170–1172](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1170-L1172) `get_file_properties`
 
 **Tests cited** `TestBankStatementImportLog.test_amount_cr_dr_marker`, `TestBankStatementImportLog.test_leading_cr_dr_markers`
 
@@ -1450,7 +1617,7 @@ Only strings can carry a case-insensitive cr or dr marker. Accept a prefix after
 
 ### E-ACC-BANK-309 · Vote on formats
 
-`calculation` · trigger `called-by:BankStatementImportLog.recompute_properties` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `called-by:BankStatementImportLog.recompute_properties, called-by:build_table_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Count each truthy date format starting with a zero vote for day/month/four-digit year. For amounts a truthy raw withdrawal or deposit votes separate columns and ends that row. Otherwise ignore absent amount. Vote first for a validated amount marker, then for a trimmed lowercased direction containing deposit or withdrawal, then exactly c or d, then containing cr, dr or debit, otherwise signed amount.
 
@@ -1459,11 +1626,16 @@ Count each truthy date format starting with a zero vote for day/month/four-digit
 - A truthy separate value or amount is needed for an amount vote.
 - The first applicable mode wins within each row.
 
+**Edge cases**
+
+- A separate-column cell holding zero written as text is truthy, so the row votes for separate columns.
+- The counts decide one date format and one amount format for the whole statement (for PDF, for each table).
+
 **Formula**
 
 Winning frequency = maximum occurrence count for each format family.
 
-**Evidence** [bank_statement_import_log.py L1125–1184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1125-L1184) `get_file_properties`
+**Evidence** [bank_statement_import_log.py L1125–1184](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1125-L1184) `get_file_properties`; [bank_statement_import_log.py L918–918](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L918-L918) `build_table_transactions`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_sparsely_marked_cr_dr_amount_column`, `TestBankStatementImportLog.test_deposit_withdrawal_type_column`, `TestBankStatementImportLog.test_unrecognised_type_column_falls_back_to_signed_amount`, `TestBankStatementImportLog.test_blank_transaction_type_cell`
 
@@ -1480,6 +1652,11 @@ For date ties prefer the seeded day/month/four-digit year then first seen. Amoun
 **Conditions**
 
 - The marker override applies only to a signed winner when an embedded marker occurred.
+
+**Edge cases**
+
+- With no rows the result is the day/month/four-digit-year format and the signed-amount mode.
+- Rows read as day-first and rows read as month-first can occur in one statement; only the winning format is used afterwards.
 
 **Evidence** [bank_statement_import_log.py L1132–1145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1132-L1145) `get_file_properties`; [bank_statement_import_log.py L1183–1198](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1183-L1198) `get_file_properties`
 
@@ -1558,7 +1735,7 @@ Selected amount = absolute parsed amount or zero. The other side is zero.
 
 ### E-ACC-BANK-314 · Finalize rows
 
-`state` · trigger `called-by:BankStatementImportLog.get_final_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`state` · trigger `called-by:BankStatementImportLog.get_final_transactions, called-by:build_table_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Preserve input order and row fields. Replace dates with year-month-day using datetime formatting directly or parsing text with the chosen format first. Overwrite withdrawal and deposit with the split amounts.
 
@@ -1566,7 +1743,11 @@ Preserve input order and row fields. Replace dates with year-month-day using dat
 
 - Each detected row is processed.
 
-**Evidence** [bank_statement_import_log.py L883–901](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L883-L901) `compute_final_transactions`
+**Edge cases**
+
+- A text date that does not match the single chosen format raises a parsing error that is not caught, so the whole insert, preview or import fails.
+
+**Evidence** [bank_statement_import_log.py L883–901](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L883-L901) `compute_final_transactions`; [bank_statement_import_log.py L919–919](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L919-L919) `build_table_transactions`
 
 **Tests cited** `TestBankStatementImportLog.test_sample_statement_import_log`, `TestBankStatementImportLog.test_sparsely_marked_cr_dr_amount_column`, `TestBankStatementImportLog.test_deposit_withdrawal_type_column`
 
@@ -1576,7 +1757,7 @@ Preserve input order and row fields. Replace dates with year-month-day using dat
 
 ### E-ACC-BANK-315 · PDF union
 
-`calculation` · trigger `called-by:get_statement_details` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `called-by:get_statement_details, called-by:BankStatementImportLog.insert_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Treat missing PDF table data as an empty list, decode strings as JSON and accept already decoded tables. Rebuild each included table and append its transactions in table order without sorting or deduplication. Missing inclusion flags mean included.
 
@@ -1584,11 +1765,16 @@ Treat missing PDF table data as an empty list, decode strings as JSON and accept
 
 - Explicitly excluded tables contribute nothing.
 
+**Edge cases**
+
+- Each table is converted with its own date and amount format.
+- Rows repeated across tables, such as a carried-forward line that parses as a transaction, are imported each time.
+
 **Formula**
 
 Final sequence = concatenation of included table results.
 
-**Evidence** [bank_statement_import_log.py L334–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L334-L340) `BankStatementImportLog.get_pdf_tables`; [bank_statement_import_log.py L416–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L416-L424) `BankStatementImportLog.get_pdf_final_transactions`
+**Evidence** [bank_statement_import_log.py L334–340](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L334-L340) `BankStatementImportLog.get_pdf_tables`; [bank_statement_import_log.py L416–424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L416-L424) `BankStatementImportLog.get_pdf_final_transactions`; [bank_statement_import_log.py L511–512](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L511-L512) `BankStatementImportLog.insert_transactions`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_multi_page_kept_separate_and_unioned`, `TestBankStatementImportLog.test_pdf_full_lifecycle`
 
@@ -1658,7 +1844,7 @@ Once a PDF import log has its permanent name, the system attaches pending page i
 
 ### E-ACC-BANK-319 · PDF summary formats
 
-`calculation` · trigger `called-by:BankStatementImportLog.before_insert` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `before_insert, called-by:BankStatementImportLog.apply_pdf_tables` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Concatenate rebuilt transactions from included tables, defaulting missing inclusion flags to true. Use the first nonempty table’s formats while the date format is unset. Fall back to day/month/four-digit year and separate amount columns. Count all final rows.
 
@@ -1666,11 +1852,16 @@ Concatenate rebuilt transactions from included tables, defaulting missing inclus
 
 - Excluded tables do not contribute and only a nonempty table seeds formats.
 
+**Edge cases**
+
+- With no included transaction the summary defaults to separate withdrawal and deposit columns, unlike the grid path, which defaults to signed amounts ([E-ACC-BANK-310](/kb/rules/e-acc-bank-3/#e-acc-bank-310)).
+- The summary does not set the header index or the transaction row indices.
+
 **Formula**
 
 Count = combined final row count.
 
-**Evidence** [bank_statement_import_log.py L426–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L426-L442) `BankStatementImportLog.set_pdf_summary`
+**Evidence** [bank_statement_import_log.py L426–442](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L426-L442) `BankStatementImportLog.set_pdf_summary`; [bank_statement_import_log.py L484–485](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L484-L485) `BankStatementImportLog.apply_pdf_tables`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_multi_page_kept_separate_and_unioned`, `TestBankStatementImportLog.test_pdf_full_lifecycle`, `TestBankStatementImportLog.test_pdf_reextract_changed_bbox_updates_rows_and_transactions`
 
@@ -1680,7 +1871,7 @@ Count = combined final row count.
 
 ### E-ACC-BANK-320 · PDF totals and dates
 
-`calculation` · trigger `called-by:BankStatementImportLog.before_insert` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `before_insert, called-by:BankStatementImportLog.apply_pdf_tables` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Add each positive withdrawal to debits and each positive deposit to credits and count them separately. Among dated rows keep the minimum and maximum days and take the numeric balance from the last row on the maximum day. Leave missing endpoints null. Return the combined transactions.
 
@@ -1689,11 +1880,16 @@ Add each positive withdrawal to debits and each positive deposit to credits and 
 - Only positive amounts enter totals.
 - Only dated rows affect dates and closing balance.
 
+**Edge cases**
+
+- The balance is taken from the last row, in table and row order, among those on the latest day.
+- A missing closing balance is saved as zero; the dates stay empty when no included row is dated (see [E-ACC-BANK-325](/kb/rules/e-acc-bank-3/#e-acc-bank-325)).
+
 **Formula**
 
 Each total = sum of positive values on its side. Each count = number of positive values on that side.
 
-**Evidence** [bank_statement_import_log.py L444–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L444-L477) `BankStatementImportLog.set_pdf_summary`
+**Evidence** [bank_statement_import_log.py L444–477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L444-L477) `BankStatementImportLog.set_pdf_summary`; [bank_statement_import_log.py L484–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L484-L486) `BankStatementImportLog.apply_pdf_tables`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_full_lifecycle`, `TestBankStatementImportLog.test_pdf_reextract_changed_bbox_updates_rows_and_transactions`
 
@@ -1703,11 +1899,20 @@ Each total = sum of positive values on its side. Each count = number of positive
 
 ### E-ACC-BANK-321 · Save table changes
 
-`state` · trigger `called-by:update_pdf_tables` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`state` · trigger `called-by:update_pdf_tables, called-by:reextract_pdf_table, called-by:set_pdf_table_header` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-Serialize the supplied tables, recompute the log summary from those tables and save the log in that order.
+Table edits are persisted by storing the supplied list as `pdf_tables`, recomputing the log summary from it and saving the log, in that order. The save requires write permission on the log and runs the log validation again, which re-derives the currency and repeats the `Bank Transaction` permission and bank account checks.
 
-**Evidence** [bank_statement_import_log.py L479–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L479-L486) `BankStatementImportLog.apply_pdf_tables`
+**Refused when**
+
+- A user without write permission on the log is refused at the save.
+- Any failing log validation refuses the change ([E-ACC-BANK-288](/kb/rules/e-acc-bank-3/#e-acc-bank-288), [E-ACC-BANK-289](/kb/rules/e-acc-bank-3/#e-acc-bank-289)).
+
+**Porting notes**
+
+- The stored tables, including their rows, are whatever the caller supplies; later imports build transactions from these stored rows, not from the file.
+
+**Evidence** [bank_statement_import_log.py L479–486](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L479-L486) `BankStatementImportLog.apply_pdf_tables`; [document.py L836–846](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L836-L846) `Document._save`; [bank_statement_import_log.py L63–64](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L63-L64) `BankStatementImportLog.before_validate`; [bank_statement_import_log.py L70–98](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L70-L98) `BankStatementImportLog.validate`; [bank_statement_import_log.py L419–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L419-L422) `BankStatementImportLog.get_pdf_final_transactions`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_full_lifecycle`, `TestBankStatementImportLog.test_pdf_reextract_changed_bbox_updates_rows_and_transactions`, `TestBankStatementImportLog.test_pdf_set_table_header`
 
@@ -1742,19 +1947,33 @@ POST silently returns for a Completed log. Otherwise recheck company ownership a
 
 `state` · trigger `api:erpnext.accounts.doctype.bank_statement_import_log.bank_statement_import_log.BankStatementImportLog.insert_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-When the statement passes the import checks, the importer creates and submits a separate Bank Transaction for each final row. Each starts as Unreconciled. The insertion loop does not recover from individual row failures.
+The import creates one Bank Transaction for each final row, inserts it and submits it straight away, using the permissions of the current user. Each gets the row date, status Unreconciled, the log's bank account, the parsed withdrawal and deposit, description, reference number, transaction type, the currency of the bank account's ledger account and the bank account's company. A failing row is not caught, so the loop stops at the first error.
 
 **Conditions**
 
-- Final import passed its guards and produced rows.
+- The log is not Completed and the bank account is an enabled company account.
 
 **Steps**
 
-1. For each final row create and submit a Bank Transaction with initial Unreconciled status, date, account, withdrawal, deposit, description, reference, transaction type, ledger currency and account company.
-2. The creation payload omits fee and counterparty fields.
-3. No conflict check or per-row exception recovery occurs in this loop.
+1. For each final row, build the Bank Transaction, insert it, submit it and publish progress.
 
-**Evidence** [bank_statement_import_log.py L520–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L520-L538) `BankStatementImportLog.insert_transactions`
+**Refused when**
+
+- A bank account that is not a company account is refused with a prompt to select a company account.
+- A disabled bank account is refused with a prompt to enable it.
+- Any insert or submit refusal of the Bank Transaction, such as a permission or validation failure, ends the import.
+
+**Edge cases**
+
+- Mapped included fee, excluded fee and counterparty columns are extracted but not copied to the Bank Transaction.
+- There is no duplicate or overlap check: importing the same statement in a second log creates the transactions again.
+
+**Porting notes**
+
+- The loop runs inside the web request with no intermediate commit, so an uncaught error relies on the request transaction to roll back all earlier rows.
+- The status given here is recalculated by the Bank Transaction life cycle ([E-ACC-BANK-137](/kb/rules/e-acc-bank-2/#e-acc-bank-137)).
+
+**Evidence** [bank_statement_import_log.py L493–510](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L493-L510) `BankStatementImportLog.insert_transactions`; [bank_statement_import_log.py L520–538](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L520-L538) `BankStatementImportLog.insert_transactions`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_full_lifecycle`
 
@@ -1773,11 +1992,15 @@ After each submission publish progress scoped to the log with current and total 
 - Per-row events follow successful submissions.
 - The final event follows normal loop completion.
 
+**Porting notes**
+
+- Progress is published at the time of the call, not after commit, so a client can see progress for rows that are later rolled back.
+
 **Formula**
 
 Progress = nearest integer to current ÷ total × 100 with ties to even.
 
-**Evidence** [bank_statement_import_log.py L538–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L538-L560) `BankStatementImportLog.insert_transactions`
+**Evidence** [bank_statement_import_log.py L538–560](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L538-L560) `BankStatementImportLog.insert_transactions`; [__init__.py L30–38](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/realtime/__init__.py#L30-L38) `publish_realtime`; [__init__.py L80–90](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/realtime/__init__.py#L80-L90) `publish_realtime`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_full_lifecycle`
 
@@ -1789,23 +2012,37 @@ Progress = nearest integer to current ÷ total × 100 with ties to even.
 
 `state` · trigger `api:erpnext.accounts.doctype.bank_statement_import_log.bank_statement_import_log.BankStatementImportLog.insert_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
-After inserting the transactions, the importer records a closing balance only if both the amount and end date are available. A zero amount qualifies. Missing balance information does not prevent rule evaluation or completion of the log.
+After all rows are inserted, the importer writes a closing balance for the bank account on the statement `end_date` when `closing_balance` is not null and `end_date` is set, then requests rule evaluation, sets the log to Completed and saves it. In practice a missing balance is not null at this point: the field is a numeric database column, and a null value is converted to zero when the log is stored. A grid statement without a mapped or readable balance therefore records a balance of zero for its end date, replacing any balance already stored for that account and day.
 
 **Conditions**
 
-- Both balance and end day are required only for balance recording.
-- Insertion must reach completion.
+- Every transaction was inserted and submitted without error.
+- `closing_balance` is not null and `end_date` is set for the balance step only.
 
 **Steps**
 
-1. With a non-null closing balance including zero and an end date call the internal closing balance writer for the account and normalized end day.
-2. Regardless of balance, request ordinary rule evaluation, set Completed and save the log.
+1. Upsert the closing balance through the internal writer ([E-ACC-BANK-106](/kb/rules/e-acc-bank-1/#e-acc-bank-106) to [E-ACC-BANK-109](/kb/rules/e-acc-bank-1/#e-acc-bank-109)); the writer itself does not test write permission on the Bank Account, but the balance document is saved with the normal permission and validation rules.
+2. Request unforced rule evaluation: it requires write permission on Bank Transaction and queues one job under a fixed job id with duplicate suppression, whatever the automatic-rules setting is.
+3. Set the status to Completed and save the log, which requires write permission on the log and validates it again.
+
+**Refused when**
+
+- A balance rejected by the balance document, or missing permission to save it, stops the import.
+- A user without write permission on Bank Transaction is refused at the rule evaluation request.
+- Missing write permission on the log refuses the final save.
+
+**Edge cases**
+
+- A grid statement with no dated row has `end_date` set to the current date of the parse, so completing it records a balance for that day.
+- A PDF statement with no dated included row has no `end_date`, so no balance is written.
+- The balance may be zero legitimately; the code cannot distinguish that from a missing one.
 
 **Porting notes**
 
-- The evaluation enqueue precedes final save and has no explicit after-commit option.
+- The evaluation job is queued before the final save and without an after-commit option.
+- Keep a missing balance distinct from zero in a re-implementation only as a deliberate change of behaviour.
 
-**Evidence** [bank_statement_import_log.py L562–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L562-L572) `BankStatementImportLog.insert_transactions`
+**Evidence** [bank_statement_import_log.py L562–572](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L562-L572) `BankStatementImportLog.insert_transactions`; [document.py L2681–2682](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2681-L2682) `Document.get_valid_dict`; [schema.py L183–183](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/schema.py#L183-L183) `<module>`; [bank_statement_import_log.py L317–319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L317-L319) `BankStatementImportLog.set_closing_balance`; [bank_statement_import_log.py L473–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L473-L475) `BankStatementImportLog.set_pdf_summary`; [data.py L126–127](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L126-L127) `getdate`; [bank_account.py L226–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_account/bank_account.py#L226-L238) `_set_closing_balance_as_per_statement`; [bank_transaction_rule.py L259–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py#L259-L272) `run_rule_evaluation`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_full_lifecycle`
 
@@ -1815,7 +2052,7 @@ After inserting the transactions, the importer records a closing balance only if
 
 ### E-ACC-BANK-326 · Rebuild a PDF table
 
-`calculation` · trigger `called-by:BankStatementImportLog.get_pdf_final_transactions` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`calculation` · trigger `called-by:BankStatementImportLog.prepare_pdf_tables, called-by:BankStatementImportLog.set_pdf_summary, called-by:BankStatementImportLog.get_pdf_final_transactions, called-by:reextract_pdf_table, called-by:set_pdf_table_header` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Index each truthy non-skipped target by column position, with later duplicates winning. Extract rows using the table header, redetect formats and normalize the rows. Return the resulting transactions and both formats. Missing dates produce no accepted rows.
 
@@ -1827,7 +2064,7 @@ Index each truthy non-skipped target by column position, with later duplicates w
 
 The output is the formatted sequence of qualifying rows for this table.
 
-**Evidence** [bank_statement_import_log.py L904–920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L904-L920) `build_table_transactions`
+**Evidence** [bank_statement_import_log.py L904–920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L904-L920) `build_table_transactions`; [bank_statement_import_log.py L377–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L377-L377) `BankStatementImportLog.prepare_pdf_tables`; [bank_statement_import_log.py L435–435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L435-L435) `BankStatementImportLog.set_pdf_summary`; [bank_statement_import_log.py L422–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L422-L422) `BankStatementImportLog.get_pdf_final_transactions`; [bank_statement_import_log.py L1318–1318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1318-L1318) `reextract_pdf_table`; [bank_statement_import_log.py L1359–1359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1359-L1359) `set_pdf_table_header`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_multi_page_kept_separate_and_unioned`, `TestBankStatementImportLog.test_pdf_junk_table_excluded`, `TestBankStatementImportLog.test_pdf_table_without_description_still_importable`
 
@@ -1855,7 +2092,7 @@ Initially select a PDF table only if it produced transactions and has a Descript
 
 ### E-ACC-BANK-328 · Normalize PDF cells
 
-`defaulting` · trigger `called-by:extract_pdf_tables` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
+`defaulting` · trigger `called-by:extract_pdf_tables, called-by:extract_table_in_bbox` · applies to Bank Statement Import Log, Bank Statement Import Log Column Map · confidence high
 
 Turn null into an empty string. Otherwise convert to text, replace each newline by a space and trim both ends.
 
@@ -1863,7 +2100,7 @@ Turn null into an empty string. Otherwise convert to text, replace each newline 
 
 - Null cells bypass string conversion.
 
-**Evidence** [bank_statement_import_log.py L943–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L943-L947) `_clean_cell`
+**Evidence** [bank_statement_import_log.py L943–947](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L943-L947) `_clean_cell`; [bank_statement_import_log.py L1040–1040](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1040-L1040) `extract_table_in_bbox`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_multi_page_kept_separate_and_unioned`
 
@@ -1936,13 +2173,18 @@ Use the one-based page and top-left PDF point coordinates. Clamp left and top in
 
 **Edge cases**
 
-- A start on a far page edge can push the opposite edge beyond the page.
+- A start on the far page edge can push the opposite edge beyond the page.
+- The page number is not range-checked: a number past the last page raises an error, and zero selects the last page.
+
+**Porting notes**
+
+- Unlike the first extraction, this step does not turn a wrong password or a missing library into a specific message.
 
 **Formula**
 
 Right = max(left + 1, min(requested right, width)). Bottom = max(top + 1, min(requested bottom, height)).
 
-**Evidence** [bank_statement_import_log.py L1018–1041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1018-L1041) `extract_table_in_bbox`
+**Evidence** [bank_statement_import_log.py L1018–1041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1018-L1041) `extract_table_in_bbox`; [bank_statement_import_log.py L1292–1297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1292-L1297) `reextract_pdf_table`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_reextract_table_from_bbox`, `TestBankStatementImportLog.test_pdf_reextract_changed_bbox_updates_rows_and_transactions`
 
@@ -2003,6 +2245,14 @@ List all submitted transactions on the bank account between both statement dates
 **Conditions**
 
 - The account matches, the parent is submitted and the date is in range.
+
+**Edge cases**
+
+- Transactions already created by this same log are listed too.
+
+**Porting notes**
+
+- The query applies no record-level permission filtering; access is governed by the read check on the statement log made by the caller.
 
 **Evidence** [bank_statement_import_log.py L1400–1416](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1400-L1416) `check_for_conflicts`
 
@@ -2075,7 +2325,12 @@ Compare maximum old and new row widths, defaulting empty widths to zero. Preserv
 - A page and index match is required for changes.
 - Changed width or missing mapping triggers detection.
 
-**Evidence** [bank_statement_import_log.py L1299–1323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1299-L1323) `reextract_pdf_table`
+**Edge cases**
+
+- When the column count is unchanged the old header row index is kept together with the mapping, even if the new region has its header elsewhere or none; the rows up to that index are then not read.
+- When no stored table matches the page and table index, the extracted rows are discarded and the summary is still recomputed and saved.
+
+**Evidence** [bank_statement_import_log.py L1299–1323](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L1299-L1323) `reextract_pdf_table`; [bank_statement_import_log.py L771–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py#L771-L771) `extract_transaction_rows`
 
 **Tests cited** `TestBankStatementImportLog.test_pdf_reextract_table_from_bbox`, `TestBankStatementImportLog.test_pdf_reextract_changed_bbox_updates_rows_and_transactions`
 
@@ -2209,6 +2464,10 @@ Use zero padding, configured cheque width and height and absolute top and left o
 
 - Cheque Print Template `cheque_size` controls offset and `message_to_show` supplies marking text.
 
+**Edge cases**
+
+- The account number and payee text pass through the escape filter; the party name and company are inserted without it.
+
 **Evidence** [cheque_print_template.py L71–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L71-L111) `create_or_update_cheque_print_format`; [cheque_print_template.py L121–147](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L121-L147) `create_or_update_cheque_print_format`
 
 **Tests cited** `TestChequePrintTemplate.test_generated_print_format_ownership`
@@ -2254,7 +2513,11 @@ Require a generated-format flag and a Payment Entry target. With a stored creati
 
 - An existing format failing any ownership requirement must be renamed before generation can proceed.
 
-**Evidence** [cheque_print_template.py L149–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L149-L171) `create_or_update_cheque_print_format`
+**Edge cases**
+
+- A format recognized by its creation time is regenerated even if its markup was edited by hand, so those edits are lost.
+
+**Evidence** [cheque_print_template.py L149–171](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L149-L171) `create_or_update_cheque_print_format`; [cheque_print_template.py L173–174](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L173-L174) `create_or_update_cheque_print_format`
 
 **Tests cited** `TestChequePrintTemplate.test_generated_print_format_ownership`, `TestChequePrintTemplate.test_print_format_identity_permissions`
 
@@ -2277,7 +2540,7 @@ Treat absent HTML as empty. Remove at most the first generator-shaped payee span
 
 1. Look for a span with a double-quoted style attribute. The top and left declarations use centimeter values with no space after the colon, a trailing semicolon each and a single space between declarations.
 2. Require a newline and three tabs before the bottom and top border declarations, in that order. Both borders are solid and one pixel thick. Only the bottom declaration has a space after its colon. The declarations touch at the separating semicolon.
-3. Require a width of two centimeters, centered text and absolute positioning, in that order. Each declaration starts after a semicolon and a space. Only the positioning value has a leading space. The style ends with a semicolon.
+3. Require a width of two centimeters, centered text and absolute positioning, in that order, separated as in the generator: the width follows a semicolon and a space, the text alignment follows a semicolon directly, and the positioning follows a semicolon and a space. The text alignment and positioning values have a space after the colon, the width does not. The style ends with a semicolon.
 4. Require a newline and four tabs before the message and a newline and two tabs before the closing span. Remove only the first match. A supplied nonempty message is matched literally.
 5. For a recognized dimension allow zero or one space after the colon and replace the number and its optional leading space with zero, retaining the centimeter unit. Then normalize whitespace and remove whitespace between adjacent tags.
 
@@ -2348,7 +2611,11 @@ Only System Manager may inspect matching nonstandard custom Jinja Payment Entry 
 
 - Missing System Manager rights block the legacy update.
 
-**Evidence** [cheque_print_template.py L220–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L220-L254) `update_existing_cheque_print_formats`; [patches.txt L544–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches.txt#L544-L544) `<module>`
+**Edge cases**
+
+- Formats are selected by sharing a name with a template and by the format flags; the template's `has_print_format` flag is not consulted.
+
+**Evidence** [cheque_print_template.py L220–254](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L220-L254) `update_existing_cheque_print_formats`; [patches.txt L544–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/patches.txt#L544-L544) `<module>`; [cheque_print_template.py L176–180](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py#L176-L180) `create_or_update_cheque_print_format`
 
 ---
 
@@ -2358,7 +2625,7 @@ Only System Manager may inspect matching nonstandard custom Jinja Payment Entry 
 
 `state` · trigger `called-by:patches.txt` · applies to Cheque Print Template · confidence high
 
-Compare captured text against the saved message or fallback translations and their escaped JSON forms. Log an item for manual review and preserve HTML when the match is missing or ambiguous. Skip already escaped matches. For a recognized raw match replace only the captured text with the escaped expression and save.
+For each selected format the captured payee text is compared with the saved template message, or with each fallback translation, both as raw text and in its escaped expression form. When nothing was captured or none of these equals it, an error log asking for manual review is written and the HTML is preserved. Text already in escaped form is left alone; a raw match is replaced by the escaped expression and the format is saved with normal permission rules.
 
 **Conditions**
 
@@ -2380,6 +2647,12 @@ For saved templates show a centimeter-positioned mock cheque with optional scann
 
 - The template is saved.
 - A scan enables the background and the role gates the action.
+
+**Edge cases**
+
+- Empty payee text falls back to a default account-payee label, and the label shows only when `is_account_payable` is set.
+- The preview shows the current date and sample labels for account number, payer name, amount in words and signatory, in a box sized by `cheque_width` and `cheque_height` in centimetres.
+- The preview template uses no paper-size or starting-offset setting.
 
 **Evidence** [cheque_print_template.js L6–66](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js#L6-L66) `<module>`
 
@@ -2429,41 +2702,70 @@ Currency exchange settings always receive the provider defaults before validatio
 
 <a id="e-acc-bank-354"></a>
 
-### E-ACC-BANK-354 · Conversion provider defaults
+### E-ACC-BANK-354 · Preset for exchangerate.host
 
 `defaulting` · trigger `validate` · applies to Currency Exchange Settings, Currency Exchange Settings Details, Currency Exchange Settings Result · confidence high
 
-For exchangerate.host require the access key before replacing both tables. Resolve the endpoint, set the single result key to result and add parameters for access key, unit amount, transaction date, source and target using keys `access_key`, amount, date, from and to respectively.
+When `service_provider` is exchangerate.host, the settings require an `access_key` and then rebuild the request configuration. Both child tables, `result_key` and `req_params`, are emptied and `api_endpoint` is taken from `get_api_endpoint` using the `use_http` choice. The single result key is `result`. The request parameters are `access_key` with the stored key, `amount` with the text 1, `date` with the placeholder `{transaction_date}`, `from` with `{from_currency}` and `to` with `{to_currency}`.
 
 **Conditions**
 
-- The provider is exchangerate.host.
+- `service_provider` equals exchangerate.host.
+- The preset is built each time the method runs, so hand edits to the endpoint or to either table are replaced.
+
+**Steps**
+
+1. Refuse when `access_key` is empty, before anything is changed.
+2. Empty `result_key` and `req_params`.
+3. Set `api_endpoint` for the provider and protocol.
+4. Append the result key and then the five parameters in the order access key, amount, date, from, to.
 
 **Settings**
 
-- Currency Exchange Settings `access_key` supplies provider authorization.
+- Currency Exchange Settings `access_key` supplies the provider authorization.
+- Currency Exchange Settings `use_http` switches the preset endpoint to plain HTTP.
 
 **Refused when**
 
-- An absent key prevents saving and identifies the provider.
+- An empty `access_key` stops the save, and the user is told that an access key is required for the named service provider.
+
+**Edge cases**
+
+- The `access_key` value is stored as a parameter value and later treated as a text template ([E-ACC-BANK-428](/kb/rules/e-acc-bank-4/#e-acc-bank-428)), so a key containing braces would break the request.
 
 **Evidence** [currency_exchange_settings.py L53–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L53-L71) `CurrencyExchangeSettings.set_parameters_and_result`
+
+**Tests cited** `TestCurrencyExchange.test_exchange_rate_via_exchangerate_host`
 
 ---
 
 <a id="e-acc-bank-355"></a>
 
-### E-ACC-BANK-355 · Frankfurter parameters
+### E-ACC-BANK-355 · Preset for the older Frankfurter endpoints
 
-`defaulting` · trigger `validate` · applies to Currency Exchange Settings, Currency Exchange Settings Details, Currency Exchange Settings Result · confidence high
+`defaulting` · trigger `validate, and the data patches that call set_parameters_and_result (E-ACC-BANK-427)` · applies to Currency Exchange Settings, Currency Exchange Settings Details, Currency Exchange Settings Result · confidence high
 
-For frankfurter.dev or frankfurter.app reset both tables and use base for the source and symbols for the target. Traverse rates then target currency. For frankfurter.dev version two reset both, send date and read rate directly. Each preset refreshes its endpoint. Unrecognized providers retain their configuration.
+When `service_provider` is frankfurter.dev or frankfurter.app, both child tables are emptied and `api_endpoint` is taken from `get_api_endpoint` using the `use_http` choice. The result path has two keys in this order: `rates`, then the placeholder `{to_currency}`. Two request parameters are set: `base` with `{from_currency}` and `symbols` with `{to_currency}`. No date parameter is added for these two providers, and no access key is required.
 
 **Conditions**
 
-- One of the recognized Frankfurter identifiers is selected.
+- `service_provider` is one of frankfurter.dev and frankfurter.app.
 
-**Evidence** [currency_exchange_settings.py L72–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L72-L88) `CurrencyExchangeSettings.set_parameters_and_result`
+**Settings**
+
+- Currency Exchange Settings `use_http` switches the preset endpoint to plain HTTP.
+
+**Refused when**
+
+- A stored provider value that is not among the options of the `service_provider` field is refused on save, listing the allowed values.
+
+**Edge cases**
+
+- The value frankfurter.app is not one of the selectable options. The framework option check runs after the `validate` step, so an ordinary save of that value is refused even though a preset exists for it.
+
+**Evidence** [currency_exchange_settings.py L72–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L72-L80) `CurrencyExchangeSettings.set_parameters_and_result`; [currency_exchange_settings.json L78–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.json#L78-L84) `<module>`; [document.py L3262–3290](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3262-L3290) `Document._validate_selects`; [document.py L846–849](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L846-L849) `Document._save`
+
+**Tests cited** `TestCurrencyExchange.test_exchange_rate_via_exchangerate_host`
 
 ---
 
@@ -2489,47 +2791,64 @@ Return null for absent or unknown providers. Use api.exchangerate.host/convert f
 
 <a id="e-acc-bank-357"></a>
 
-### E-ACC-BANK-357 · Test provider request
+### E-ACC-BANK-357 · Test request built from the settings
 
 `validation` · trigger `validate` · applies to Currency Exchange Settings, Currency Exchange Settings Details, Currency Exchange Settings Result · confidence high
 
-Format each parameter value and endpoint with today’s date, USD source and INR target. Later equal parameter keys overwrite earlier ones. Issue a GET, check HTTP status and decode JSON. Return response and decoded value.
+Outside tests, installation and the setup wizard, every save sends one live sample request. Each row of `req_params` becomes a query parameter, and its value is filled as a template with today as `transaction_date`, USD as `from_currency` and INR as `to_currency`; `api_endpoint` is filled the same way. Parameter names are used as typed, and a later row with the same `key` replaces an earlier one. The request is an HTTP GET with a timeout taken from the site configuration, or 10 seconds when that value is empty. The response and its decoded JSON body are passed to the result check ([E-ACC-BANK-358](/kb/rules/e-acc-bank-3/#e-acc-bank-358)).
 
 **Conditions**
 
-- The live settings check runs outside bypass contexts.
+- None of the flags for tests, installation or the setup wizard is set ([E-ACC-BANK-353](/kb/rules/e-acc-bank-3/#e-acc-bank-353)).
+- The check does not look at the `disabled` flag.
+
+**Steps**
+
+1. Build the parameters from `req_params`.
+2. Fill the endpoint template.
+3. Send the GET request with the timeout.
+4. Check the HTTP status and decode the body as JSON ([E-ACC-BANK-428](/kb/rules/e-acc-bank-4/#e-acc-bank-428)).
 
 **Settings**
 
-- Site `currency_exchange_request_timeout` uses 10 seconds when falsy.
+- The site configuration value `currency_exchange_request_timeout` sets the timeout in seconds; 10 is used when it is empty.
 
 **Refused when**
 
-- A request exception during the GET is reported with its cause.
-- A failing status or invalid JSON propagates outside that handler.
+- When the request itself fails, for example on a connection error or timeout, the save is stopped with a message made of the word Error and the text of the failure.
 
-**Evidence** [currency_exchange_settings.py L90–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L90-L111) `CurrencyExchangeSettings.validate_parameters`
+**Porting notes**
+
+- The call to the outside service is made synchronously inside the save request.
+- The text of a failed request is shown to the user unchanged; it may include the request address and therefore the access key. This depends on the HTTP library and was not run.
+
+**Evidence** [currency_exchange_settings.py L38–43](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L38-L43) `CurrencyExchangeSettings.validate`; [currency_exchange_settings.py L90–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L90-L111) `CurrencyExchangeSettings.validate_parameters`
 
 ---
 
 <a id="e-acc-bank-358"></a>
 
-### E-ACC-BANK-358 · Test response path
+### E-ACC-BANK-358 · Test response path and rate check
 
 `validation` · trigger `validate` · applies to Currency Exchange Settings, Currency Exchange Settings Details, Currency Exchange Settings Result · confidence high
 
-Starting at the decoded value, index successive keys formatted with today, USD and INR. Require a strictly positive finite integer or float excluding booleans and numeric strings. Only after success set the stored URL to the actual response URL.
+The check starts with the decoded response and follows the rows of `result_key` in their stored order, each time taking the entry named by the row `key` after filling it as a template with today, USD and INR. The key is always used as text, so a path cannot step into a list by position. The value reached must be an integer or a decimal number, not a boolean, finite and strictly greater than zero; a number sent as text is rejected. The sample rate is only tested: it is not rounded, converted or stored.
 
 **Conditions**
 
-- The sample request yielded a decoded response.
+- The sample request returned a decoded response ([E-ACC-BANK-357](/kb/rules/e-acc-bank-3/#e-acc-bank-357)).
 
 **Refused when**
 
-- A path traversal failure reports an invalid key and response text.
-- Boolean, nonnumeric, nonfinite and nonpositive results are rejected as invalid rates.
+- Any failure while following the path, such as a missing key, a list in the way or a bad template, stops the save with an invalid result key message followed by the raw response text.
+- A boolean, a non-number, a non-finite value, zero or a negative value stops the save with a message that the returned rate must be a positive finite number.
 
-**Evidence** [currency_exchange_settings.py L113–124](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L113-L124) `CurrencyExchangeSettings.validate_result`
+**Edge cases**
+
+- With no `result_key` rows the whole decoded body is tested, so a body that is an object is refused by the number check before the mandatory field check is reached.
+- The live lookup used by transactions converts the value to a number first, so it accepts a numeric text that this save check rejects.
+
+**Evidence** [currency_exchange_settings.py L113–122](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.py#L113-L122) `CurrencyExchangeSettings.validate_result`; [utils.py L181–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/utils.py#L181-L187) `get_exchange_rate`
 
 ---
 

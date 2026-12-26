@@ -32,13 +32,11 @@
  "doctypes": 8,
  "doctypes_unmentioned": [],
  "disposition_share_pct": 0.0,
- "citations": 1240,
+ "citations": 1241,
  "verifier_version": 2,
- "errors": 1,
+ "errors": 0,
  "warnings": [],
- "error_list": [
-  "I-GSTR3B-ISD-129: its cited lines contain 1 refusal sites but 'errors' lists 0; list each refusal, or split the rule"
- ],
+ "error_list": [],
  "uncovered_defs": [],
  "uncovered_throws": []
 }

@@ -64,7 +64,7 @@ The following field definitions apply to Campaign Item. The Link field `campaign
 
 `data-model` · trigger `validate` · applies to Coupon Code · confidence high
 
-Coupon Code is an independent document, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own. The declared name comes from `coupon_name`.
+Coupon Code is an independent document, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own. The declared name comes from `coupon_name`. The form title shows `coupon_name`.
 
 **Evidence** [coupon_code.py L11–32](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.py#L11-L32) `<module>`; [coupon_code.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.json#L1-L136) `<module>`; [coupon_code.json L137–200](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/coupon_code/coupon_code.json#L137-L200) `<module>`
 
@@ -137,7 +137,7 @@ The following field definitions apply to Coupon Code. The Link field `amended_fr
 
 `data-model` · trigger `validate` · applies to Item Tax Template · confidence high
 
-Item Tax Template is an independent document, renameable, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own.
+Item Tax Template is an independent document, renameable, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own. The form title shows `title`, and templates appear in global search.
 
 **Evidence** [item_tax_template.py L10–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_tax_template/item_tax_template.py#L10-L27) `<module>`; [item_tax_template.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_tax_template/item_tax_template.json#L1-L136) `<module>`; [item_tax_template.json L137–157](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/item_tax_template/item_tax_template.json#L137-L157) `<module>`
 
@@ -205,7 +205,7 @@ The following field definitions apply to Item Tax Template Detail. The Link fiel
 
 `data-model` · trigger `validate` · applies to Loyalty Point Entry · confidence high
 
-Loyalty Point Entry is an independent document, tracked for changes. Its definition has no submission lifecycle of its own.
+Loyalty Point Entry is an independent document, tracked for changes. Its definition has no submission lifecycle of its own. The definition sets `in_create`, which stops users from creating entries in the desk. The form title shows `customer`, and quick entry is enabled.
 
 **Evidence** [loyalty_point_entry.py L12–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.py#L12-L33) `<module>`; [loyalty_point_entry.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.json#L1-L136) `<module>`; [loyalty_point_entry.json L135–141](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_point_entry/loyalty_point_entry.json#L135-L141) `<module>`
 
@@ -295,7 +295,7 @@ The following field definitions apply to Loyalty Point Entry Redemption. The Dat
 
 `data-model` · trigger `validate` · applies to Loyalty Program · confidence high
 
-Loyalty Program is an independent document, tracked for changes. Its definition has no submission lifecycle of its own. The declared name comes from `loyalty_program_name`.
+Loyalty Program is an independent document, tracked for changes. Its definition has no submission lifecycle of its own. The declared name comes from `loyalty_program_name`. Quick entry is enabled.
 
 **Evidence** [loyalty_program.py L12–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.py#L12-L38) `<module>`; [loyalty_program.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.json#L1-L136) `<module>`; [loyalty_program.json L137–192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/loyalty_program/loyalty_program.json#L137-L192) `<module>`
 
@@ -383,7 +383,7 @@ The following field definitions apply to Loyalty Program Collection. The Data fi
 
 `data-model` · trigger `validate` · applies to Pricing Rule · confidence high
 
-Pricing Rule is an independent document, renameable, enabled for import. Its definition has no submission lifecycle of its own. The selected naming series (`naming_series`) supplies the name.
+Pricing Rule is an independent document, renameable, enabled for import. Its definition has no submission lifecycle of its own. The selected naming series (`naming_series`) supplies the name. The form title shows `title`, and rules appear in global search.
 
 **Evidence** [pricing_rule.py L71–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.py#L71-L179) `<module>`; [pricing_rule.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.json#L1-L136) `<module>`; [pricing_rule.json L137–272](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.json#L137-L272) `<module>`; [pricing_rule.json L273–408](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.json#L273-L408) `<module>`; [pricing_rule.json L409–544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.json#L409-L544) `<module>`; [pricing_rule.json L545–680](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.json#L545-L680) `<module>`; [pricing_rule.json L681–725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/pricing_rule/pricing_rule.json#L681-L725) `<module>`
 
@@ -411,7 +411,7 @@ The Pricing Rule definition assigns permissions by role. The following roles hav
 
 `data-model` · trigger `validate` · applies to Pricing Rule · confidence high
 
-The following field definitions apply to Pricing Rule. The Data field `title` is required and is omitted on duplication. The Check field `disable` defaults to `0`. The Select field `apply_on` offers `Item Code`, `Item Group`, `Brand`, `Transaction`, is required, and defaults to `Item Code`. The Select field `price_or_product_discount` offers `Price`, `Product` and is required. The Link field `warehouse` uses `Warehouse` and is displayed when `apply_on` is different from `Transaction`.
+The following field definitions apply to Pricing Rule. The Data field `title` is required and is omitted on duplication. The Check field `disable` defaults to `0`. The Select field `apply_on` offers `Item Code`, `Item Group`, `Brand`, `Transaction`, is required, and defaults to `Item Code`. The Select field `price_or_product_discount` offers `Price`, `Product` and is required. The Link field `warehouse` uses `Warehouse` and is displayed when `apply_on` is different from `Transaction`. The `warehouse` field has a search index.
 
 **Conditions**
 
@@ -662,7 +662,7 @@ Pricing Rule Brand is a child row, tracked for changes. Its definition has no su
 
 `data-model` · trigger `validate` · applies to Pricing Rule Brand · confidence high
 
-The following field definitions apply to Pricing Rule Brand. The Link field `brand` uses `Brand` and is displayed when the parent `apply_on` is `Brand`. The Link field `uom` uses `UOM`.
+The following field definitions apply to Pricing Rule Brand. The Link field `brand` uses `Brand` and is displayed when the parent `apply_on` is `Brand`. The Link field `uom` uses `UOM`. The `brand` field has a search index.
 
 **Conditions**
 
@@ -726,7 +726,7 @@ Pricing Rule Item Code is a child row, tracked for changes. Its definition has n
 
 `data-model` · trigger `validate` · applies to Pricing Rule Item Code · confidence high
 
-The following field definitions apply to Pricing Rule Item Code. The Link field `item_code` uses `Item` and is displayed when the parent `apply_on` is `Item Code`. The Link field `uom` uses `UOM`.
+The following field definitions apply to Pricing Rule Item Code. The Link field `item_code` uses `Item` and is displayed when the parent `apply_on` is `Item Code`. The Link field `uom` uses `UOM`. The `item_code` field has a search index.
 
 **Conditions**
 
@@ -754,7 +754,7 @@ Pricing Rule Item Group is a child row, tracked for changes. Its definition has 
 
 `data-model` · trigger `validate` · applies to Pricing Rule Item Group · confidence high
 
-The following field definitions apply to Pricing Rule Item Group. The Link field `item_group` uses `Item Group` and is displayed when the parent `apply_on` is `Item Group`. The Link field `uom` uses `UOM`.
+The following field definitions apply to Pricing Rule Item Group. The Link field `item_group` uses `Item Group` and is displayed when the parent `apply_on` is `Item Group`. The Link field `uom` uses `UOM`. The `item_group` field has a search index.
 
 **Conditions**
 
@@ -1127,7 +1127,7 @@ The following field definitions apply to Purchase Taxes and Charges. The Currenc
 
 `data-model` · trigger `validate` · applies to Purchase Taxes and Charges Template · confidence high
 
-Purchase Taxes and Charges Template is an independent document, renameable, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own.
+Purchase Taxes and Charges Template is an independent document, renameable, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own. The form title shows `title`, and link fields display that title.
 
 **Evidence** [purchase_taxes_and_charges_template.py L14–33](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.py#L14-L33) `<module>`; [purchase_taxes_and_charges_template.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.json#L1-L136) `<module>`
 
@@ -1191,7 +1191,7 @@ Sales Taxes and Charges is a child row. Its definition has no submission lifecyc
 
 `data-model` · trigger `validate` · applies to Sales Taxes and Charges · confidence high
 
-The following field definitions apply to Sales Taxes and Charges. The Select field `charge_type` offers blank, `Actual`, `On Net Total`, `On Previous Row Amount`, `On Previous Row Total`, `On Item Quantity` and is required. The Data field `row_id` is displayed when `charge_type` is `On Previous Row Amount` or `On Previous Row Total`. The Link field `account_head` uses `Account`, is required, and allows edits after submission. The Link field `cost_center` uses `Cost Center`, allows edits after submission, and defaults to `:Company`. The Small Text field `description` is required.
+The following field definitions apply to Sales Taxes and Charges. The Select field `charge_type` offers blank, `Actual`, `On Net Total`, `On Previous Row Amount`, `On Previous Row Total`, `On Item Quantity` and is required. The Data field `row_id` is displayed when `charge_type` is `On Previous Row Amount` or `On Previous Row Total`. The Link field `account_head` uses `Account`, is required, and allows edits after submission. The Link field `cost_center` uses `Cost Center`, allows edits after submission, and defaults to `:Company`. The Small Text field `description` is required. The `account_head` field has a search index.
 
 **Conditions**
 
@@ -1260,7 +1260,7 @@ The following field definitions apply to Sales Taxes and Charges. The Check fiel
 
 `data-model` · trigger `validate` · applies to Sales Taxes and Charges Template · confidence high
 
-Sales Taxes and Charges Template is an independent document, renameable, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own.
+Sales Taxes and Charges Template is an independent document, renameable, enabled for import, tracked for changes. Its definition has no submission lifecycle of its own. The form title shows `title`, and link fields display that title. Lists sort by creation time in ascending order by default.
 
 **Evidence** [sales_taxes_and_charges_template.py L19–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.py#L19-L38) `<module>`; [sales_taxes_and_charges_template.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.json#L1-L136) `<module>`; [sales_taxes_and_charges_template.json L137–173](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.json#L137-L173) `<module>`
 
@@ -1312,7 +1312,7 @@ The following field definitions apply to Sales Taxes and Charges Template. The L
 
 `data-model` · trigger `validate` · applies to Shipping Rule · confidence high
 
-Shipping Rule is an independent document, enabled for import. Its definition has no submission lifecycle of its own. The declared name comes from `label`.
+Shipping Rule is an independent document, enabled for import. Its definition has no submission lifecycle of its own. The declared name comes from `label`. Lists sort by creation time in ascending order by default.
 
 **Evidence** [shipping_rule.py L27–52](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.py#L27-L52) `<module>`; [shipping_rule.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.json#L1-L136) `<module>`; [shipping_rule.json L137–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/shipping_rule/shipping_rule.json#L137-L237) `<module>`
 
@@ -1445,7 +1445,7 @@ South Africa VAT Account is a child row, tracked for changes. Its definition has
 
 `data-model` · trigger `validate` · applies to South Africa VAT Account · confidence high
 
-The following field definitions apply to South Africa VAT Account. The Link field `account` uses `Account`.
+The following field definitions apply to South Africa VAT Account. The Link field `account` uses `Account`. The `account` field is also offered in quick entry.
 
 **Evidence** [south_africa_vat_account.py L8–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/south_africa_vat_account/south_africa_vat_account.py#L8-L21) `<module>`; [south_africa_vat_account.json L12–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/south_africa_vat_account/south_africa_vat_account.json#L12-L20) `<module>`
 
@@ -1457,7 +1457,7 @@ The following field definitions apply to South Africa VAT Account. The Link fiel
 
 `data-model` · trigger `validate` · applies to Tax Category · confidence high
 
-Tax Category is an independent document, renameable, tracked for changes. Its definition has no submission lifecycle of its own. The declared name comes from `title`.
+Tax Category is an independent document, renameable, tracked for changes. Its definition has no submission lifecycle of its own. The declared name comes from `title`. Quick entry is enabled.
 
 **Evidence** [tax_category.py L8–19](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_category/tax_category.py#L8-L19) `<module>`; [tax_category.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_category/tax_category.json#L1-L136) `<module>`; [tax_category.json L131–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_category/tax_category.json#L131-L137) `<module>`
 
@@ -1497,7 +1497,7 @@ The following field definitions apply to Tax Category. The Data field `title` is
 
 `data-model` · trigger `validate` · applies to Tax Rule · confidence high
 
-Tax Rule is an independent document, renameable, enabled for import. Its definition has no submission lifecycle of its own. The declared naming convention is `ACC-TAX-RULE-.YYYY.-.#####`.
+Tax Rule is an independent document, renameable, enabled for import. Its definition has no submission lifecycle of its own. The declared naming convention is `ACC-TAX-RULE-.YYYY.-.#####`. Tax rules appear in global search.
 
 **Evidence** [tax_rule.py L33–67](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.py#L33-L67) `<module>`; [tax_rule.json L1–136](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.json#L1-L136) `<module>`; [tax_rule.json L137–255](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/tax_rule/tax_rule.json#L137-L255) `<module>`
 

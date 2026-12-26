@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,329**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
+Generated from the verification and audit files. Rules in total: **25,401**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
 
 | Package | Area | Lines | Rules | Mechanical check | Audit 1 faithful | Audit 2 faithful | Behaviours missed in whole-function checks |
 |---|---|---:|---:|---|---|---|---|
@@ -17,12 +17,12 @@ Generated from the verification and audit files. Rules in total: **25,329**. Fir
 | [E-ACC-BUDGET](/kb/accounting/e-acc-budget/) | Budgets, subscriptions, dunning, statements and report templates | 7537 | 385 | pass | not run | not run | not run |
 | [E-CTL-MISC](/kb/trade/e-ctl-misc/) | Link queries, trends, item variants and other shared controllers | 3303 | 167 | pass | not run | not run | not run |
 | [E-ACC-GL](/kb/accounting/e-acc-gl/) | General ledger, payment ledger, party and deferred accounting | 6607 | 486 | pass | 40 of 70 | 7 of 20 | 6 of 57 |
-| [E-ACC-STRUCT](/kb/accounting/e-acc-struct/) | Accounts, periods, cost centres, dimensions, closing and reposting | 6838 | 434 | pass | not run | not run | not run |
+| [E-ACC-STRUCT](/kb/accounting/e-acc-struct/) | Accounts, periods, cost centres, dimensions, closing and reposting | 6838 | 456 | pass | not run | not run | not run |
 | [E-ACC-SINV](/kb/accounting/e-acc-sinv/) | Sales invoice and point of sale | 8542 | 922 | pass | 38 of 70 | not run | 9 of 86 (round 1) |
 | [E-ACC-PINV-JE](/kb/accounting/e-acc-pinv-je/) | Purchase invoice, journal entry, revaluation and related | 7015 | 782 | pass | 40 of 70 | not run | 48 of 145 (round 1) |
 | [E-ACC-PAY](/kb/accounting/e-acc-pay/) | Payments, reconciliation, payment requests and terms | 8739 | 545 | pass | 40 of 70 | not run | 16 of 115 (round 1) |
-| [E-ACC-BANK](/kb/accounting/e-acc-bank/) | Banking, statement import and bank reconciliation | 6498 | 387 | pass | not run | not run | not run |
-| [E-ACC-PRICE-TAX](/kb/accounting/e-acc-price-tax/) | Pricing rules, promotions, tax rules, tax templates and tax withholding | 6225 | 516 | pass | not run | not run | not run |
+| [E-ACC-BANK](/kb/accounting/e-acc-bank/) | Banking, statement import and bank reconciliation | 6498 | 430 | pass | not run | not run | not run |
+| [E-ACC-PRICE-TAX](/kb/accounting/e-acc-price-tax/) | Pricing rules, promotions, tax rules, tax templates and tax withholding | 6225 | 523 | pass | not run | not run | not run |
 | [E-ACC-RPT-CORE-1](/kb/accounting/e-acc-rpt-core-1/) | Financial statements, ledgers and receivable or payable reports (part 1) | 7244 | 307 | pass | not run | not run | not run |
 | [E-ACC-RPT-CORE-2](/kb/accounting/e-acc-rpt-core-2/) | Financial statements, ledgers and receivable or payable reports (part 2) | 5688 | 216 | pass | not run | not run | not run |
 | [E-ACC-RPT-OTHER](/kb/accounting/e-acc-rpt-other/) | Registers, margin, tax and other accounting reports | 8713 | 272 | pass | not run | not run | not run |
@@ -61,7 +61,7 @@ Generated from the verification and audit files. Rules in total: **25,329**. Fir
 | [I-EINV-EWB](/kb/india-gst/i-einv-ewb/) | E-invoice, e-way bill, GSTIN and PAN checks and the government API clients | 8112 | 479 | pass | 34 of 70 | not run | 23 of 95 (round 1) |
 | [I-GSTR1](/kb/india-gst/i-gstr1/) | GSTR-1: data, sections, books mapping, filing and logs | 8264 | 308 | pass | 39 of 64 | not run | 16 of 71 (round 1) |
 | [I-GSTR2-RECO](/kb/india-gst/i-gstr2-reco/) | Inward supplies, GSTR-2A and 2B, purchase reconciliation and invoice management | 7023 | 286 | pass | not run | not run | not run |
-| [I-GSTR3B-ISD](/kb/india-gst/i-gstr3b-isd/) | GSTR-3B, input service distribution, ITC-04, bill of entry and return export | 7260 | 393 | fail | not run | not run | not run |
+| [I-GSTR3B-ISD](/kb/india-gst/i-gstr3b-isd/) | GSTR-3B, input service distribution, ITC-04, bill of entry and return export | 7260 | 393 | pass | not run | not run | not run |
 | [I-RPT](/kb/india-gst/i-rpt/) | GST reports | 4120 | 170 | pass | not run | not run | not run |
 | [I-CONST-SETUP](/kb/india-gst/i-const-setup/) | GST constants, custom fields, setup and shared utilities | 7028 | 552 | pass | not run | not run | not run |
 | [I-REST](/kb/india-gst/i-rest/) | Income tax, audit trail, VAT and remaining India compliance modules | 4412 | 252 | pass | not run | not run | not run |

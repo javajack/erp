@@ -43,30 +43,23 @@ Warn on an inactive scheduler but continue. Persist Queued and the framework job
 
 `automation` · trigger `called-by:repost` · applies to Repost Accounting Ledger, Repost Accounting Ledger Items · confidence high
 
-Set `through_repost_accounting_ledger` and reload the request. Recheck preconditions before selecting pending rows. Exclude Reposted and Skipped from locking and execution, even on retry. Load and lock every remaining voucher in row order and retain by type and key. Set In Progress with the caller's commit choice only after all locks succeed.
-
-**Conditions**
-
-- Recheck preconditions before selecting pending rows.
-- Set In Progress with the caller's commit choice only after all locks succeed.
-
-**Steps**
-
-1. Set `through_repost_accounting_ledger` and reload the request.
-2. Recheck preconditions before selecting pending rows.
-3. Exclude Reposted and Skipped from locking and execution, even on retry.
-4. Load and lock every remaining voucher in row order and retain by type and key.
-5. Set In Progress with the caller's commit choice only after all locks succeed.
+The worker reloads the request and reruns the closed period and deferred accounting checks on all its rows, including rows already done. It then selects the rows whose status is neither Reposted nor Skipped, and before changing anything loads and locks every one of those vouchers in row order. Only when all are locked is the request set to In Progress, committed if the worker owns the transaction. If any load or lock fails, the locks already taken are released and the whole run fails ([E-ACC-STRUCT-245](/kb/rules/e-acc-struct-3/#e-acc-struct-245)).
 
 **Refused when**
 
-- If any load or lock fails, release previously acquired locks and propagate the failure.
+- A voucher cannot be loaded, or is already locked by another process.
+- The precondition checks refuse the request ([E-ACC-STRUCT-235](/kb/rules/e-acc-struct-2/#e-acc-struct-235) and [E-ACC-STRUCT-236](/kb/rules/e-acc-struct-2/#e-acc-struct-236)).
+
+**Edge cases**
+
+- The worker does not itself recheck the request's document status or status field.
+- A retry can be refused by a period closed since the first run, even if the only offending vouchers were already reposted.
 
 **Porting notes**
 
-- File locks require shared site storage across workers and can survive abrupt termination until expiration.
+- Locks are lock files in the site directory: they do not serialize hosts that do not share it, and a killed worker leaves them until they expire after 3 hours.
 
-**Evidence** [repost_accounting_ledger.py L267–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L267-L284) `_lock_vouchers`; [repost_accounting_ledger.py L287–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L287-L308) `repost`; [repost_accounting_ledger.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L17-L17) `<module>`
+**Evidence** [repost_accounting_ledger.py L267–284](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L267-L284) `_lock_vouchers`; [repost_accounting_ledger.py L287–308](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L287-L308) `repost`; [repost_accounting_ledger.py L17–17](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L17-L17) `<module>`; [document.py L2244–2264](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2244-L2264) `Document.lock`; [document.py L275–275](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L275-L275) `<module>`
 
 **Tests cited** `TestRepostAccountingLedger.test_12_voucher_failures_are_isolated_and_retried`, `TestRepostAccountingLedger.test_14_period_closed_after_the_repost_was_started`, `TestRepostAccountingLedger.test_16_concurrent_repost_is_blocked_by_voucher_lock`
 
@@ -78,29 +71,15 @@ Set `through_repost_accounting_ledger` and reload the request. Recheck precondit
 
 `state` · trigger `called-by:repost` · applies to Repost Accounting Ledger, Repost Accounting Ledger Items · confidence high
 
-Publish progress before each pending voucher and establish a savepoint. For status 2 set Skipped with blank traceback and continue. Otherwise optionally purge prior rows then dispatch rebuilding. On exception roll back to the savepoint, store Failed with traceback and continue. On success store Reposted and clear traceback. Commit each outcome including skips only if the caller requested commits.
-
-**Conditions**
-
-- Publish progress before each pending voucher and establish a savepoint.
-- Commit each outcome including skips only if the caller requested commits.
-
-**Steps**
-
-1. Publish progress before each pending voucher and establish a savepoint.
-2. For status 2 set Skipped with blank traceback and continue.
-3. Otherwise optionally purge prior rows then dispatch rebuilding.
-4. On exception roll back to the savepoint, store Failed with traceback and continue.
-5. On success store Reposted and clear traceback.
-6. Commit each outcome including skips only if the caller requested commits.
+The worker handles the pending vouchers one at a time. Before each it publishes progress (position in the pending list times 100, divided by the number pending) and opens a savepoint. A cancelled voucher (document status 2) is recorded as Skipped with an empty traceback. Otherwise the old ledger rows are deleted if the request asks for it and the ledger is rebuilt. Any error rolls back to the savepoint, which also undoes the deletion, records the row as Failed with the traceback and moves on; success records Reposted and clears the traceback. Each outcome is committed when the worker owns the transaction.
 
 **Settings**
 
-- Repost Accounting Ledger `delete_cancelled_entries` requests purging before rebuilding.
+- Repost Accounting Ledger `delete_cancelled_entries` requests deletion before rebuilding ([E-ACC-STRUCT-244](/kb/rules/e-acc-struct-3/#e-acc-struct-244)).
 
 **Edge cases**
 
-- Otherwise optionally purge prior rows then dispatch rebuilding.
+- A voucher for which no rebuild branch applies is still recorded as Reposted ([E-ACC-STRUCT-250](/kb/rules/e-acc-struct-3/#e-acc-struct-250)).
 
 **Formula**
 
@@ -157,23 +136,15 @@ When `delete_cancelled_entries` is enabled, directly delete all matching general
 
 `state` · trigger `called-by:repost` · applies to Repost Accounting Ledger, Repost Accounting Ledger Items · confidence high
 
-For an outer failure roll back the open transaction if owned, write a referenced error log and store the traceback and derived status, committing when requested, then propagate the exception. On ordinary completion set derived status with notification and clear `error_log` even if individual rows failed. Always release acquired voucher locks and commit when requested.
-
-**Conditions**
-
-- For an outer failure roll back the open transaction if owned, write a referenced error log and store the traceback and derived status, committing when requested, then propagate the exception.
-- On ordinary completion set derived status with notification and clear `error_log` even if individual rows failed.
-- Always release acquired voucher locks and commit when requested.
-
-**Steps**
-
-1. For an outer failure roll back the open transaction if owned, write a referenced error log and store the traceback and derived status, committing when requested, then propagate the exception.
-2. On ordinary completion set derived status with notification and clear `error_log` even if individual rows failed.
-3. Always release acquired voucher locks and commit when requested.
+If the run as a whole fails, the open transaction is rolled back when the worker owns it, an error log entry referencing the request is written, the request's `error_log` receives the traceback and its status is derived from the rows handled so far, this is committed when the worker owns the transaction, and the error is raised again. When the run finishes, the status is derived, `error_log` is cleared and users viewing the document are notified, even if individual vouchers failed. In both cases every voucher lock taken is released and, when the worker owns the transaction, a final commit is made.
 
 **Refused when**
 
-- An outer processing exception stops the batch and is rethrown after recording the run failure.
+- An error outside the handling of a single voucher stops the run and is raised after being recorded.
+
+**Edge cases**
+
+- A first run that fails its precondition or locking stage has no handled row and ends as Failed ([E-ACC-STRUCT-246](/kb/rules/e-acc-struct-3/#e-acc-struct-246)).
 
 **Evidence** [repost_accounting_ledger.py L342–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L342-L354) `repost`; [repost_accounting_ledger.py L369–386](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L369-L386) `_record_repost_failure`
 
@@ -219,22 +190,17 @@ Handled count equals reposted count plus skipped count.
 
 `posting` · trigger `called-by:_repost_vouchers` · applies to Repost Accounting Ledger · confidence high
 
-For sales and purchase invoices without deletion set in-memory status to 2 and invoke `make_gl_entries_on_cancel` with `from_repost` true. In both modes set status to 1 and force refresh the against income account for sales or expense account for purchases. Call the invoice's `make_gl_entries` without arguments.
-
-**Conditions**
-
-- For sales and purchase invoices without deletion set in-memory status to 2 and invoke `make_gl_entries_on_cancel` with `from_repost` true.
-- Call the invoice's `make_gl_entries` without arguments.
-
-**Steps**
-
-1. For sales and purchase invoices without deletion set in-memory status to 2 and invoke `make_gl_entries_on_cancel` with `from_repost` true.
-2. In both modes set status to 1 and force refresh the against income account for sales or expense account for purchases.
-3. Call the invoice's `make_gl_entries` without arguments.
+Sales and Purchase Invoices are reposted from the invoice itself. Unless deletion was requested, the invoice is treated in memory as cancelled and `make_gl_entries_on_cancel` is called with `from_repost` true; this leaves the exchange gain or loss journal in place and does anything only if the voucher has some general ledger row. In all cases the invoice is then treated as submitted, its against income account (sales) or against expense account (purchases) is recomputed and saved, and `make_gl_entries` is called without arguments, which builds the rows afresh, posts them without merging and also makes any exchange gain or loss journal.
 
 **Settings**
 
-- Repost Accounting Ledger `delete_cancelled_entries` suppresses the cancellation call.
+- Repost Accounting Ledger `delete_cancelled_entries` skips the reversal step.
+
+**Edge cases**
+
+- For a Sales Invoice, the reversal runs only if the invoice still yields ledger rows, or it updates stock under perpetual inventory.
+- A Sales Invoice that is POS, has a write-off account or redeems loyalty points, and a Purchase Invoice that is paid or has a write-off account, has the outstanding amount of itself (or of the invoice it returns) recalculated.
+- Reposting a Purchase Invoice, in both the reversal and the rebuild, marks as cancelled the general ledger rows of linked Purchase Receipts that belong to its item rows, without writing reversal rows.
 
 **Ledger effects**
 
@@ -242,7 +208,7 @@ For sales and purchase invoices without deletion set in-memory status to 2 and i
 |---|---|---|---|---|
 | general | Invoice controller debit accounts | Invoice controller credit accounts | The original invoice supplies posting amounts and currencies | Use the invoice cancellation handler unless already purged. |
 
-**Evidence** [repost_accounting_ledger.py L389–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L389-L392) `_repost_vouchers`; [repost_accounting_ledger.py L403–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L403-L413) `_repost_invoices`
+**Evidence** [repost_accounting_ledger.py L389–392](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L389-L392) `_repost_vouchers`; [repost_accounting_ledger.py L403–413](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L403-L413) `_repost_invoices`; [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `StockController.make_gl_entries_on_cancel`; [sales_invoice.py L1968–2007](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1968-L2007) `SalesInvoice.make_gl_entries`; [purchase_invoice.py L1048–1067](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1048-L1067) `PurchaseInvoice.make_gl_entries`; [purchase_invoice.py L1069–1089](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1069-L1089) `PurchaseInvoice.cancel_provisional_entries`; [purchase_invoice.py L1091–1101](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L1091-L1101) `PurchaseInvoice.update_supplier_outstanding`; [sales_invoice.py L1361–1363](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/sales_invoice/sales_invoice.py#L1361-L1363) `SalesInvoice.force_set_against_income_account`; [purchase_invoice.py L799–801](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py#L799-L801) `PurchaseInvoice.force_set_against_expense_account`
 
 **Tests cited** `TestRepostAccountingLedger.test_03_deletion_flag_and_preview_function`, `TestRepostAccountingLedger.test_05_without_deletion_flag`
 
@@ -254,15 +220,16 @@ For sales and purchase invoices without deletion set in-memory status to 2 and i
 
 `posting` · trigger `called-by:_repost_vouchers` · applies to Repost Accounting Ledger · confidence high
 
-For Purchase Receipt unless deletion was requested set in-memory status to 2 and call `make_gl_entries_on_cancel` with `from_repost` true. Set status to 1 in either case and invoke `make_gl_entries` with `from_repost` true.
-
-**Conditions**
-
-- For Purchase Receipt unless deletion was requested set in-memory status to 2 and call `make_gl_entries_on_cancel` with `from_repost` true.
+A Purchase Receipt is reposted from the receipt itself. Unless deletion was requested, it is treated in memory as cancelled and `make_gl_entries_on_cancel` is called with `from_repost` true, which reverses the existing rows when the voucher has any. It is then treated as submitted and `make_gl_entries` is called with `from_repost` true. New rows are posted only when the receipt has stock or packed items under perpetual inventory, or the company enables `enable_provisional_accounting_for_non_stock_items`, or an item is a fixed asset.
 
 **Settings**
 
 - Repost Accounting Ledger `delete_cancelled_entries` suppresses receipt reversal.
+
+**Edge cases**
+
+- When none of the three posting conditions holds, the old rows are reversed (or deleted) and nothing is posted, yet the row is recorded as Reposted.
+- The rebuilt rows are posted with the default merging of similar rows.
 
 **Ledger effects**
 
@@ -270,7 +237,7 @@ For Purchase Receipt unless deletion was requested set in-memory status to 2 and
 |---|---|---|---|---|
 | general | Receipt controller debit accounts | Receipt controller credit accounts | Receipt controller calculates inventory postings | Cancel existing accounting entries unless purged. |
 
-**Evidence** [repost_accounting_ledger.py L393–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L393-L395) `_repost_vouchers`; [repost_accounting_ledger.py L416–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L416-L422) `_repost_purchase_receipt`
+**Evidence** [repost_accounting_ledger.py L393–395](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L393-L395) `_repost_vouchers`; [repost_accounting_ledger.py L416–422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L416-L422) `_repost_purchase_receipt`; [stock_controller.py L1988–1996](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1988-L1996) `StockController.make_gl_entries_on_cancel`; [stock_controller.py L376–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L376-L403) `StockController.make_gl_entries`
 
 **Tests cited** `TestRepostAccountingLedger.test_06_repost_purchase_receipt`
 
@@ -282,22 +249,16 @@ For Purchase Receipt unless deletion was requested set in-memory status to 2 and
 
 `posting` · trigger `called-by:_repost_vouchers` · applies to Repost Accounting Ledger · confidence high
 
-For Payment Entry and Journal Entry call `make_gl_entries` with cancel set to 1 unless deletion was requested. Always follow with the same method without arguments. No document status assignment occurs in this branch.
-
-**Conditions**
-
-- For Payment Entry and Journal Entry call `make_gl_entries` with cancel set to 1 unless deletion was requested.
-- Always follow with the same method without arguments.
-
-**Steps**
-
-1. For Payment Entry and Journal Entry call `make_gl_entries` with cancel set to 1 unless deletion was requested.
-2. Always follow with the same method without arguments.
-3. No document status assignment occurs in this branch.
+A Payment Entry or Journal Entry is reposted through its own posting method. Unless deletion was requested it is first called with cancel set to 1, and it is then always called again without arguments. The voucher's document status is not changed. A Payment Entry builds its rows, merges them according to Accounts Settings `merge_similar_account_heads`, posts or reverses them, cancels (on reversal) or makes (on posting) the exchange gain or loss journal and handles the advance entries. A Journal Entry cancels the exchange gain or loss journal on reversal but does not recreate it here, and leaves outstanding amounts alone for Deferred Revenue and Deferred Expense journals.
 
 **Settings**
 
-- Repost Accounting Ledger `delete_cancelled_entries` suppresses the cancellation call.
+- Repost Accounting Ledger `delete_cancelled_entries` skips the cancellation call.
+- Accounts Settings `merge_similar_account_heads` controls merging of the rows.
+
+**Edge cases**
+
+- How the reversal rows are derived is described in [E-ACC-STRUCT-452](/kb/rules/e-acc-struct-4/#e-acc-struct-452).
 
 **Ledger effects**
 
@@ -305,7 +266,7 @@ For Payment Entry and Journal Entry call `make_gl_entries` with cancel set to 1 
 |---|---|---|---|---|
 | general | Source voucher debit accounts | Source voucher credit accounts | The original voucher supplies all amounts and currencies | Call the voucher in cancellation mode unless purged. |
 
-**Evidence** [repost_accounting_ledger.py L396–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L396-L398) `_repost_vouchers`; [repost_accounting_ledger.py L425–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L425-L428) `_repost_pe_je`
+**Evidence** [repost_accounting_ledger.py L396–398](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L396-L398) `_repost_vouchers`; [repost_accounting_ledger.py L425–428](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L425-L428) `_repost_pe_je`; [payment_entry.py L1532–1544](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_entry/payment_entry.py#L1532-L1544) `PaymentEntry.make_gl_entries`; [journal_entry.py L1254–1275](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/journal_entry/journal_entry.py#L1254-L1275) `JournalEntry.make_gl_entries`
 
 **Tests cited** `TestRepostAccountingLedger.test_17_journal_entry_repost`, `TestRepostAccountingLedger.test_01_basic_functions`
 
@@ -317,27 +278,15 @@ For Payment Entry and Journal Entry call `make_gl_entries` with cancel set to 1 
 
 `posting` · trigger `called-by:_repost_vouchers` · applies to Repost Accounting Ledger · confidence high
 
-For remaining types require membership in `repost_allowed_doctypes` and a callable `make_gl_entries`. Otherwise dispatch does nothing. Unless deletion was requested, inspect positional argument names and call with cancel set to 1 if supported or invoke general ledger reversal by voucher type and key otherwise. Then call the method with no arguments.
-
-**Conditions**
-
-- For remaining types require membership in `repost_allowed_doctypes` and a callable `make_gl_entries`.
-- Unless deletion was requested, inspect positional argument names and call with cancel set to 1 if supported or invoke general ledger reversal by voucher type and key otherwise.
-
-**Steps**
-
-1. For remaining types require membership in `repost_allowed_doctypes` and a callable `make_gl_entries`.
-2. Otherwise dispatch does nothing.
-3. Unless deletion was requested, inspect positional argument names and call with cancel set to 1 if supported or invoke general ledger reversal by voucher type and key otherwise.
-4. Then call the method with no arguments.
+For any other voucher type, a rebuild happens only when the type is named in the `repost_allowed_doctypes` hook of an installed application and the document has a callable `make_gl_entries`. Unless deletion was requested, the method is first called with cancel set to 1 when its positional arguments include `cancel`; otherwise the general ledger rows of the voucher are reversed by type and number. The method is then called without arguments. When the type is not named or the method is missing, nothing is rebuilt and no error is raised, so the request row is recorded as Reposted.
 
 **Settings**
 
-- Repost Accounting Ledger `delete_cancelled_entries` skips reversal.
+- Repost Accounting Ledger `delete_cancelled_entries` skips the reversal.
 
 **Edge cases**
 
-- Otherwise dispatch does nothing.
+- If deletion was requested and nothing is rebuilt, the voucher is left with no ledger rows although its row says Reposted.
 
 **Ledger effects**
 
@@ -345,7 +294,7 @@ For remaining types require membership in `repost_allowed_doctypes` and a callab
 |---|---|---|---|---|
 | general | Extension debit accounts | Extension credit accounts | Extension defines the posting map | Cancel through the extension when supported, otherwise reverse the voucher. |
 
-**Evidence** [repost_accounting_ledger.py L399–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L399-L400) `_repost_vouchers`; [repost_accounting_ledger.py L431–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L431-L440) `_repost_allowed_hook_doctypes`; [hooks.py L804–810](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L804-L810) `<module>`
+**Evidence** [repost_accounting_ledger.py L399–400](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L399-L400) `_repost_vouchers`; [repost_accounting_ledger.py L431–440](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L431-L440) `_repost_allowed_hook_doctypes`; [hooks.py L804–810](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/hooks.py#L804-L810) `<module>`; [repost_accounting_ledger.py L327–337](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py#L327-L337) `repost`
 
 **Tests cited** `TestRepostAccountingLedger.test_18_hook_allowed_doctype_repost`
 
@@ -361,15 +310,7 @@ Sanitize search parameters and require permission on Repost Accounting Ledger. I
 
 **Conditions**
 
-- Sanitize search parameters and require permission on Repost Accounting Ledger.
-- If text is present, update the supplied filters with a contains pattern on `document_type`.
-
-**Steps**
-
-1. Sanitize search parameters and require permission on Repost Accounting Ledger.
-2. If text is present, update the supplied filters with a contains pattern on `document_type`.
-3. Return distinct matching Repost Allowed Types as lists or an empty list.
-4. Pagination and the search field argument are unused.
+- The caller has permission on Repost Accounting Ledger.
 
 **Refused when**
 
@@ -389,16 +330,7 @@ Query configured types and, only with company selected, restrict numbers to subm
 
 **Conditions**
 
-- Query configured types and, only with company selected, restrict numbers to submitted company documents.
-- Offer restart for submitted requests except Completed and Cancelled, reloading after the call.
-- All noncancelled forms offer a landscape preview when content is returned.
-
-**Steps**
-
-1. Query configured types and, only with company selected, restrict numbers to submitted company documents.
-2. Offer restart for submitted requests except Completed and Cancelled, reloading after the call.
-3. All noncancelled forms offer a landscape preview when content is returned.
-4. Nonempty list statuses use exact filters and yellow for Queued, blue for In Progress, orange for Partially Reposted, green for Completed, red for Failed and gray otherwise.
+- The behaviour exists only in the browser form and list.
 
 **Evidence** [repost_accounting_ledger.js L4–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.js#L4-L71) `<module>`; [repost_accounting_ledger_list.js L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger_list.js#L1-L20) `<module>`
 
@@ -410,23 +342,15 @@ Query configured types and, only with company selected, restrict numbers to subm
 
 `defaulting` · trigger `before_validate` · applies to Repost Payment Ledger, Repost Payment Ledger Items · confidence high
 
-Initialize an empty working list. Unless `add_manually` is enabled replace `repost_vouchers` with a deep copy of submitted company vouchers posted on or after `posting_date`. Query only a supplied `voucher_type` or, when absent, Sales Invoice, Purchase Invoice, Payment Entry then Journal Entry. Collect type and key without sorting within a type. Manual mode retains the existing table.
+Each save of a payment repost draft, and its submission, rebuilds the voucher list unless `add_manually` is set. The table `repost_vouchers` is emptied and refilled with every submitted voucher of the document's company whose posting date is on or after `posting_date`. Only the type in `voucher_type` is queried when it is set; otherwise Sales Invoice, Purchase Invoice, Payment Entry and Journal Entry are queried in that order, with no ordering within a type and no limit on the number of rows. In manual mode the table is left as entered.
 
-**Conditions**
+**Edge cases**
 
-- Unless `add_manually` is enabled replace `repost_vouchers` with a deep copy of submitted company vouchers posted on or after `posting_date`.
-- Query only a supplied `voucher_type` or, when absent, Sales Invoice, Purchase Invoice, Payment Entry then Journal Entry.
-- Collect type and key without sorting within a type.
+- The list saved at submission can differ from the one shown on the draft if vouchers were added in between.
+- The server does not restrict `voucher_type` or manually entered rows to the four types, to submitted vouchers or to the document's company; those limits exist only in the form ([E-ACC-STRUCT-261](/kb/rules/e-acc-struct-3/#e-acc-struct-261)).
+- The list is not rebuilt by edits made after submission.
 
-**Steps**
-
-1. Initialize an empty working list.
-2. Unless `add_manually` is enabled replace `repost_vouchers` with a deep copy of submitted company vouchers posted on or after `posting_date`.
-3. Query only a supplied `voucher_type` or, when absent, Sales Invoice, Purchase Invoice, Payment Entry then Journal Entry.
-4. Collect type and key without sorting within a type.
-5. Manual mode retains the existing table.
-
-**Evidence** [repost_payment_ledger.py L79–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L79-L81) `RepostPaymentLedger.__init__`; [repost_payment_ledger.py L83–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L83-L85) `RepostPaymentLedger.before_validate`; [repost_payment_ledger.py L87–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L87-L91) `RepostPaymentLedger.load_vouchers_based_on_filters`; [repost_payment_ledger.py L93–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L93-L111) `RepostPaymentLedger.get_vouchers`; [repost_payment_ledger.py L13–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L13-L13) `<module>`
+**Evidence** [repost_payment_ledger.py L79–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L79-L81) `RepostPaymentLedger.__init__`; [repost_payment_ledger.py L83–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L83-L85) `RepostPaymentLedger.before_validate`; [repost_payment_ledger.py L87–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L87-L91) `RepostPaymentLedger.load_vouchers_based_on_filters`; [repost_payment_ledger.py L93–111](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L93-L111) `RepostPaymentLedger.get_vouchers`; [repost_payment_ledger.py L13–13](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L13-L13) `<module>`; [document.py L1745–1747](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1745-L1747) `Document.run_before_save_methods`
 
 ---
 
@@ -436,11 +360,15 @@ Initialize an empty working list. Unless `add_manually` is enabled replace `repo
 
 `state` · trigger `before_validate` · applies to Repost Payment Ledger · confidence high
 
-After loading vouchers set `repost_status` to Queued for document status 0. Other document statuses preserve their current value.
+After the voucher list is loaded, the processing status `repost_status` is set to Queued when the document is a draft (document status 0). On submission the document status is no longer 0, so the value saved with the draft is kept.
 
 **Conditions**
 
-- After loading vouchers set `repost_status` to Queued for document status 0.
+- The document is being saved as a draft.
+
+**Edge cases**
+
+- Every draft save resets the status to Queued, which replaces any status copied from an amended document.
 
 **Evidence** [repost_payment_ledger.py L113–115](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L113-L115) `RepostPaymentLedger.set_status`; [repost_payment_ledger.py L83–85](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L83-L85) `RepostPaymentLedger.before_validate`
 
@@ -450,29 +378,20 @@ After loading vouchers set `repost_status` to Queued for document status 0. Othe
 
 ### E-ACC-STRUCT-255 · Dispatch payment rebuilding
 
-`automation` · trigger `api:erpnext.accounts.doctype.repost_payment_ledger.repost_payment_ledger.execute_repost_payment_ledger` · applies to Repost Payment Ledger · confidence high
+`automation` · trigger `api:erpnext.accounts.doctype.repost_payment_ledger.repost_payment_ledger.execute_repost_payment_ledger,on_submit,client` · applies to Repost Payment Ledger · confidence high
 
-On submission invoke `execute_repost_payment_ledger` and announce background work. This POST endpoint requires submit permission and enqueues `start_payment_ledger_repost` asynchronously with a job name formed from `payment_ledger_repost_` and the request key. The dispatcher itself does not check processing status.
-
-**Conditions**
-
-- This POST endpoint requires submit permission and enqueues `start_payment_ledger_repost` asynchronously with a job name formed from `payment_ledger_repost_` and the request key.
-
-**Steps**
-
-1. On submission invoke `execute_repost_payment_ledger` and announce background work.
-2. This POST endpoint requires submit permission and enqueues `start_payment_ledger_repost` asynchronously with a job name formed from `payment_ledger_repost_` and the request key.
-3. The dispatcher itself does not check processing status.
+Submitting a payment repost calls `execute_repost_payment_ledger` and tells the user that reposting started in the background; the form's button calls the same POST method again. The caller needs submit permission on the document. The method queues `start_payment_ledger_repost` for the document, naming the job from `payment_ledger_repost_` and the document name. It does not check the document status or the processing status; the worker does.
 
 **Refused when**
 
-- A caller without submit permission cannot queue the request.
+- The caller does not have submit permission on the document.
 
 **Porting notes**
 
-- No explicit deduplication or after-commit option is supplied.
+- The job goes to the default queue (300 seconds unless the site configures otherwise) and is pushed immediately, not after commit, so a fast worker can read the document before the submission is committed, find it not submitted and do nothing, leaving it Queued.
+- The job name does not deduplicate, and the worker takes no lock, so two queued jobs can rebuild the same vouchers at the same time.
 
-**Evidence** [repost_payment_ledger.py L122–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L122-L135) `execute_repost_payment_ledger`; [repost_payment_ledger.py L117–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L117-L119) `RepostPaymentLedger.on_submit`
+**Evidence** [repost_payment_ledger.py L122–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L122-L135) `execute_repost_payment_ledger`; [repost_payment_ledger.py L117–119](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L117-L119) `RepostPaymentLedger.on_submit`; [repost_payment_ledger.js L36–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.js#L36-L47) `<module>`; [background_jobs.py L124–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/background_jobs.py#L124-L132) `enqueue`; [background_jobs.py L110–117](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/background_jobs.py#L110-L117) `get_queues_timeout`
 
 ---
 
@@ -486,16 +405,8 @@ With no key return immediately. Otherwise load the request and check submit perm
 
 **Conditions**
 
-- Process only submitted requests whose `repost_status` is Queued or Failed.
-
-**Steps**
-
-1. With no key return immediately.
-2. Otherwise load the request and check submit permission.
-3. Process only submitted requests whose `repost_status` is Queued or Failed.
-4. In table order load each source and call `build_gl_map` for Payment Entry or Journal Entry and `get_gl_entries` otherwise.
-5. Pass type, key and map to payment replacement.
-6. This loop does not recheck source submission.
+- A request key is given and the caller has submit permission.
+- The request is submitted and `repost_status` is Queued or Failed.
 
 **Refused when**
 
@@ -516,22 +427,19 @@ With no key return immediately. Otherwise load the request and check submit perm
 
 `posting` · trigger `called-by:start_payment_ledger_repost` · applies to Repost Payment Ledger · confidence high
 
-Require a truthy voucher type, key and ledger map. Otherwise leave existing records intact. Directly delete every payment and advance payment row for that type and key. Generate new entries in noncancellation mode and submit each ignoring permissions with advance adjustment and repost flags off and outstanding updates enabled.
+For one voucher, payment rows are replaced only when the voucher type, voucher number and newly built ledger map are all non-empty; otherwise the existing rows stay. All Payment Ledger Entry and Advance Payment Ledger Entry rows with that voucher type and number are deleted outright, and new rows are built from the map in posting (not cancellation) mode and submitted ignoring permissions. Submitting a new row recalculates the outstanding amount of the invoice or fee it is matched against, and an advance row updates the total advance paid of its advance document.
 
 **Conditions**
 
-- Require a truthy voucher type, key and ledger map.
-
-**Steps**
-
-1. Require a truthy voucher type, key and ledger map.
-2. Otherwise leave existing records intact.
-3. Directly delete every payment and advance payment row for that type and key.
-4. Generate new entries in noncancellation mode and submit each ignoring permissions with advance adjustment and repost flags off and outstanding updates enabled.
+- The voucher type, the voucher number and the ledger map are non-empty.
 
 **Edge cases**
 
-- Otherwise leave existing records intact.
+- A map with no Receivable or Payable account deletes the old rows and creates none.
+- A document that the deleted rows were matched against, but no new row refers to, does not have its outstanding amount recalculated.
+- The deletion also happens when the immutable ledger setting is on.
+- A listed voucher that has since been cancelled gets active rows again if it still yields a map.
+- No accounting period, freeze date or closed fiscal period check is made by this routine, so rows of closed periods can be rewritten.
 
 **Ledger effects**
 
@@ -539,7 +447,7 @@ Require a truthy voucher type, key and ledger map. Otherwise leave existing reco
 |---|---|---|---|---|
 | payment | Receivable and payable debit movements | Receivable and payable credit movements | Recompute using the original general ledger map | Existing records are deleted without cancellation rows. |
 
-**Evidence** [repost_payment_ledger.py L16–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L16-L20) `repost_ple_for_voucher`; [utils.py L1868–1870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1868-L1870) `_delete_pl_entries`; [utils.py L1873–1875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1873-L1875) `_delete_adv_pl_entries`; [utils.py L2290–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2290-L2316) `create_payment_ledger_entry`
+**Evidence** [repost_payment_ledger.py L16–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L16-L20) `repost_ple_for_voucher`; [utils.py L1868–1870](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1868-L1870) `_delete_pl_entries`; [utils.py L1873–1875](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1873-L1875) `_delete_adv_pl_entries`; [utils.py L2290–2316](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2290-L2316) `create_payment_ledger_entry`; [payment_ledger_entry.py L170–178](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py#L170-L178) `PaymentLedgerEntry.on_update`; [utils.py L62–62](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L62-L62) `<module>`; [advance_payment_ledger_entry.py L32–38](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.py#L32-L38) `AdvancePaymentLedgerEntry.on_update`; [utils.py L2190–2192](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2190-L2192) `get_payment_ledger_entries`
 
 ---
 
@@ -549,23 +457,16 @@ Require a truthy voucher type, key and ledger map. Otherwise leave existing reco
 
 `calculation` · trigger `called-by:repost_ple_for_voucher` · applies to Repost Payment Ledger · confidence high
 
-Use only Receivable and Payable accounts belonging to companies in the supplied map. Calculate company and account amounts independently with no extra rounding. For each missing against type or number fall back independently to the source type or key. Copy company, posting and due dates, party and type, account and currency, project, centre, book, source detail and remarks plus dimension values. Set delinked from cancellation mode, which is off for replacement.
+Payment rows come only from map rows whose account is a Receivable or Payable account of a company present in the map. For a Receivable account the amount is debit less credit and for a Payable account credit less debit, computed separately in company currency and account currency without further rounding; cancellation mode would negate both, and reposting never uses it. A missing against voucher type or number falls back, each on its own, to the source voucher type or number. The row also copies company, posting date, due date, account and account type, party type and party, account currency, project, cost centre, finance book, voucher identity and detail, remarks and every enabled accounting dimension.
 
-**Conditions**
+**Edge cases**
 
-- Use only Receivable and Payable accounts belonging to companies in the supplied map.
-
-**Steps**
-
-1. Use only Receivable and Payable accounts belonging to companies in the supplied map.
-2. Calculate company and account amounts independently with no extra rounding.
-3. For each missing against type or number fall back independently to the source type or key.
-4. Copy company, posting and due dates, party and type, account and currency, project, centre, book, source detail and remarks plus dimension values.
-5. Set delinked from cancellation mode, which is off for replacement.
+- The `delinked` flag of a reposted row is off.
+- The reposting map is the direct output of `build_gl_map` or `get_gl_entries`, while original posting passes the map through general ledger processing first (merging and cost centre distribution), so row count and cost centres can differ from the original payment rows.
 
 **Formula**
 
-Receivable equals debit less credit and Payable equals credit less debit in each currency. Cancellation negates both.
+Receivable: amount = debit - credit. Payable: amount = credit - debit. The same for account currency.
 
 **Ledger effects**
 
@@ -573,7 +474,7 @@ Receivable equals debit less credit and Payable equals credit less debit in each
 |---|---|---|---|---|
 | payment | Receivable increases and payable decreases | Receivable decreases and payable increases | Signed company and account amounts | Cancellation negates the amounts. |
 
-**Evidence** [repost_payment_ledger.py L16–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L16-L20) `repost_ple_for_voucher`; [utils.py L2163–2235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2163-L2235) `get_payment_ledger_entries`
+**Evidence** [repost_payment_ledger.py L16–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L16-L20) `repost_ple_for_voucher`; [utils.py L2163–2235](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L2163-L2235) `get_payment_ledger_entries`; [accounting_dimension.py L352–354](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L352-L354) `get_dimensions`; [repost_payment_ledger.py L34–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L34-L39) `start_payment_ledger_repost`; [general_ledger.py L51–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/general_ledger.py#L51-L60) `make_gl_entries`
 
 ---
 
@@ -583,25 +484,11 @@ Receivable equals debit less credit and Payable equals credit less debit in each
 
 `posting` · trigger `called-by:repost_ple_for_voucher` · applies to Repost Payment Ledger · confidence high
 
-If `advance_voucher_no` is present, prepend an advance row referencing the advance type and key, with company, source type, number, detail, account currency and signed account amount. Choose Submit when both resolved against fields match the source, otherwise Adjustment. Only Employee Advance supplies company amount and transaction exchange rate, each assigned if nonnull. Without an advance append only the payment row.
-
-**Conditions**
-
-- If `advance_voucher_no` is present, prepend an advance row referencing the advance type and key, with company, source type, number, detail, account currency and signed account amount.
-- Choose Submit when both resolved against fields match the source, otherwise Adjustment.
-- Only Employee Advance supplies company amount and transaction exchange rate, each assigned if nonnull.
-- Without an advance append only the payment row.
-
-**Steps**
-
-1. If `advance_voucher_no` is present, prepend an advance row referencing the advance type and key, with company, source type, number, detail, account currency and signed account amount.
-2. Choose Submit when both resolved against fields match the source, otherwise Adjustment.
-3. Only Employee Advance supplies company amount and transaction exchange rate, each assigned if nonnull.
-4. Without an advance append only the payment row.
+When a Receivable or Payable map row names an advance voucher (`advance_voucher_no`), an Advance Payment Ledger Entry is created before the payment row. It records the company, the source voucher and detail, the advance voucher as the matched document, the signed account-currency amount and the account currency. Its event is Submit when both resolved against voucher fields equal the source voucher itself, and Adjustment otherwise. Only for an Employee Advance does it also carry the company-currency amount as `base_amount` and the map row's transaction exchange rate, each only when present. Without an advance voucher only the payment row is created.
 
 **Edge cases**
 
-- Without an advance append only the payment row.
+- The advance row carries no posting date.
 
 **Ledger effects**
 
@@ -619,22 +506,16 @@ If `advance_voucher_no` is present, prepend an advance row referencing the advan
 
 `state` · trigger `called-by:start_payment_ledger_repost` · applies to Repost Payment Ledger · confidence high
 
-For a submitted Queued or Failed request clear `repost_error_log` and mark Completed after the full loop, including an empty loop. On any exception roll back the transaction, store a contextual traceback if available and mark Failed without rethrowing. No intermediate running status or per-voucher commit is written.
+For a submitted request that is Queued or Failed, all listed vouchers are processed in one transaction. After the whole list, including an empty one, `repost_error_log` is cleared and `repost_status` becomes Completed. If any voucher raises an error, the whole transaction is rolled back, which undoes the deletions and new rows of every earlier voucher; a traceback with local values, when available, is saved in `repost_error_log`, and the status becomes Failed. The error is not raised again.
 
-**Conditions**
+**Edge cases**
 
-- For a submitted Queued or Failed request clear `repost_error_log` and mark Completed after the full loop, including an empty loop.
-- On any exception roll back the transaction, store a contextual traceback if available and mark Failed without rethrowing.
-
-**Steps**
-
-1. For a submitted Queued or Failed request clear `repost_error_log` and mark Completed after the full loop, including an empty loop.
-2. On any exception roll back the transaction, store a contextual traceback if available and mark Failed without rethrowing.
-3. No intermediate running status or per-voucher commit is written.
+- A Completed request is not processed again; a Failed one can be retried and starts from the first voucher.
+- There is no intermediate running status and no commit between vouchers.
 
 **Porting notes**
 
-- Contextual tracebacks can include sensitive local values.
+- The saved traceback can contain sensitive local values.
 
 **Evidence** [repost_payment_ledger.py L31–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.py#L31-L53) `start_payment_ledger_repost`
 
@@ -650,17 +531,7 @@ Limit header and row types to purchase and sales invoices, payment and journal e
 
 **Conditions**
 
-- If company is set restrict number choices to submitted company records.
-- On drafts allow table editing only in manual mode and explicitly refresh the writable grid then.
-- Only submitted Queued or Failed forms offer background dispatch and immediate notification.
-
-**Steps**
-
-1. Limit header and row types to purchase and sales invoices, payment and journal entries.
-2. If company is set restrict number choices to submitted company records.
-3. On drafts allow table editing only in manual mode and explicitly refresh the writable grid then.
-4. Only submitted Queued or Failed forms offer background dispatch and immediate notification.
-5. List colours follow `repost_status` with orange, green and red for Queued, Completed and Failed respectively, but the filter targets status.
+- The behaviour exists only in the browser form and list.
 
 **Evidence** [repost_payment_ledger.js L4–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.js#L4-L68) `<module>`; [repost_payment_ledger_list.js L1–12](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger_list.js#L1-L12) `<module>`
 
@@ -676,15 +547,7 @@ Validate date order when both bounds exist and require a company with select acc
 
 **Conditions**
 
-- Validate date order when both bounds exist and require a company with select access permitted by any applicable Company restrictions.
-- Return those keys and sums of company debit and credit only when unequal, without a tolerance.
-
-**Steps**
-
-1. Validate date order when both bounds exist and require a company with select access permitted by any applicable Company restrictions.
-2. Filter uncancelled company ledger entries by optional exact voucher type and inclusive posting date bounds.
-3. Group by voucher type and number.
-4. Return those keys and sums of company debit and credit only when unequal, without a tolerance.
+- A company is selected and the user may view it.
 
 **Refused when**
 
@@ -708,23 +571,19 @@ Mismatch means the sum of debit differs from the sum of credit.
 
 `report` · trigger `report:General and Payment Ledger Comparison` · applies to Ledger Health · confidence high
 
-Use company Receivable and Payable accounts unless an account list replaces them, classifying each selected nonreceivable as payable. Filter both ledgers by company, selected accounts and optional voucher number, inclusive period bounds, party type and party. Use uncancelled general rows and linked payment rows. Group each by company, account, voucher type and key, party type and party, against type and key. For blank or null general against fields substitute the corresponding voucher field independently.
+Use company Receivable and Payable accounts unless an account list replaces them, classifying each selected nonreceivable as payable. Filter both ledgers by company, selected accounts and optional voucher number, inclusive period bounds, party type and party. Use uncancelled general rows and payment rows that are not delinked. Group each by company, account, voucher type and key, party type and party, against type and key. For blank or null general against fields substitute the corresponding voucher field independently.
 
 **Conditions**
 
-- Use company Receivable and Payable accounts unless an account list replaces them, classifying each selected nonreceivable as payable.
-
-**Steps**
-
-1. Use company Receivable and Payable accounts unless an account list replaces them, classifying each selected nonreceivable as payable.
-2. Filter both ledgers by company, selected accounts and optional voucher number, inclusive period bounds, party type and party.
-3. Use uncancelled general rows and linked payment rows.
-4. Group each by company, account, voucher type and key, party type and party, against type and key.
-5. For blank or null general against fields substitute the corresponding voucher field independently.
+- A receivable or payable side is queried only when its account list is nonempty.
 
 **Refused when**
 
 - With both dates present, a start after the end is rejected.
+
+**Edge cases**
+
+- This report code performs no company permission check of its own.
 
 **Formula**
 
@@ -746,17 +605,11 @@ When a payment key is absent in general balances but the same first six componen
 
 **Conditions**
 
-- When a payment key is absent in general balances but the same first six components with the source voucher as its own against reference exist there, fold it into that self-reference.
-- Retain only readable party types and visible party names.
+- Rows are compared after payment rows are folded under unallocated general rows.
 
-**Steps**
+**Edge cases**
 
-1. When a payment key is absent in general balances but the same first six components with the source voucher as its own against reference exist there, fold it into that self-reference.
-2. Retain the first amounts and round subsequent pairwise additions to 9 places.
-3. Compare complete tuples by set difference in both directions, keyed by the first eight components.
-4. Missing general sides default to zero and absent payment sides remain unset.
-5. Retain only readable party types and visible party names.
-6. Return keys and both ledger balances in company and account currency with account currency looked up for display.
+- A difference whose party type is blank is dropped, as is one whose party type the user cannot read.
 
 **Formula**
 
@@ -778,14 +631,7 @@ When allowed companies are restricted, exclude processes whose `parent_pcv` link
 
 **Conditions**
 
-- When allowed companies are restricted, exclude processes whose `parent_pcv` links to a voucher with a populated company outside the permitted set.
-
-**Steps**
-
-1. When allowed companies are restricted, exclude processes whose `parent_pcv` links to a voucher with a populated company outside the permitted set.
-2. Apply the rule to list queries and individual access.
-3. On write, submit or cancel of a named existing process also check the stored link.
-4. Empty links, missing companies and unrestricted lists pass this check.
+- The user is limited to certain companies for this document type.
 
 **Refused when**
 
@@ -819,9 +665,9 @@ A submitted Journal Entry with a finance book must carry that book key on every 
 
 `data-model` · trigger `metadata` · applies to Account · confidence high
 
-The Account definition describes a nested tree. It has no submission flag. The definition enables copying, import, change tracking. The default sort uses `creation` in ascending order.
+The Account definition describes a nested tree. It has no submission flag. The definition enables copying, import, change tracking. The default sort uses `creation` in ascending order. It declares `is_tree` with the parent link field `parent_account` (`nsm_parent_field`), opens in the Tree view, lists `account_number` as its search field and shows the name in global search.
 
-**Evidence** [account.py L28–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L28-L88) `<module>`; [account.json L1–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L1-L35) `<module>`; [account.json L208–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L208-L219) `<module>`; [account.json L318–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L318-L324) `<module>`
+**Evidence** [account.py L28–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L28-L88) `<module>`; [account.json L1–35](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L1-L35) `<module>`; [account.json L208–219](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L208-L219) `<module>`; [account.json L318–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L318-L324) `<module>`; [account.json L1–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L1-L150) `<module>`; [account.json L151–300](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L151-L300) `<module>`; [account.json L301–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L301-L325) `<module>`
 
 ---
 
@@ -832,13 +678,6 @@ The Account definition describes a nested tree. It has no submission flag. The d
 `data-model` · trigger `metadata` · applies to Account · confidence high
 
 On Account, `account_name` is a required Data field. The field `account_name` is excluded from copies. `account_number` is an optional Data field. `is_group` is an optional Check field and defaults to `0`. `company` is a required Link field linked to `Company`. The field `company` is set only once, configured to remember the last choice. Fetch `company` from `parent_account.company` only when empty.
-
-**Conditions**
-
-- `account_name` is a required Data field.
-- `company` is a required Link field linked to `Company`.
-- The field `company` is set only once, configured to remember the last choice.
-- Fetch `company` from `parent_account.company` only when empty.
 
 **Evidence** [account.py L28–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L28-L88) `<module>`; [account.json L46–84](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L46-L84) `<module>`
 
@@ -853,11 +692,6 @@ On Account, `account_name` is a required Data field. The field `account_name` is
 `data-model` · trigger `metadata` · applies to Account · confidence high
 
 On Account, `root_type` is an optional Select field with choices in this order — blank, `Asset`, `Liability`, `Income`, `Expense`, `Equity`. The field `root_type` is read-only. `report_type` is an optional Select field with choices in this order — blank, `Balance Sheet`, `Profit and Loss`. The field `report_type` is read-only. `account_currency` is an optional Link field linked to `Currency`. Show `account_currency` when the group flag is zero. `parent_account` is a required Link field linked to `Account`. The field `parent_account` is indexed for search, exempt from user permission filtering.
-
-**Conditions**
-
-- Show `account_currency` when the group flag is zero.
-- `parent_account` is a required Link field linked to `Account`.
 
 **Evidence** [account.py L28–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L28-L88) `<module>`; [account.json L85–125](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L85-L125) `<module>`
 
@@ -883,10 +717,6 @@ On Account, `account_type` is an optional Select field with choices in this orde
 
 On Account, `lft` is an optional Int field. The field `lft` is read-only, hidden, excluded from printing, indexed for search. `rgt` is an optional Int field. The field `rgt` is read-only, hidden, excluded from printing, indexed for search. `old_parent` is an optional Data field. The field `old_parent` is read-only, hidden, excluded from printing. `include_in_gross` is an optional Check field and defaults to `0`. Show `include_in_gross` when the report is Profit and Loss and the record is a ledger.
 
-**Conditions**
-
-- Show `include_in_gross` when the report is Profit and Loss and the record is a ledger.
-
 **Evidence** [account.py L28–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L28-L88) `<module>`; [account.json L162–194](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L162-L194) `<module>`
 
 ---
@@ -911,10 +741,6 @@ On Account, `disabled` is an optional Check field and defaults to `0`. `account_
 
 For Account the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, export, import, print, read, report, share, write to Accounts User, Accounts Manager. The definition grants email, print, read, report to Auditor, Sales User, Purchase User. The definition grants select to HR User, HR Manager, Delivery Manager, Delivery User, Maintenance Manager, Maintenance User, Manufacturing Manager, Manufacturing User, Purchase Master Manager, Quality Manager, Sales Master Manager, Stock Manager.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [account.py L28–88](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.py#L28-L88) `<module>`; [account.json L219–324](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account/account.json#L219-L324) `<module>`
 
 ---
@@ -925,9 +751,9 @@ For Account the following grants apply at the base permission level unless other
 
 `data-model` · trigger `metadata` · applies to Account Category · confidence high
 
-The Account Category definition describes a standalone document. It has no submission flag. The declared naming field is `account_category_name`. The definition enables renaming. The default sort uses `creation` in descending order.
+The Account Category definition describes a standalone document. It has no submission flag. The declared naming field is `account_category_name`. The definition enables renaming. The default sort uses `creation` in descending order. Link searches use `account_category_name` and `root_type`, and the record links to the Account records that name it in `account_category`.
 
-**Evidence** [account_category.py L13–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L13-L25) `<module>`; [account_category.json L1–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L1-L15) `<module>`; [account_category.json L42–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L42-L58) `<module>`; [account_category.json L87–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L87-L93) `<module>`
+**Evidence** [account_category.py L13–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L13-L25) `<module>`; [account_category.json L1–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L1-L15) `<module>`; [account_category.json L42–58](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L42-L58) `<module>`; [account_category.json L87–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L87-L93) `<module>`; [account_category.json L1–94](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L1-L94) `<module>`
 
 ---
 
@@ -938,10 +764,6 @@ The Account Category definition describes a standalone document. It has no submi
 `data-model` · trigger `metadata` · applies to Account Category · confidence high
 
 On Account Category, `account_category_name` is a required Data field. The field `account_category_name` is unique. `description` is an optional Small Text field. `root_type` is an optional Select field with choices in this order — blank, `Asset`, `Liability`, `Income`, `Expense`, `Equity`.
-
-**Conditions**
-
-- `account_category_name` is a required Data field.
 
 **Evidence** [account_category.py L13–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L13-L25) `<module>`; [account_category.json L16–41](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L16-L41) `<module>`
 
@@ -955,10 +777,6 @@ On Account Category, `account_category_name` is a required Data field. The field
 
 For Account Category the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, export, print, read, report, share, write to Accounts User, Accounts Manager. The definition grants read to Auditor.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [account_category.py L13–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.py#L13-L25) `<module>`; [account_category.json L58–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_category/account_category.json#L58-L93) `<module>`
 
 ---
@@ -969,9 +787,9 @@ For Account Category the following grants apply at the base permission level unl
 
 `data-model` · trigger `metadata` · applies to Account Closing Balance · confidence high
 
-The Account Closing Balance definition describes a standalone document. It has no submission flag. The default sort uses `creation` in descending order.
+The Account Closing Balance definition describes a standalone document. It has no submission flag. The default sort uses `creation` in descending order. The definition sets `in_create`, so the interface offers users no manual creation of these rows.
 
-**Evidence** [account_closing_balance.py L17–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L17-L42) `<module>`; [account_closing_balance.json L1–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L1-L26) `<module>`; [account_closing_balance.json L149–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L149-L158) `<module>`; [account_closing_balance.json L180–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L180-L186) `<module>`
+**Evidence** [account_closing_balance.py L17–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L17-L42) `<module>`; [account_closing_balance.json L1–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L1-L26) `<module>`; [account_closing_balance.json L149–158](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L149-L158) `<module>`; [account_closing_balance.json L180–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L180-L186) `<module>`; [account_closing_balance.json L1–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L1-L150) `<module>`; [account_closing_balance.json L151–187](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L151-L187) `<module>`
 
 ---
 
@@ -1031,10 +849,6 @@ On Account Closing Balance, `is_period_closing_voucher_entry` is an optional Che
 
 For Account Closing Balance the following grants apply at the base permission level unless otherwise specified. The definition grants email, export, print, read, report to Accounts User, Accounts Manager. The definition grants export, read, report to Auditor.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [account_closing_balance.py L17–42](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.py#L17-L42) `<module>`; [account_closing_balance.json L158–186](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/account_closing_balance/account_closing_balance.json#L158-L186) `<module>`
 
 ---
@@ -1059,11 +873,6 @@ The Accounting Dimension definition describes a standalone document. It has no s
 
 On Accounting Dimension, `label` is an optional Data field. The field `label` is unique. `fieldname` is an optional Data field. The field `fieldname` is hidden. `document_type` is a required Link field linked to `DocType`. The field `document_type` is indexed for search. Lock `document_type` when the document is no longer local. `disabled` is an optional Check field and defaults to `0`. The field `disabled` is read-only, hidden.
 
-**Conditions**
-
-- `document_type` is a required Link field linked to `DocType`.
-- Lock `document_type` when the document is no longer local.
-
 **Evidence** [accounting_dimension.py L21–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L21-L39) `<module>`; [accounting_dimension.json L17–46](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.json#L17-L46) `<module>`
 
 ---
@@ -1087,10 +896,6 @@ On Accounting Dimension, `dimension_defaults` is an optional Table field linked 
 `permission` · trigger `permission` · applies to Accounting Dimension · confidence high
 
 For Accounting Dimension the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, export, print, read, report, share, write to System Manager, Accounts Manager. The definition grants email, export, print, read, report, share to Accounts User.
-
-**Conditions**
-
-- Access depends on the applicable role and permission level.
 
 **Evidence** [accounting_dimension.py L21–39](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L21-L39) `<module>`; [accounting_dimension.json L61–100](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.json#L61-L100) `<module>`
 
@@ -1128,9 +933,9 @@ On Accounting Dimension Detail, `company` is an optional Link field linked to `C
 
 On Accounting Dimension Detail, `mandatory_for_pl` is an optional Check field and defaults to `0`. `automatically_post_balancing_accounting_entry` is an optional Check field and defaults to `0`. `offsetting_account` is an optional Link field linked to `Account`. Require `offsetting_account` when automatic balancing is selected.
 
-**Conditions**
+**Porting notes**
 
-- Require `offsetting_account` when automatic balancing is selected.
+- The definition declares this conditional requirement with `mandatory_depends_on`. No Python code in the framework sources evaluates that property on save, so it is a browser-form check unless a controller repeats it.
 
 **Evidence** [accounting_dimension_detail.py L9–28](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_detail/accounting_dimension_detail.py#L9-L28) `<module>`; [accounting_dimension_detail.json L50–70](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_detail/accounting_dimension_detail.json#L50-L70) `<module>`
 
@@ -1154,9 +959,9 @@ The Accounting Dimension Detail child definition lists no independent role grant
 
 `data-model` · trigger `metadata` · applies to Accounting Dimension Filter · confidence high
 
-The Accounting Dimension Filter definition describes a standalone document. It has no submission flag. The naming pattern is `{accounting_dimension}-{#####}`. The definition enables change tracking. The default sort uses `creation` in descending order.
+The Accounting Dimension Filter definition describes a standalone document. It has no submission flag. The naming pattern is `{accounting_dimension}-{#####}`. The definition enables change tracking. The default sort uses `creation` in descending order. It also offers quick entry (`quick_entry`).
 
-**Evidence** [accounting_dimension_filter.py L10–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L10-L30) `<module>`; [accounting_dimension_filter.json L1–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L1-L24) `<module>`; [accounting_dimension_filter.json L103–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L103-L113) `<module>`; [accounting_dimension_filter.json L148–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L148-L154) `<module>`
+**Evidence** [accounting_dimension_filter.py L10–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L10-L30) `<module>`; [accounting_dimension_filter.json L1–24](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L1-L24) `<module>`; [accounting_dimension_filter.json L103–113](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L103-L113) `<module>`; [accounting_dimension_filter.json L148–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L148-L154) `<module>`; [accounting_dimension_filter.json L1–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L1-L150) `<module>`; [accounting_dimension_filter.json L151–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L151-L155) `<module>`
 
 ---
 
@@ -1166,18 +971,13 @@ The Accounting Dimension Filter definition describes a standalone document. It h
 
 `data-model` · trigger `metadata` · applies to Accounting Dimension Filter · confidence high
 
-On Accounting Dimension Filter, `accounting_dimension` is a required Select field with choices in this order — blank, `Cost Center`, `Project`. `allow_or_restrict` is a required Select field with choices in this order — `Allow`, `Restrict`. Show `allow_or_restrict` when value restriction is selected. `accounts` is a required Table field linked to `Applicable On Account`. `dimensions` is an optional Table field linked to `Allowed Dimension`. Show `dimensions` when both a dimension and value restriction are selected. Require `dimensions` when value restriction is selected.
+On Accounting Dimension Filter, `accounting_dimension` is a required Select field with choices in this order — blank, `Cost Center`, `Project`. `allow_or_restrict` is a required Select field with choices in this order — `Allow`, `Restrict`. Show `allow_or_restrict` when value restriction is selected. `accounts` is a required Table field linked to `Applicable On Account`. `dimensions` is an optional Table field linked to `Allowed Dimension`. Show `dimensions` when both a dimension and value restriction are selected. Require `dimensions` when value restriction is selected. At run time the option list of `accounting_dimension` is widened: it is rebuilt as blank, `Cost Center`, `Project` and then the `document_type` of every Accounting Dimension in creation order, and stored as a property setter.
 
-**Conditions**
+**Porting notes**
 
-- `accounting_dimension` is a required Select field with choices in this order — blank, `Cost Center`, `Project`.
-- `allow_or_restrict` is a required Select field with choices in this order — `Allow`, `Restrict`.
-- Show `allow_or_restrict` when value restriction is selected.
-- `accounts` is a required Table field linked to `Applicable On Account`.
-- Show `dimensions` when both a dimension and value restriction are selected.
-- Require `dimensions` when value restriction is selected.
+- The definition declares this conditional requirement with `mandatory_depends_on`. No Python code in the framework sources evaluates that property on save, so it is a browser-form check unless a controller repeats it.
 
-**Evidence** [accounting_dimension_filter.py L10–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L10-L30) `<module>`; [accounting_dimension_filter.json L25–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L25-L68) `<module>`
+**Evidence** [accounting_dimension_filter.py L10–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L10-L30) `<module>`; [accounting_dimension_filter.json L25–68](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L25-L68) `<module>`; [accounting_dimension.py L250–263](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py#L250-L263) `update_dimension_filter_options`
 
 ---
 
@@ -1188,10 +988,6 @@ On Accounting Dimension Filter, `accounting_dimension` is a required Select fiel
 `data-model` · trigger `metadata` · applies to Accounting Dimension Filter · confidence high
 
 On Accounting Dimension Filter, `disabled` is an optional Check field and defaults to `0`. `company` is a required Link field linked to `Company`. `dimension_filter_help` is an optional HTML field. `apply_restriction_on_values` is an optional Check field and defaults to `1`.
-
-**Conditions**
-
-- `company` is a required Link field linked to `Company`.
 
 **Evidence** [accounting_dimension_filter.py L10–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L10-L30) `<module>`; [accounting_dimension_filter.json L69–96](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L69-L96) `<module>`
 
@@ -1217,10 +1013,6 @@ On Accounting Dimension Filter, `fieldname` is an optional Data field. The field
 
 For Accounting Dimension Filter the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, export, print, read, report, share, write to System Manager, Accounts Manager. The definition grants email, export, print, read, report, share to Accounts User.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [accounting_dimension_filter.py L10–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.py#L10-L30) `<module>`; [accounting_dimension_filter.json L113–154](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_dimension_filter/accounting_dimension_filter.json#L113-L154) `<module>`
 
 ---
@@ -1245,13 +1037,6 @@ The Accounting Period definition describes a standalone document. It has no subm
 
 On Accounting Period, `period_name` is a required Data field. The field `period_name` is unique. `start_date` is a required Date field. `end_date` is a required Date field. `company` is a required Link field linked to `Company`.
 
-**Conditions**
-
-- `period_name` is a required Data field.
-- `start_date` is a required Date field.
-- `end_date` is a required Date field.
-- `company` is a required Link field linked to `Company`.
-
 **Evidence** [accounting_period.py L19–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L19-L37) `<module>`; [accounting_period.json L22–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.json#L22-L54) `<module>`
 
 ---
@@ -1264,11 +1049,6 @@ On Accounting Period, `period_name` is a required Data field. The field `period_
 
 On Accounting Period, `disabled` is an optional Check field and defaults to `0`. `closed_documents` is a required Table field linked to `Closed Document`. `exempted_role` is an optional Link field linked to `Role`. Limit `exempted_role` to enabled roles.
 
-**Conditions**
-
-- `closed_documents` is a required Table field linked to `Closed Document`.
-- Limit `exempted_role` to enabled roles.
-
 **Evidence** [accounting_period.py L19–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L19-L37) `<module>`; [accounting_period.json L55–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.json#L55-L80) `<module>`
 
 ---
@@ -1280,10 +1060,6 @@ On Accounting Period, `disabled` is an optional Check field and defaults to `0`.
 `permission` · trigger `permission` · applies to Accounting Period · confidence high
 
 For Accounting Period the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, export, print, read, report, share, write to System Manager, Accounts Manager, Accounts User.
-
-**Conditions**
-
-- Access depends on the applicable role and permission level.
 
 **Evidence** [accounting_period.py L19–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.py#L19-L37) `<module>`; [accounting_period.json L90–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounting_period/accounting_period.json#L90-L133) `<module>`
 
@@ -1333,10 +1109,6 @@ On Accounts Settings, `unlink_payment_on_cancellation_of_invoice` is an optional
 
 On Accounts Settings, `show_inclusive_tax_in_print` is an optional Check field and defaults to `0`. `show_payment_schedule_in_print` is an optional Check field and defaults to `0`. `allow_stale` is an optional Check field and defaults to `1`. `stale_days` is an optional Int field and defaults to `1`. Show `stale_days` when stale rates are disallowed.
 
-**Conditions**
-
-- Show `stale_days` when stale rates are disallowed.
-
 **Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L184–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L184-L216) `<module>`
 
 ---
@@ -1347,13 +1119,13 @@ On Accounts Settings, `show_inclusive_tax_in_print` is an optional Check field a
 
 `data-model` · trigger `metadata` · applies to Accounts Settings · confidence high
 
-On Accounts Settings, `automatically_fetch_payment_terms` is an optional Check field and defaults to `0`. `over_billing_allowance` is an optional Currency field. The field `over_billing_allowance` is restricted to nonnegative values. `automatically_process_deferred_accounting_entry` is an optional Check field and defaults to `1`. `book_deferred_entries_via_journal_entry` is an optional Check field and defaults to `0`.
+On Accounts Settings, `automatically_fetch_payment_terms` is an optional Check field and defaults to `0`. `over_billing_allowance` is an optional Currency field. The field `over_billing_allowance` is restricted to nonnegative values. `automatically_process_deferred_accounting_entry` is an optional Check field and defaults to `1`. `book_deferred_entries_via_journal_entry` is an optional Check field and defaults to `0`. Saving a negative `over_billing_allowance` is refused by the server with `NonNegativeError`, because the framework checks every `non_negative` Currency and Int field.
 
-**Conditions**
+**Refused when**
 
-- The field `over_billing_allowance` is restricted to nonnegative values.
+- A negative `over_billing_allowance` is refused on save.
 
-**Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L217–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L217-L252) `<module>`
+**Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L217–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L217-L252) `<module>`; [document.py L1134–1139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1134-L1139) `Document._validate_non_negative`
 
 ---
 
@@ -1364,11 +1136,6 @@ On Accounts Settings, `automatically_fetch_payment_terms` is an optional Check f
 `data-model` · trigger `metadata` · applies to Accounts Settings · confidence high
 
 On Accounts Settings, `submit_journal_entries` is an optional Check field and defaults to `0`. Show `submit_journal_entries` when deferred entries use journals. `book_deferred_entries_based_on` is an optional Select field with choices in this order — `Days`, `Months` and defaults to `Days`. `delete_linked_ledger_entries` is an optional Check field and defaults to `0`. `role_allowed_to_over_bill` is an optional Link field linked to `Role`. Show `role_allowed_to_over_bill` when the overbilling allowance is positive.
-
-**Conditions**
-
-- Show `submit_journal_entries` when deferred entries use journals.
-- Show `role_allowed_to_over_bill` when the overbilling allowance is positive.
 
 **Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L253–282](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L253-L282) `<module>`
 
@@ -1381,10 +1148,6 @@ On Accounts Settings, `submit_journal_entries` is an optional Check field and de
 `data-model` · trigger `metadata` · applies to Accounts Settings · confidence high
 
 On Accounts Settings, `enable_overdue_billing_threshold` is an optional Check field and defaults to `0`. `role_allowed_to_bypass_overdue_billing` is an optional Link field linked to `Role`. Show `role_allowed_to_bypass_overdue_billing` when the overdue threshold is enabled. `enable_common_party_accounting` is an optional Check field and defaults to `0`. `allow_multi_currency_invoices_against_single_party_account` is an optional Check field and defaults to `0`.
-
-**Conditions**
-
-- Show `role_allowed_to_bypass_overdue_billing` when the overdue threshold is enabled.
 
 **Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L283–379](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L283-L379) `<module>`
 
@@ -1409,10 +1172,6 @@ On Accounts Settings, `show_balance_in_coa` is an optional Check field and defau
 `data-model` · trigger `metadata` · applies to Accounts Settings · confidence high
 
 On Accounts Settings, `show_taxes_as_table_in_print` is an optional Check field and defaults to `0`. `enable_party_matching` is an optional Check field and defaults to `0`. `enable_fuzzy_matching` is an optional Check field and defaults to `0`. Show `enable_fuzzy_matching` when `enable_party_matching` is populated or enabled. `ignore_account_closing_balance` is an optional Check field and defaults to `0`.
-
-**Conditions**
-
-- Show `enable_fuzzy_matching` when `enable_party_matching` is populated or enabled.
 
 **Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L421–448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L421-L448) `<module>`
 
@@ -1462,11 +1221,9 @@ On Accounts Settings, `ignore_is_opening_check_for_reporting` is an optional Che
 
 On Accounts Settings, `maintain_same_rate_action` is an optional Select field with choices in this order — `Stop`, `Warn` and defaults to `Stop`. Show `maintain_same_rate_action` when `maintain_same_internal_transaction_rate` is populated or enabled. Require `maintain_same_rate_action` when `maintain_same_internal_transaction_rate` is populated or enabled. `role_to_override_stop_action` is an optional Link field linked to `Role`. Show `role_to_override_stop_action` when internal rate matching is enabled and the action is Stop. `confirm_before_resetting_posting_date` is an optional Check field and defaults to `1`. `allow_pegged_currencies_exchange_rates` is an optional Check field and defaults to `0`.
 
-**Conditions**
+**Porting notes**
 
-- Show `maintain_same_rate_action` when `maintain_same_internal_transaction_rate` is populated or enabled.
-- Require `maintain_same_rate_action` when `maintain_same_internal_transaction_rate` is populated or enabled.
-- Show `role_to_override_stop_action` when internal rate matching is enabled and the action is Stop.
+- The definition declares this conditional requirement with `mandatory_depends_on`. No Python code in the framework sources evaluates that property on save, so it is a browser-form check unless a controller repeats it.
 
 **Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L569–608](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L569-L608) `<module>`
 
@@ -1492,10 +1249,6 @@ On Accounts Settings, `add_taxes_from_taxes_and_charges_template` is an optional
 
 On Accounts Settings, `pcv_job_timeout` is an optional Int field and defaults to `3600`. Show `pcv_job_timeout` when the legacy period closing controller is disabled. `role_to_notify_on_depreciation_failure` is an optional Link field linked to `Role`. `default_ageing_range` is an optional Data field and defaults to `30, 60, 90, 120`. `enable_discounts_and_margin` is an optional Check field and defaults to `0`.
 
-**Conditions**
-
-- Show `pcv_job_timeout` when the legacy period closing controller is disabled.
-
 **Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L639–695](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L639-L695) `<module>`
 
 ---
@@ -1518,13 +1271,13 @@ On Accounts Settings, `enable_loyalty_point_program` is an optional Check field 
 
 `data-model` · trigger `metadata` · applies to Accounts Settings · confidence high
 
-On Accounts Settings, `transfer_match_days` is an optional Int field and defaults to `3`. The field `transfer_match_days` is restricted to nonnegative values. `automatically_run_rules_on_unreconciled_transactions` is an optional Check field and defaults to `1`. `repost_allowed_types` is an optional Table field linked to `Repost Allowed Types`. `transaction_naming_html` is an optional HTML field.
+On Accounts Settings, `transfer_match_days` is an optional Int field and defaults to `3`. The field `transfer_match_days` is restricted to nonnegative values. `automatically_run_rules_on_unreconciled_transactions` is an optional Check field and defaults to `1`. `repost_allowed_types` is an optional Table field linked to `Repost Allowed Types`. `transaction_naming_html` is an optional HTML field. Saving a negative `transfer_match_days` is refused by the server with `NonNegativeError`.
 
-**Conditions**
+**Refused when**
 
-- The field `transfer_match_days` is restricted to nonnegative values.
+- A negative `transfer_match_days` is refused on save.
 
-**Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L737–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L737-L771) `<module>`
+**Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L737–771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L737-L771) `<module>`; [document.py L1134–1139](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1134-L1139) `Document._validate_non_negative`
 
 ---
 
@@ -1547,10 +1300,6 @@ On Accounts Settings, `book_stock_expense_gl_entries` is an optional Check field
 `permission` · trigger `permission` · applies to Accounts Settings · confidence high
 
 For Accounts Settings the following grants apply at the base permission level unless otherwise specified. The definition grants create, email, print, read, share, write to Accounts Manager. The definition grants read to Sales User, Purchase User, Accounts User.
-
-**Conditions**
-
-- Access depends on the applicable role and permission level.
 
 **Evidence** [accounts_settings.py L41–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.py#L41-L117) `<module>`; [accounts_settings.json L807–836](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/accounts_settings/accounts_settings.json#L807-L836) `<module>`
 
@@ -1598,9 +1347,9 @@ The Allowed Dimension child definition lists no independent role grants. Its per
 
 `data-model` · trigger `metadata` · applies to Chart of Accounts Importer · confidence high
 
-The Chart of Accounts Importer definition describes a singleton. It has no submission flag. The definition enables copying, read-only presentation. The default sort uses `creation` in descending order.
+The Chart of Accounts Importer definition describes a singleton. It has no submission flag. The definition enables copying, read-only presentation. The default sort uses `creation` in descending order. It also sets `in_create` and `hide_toolbar`, so the form is an action screen and not a record list.
 
-**Evidence** [chart_of_accounts_importer.py L26–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L26-L37) `<module>`; [chart_of_accounts_importer.json L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L1-L18) `<module>`; [chart_of_accounts_importer.json L49–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L49-L60) `<module>`; [chart_of_accounts_importer.json L68–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L68-L74) `<module>`
+**Evidence** [chart_of_accounts_importer.py L26–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L26-L37) `<module>`; [chart_of_accounts_importer.json L1–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L1-L18) `<module>`; [chart_of_accounts_importer.json L49–60](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L49-L60) `<module>`; [chart_of_accounts_importer.json L68–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L68-L74) `<module>`; [chart_of_accounts_importer.json L1–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L1-L74) `<module>`
 
 ---
 
@@ -1611,11 +1360,6 @@ The Chart of Accounts Importer definition describes a singleton. It has no submi
 `data-model` · trigger `metadata` · applies to Chart of Accounts Importer · confidence high
 
 On Chart of Accounts Importer, `company` is an optional Link field linked to `Company`. `import_file` is an optional Attach field. Show `import_file` when `company` is populated or enabled. `chart_tree` is an optional HTML field. `download_template` is an optional Button field. Show `download_template` when `company` is populated or enabled.
-
-**Conditions**
-
-- Show `import_file` when `company` is populated or enabled.
-- Show `download_template` when `company` is populated or enabled.
 
 **Evidence** [chart_of_accounts_importer.py L26–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L26-L37) `<module>`; [chart_of_accounts_importer.json L19–48](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L19-L48) `<module>`
 
@@ -1628,10 +1372,6 @@ On Chart of Accounts Importer, `company` is an optional Link field linked to `Co
 `permission` · trigger `permission` · applies to Chart of Accounts Importer · confidence high
 
 For Chart of Accounts Importer the following grants apply at the base permission level unless otherwise specified. The definition grants create, read, share, write to Accounts Manager.
-
-**Conditions**
-
-- Access depends on the applicable role and permission level.
 
 **Evidence** [chart_of_accounts_importer.py L26–37](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py#L26-L37) `<module>`; [chart_of_accounts_importer.json L60–74](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json#L60-L74) `<module>`
 
@@ -1657,10 +1397,6 @@ The Closed Document definition describes a child table. It has no submission fla
 
 On Closed Document, `document_type` is a required Link field linked to `DocType`. `closed` is an optional Check field and defaults to `0`.
 
-**Conditions**
-
-- `document_type` is a required Link field linked to `DocType`.
-
 **Evidence** [closed_document.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/closed_document/closed_document.py#L8-L22) `<module>`; [closed_document.json L12–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/closed_document/closed_document.json#L12-L26) `<module>`
 
 ---
@@ -1683,9 +1419,9 @@ The Closed Document child definition lists no independent role grants. Its permi
 
 `data-model` · trigger `metadata` · applies to Cost Center · confidence high
 
-The Cost Center definition describes a nested tree. It has no submission flag. The definition enables copying, import. The default sort uses `creation` in ascending order.
+The Cost Center definition describes a nested tree. It has no submission flag. The definition enables copying, import. The default sort uses `creation` in ascending order. It declares `is_tree` with the parent link field `parent_cost_center`, opens in the Tree view and searches on `parent_cost_center` and `is_group`.
 
-**Evidence** [cost_center.py L11–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L11-L29) `<module>`; [cost_center.json L1–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L1-L25) `<module>`; [cost_center.json L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L127-L138) `<module>`; [cost_center.json L237–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L237-L243) `<module>`
+**Evidence** [cost_center.py L11–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L11-L29) `<module>`; [cost_center.json L1–25](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L1-L25) `<module>`; [cost_center.json L127–138](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L127-L138) `<module>`; [cost_center.json L237–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L237-L243) `<module>`; [cost_center.json L1–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L1-L150) `<module>`; [cost_center.json L151–244](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L151-L244) `<module>`
 
 ---
 
@@ -1696,13 +1432,6 @@ The Cost Center definition describes a nested tree. It has no submission flag. T
 `data-model` · trigger `metadata` · applies to Cost Center · confidence high
 
 On Cost Center, `cost_center_name` is a required Data field. The field `cost_center_name` is excluded from copies. `cost_center_number` is an optional Data field. Lock `cost_center_number` when the document is no longer local. `parent_cost_center` is a required Link field linked to `Cost Center`. The field `parent_cost_center` is exempt from user permission filtering. `company` is a required Link field linked to `Company`. The field `company` is configured to remember the last choice.
-
-**Conditions**
-
-- `cost_center_name` is a required Data field.
-- Lock `cost_center_number` when the document is no longer local.
-- `parent_cost_center` is a required Link field linked to `Cost Center`.
-- `company` is a required Link field linked to `Company`.
 
 **Evidence** [cost_center.py L11–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L11-L29) `<module>`; [cost_center.json L30–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L30-L71) `<module>`
 
@@ -1740,10 +1469,6 @@ On Cost Center, `disabled` is an optional Check field and defaults to `0`.
 
 For Cost Center the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, print, read, report, share, write to Accounts Manager. The definition grants export, read, report to Auditor. The definition grants email, print, read, report to Accounts User. The definition grants read to Sales User, Purchase User. The definition grants email, export, print, report, select, share to Employee. The definition grants select to HR User, HR Manager, Delivery Manager, Delivery User, Maintenance Manager, Maintenance User, Manufacturing Manager, Manufacturing User, Projects Manager, Projects User, Purchase Master Manager, Quality Manager, Sales Master Manager, Stock Manager.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [cost_center.py L11–29](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.py#L11-L29) `<module>`; [cost_center.json L138–243](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center/cost_center.json#L138-L243) `<module>`
 
 ---
@@ -1754,9 +1479,9 @@ For Cost Center the following grants apply at the base permission level unless o
 
 `data-model` · trigger `metadata` · applies to Cost Center Allocation · confidence high
 
-The Cost Center Allocation definition describes a standalone document. It supports submission. The naming pattern is `CC-ALLOC-.#####`. The definition enables renaming. The default sort uses `creation` in descending order.
+The Cost Center Allocation definition describes a standalone document. It supports submission. The naming pattern is `CC-ALLOC-.#####`. The definition enables renaming. The default sort uses `creation` in descending order. No field is marked as editable after submission, so a submitted allocation can only be cancelled and amended.
 
-**Evidence** [cost_center_allocation.py L36–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L36-L54) `<module>`; [cost_center_allocation.json L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L1-L20) `<module>`; [cost_center_allocation.json L69–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L69-L80) `<module>`; [cost_center_allocation.json L124–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L124-L130) `<module>`
+**Evidence** [cost_center_allocation.py L36–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L36-L54) `<module>`; [cost_center_allocation.json L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L1-L20) `<module>`; [cost_center_allocation.json L69–80](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L69-L80) `<module>`; [cost_center_allocation.json L124–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L124-L130) `<module>`; [cost_center_allocation.json L1–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L1-L130) `<module>`
 
 ---
 
@@ -1767,13 +1492,6 @@ The Cost Center Allocation definition describes a standalone document. It suppor
 `data-model` · trigger `metadata` · applies to Cost Center Allocation · confidence high
 
 On Cost Center Allocation, `main_cost_center` is a required Link field linked to `Cost Center`. `valid_from` is a required Date field and defaults to `Today`. `company` is a required Link field linked to `Company`. Fetch `company` from `main_cost_center.company`. `allocation_percentages` is a required Table field linked to `Cost Center Allocation Percentage`.
-
-**Conditions**
-
-- `main_cost_center` is a required Link field linked to `Cost Center`.
-- `valid_from` is a required Date field and defaults to `Today`.
-- `company` is a required Link field linked to `Company`.
-- `allocation_percentages` is a required Table field linked to `Cost Center Allocation Percentage`.
 
 **Evidence** [cost_center_allocation.py L36–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L36-L54) `<module>`; [cost_center_allocation.json L21–59](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L21-L59) `<module>`
 
@@ -1799,10 +1517,6 @@ On Cost Center Allocation, `amended_from` is an optional Link field linked to `C
 
 For Cost Center Allocation the following grants apply at the base permission level unless otherwise specified. The definition grants amend, cancel, create, delete, email, export, print, read, report, share, submit, write to System Manager, Accounts Manager, Accounts User.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [cost_center_allocation.py L36–54](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py#L36-L54) `<module>`; [cost_center_allocation.json L80–130](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json#L80-L130) `<module>`
 
 ---
@@ -1827,11 +1541,6 @@ The Cost Center Allocation Percentage definition describes a child table. It has
 
 On Cost Center Allocation Percentage, `cost_center` is a required Link field linked to `Cost Center`. `percentage` is a required Percent field.
 
-**Conditions**
-
-- `cost_center` is a required Link field linked to `Cost Center`.
-- `percentage` is a required Percent field.
-
 **Evidence** [cost_center_allocation_percentage.py L8–22](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation_percentage/cost_center_allocation_percentage.py#L8-L22) `<module>`; [cost_center_allocation_percentage.json L13–27](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/cost_center_allocation_percentage/cost_center_allocation_percentage.json#L13-L27) `<module>`
 
 ---
@@ -1854,9 +1563,9 @@ The Cost Center Allocation Percentage child definition lists no independent role
 
 `data-model` · trigger `metadata` · applies to Finance Book · confidence high
 
-The Finance Book definition describes a standalone document. It has no submission flag. The declared naming field is `finance_book_name`. The definition enables import, change tracking. The default sort uses `creation` in descending order.
+The Finance Book definition describes a standalone document. It has no submission flag. The declared naming field is `finance_book_name`. The definition enables import, change tracking. The default sort uses `creation` in descending order. It offers quick entry, records who has seen a record (`track_seen`) and searches on `finance_book_name`.
 
-**Evidence** [finance_book.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.py#L8-L18) `<module>`; [finance_book.json L1–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L1-L15) `<module>`; [finance_book.json L22–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L22-L30) `<module>`; [finance_book.json L75–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L75-L81) `<module>`
+**Evidence** [finance_book.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.py#L8-L18) `<module>`; [finance_book.json L1–15](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L1-L15) `<module>`; [finance_book.json L22–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L22-L30) `<module>`; [finance_book.json L75–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L75-L81) `<module>`; [finance_book.json L1–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L1-L81) `<module>`
 
 ---
 
@@ -1880,10 +1589,6 @@ On Finance Book, `finance_book_name` is an optional Data field. The field `finan
 
 For Finance Book the following grants apply at the base permission level unless otherwise specified. The definition grants email, export, print, read, report, share to Accounts User, Auditor. The definition grants create, delete, email, export, print, read, report, share, write to Accounts Manager. The definition grants select to HR Manager, Manufacturing Manager, Quality Manager.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [finance_book.py L8–18](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.py#L8-L18) `<module>`; [finance_book.json L30–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/finance_book/finance_book.json#L30-L81) `<module>`
 
 ---
@@ -1894,9 +1599,9 @@ For Finance Book the following grants apply at the base permission level unless 
 
 `data-model` · trigger `metadata` · applies to Fiscal Year · confidence high
 
-The Fiscal Year definition describes a standalone document. It has no submission flag. The declared naming field is `year`. The definition enables import. The default sort uses `name` in descending order.
+The Fiscal Year definition describes a standalone document. It has no submission flag. The declared naming field is `year`. The definition enables import. The default sort uses `name` in descending order. The year name appears in global search, and the record is not submittable.
 
-**Evidence** [fiscal_year.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L12-L30) `<module>`; [fiscal_year.json L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L1-L20) `<module>`; [fiscal_year.json L82–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L82-L92) `<module>`; [fiscal_year.json L139–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L139-L145) `<module>`
+**Evidence** [fiscal_year.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L12-L30) `<module>`; [fiscal_year.json L1–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L1-L20) `<module>`; [fiscal_year.json L82–92](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L82-L92) `<module>`; [fiscal_year.json L139–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L139-L145) `<module>`; [fiscal_year.json L1–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L1-L145) `<module>`
 
 ---
 
@@ -1907,14 +1612,6 @@ The Fiscal Year definition describes a standalone document. It has no submission
 `data-model` · trigger `metadata` · applies to Fiscal Year · confidence high
 
 On Fiscal Year, `year` is a required Data field. The field `year` is unique. `disabled` is an optional Check field and defaults to `0`. `year_start_date` is a required Date field. The field `year_start_date` is set only once, excluded from copies. `year_end_date` is a required Date field. The field `year_end_date` is set only once, excluded from copies.
-
-**Conditions**
-
-- `year` is a required Data field.
-- `year_start_date` is a required Date field.
-- The field `year_start_date` is set only once, excluded from copies.
-- `year_end_date` is a required Date field.
-- The field `year_end_date` is set only once, excluded from copies.
 
 **Evidence** [fiscal_year.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L12-L30) `<module>`; [fiscal_year.json L21–57](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L21-L57) `<module>`
 
@@ -1928,10 +1625,6 @@ On Fiscal Year, `year` is a required Data field. The field `year` is unique. `di
 
 On Fiscal Year, `companies` is an optional Table field linked to `Fiscal Year Company`. `auto_created` is an optional Check field and defaults to `0`. The field `auto_created` is read-only, hidden, excluded from copies, excluded from printing. `is_short_year` is an optional Check field and defaults to `0`. The field `is_short_year` is set only once.
 
-**Conditions**
-
-- The field `is_short_year` is set only once.
-
 **Evidence** [fiscal_year.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L12-L30) `<module>`; [fiscal_year.json L58–81](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L58-L81) `<module>`
 
 ---
@@ -1943,10 +1636,6 @@ On Fiscal Year, `companies` is an optional Table field linked to `Fiscal Year Co
 `permission` · trigger `permission` · applies to Fiscal Year · confidence high
 
 For Fiscal Year the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, print, read, report, share, write to System Manager. The definition grants read to Sales User, Purchase User, Accounts User, Stock User, Employee, Accounts Manager, Stock Manager, Auditor. The definition grants select to Sales Master Manager.
-
-**Conditions**
-
-- Access depends on the applicable role and permission level.
 
 **Evidence** [fiscal_year.py L12–30](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.py#L12-L30) `<module>`; [fiscal_year.json L92–145](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year/fiscal_year.json#L92-L145) `<module>`
 
@@ -1972,10 +1661,6 @@ The Fiscal Year Company definition describes a child table. It has no submission
 
 On Fiscal Year Company, `company` is a required Link field linked to `Company`. The field `company` is exempt from user permission filtering.
 
-**Conditions**
-
-- `company` is a required Link field linked to `Company`.
-
 **Evidence** [fiscal_year_company.py L8–21](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year_company/fiscal_year_company.py#L8-L21) `<module>`; [fiscal_year_company.json L12–20](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/fiscal_year_company/fiscal_year_company.json#L12-L20) `<module>`
 
 ---
@@ -1998,9 +1683,9 @@ The Fiscal Year Company child definition lists no independent role grants. Its p
 
 `data-model` · trigger `metadata` · applies to Ledger Health · confidence high
 
-The Ledger Health definition describes a standalone document. It has no submission flag. Keys increment automatically. The definition enables read-only presentation. The default sort uses `modified` in descending order.
+The Ledger Health definition describes a standalone document. It has no submission flag. Keys increment automatically. The definition enables read-only presentation. The default sort uses `modified` in descending order. It sets `in_create` and `read_only`, so users cannot add or edit findings through the form.
 
-**Evidence** [ledger_health.py L8–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.py#L8-L23) `<module>`; [ledger_health.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L1-L14) `<module>`; [ledger_health.json L42–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L42-L53) `<module>`; [ledger_health.json L65–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L65-L71) `<module>`
+**Evidence** [ledger_health.py L8–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.py#L8-L23) `<module>`; [ledger_health.json L1–14](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L1-L14) `<module>`; [ledger_health.json L42–53](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L42-L53) `<module>`; [ledger_health.json L65–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L65-L71) `<module>`; [ledger_health.json L1–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L1-L71) `<module>`
 
 ---
 
@@ -2036,10 +1721,6 @@ On Ledger Health, `general_and_payment_ledger_mismatch` is an optional Check fie
 
 For Ledger Health the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, export, print, read, report, share, write to System Manager.
 
-**Conditions**
-
-- Access depends on the applicable role and permission level.
-
 **Evidence** [ledger_health.py L8–23](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.py#L8-L23) `<module>`; [ledger_health.json L53–71](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health/ledger_health.json#L53-L71) `<module>`
 
 ---
@@ -2050,9 +1731,9 @@ For Ledger Health the following grants apply at the base permission level unless
 
 `data-model` · trigger `metadata` · applies to Ledger Health Monitor · confidence high
 
-The Ledger Health Monitor definition describes a singleton. It has no submission flag. The definition enables renaming, change tracking. The default sort uses `modified` in descending order.
+The Ledger Health Monitor definition describes a singleton. It has no submission flag. The definition enables renaming, change tracking. The default sort uses `modified` in descending order. The form hides the toolbar (`hide_toolbar`).
 
-**Evidence** [ledger_health_monitor.py L8–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.py#L8-L26) `<module>`; [ledger_health_monitor.json L1–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L1-L16) `<module>`; [ledger_health_monitor.json L58–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L58-L69) `<module>`; [ledger_health_monitor.json L99–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L99-L105) `<module>`
+**Evidence** [ledger_health_monitor.py L8–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.py#L8-L26) `<module>`; [ledger_health_monitor.json L1–16](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L1-L16) `<module>`; [ledger_health_monitor.json L58–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L58-L69) `<module>`; [ledger_health_monitor.json L99–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L99-L105) `<module>`; [ledger_health_monitor.json L1–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L1-L105) `<module>`
 
 ---
 
@@ -2063,10 +1744,6 @@ The Ledger Health Monitor definition describes a singleton. It has no submission
 `data-model` · trigger `metadata` · applies to Ledger Health Monitor · confidence high
 
 On Ledger Health Monitor, `enable_health_monitor` is an optional Check field and defaults to `0`. `debit_credit_mismatch` is an optional Check field and defaults to `0`. `general_and_payment_ledger_mismatch` is an optional Check field and defaults to `0`. `monitor_for_last_x_days` is a required Int field and defaults to `60`.
-
-**Conditions**
-
-- `monitor_for_last_x_days` is a required Int field and defaults to `60`.
 
 **Evidence** [ledger_health_monitor.py L8–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.py#L8-L26) `<module>`; [ledger_health_monitor.json L17–47](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L17-L47) `<module>`
 
@@ -2091,10 +1768,6 @@ On Ledger Health Monitor, `companies` is an optional Table field linked to `Ledg
 `permission` · trigger `permission` · applies to Ledger Health Monitor · confidence high
 
 For Ledger Health Monitor the following grants apply at the base permission level unless otherwise specified. The definition grants create, delete, email, print, read, share, write to System Manager, Accounts Manager, Accounts User.
-
-**Conditions**
-
-- Access depends on the applicable role and permission level.
 
 **Evidence** [ledger_health_monitor.py L8–26](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.py#L8-L26) `<module>`; [ledger_health_monitor.json L69–105](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/doctype/ledger_health_monitor/ledger_health_monitor.json#L69-L105) `<module>`
 
