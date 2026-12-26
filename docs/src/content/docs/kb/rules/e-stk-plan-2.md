@@ -16,27 +16,24 @@ Part 2 of 4 for [Pick lists, reservation, reconciliation, material requests and 
 
 `validation` · trigger `called-by:get_available_item_locations` · applies to Pick List · confidence high
 
-Remove negative locations before summing available stock. If required exceeds available, warn with item and missing units, distinguishing existing picks when hold details are present. This warning does not reject allocation.
+Unless the caller switches validation off, candidate locations with a negative quantity are removed from the result, the remaining quantities are added up, and if the required quantity exceeds that total the user is shown a non-blocking warning naming the item and the missing quantity. The warning is worded differently when hold details of other picks were passed in, saying that other Pick Lists exist for the item.
 
 **Conditions**
 
-- Remove negative locations before summing available stock.
-- If required exceeds available, warn with item and missing units, distinguishing existing picks when hold details are present.
-
-**Steps**
-
-1. If required exceeds available, warn with item and missing units, distinguishing existing picks when hold details are present.
-2. This warning does not reject allocation.
+- `ignore_validation` is not set.
+- When validation is switched off, negative locations are not removed by this step either.
 
 **Edge cases**
 
-- If required exceeds available, warn with item and missing units, distinguishing existing picks when hold details are present.
+- The comparison is unrounded, so a floating-point residue can raise the warning.
+- Zero-quantity locations are kept.
+- Allocation continues after the warning.
 
 **Formula**
 
-Missing units equal required less available.
+missing quantity = required quantity - sum of non-negative location quantities
 
-**Evidence** [pick_list.py L1563–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1563-L1585) `validate_picked_materials`
+**Evidence** [pick_list.py L1563–1585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1563-L1585) `validate_picked_materials`; [pick_list.py L1533–1536](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1533-L1536) `get_available_item_locations`
 
 **Tests cited** `TestPickList.test_pick_list_splits_row_according_to_warehouse_availability`
 
@@ -48,26 +45,28 @@ Missing units equal required less available.
 
 `calculation` · trigger `called-by:get_available_item_locations` · applies to Pick List · confidence high
 
-Keep unmatched warehouse or warehouse-batch rows. Consume matching held quantity across rows, mutating the remaining hold. Even for zero holds remove picked serials preserving order and cap quantity at surviving serial count. Keep matched rows only when positive at pick quantity precision.
+Holds of other picks are deducted from candidates. A candidate is matched by warehouse, or by warehouse and batch when it has a batch; an unmatched candidate is kept as it is. A matched candidate absorbs as much of the remaining held quantity as it has: if the hold is larger, the candidate is emptied and the rest of the hold carries on; otherwise the hold is deducted and becomes zero. In the second case, serial numbers held by those picks are also removed from the candidate, and its quantity is capped at the number of serial numbers left.
 
 **Conditions**
 
-- Even for zero holds remove picked serials preserving order and cap quantity at surviving serial count.
-- Keep matched rows only when positive at pick quantity precision.
+- Runs only when the caller passes non-empty hold details.
+- Serial removal and the cap apply only to a candidate that has serial numbers and is not fully consumed by the hold; this happens even when the remaining held quantity is zero.
+- A matched candidate is kept only when its quantity, rounded to the precision of the Pick List Item `qty` field, is positive; the stored quantity itself is not rounded.
 
 **Steps**
 
-1. Consume matching held quantity across rows, mutating the remaining hold.
-2. Even for zero holds remove picked serials preserving order and cap quantity at surviving serial count.
-3. Keep matched rows only when positive at pick quantity precision.
+1. Build the key from warehouse and, if present, `batch_no`.
+2. Consume the hold in `picked_item_details`, which is changed in place.
+3. Filter held serial numbers keeping the original order and cap the quantity.
+4. Drop matched candidates that are no longer positive.
 
 **Edge cases**
 
-- Even for zero holds remove picked serials preserving order and cap quantity at surviving serial count.
+- A hold recorded for a warehouse without a batch does not reduce batch candidates, because their key includes the batch.
 
 **Formula**
 
-Each row absorbs the lesser of outstanding hold and available units.
+new quantity = min(quantity - held quantity, count of serial numbers not held) for serial candidates
 
 **Evidence** [pick_list.py L1588–1619](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1588-L1619) `filter_locations_by_picked_materials`
 
@@ -81,30 +80,31 @@ Each row absorbs the lesser of outstanding hold and available units.
 
 `calculation` · trigger `called-by:get_available_item_locations` · applies to Pick List · confidence high
 
-Collect reserved serials for the item except those of own vouchers. If none return unchanged. Remove matching serials from each location, subtract only newly removed count and keep strictly positive locations.
+For an item with serial numbers, serial numbers reserved by Stock Reservation Entries of other vouchers are removed from every candidate, and each candidate quantity is reduced by the number removed. Candidates that end with a quantity of zero or less are dropped. The Pick List's own vouchers, whose reservations it may pick, are the Sales Orders on its rows and its work order. How reserved serial numbers are read is stated in [E-STK-PLAN-402](/kb/rules/e-stk-plan-4/#e-stk-plan-402).
 
 **Conditions**
 
-- Collect reserved serials for the item except those of own vouchers.
-- If none return unchanged.
-- Remove matching serials from each location, subtract only newly removed count and keep strictly positive locations.
+- The item has `has_serial_no` set.
+- If no serial number is reserved for another voucher, the candidates are returned unchanged, including any with zero quantity.
+- A caller that passes no own vouchers has every reserved serial number excluded.
 
 **Steps**
 
-1. If none return unchanged.
-2. Remove matching serials from each location, subtract only newly removed count and keep strictly positive locations.
+1. Collect reserved serial numbers of the item (all warehouses) whose reservation voucher is not an own voucher.
+2. Remove them from each candidate and subtract the number removed from its quantity.
+3. Keep candidates with a quantity above zero.
 
 **Edge cases**
 
-- If none return unchanged.
+- It runs after the hold deduction, so a serial number that is both picked and reserved is not deducted twice.
 
 **Formula**
 
-New quantity equals previous quantity minus serial count removed.
+new quantity = old quantity - number of serial numbers removed
 
-**Evidence** [pick_list.py L1622–1636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1622-L1636) `remove_serial_nos_reserved_for_others`
+**Evidence** [pick_list.py L1622–1636](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1622-L1636) `remove_serial_nos_reserved_for_others`; [pick_list.py L932–938](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L932-L938) `PickList.get_own_vouchers`; [pick_list.py L1524–1526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1524-L1526) `get_available_item_locations`
 
-**Tests cited** `TestPickList.test_work_order_pick_uses_serials_reserved_for_it`, `TestPickList.test_pick_skips_serial_nos_reserved_for_other_orders`, `TestPickList.test_pick_counts_serial_nos_reserved_by_other_pick_list_once`, `TestPickList.test_pick_keeps_draft_hold_without_serial_nos_when_skipping_reserved`, `TestPickList.test_work_order_pick_skips_serial_nos_reserved_for_other_work_order`
+**Tests cited** `TestPickList.test_pick_skips_serial_nos_reserved_for_other_orders`, `TestPickList.test_work_order_pick_uses_serials_reserved_for_it`, `TestPickList.test_pick_counts_serial_nos_reserved_by_other_pick_list_once`
 
 ---
 
@@ -114,22 +114,23 @@ New quantity equals previous quantity minus serial count removed.
 
 `calculation` · trigger `called-by:get_available_item_locations` · applies to Pick List · confidence high
 
-Begin with batch candidates. For each fetch every serial for company, item, batch and warehouse in creation order. Replace even the demand-limited batch quantity with the full serial count.
+For an item that has both serial and batch numbers, candidates start from the batch candidates ([E-STK-PLAN-126](/kb/rules/e-stk-plan-2/#e-stk-plan-126)). For each warehouse and batch, all Serial No records of the item, company, batch and warehouse are listed oldest first, and the candidate quantity becomes the number of those serial numbers. The batch ledger quantity, even after being capped at the required quantity, is overwritten and has no effect on the result.
 
 **Conditions**
 
-- For each fetch every serial for company, item, batch and warehouse in creation order.
+- The item has both `has_batch_no` and `has_serial_no`.
 
-**Steps**
+**Edge cases**
 
-1. For each fetch every serial for company, item, batch and warehouse in creation order.
-2. Replace even the demand-limited batch quantity with the full serial count.
+- A batch with no matching serial number stays in the list with quantity zero until a later step removes it.
+- The candidate can be larger than the required quantity; trimming happens afterwards.
+- Rejected warehouses are excluded only through the batch candidates.
 
 **Formula**
 
-Location quantity equals matching serial count.
+candidate quantity = number of matching serial numbers
 
-**Evidence** [pick_list.py L1639–1676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1639-L1676) `get_available_item_locations_for_serial_and_batched_item`
+**Evidence** [pick_list.py L1639–1676](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1639-L1676) `get_available_item_locations_for_serial_and_batched_item`; [pick_list.py L1485–1488](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1485-L1488) `get_available_item_locations`
 
 **Tests cited** `TestPickList.test_pick_list_for_batched_and_serialised_item`
 
@@ -141,26 +142,19 @@ Location quantity equals matching serial count.
 
 `calculation` · trigger `called-by:get_available_item_locations` · applies to Pick List · confidence high
 
-Fetch serials by item in creation order. With explicit warehouse scope require membership, otherwise require nonblank warehouse and matching company. Exclude rejected warehouses unless requested. Group by warehouse in encounter order with ordered serials and count.
+For an item with serial numbers only, candidates are its Serial No records ordered by creation, grouped by warehouse in the order each warehouse first appears; each candidate lists its serial numbers and has their count as quantity. When source warehouses are given, only those are searched and the company is not checked. Without them, the serial number must have a warehouse and belong to the company.
 
 **Conditions**
 
-- With explicit warehouse scope require membership, otherwise require nonblank warehouse and matching company.
-- Exclude rejected warehouses unless requested.
-
-**Steps**
-
-1. With explicit warehouse scope require membership, otherwise require nonblank warehouse and matching company.
-2. Exclude rejected warehouses unless requested.
-3. Group by warehouse in encounter order with ordered serials and count.
+- Rejected warehouses are excluded unless `consider_rejected_warehouses` is set.
 
 **Formula**
 
-Quantity equals serial count per warehouse.
+candidate quantity = number of serial numbers in the warehouse
 
 **Evidence** [pick_list.py L1679–1725](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1679-L1725) `get_available_item_locations_for_serialized_item`
 
-**Tests cited** `TestPickList.test_pick_list_shows_serial_no_for_serialized_item`, `TestPickList.test_rows_of_the_same_serialized_item_get_the_oldest_serial_nos_in_a_fractional_uom`
+**Tests cited** `TestPickList.test_pick_list_shows_serial_no_for_serialized_item`, `TestPickList.test_rows_of_the_same_serialized_item_get_different_serial_nos`
 
 ---
 
@@ -168,30 +162,25 @@ Quantity equals serial count per warehouse.
 
 ### E-STK-PLAN-126 · Batch candidates
 
-`calculation` · trigger `called-by:get_available_item_locations` · applies to Pick List · confidence high
+`calculation` · trigger `called-by:get_available_item_locations; called-by:get_available_item_locations_for_serial_and_batched_item` · applies to Pick List · confidence high
 
-Request automatic batches by item, company, warehouse scope and configured picking order. Unless included, omit rejected warehouses. Sum quantities by warehouse then batch preserving first encounter order at both levels.
+For a batch item, the available batches are requested from the batch availability engine ([E-STK-PLAN-445](/kb/rules/e-stk-plan-4/#e-stk-plan-445)) with the item, the source warehouses, the company and the configured picking order, and without a demand quantity. Batches in rejected warehouses are dropped unless the Pick List considers them. Quantities are summed per warehouse and batch. The result is listed warehouse by warehouse, in the order each warehouse first appears, and by batch within a warehouse.
 
 **Conditions**
 
-- Unless included, omit rejected warehouses.
-
-**Steps**
-
-1. Unless included, omit rejected warehouses.
-2. Sum quantities by warehouse then batch preserving first encounter order at both levels.
+- Rejected warehouses are skipped unless `consider_rejected_warehouses` is set.
 
 **Settings**
 
-- Stock Settings `pick_serial_and_batch_based_on` selects batch order.
+- Stock Settings `pick_serial_and_batch_based_on` sets the batch order.
 
 **Edge cases**
 
-- Unless included, omit rejected warehouses.
+- Because results are regrouped by warehouse, the picking order is not strictly first-in or first-expiry across warehouses: all batches of the first warehouse come before any batch of the next.
 
 **Formula**
 
-Location quantity equals sum for each warehouse and batch.
+candidate quantity = sum of returned quantities for (warehouse, batch)
 
 **Evidence** [pick_list.py L1728–1771](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1728-L1771) `get_available_item_locations_for_batched_item`
 
@@ -205,26 +194,20 @@ Location quantity equals sum for each warehouse and batch.
 
 `calculation` · trigger `called-by:get_available_item_locations` · applies to Pick List · confidence high
 
-Return positive actual Bin amounts for the item ordered by bin creation. Restrict to supplied warehouses or join warehouse to require company when unrestricted. Unless included, filter rejected warehouses.
+For an item with neither serial nor batch numbers, candidates are the Bin records of the item with `actual_qty` above zero, ordered by the Bin creation time. When source warehouses are given, only those are used; otherwise the Bin warehouse must belong to the company. Rejected warehouses are excluded unless considered.
 
 **Conditions**
 
-- Return positive actual Bin amounts for the item ordered by bin creation.
-- Restrict to supplied warehouses or join warehouse to require company when unrestricted.
-- Unless included, filter rejected warehouses.
-
-**Steps**
-
-1. Restrict to supplied warehouses or join warehouse to require company when unrestricted.
-2. Unless included, filter rejected warehouses.
+- `consider_rejected_warehouses` removes the rejected-warehouse filter.
 
 **Edge cases**
 
-- Unless included, filter rejected warehouses.
+- Reserved quantities are not subtracted by this query.
+- With explicit source warehouses the company is not checked here.
 
 **Formula**
 
-Available quantity equals `actual_qty`.
+candidate quantity = `actual_qty`
 
 **Evidence** [pick_list.py L1774–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1774-L1800) `get_available_item_locations_for_other_item`
 
@@ -254,7 +237,7 @@ Cache every warehouse flagged `is_rejected_warehouse` in request-local storage w
 
 `validation` · trigger `called-by:create_delivery` · applies to Pick List · confidence high
 
-A pick list passed to the mapping guard must contain at least one location. No quantity check occurs here.
+Creating delivery documents from a Pick List, either directly or for several lists into a Delivery Note, and creating a Stock Entry from a list, first require at least one location row. No quantity check is made here.
 
 **Conditions**
 
@@ -268,7 +251,7 @@ A pick list passed to the mapping guard must contain at least one location. No q
 
 - No quantity check occurs here.
 
-**Evidence** [pick_list.py L1265–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1265-L1267) `validate_item_locations`
+**Evidence** [pick_list.py L1265–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1265-L1267) `validate_item_locations`; [pick_list.py L1828–1831](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1828-L1831) `create_delivery`; [pick_list.py L1982–1984](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1982-L1984) `create_dn_for_pick_lists`; [pick_list.py L2249–2252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2249-L2252) `create_stock_entry`
 
 ---
 
@@ -276,37 +259,36 @@ A pick list passed to the mapping guard must contain at least one location. No q
 
 ### E-STK-PLAN-130 · Generate outbound drafts
 
-`integration` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.create_delivery` · applies to Pick List · confidence high
+`integration` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.create_delivery; api:erpnext.stock.doctype.pick_list.pick_list.create_delivery_note; client (Create Delivery Note or Sales Invoice on a submitted Delivery Pick List)` · applies to Pick List, Delivery Note, Sales Invoice · confidence high
 
-Delivery Note shortcut fixes the target. Otherwise use explicit target then request argument then Delivery Note. Require readable list and locations. Sort and group order headers, creating documents per group. Separately save unordered rows against supplied target if any has picked above delivered. Return one document directly or display links for multiple without returning a collection.
+Creating deliveries from a Pick List saves draft documents. The target type is the given `target`, else the request argument, else Delivery Note; the Delivery Note shortcut always fixes it to Delivery Note. The user needs read permission on the Pick List, which must have locations. Rows with a Sales Order are grouped by compatible order headers ([E-STK-PLAN-132](/kb/rules/e-stk-plan-2/#e-stk-plan-132)), one document per group ([E-STK-PLAN-135](/kb/rules/e-stk-plan-2/#e-stk-plan-135)). One more document is created for rows without a Sales Order if any of them has picked quantity above delivered quantity.
 
 **Conditions**
 
-- Otherwise use explicit target then request argument then Delivery Note.
-- Require readable list and locations.
-- Separately save unordered rows against supplied target if any has picked above delivered.
-- Return one document directly or display links for multiple without returning a collection.
+- A supplied `target_doc` is used only for the document of rows without a Sales Order.
+- The test for rows without order compares `picked_qty` and `delivered_qty` without rounding.
 
 **Steps**
 
-1. Otherwise use explicit target then request argument then Delivery Note.
-2. Require readable list and locations.
-3. Sort and group order headers, creating documents per group.
-4. Separately save unordered rows against supplied target if any has picked above delivered.
-5. Return one document directly or display links for multiple without returning a collection.
+1. Check permission and locations.
+2. Fetch headers of the linked orders, sort and group them by the header key.
+3. Create the order documents.
+4. Map and save the document for rows without order when needed.
+5. If exactly one document results, return it; if several, show links to them and return nothing.
 
 **Refused when**
 
-- Missing read access denies creation.
-- No resulting documents reports no remaining picked stock.
+- No read permission on the Pick List: permission error.
+- The Pick List has no location rows: the user is told to add items.
+- No document results: the user is told nothing picked is left to deliver.
 
 **Edge cases**
 
-- Otherwise use explicit target then request argument then Delivery Note.
+- The server does not look for existing drafts; the warning is browser-only ([E-STK-PLAN-311](/kb/rules/e-stk-plan-3/#e-stk-plan-311)).
 
-**Evidence** [pick_list.py L1804–1805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1804-L1805) `create_delivery_note`; [pick_list.py L1825–1856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1825-L1856) `create_delivery`
+**Evidence** [pick_list.py L1803–1805](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1803-L1805) `create_delivery_note`; [pick_list.py L1824–1856](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1824-L1856) `create_delivery`; [pick_list.py L1265–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1265-L1267) `validate_item_locations`; [pick_list.js L240–252](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.js#L240-L252) `<module>`
 
-**Tests cited** `TestPickList.test_delivery_mapping_requires_pick_list_read_permission`, `TestPickList.test_multiple_dn_creation`, `TestPickList.test_no_delivery_note_when_less_than_one_bundle_is_picked`, `TestPickList.test_pick_list_with_and_without_so`, `TestPickList.test_delivery_from_pick_list_whose_rows_without_so_are_delivered`
+**Tests cited** `TestPickList.test_multiple_dn_creation`, `TestPickList.test_delivery_from_pick_list_whose_rows_without_so_are_delivered`, `TestPickList.test_delivery_mapping_requires_pick_list_read_permission`
 
 ---
 
@@ -314,20 +296,20 @@ Delivery Note shortcut fixes the target. Otherwise use explicit target then requ
 
 ### E-STK-PLAN-131 · Find existing drafts
 
-`permission` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_existing_drafts` · applies to Pick List · confidence high
+`permission` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_existing_drafts; client (before creating a delivery)` · applies to Delivery Note, Sales Invoice · confidence medium
 
-After checking target type and list read permission, return accessible draft names linked through `against_pick_list` ordered by name using default page size.
-
-**Conditions**
-
-- After checking target type and list read permission, return accessible draft names linked through `against_pick_list` ordered by name using default page size.
+The draft lookup accepts only Delivery Note or Sales Invoice as target type, checks that the user can read the Pick List, and returns the names of target documents the user can list that are drafts (`docstatus` 0) and match `against_pick_list` equal to the Pick List, ordered by name. No page length is passed.
 
 **Refused when**
 
-- Targets other than Sales Invoice and Delivery Note are unsupported.
-- Unreadable pick lists deny lookup.
+- Another target type: refused as unsupported.
+- No read permission on the Pick List: permission error.
 
-**Evidence** [pick_list.py L1809–1821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1809-L1821) `get_existing_drafts`
+**Open questions**
+
+- `against_pick_list` is a field of the item rows, not of the parent document; whether the framework resolves this filter through the child table, and how many names it returns without a page length, is framework behaviour not visible here. The browser ignores a failing lookup.
+
+**Evidence** [pick_list.py L1808–1821](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1808-L1821) `get_existing_drafts`
 
 ---
 
@@ -335,24 +317,23 @@ After checking target type and list read permission, return accessible draft nam
 
 ### E-STK-PLAN-132 · Compatible delivery groups
 
-`integration` · trigger `called-by:create_delivery` · applies to Pick List · confidence high
+`integration` · trigger `called-by:create_delivery` · applies to Sales Order, Delivery Note, Sales Invoice · confidence high
 
-Fetch headers for nonempty order references and attach sales tax rows ordered by parent and index. Compare string values of customer, company, dispatch, shipping and customer addresses, currency, selling list, tax template, discount basis, percentage and amount, terms template and text and payment terms template. Include ordered tax tuples of charge type, account, rate, reference row, inclusive flag and cost center. Append order identity for a nonzero fixed discount without percentage or any Actual tax, preventing merging.
+Sales Orders linked on the Pick List may share one delivery document only when their header keys are equal. The key compares, as text: customer, company address, dispatch, shipping and customer addresses, currency, selling price list, tax template, discount basis, discount percentage and amount, terms template and terms text, and payment terms template, plus the ordered tax rows (charge type, account, rate, reference row, inclusive flag, cost center). An order with a fixed discount amount and no discount percentage, or with any tax row of charge type `Actual`, adds its own name to the key and so is never merged.
 
 **Conditions**
 
-- Fetch headers for nonempty order references and attach sales tax rows ordered by parent and index.
-- Append order identity for a nonzero fixed discount without percentage or any Actual tax, preventing merging.
+- Empty order links are ignored; with no linked order there is no group.
 
 **Steps**
 
-1. Compare string values of customer, company, dispatch, shipping and customer addresses, currency, selling list, tax template, discount basis, percentage and amount, terms template and text and payment terms template.
-2. Include ordered tax tuples of charge type, account, rate, reference row, inclusive flag and cost center.
-3. Append order identity for a nonzero fixed discount without percentage or any Actual tax, preventing merging.
+1. Read the header fields of the linked orders, without a document status filter.
+2. Attach Sales Taxes and Charges rows of those orders ordered by parent and row index; an order without rows gets an empty list.
+3. Append the order name for order-specific amounts.
 
-**Evidence** [pick_list.py L1886–1896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1886-L1896) `get_header_key`; [pick_list.py L1899–1903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1899-L1903) `has_order_specific_amounts`; [pick_list.py L1906–1920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1906-L1920) `get_sales_order_headers`; [pick_list.py L1923–1937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1923-L1937) `get_sales_order_taxes`
+**Evidence** [pick_list.py L1859–1883](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1859-L1883) `<module>`; [pick_list.py L1886–1896](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1886-L1896) `get_header_key`; [pick_list.py L1899–1903](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1899-L1903) `has_order_specific_amounts`; [pick_list.py L1906–1920](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1906-L1920) `get_sales_order_headers`; [pick_list.py L1923–1937](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1923-L1937) `get_sales_order_taxes`
 
-**Tests cited** `TestPickList.test_orders_with_different_discounts_get_their_own_delivery_note`, `TestPickList.test_orders_with_different_taxes_or_terms_get_their_own_delivery_note`, `TestPickList.test_discounted_orders_with_different_tax_rows_get_their_own_delivery_note`, `TestPickList.test_creating_dn_from_so_with_different_addresses`
+**Tests cited** `TestPickList.test_orders_with_different_discounts_get_their_own_delivery_note`, `TestPickList.test_orders_with_different_taxes_or_terms_get_their_own_delivery_note`, `TestPickList.test_discounted_orders_with_different_tax_rows_get_their_own_delivery_note`
 
 ---
 
@@ -360,22 +341,22 @@ Fetch headers for nonempty order references and attach sales tax rows ordered by
 
 ### E-STK-PLAN-133 · Deliver without order
 
-`integration` · trigger `called-by:create_delivery` · applies to Pick List · confidence high
+`integration` · trigger `called-by:create_delivery; called-by:create_dn_for_pick_lists; called-by:create_dn_wo_so (no caller found)` · applies to Delivery Note, Sales Invoice · confidence high
 
-Reuse supplied target or initialize with unset currency. Set company and default missing customer from list, map locations using rate and name without parent and optional selection, bypass mandatory checks and force invoice stock update. The Delivery Note shortcut saves immediately.
+Rows of a Pick List without a Sales Order are mapped to a delivery document. A new document is started with no currency unless one is supplied. Its company is set from the Pick List, and an empty customer is filled from the Pick List. Rows are mapped with [E-STK-PLAN-137](/kb/rules/e-stk-plan-2/#e-stk-plan-137), keeping the rate, mapping the location row name to the target row name and blanking the parent. Mandatory field checks are switched off, and a Sales Invoice is set to update stock. The function does not save; `create_delivery` and the unused wrapper `create_dn_wo_so` save the result.
 
 **Conditions**
 
-- Set company and default missing customer from list, map locations using rate and name without parent and optional selection, bypass mandatory checks and force invoice stock update.
+- A selected-rows set, when non-empty, limits which location rows are mapped.
 
-**Steps**
+**Edge cases**
 
-1. Set company and default missing customer from list, map locations using rate and name without parent and optional selection, bypass mandatory checks and force invoice stock update.
-2. The Delivery Note shortcut saves immediately.
+- A supplied document that already has a customer keeps it at this step.
+- No product bundle parent rows are added for rows without a Sales Order.
 
 **Evidence** [pick_list.py L1940–1941](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1940-L1941) `create_dn_wo_so`; [pick_list.py L1944–1969](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1944-L1969) `create_delivery_wo_so`
 
-**Tests cited** `TestPickList.test_sales_invoice_from_pick_list_copies_old_batch_serial_fields`, `TestPickList.test_sales_invoice_from_pick_list_copies_serial_and_batch_bundle`, `TestPickList.test_sales_invoice_from_pick_list_without_so_takes_company_currency`
+**Tests cited** `TestPickList.test_sales_invoice_from_pick_list_without_so_takes_company_currency`, `TestPickList.test_pick_list_with_and_without_so`
 
 ---
 
@@ -383,34 +364,35 @@ Reuse supplied target or initialize with unset currency. Set company and default
 
 ### E-STK-PLAN-134 · Collect multiple lists
 
-`integration` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.create_dn_for_pick_lists` · applies to Pick List · confidence high
+`integration` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.create_dn_for_pick_lists; client (Delivery Note, Get Items From Pick List)` · applies to Pick List, Delivery Note · confidence high
 
-Decode optional arguments, require readable populated list and choose explicit order or distinct linked orders. If customer supplied retain only its matching orders. Map into the given Delivery Note. Include unordered rows only without explicit order, without a conflicting nonempty list customer and with unordered locations, reconstructing serialized target and forwarding selected children.
+A Pick List can be pulled into a Delivery Note being edited. The user needs read permission and the Pick List must have locations. The orders used are the explicit `sales_order` argument, or else the distinct orders on the rows, limited to the given customer's orders when a customer is given. Rows without an order are added only when no explicit order was given, the given customer does not differ from a non-empty Pick List customer, and at least one row has no order. The document is returned unsaved.
 
 **Conditions**
 
-- Decode optional arguments, require readable populated list and choose explicit order or distinct linked orders.
-- If customer supplied retain only its matching orders.
-- Include unordered rows only without explicit order, without a conflicting nonempty list customer and with unordered locations, reconstructing serialized target and forwarding selected children.
+- The browser offers the action on a draft Delivery Note to users who can read Pick List, requires a customer, lets the user pick an order and child rows, and filters lists by company.
+- The chosen child rows (`filtered_children`) restrict both the order rows and the rows without order; an empty choice means all rows.
 
 **Steps**
 
-1. If customer supplied retain only its matching orders.
-2. Map into the given Delivery Note.
-3. Include unordered rows only without explicit order, without a conflicting nonempty list customer and with unordered locations, reconstructing serialized target and forwarding selected children.
+1. Decode `kwargs` when it is text.
+2. Choose the orders.
+3. Map the order rows into the target ([E-STK-PLAN-136](/kb/rules/e-stk-plan-2/#e-stk-plan-136)).
+4. If rows without order qualify, parse a text or dictionary target into a document and map them ([E-STK-PLAN-133](/kb/rules/e-stk-plan-2/#e-stk-plan-133)).
 
 **Refused when**
 
-- Missing read permission denies mapping.
-- An empty list requires locations.
+- No read permission on the Pick List: permission error.
+- No location rows: the user is told to add items.
 
 **Edge cases**
 
-- If customer supplied retain only its matching orders.
+- An explicit `sales_order` is not checked against the customer argument or the Pick List rows.
+- If the customer has none of the listed orders, no order rows are mapped and the supplied target is passed on.
 
-**Evidence** [pick_list.py L1973–2019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1973-L2019) `create_dn_for_pick_lists`
+**Evidence** [pick_list.py L1972–2019](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1972-L2019) `create_dn_for_pick_lists`; [pick_list.py L1265–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1265-L1267) `validate_item_locations`; [delivery_note.js L195–238](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/delivery_note/delivery_note.js#L195-L238) `<module>`
 
-**Tests cited** `TestPickList.test_delivery_note_maps_only_the_selected_pick_list_rows`, `TestPickList.test_delivery_note_leaves_out_unselected_bundles_and_rows_without_order`, `TestPickList.test_multiple_pick_lists_delivery_note`
+**Tests cited** `TestPickList.test_delivery_note_maps_only_the_selected_pick_list_rows`, `TestPickList.test_delivery_note_leaves_out_unselected_bundles_and_rows_without_order`
 
 ---
 
@@ -418,23 +400,18 @@ Decode optional arguments, require readable populated list and choose explicit o
 
 ### E-STK-PLAN-135 · Save order groups
 
-`automation` · trigger `called-by:create_delivery` · applies to Pick List · confidence high
+`automation` · trigger `called-by:create_delivery; called-by:create_dn_with_so (no caller found)` · applies to Delivery Note, Sales Invoice · confidence high
 
-Create one mapped target per compatible order group and skip absent or empty documents. Bypass mandatory checks, force stock updates on invoices and save before collecting results. The Delivery Note wrapper uses the same grouping.
+For each group of compatible Sales Orders one target document is mapped. A group whose result is empty or has no item rows is skipped and nothing is saved for it. Otherwise mandatory field checks are switched off, a Sales Invoice is set to update stock, and the draft is saved before it is added to the result list.
 
-**Conditions**
+**Edge cases**
 
-- Create one mapped target per compatible order group and skip absent or empty documents.
-- Bypass mandatory checks, force stock updates on invoices and save before collecting results.
-
-**Steps**
-
-1. Bypass mandatory checks, force stock updates on invoices and save before collecting results.
-2. The Delivery Note wrapper uses the same grouping.
+- A group can be empty when, for example, less than one whole product bundle is picked.
+- Saving each document separately allows several customers from one Pick List.
 
 **Evidence** [pick_list.py L2022–2023](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2022-L2023) `create_dn_with_so`; [pick_list.py L2026–2042](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2026-L2042) `create_delivery_with_so`
 
-**Tests cited** `TestPickList.test_multiple_dn_creation`, `TestPickList.test_delivery_from_a_pick_list_skips_bundles_it_does_not_complete`, `TestPickList.test_no_delivery_note_when_less_than_one_bundle_is_picked`
+**Tests cited** `TestPickList.test_multiple_dn_creation`, `TestPickList.test_no_delivery_note_when_less_than_one_bundle_is_picked`
 
 ---
 
@@ -442,32 +419,25 @@ Create one mapped target per compatible order group and skip absent or empty doc
 
 ### E-STK-PLAN-136 · Initialize ordered delivery
 
-`integration` · trigger `called-by:create_delivery_with_so` · applies to Pick List · confidence high
+`integration` · trigger `called-by:create_delivery_with_so; called-by:create_dn_for_pick_lists; called-by:create_dn_from_so (no caller found)` · applies to Delivery Note, Sales Invoice · confidence high
 
-Return supplied target unchanged without orders. Otherwise initialize from the first iterated order using the appropriate sales mapper with item mapping off and list pricing preference. Stop if no target. For each order pass selected children, map rate, order detail and parent into the document-specific sales reference and allow only rows with absolute delivered below absolute order quantity and no supplier delivery.
+Given a list of Sales Orders, the target document is first initialised from one of them through the standard Sales Order mapper (Delivery Note or Sales Invoice), with item rows switched off and the Pick List's `ignore_pricing_rule` passed on. Then the Pick List rows of each order are mapped ([E-STK-PLAN-137](/kb/rules/e-stk-plan-2/#e-stk-plan-137)). The order row mapping links the order row and order (`against_sales_order` on a Delivery Note, `sales_order` on a Sales Invoice), keeps the rate, and admits only rows whose absolute delivered quantity is below the absolute ordered quantity and which the supplier does not deliver.
 
 **Conditions**
 
-- Return supplied target unchanged without orders.
-- Otherwise initialize from the first iterated order using the appropriate sales mapper with item mapping off and list pricing preference.
-- Stop if no target.
-- For each order pass selected children, map rate, order detail and parent into the document-specific sales reference and allow only rows with absolute delivered below absolute order quantity and no supplier delivery.
+- An empty order list returns the supplied target unchanged.
+- If the order mapper returns no document, nothing is returned.
+- For a Delivery Note the order mapper requires the Sales Order to be submitted (`docstatus` 1) and copies taxes and sales team.
 
-**Steps**
+**Refused when**
 
-1. Otherwise initialize from the first iterated order using the appropriate sales mapper with item mapping off and list pricing preference.
-2. Stop if no target.
-3. For each order pass selected children, map rate, order detail and parent into the document-specific sales reference and allow only rows with absolute delivered below absolute order quantity and no supplier delivery.
-
-**Edge cases**
-
-- Otherwise initialize from the first iterated order using the appropriate sales mapper with item mapping off and list pricing preference.
+- The initialising Sales Order is not submitted: the framework mapper refuses it (Delivery Note).
 
 **Porting notes**
 
-- Set iteration can select different first orders.
+- The order list is a set, so which order initialises the header is not deterministic.
 
-**Evidence** [pick_list.py L2045–2048](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2045-L2048) `create_dn_from_so`; [pick_list.py L2051–2085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2051-L2085) `create_delivery_from_so`
+**Evidence** [pick_list.py L2045–2048](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2045-L2048) `create_dn_from_so`; [pick_list.py L2051–2085](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2051-L2085) `create_delivery_from_so`; [sales_order.py L1497–1501](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/selling/doctype/sales_order/sales_order.py#L1497-L1501) `make_delivery_note`
 
 **Tests cited** `TestPickList.test_pick_list_skips_drop_ship_bundle_rows`, `TestPickList.test_sales_invoice_from_sales_order_pick_list_updates_sales_order`, `TestPickList.test_ignore_pricing_rule_in_pick_list`
 
@@ -477,33 +447,29 @@ Return supplied target unchanged without orders. Otherwise initialize from the f
 
 ### E-STK-PLAN-137 · Map pending locations
 
-`calculation` · trigger `called-by:create_delivery_from_so` · applies to Pick List · confidence high
+`calculation` · trigger `called-by:create_delivery_from_so; called-by:create_delivery_wo_so` · applies to Delivery Note, Sales Invoice · confidence high
 
-Match the specified sales order exactly, treating an empty row link as absent. Skip components, nonpositive remainders, unselected rows under a nonempty filter and found order rows failing mapper condition. Map from order detail or location, link list and row and copy warehouse, batch, remaining serials and legacy flag. Divide picked less delivered by child factor or unity, removing zero rows, then assign cost center. Add bundles for orders, finalize target then set company from list and customer from order when present.
+For one Sales Order, or for the rows without an order, each matching Pick List row with something left to deliver becomes a target item row. Its quantity is the picked less delivered stock quantity divided by the target row conversion factor (one if empty); it is not rounded here. It carries the Pick List and row links, the row warehouse, batch, remaining serial numbers ([E-STK-PLAN-138](/kb/rules/e-stk-plan-2/#e-stk-plan-138)), the `use_serial_batch_fields` flag and a cost center ([E-STK-PLAN-144](/kb/rules/e-stk-plan-2/#e-stk-plan-144)).
 
 **Conditions**
 
-- Skip components, nonpositive remainders, unselected rows under a nonempty filter and found order rows failing mapper condition.
-- Add bundles for orders, finalize target then set company from list and customer from order when present.
+- A row matches when its order link equals the order being processed; an empty link counts as no order.
+- Skipped: product bundle components (`product_bundle_item`), rows with picked minus delivered of zero or less, rows outside a non-empty selection, and rows whose found order row fails the mapper condition.
 
 **Steps**
 
-1. Skip components, nonpositive remainders, unselected rows under a nonempty filter and found order rows failing mapper condition.
-2. Map from order detail or location, link list and row and copy warehouse, batch, remaining serials and legacy flag.
-3. Divide picked less delivered by child factor or unity, removing zero rows, then assign cost center.
-4. Add bundles for orders, finalize target then set company from list and customer from order when present.
-
-**Edge cases**
-
-- Skip components, nonpositive remainders, unselected rows under a nonempty filter and found order rows failing mapper condition.
+1. Map from the Sales Order row when it is found, otherwise from the Pick List row.
+2. Set links, warehouse, quantity and tracking fields; remove the target row if the quantity is zero.
+3. For an order, add product bundle parent rows ([E-STK-PLAN-140](/kb/rules/e-stk-plan-2/#e-stk-plan-140)).
+4. Fill target defaults ([E-STK-PLAN-145](/kb/rules/e-stk-plan-2/#e-stk-plan-145)), then set company from the Pick List and, for an order, customer from that order.
 
 **Formula**
 
-Target units equal pending picked stock divided by effective factor.
+target quantity = (`picked_qty` - `delivered_qty`) / `conversion_factor`
 
 **Evidence** [pick_list.py L2088–2139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2088-L2139) `map_pl_locations`
 
-**Tests cited** `TestPickList.test_next_delivery_from_pick_list_gets_only_undelivered_serial_nos`, `TestPickList.test_delivery_note_maps_only_the_selected_pick_list_rows`, `TestPickList.test_create_second_delivery_note_with_fully_delivered_location`
+**Tests cited** `TestPickList.test_pick_list_with_and_without_so`, `TestPickList.test_create_second_delivery_note_with_fully_delivered_location`
 
 ---
 
@@ -511,32 +477,26 @@ Target units equal pending picked stock divided by effective factor.
 
 ### E-STK-PLAN-138 · Remaining serial text
 
-`calculation` · trigger `called-by:map_pl_locations` · applies to Pick List · confidence high
+`calculation` · trigger `called-by:map_pl_locations; called-by:update_common_item_properties; called-by:get_packed_serial_nos` · applies to Delivery Note, Sales Invoice, Stock Entry · confidence high
 
-For rows with serial text and movement collect moved names lowercased by pick detail. Without movement return original text, otherwise exclude matches case-insensitively and join remaining names in original order up to nonnegative integer pending stock. Default to deliveries and use transfers when specified.
+The serial numbers offered for a Pick List row are its full serial text when nothing of it has moved yet. For a partly moved row, the serial numbers already taken by submitted vouchers ([E-STK-PLAN-139](/kb/rules/e-stk-plan-2/#e-stk-plan-139)) are removed, ignoring letter case, and the first remaining ones are joined by line breaks, at most as many as the integer part of picked minus moved quantity (not below zero). Deliveries measure movement by `delivered_qty`, transfers by `transferred_qty`.
 
 **Conditions**
 
-- For rows with serial text and movement collect moved names lowercased by pick detail.
-- Without movement return original text, otherwise exclude matches case-insensitively and join remaining names in original order up to nonnegative integer pending stock.
-- Default to deliveries and use transfers when specified.
-
-**Steps**
-
-1. Without movement return original text, otherwise exclude matches case-insensitively and join remaining names in original order up to nonnegative integer pending stock.
-2. Default to deliveries and use transfers when specified.
+- Moved serial numbers are looked up only for rows that have serial text and a non-zero moved quantity.
+- Bundle component rows use a moved set taken from packed rows of submitted deliveries instead (`get_delivered_component_serial_nos`).
 
 **Edge cases**
 
-- Without movement return original text, otherwise exclude matches case-insensitively and join remaining names in original order up to nonnegative integer pending stock.
+- A partly moved row without serial text yields an empty text.
 
 **Formula**
 
-Limit equals integer picked less moved floored at zero.
+limit = max(integer(`picked_qty` - moved quantity), 0)
 
-**Evidence** [pick_list.py L2142–2148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2142-L2148) `get_moved_serial_nos`; [pick_list.py L2151–2161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2151-L2161) `get_pending_serial_nos`
+**Evidence** [pick_list.py L2142–2148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2142-L2148) `get_moved_serial_nos`; [pick_list.py L2151–2161](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2151-L2161) `get_pending_serial_nos`; [pick_list.py L2509–2509](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2509-L2509) `update_common_item_properties`; [packed_item.py L719–727](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L719-L727) `get_packed_serial_nos`
 
-**Tests cited** `TestPickList.test_next_delivery_from_pick_list_gets_only_undelivered_serial_nos`, `TestPickList.test_next_delivery_from_pick_list_after_an_unpicked_serial_no_gets_its_pending_qty`, `TestPickList.test_next_stock_entry_from_pick_list_gets_only_untransferred_serial_nos`, `TestPickList.test_next_delivery_from_pick_list_skips_a_returned_serial_no`, `TestPickList.test_next_stock_entry_from_pick_list_skips_a_serial_no_moved_back_to_its_warehouse`
+**Tests cited** `TestPickList.test_next_delivery_from_pick_list_gets_only_undelivered_serial_nos`, `TestPickList.test_next_delivery_from_pick_list_after_an_unpicked_serial_no_gets_its_pending_qty`, `TestPickList.test_next_stock_entry_from_pick_list_gets_only_untransferred_serial_nos`
 
 ---
 
@@ -544,24 +504,21 @@ Limit equals integer picked less moved floored at zero.
 
 ### E-STK-PLAN-139 · Identify consumed entries
 
-`integration` · trigger `called-by:get_moved_serial_nos` · applies to Pick List · confidence high
+`integration` · trigger `called-by:get_moved_serial_nos; called-by:remove_delivered_entries` · applies to Delivery Note, Sales Invoice, Stock Entry · confidence high
 
-For requested pick details collect submitted Delivery Note Item, Sales Invoice Item and Stock Entry Detail names mapped back to pick detail. Return empty without inputs or matches. Group serial, batch and quantity of joined submitted uncancelled outward bundles by mapped detail without netting inward returns.
+What has already moved for a Pick List row is read from the serial and batch bundles of submitted vouchers. Submitted Delivery Note Item, Sales Invoice Item and Stock Entry Detail rows that carry the row in `pick_list_item` are collected. The serial number, batch and quantity entries of their submitted, uncancelled `Outward` bundles are then grouped under the Pick List row.
 
 **Conditions**
 
-- For requested pick details collect submitted Delivery Note Item, Sales Invoice Item and Stock Entry Detail names mapped back to pick detail.
-- Return empty without inputs or matches.
-- Group serial, batch and quantity of joined submitted uncancelled outward bundles by mapped detail without netting inward returns.
+- No requested rows, or no matching voucher rows, gives an empty result.
 
-**Steps**
+**Edge cases**
 
-1. Return empty without inputs or matches.
-2. Group serial, batch and quantity of joined submitted uncancelled outward bundles by mapped detail without netting inward returns.
+- Inward bundles, such as returns, are not netted against what was taken.
 
-**Evidence** [pick_list.py L2164–2201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2164-L2201) `get_moved_entries`
+**Evidence** [pick_list.py L2164–2201](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2164-L2201) `get_moved_entries`; [selling_controller.py L1446–1448](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1446-L1448) `remove_delivered_entries`
 
-**Tests cited** `TestPickList.test_next_delivery_from_pick_list_copies_only_undelivered_serial_nos_of_its_bundle`, `TestPickList.test_next_delivery_from_pick_list_skips_a_returned_serial_no_of_its_bundle`, `TestPickList.test_next_delivery_from_pick_list_copies_only_undelivered_batch_qty_of_its_bundle`, `TestPickList.test_next_stock_entry_from_pick_list_skips_a_serial_no_moved_back_to_its_warehouse`
+**Tests cited** `TestPickList.test_next_delivery_from_pick_list_skips_a_returned_serial_no`, `TestPickList.test_next_stock_entry_from_pick_list_skips_a_serial_no_moved_back_to_its_warehouse`
 
 ---
 
@@ -569,32 +526,29 @@ For requested pick details collect submitted Delivery Note Item, Sales Invoice I
 
 ### E-STK-PLAN-140 · Map whole bundle parents
 
-`calculation` · trigger `called-by:map_pl_locations` · applies to Pick List · confidence high
+`calculation` · trigger `called-by:map_pl_locations; called-by:add_product_bundles_to_delivery_note (no caller found)` · applies to Delivery Note, Sales Invoice · confidence high
 
-Select bundle order details represented by any selected component if selection is nonempty. Skip other orders and zero whole pending counts. Map the parent sales detail once, using all its pending components for the count, set list link and cost center, and round units at target precision.
+Bundle parent rows are not Pick List rows, so they are added from the Sales Order. For each bundle order row of the list that belongs to the order being mapped, the number of whole bundles still undelivered is computed from the components: picked minus delivered stock per component, fitted as whole bundles ([E-STK-PLAN-108](/kb/rules/e-stk-plan-1/#e-stk-plan-108)), taking the smallest result. A non-zero count is mapped from the Sales Order Item, divided by the target conversion factor (one if empty) and rounded at the target `qty` precision, linked to the Pick List and given a cost center.
 
 **Conditions**
 
-- Select bundle order details represented by any selected component if selection is nonempty.
-- Skip other orders and zero whole pending counts.
-- Map the parent sales detail once, using all its pending components for the count, set list link and cost center, and round units at target precision.
-
-**Steps**
-
-1. Skip other orders and zero whole pending counts.
-2. Map the parent sales detail once, using all its pending components for the count, set list link and cost center, and round units at target precision.
+- With a non-empty row selection, only bundles having a selected component row are used.
+- Bundles of other orders and bundles with a zero count are skipped.
+- Only order rows that still exist are considered; quantities per bundle cover stock components only ([E-STK-PLAN-107](/kb/rules/e-stk-plan-1/#e-stk-plan-107)).
 
 **Edge cases**
 
-- Skip other orders and zero whole pending counts.
+- The order row condition on delivered quantity and supplier delivery is not applied to bundle parent rows.
+- All component rows of the bundle count toward the quantity, including unselected ones.
+- A bundle with no stock component counts as zero.
 
 **Formula**
 
-Target quantity equals pending whole bundles divided by target factor or unity.
+target quantity = round(whole pending bundles / `conversion_factor`, `qty` precision)
 
-**Evidence** [pick_list.py L2204–2207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2204-L2207) `add_product_bundles_to_delivery_note`; [pick_list.py L2210–2245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2210-L2245) `add_product_bundles_to_target`
+**Evidence** [pick_list.py L2204–2207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2204-L2207) `add_product_bundles_to_delivery_note`; [pick_list.py L2210–2245](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2210-L2245) `add_product_bundles_to_target`; [pick_list.py L1098–1110](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1098-L1110) `PickList._compute_picked_qty_for_bundle`; [pick_list.py L1054–1065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1054-L1065) `PickList._get_product_bundles`
 
-**Tests cited** `TestPickList.test_bundle_with_repeated_component_keeps_undelivered_bundles_pending`, `TestPickList.test_delivery_from_a_pick_list_skips_bundles_it_does_not_complete`, `TestPickList.test_bundle_sold_in_non_stock_uom_is_delivered_in_order_uom`, `TestPickList.test_delivery_note_leaves_out_unselected_bundles_and_rows_without_order`, `TestPickList.test_second_delivery_note_maps_only_undelivered_bundles`
+**Tests cited** `TestPickList.test_delivery_from_a_pick_list_skips_bundles_it_does_not_complete`, `TestPickList.test_second_delivery_note_maps_only_undelivered_bundles`
 
 ---
 
@@ -602,35 +556,33 @@ Target quantity equals pending whole bundles divided by target factor or unity.
 
 ### E-STK-PLAN-141 · Create transfer draft
 
-`integration` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.create_stock_entry` · applies to Pick List · confidence high
+`integration` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.create_stock_entry; client (Create Stock Entry on a submitted non-Delivery Pick List)` · applies to Pick List, Stock Entry · confidence high
 
-Decode supplied pick list and require read permission and locations. Initialize Stock Entry with list, purpose and company. Prefer request job card, then list work order, then request, then standalone lines. Set entry type and if empty report already transferred and return the message result. Otherwise fill missing values and return document data.
+A draft Stock Entry is built from the Pick List data sent by the caller, not from a reload of the saved record; the user needs read permission on it and it must have locations. The entry takes the list name, purpose and company. The first matching source decides the content: the job card of the linked material request ([E-STK-PLAN-146](/kb/rules/e-stk-plan-2/#e-stk-plan-146)), else the work order ([E-STK-PLAN-147](/kb/rules/e-stk-plan-2/#e-stk-plan-147)), else the material request, else plain lines ([E-STK-PLAN-148](/kb/rules/e-stk-plan-2/#e-stk-plan-148)). The entry type is set to the standard type of the purpose. The result is returned without being saved.
 
 **Conditions**
 
-- Decode supplied pick list and require read permission and locations.
-- Set entry type and if empty report already transferred and return the message result.
-- Otherwise fill missing values and return document data.
+- The job card is read from the saved Material Request.
 
 **Steps**
 
-1. Initialize Stock Entry with list, purpose and company.
-2. Prefer request job card, then list work order, then request, then standalone lines.
-3. Set entry type and if empty report already transferred and return the message result.
-4. Otherwise fill missing values and return document data.
+1. Build the entry and its rows.
+2. Set the stock entry type.
+3. If no rows were added, show a message that everything picked is already transferred and return nothing.
+4. Otherwise fill missing values ([E-STK-PLAN-447](/kb/rules/e-stk-plan-4/#e-stk-plan-447)) and return the document data.
 
 **Refused when**
 
-- Unreadable lists deny mapping.
-- Empty locations require rows.
+- No read permission on the Pick List: permission error.
+- No location rows: the user is told to add items.
 
 **Edge cases**
 
-- Otherwise fill missing values and return document data.
+- When nothing is left, the browser receives no document although its handler expects one.
 
-**Evidence** [pick_list.py L2249–2279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2249-L2279) `create_stock_entry`
+**Evidence** [pick_list.py L2248–2279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2248-L2279) `create_stock_entry`; [pick_list.py L1265–1267](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L1265-L1267) `validate_item_locations`; [stock_entry.py L2850–2854](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_entry/stock_entry.py#L2850-L2854) `StockEntry.set_stock_entry_type`; [pick_list.js L253–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.js#L253-L262) `<module>`
 
-**Tests cited** `TestPickList.test_stock_entry_from_work_order_pick_list_moves_picked_serials`, `TestPickList.test_stock_entry_moves_only_the_picked_item`
+**Tests cited** `TestPickList.test_stock_entry_moves_only_the_picked_item`, `TestPickList.test_pick_list_partial_transfer_status`
 
 ---
 
@@ -638,25 +590,20 @@ Decode supplied pick list and require read permission and locations. Initialize 
 
 ### E-STK-PLAN-142 · Pending work order lookup
 
-`report` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_pending_work_orders` · applies to Pick List · confidence high
+`report` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_pending_work_orders; client (work order field of Pick List)` · applies to Work Order, Pick List · confidence high
 
-Require Pick List access and company screening. Select name, company and planned start for submitted company orders outside Completed and Stopped with quantity above transferred manufacturing amount and name containing search text. Order by positive match position else 99999 then name, apply supplied offset and integer page length and honor requested dictionary output.
-
-**Conditions**
-
-- Require Pick List access and company screening.
-- Select name, company and planned start for submitted company orders outside Completed and Stopped with quantity above transferred manufacturing amount and name containing search text.
-
-**Steps**
-
-1. Select name, company and planned start for submitted company orders outside Completed and Stopped with quantity above transferred manufacturing amount and name containing search text.
-2. Order by positive match position else 99999 then name, apply supplied offset and integer page length and honor requested dictionary output.
+The work order selector requires permission on Pick List (not on Work Order) and passes the company check of [E-STK-PLAN-150](/kb/rules/e-stk-plan-2/#e-stk-plan-150). It returns name, company and planned start date of submitted work orders of that company whose status is neither `Completed` nor `Stopped`, whose `qty` exceeds `material_transferred_for_manufacturing`, and whose name contains the search text. Orders matching earlier in the name come first (no position counts as 99999), then by name, paged by the offset and integer page length.
 
 **Refused when**
 
-- Missing list access denies lookup.
+- No Pick List permission: permission error.
+- Company check fails: refused as in [E-STK-PLAN-150](/kb/rules/e-stk-plan-2/#e-stk-plan-150).
 
-**Evidence** [pick_list.py L2283–2303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2283-L2303) `get_pending_work_orders`
+**Edge cases**
+
+- Without a company in the filters, the company condition matches no work order that has a company.
+
+**Evidence** [pick_list.py L2282–2303](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2282-L2303) `get_pending_work_orders`; [pick_list.js L43–50](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.js#L43-L50) `<module>`
 
 ---
 
@@ -664,26 +611,24 @@ Require Pick List access and company screening. Select name, company and planned
 
 ### E-STK-PLAN-143 · Item stock preview
 
-`defaulting` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_item_details` · applies to Pick List · confidence high
+`defaulting` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_item_details; client (item, unit and warehouse changes); called-by:PickList.onload (drafts)` · applies to Pick List · confidence high
 
-Require Pick List access and return stock unit plus supplied unit or stock default. Resolve factor only for supplied unit. With warehouse return numeric Bin actual stock, with company return sum of actual stock joined to company warehouses for item.
+The item detail lookup requires Pick List permission and returns the item stock unit and a row unit (the given `uom`, else the stock unit). A conversion factor is added only when a unit was given. With a warehouse it adds the Bin actual quantity of that warehouse (zero without a Bin). With a company it adds the sum of Bin actual quantities over that company's warehouses. When a draft Pick List is opened, these values are copied onto each row except the conversion factor.
 
 **Conditions**
 
-- Require Pick List access and return stock unit plus supplied unit or stock default.
-- Resolve factor only for supplied unit.
-- With warehouse return numeric Bin actual stock, with company return sum of actual stock joined to company warehouses for item.
-
-**Steps**
-
-1. Resolve factor only for supplied unit.
-2. With warehouse return numeric Bin actual stock, with company return sum of actual stock joined to company warehouses for item.
+- The copy on open applies only to a draft with no pending action.
 
 **Refused when**
 
-- Missing list permission denies details.
+- No Pick List permission: permission error.
 
-**Evidence** [pick_list.py L2307–2320](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2307-L2320) `get_item_details`; [pick_list.py L2323–2328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2323-L2328) `get_actual_qty`; [get_item_details.py L1974–1984](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1974-L1984) `<module>`
+**Edge cases**
+
+- The company total is not coerced to zero and is empty without any Bin.
+- Permission on the item itself is not checked.
+
+**Evidence** [pick_list.py L2306–2320](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2306-L2320) `get_item_details`; [pick_list.py L2323–2328](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2323-L2328) `get_actual_qty`; [get_item_details.py L1974–1984](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/get_item_details.py#L1974-L1984) `get_company_total_stock`; [pick_list.py L119–126](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L119-L126) `PickList.onload`
 
 **Tests cited** `TestPickList.test_draft_pick_list_loads_with_the_ordered_conversion_factor`
 
@@ -693,18 +638,18 @@ Require Pick List access and return stock unit plus supplied unit or stock defau
 
 ### E-STK-PLAN-144 · Cost center selection
 
-`defaulting` · trigger `called-by:map_pl_locations` · applies to Pick List · confidence high
+`defaulting` · trigger `called-by:map_pl_locations; called-by:add_product_bundles_to_target` · applies to Delivery Note, Sales Invoice · confidence high
 
-Set target cost center from target project, then company buying cost center on Item Default first for item then item group. If none resolve leave the assigned result empty.
+Each row mapped from a Pick List gets a cost center: the cost center of the target document's project; else the buying cost center from the Item Default of the item for the target company; else the buying cost center from the Item Default of the source row's item group for that company. The value is always written, so it is left empty when none is found, replacing whatever the row had.
 
 **Conditions**
 
-- Set target cost center from target project, then company buying cost center on Item Default first for item then item group.
-- If none resolve leave the assigned result empty.
+- The company is the target document's company at the time of mapping.
 
 **Edge cases**
 
-- If none resolve leave the assigned result empty.
+- Only the row's own item group is checked; parent groups are not searched.
+- The buying cost center is used although the target is a sales document.
 
 **Evidence** [pick_list.py L2331–2332](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2331-L2332) `update_delivery_note_item`; [pick_list.py L2335–2343](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2335-L2343) `update_child_item`; [pick_list.py L2346–2352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2346-L2352) `get_cost_center`
 
@@ -714,15 +659,15 @@ Set target cost center from target project, then company buying cost center on I
 
 ### E-STK-PLAN-145 · Finish outbound target
 
-`integration` · trigger `called-by:map_pl_locations` · applies to Pick List · confidence medium
+`integration` · trigger `called-by:map_pl_locations; called-by:set_delivery_note_missing_values (no caller found)` · applies to Delivery Note, Sales Invoice · confidence medium
 
-Run target defaults first, then populate purchase order numbers, then recompute taxes and totals. The dedicated Delivery Note wrapper uses the same order.
+After the rows of one order (or of the rows without order) are mapped, the target document fills its missing values, then collects the customer purchase order numbers, then recalculates taxes and totals, in that order. This runs once per order processed, before the company and customer are written.
 
 **Open questions**
 
-- What external pricing adjustments occur at save?
+- Which prices or defaults the framework-level missing value routine of each target type changes is not covered here.
 
-**Evidence** [pick_list.py L2355–2356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2355-L2356) `set_delivery_note_missing_values`; [pick_list.py L2359–2362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2359-L2362) `set_target_missing_values`
+**Evidence** [pick_list.py L2355–2356](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2355-L2356) `set_delivery_note_missing_values`; [pick_list.py L2359–2362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2359-L2362) `set_target_missing_values`; [pick_list.py L2135–2139](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2135-L2139) `map_pl_locations`
 
 ---
 
@@ -730,15 +675,20 @@ Run target defaults first, then populate purchase order numbers, then recompute 
 
 ### E-STK-PLAN-146 · Card transfer
 
-`calculation` · trigger `called-by:create_stock_entry` · applies to Pick List · confidence high
+`calculation` · trigger `called-by:create_stock_entry` · applies to Stock Entry, Job Card · confidence high
 
-Set manufacture transfer purpose, job and work links, BOM mode with semi-finished BOM preferred, project and work in progress destination. Map positive pending locations with common fields and same target, attaching job detail through matching request detail or blank.
+When the Pick List's material request belongs to a job card, the entry becomes a `Material Transfer for Manufacture` linked to the job card and its work order, based on a BOM (the semi-finished BOM if set, else the BOM number), with the job card project and work-in-progress warehouse. The finished quantity is the job card quantity less the quantity already transferred, not below zero. Each Pick List row with picked stock not yet transferred becomes an item row into that warehouse, carrying the job card item of its material request row.
+
+**Conditions**
+
+- Rows with `picked_qty` minus `transferred_qty` of zero or less are skipped.
+- A row without a material request row, or whose row has no job card item, gets an empty job card item.
 
 **Formula**
 
-Finished output equals maximum of zero and card quantity less transferred.
+`fg_completed_qty` = max(`for_quantity` - `transferred_qty`, 0)
 
-**Evidence** [pick_list.py L2369–2407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2369-L2407) `update_stock_entry_based_on_job_card`; [pick_list.py L2410–2424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2410-L2424) `get_job_card_items_by_material_request_item`
+**Evidence** [pick_list.py L2369–2407](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2369-L2407) `update_stock_entry_based_on_job_card`; [pick_list.py L2410–2424](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2410-L2424) `get_job_card_items_by_material_request_item`; [pick_list.py L2493–2495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2493-L2495) `get_pending_transfer_stock_qty`
 
 ---
 
@@ -746,20 +696,15 @@ Finished output equals maximum of zero and card quantity less transferred.
 
 ### E-STK-PLAN-147 · Order transfer
 
-`integration` · trigger `called-by:create_stock_entry` · applies to Pick List · confidence high
+`integration` · trigger `called-by:create_stock_entry` · applies to Stock Entry, Work Order · confidence high
 
-Use manufacture transfer purpose, work order company, project, BOM mode and multilevel flag, zero finished quantity and inspection requirement from any BOM. Set work in progress destination unless it is a group and transfer is skipped, then leave empty. Apply that destination to all positive pending rows.
+For a Pick List linked to a work order, the entry becomes a `Material Transfer for Manufacture` for that order. It takes the work order's company (replacing the Pick List company), BOM, multi-level flag and project, with finished quantity zero. Inspection requirement is copied from the work order's BOM when it has one. The target warehouse is the work-in-progress warehouse, except that it is left empty when that warehouse is a group and the work order skips transfer. Every row with picked stock not yet transferred moves into that target.
 
 **Conditions**
 
-- Set work in progress destination unless it is a group and transfer is skipped, then leave empty.
+- Rows with `picked_qty` minus `transferred_qty` of zero or less are skipped.
 
-**Steps**
-
-1. Set work in progress destination unless it is a group and transfer is skipped, then leave empty.
-2. Apply that destination to all positive pending rows.
-
-**Evidence** [pick_list.py L2427–2459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2427-L2459) `update_stock_entry_based_on_work_order`
+**Evidence** [pick_list.py L2427–2459](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2427-L2459) `update_stock_entry_based_on_work_order`; [pick_list.py L2493–2495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2493-L2495) `get_pending_transfer_stock_qty`
 
 **Tests cited** `TestPickList.test_stock_entry_from_work_order_pick_list_moves_picked_serials`, `TestPickList.test_stock_entry_from_work_order_pick_list_moves_an_alternative_item`
 
@@ -769,21 +714,16 @@ Use manufacture transfer purpose, work order company, project, BOM mode and mult
 
 ### E-STK-PLAN-148 · Other transfer destinations
 
-`integration` · trigger `called-by:create_stock_entry` · applies to Pick List · confidence high
+`integration` · trigger `called-by:create_stock_entry` · applies to Stock Entry, Material Request · confidence high
 
-For request transfers with positive pending stock use each linked request row's warehouse or null without detail. Standalone transfers also skip nonpositive rows but set no destination. Both use pending serials.
+Without job card and work order, each Pick List row with picked stock not yet transferred becomes an entry row, and the purpose stays that of the Pick List. For a material request list, the target warehouse of each row is the warehouse of its linked Material Request Item, or empty without a link. For a list without any reference, no target warehouse is set.
 
 **Conditions**
 
-- For request transfers with positive pending stock use each linked request row's warehouse or null without detail.
-- Standalone transfers also skip nonpositive rows but set no destination.
+- Rows with `picked_qty` minus `transferred_qty` of zero or less are skipped.
+- Serial numbers already transferred are removed ([E-STK-PLAN-138](/kb/rules/e-stk-plan-2/#e-stk-plan-138)).
 
-**Steps**
-
-1. Standalone transfers also skip nonpositive rows but set no destination.
-2. Both use pending serials.
-
-**Evidence** [pick_list.py L2462–2477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2462-L2477) `update_stock_entry_based_on_material_request`; [pick_list.py L2480–2490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2480-L2490) `update_stock_entry_items_with_no_reference`
+**Evidence** [pick_list.py L2462–2477](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2462-L2477) `update_stock_entry_based_on_material_request`; [pick_list.py L2480–2490](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2480-L2490) `update_stock_entry_items_with_no_reference`; [pick_list.py L2493–2495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2493-L2495) `get_pending_transfer_stock_qty`
 
 **Tests cited** `TestPickList.test_get_items_keeps_pick_list_rows_on_stock_entry`, `TestPickList.test_stock_entry_moves_only_the_picked_item`
 
@@ -793,26 +733,22 @@ For request transfers with positive pending stock use each linked request row's 
 
 ### E-STK-PLAN-149 · Transfer detail fields
 
-`calculation` · trigger `called-by:update_stock_entry_based_on_work_order` · applies to Pick List · confidence high
+`calculation` · trigger `called-by:update_stock_entry_based_on_job_card; called-by:update_stock_entry_based_on_work_order; called-by:update_stock_entry_based_on_material_request; called-by:update_stock_entry_items_with_no_reference` · applies to Stock Entry · confidence high
 
-Use picked less transferred as stock transfer quantity. Divide by factor or unity and round at location transaction quantity precision. Copy item identity, both units, original factor, warehouse as source, request links, pending transfer serials, batch, legacy flag and pick detail.
+Each transfer row takes as stock quantity the picked quantity less the transferred quantity, unrounded. Its transaction quantity is that divided by the row conversion factor (one if empty), rounded at the Pick List row `qty` precision. It copies item code and name, both units, the conversion factor as stored, the picked warehouse as source, the material request and its row, remaining serial numbers, batch, the legacy tracking flag and the Pick List row name.
 
-**Conditions**
+**Edge cases**
 
-- The transfer mapper passes a location and previously moved serials.
-
-**Steps**
-
-1. Divide by factor or unity and round at location transaction quantity precision.
-2. Copy item identity, both units, original factor, warehouse as source, request links, pending transfer serials, batch, legacy flag and pick detail.
+- Delivered quantity is not subtracted for transfers.
+- The pending test is unrounded, so a tiny residue still produces a row.
 
 **Formula**
 
-`transfer_qty` equals `picked_qty` minus `transferred_qty`.
+`transfer_qty` = `picked_qty` - `transferred_qty`; `qty` = round(`transfer_qty` / `conversion_factor`, precision)
 
 **Evidence** [pick_list.py L2493–2495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2493-L2495) `get_pending_transfer_stock_qty`; [pick_list.py L2498–2513](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2498-L2513) `update_common_item_properties`
 
-**Tests cited** `TestPickList.test_stock_entry_transfers_the_picked_qty_in_a_fractional_uom`, `TestPickList.test_get_items_keeps_pick_list_rows_on_stock_entry`, `TestPickList.test_next_stock_entry_from_pick_list_gets_only_untransferred_serial_nos`
+**Tests cited** `TestPickList.test_stock_entry_transfers_the_picked_qty_in_a_fractional_uom`, `TestPickList.test_next_stock_entry_from_pick_list_gets_only_untransferred_serial_nos`
 
 ---
 
@@ -820,22 +756,18 @@ Use picked less transferred as stock transfer quantity. Divide by factor or unit
 
 ### E-STK-PLAN-150 · Company scope
 
-`permission` · trigger `called-by:get_pick_list_query` · applies to Pick List · confidence high
+`permission` · trigger `called-by:get_pick_list_query; called-by:get_pending_work_orders` · applies to Pick List · confidence high
 
-Permit absent or empty company in this helper. For nonempty text enforce any nonempty list of companies allowed to the current user for Pick List.
-
-**Conditions**
-
-- For nonempty text enforce any nonempty list of companies allowed to the current user for Pick List.
+The company passed to a Pick List selector is checked against the user's Company restrictions. A missing or empty company passes. A value that is not text is refused. A text value is refused when the user has a list of allowed companies applicable to Pick List and the value is not in it; a user without Company restrictions is not limited.
 
 **Refused when**
 
-- Non-null nontext values require text.
-- A company outside restrictions is denied.
+- Company value of another type: validation error.
+- Company outside the allowed list: permission error.
 
-**Evidence** [pick_list.py L2528–2539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2528-L2539) `check_pick_list_company`
+**Evidence** [pick_list.py L2528–2539](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2528-L2539) `check_pick_list_company`; [company_restriction.py L63–69](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/company_restriction/company_restriction.py#L63-L69) `get_allowed_companies`
 
-**Tests cited** `TestPickList.test_pick_list_query_keeps_company_restricted_user_in_own_company`, `TestPickList.test_pick_list_query_refuses_a_company_that_is_not_text`
+**Tests cited** `TestPickList.test_pick_list_query_refuses_a_company_that_is_not_text`, `TestPickList.test_pick_list_query_keeps_company_restricted_user_in_own_company`
 
 ---
 
@@ -843,32 +775,30 @@ Permit absent or empty company in this helper. For nonempty text enforce any non
 
 ### E-STK-PLAN-151 · Delivery list selector
 
-`report` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_pick_list_query` · applies to Pick List · confidence high
+`report` · trigger `api:erpnext.stock.doctype.pick_list.pick_list.get_pick_list_query; client (Delivery Note, Get Items From Pick List)` · applies to Pick List · confidence high
 
-Require Pick List access and company, then enforce company scope. Join locations and optionally orders. Select submitted Delivery lists in Open or Partly Delivered for that company matching requested order customer or list customer on null. Apply user conditions for both types, optional exact order and substring across metadata search fields. Group by list and return name, customer and distinct orders separated by line breaks without explicit pagination or sorting.
-
-**Conditions**
-
-- Require Pick List access and company, then enforce company scope.
-- Select submitted Delivery lists in Open or Partly Delivered for that company matching requested order customer or list customer on null.
-- Apply user conditions for both types, optional exact order and substring across metadata search fields.
-- Group by list and return name, customer and distinct orders separated by line breaks without explicit pagination or sorting.
+The Pick List selector requires Pick List permission and a company that passes [E-STK-PLAN-150](/kb/rules/e-stk-plan-2/#e-stk-plan-150). It lists submitted `Delivery` Pick Lists of that company in status `Open` or `Partly Delivered` that have rows whose customer equals the requested one, where a row customer is the Sales Order customer, or the Pick List customer for rows without an order. User permission restrictions of both Pick List and Sales Order apply. Optional filters are an exact Sales Order and a partial match of the search text on any of the Pick List search fields.
 
 **Steps**
 
-1. Join locations and optionally orders.
-2. Select submitted Delivery lists in Open or Partly Delivered for that company matching requested order customer or list customer on null.
-3. Apply user conditions for both types, optional exact order and substring across metadata search fields.
-4. Group by list and return name, customer and distinct orders separated by line breaks without explicit pagination or sorting.
+1. Join list rows and, optionally, their orders.
+2. Apply the filters and group by Pick List.
+3. Return name, customer and the distinct matching order names, with commas replaced by line breaks.
 
 **Refused when**
 
-- Missing permission denies lookup.
-- Missing company prompts for selection.
+- No Pick List permission: permission error.
+- No company given: the user is told to select one.
+- Company outside restrictions: refused ([E-STK-PLAN-150](/kb/rules/e-stk-plan-2/#e-stk-plan-150)).
 
-**Evidence** [pick_list.py L2543–2595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2543-L2595) `get_pick_list_query`
+**Edge cases**
 
-**Tests cited** `TestPickList.test_pick_list_query_lists_pick_list_without_sales_order_for_its_customer`, `TestPickList.test_pick_list_query_keeps_company_restricted_user_in_own_company`, `TestPickList.test_pick_list_query_follows_user_permissions`, `TestPickList.test_pick_list_query_refuses_a_company_that_is_not_text`
+- The offset and page length arguments are ignored and no sort order is set.
+- Only rows that pass the filters contribute to the listed order names.
+
+**Evidence** [pick_list.py L2542–2595](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2542-L2595) `get_pick_list_query`
+
+**Tests cited** `TestPickList.test_pick_list_query_lists_pick_list_without_sales_order_for_its_customer`, `TestPickList.test_pick_list_query_follows_user_permissions`
 
 ---
 
@@ -876,26 +806,16 @@ Require Pick List access and company, then enforce company scope. Join locations
 
 ### E-STK-PLAN-152 · Delivered component totals
 
-`calculation` · trigger `called-by:PickList.update_bundle_delivered_qty` · applies to Pick List · confidence high
+`calculation` · trigger `called-by:PickList.update_bundle_delivered_qty; called-by:get_delivered_component_serial_nos` · applies to Pick List, Delivery Note, Sales Invoice · confidence high
 
-Join submitted delivery note and invoice details for this list and requested order details to packed rows by parent, detail and type. Require stock update on invoices. Sum packed quantity grouped by order detail, item, warehouse, batch and serial text. Combine both types by the first four keys with blank batch fallback and union parsed lowercase serials.
+Delivered bundle components are totalled from packed rows. For this Pick List and the requested order rows, submitted Delivery Note items and submitted Sales Invoice items of stock-updating invoices are joined to their Packed Item rows. Packed quantity is summed with its sign, then combined across both document types by order row, component item, warehouse and batch (empty when none). The serial numbers are collected per key in lower case.
 
 **Conditions**
 
-- Join submitted delivery note and invoice details for this list and requested order details to packed rows by parent, detail and type.
-- Require stock update on invoices.
+- Item rows must have `docstatus` 1 and the Pick List in `against_pick_list`.
+- Sales Invoices count only with `update_stock` set.
 
-**Steps**
-
-1. Require stock update on invoices.
-2. Sum packed quantity grouped by order detail, item, warehouse, batch and serial text.
-3. Combine both types by the first four keys with blank batch fallback and union parsed lowercase serials.
-
-**Formula**
-
-Total equals signed sum of packed quantities.
-
-**Evidence** [pick_list.py L2598–2607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2598-L2607) `get_delivered_bundle_component_qty`; [pick_list.py L2610–2650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2610-L2650) `get_delivered_packed_items`
+**Evidence** [pick_list.py L2598–2607](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2598-L2607) `get_delivered_bundle_component_qty`; [pick_list.py L2610–2650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/pick_list/pick_list.py#L2610-L2650) `get_delivered_packed_items`; [packed_item.py L734–736](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/packed_item/packed_item.py#L734-L736) `get_delivered_component_serial_nos`
 
 **Tests cited** `TestPickList.test_bundle_delivery_from_pick_list_keeps_the_picked_batch`, `TestPickList.test_bundle_delivery_from_pick_list_keeps_the_picked_serial_nos`, `TestPickList.test_bundle_invoice_from_pick_list_keeps_the_picked_warehouse_and_serial_nos`, `TestPickList.test_delivery_note_and_sales_invoice_both_count_as_delivered`
 
@@ -1036,6 +956,11 @@ For each configured dimension test its source field. A truthy current balance wi
 **Edge cases**
 
 - Zero balance and explicit batches bypass this check.
+- The test reads each dimension's source field and runs after unchanged rows are removed and totals are set, so a removed row is never refused.
+
+**Porting notes**
+
+- Duplicate detection and the balance lookup key dimensions by their `fieldname`, while this refusal reads `source_fieldname`. Confirm whether the two can differ before unifying them.
 
 **Evidence** [stock_reconciliation.py L141–150](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L141-L150) `StockReconciliation.validate_inventory_dimension`
 
@@ -1091,6 +1016,8 @@ Unless invoked `via_item_standard_cost` skip blank codes, already created items,
 **Edge cases**
 
 - Unless invoked `via_item_standard_cost` skip blank codes, already created items, nonstandard valuation and zero rates.
+- When a standard cost exists only with a later effective date, no rate is effective on the posting date and the lookup counts as zero, so any non-zero entered rate creates a new Item Standard Cost.
+- The new record takes the entered rate unrounded, and only the first qualifying row per item is used.
 
 **Evidence** [stock_reconciliation.py L175–206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L175-L206) `StockReconciliation.set_standard_cost_from_reconciliation`; [stock_reconciliation.py L1640–1641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1640-L1641) `is_standard_cost_item`
 
@@ -1216,12 +1143,12 @@ Skip calls `via_item_standard_cost` and blank or nonstandard items. Before ordin
 
 `validation` · trigger `validate` · applies to Stock Reconciliation · confidence high
 
-Without existing standard cost or when supplied rate equals numeric effective rate skip coverage. Otherwise compare all row warehouses for that item to Bins with nonzero actual stock joined to this company's warehouses, including negative stock.
+When a counted row's entered rate would change a standard cost, the reconciliation must cover every stocked warehouse of the item. The check is skipped when the item has no submitted Item Standard Cost for the company, or when the entered rate equals, as numbers, the rate effective on the posting date. Otherwise the warehouses of all reconciliation rows for that item are compared with the warehouses of the company whose Bin for the item holds a nonzero `actual_qty`, including a negative one. That Bin figure is the stock on hand now, so a backdated reconciliation is judged by present stock and not by stock on the posting date.
 
 **Conditions**
 
-- Without existing standard cost or when supplied rate equals numeric effective rate skip coverage.
-- Otherwise compare all row warehouses for that item to Bins with nonzero actual stock joined to this company's warehouses, including negative stock.
+- A submitted Item Standard Cost exists for the item and company.
+- The entered rate differs from the standard rate effective on the posting date.
 
 **Refused when**
 
@@ -1229,10 +1156,10 @@ Without existing standard cost or when supplied rate equals numeric effective ra
 
 **Edge cases**
 
-- Without existing standard cost or when supplied rate equals numeric effective rate skip coverage.
-- Otherwise compare all row warehouses for that item to Bins with nonzero actual stock joined to this company's warehouses, including negative stock.
+- The effective rate is compared without rounding.
+- A standard cost that takes effect after the posting date still counts as existing. No rate is then effective, which compares as zero, so any nonzero entered rate requires all stocked warehouses.
 
-**Evidence** [stock_reconciliation.py L342–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L342-L362) `StockReconciliation.validate_rate_change_covers_stocked_warehouses`; [stock_reconciliation.py L1625–1637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1625-L1637) `get_stocked_warehouses`
+**Evidence** [stock_reconciliation.py L342–362](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L342-L362) `StockReconciliation.validate_rate_change_covers_stocked_warehouses`; [stock_reconciliation.py L1625–1637](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1625-L1637) `get_stocked_warehouses`; [item_standard_cost.py L345–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L345-L365) `get_item_standard_rate`; [item_standard_cost.py L368–377](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L368-L377) `has_item_standard_cost`
 
 ---
 
@@ -1313,25 +1240,29 @@ For a specific selection outside full mode skip when no current package resolves
 
 `state` · trigger `called-by:StockReconciliation.set_current_serial_and_batch_bundle` · applies to Stock Reconciliation · confidence high
 
-Outside specific selection skip legacy rows unless saving. Create an outward bundle with voucher context or reload current one and empty entries. For serialized stock query as of posting timestamp with warehouse ignored by flag and reservations included, emitting negative one per serial with returned warehouse and batch. For batch-only stock request posting balances ignoring reservations and this voucher, emitting negated quantities.
+Outside a specific selection, a tracked row gets a current-stock bundle. Legacy-field rows are skipped unless saving. The bundle is a new outward one, or the existing current bundle with its entries emptied. Serialized items get one entry of minus one per serial in stock at the posting instant, and batch-only items get the negated balance of each batch at that instant.
 
 **Conditions**
 
-- Outside specific selection skip legacy rows unless saving.
-- For serialized stock query as of posting timestamp with warehouse ignored by flag and reservations included, emitting negative one per serial with returned warehouse and batch.
-- For batch-only stock request posting balances ignoring reservations and this voucher, emitting negated quantities.
+- The item has serial or batch tracking and the row is not handled by the specific-selection path.
+- Legacy-field rows take part only in save mode.
 
 **Steps**
 
-1. Create an outward bundle with voucher context or reload current one and empty entries.
-2. For serialized stock query as of posting timestamp with warehouse ignored by flag and reservations included, emitting negative one per serial with returned warehouse and batch.
-3. For batch-only stock request posting balances ignoring reservations and this voucher, emitting negated quantities.
+1. Reload the current bundle and clear it, or build one with company, item, warehouse, posting time and voucher type.
+2. For serialized items look up serials as of the posting instant with `ignore_warehouse` and `ignore_reserved_stock` set, and add each with its recorded warehouse.
+3. For batch-only items read balances for stock levels, ignoring reservations and this voucher, and add each batch with the negated quantity and the row warehouse.
 
 **Edge cases**
 
-- Outside specific selection skip legacy rows unless saving.
+- The serial lookup does not request the batch, so the entry batch is left empty here even for items tracked by both.
+- Stock Reservation Entry holds do not reduce the serial list, although serials held by unconsolidated POS invoices are still left out.
 
-**Evidence** [stock_reconciliation.py L447–517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L447-L517) `StockReconciliation.set_current_serial_and_batch_bundle`
+**Porting notes**
+
+- Zero and negative batch balances are dropped by the shared batch lookup, so the batch snapshot holds only positive lots.
+
+**Evidence** [stock_reconciliation.py L447–517](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L447-L517) `StockReconciliation.set_current_serial_and_batch_bundle`; [serial_and_batch_bundle.py L3165–3206](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3165-L3206) `get_available_serial_nos`; [serial_and_batch_bundle.py L3904–3906](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3904-L3906) `get_auto_batch_nos`
 
 **Tests cited** `TestStockReconciliation.test_reconcile_all_serial_batch_counts_reserved_stock`, `TestStockReconciliation.test_batch_wise_reconciliation_counts_reserved_batch_qty`, `TestStockReconciliation.test_reconcile_all_serial_nos_of_an_item_allowing_negative_stock_with_reserved_stock`
 
@@ -1343,21 +1274,26 @@ Outside specific selection skip legacy rows unless saving. Create an outward bun
 
 `state` · trigger `called-by:StockReconciliation.set_current_serial_and_batch_bundle` · applies to Stock Reconciliation · confidence high
 
-Without entries return for single-detail processing or continue for bulk. Save populated bundle and set link and absolute quantity and average. In save mode persist these fields and creation one second before the new bundle's creation and backdate current bundle likewise with voucher and detail links.
+A current bundle with no entries is not saved. The function then returns when a single detail was requested and otherwise moves to the next row. A populated bundle is saved, and the row takes its name and the absolute total quantity and average rate. In save mode the row and the current bundle are both backdated to one second before the creation time of the row's new bundle (`serial_and_batch_bundle`).
 
 **Conditions**
 
-- Without entries return for single-detail processing or continue for bulk.
-- In save mode persist these fields and creation one second before the new bundle's creation and backdate current bundle likewise with voucher and detail links.
+- The row went through the current-stock snapshot.
+- Backdating and database writes happen only when `save` is set.
 
 **Steps**
 
-1. Save populated bundle and set link and absolute quantity and average.
-2. In save mode persist these fields and creation one second before the new bundle's creation and backdate current bundle likewise with voucher and detail links.
+1. Save the bundle and copy its name, absolute `total_qty` and absolute `avg_rate` to the row.
+2. In save mode, read the creation time of `serial_and_batch_bundle` and subtract one second.
+3. Write the current fields and that time to the row, and write the time, voucher number and requested detail to the current bundle.
 
 **Edge cases**
 
-- Without entries return for single-detail processing or continue for bulk.
+- When bulk processing in save mode, the detail link written to the current bundle is empty because no detail was requested.
+
+**Open questions**
+
+- A save-mode row without a new bundle still reads a creation time for an empty name. What time does the framework return then? No caller passing `save` was found in the shipped source.
 
 **Evidence** [stock_reconciliation.py L518–548](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L518-L548) `StockReconciliation.set_current_serial_and_batch_bundle`
 
@@ -1481,6 +1417,11 @@ For coded nonlegacy rows with current bundle but no new one and quantity unequal
 
 - A supplied quantity unequal to absolute current stock requires selecting new serials or batches.
 
+**Edge cases**
+
+- A blank quantity also counts as unequal to zero, so it is filled from the current total.
+- The typed quantity is compared unrounded with the absolute bundle total, and only a literal zero skips the copy.
+
 **Evidence** [stock_reconciliation.py L691–717](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L691-L717) `StockReconciliation.set_new_bundle_from_current`; [stock_reconciliation.py L719–728](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L719-L728) `StockReconciliation.set_new_serial_and_batch_bundle`
 
 **Tests cited** `TestStockReconciliation.test_reconcile_all_keeps_the_entered_qty_and_rate`
@@ -1509,6 +1450,8 @@ Skip uncoded and legacy rows. After handling copies, falsy quantity skips proces
 **Edge cases**
 
 - Skip uncoded and legacy rows.
+- A batch entry whose absolute quantity already equals the row quantity is left alone, so a changed rate alone is not written to it.
+- The entry is written directly to the database, without bundle validation.
 
 **Formula**
 
@@ -1567,6 +1510,8 @@ Without explicit batch or serial pass truthy configured inventory dimension valu
 
 - Without explicit batch or serial pass truthy configured inventory dimension values to dated balance lookup.
 - Otherwise discard standard cost rows with no previous ledger in this branch.
+- A row kept for stranded value returns before current quantity, rate or difference are set on it.
+- A non-standard item with no previous ledger row and no inputs falls through to the unchanged comparison.
 
 **Evidence** [stock_reconciliation.py L785–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L785-L809) `StockReconciliation.remove_items_with_no_change`; [stock_reconciliation.py L785–809](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L785-L809) `StockReconciliation.remove_items_with_no_change._changed`
 
@@ -1598,6 +1543,8 @@ Drop a row when quantity is null or identical, valuation is blank or equal at ra
 **Edge cases**
 
 - Zero rate is explicit.
+- Only a null quantity counts as not entered in this comparison, so an empty string differs from a numeric balance.
+- Serial text is compared as a whole string, so the same serials in another order count as a change.
 
 **Evidence** [stock_reconciliation.py L811–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L811-L839) `StockReconciliation.remove_items_with_no_change`; [stock_reconciliation.py L811–839](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L811-L839) `StockReconciliation.remove_items_with_no_change._changed`
 
@@ -1710,6 +1657,7 @@ For truthy quantity with blank rate use dated item and warehouse ledger valuatio
 **Edge cases**
 
 - If falsy, read a buying Item Price in default currency without explicit ordering and divide a truthy rate by its unit factor, otherwise use Item valuation.
+- The ledger rate lookup passes no batch or inventory dimension, and the Item Price query does not filter by price list or validity date.
 
 **Formula**
 
@@ -1759,14 +1707,15 @@ Load cached item and check lifetime, disabled state, stock eligibility, tracking
 
 ### E-STK-PLAN-182 · Reserved quantity barrier
 
-`validation` · trigger `validate` · applies to Stock Reconciliation · confidence high
+`validation` · trigger `validate and on_cancel` · applies to Stock Reconciliation · confidence high
 
-On submit and cancel take ordinary rows with unequal new and current quantities. For report resets sum numeric differences per item and warehouse and retain absolute changes greater than one billionth. Pass separate item and warehouse lists to reservation lookup. Any returned mapping blocks the action.
+Reserved stock blocks both the submission and the cancellation of a count that changes quantity. Ordinary rows count when `qty` differs from `current_qty`. Adjustment Entry rows are summed per item and warehouse and count when the absolute net change exceeds 1e-9. The reservation lookup ([E-STK-PLAN-251](/kb/rules/e-stk-plan-3/#e-stk-plan-251)) receives the changing items and the changing warehouses as two separate lists, so a reservation blocks when its item is in the first and its warehouse in the second, even if no row pairs them. Any returned pair refuses the action, whatever the stock reservation setting says (the barrier does not read it), and the quantity shown is the net open quantity (`reserved_qty` less `delivered_qty`, `transferred_qty` and `consumed_qty`) summed per item and warehouse.
 
 **Conditions**
 
-- On submit and cancel take ordinary rows with unequal new and current quantities.
-- For report resets sum numeric differences per item and warehouse and retain absolute changes greater than one billionth.
+- The action is submit or cancel.
+- At least one item and warehouse changes quantity.
+- A submitted reservation with `delivered_qty` below `reserved_qty` and status outside Closed and Delivered matches the listed items and warehouses.
 
 **Steps**
 
@@ -1776,9 +1725,14 @@ On submit and cancel take ordinary rows with unequal new and current quantities.
 
 **Refused when**
 
-- Identify reserved units by item and warehouse individually or as a list and require release before the action.
+- Any returned pair refuses the submit or cancel and asks to un-reserve first. A single pair is named in one sentence and several pairs are listed, each with its reserved quantity, item and warehouse.
 
-**Evidence** [stock_reconciliation.py L115–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L115-L116) `StockReconciliation.validate`; [stock_reconciliation.py L134–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L134-L135) `StockReconciliation.validate_adjustment_entry`; [stock_reconciliation.py L244–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L244-L251) `StockReconciliation.on_cancel`; [stock_reconciliation.py L1003–1041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1003-L1041) `StockReconciliation.validate_reserved_stock`; [stock_reconciliation.py L1043–1053](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1043-L1053) `StockReconciliation.get_item_warehouses_changing_qty`
+**Edge cases**
+
+- Because items and warehouses are filtered independently, a reservation on one changed item in another changed row's warehouse also blocks, even if that exact pair is unchanged.
+- Rows that change only valuation do not trigger the lookup for their pair.
+
+**Evidence** [stock_reconciliation.py L115–116](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L115-L116) `StockReconciliation.validate`; [stock_reconciliation.py L134–135](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L134-L135) `StockReconciliation.validate_adjustment_entry`; [stock_reconciliation.py L244–251](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L244-L251) `StockReconciliation.on_cancel`; [stock_reconciliation.py L1003–1041](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1003-L1041) `StockReconciliation.validate_reserved_stock`; [stock_reconciliation.py L1043–1053](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1043-L1053) `StockReconciliation.get_item_warehouses_changing_qty`; [stock_reservation_entry.py L1031–1063](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1031-L1063) `get_sre_reserved_qty_for_items_and_warehouses`
 
 **Tests cited** `TestStockReconciliation.test_reconcile_all_serial_batch_counts_reserved_stock`, `TestStockReconciliation.test_reconciliation_cannot_move_stock_out_of_a_reserved_batch`
 
@@ -1786,21 +1740,25 @@ On submit and cancel take ordinary rows with unequal new and current quantities.
 
 <a id="e-stk-plan-183"></a>
 
-### E-STK-PLAN-183 · Reconciliation capacity input
+### E-STK-PLAN-183 · Stock movements reported to the putaway capacity check
 
 `calculation` · trigger `validate` · applies to Stock Reconciliation · confidence high
 
-For the putaway test supply each item and warehouse with signed stock increase. Numeric missing quantities become zero and decreases offset other additions.
+For the putaway capacity test a Stock Reconciliation reports one movement per item row, made of the row item, the row warehouse and the counted quantity (`qty`) less the current quantity (`current_qty`), with a missing value read as zero. A decrease is reported as a negative movement, so it offsets increases of the same item and warehouse when the check nets them (see [E-STK-PLAN-019](/kb/rules/e-stk-plan-1/#e-stk-plan-019)).
 
 **Conditions**
 
-- For the putaway test supply each item and warehouse with signed stock increase.
+- Ordinary validation of a Stock Reconciliation reaches the capacity check; an Adjustment Entry returns from validation earlier and is not checked.
+
+**Edge cases**
+
+- The difference is not rounded here.
 
 **Formula**
 
-Movement equals qty less `current_qty`.
+movement = `qty` - `current_qty`
 
-**Evidence** [stock_reconciliation.py L1055–1057](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1055-L1057) `StockReconciliation.get_stock_movements`; [stock_reconciliation.py L108–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L108-L108) `StockReconciliation.validate`
+**Evidence** [stock_reconciliation.py L1055–1057](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1055-L1057) `StockReconciliation.get_stock_movements`; [stock_reconciliation.py L81–83](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L81-L83) `StockReconciliation.validate`; [stock_reconciliation.py L108–108](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L108-L108) `StockReconciliation.validate`; [putaway_rule.py L538–542](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/putaway_rule/putaway_rule.py#L538-L542) `validate_putaway_capacity`
 
 **Tests cited** `TestPutawayRule.test_reconciliation_counts_only_the_stock_it_adds`
 
@@ -1808,31 +1766,25 @@ Movement equals qty less `current_qty`.
 
 <a id="e-stk-plan-184"></a>
 
-### E-STK-PLAN-184 · Ledger dispatch
+### E-STK-PLAN-184 · How a reconciliation chooses its stock ledger path
 
 `posting` · trigger `called-by:StockReconciliation.on_submit` · applies to Stock Reconciliation · confidence high
 
-For adjustment purpose use reset cancellation on cancelled status or reset posting otherwise. For ordinary cancellation use reversal. If quantity, rate and current quantity are all falsy, attempt only the value adjustment in [E-STK-PLAN-187](/kb/rules/e-stk-plan-2/#e-stk-plan-187) and continue to the next row. Route serial or batch items to paired entries.
+When stock is posted, an Adjustment Entry is handed wholly to the adjustment engine, which cancels the reset if the document status is 2 (cancelled) and posts it otherwise; no other step of this function then runs. Any other purpose that is being cancelled builds reversal entries only ([E-STK-PLAN-190](/kb/rules/e-stk-plan-2/#e-stk-plan-190)). On submission each row is taken in turn: a row whose counted quantity, valuation rate and current quantity are all zero or empty is treated only as a possible value write-off ([E-STK-PLAN-187](/kb/rules/e-stk-plan-2/#e-stk-plan-187)), a serial- or batch-tracked item goes to the paired-entry rule ([E-STK-PLAN-188](/kb/rules/e-stk-plan-2/#e-stk-plan-188)), and every other item goes to the balance replacement rule ([E-STK-PLAN-185](/kb/rules/e-stk-plan-2/#e-stk-plan-185)).
 
 **Conditions**
 
-- For adjustment purpose use reset cancellation on cancelled status or reset posting otherwise.
-- For ordinary cancellation use reversal.
-- If quantity, rate and current quantity are all falsy, attempt only the value adjustment in [E-STK-PLAN-187](/kb/rules/e-stk-plan-2/#e-stk-plan-187) and continue to the next row.
+- The all-empty test is made before the item tracking flags are read, so it applies to tracked items too.
 
 **Steps**
 
-1. For ordinary cancellation use reversal.
-2. If quantity, rate and current quantity are all falsy, attempt only the value adjustment in [E-STK-PLAN-187](/kb/rules/e-stk-plan-2/#e-stk-plan-187) and continue to the next row.
-3. Route serial or batch items to paired entries.
+1. Route an Adjustment Entry to the adjustment engine and stop.
+2. Route a cancellation to the reversal builder and stop.
+3. For each row, handle the all-empty case, then the tracked case, then the untracked case.
 
 **Refused when**
 
-- A new bundle on an untracked item fails with row identification.
-
-**Edge cases**
-
-- If quantity, rate and current quantity are all falsy, attempt only the value adjustment in [E-STK-PLAN-187](/kb/rules/e-stk-plan-2/#e-stk-plan-187) and continue to the next row.
+- An item with neither serial nor batch tracking whose row carries a `serial_and_batch_bundle` is refused; the message names the row number and the item.
 
 **Ledger effects**
 
@@ -1848,33 +1800,31 @@ For adjustment purpose use reset cancellation on cancelled status or reset posti
 
 <a id="e-stk-plan-185"></a>
 
-### E-STK-PLAN-185 · Ordinary balance replacement
+### E-STK-PLAN-185 · Balance replacement for an untracked item
 
 `posting` · trigger `called-by:StockReconciliation.on_submit` · applies to Stock Reconciliation · confidence high
 
-For untracked items fetch the last ledger entry through posting time. Fill only blank quantity and rate from its balance and valuation. Skip equal quantity with equal rate or zero stock and skip absent history with no quantity. Otherwise append the replacement balance.
+For an item without serial or batch tracking, the last uncancelled stock ledger entry of the item and warehouse up to the posting date and time is read. A blank (not merely zero) counted quantity is filled from that entry's balance quantity and a blank valuation rate from its valuation rate, each defaulting to zero. The row then produces no ledger entry when an earlier entry exists, the quantity equals its balance and either the rate equals its rate or the quantity is zero, or when no earlier entry exists and the quantity is zero or empty. Otherwise one entry carrying the new balance is added.
 
 **Conditions**
 
-- For untracked items fetch the last ledger entry through posting time.
-- Fill only blank quantity and rate from its balance and valuation.
-- Skip equal quantity with equal rate or zero stock and skip absent history with no quantity.
-- Otherwise append the replacement balance.
+- Purpose is not Adjustment Entry and the document is not being cancelled.
+- The comparisons of quantity and rate are exact; neither side is rounded first.
 
 **Steps**
 
-1. Fill only blank quantity and rate from its balance and valuation.
-2. Skip equal quantity with equal rate or zero stock and skip absent history with no quantity.
-3. Otherwise append the replacement balance.
+1. Read the previous entry.
+2. Fill blank quantity and rate only if a previous entry exists.
+3. Check the required valuation rate.
+4. Skip an unchanged row, otherwise append the entry.
 
 **Refused when**
 
-- Nonzero quantity with falsy valuation requires a rate unless `allow_zero_valuation_rate` is set.
+- A row with a nonzero quantity and no valuation rate is refused, naming item and row, unless the row has `allow_zero_valuation_rate` set.
 
 **Edge cases**
 
-- Skip equal quantity with equal rate or zero stock and skip absent history with no quantity.
-- Otherwise append the replacement balance.
+- Without any earlier ledger entry, blank quantity and rate are left blank.
 
 **Ledger effects**
 
@@ -1882,7 +1832,7 @@ For untracked items fetch the last ledger entry through posting time. Fill only 
 |---|---|---|---|---|
 | stock | Item stock at the receiving warehouse for increases | Item stock at the issuing warehouse for decreases | Replace balance at entered valuation in stock units. | Apply the cancellation legs in E-STK-PLAN-190. |
 
-**Evidence** [stock_reconciliation.py L1095–1123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1095-L1123) `StockReconciliation.update_stock_ledger`; [stock_ledger.py L2829–2847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2829-L2847) `<module>`
+**Evidence** [stock_reconciliation.py L1095–1123](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1095-L1123) `StockReconciliation.update_stock_ledger`; [stock_ledger.py L2829–2847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L2829-L2847) `get_previous_sle`
 
 **Tests cited** `TestStockReconciliation.test_reco_for_fifo`, `TestStockReconciliation.test_reco_for_moving_average`, `TestStockReconciliation.test_set_existing_stock_valuation_to_zero`
 
@@ -1890,36 +1840,36 @@ For untracked items fetch the last ledger entry through posting time. Fill only 
 
 <a id="e-stk-plan-186"></a>
 
-### E-STK-PLAN-186 · Commit stock batch
+### E-STK-PLAN-186 · Posting the prepared reconciliation entries
 
 `posting` · trigger `called-by:StockReconciliation.on_submit` · applies to Stock Reconciliation · confidence high
 
-For nonempty output honor a truthy negative stock override or use integer Stock Settings `allow_negative_stock`. Post entries then update batch quantities and check reserved batches. Empty output outside submission is ignored.
+If at least one entry was prepared, negative stock is permitted when the caller passed a true flag, and otherwise according to the Stock Settings field `allow_negative_stock` read as an integer. The entries are written to the stock ledger, batch quantities are then updated and the reserved-batch check runs ([E-STK-PLAN-218](/kb/rules/e-stk-plan-2/#e-stk-plan-218)). If no entry was prepared and the document status is 1 (submitted), the submission is refused; in any other status nothing happens.
 
 **Conditions**
 
-- For nonempty output honor a truthy negative stock override or use integer Stock Settings `allow_negative_stock`.
-
-**Steps**
-
-1. Post entries then update batch quantities and check reserved batches.
-2. Empty output outside submission is ignored.
+- Ordinary (not Adjustment Entry) posting on submission.
 
 **Settings**
 
-- Stock Settings `allow_negative_stock` supplies the fallback permission.
+- Stock Settings `allow_negative_stock` supplies the permission when the caller did not grant it.
 
 **Refused when**
 
-- Submitted documents producing no entries require corrected quantities or values.
+- A submission that produced no stock ledger entry is refused and the user is asked to set quantity or valuation rate correctly.
+
+**Edge cases**
+
+- The ledger writer stores Stock Reconciliation entries even when their movement quantity is zero, because value or balance can change without movement; other voucher types drop zero-movement entries.
+- An item that is not a stock item gets its ledger entry but no Bin update, and the user is told it was ignored.
 
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| stock | Item stock at the receiving warehouse for increases | Item stock at the issuing warehouse for decreases | Use the prepared stock movements. | Apply the cancellation legs in E-STK-PLAN-190. |
+| stock | Stock of the item in the warehouse for increases | Stock of the item in the warehouse for decreases | The prepared movements of each row. | Reversal entries of E-STK-PLAN-190. |
 
-**Evidence** [stock_reconciliation.py L1125–1137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1125-L1137) `StockReconciliation.update_stock_ledger`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `<module>`
+**Evidence** [stock_reconciliation.py L1125–1137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1125-L1137) `StockReconciliation.update_stock_ledger`; [stock_controller.py L1838–1847](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1847) `StockController.make_sl_entries`; [stock_ledger.py L306–331](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L306-L331) `make_sl_entries`
 
 **Tests cited** `TestStockReconciliation.test_backdated_stock_reco_future_negative_stock`, `TestStockReconciliation.test_reconciliation_cannot_move_stock_out_of_a_reserved_batch`
 
@@ -1927,40 +1877,33 @@ For nonempty output honor a truthy negative stock override or use integer Stock 
 
 <a id="e-stk-plan-187"></a>
 
-### E-STK-PLAN-187 · Stranded value removal
+### E-STK-PLAN-187 · Write-off of value left in an empty warehouse
 
 `posting` · trigger `called-by:StockReconciliation.update_stock_ledger` · applies to Stock Reconciliation · confidence high
 
-At posting date and time require zero previous item-warehouse stock across all batches. Sum uncancelled prior stock value changes excluding this voucher. Skip when zero at header difference precision. Otherwise append an adjustment-marked stock entry with the negative unrounded difference and previous numeric valuation rate.
+For a row whose quantity, rate and current quantity are all empty or zero, the previous balance of the item and warehouse at the posting date and time is read. Only if its quantity is zero (across all batches, because the figure is for the whole item and warehouse) is the stranded value computed as the sum of value changes of all uncancelled prior ledger entries of that item and warehouse, excluding this voucher; otherwise it is zero. When that amount rounded at the precision of `difference_amount` is zero nothing is posted. Otherwise one entry is added that changes value by the negated unrounded amount, moves no quantity, keeps the previous valuation rate (zero if none) and is flagged `is_adjustment_entry`.
 
 **Conditions**
 
-- At posting date and time require zero previous item-warehouse stock across all batches.
-- Skip when zero at header difference precision.
-- Otherwise append an adjustment-marked stock entry with the negative unrounded difference and previous numeric valuation rate.
-
-**Steps**
-
-1. Sum uncancelled prior stock value changes excluding this voucher.
-2. Skip when zero at header difference precision.
-3. Otherwise append an adjustment-marked stock entry with the negative unrounded difference and previous numeric valuation rate.
+- The row has no `qty`, no `valuation_rate` and no `current_qty`.
+- The previous balance quantity is zero.
 
 **Edge cases**
 
-- Skip when zero at header difference precision.
-- Otherwise append an adjustment-marked stock entry with the negative unrounded difference and previous numeric valuation rate.
+- The same rounding test prevents an entry whose accounting counterpart would round to zero.
+- Carrying the previous rate forward avoids later lookups reading a zero rate.
 
 **Formula**
 
-Value change equals negated residual warehouse value.
+value change = -(sum of prior `stock_value_difference`)
 
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| stock | Item stock at the receiving warehouse for increases | Item stock at the issuing warehouse for decreases | Remove stranded value without moving quantity. | Apply the cancellation legs in E-STK-PLAN-190. |
+| stock | Stock of the item in the warehouse for increases | Stock of the item in the warehouse for decreases | The stranded value removed, with no quantity movement. | Reversed by the value-only mirror entry of E-STK-PLAN-190. |
 
-**Evidence** [stock_reconciliation.py L1139–1149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1139-L1149) `StockReconciliation.get_balance_before_reconciliation`; [stock_reconciliation.py L1151–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1151-L1170) `StockReconciliation.get_stranded_stock_value`; [stock_reconciliation.py L1172–1191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1172-L1191) `StockReconciliation.make_adjustment_entry`; [stock_ledger.py L3714–3737](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3714-L3737) `<module>`
+**Evidence** [stock_reconciliation.py L1139–1149](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1139-L1149) `StockReconciliation.get_balance_before_reconciliation`; [stock_reconciliation.py L1151–1170](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1151-L1170) `StockReconciliation.get_stranded_stock_value`; [stock_reconciliation.py L1172–1191](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1172-L1191) `StockReconciliation.make_adjustment_entry`; [stock_ledger.py L3714–3737](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L3714-L3737) `get_stock_value_difference`
 
 **Tests cited** `TestStockReconciliation.test_zeroing_a_batch_does_not_make_an_adjustment_entry`, `TestStockReconciliation.test_no_adjustment_entry_while_other_batches_hold_stock`, `TestStockReconciliation.test_adjustment_entry_writes_off_stranded_stock_value`, `TestStockReconciliation.test_adjustment_entry_clears_value_stranded_at_zero_qty`, `TestStockReconciliation.test_adjustment_entry_does_not_zero_out_backdated_stock`, `TestStockReconciliation.test_adjustment_entry_does_not_zero_out_backdated_stock_moving_average`
 
@@ -1968,30 +1911,30 @@ Value change equals negated residual warehouse value.
 
 <a id="e-stk-plan-188"></a>
 
-### E-STK-PLAN-188 · Tracked stock legs
+### E-STK-PLAN-188 · Paired entries for serial and batch items
 
 `posting` · trigger `called-by:StockReconciliation.update_stock_ledger` · applies to Stock Reconciliation · confidence high
 
-With current bundle first append negative current quantity at current valuation linked to that bundle. Independently append entered quantity with incoming valuation and new bundle when quantity differs from zero. Zeroing produces no new inward leg.
+For a serial- or batch-tracked item, if the row has a current bundle (`current_serial_and_batch_bundle`) an entry is first added that removes the current quantity, linked to that bundle at the current valuation rate. Then, independently, if the counted quantity differs from zero an entry is added that receives the counted quantity, with the row valuation rate as incoming rate and the new bundle (`serial_and_batch_bundle`). A count of zero therefore leaves only the removal entry.
 
 **Conditions**
 
-- Independently append entered quantity with incoming valuation and new bundle when quantity differs from zero.
+- No unchanged-row test is applied here; unchanged rows are removed earlier in validation.
+- Both entries start from the common fields of [E-STK-PLAN-189](/kb/rules/e-stk-plan-2/#e-stk-plan-189).
 
-**Steps**
+**Edge cases**
 
-1. Independently append entered quantity with incoming valuation and new bundle when quantity differs from zero.
-2. Zeroing produces no new inward leg.
+- A tracked row without a current bundle only receives the counted quantity.
 
 **Formula**
 
-Net movement equals new quantity less removed current quantity.
+net movement = `qty` - `current_qty`
 
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| stock | Item stock at the receiving warehouse for increases | Item stock at the issuing warehouse for decreases | Remove current stock then count in entered stock. | Apply the cancellation legs in E-STK-PLAN-190. |
+| stock | Stock of the item in the warehouse for increases | Stock of the item in the warehouse for decreases | Removal of the current holding at its current rate, then receipt of the counted holding at the entered rate. | Reversal entries of E-STK-PLAN-190. |
 
 **Evidence** [stock_reconciliation.py L1193–1216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1193-L1216) `StockReconciliation.get_sle_for_serialized_items`
 
@@ -2001,26 +1944,26 @@ Net movement equals new quantity less removed current quantity.
 
 <a id="e-stk-plan-189"></a>
 
-### E-STK-PLAN-189 · Ledger base fields
+### E-STK-PLAN-189 · Common fields of a reconciliation ledger entry
 
 `posting` · trigger `called-by:StockReconciliation.update_stock_ledger` · applies to Stock Reconciliation · confidence high
 
-Set company, item, warehouse, posting date and time, voucher and detail, Item stock unit, cancellation flag, numeric valuation and zero initial movement. Without explicit batch set resulting quantity rounded at row precision. For submitted dimensioned rows missing either batch or new bundle use row quantity as movement, zero resulting balance field and set incoming rate. Apply inventory dimensions.
+Each entry carries the company, item, warehouse, posting date and time, voucher type and number, the row name as voucher detail, the stock unit of the item, a movement quantity of zero, the row valuation rate (zero if empty) and a cancelled flag that is 1 only when the document status is 2. If the row names no batch (`batch_no`), the balance after the entry is set to the counted quantity rounded at the row quantity precision. On submission, a row that has a value in any inventory dimension field and lacks either a batch or a new bundle instead moves the row quantity, sets the balance field to zero and supplies the row valuation rate as incoming rate. Inventory dimensions are then applied ([E-STK-PLAN-450](/kb/rules/e-stk-plan-4/#e-stk-plan-450)).
 
 **Conditions**
 
-- Without explicit batch set resulting quantity rounded at row precision.
-- For submitted dimensioned rows missing either batch or new bundle use row quantity as movement, zero resulting balance field and set incoming rate.
+- A dimension counts when the row has a truthy value in the field named by the dimension record.
 
 **Steps**
 
-1. Without explicit batch set resulting quantity rounded at row precision.
-2. For submitted dimensioned rows missing either batch or new bundle use row quantity as movement, zero resulting balance field and set incoming rate.
-3. Apply inventory dimensions.
+1. Build the common fields.
+2. Set the rounded balance for rows without a batch.
+3. Apply the cancellation or dimension override.
+4. Copy inventory dimensions.
 
 **Edge cases**
 
-- Without explicit batch set resulting quantity rounded at row precision.
+- Serial numbers typed on the row are parsed by this function but are not copied into the entry.
 
 **Ledger effects**
 
@@ -2036,43 +1979,35 @@ Set company, item, warehouse, posting date and time, voucher and detail, Item st
 
 <a id="e-stk-plan-190"></a>
 
-### E-STK-PLAN-190 · Reverse stock legs
+### E-STK-PLAN-190 · Reversal entries on cancellation
 
 `posting` · trigger `on_cancel` · applies to Stock Reconciliation · confidence high
 
-Build one cancellation entry per row and another without current mode when both bundles exist. Negate row value difference throughout. Value-only rows mirror current quantity on both balances with no movement and restore current amount and rate. Otherwise current mode with truthy current stock supplies negative current movement, current balance, entered previous balance, current rate, current bundle and product value. Other legs supply entered quantity, zero balance, new bundle and entered rate. Reverse list order and use override or configured negative stock permission. The ledger marks originals cancelled and negates supplied movements, looking up missing directional rates and zeroing the opposite rate on lookup.
+Cancellation builds one reversal entry for every item row, including rows that posted nothing on submission, and a second entry without current mode for a row that has both a new and a current bundle. A row whose ledger entry was a value write-off (`is_adjustment_entry`) gets no movement, the current quantity as both balances, the current rate and current amount. Otherwise, in current mode with a nonzero current quantity, the entry supplies minus the current quantity, the current quantity as balance, the counted quantity as previous balance, the current rate and bundle, and their product as stock value. Every other entry supplies the counted quantity, a zero balance, the new bundle and the entered rate. All cases supply minus the row `amount_difference` as value change. The list is reversed before posting.
 
 **Conditions**
 
-- Build one cancellation entry per row and another without current mode when both bundles exist.
-- Value-only rows mirror current quantity on both balances with no movement and restore current amount and rate.
-- Otherwise current mode with truthy current stock supplies negative current movement, current balance, entered previous balance, current rate, current bundle and product value.
-- The ledger marks originals cancelled and negates supplied movements, looking up missing directional rates and zeroing the opposite rate on lookup.
+- Purpose is not Adjustment Entry.
+- Negative stock is allowed if the caller asks or Stock Settings `allow_negative_stock` is on.
+- Nothing is posted when there are no rows.
 
 **Steps**
 
-1. Negate row value difference throughout.
-2. Value-only rows mirror current quantity on both balances with no movement and restore current amount and rate.
-3. Otherwise current mode with truthy current stock supplies negative current movement, current balance, entered previous balance, current rate, current bundle and product value.
-4. Other legs supply entered quantity, zero balance, new bundle and entered rate.
-5. Reverse list order and use override or configured negative stock permission.
-6. The ledger marks originals cancelled and negates supplied movements, looking up missing directional rates and zeroing the opposite rate on lookup.
+1. Build the entries row by row.
+2. Reverse the list.
+3. Post: the ledger marks the original entries of the voucher cancelled, negates each supplied movement quantity, and for a negative result without an outgoing rate, or a positive one without an incoming rate, looks that rate up and zeroes the opposite one.
 
 **Settings**
 
-- Stock Settings `allow_negative_stock` is fallback.
-
-**Edge cases**
-
-- Otherwise current mode with truthy current stock supplies negative current movement, current balance, entered previous balance, current rate, current bundle and product value.
+- Stock Settings `allow_negative_stock` is the fallback permission.
 
 **Ledger effects**
 
 | Ledger | Debit | Credit | Amount | On reversal |
 |---|---|---|---|---|
-| stock | Item stock at the receiving warehouse for increases | Item stock at the issuing warehouse for decreases | Reverse the supplied cancellation quantities and row value change. | The ledger negates supplied quantities after reversing the entry sequence. |
+| stock | Stock of the item in the warehouse for increases | Stock of the item in the warehouse for decreases | The negated supplied quantities with the negated row value change. | This rule is itself the reversal. |
 
-**Evidence** [stock_reconciliation.py L1251–1274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1251-L1274) `StockReconciliation.get_sle_for_items`; [stock_reconciliation.py L1285–1302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1285-L1302) `StockReconciliation.make_sle_on_cancel`; [stock_ledger.py L275–318](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L275-L318) `<module>`
+**Evidence** [stock_reconciliation.py L1251–1274](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1251-L1274) `StockReconciliation.get_sle_for_items`; [stock_reconciliation.py L1285–1302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1285-L1302) `StockReconciliation.make_sle_on_cancel`; [stock_ledger.py L279–304](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/stock_ledger.py#L279-L304) `make_sl_entries`; [stock_reconciliation.py L1491–1508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1491-L1508) `StockReconciliation.is_adjustment_row`
 
 **Tests cited** `TestStockReconciliation.test_backdated_stock_reco_cancellation_future_negative_stock`, `TestStockReconciliation.test_serial_no_cancellation`, `TestStockReconciliation.test_cancelling_adjustment_entry_shifts_no_qty`, `TestStockReconciliation.test_cancelling_a_specific_serial_no_selection_reverses_its_movement`
 
@@ -2080,36 +2015,26 @@ Build one cancellation entry per row and another without current mode when both 
 
 <a id="e-stk-plan-191"></a>
 
-### E-STK-PLAN-191 · Dormant serial consolidation
+### E-STK-PLAN-191 · Merging of serial entries on cancellation is never active
 
 `calculation` · trigger `called-by:StockReconciliation.make_sle_on_cancel` · applies to Stock Reconciliation · confidence high
 
-The cancellation flag for merging stays false. If invoked separately pass through entries without serials or with negative movement. Group others by item and warehouse after passthrough rows, adding movement and resulting quantities, joining serial text with newlines and recomputing valuation and incoming rates on repeats.
+The cancellation routine declares a flag for merging serial entries, sets it to false and never changes it, so merging does not happen. The merging helper, if called, would pass through entries without serial numbers or with a negative movement, and combine the others per item and warehouse: movement and resulting quantity are added, serial texts are joined on new lines, and valuation and incoming rate become the movement-weighted average. Combined entries are placed after the passed-through ones.
 
 **Conditions**
 
-- The cancellation flag for merging stays false.
-- If invoked separately pass through entries without serials or with negative movement.
-- Group others by item and warehouse after passthrough rows, adding movement and resulting quantities, joining serial text with newlines and recomputing valuation and incoming rates on repeats.
-
-**Steps**
-
-1. If invoked separately pass through entries without serials or with negative movement.
-2. Group others by item and warehouse after passthrough rows, adding movement and resulting quantities, joining serial text with newlines and recomputing valuation and incoming rates on repeats.
-
-**Edge cases**
-
-- If invoked separately pass through entries without serials or with negative movement.
+- The flag `has_serial_no` in the cancellation routine stays false.
 
 **Porting notes**
 
-- A zero aggregate on repeated rows can cause division by zero.
+- The entries built by this document never carry `serial_no`, so even an active merge would pass all of them through.
+- A zero combined quantity on a repeated key would divide by zero.
 
 **Formula**
 
-Weighted rate equals sum of movement times valuation divided by aggregate movement.
+rate = sum(`actual_qty` x `valuation_rate`) / sum(`actual_qty`)
 
-**Evidence** [stock_reconciliation.py L1288–1296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1288-L1296) `StockReconciliation.make_sle_on_cancel`; [stock_reconciliation.py L1304–1330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1304-L1330) `StockReconciliation.merge_similar_item_serial_nos`
+**Evidence** [stock_reconciliation.py L1288–1296](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1288-L1296) `StockReconciliation.make_sle_on_cancel`; [stock_reconciliation.py L1304–1330](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1304-L1330) `StockReconciliation.merge_similar_item_serial_nos`; [stock_reconciliation.py L1224–1240](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1224-L1240) `StockReconciliation.get_sle_for_items`
 
 ---
 
@@ -2158,34 +2083,28 @@ For submitted stock or packed items under perpetual accounting, or shared provis
 
 <a id="e-stk-plan-193"></a>
 
-### E-STK-PLAN-193 · Perpetual difference account
+### E-STK-PLAN-193 · Difference account checks under perpetual inventory
 
 `validation` · trigger `validate` · applies to Stock Reconciliation · confidence high
 
-Skip without perpetual inventory. Require a nonstock expense account. For Opening Stock or when no uncancelled ledger entry exists for company also exclude profit and loss accounts.
+When the company keeps perpetual inventory, the reconciliation needs a difference account (`expense_account`) that is not of account type Stock. If the purpose is Opening Stock, or the company has no uncancelled stock ledger entry at all, the account must also not be a Profit and Loss account. Without perpetual inventory none of this is checked.
 
 **Conditions**
 
-- Skip without perpetual inventory.
-- Require a nonstock expense account.
-- For Opening Stock or when no uncancelled ledger entry exists for company also exclude profit and loss accounts.
+- Runs in ordinary validation and in Adjustment Entry validation, after a blank account was defaulted from the company setting.
+- The checks are tried in order: missing, stock type, opening entry.
 
-**Steps**
+**Settings**
 
-1. Require a nonstock expense account.
-2. For Opening Stock or when no uncancelled ledger entry exists for company also exclude profit and loss accounts.
+- Company `enable_perpetual_inventory` switches the checks on.
 
 **Refused when**
 
-- A missing difference account must be supplied.
-- Stock accounts cannot serve as counterpart.
-- Opening requires a balance sheet counterpart.
+- A blank difference account is refused and the user is asked to enter it.
+- An account of type Stock is refused, naming the account.
+- For an opening entry a Profit and Loss account is refused (raised as `OpeningEntryAccountError`); an asset or liability account is required.
 
-**Edge cases**
-
-- Skip without perpetual inventory.
-
-**Evidence** [stock_reconciliation.py L1338–1359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1338-L1359) `StockReconciliation.validate_expense_account`
+**Evidence** [stock_reconciliation.py L1338–1359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1338-L1359) `StockReconciliation.validate_expense_account`; [__init__.py L79–91](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L79-L91) `is_perpetual_inventory_enabled`; [stock_reconciliation.py L102–102](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L102-L102) `StockReconciliation.validate`; [stock_reconciliation.py L123–131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L123-L131) `StockReconciliation.validate_adjustment_entry`
 
 **Tests cited** `TestStockReconciliation.test_stock_account_is_refused_as_difference_account`
 
@@ -2241,22 +2160,21 @@ Allow zero valuation on customer-provided items. Replace truthy valuation rates 
 
 <a id="e-stk-plan-196"></a>
 
-### E-STK-PLAN-196 · Row deltas
+### E-STK-PLAN-196 · Row amounts and differences at validation
 
 `calculation` · trigger `validate` · applies to Stock Reconciliation · confidence high
 
-Round numeric new and current quantity-rate products independently at amount and current amount precisions. Subtract current from new quantity and round at quantity precision. Subtract rounded amounts and round at amount difference precision.
+For every row, `amount` is the counted quantity times the valuation rate rounded at the `amount` precision, and `current_amount` is the current quantity times the current valuation rate rounded at the `current_amount` precision. `quantity_difference` is counted less current quantity rounded at the `qty` precision. `amount_difference` is the rounded amount less the rounded current amount, rounded at the `amount_difference` precision. Missing operands count as zero.
 
-**Steps**
+**Conditions**
 
-1. Subtract current from new quantity and round at quantity precision.
-2. Subtract rounded amounts and round at amount difference precision.
+- Ordinary validation only, after unchanged rows were removed and customer-provided rates were zeroed.
 
 **Formula**
 
-`quantity_difference` equals rounded quantity change and `amount_difference` equals rounded change in rounded values.
+`amount_difference` = round(round(`qty` x `valuation_rate`) - round(`current_qty` x `current_valuation_rate`))
 
-**Evidence** [stock_reconciliation.py L1427–1435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1427-L1435) `StockReconciliation.set_total_qty_and_amount`
+**Evidence** [stock_reconciliation.py L1427–1435](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1427-L1435) `StockReconciliation.set_total_qty_and_amount`; [stock_reconciliation.py L104–107](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L104-L107) `StockReconciliation.validate`
 
 **Tests cited** `TestStockReconciliation.test_quantity_difference_is_rounded_for_fractional_qty`
 
@@ -2299,34 +2217,26 @@ For report resets sum all uncancelled voucher stock value changes. Otherwise ref
 
 <a id="e-stk-plan-198"></a>
 
-### E-STK-PLAN-198 · Reconstruct ordinary prior value
+### E-STK-PLAN-198 · Rebuilding an ordinary row after reposting
 
 `calculation` · trigger `called-by:StockReconciliation.recalculate_difference_amount_from_ledger` · applies to Stock Reconciliation · confidence high
 
-Take absolute rounded current bundle total, else zero for a new specific bundle or prior ledger balance rounded at current quantity precision. Without own ledger entry retain rounded stored current quantity. Persist without timestamp change the rounded new product, current amount from new amount less ledger difference, current quantity and rate and both differences. Use each field's precision except quantity difference uses quantity precision.
+When the ledger is reposted, a row that is not a value write-off is rebuilt. The new amount is quantity times rate rounded at `amount` precision; `amount_difference` is the summed ledger value change of the row rounded at its own precision; the current amount is the new amount less that difference. The current quantity is the absolute rounded total of the current bundle if one exists; else zero if the row selects specific serials or batches in a new bundle without reconciling all; else the ledger balance just before the voucher's entries; else (no entry of its own) the stored current quantity. The current rate is current amount over current quantity, rounded at `current_valuation_rate` precision, or zero.
 
 **Conditions**
 
-- Take absolute rounded current bundle total, else zero for a new specific bundle or prior ledger balance rounded at current quantity precision.
-- Without own ledger entry retain rounded stored current quantity.
-- Persist without timestamp change the rounded new product, current amount from new amount less ledger difference, current quantity and rate and both differences.
-- Use each field's precision except quantity difference uses quantity precision.
+- The row is not flagged as a value write-off.
 
 **Steps**
 
-1. Without own ledger entry retain rounded stored current quantity.
-2. Persist without timestamp change the rounded new product, current amount from new amount less ledger difference, current quantity and rate and both differences.
-3. Use each field's precision except quantity difference uses quantity precision.
-
-**Edge cases**
-
-- Without own ledger entry retain rounded stored current quantity.
+1. Compute amounts and current quantity.
+2. Write `amount`, `current_qty`, `current_valuation_rate`, `current_amount`, `quantity_difference` (quantity less current quantity at `qty` precision) and `amount_difference` straight to the row without changing its modification time.
 
 **Formula**
 
-Current rate equals rounded current amount divided by current quantity then rounded at current valuation precision, or zero when quantity is zero.
+`current_amount` = round(`amount` - `amount_difference`)
 
-**Evidence** [stock_reconciliation.py L1471–1489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1471-L1489) `StockReconciliation.set_row_values_from_ledger`; [stock_reconciliation.py L1535–1557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1535-L1557) `StockReconciliation.get_current_qty_from_ledger`
+**Evidence** [stock_reconciliation.py L1463–1489](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1463-L1489) `StockReconciliation.set_row_values_from_ledger`; [stock_reconciliation.py L1535–1557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1535-L1557) `StockReconciliation.get_current_qty_from_ledger`
 
 **Tests cited** `TestStockReconciliation.test_update_stock_reconciliation_while_reposting`, `TestStockReconciliation.test_difference_amount_synced_with_gl_after_repost_non_serialized`, `TestStockReconciliation.test_difference_amount_synced_with_gl_after_repost_batched`, `TestStockReconciliation.test_difference_amount_synced_with_gl_after_repost_serialized`
 
@@ -2334,25 +2244,24 @@ Current rate equals rounded current amount divided by current quantity then roun
 
 <a id="e-stk-plan-199"></a>
 
-### E-STK-PLAN-199 · Reconstruct write-off
+### E-STK-PLAN-199 · Rebuilding a value write-off row after reposting
 
 `calculation` · trigger `called-by:StockReconciliation.recalculate_difference_amount_from_ledger` · applies to Stock Reconciliation · confidence high
 
-Cache detail names of this voucher's uncancelled adjustment ledger rows once. For matching rows read preceding balance, rate and stock value independently at corresponding current field precisions or zero. Write current figures and same amount on both sides with zero quantity change and supplied ledger value change, preserving modified time.
+A row counts as a value write-off when an uncancelled ledger entry of this voucher for that row is flagged `is_adjustment_entry`; the set of such rows is read once and cached on the document. For such a row the quantity, rate and stock value carried just before its own entry are read (zero if there is none), each rounded at the matching current field precision. `amount` and `current_amount` are both set to that stock value, the quantity difference to zero and `amount_difference` to the ledger value change of the row.
 
 **Conditions**
 
-- For matching rows read preceding balance, rate and stock value independently at corresponding current field precisions or zero.
-- Write current figures and same amount on both sides with zero quantity change and supplied ledger value change, preserving modified time.
+- Reached from the repost refresh of the reconciliation.
 
 **Steps**
 
-1. For matching rows read preceding balance, rate and stock value independently at corresponding current field precisions or zero.
-2. Write current figures and same amount on both sides with zero quantity change and supplied ledger value change, preserving modified time.
+1. Read the preceding entry.
+2. Write the figures directly on the row without changing its modification time.
 
-**Formula**
+**Edge cases**
 
-Both amounts equal prior stock value rounded at current amount precision.
+- The amount is taken from the ledger stock value and not from quantity times rate, to avoid rounding loss on large quantities.
 
 **Evidence** [stock_reconciliation.py L1491–1508](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1491-L1508) `StockReconciliation.is_adjustment_row`; [stock_reconciliation.py L1510–1533](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1510-L1533) `StockReconciliation.set_adjustment_row_values`
 
@@ -2362,24 +2271,25 @@ Both amounts equal prior stock value rounded at current amount precision.
 
 <a id="e-stk-plan-200"></a>
 
-### E-STK-PLAN-200 · Find predecessor
+### E-STK-PLAN-200 · Ledger balance just before the voucher entry of a row
 
 `integration` · trigger `called-by:StockReconciliation.get_current_qty_from_ledger` · applies to Stock Reconciliation · confidence high
 
-Read an uncancelled own detail ledger timestamp and creation or return null without one. Fetch latest uncancelled item and warehouse row strictly earlier by timestamp then creation, descending on both limited to one. Return empty mapping if no predecessor exists.
+One uncancelled ledger entry of this voucher and row is read for its posting time and creation time; if there is none the lookup returns nothing. Otherwise the latest uncancelled entry of the same item and warehouse that is strictly earlier (by posting time, or equal posting time and earlier creation) is returned with balance quantity, valuation rate and stock value, ordering by posting time then creation, both descending. If there is no earlier entry an empty result is returned, which callers read as zero balance.
 
 **Conditions**
 
-- Read an uncancelled own detail ledger timestamp and creation or return null without one.
-- Fetch latest uncancelled item and warehouse row strictly earlier by timestamp then creation, descending on both limited to one.
-- Return empty mapping if no predecessor exists.
+- Cancelled entries are ignored.
 
-**Steps**
+**Edge cases**
 
-1. Fetch latest uncancelled item and warehouse row strictly earlier by timestamp then creation, descending on both limited to one.
-2. Return empty mapping if no predecessor exists.
+- An empty result differs from no result: only the latter makes the current-quantity lookup keep the stored quantity.
 
-**Evidence** [stock_reconciliation.py L1559–1596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1559-L1596) `StockReconciliation.get_previous_ledger_entry`
+**Open questions**
+
+- The query for the voucher's own entry states no ordering, so which entry is chosen for a row with two entries (tracked items) depends on the framework default.
+
+**Evidence** [stock_reconciliation.py L1559–1596](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1559-L1596) `StockReconciliation.get_previous_ledger_entry`; [stock_reconciliation.py L1553–1557](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1553-L1557) `StockReconciliation.get_current_qty_from_ledger`
 
 **Tests cited** `TestStockReconciliation.test_repost_refreshes_only_the_reposted_row`
 
@@ -2387,26 +2297,29 @@ Read an uncancelled own detail ledger timestamp and creation or return null with
 
 <a id="e-stk-plan-201"></a>
 
-### E-STK-PLAN-201 · Queue large submissions
+### E-STK-PLAN-201 · Submitting a large reconciliation in the background
 
 `automation` · trigger `submit` · applies to Stock Reconciliation · confidence high
 
-Above 100 rows require submit permission, set draft and save the current version before queuing submit with timeout 4600. Notify that processing errors should comment and restore draft. At or below threshold submit synchronously.
+When a reconciliation has more than 100 rows, submission first checks the submit permission, sets the status back to draft, saves the current version and queues the submit step as a background job with a time limit of 4600 seconds, telling the user that a processing error will be commented on the document and leave it in draft. With 100 rows or fewer it submits immediately. Queuing locks the document and the job is released to the queue after the database commit; a locked document cannot be queued again.
 
 **Conditions**
 
-- Above 100 rows require submit permission, set draft and save the current version before queuing submit with timeout 4600.
-
-**Steps**
-
-1. Notify that processing errors should comment and restore draft.
-2. At or below threshold submit synchronously.
+- Row count strictly greater than 100.
 
 **Refused when**
 
-- Missing submit permission blocks queuing.
+- A user without submit permission cannot queue the submission.
 
-**Evidence** [stock_reconciliation.py L1598–1611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1598-L1611) `StockReconciliation.submit`
+**Edge cases**
+
+- The preliminary save runs validation as an ordinary save, so checks that run only on submission (such as the reservation barrier) run inside the background job.
+
+**Porting notes**
+
+- The framework replaces the action name with the internal submit method before queuing; the lock is removed if the request transaction rolls back.
+
+**Evidence** [stock_reconciliation.py L1598–1611](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1598-L1611) `StockReconciliation.submit`; [document.py L2215–2242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2215-L2242) `Document.queue_action`
 
 **Tests cited** `TestStockReconciliation.test_queued_submit_saves_the_current_version`
 
@@ -2414,49 +2327,45 @@ Above 100 rows require submit permission, set draft and save the current version
 
 <a id="e-stk-plan-202"></a>
 
-### E-STK-PLAN-202 · Queue large cancellations
+### E-STK-PLAN-202 · Cancelling a large reconciliation in the background
 
 `automation` · trigger `cancel` · applies to Stock Reconciliation · confidence high
 
-Above 100 rows announce queued cancellation with expected error comment and submitted fallback and queue with timeout 2000. Otherwise cancel synchronously.
+When a reconciliation has more than 100 rows, cancellation shows a notice that it is queued and that an error will be commented on the document and leave it submitted, then queues the cancel step with a time limit of 2000 seconds. With 100 rows or fewer it cancels immediately. Unlike submission, no explicit permission check or save precedes queuing in this function.
 
 **Conditions**
 
-- Otherwise cancel synchronously.
+- Row count strictly greater than 100.
 
-**Edge cases**
+**Porting notes**
 
-- Otherwise cancel synchronously.
+- Queuing locks the document until the job finishes.
 
-**Evidence** [stock_reconciliation.py L1613–1622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1613-L1622) `StockReconciliation.cancel`
+**Evidence** [stock_reconciliation.py L1613–1622](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1613-L1622) `StockReconciliation.cancel`; [document.py L2226–2242](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2226-L2242) `Document.queue_action`
 
 ---
 
 <a id="e-stk-plan-203"></a>
 
-### E-STK-PLAN-203 · Count sheet access
+### E-STK-PLAN-203 · Fetching items for a count: access and scope
 
 `permission` · trigger `api:erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_items` · applies to Stock Reconciliation · confidence high
 
-Require reconciliation write, Item read and named warehouse read. For a group also check every descendant before lookup. Coerce `ignore_empty_stock` to integer and resolve explicit item and warehouse or enumerate stock items when item omitted.
+The method that lists items for a count requires write permission on Stock Reconciliation, read permission on Item and read permission on the chosen warehouse; for a group warehouse it also requires read permission on every descendant before anything is looked up. The ignore-empty option is converted to an integer. With an item and a warehouse only that item is listed ([E-STK-PLAN-205](/kb/rules/e-stk-plan-2/#e-stk-plan-205)); without an item every eligible stock item of the warehouse is listed ([E-STK-PLAN-206](/kb/rules/e-stk-plan-2/#e-stk-plan-206)). Batch balances are fetched for the same scope ([E-STK-PLAN-207](/kb/rules/e-stk-plan-2/#e-stk-plan-207)).
 
 **Conditions**
 
-- Require reconciliation write, Item read and named warehouse read.
-- For a group also check every descendant before lookup.
-- Coerce `ignore_empty_stock` to integer and resolve explicit item and warehouse or enumerate stock items when item omitted.
-
-**Steps**
-
-1. For a group also check every descendant before lookup.
-2. Coerce `ignore_empty_stock` to integer and resolve explicit item and warehouse or enumerate stock items when item omitted.
+- Arguments are warehouse, posting date, posting time, company, optional item and the ignore-empty flag.
 
 **Refused when**
 
-- Missing write or item access denies enumeration.
-- Unreadable requested warehouse or any group descendant blocks lookup.
+- Missing permission on Stock Reconciliation, Item or the warehouse, or on any descendant warehouse, stops the call with a permission error.
 
-**Evidence** [stock_reconciliation.py L1645–1669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1645-L1669) `get_items`
+**Edge cases**
+
+- An item with an empty warehouse argument yields no rows.
+
+**Evidence** [stock_reconciliation.py L1644–1669](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1644-L1669) `get_items`
 
 **Tests cited** `TestStockReconciliation.test_get_items`
 
@@ -2464,29 +2373,27 @@ Require reconciliation write, Item read and named warehouse read. For a group al
 
 <a id="e-stk-plan-204"></a>
 
-### E-STK-PLAN-204 · Populate count rows
+### E-STK-PLAN-204 · Building the count rows
 
 `defaulting` · trigger `api:erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_items` · applies to Stock Reconciliation · confidence high
 
-Prefer matching batch report rows. Otherwise fetch timed quantity and valuation with serials for serialized items. Skip falsy stock when requested, otherwise reset fallback valuation to zero on empty batch-tracked stock. Return item code, name, warehouse, unit and batch with identical current and proposed quantity, rate and serial fields.
+For each item and warehouse in scope, if the batch balance report returned rows for that pair, one count row is produced per batch with the report quantity and rate. Otherwise the balance and rate at the posting date and time are read (with the serial number list for serial items); a batch-tracked item with no quantity gets a zero rate. With ignore-empty set, rows with no quantity are skipped in both paths. Each row carries item code and name, warehouse, stock unit and batch, with identical proposed and current values for quantity, rate and serial numbers.
 
 **Conditions**
 
-- Otherwise fetch timed quantity and valuation with serials for serialized items.
-- Skip falsy stock when requested, otherwise reset fallback valuation to zero on empty batch-tracked stock.
+- Pairs present only in the batch report but not in the item list are not returned.
 
 **Steps**
 
-1. Otherwise fetch timed quantity and valuation with serials for serialized items.
-2. Skip falsy stock when requested, otherwise reset fallback valuation to zero on empty batch-tracked stock.
-3. Return item code, name, warehouse, unit and batch with identical current and proposed quantity, rate and serial fields.
+1. Look up batch rows.
+2. Else read the dated balance, skip if empty and requested, adjust the rate.
+3. Return the list.
 
 **Edge cases**
 
-- Otherwise fetch timed quantity and valuation with serials for serialized items.
-- Skip falsy stock when requested, otherwise reset fallback valuation to zero on empty batch-tracked stock.
+- When a single item was asked for, rows from the direct lookup have no item name.
 
-**Evidence** [stock_reconciliation.py L1671–1704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1671-L1704) `get_items`; [stock_reconciliation.py L1803–1816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1803-L1816) `get_item_data`
+**Evidence** [stock_reconciliation.py L1668–1704](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1668-L1704) `get_items`; [stock_reconciliation.py L1803–1816](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1803-L1816) `get_item_data`
 
 **Tests cited** `TestStockReconciliation.test_get_items`, `TestStockReconciliation.test_get_items_reads_batch_balance_at_the_posting_time`, `TestStockReconciliation.test_save_get_items_rows_with_use_serial_batch_fields_disabled`
 
@@ -2494,15 +2401,19 @@ Prefer matching batch report rows. Otherwise fetch timed quantity and valuation 
 
 <a id="e-stk-plan-205"></a>
 
-### E-STK-PLAN-205 · Single item scope
+### E-STK-PLAN-205 · Scope when one item is requested
 
 `integration` · trigger `called-by:get_items` · applies to Stock Reconciliation · confidence high
 
-Read cached stock unit and tracking flags. Pair with requested nongroup warehouse or every descendant of a group ordered by left tree boundary, bypassing permissions at this inner step.
+The stock unit and serial and batch flags of the item are read. For a leaf warehouse the single pair of item and warehouse is returned. For a group warehouse one pair is returned for every descendant warehouse, ordered by tree position and read without permission filtering (the caller has already checked permissions).
 
 **Conditions**
 
-- Expand only group warehouses and retain the given warehouse for a leaf.
+- An item and a warehouse were both given.
+
+**Edge cases**
+
+- No disabled, stock-item or variant filter is applied, and descendants that are themselves groups are included.
 
 **Evidence** [stock_reconciliation.py L1707–1741](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1707-L1741) `get_item_and_warehouses`
 
@@ -2512,22 +2423,15 @@ Read cached stock unit and tracking flags. Pair with requested nongroup warehous
 
 <a id="e-stk-plan-206"></a>
 
-### E-STK-PLAN-206 · Warehouse item enumeration
+### E-STK-PLAN-206 · Scope when a whole warehouse is counted
 
 `integration` · trigger `called-by:get_items` · applies to Stock Reconciliation · confidence high
 
-Start with Bin items in leaf warehouses within inclusive nested-set boundaries. Append company Item Default warehouse matches grouped by item under the same leaf restriction. Both require enabled stock items without variants. Deduplicate item and warehouse pairs keeping first, without explicit ordering.
+First every Bin in a non-group warehouse inside the chosen warehouse tree (boundaries included) is taken, whatever its quantity. Then each item whose Item Default for the company names such a warehouse is added, one row per item. Both sources keep only stock items that are not disabled and have no variants. Duplicate pairs of item and warehouse are removed, keeping the first. No ordering is applied.
 
 **Conditions**
 
-- Both require enabled stock items without variants.
-- Deduplicate item and warehouse pairs keeping first, without explicit ordering.
-
-**Steps**
-
-1. Append company Item Default warehouse matches grouped by item under the same leaf restriction.
-2. Both require enabled stock items without variants.
-3. Deduplicate item and warehouse pairs keeping first, without explicit ordering.
+- The company restricts only the Item Default source; the Bin source relies on the warehouse tree.
 
 **Evidence** [stock_reconciliation.py L1744–1800](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1744-L1800) `get_items_for_stock_reco`
 
@@ -2537,27 +2441,30 @@ Start with Bin items in leaf warehouses within inclusive nested-set boundaries. 
 
 <a id="e-stk-plan-207"></a>
 
-### E-STK-PLAN-207 · Batch count source
+### E-STK-PLAN-207 · Batch balances used on the count sheet
 
 `report` · trigger `called-by:get_items` · applies to Stock Reconciliation · confidence high
 
-Run Batch Wise Balance History for warehouse and company on posting date as both endpoints. Add combined cutoff if time provided and optional item filter. Index report rows by item and warehouse preserving quantity, valuation, name, batch and unit from positional columns.
+The Batch-Wise Balance History report is run for the warehouse and company with the posting date as both start and end date, a cutoff at the posting date and time when a time is given, and the item filter when given. Its rows are indexed by item and warehouse and supply item name, batch, balance quantity, valuation rate and stock unit. The report lists a batch only if opening, in, out or balance quantity is nonzero, rounds figures at the system float precision (3 if unset) and computes the rate as balance value over balance quantity, or zero.
 
 **Conditions**
 
-- Run Batch Wise Balance History for warehouse and company on posting date as both endpoints.
-- Add combined cutoff if time provided and optional item filter.
+- Only items with batch ledger data appear.
 
-**Steps**
+**Settings**
 
-1. Add combined cutoff if time provided and optional item filter.
-2. Index report rows by item and warehouse preserving quantity, valuation, name, batch and unit from positional columns.
+- The system default `float_precision` controls the rounding.
+- Stock Settings `do_not_use_batchwise_valuation` makes pooled Moving Average batches take the latest running rate (as do serial items without serial-wise valuation).
+
+**Edge cases**
+
+- A batch fully issued on the posting date appears with zero quantity unless empty rows are ignored.
 
 **Porting notes**
 
-- Report column positions form a dependency.
+- Columns are read by position, so the report layout is a hidden dependency.
 
-**Evidence** [stock_reconciliation.py L1819–1850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1819-L1850) `get_itemwise_batch`
+**Evidence** [stock_reconciliation.py L1819–1850](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1819-L1850) `get_itemwise_batch`; [batch_wise_balance_history.py L39–72](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L39-L72) `execute`; [batch_wise_balance_history.py L272–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L272-L286) `set_pooled_batch_values`; [batch_wise_balance_history.py L318–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py#L318-L325) `is_pooled`
 
 **Tests cited** `TestStockReconciliation.test_get_items_reads_batch_balance_at_the_posting_time`, `TestStockReconciliation.test_fifo_batch_keeps_its_own_rate_without_batchwise_setting`
 
@@ -2565,21 +2472,21 @@ Run Batch Wise Balance History for warehouse and company on posting date as both
 
 <a id="e-stk-plan-208"></a>
 
-### E-STK-PLAN-208 · Balance endpoint
+### E-STK-PLAN-208 · Balance lookup offered to the form
 
-`permission` · trigger `api:erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_stock_balance_for` · applies to Stock Reconciliation · confidence high
+`integration` · trigger `api:erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_stock_balance_for` · applies to Stock Reconciliation · confidence high
 
-Require reconciliation write then pass item, warehouse, posting date and time, optional batch, dimensions, row and company to internal lookup. Include valuation by default.
+The externally callable balance lookup requires write permission on Stock Reconciliation and then forwards item, warehouse, posting date and time, optional batch, inventory dimensions, the row data and the company to the internal lookup ([E-STK-PLAN-209](/kb/rules/e-stk-plan-2/#e-stk-plan-209) to [E-STK-PLAN-211](/kb/rules/e-stk-plan-2/#e-stk-plan-211)). The valuation rate is included by default.
 
 **Conditions**
 
-- Require reconciliation write then pass item, warehouse, posting date and time, optional batch, dimensions, row and company to internal lookup.
+- The same internal lookup is also used by server validation when removing unchanged rows.
 
 **Refused when**
 
-- Missing write access denies lookup.
+- A user without write permission on Stock Reconciliation is refused.
 
-**Evidence** [stock_reconciliation.py L1872–1895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1872-L1895) `get_stock_balance_for`
+**Evidence** [stock_reconciliation.py L1871–1895](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1871-L1895) `get_stock_balance_for`; [stock_reconciliation.py L793–802](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L793-L802) `StockReconciliation.remove_items_with_no_change._changed`
 
 **Tests cited** `TestStockReconciliation.test_stock_balance_lookup_needs_reconciliation_write`, `TestStockReconciliation.test_stock_balance_lookup_without_valuation_rate`
 
@@ -2587,25 +2494,21 @@ Require reconciliation write then pass item, warehouse, posting date and time, o
 
 <a id="e-stk-plan-209"></a>
 
-### E-STK-PLAN-209 · Missing tracking context
+### E-STK-PLAN-209 · Balance lookup: inputs and missing batch
 
-`defaulting` · trigger `called-by:get_stock_balance_for` · applies to Stock Reconciliation · confidence high
+`validation` · trigger `called-by:get_stock_balance_for` · applies to Stock Reconciliation · confidence high
 
-Decode serialized row data and read cached tracking flags. For batch items without batch return zero quantity and rate, null serials and legacy preference from row if provided else Stock Settings.
-
-**Conditions**
-
-- For batch items without batch return zero quantity and rate, null serials and legacy preference from row if provided else Stock Settings.
+Row data given as text is decoded into a record. An unknown item is refused. For a batch-tracked item when no batch is given, the lookup returns immediately with quantity 0, rate 0, no serial numbers and the serial and batch field preference of the row, or, without a row, of Stock Settings.
 
 **Settings**
 
-- Stock Settings `use_serial_batch_fields` supplies default.
+- Stock Settings `use_serial_batch_fields` supplies the preference when no row is passed.
 
 **Refused when**
 
-- Unknown item codes fail with a missing item notice.
+- A code that matches no item is refused as a missing item.
 
-**Evidence** [stock_reconciliation.py L1898–1935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1898-L1935) `_get_stock_balance_for`
+**Evidence** [stock_reconciliation.py L1909–1935](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1909-L1935) `_get_stock_balance_for`
 
 **Tests cited** `TestStockReconciliation.test_zero_qty_batch_row_requires_bundle_when_warehouse_has_stock`
 
@@ -2613,33 +2516,27 @@ Decode serialized row data and read cached tracking flags. For batch items witho
 
 <a id="e-stk-plan-210"></a>
 
-### E-STK-PLAN-210 · Dated stock detail
+### E-STK-PLAN-210 · Balance lookup: quantity and serial numbers
 
 `calculation` · trigger `called-by:get_stock_balance_for` · applies to Stock Reconciliation · confidence high
 
-Request balance and rate through posting time with supplied dimensions and serials for serial-only stock. For batch items replace quantity with dated stock-level batch balance including negatives, skipping future checks and defaulting zero. For dual tracking query available serials ignoring reservation deductions and join only selected batch serials by newlines.
+The balance and rate are those of the last uncancelled ledger entry of the item and warehouse up to the posting date and time (zero if none), restricted by any inventory dimensions supplied. For serial-only items the serial numbers in stock there at that time are also returned. For a batch item the quantity is replaced by the dated balance of the chosen batch in the warehouse, including disabled and expired batches and negative balances, defaulting to zero. For an item with both serial and batch tracking only serial numbers of that batch are returned, joined by new lines.
 
 **Conditions**
 
-- Request balance and rate through posting time with supplied dimensions and serials for serial-only stock.
-- For batch items replace quantity with dated stock-level batch balance including negatives, skipping future checks and defaulting zero.
-- For dual tracking query available serials ignoring reservation deductions and join only selected batch serials by newlines.
-
-**Steps**
-
-1. For batch items replace quantity with dated stock-level batch balance including negatives, skipping future checks and defaulting zero.
-2. For dual tracking query available serials ignoring reservation deductions and join only selected batch serials by newlines.
+- A batch item without a batch never reaches this step.
+- Reservations are not deducted from serial numbers.
 
 **Refused when**
 
-- The shared lookup requires Item read.
-- Unknown inventory dimension names are rejected.
+- The shared balance helper requires read permission on Item.
+- An inventory dimension name that does not exist is refused.
 
-**Formula**
+**Open questions**
 
-Quantity equals batch balance when batched, otherwise previous ledger balance or zero.
+- The batch quantity call passes no item code; the reservation deduction it would otherwise apply filters on that missing code and so is read as deducting nothing.
 
-**Evidence** [stock_reconciliation.py L1937–1979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1937-L1979) `_get_stock_balance_for`; [utils.py L136–209](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L136-L209) `<module>`
+**Evidence** [stock_reconciliation.py L1937–1979](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1937-L1979) `_get_stock_balance_for`; [utils.py L149–208](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L149-L208) `_get_stock_balance`; [serial_and_batch_bundle.py L3829–3844](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3829-L3844) `get_batch_qty_for_stock`; [serial_and_batch_bundle.py L3870–3872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3870-L3872) `get_auto_batch_nos`; [serial_and_batch_bundle.py L3791–3796](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L3791-L3796) `get_reserved_batches_for_sre`; [serial_and_batch_bundle.py L4062–4066](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4062-L4066) `get_available_batches`
 
 **Tests cited** `TestStockReconciliation.test_serial_batch_fields_reconciliation_counts_reserved_serial_nos`, `TestStockReconciliation.test_batch_wise_reconciliation_counts_reserved_batch_qty`, `TestStockReconciliation.test_stock_reco_for_negative_batch`, `TestStockReconciliation.test_serial_nos_scoped_to_selected_batch`
 
@@ -2647,28 +2544,25 @@ Quantity equals batch balance when batched, otherwise previous ledger balance or
 
 <a id="e-stk-plan-211"></a>
 
-### E-STK-PLAN-211 · Rate precedence
+### E-STK-PLAN-211 · Balance lookup: which rate is returned
 
 `defaulting` · trigger `called-by:get_stock_balance_for` · applies to Stock Reconciliation · confidence high
 
-For legacy rows with batch and truthy balance or current stock, look up incoming valuation using negated balance or fallback current stock, row warehouse and batch, company, posting timestamp and row creation or now. If rate remains falsy and company uses standard valuation for item, use non-null effective standard rate. Return zero when valuation flag coerces false, preserving serials and row or configured tracking preference.
+The rate is first the ledger balance rate. When the row uses the serial and batch fields, has a batch, and either the looked-up quantity or the row current quantity is nonzero, it is replaced by the rate for issuing that quantity of the batch (quantity negated, with company, posting date and time and the row creation time or the present time). If the rate is still zero or empty, a company was given and the item is valued by Standard Cost, the standard rate effective on the posting date is used when one exists. The method finally returns zero as rate when the valuation flag is false.
 
 **Conditions**
 
-- For legacy rows with batch and truthy balance or current stock, look up incoming valuation using negated balance or fallback current stock, row warehouse and batch, company, posting timestamp and row creation or now.
-- If rate remains falsy and company uses standard valuation for item, use non-null effective standard rate.
-- Return zero when valuation flag coerces false, preserving serials and row or configured tracking preference.
+- The valuation method is the item setting, else the company setting when a company is given, else Stock Settings, else FIFO.
 
-**Steps**
+**Settings**
 
-1. If rate remains falsy and company uses standard valuation for item, use non-null effective standard rate.
-2. Return zero when valuation flag coerces false, preserving serials and row or configured tracking preference.
+- Stock Settings `valuation_method` is used only when neither item nor company supplies one and no company is passed.
 
 **Edge cases**
 
-- If rate remains falsy and company uses standard valuation for item, use non-null effective standard rate.
+- An existing balance rate is not overridden by a newer standard rate, so a real value change stays visible to the unchanged-row test.
 
-**Evidence** [stock_reconciliation.py L1981–2014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1981-L2014) `_get_stock_balance_for`
+**Evidence** [stock_reconciliation.py L1981–2014](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1981-L2014) `_get_stock_balance_for`; [utils.py L580–589](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L580-L589) `get_valuation_method`; [item_standard_cost.py L344–365](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/item_standard_cost/item_standard_cost.py#L344-L365) `get_item_standard_rate`; [stock_reconciliation.py L1640–1641](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1640-L1641) `is_standard_cost_item`
 
 **Tests cited** `TestStockReconciliation.test_stock_reco_batch_item_current_valuation`, `TestStockReconciliation.test_stock_balance_lookup_without_valuation_rate`, `TestStockReconciliation.test_fifo_batch_keeps_its_own_rate_without_batchwise_setting`
 
@@ -2676,34 +2570,22 @@ For legacy rows with batch and truthy balance or current stock, look up incoming
 
 <a id="e-stk-plan-212"></a>
 
-### E-STK-PLAN-212 · Difference account lookup
+### E-STK-PLAN-212 · Default difference account lookup
 
-`permission` · trigger `api:erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_difference_account` · applies to Stock Reconciliation · confidence high
+`defaulting` · trigger `api:erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_difference_account` · applies to Stock Reconciliation · confidence high
 
-Require reconciliation read, company select and membership in any nonempty company permissions applicable to reconciliation. Use company stock adjustment default for ordinary reconciliation and report reset. Otherwise fetch a nongroup Temporary account for the company without explicit order.
+The caller needs read permission on Stock Reconciliation, select permission on the company, and, if user permissions restrict companies for this document type, the company must be among them. For purpose Stock Reconciliation or Adjustment Entry the company `stock_adjustment_account` is returned. For any other purpose one non-group account of type Temporary of the company is returned, with no stated order, or nothing if there is none.
 
 **Conditions**
 
-- Require reconciliation read, company select and membership in any nonempty company permissions applicable to reconciliation.
-- Use company stock adjustment default for ordinary reconciliation and report reset.
-- Otherwise fetch a nongroup Temporary account for the company without explicit order.
-
-**Steps**
-
-1. Use company stock adjustment default for ordinary reconciliation and report reset.
-2. Otherwise fetch a nongroup Temporary account for the company without explicit order.
+- Restrictions count only when they apply to all document types or to Stock Reconciliation, and an empty list means unrestricted.
 
 **Refused when**
 
-- Missing reconciliation read denies access.
-- Missing company selection access denies access.
-- Company outside applicable user restrictions is denied.
+- A missing permission or a company outside the permitted list is refused as a permission error.
+- A company without a default stock adjustment account is refused and asked to set it.
 
-**Edge cases**
-
-- Otherwise fetch a nongroup Temporary account for the company without explicit order.
-
-**Evidence** [stock_reconciliation.py L2017–2020](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L2017-L2020) `_reconciliation_allowed_docs`; [stock_reconciliation.py L2023–2026](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L2023-L2026) `_require_reconciliation_permission`; [stock_reconciliation.py L2030–2042](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L2030-L2042) `get_difference_account`
+**Evidence** [stock_reconciliation.py L2017–2026](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L2017-L2026) `_reconciliation_allowed_docs`; [stock_reconciliation.py L2029–2042](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L2029-L2042) `get_difference_account`; [utils.py L1292–1302](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/accounts/utils.py#L1292-L1302) `_get_company_default`; [permissions.py L809–825](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/permissions.py#L809-L825) `get_allowed_docs_for_doctype`; [stock_reconciliation.py L2023–2026](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L2023-L2026) `_require_reconciliation_permission`
 
 **Tests cited** `TestStockReconciliation.test_difference_account_needs_company_and_reconciliation_access`, `TestStockReconciliation.test_difference_account_applies_company_permission_for_stock_reconciliation`
 
@@ -2864,25 +2746,29 @@ After accounting use voucher timestamp, identity and company, skipping unchanged
 
 <a id="e-stk-plan-218"></a>
 
-### E-STK-PLAN-218 · Reserved batch floor
+### E-STK-PLAN-218 · Reserved batch stock must stay covered after posting
 
 `validation` · trigger `called-by:StockReconciliation.update_stock_ledger` · applies to Stock Reconciliation · confidence high
 
-After stock posting with reservation enabled and outward batches, aggregate quantity less delivered by batch and warehouse excluding own vouchers. From later of now and posting timestamp compare lowest subsequent stock with positive outstanding reservations at Serial and Batch Entry quantity precision.
+After the entries are posted, and only when stock reservation is enabled, the voucher's submitted bundles are netted per batch and warehouse; only pairs with a net outward quantity are checked. For each, the outstanding quantity (reserved less delivered) of all submitted reservations of that batch and warehouse is summed; a reconciliation has no own orders to exempt. When that sum is positive at the Serial and Batch Entry quantity precision, the lowest batch quantity from the later of now and the posting time onward (after each later voucher) must not be less than it.
 
 **Conditions**
 
-- After stock posting with reservation enabled and outward batches, aggregate quantity less delivered by batch and warehouse excluding own vouchers.
+- The voucher type is in the checked list, which includes Stock Reconciliation.
 
 **Settings**
 
-- Stock Settings `enable_stock_reservation` activates the check.
+- Stock Settings `enable_stock_reservation` switches the check on.
 
 **Refused when**
 
-- A shortfall identifies batch, warehouse and distinct affected positive reservation vouchers and blocks posting.
+- A shortfall is refused, naming the batch, the warehouse and the orders whose reservations are affected.
 
-**Evidence** [stock_reconciliation.py L1125–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1125-L1131) `StockReconciliation.update_stock_ledger`; [stock_controller.py L1838–1912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1838-L1912) `<module>`
+**Edge cases**
+
+- The netting means a batch removed and received again in equal or larger quantity is not checked.
+
+**Evidence** [stock_controller.py L1849–1912](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1849-L1912) `StockController.validate_reserved_batches`; [stock_controller.py L1914–1936](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1914-L1936) `StockController.get_own_vouchers`; [stock_controller.py L1938–1967](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1938-L1967) `StockController.get_outward_batch_rows`; [stock_controller.py L1969–1986](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L1969-L1986) `StockController.get_reserved_batches`; [stock_controller.py L3717–3749](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/stock_controller.py#L3717-L3749) `get_lowest_batch_qty_after`; [stock_reconciliation.py L1131–1131](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py#L1131-L1131) `StockReconciliation.update_stock_ledger`
 
 **Tests cited** `TestStockReconciliation.test_reconciliation_cannot_move_stock_out_of_a_reserved_batch`, `TestStockReservationEntry.test_backdated_issue_from_a_reserved_batch_checks_current_batch_qty`, `TestStockReservationEntry.test_future_receipt_does_not_cover_a_reserved_batch_today`, `TestStockReservationEntry.test_backdated_issue_cannot_underfund_a_reserved_batch_after_a_future_issue`, `TestStockReservationEntry.test_later_receipt_does_not_cover_a_future_issue_from_a_reserved_batch`, `TestStockReservationEntry.test_future_issue_ignores_a_reserved_batch_shortfall_before_it`
 
@@ -2890,32 +2776,22 @@ After stock posting with reservation enabled and outward batches, aggregate quan
 
 <a id="e-stk-plan-219"></a>
 
-### E-STK-PLAN-219 · New entry requirements
+### E-STK-PLAN-219 · Initial counters and mandatory fields of a reservation
 
 `validation` · trigger `validate` · applies to Stock Reservation Entry · confidence high
 
-Before insert zero delivered, consumed and transferred quantities. Validation rejects amendments first then requires truthy item, warehouse, voucher type, number and detail, available and voucher quantities, stock unit, reserved quantity and company in that order. Zero counts as missing.
+Before a reservation is inserted its delivered, consumed and transferred quantities are set to zero, whatever was supplied. On validation an amended document is refused first, then each of item, warehouse, voucher type, voucher number, voucher detail, available quantity, voucher quantity, stock unit, reserved quantity and company must have a truthy value, checked in that order.
 
 **Conditions**
 
-- Before insert zero delivered, consumed and transferred quantities.
-- Validation rejects amendments first then requires truthy item, warehouse, voucher type, number and detail, available and voucher quantities, stock unit, reserved quantity and company in that order.
-
-**Steps**
-
-1. Validation rejects amendments first then requires truthy item, warehouse, voucher type, number and detail, available and voucher quantities, stock unit, reserved quantity and company in that order.
-2. Zero counts as missing.
+- Zero counts as missing; a negative number passes this test.
 
 **Refused when**
 
-- An amendment requires a new reservation instead.
-- The first falsy required field is named.
+- An amendment is refused and the user is told to create a new reservation.
+- The first empty mandatory field is refused by its label.
 
-**Edge cases**
-
-- Zero counts as missing.
-
-**Evidence** [stock_reservation_entry.py L81–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L81-L90) `StockReservationEntry.validate`; [stock_reservation_entry.py L92–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L92-L93) `StockReservationEntry.before_insert`; [stock_reservation_entry.py L341–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L341-L348) `StockReservationEntry.validate_amended_doc`; [stock_reservation_entry.py L350–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L350-L368) `StockReservationEntry.validate_mandatory`
+**Evidence** [stock_reservation_entry.py L81–86](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L81-L86) `StockReservationEntry.validate`; [stock_reservation_entry.py L92–93](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L92-L93) `StockReservationEntry.before_insert`; [stock_reservation_entry.py L341–348](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L341-L348) `StockReservationEntry.validate_amended_doc`; [stock_reservation_entry.py L350–368](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L350-L368) `StockReservationEntry.validate_mandatory`
 
 **Tests cited** `TestStockReservationEntryValidation.test_direct_entry_is_checked_against_its_voucher`
 
@@ -2923,33 +2799,27 @@ Before insert zero delivered, consumed and transferred quantities. Validation re
 
 <a id="e-stk-plan-220"></a>
 
-### E-STK-PLAN-220 · Voucher binding
+### E-STK-PLAN-220 · The referenced voucher of a reservation
 
 `validation` · trigger `validate` · applies to Stock Reservation Entry · confidence high
 
-Sales Order reservations alone require the global enable switch here. Every referenced voucher must be submitted. Sales details must match name, parent order and item on either Sales Order Item or Packed Item.
+A reservation for a Sales Order is allowed only while stock reservation is enabled. For every voucher type the referenced voucher must be submitted. For a Sales Order the voucher detail must also be a Sales Order Item or Packed Item of that order for the same item.
 
 **Conditions**
 
-- Sales Order reservations alone require the global enable switch here.
-- Sales details must match name, parent order and item on either Sales Order Item or Packed Item.
-
-**Steps**
-
-1. Every referenced voucher must be submitted.
-2. Sales details must match name, parent order and item on either Sales Order Item or Packed Item.
+- The global switch and the row membership test apply to Sales Order only.
 
 **Settings**
 
-- Stock Settings `enable_stock_reservation` gates sales entries.
+- Stock Settings `enable_stock_reservation` gates Sales Order reservations.
 
 **Refused when**
 
-- Disabled sales reservation prompts enabling it.
-- A missing or unsubmitted voucher must be submitted.
-- Unmatched sales detail reports item outside the order.
+- A Sales Order reservation while the feature is off is refused and the user is told to enable it.
+- A voucher that is not submitted (or does not exist) is refused.
+- A detail that is not a row of the order for this item is refused, naming item and order.
 
-**Evidence** [stock_reservation_entry.py L95–117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L95-L117) `StockReservationEntry.validate_voucher`; [stock_reservation_entry.py L119–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L119-L121) `StockReservationEntry.is_row_of_voucher`
+**Evidence** [stock_reservation_entry.py L95–121](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L95-L121) `StockReservationEntry.validate_voucher`
 
 **Tests cited** `TestStockReservationEntryValidation.test_direct_entry_is_checked_against_its_voucher`
 
@@ -2957,75 +2827,63 @@ Sales Order reservations alone require the global enable switch here. Every refe
 
 <a id="e-stk-plan-221"></a>
 
-### E-STK-PLAN-221 · Storage and unit validity
+### E-STK-PLAN-221 · Warehouse and whole-unit checks of a reservation
 
 `validation` · trigger `validate` · applies to Stock Reservation Entry · confidence high
 
-Require a leaf warehouse, then check disabled state and company. For a stock unit marked `must_be_whole_number` compare integer conversion of reserved quantity to the value rounded at reserved precision. The company comparison permits a blank warehouse company.
+The warehouse of a reservation must not be a group, must not be disabled, and, if it has a company, that company must equal the reservation company. If the stock unit is marked `must_be_whole_number`, the integer part of the reserved quantity must equal the reserved quantity rounded at its field precision.
 
 **Conditions**
 
-- Require a leaf warehouse, then check disabled state and company.
-- For a stock unit marked `must_be_whole_number` compare integer conversion of reserved quantity to the value rounded at reserved precision.
+- The checks run in that order; the whole-unit check also runs on edits after submission.
 
 **Refused when**
 
-- Group warehouses cannot hold reservations.
-- A disabled warehouse cannot be used for the reservation.
-- A populated warehouse company different from the reservation company is reported as a mismatch.
-- Unequal converted and rounded quantities require whole units or a changed unit policy.
+- A group warehouse is refused.
+- A disabled warehouse is refused.
+- A warehouse of another company is refused.
+- A fractional reserved quantity in a whole-number unit is refused, naming the quantity and the unit setting.
 
-**Evidence** [stock_reservation_entry.py L87–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L87-L90) `StockReservationEntry.validate`; [stock_reservation_entry.py L370–375](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L370-L375) `StockReservationEntry.validate_group_warehouse`; [stock_reservation_entry.py L377–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L377-L389) `StockReservationEntry.validate_uom_is_integer`; [utils.py L644–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L644-L650) `<module>`; [utils.py L669–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L669-L675) `<module>`
+**Evidence** [stock_reservation_entry.py L87–90](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L87-L90) `StockReservationEntry.validate`; [stock_reservation_entry.py L370–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L370-L389) `StockReservationEntry.validate_group_warehouse`; [utils.py L644–650](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L644-L650) `validate_warehouse_company`; [utils.py L669–675](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/utils.py#L669-L675) `validate_disabled_warehouse`; [stock_reservation_entry.py L135–137](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L135-L137) `StockReservationEntry.on_update_after_submit`; [stock_reservation_entry.py L377–389](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L377-L389) `StockReservationEntry.validate_uom_is_integer`
 
 ---
 
 <a id="e-stk-plan-222"></a>
 
-### E-STK-PLAN-222 · Reservation mode
+### E-STK-PLAN-222 · Reservation mode and quantity check before submission
 
-`state` · trigger `before_submit` · applies to Stock Reservation Entry · confidence high
+`defaulting` · trigger `before_submit` · applies to Stock Reservation Entry · confidence high
 
-Before submitting and after submitted edits persist Qty mode when serial and batch mode lacks both tracking flags. Validate quantity-mode amount except for Subcontracting Inward Order. Only initial submission attempts automatic tracking before detailed validation.
+Before submission and on every edit after submission, a reservation set to Serial and Batch mode for an item with neither serial nor batch tracking is switched to Qty mode and the change is written directly to the database. In Qty mode the reserved quantity is checked against the allowed quantity ([E-STK-PLAN-241](/kb/rules/e-stk-plan-3/#e-stk-plan-241), [E-STK-PLAN-242](/kb/rules/e-stk-plan-3/#e-stk-plan-242)), except for reservations of a Subcontracting Inward Order. Initial submission then tries automatic serial and batch picking before validating the tracking rows; edits after submission do not.
 
 **Conditions**
 
-- Before submitting and after submitted edits persist Qty mode when serial and batch mode lacks both tracking flags.
-- Validate quantity-mode amount except for Subcontracting Inward Order.
-- Only initial submission attempts automatic tracking before detailed validation.
+- The quantity check applies only when `reservation_based_on` is Qty.
 
 **Steps**
 
-1. Validate quantity-mode amount except for Subcontracting Inward Order.
-2. Only initial submission attempts automatic tracking before detailed validation.
+1. Set the mode.
+2. Check the quantity.
+3. On initial submission only, auto-pick.
+4. Validate the tracking rows.
 
-**Edge cases**
-
-- Only initial submission attempts automatic tracking before detailed validation.
-
-**Evidence** [stock_reservation_entry.py L123–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L123-L127) `StockReservationEntry.before_submit`; [stock_reservation_entry.py L129–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L129-L133) `StockReservationEntry.on_submit`; [stock_reservation_entry.py L135–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L135-L144) `StockReservationEntry.on_update_after_submit`; [stock_reservation_entry.py L391–397](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L391-L397) `StockReservationEntry.set_reservation_based_on`; [stock_reservation_entry.py L399–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L399-L403) `StockReservationEntry.validate_reservation_based_on_qty`
+**Evidence** [stock_reservation_entry.py L123–127](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L123-L127) `StockReservationEntry.before_submit`; [stock_reservation_entry.py L135–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L135-L144) `StockReservationEntry.on_update_after_submit`; [stock_reservation_entry.py L391–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L391-L403) `StockReservationEntry.set_reservation_based_on`; [stock_reservation_entry.py L399–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L399-L403) `StockReservationEntry.validate_reservation_based_on_qty`
 
 ---
 
 <a id="e-stk-plan-223"></a>
 
-### E-STK-PLAN-223 · Counter sequencing
+### E-STK-PLAN-223 · Order of updates on submit, edit and cancel of a reservation
 
 `state` · trigger `on_submit` · applies to Stock Reservation Entry · confidence high
 
-On submission refresh voucher then pick row then status then Bin. Cancellation adds upstream restoration after voucher refresh. On submitted edits check editability and whole units, resolve mode and validate quantity and tracking, refresh voucher, status and Bin then reload without refreshing pick row.
+On submission the reserved quantity is written back to the voucher row ([E-STK-PLAN-236](/kb/rules/e-stk-plan-2/#e-stk-plan-236)), then to the originating pick list row ([E-STK-PLAN-237](/kb/rules/e-stk-plan-2/#e-stk-plan-237)), then the status is set ([E-STK-PLAN-239](/kb/rules/e-stk-plan-2/#e-stk-plan-239)) and the Bin reserved stock refreshed ([E-STK-PLAN-238](/kb/rules/e-stk-plan-2/#e-stk-plan-238)). Cancellation does the same but returns used quantity to the source reservations ([E-STK-PLAN-226](/kb/rules/e-stk-plan-2/#e-stk-plan-226)) right after the voucher row. An edit after submission checks that editing is allowed ([E-STK-PLAN-240](/kb/rules/e-stk-plan-2/#e-stk-plan-240)) and the whole-unit, mode and quantity rules, then updates the voucher row, status and Bin and reloads the document, without touching the pick list row.
 
 **Conditions**
 
-- On submission refresh voucher then pick row then status then Bin.
-- Cancellation adds upstream restoration after voucher refresh.
-- On submitted edits check editability and whole units, resolve mode and validate quantity and tracking, refresh voucher, status and Bin then reload without refreshing pick row.
+- Runs as part of the document save that submits, edits or cancels.
 
-**Steps**
-
-1. Cancellation adds upstream restoration after voucher refresh.
-2. On submitted edits check editability and whole units, resolve mode and validate quantity and tracking, refresh voucher, status and Bin then reload without refreshing pick row.
-
-**Evidence** [stock_reservation_entry.py L129–133](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L129-L133) `StockReservationEntry.on_submit`; [stock_reservation_entry.py L135–144](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L135-L144) `StockReservationEntry.on_update_after_submit`; [stock_reservation_entry.py L146–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L146-L151) `StockReservationEntry.on_cancel`
+**Evidence** [stock_reservation_entry.py L129–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L129-L151) `StockReservationEntry.on_submit`
 
 **Tests cited** `TestStockReservationEntry.test_update_status`, `TestStockReservationEntryValidation.test_delivery_reduces_the_order_row_reserved_qty`
 
@@ -3033,23 +2891,19 @@ On submission refresh voucher then pick row then status then Bin. Cancellation a
 
 <a id="e-stk-plan-224"></a>
 
-### E-STK-PLAN-224 · Receipt dependencies
+### E-STK-PLAN-224 · Cancellation blocked by closed receipt reservations
 
 `validation` · trigger `before_cancel` · applies to Stock Reservation Entry · confidence high
 
-Find submitted Closed reservations originating from Purchase Receipt with the same originating number. If any exist look up work orders whose production plan is among those voucher numbers, without status filter.
+Cancellation looks for submitted reservations with status Closed that originate from a Purchase Receipt and have the same originating number as this one. The query does not check the originating type of the reservation being cancelled. If any exist, the Work Orders whose production plan is among the voucher numbers of those entries are looked up, without any status filter, and cancellation is refused whether or not a Work Order was found. This check runs before the used-quantity check.
 
 **Conditions**
 
-- If any exist look up work orders whose production plan is among those voucher numbers, without status filter.
+- At least one closed receipt-sourced reservation with the same `from_voucher_no` exists.
 
 **Refused when**
 
-- Even if no work order matches, matching closed entries prevent cancellation and prompt work order cancellation or release.
-
-**Edge cases**
-
-- If any exist look up work orders whose production plan is among those voucher numbers, without status filter.
+- The refusal lists the voucher numbers of the closed reservations (not their own identifiers) and any matching Work Orders and asks to cancel the Work Order or unreserve.
 
 **Evidence** [stock_reservation_entry.py L153–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L153-L155) `StockReservationEntry.before_cancel`; [stock_reservation_entry.py L181–207](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L181-L207) `StockReservationEntry.validate_reserved_entries`
 
@@ -3059,93 +2913,86 @@ Find submitted Closed reservations originating from Purchase Receipt with the sa
 
 <a id="e-stk-plan-225"></a>
 
-### E-STK-PLAN-225 · Used production reservations
+### E-STK-PLAN-225 · Cancellation of a used order reservation
 
 `validation` · trigger `before_cancel` · applies to Stock Reservation Entry · confidence high
 
-For Work Order or Subcontracting Order with truthy numeric transfers or consumption allow cancellation if order cancelled, work order closed or originating Stock Entry cancelled. Other types or unused entries bypass this test.
+A reservation for a Work Order or Subcontracting Order that has a nonzero transferred or consumed quantity can be cancelled only if the order is Cancelled, or is a Work Order that is Closed, or the reservation was made from a Stock Entry that is now cancelled. Otherwise it is refused. Other voucher types and unused reservations are not tested; delivered quantity is not considered.
 
 **Conditions**
 
-- For Work Order or Subcontracting Order with truthy numeric transfers or consumption allow cancellation if order cancelled, work order closed or originating Stock Entry cancelled.
+- The voucher type is Work Order or Subcontracting Order and `transferred_qty` or `consumed_qty` is nonzero.
 
 **Refused when**
 
-- Remaining used reservations require order closure to release unused stock, including closed subcontract orders.
+- A used reservation is refused, naming the reservation and order and telling the user to close the order to release the unused stock (a closed Subcontracting Order is still refused).
 
-**Evidence** [stock_reservation_entry.py L153–155](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L153-L155) `StockReservationEntry.before_cancel`; [stock_reservation_entry.py L157–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L157-L179) `StockReservationEntry.validate_order_usage`
+**Evidence** [stock_reservation_entry.py L157–179](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L157-L179) `StockReservationEntry.validate_order_usage`
 
 ---
 
 <a id="e-stk-plan-226"></a>
 
-### E-STK-PLAN-226 · Restore upstream reservations
+### E-STK-PLAN-226 · Returning quantity to the source reservations
 
 `state` · trigger `on_cancel` · applies to Stock Reservation Entry · confidence high
 
-Except for Delivery Note return remaining tracking quantities only when source type and detail exist. For tracked stock release against source reservations limited by each delivered amount, then recount source deliveries including untracked reservations.
+When a reservation is cancelled, or its unused part is released by a Subcontracting Order, the undelivered serial numbers and batch quantities are collected ([E-STK-PLAN-230](/kb/rules/e-stk-plan-2/#e-stk-plan-230)) and, unless the voucher type is Delivery Note, returned to the source. This happens only when the reservation has both a source type and a source detail. For serial or batch items the delivered tracking quantities of the source reservations are lowered, each by no more than what it has delivered, newest first, and the source reservations are then recounted ([E-STK-PLAN-227](/kb/rules/e-stk-plan-2/#e-stk-plan-227)).
 
 **Conditions**
 
-- Except for Delivery Note return remaining tracking quantities only when source type and detail exist.
-- For tracked stock release against source reservations limited by each delivered amount, then recount source deliveries including untracked reservations.
+- `from_voucher_type` and `from_voucher_detail_no` are both set.
 
-**Evidence** [stock_reservation_entry.py L209–211](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L209-L211) `StockReservationEntry.update_unreserved_qty_in_sre`; [stock_reservation_entry.py L213–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L213-L221) `StockReservationEntry.give_back_to_from_voucher`; [stock_reservation_entry.py L281–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L281-L286) `StockReservationEntry.give_back_serial_batch`
+**Edge cases**
+
+- Delivery Note is not one of the declared voucher types of a reservation, so the exclusion does not apply to normal entries.
+
+**Evidence** [stock_reservation_entry.py L209–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L209-L221) `StockReservationEntry.update_unreserved_qty_in_sre`; [stock_reservation_entry.py L281–286](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L281-L286) `StockReservationEntry.give_back_serial_batch`; [stock_reservation_entry.py L146–148](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L146-L148) `StockReservationEntry.on_cancel`; [subcontracting_order.py L638–653](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py#L638-L653) `SubcontractingOrder.release_unused_reserved_qty`; [stock_reservation_entry.py L2405–2422](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2405-L2422) `get_open_serial_batch_entries`; [stock_reservation_entry.py L70–77](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L70-L77) `<module>`; [stock_reservation_entry.py L213–221](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L213-L221) `StockReservationEntry.give_back_to_from_voucher`
 
 ---
 
 <a id="e-stk-plan-227"></a>
 
-### E-STK-PLAN-227 · Source recount
+### E-STK-PLAN-227 · Recounting deliveries of the source reservations
 
-`calculation` · trigger `called-by:StockReservationEntry.give_back_to_from_voucher` · applies to Stock Reservation Entry · confidence high
+`state` · trigger `called-by:StockReservationEntry.give_back_to_from_voucher` · applies to Stock Reservation Entry · confidence high
 
-Lock matching source voucher type, number, detail and item reservations oldest first across warehouses and states. Lock their reservation children and sum quantity less delivered per parent. For parents with children persist reserved less remaining as delivered with recomputed status. Allocate remaining use to other parents and refresh each distinct source warehouse Bin.
+All reservations whose voucher, voucher detail and item equal this one's source are read oldest first and locked, whatever their warehouse or document status. Those with tracking rows get delivered quantity = reserved quantity less the summed undelivered quantity of their rows, with status recomputed. The remaining used quantity is spread over the others ([E-STK-PLAN-228](/kb/rules/e-stk-plan-2/#e-stk-plan-228)). Finally the Bin of each source warehouse is refreshed for the item.
 
 **Conditions**
 
-- For parents with children persist reserved less remaining as delivered with recomputed status.
+- Also run by Work Order when it lowers or raises a reservation taken from a Subcontracting Inward Order, and after reversed usage.
 
 **Steps**
 
-1. Lock their reservation children and sum quantity less delivered per parent.
-2. For parents with children persist reserved less remaining as delivered with recomputed status.
-3. Allocate remaining use to other parents and refresh each distinct source warehouse Bin.
+1. Read and lock the sources.
+2. Lock their tracking rows.
+3. Write tracked deliveries and statuses.
+4. Spread the rest and refresh Bins.
 
 **Formula**
 
-Tracked delivery equals `reserved_qty` less sum of undelivered child units.
+delivered = `reserved_qty` - sum(row qty - row delivered)
 
-**Evidence** [stock_reservation_entry.py L223–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L223-L237) `StockReservationEntry.update_delivered_qty_in_from_voucher_reservations`; [stock_reservation_entry.py L316–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L316-L339) `StockReservationEntry.get_from_voucher_reservation_entries`; [stock_reservation_entry.py L2337–2352](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2337-L2352) `get_serial_batch_open_qty`; [stock_reservation_entry.py L2355–2359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2355-L2359) `set_delivered_qty`
+**Evidence** [stock_reservation_entry.py L223–237](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L223-L237) `StockReservationEntry.update_delivered_qty_in_from_voucher_reservations`; [stock_reservation_entry.py L316–339](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L316-L339) `StockReservationEntry.get_from_voucher_reservation_entries`; [stock_reservation_entry.py L2337–2359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2337-L2359) `get_serial_batch_open_qty`; [work_order.py L4717–4734](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L4717-L4734) `release_inward_reservation`
 
 ---
 
 <a id="e-stk-plan-228"></a>
 
-### E-STK-PLAN-228 · Spread residual usage
+### E-STK-PLAN-228 · Spreading used quantity over untracked source reservations
 
 `calculation` · trigger `called-by:StockReservationEntry.update_delivered_qty_in_from_voucher_reservations` · applies to Stock Reservation Entry · confidence high
 
-Skip empty recipient lists. Across matching item and originating type, number and row sum full reserved quantity on submitted descendants and delivered plus transferred plus consumed on cancelled descendants. Subtract already counted tracked use with zero floor. Persist delivery and status in recipient order, spending at most each reserved quantity.
+The used quantity of all submitted or cancelled reservations taken from the same source row for this item is totalled: a submitted one counts its full reserved quantity and a cancelled one counts delivered plus transferred plus consumed. The quantity already assigned to tracked sources is subtracted, with a floor of zero. The result is assigned to the untracked source reservations oldest first, each receiving at most its reserved quantity as delivered quantity, with status recomputed; later ones may receive zero.
 
 **Conditions**
 
-- Skip empty recipient lists.
-- Across matching item and originating type, number and row sum full reserved quantity on submitted descendants and delivered plus transferred plus consumed on cancelled descendants.
-
-**Steps**
-
-1. Across matching item and originating type, number and row sum full reserved quantity on submitted descendants and delivered plus transferred plus consumed on cancelled descendants.
-2. Subtract already counted tracked use with zero floor.
-3. Persist delivery and status in recipient order, spending at most each reserved quantity.
-
-**Edge cases**
-
-- Skip empty recipient lists.
+- Nothing happens when there are no untracked source reservations.
 
 **Formula**
 
-Each delivery equals the lesser of row reservation and residual usage.
+delivered(row) = min(`reserved_qty`, remaining used)
 
 **Evidence** [stock_reservation_entry.py L239–262](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L239-L262) `StockReservationEntry.spread_used_qty`
 
@@ -3153,45 +3000,47 @@ Each delivery equals the lesser of row reservation and residual usage.
 
 <a id="e-stk-plan-229"></a>
 
-### E-STK-PLAN-229 · Reverse prior consumption
+### E-STK-PLAN-229 · Releasing usage reversed on a cancelled reservation
 
 `state` · trigger `called-by:WorkOrder.update_qty_in_stock_reservation` · applies to Stock Reservation Entry · confidence high
 
-For tracked serial and batch mode capture delivered serials and summed batch deliveries, rematch remaining movements, persist matched quantity to requested usage field without timestamp change and release removed serials and before-minus-after batch quantities. Always recount source reservations. Serial rows with nonzero delivery contribute serials preferentially. Work Order calls this for cancelled entries on both transfer and consumption recalculation.
+When a transfer or consumption is cancelled on an already cancelled reservation, for a tracked reservation in Serial and Batch mode the delivered serials and batch quantities are noted, the rows are rematched against the remaining movements ([E-STK-PLAN-246](/kb/rules/e-stk-plan-3/#e-stk-plan-246)), the named usage field is set to the matched quantity without changing the modification time, and the serials that disappeared and the drop per batch are returned to the sources. In every case the sources are then recounted. Work Order calls this for transferred and for consumed quantity after first writing the new usage value.
 
 **Conditions**
 
-- For tracked serial and batch mode capture delivered serials and summed batch deliveries, rematch remaining movements, persist matched quantity to requested usage field without timestamp change and release removed serials and before-minus-after batch quantities.
-- Work Order transfer and consumption updates invoke this release path for a cancelled reservation after recording the new usage.
+- Tracked handling needs a serial or batch flag and mode Serial and Batch.
 
 **Steps**
 
-1. Always recount source reservations.
-2. Serial rows with nonzero delivery contribute serials preferentially.
+1. Capture before.
+2. Rematch and persist.
+3. Release before minus after.
+4. Recount.
 
-**Evidence** [stock_reservation_entry.py L264–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L264-L279) `StockReservationEntry.release_reversed_usage`; [stock_reservation_entry.py L288–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L288-L297) `StockReservationEntry.get_delivered_serial_batch_entries`; [work_order.py L2514–2526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2514-L2526) `<module>`; [work_order.py L2732–2743](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2732-L2743) `<module>`
+**Edge cases**
+
+- A serial row with nonzero delivery is counted as a serial; other rows with a batch add their delivered quantity to the batch.
+- The source-type guard of the cancellation path is not applied here.
+
+**Evidence** [stock_reservation_entry.py L264–279](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L264-L279) `StockReservationEntry.release_reversed_usage`; [stock_reservation_entry.py L288–297](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L288-L297) `StockReservationEntry.get_delivered_serial_batch_entries`; [work_order.py L2524–2526](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2524-L2526) `WorkOrder.update_qty_in_stock_reservation`; [work_order.py L2739–2743](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/manufacturing/doctype/work_order/work_order.py#L2739-L2743) `WorkOrder.update_consumed_qty_in_stock_reservation`
 
 ---
 
 <a id="e-stk-plan-230"></a>
 
-### E-STK-PLAN-230 · Open tracking details
+### E-STK-PLAN-230 · Undelivered serials and batches of a reservation
 
 `calculation` · trigger `called-by:StockReservationEntry.update_unreserved_qty_in_sre` · applies to Stock Reservation Entry · confidence high
 
-Collect serials whose quantity is nonzero and delivery zero. Only nonserial rows with batches contribute to the batch map, accumulating repeated batches. For a batch, add child quantity minus delivered quantity, including negative remainders.
+For the tracking rows of a reservation, a row with a serial number contributes the serial only when its quantity is nonzero and nothing is delivered. A row without a serial number but with a batch adds quantity less delivered quantity to that batch, accumulating repeated batches and keeping negative remainders.
 
 **Conditions**
 
-- Only nonserial rows with batches contribute to the batch map, accumulating repeated batches.
-
-**Edge cases**
-
-- Only nonserial rows with batches contribute to the batch map, accumulating repeated batches.
+- A row with a serial number never contributes to the batch totals.
 
 **Formula**
 
-Batch remainder equals summed qty less `delivered_qty`.
+batch remainder = sum(`qty` - `delivered_qty`)
 
 **Evidence** [stock_reservation_entry.py L299–314](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L299-L314) `StockReservationEntry.get_serial_batch_entries`
 
@@ -3201,33 +3050,35 @@ Batch remainder equals summed qty less `delivered_qty`.
 
 <a id="e-stk-plan-231"></a>
 
-### E-STK-PLAN-231 · Automatic assignment
+### E-STK-PLAN-231 · Automatic serial and batch selection at submission
 
 `defaulting` · trigger `before_submit` · applies to Stock Reservation Entry · confidence high
 
-Only on submit without originating type or existing child rows, with tracking and automatic selection enabled, switch to serial and batch mode. Request absolute reserved stock by item and warehouse with supplied order or setting. Fetch outward serials for serialized items and batches for batch items. Prefer one row per serial with unit quantity and associated batch where tracked, otherwise append available batch amounts in the reservation warehouse.
+On submission of a reservation with no originating voucher type, for a serial- or batch-tracked item with no tracking rows, automatic selection (when enabled) switches the mode to Serial and Batch, even if it was Qty. It asks for the absolute reserved quantity of the item in the warehouse, ordered by the caller value or the stock setting. Each selected serial number becomes a row of quantity 1 with its batch taken from the serial record when the item also has batches. Only when no serial number was selected are selected batches added as rows with their quantities.
 
 **Conditions**
 
-- The action is submission, there is no origin type and the item has serial or batch tracking.
-- Automatic reservation must be enabled and the child table empty.
-- Serial results take priority over batch results.
+- The action is submit and `from_voucher_type` is empty.
+- The item has `has_serial_no` or `has_batch_no`.
+- Stock Settings `auto_reserve_serial_and_batch` is on and `sb_entries` is empty.
 
 **Steps**
 
-1. Request absolute reserved stock by item and warehouse with supplied order or setting.
-2. Fetch outward serials for serialized items and batches for batch items.
-3. Prefer one row per serial with unit quantity and associated batch where tracked, otherwise append available batch amounts in the reservation warehouse.
+1. Switch the mode and clear the rows.
+2. Fetch serials for serial items and batches for batch items.
+3. Append serial rows, else batch rows.
 
 **Settings**
 
-- Stock Settings `auto_reserve_serial_and_batch` enables assignment and `pick_serial_and_batch_based_on` selects order.
+- Stock Settings `auto_reserve_serial_and_batch` enables the step.
+- Stock Settings `pick_serial_and_batch_based_on` sets the order when the caller passes none.
 
 **Edge cases**
 
-- Only on submit without originating type or existing child rows, with tracking and automatic selection enabled, switch to serial and batch mode.
+- If nothing is selected no row is added and the later tracking validation refuses the reservation for lack of selections.
+- Candidates are not limited to what covers the request; a smaller selection lowers the reserved quantity later.
 
-**Evidence** [stock_reservation_entry.py L405–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L405-L461) `StockReservationEntry.auto_reserve_serial_and_batch`
+**Evidence** [stock_reservation_entry.py L405–461](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L405-L461) `StockReservationEntry.auto_reserve_serial_and_batch`; [serial_no.py L315–325](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_no/serial_no.py#L315-L325) `get_serial_nos_for_outward`; [batch.py L519–541](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/batch/batch.py#L519-L541) `get_available_batches`; [serial_batch_bundle.py L1766–1774](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/serial_batch_bundle.py#L1766-L1774) `get_serial_nos_batch`
 
 **Tests cited** `TestStockReservationEntry.test_auto_reserve_serial_and_batch`
 
@@ -3235,60 +3086,52 @@ Only on submit without originating type or existing child rows, with tracking an
 
 <a id="e-stk-plan-232"></a>
 
-### E-STK-PLAN-232 · Production tracking exception
+### E-STK-PLAN-232 · Tracking checks for production reservations
 
-`validation` · trigger `called-by:StockReservationEntry.before_submit` · applies to Stock Reservation Entry · confidence high
+`validation` · trigger `before_submit and on_update_after_submit` · applies to Stock Reservation Entry · confidence high
 
-Work Order and Subcontracting Order with source type bypass detailed checks. For those two voucher types without an origin, check the header ceiling even in quantity mode and return early if there are no children. Other detailed checks require Serial and Batch mode.
+For a reservation of a Work Order or Subcontracting Order that has an originating voucher type, the tracking validation does nothing. Without an origin, the reserved quantity is first checked against the allowed quantity ([E-STK-PLAN-241](/kb/rules/e-stk-plan-3/#e-stk-plan-241)) whatever the reservation mode, and the validation ends if there are no tracking rows; with rows it continues like any other reservation. For all other voucher types the checks run only in Serial and Batch mode.
 
 **Conditions**
 
-- For those two voucher types without an origin, check the header ceiling even in quantity mode and return early if there are no children.
-- Other detailed checks require Serial and Batch mode.
-
-**Steps**
-
-1. For those two voucher types without an origin, check the header ceiling even in quantity mode and return early if there are no children.
-2. Other detailed checks require Serial and Batch mode.
+- The voucher type decides whether the production exceptions apply.
 
 **Edge cases**
 
-- For those two voucher types without an origin, check the header ceiling even in quantity mode and return early if there are no children.
+- In Qty mode an unsourced production reservation is therefore checked twice against the same ceiling.
 
-**Evidence** [stock_reservation_entry.py L463–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L463-L475) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`
+**Evidence** [stock_reservation_entry.py L463–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L463-L475) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`; [stock_reservation_entry.py L399–403](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L399-L403) `StockReservationEntry.validate_reservation_based_on_qty`
 
 ---
 
 <a id="e-stk-plan-233"></a>
 
-### E-STK-PLAN-233 · Serial selection
+### E-STK-PLAN-233 · Serial number selection of a reservation
 
-`validation` · trigger `called-by:StockReservationEntry.before_submit` · applies to Stock Reservation Entry · confidence high
+`validation` · trigger `before_submit and on_update_after_submit` · applies to Stock Reservation Entry · confidence high
 
-In tracked mode for serialized items fetch available serials ignoring this entry. Force each child warehouse to parent and quantity to one. Require exact serial and warehouse tuple with batch included for dual tracking, then enforce uniqueness.
+In Serial and Batch mode for a serialized item, the serial numbers still free to reserve are fetched, ignoring this reservation ([E-STK-PLAN-250](/kb/rules/e-stk-plan-3/#e-stk-plan-250)); if there are none the save is refused. Each row is set to the reservation warehouse and quantity 1. Its serial number with the warehouse (and batch, when the item has batches) must be among the free ones, and no serial may appear twice.
 
 **Conditions**
 
-- In tracked mode for serialized items fetch available serials ignoring this entry.
-- Require exact serial and warehouse tuple with batch included for dual tracking, then enforce uniqueness.
-- The production voucher exceptions of [E-STK-PLAN-232](/kb/rules/e-stk-plan-2/#e-stk-plan-232) apply before this check.
+- The production exceptions of [E-STK-PLAN-232](/kb/rules/e-stk-plan-2/#e-stk-plan-232) apply first.
 
 **Steps**
 
-1. Force each child warehouse to parent and quantity to one.
-2. Require exact serial and warehouse tuple with batch included for dual tracking, then enforce uniqueness.
+1. Fetch free serials.
+2. For each row set warehouse and quantity, check availability, then uniqueness.
 
 **Refused when**
 
-- No candidates reports no available stock.
-- An absent tuple reports unavailable or previously reserved serial.
-- Repeated serial identifies the duplicate row.
+- No free serial number: refused, naming item and warehouse.
+- A serial not free in that warehouse (and batch) is refused with its row number, as possibly reserved elsewhere.
+- A repeated serial number is refused with its row number.
 
-**Porting notes**
+**Edge cases**
 
-- Both the submission and submitted-edit paths call the quantity checks. Only submission attempts automatic tracking selection first.
+- Disabled-batch and batch-quantity checks are not applied to serialized items.
 
-**Evidence** [stock_reservation_entry.py L474–525](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L474-L525) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`
+**Evidence** [stock_reservation_entry.py L474–524](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L474-L524) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`
 
 **Tests cited** `TestStockReservationEntry.test_auto_reserve_serial_and_batch`, `TestStockReservationEntryValidation.test_second_delivery_from_reserved_serials_skips_delivered_ones`, `TestStockReservationEntryValidation.test_returned_serial_from_partly_delivered_reservation_can_be_reserved_again`
 
@@ -3296,40 +3139,33 @@ In tracked mode for serialized items fetch available serials ignoring this entry
 
 <a id="e-stk-plan-234"></a>
 
-### E-STK-PLAN-234 · Batch selection
+### E-STK-PLAN-234 · Batch selection of a reservation
 
-`validation` · trigger `called-by:StockReservationEntry.before_submit` · applies to Stock Reservation Entry · confidence high
+`validation` · trigger `before_submit and on_update_after_submit` · applies to Stock Reservation Entry · confidence high
 
-In tracking mode on batch-only items set parent warehouse and check each enabled batch against availability excluding this reservation. When partial reservation is enabled cap excess to availability and immediately persist that child on submitted edits. Check repeated batches after capping.
+In Serial and Batch mode for a batch item without serial numbers, each row takes the reservation warehouse. A disabled batch is refused. The quantity still available for that batch, ignoring this reservation ([E-STK-PLAN-249](/kb/rules/e-stk-plan-3/#e-stk-plan-249)), must be above zero. A row asking more is cut to the available quantity when partial reservation is allowed (written immediately on an edit after submission), otherwise refused. The same batch may appear only once.
 
 **Conditions**
 
-- In tracking mode on batch-only items set parent warehouse and check each enabled batch against availability excluding this reservation.
-- When partial reservation is enabled cap excess to availability and immediately persist that child on submitted edits.
-- Check repeated batches after capping.
-- The production voucher exceptions of [E-STK-PLAN-232](/kb/rules/e-stk-plan-2/#e-stk-plan-232) apply before this check.
-
-**Steps**
-
-1. When partial reservation is enabled cap excess to availability and immediately persist that child on submitted edits.
-2. Check repeated batches after capping.
+- The production exceptions of [E-STK-PLAN-232](/kb/rules/e-stk-plan-2/#e-stk-plan-232) apply first.
 
 **Settings**
 
-- Stock Settings `allow_partial_reservation` enables capping.
+- Stock Settings `allow_partial_reservation` chooses between cutting and refusing.
 
 **Refused when**
 
-- Disabled batches cannot be reserved.
-- Nonpositive availability reports no reservable batch stock.
-- Excess without partial permission reports the maximum.
-- Repeated batch identifies duplicate selection.
+- A disabled batch is refused.
+- A batch with nothing available is refused.
+- A row above the available quantity is refused, stating the maximum, when partial reservation is off.
+- A repeated batch is refused.
 
-**Porting notes**
+**Edge cases**
 
-- Both the submission and submitted-edit paths call the quantity checks. Only submission attempts automatic tracking selection first.
+- The comparison of row quantity with availability is unrounded.
+- An expired batch yields no available quantity and is refused as unavailable.
 
-**Evidence** [stock_reservation_entry.py L474–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L474-L475) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`; [stock_reservation_entry.py L491–495](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L491-L495) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`; [stock_reservation_entry.py L526–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L526-L571) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`
+**Evidence** [stock_reservation_entry.py L474–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L474-L475) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`; [stock_reservation_entry.py L526–571](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L526-L571) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`; [serial_and_batch_bundle.py L4062–4065](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py#L4062-L4065) `get_available_batches`
 
 **Tests cited** `TestStockReservationEntry.test_reservation_of_a_fractional_stock_qty_across_batches_reserves_the_full_qty`, `TestStockReservationEntry.test_auto_reserve_serial_and_batch`
 
@@ -3337,35 +3173,23 @@ In tracking mode on batch-only items set parent warehouse and check each enabled
 
 <a id="e-stk-plan-235"></a>
 
-### E-STK-PLAN-235 · Tracking total
+### E-STK-PLAN-235 · Reserved quantity taken from the tracking rows
 
-`calculation` · trigger `called-by:StockReservationEntry.before_submit` · applies to Stock Reservation Entry · confidence high
+`calculation` · trigger `before_submit and on_update_after_submit` · applies to Stock Reservation Entry · confidence high
 
-Sum selected child quantities after checks in Serial and Batch mode. Production orders exit after requiring a nonzero sum. Other vouchers check the allowed total except Subcontracting Inward Order, then persist the sum as reserved stock.
+After the row checks in Serial and Batch mode the row quantities are summed; a zero sum is refused. For Work Order and Subcontracting Order reservations the validation then ends and the reserved quantity is left as it was. Otherwise the sum is checked against the allowed quantity, except for Subcontracting Inward Order reservations, and is then written to the reservation as its reserved quantity.
 
 **Conditions**
 
-- Sum selected child quantities after checks in Serial and Batch mode.
-- Production orders exit after requiring a nonzero sum.
-- Other vouchers check the allowed total except Subcontracting Inward Order, then persist the sum as reserved stock.
-- The production voucher exceptions of [E-STK-PLAN-232](/kb/rules/e-stk-plan-2/#e-stk-plan-232) apply before summing.
-
-**Steps**
-
-1. Production orders exit after requiring a nonzero sum.
-2. Other vouchers check the allowed total except Subcontracting Inward Order, then persist the sum as reserved stock.
+- Serial and Batch mode, after the exceptions of [E-STK-PLAN-232](/kb/rules/e-stk-plan-2/#e-stk-plan-232).
 
 **Refused when**
 
-- Zero total requires tracking selections or quantity mode.
-
-**Porting notes**
-
-- Both the submission and submitted-edit paths call the quantity checks. Only submission attempts automatic tracking selection first.
+- A zero total is refused: select serial or batch numbers or change the mode to Qty.
 
 **Formula**
 
-`reserved_qty` equals sum of selected units for nonproduction vouchers.
+`reserved_qty` = sum of row quantities (non-production vouchers)
 
 **Evidence** [stock_reservation_entry.py L463–475](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L463-L475) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`; [stock_reservation_entry.py L573–585](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L573-L585) `StockReservationEntry.validate_reservation_based_on_serial_and_batch`
 
@@ -3375,31 +3199,26 @@ Sum selected child quantities after checks in Serial and Batch mode. Production 
 
 <a id="e-stk-plan-236"></a>
 
-### E-STK-PLAN-236 · Voucher detail aggregate
+### E-STK-PLAN-236 · Reserved quantity written to the voucher row
 
-`calculation` · trigger `called-by:StockReservationEntry.on_submit` · applies to Stock Reservation Entry · confidence high
+`state` · trigger `on_submit, on_update_after_submit, on_cancel and later delivery or release updates` · applies to Stock Reservation Entry · confidence high
 
-For Sales Order, Work Order, Production Plan and Subcontracting Order update respectively order item, work requirement, subassembly or supplied item, substituting Material Request Plan Item when the plan detail exists there. Sum submitted entries across warehouses matching type, number and detail, default zero. Write specified field defaulting to `stock_reserved_qty` and honor modification flag default true. No Packed Item override appears here.
+For Sales Order, Work Order, Production Plan and Subcontracting Order reservations, the net quantity (reserved less delivered, transferred and consumed) of all submitted reservations with the same voucher type, number and detail, in any warehouse, is written (zero if none) to the voucher row field, by default `stock_reserved_qty`. The rows are Sales Order Item, Work Order Item, Production Plan Sub Assembly Item (or Material Request Plan Item when the detail name exists there) and Subcontracting Order Supplied Item. Other voucher types write nothing. The row modification time changes unless the caller says otherwise.
 
 **Conditions**
 
-- For Sales Order, Work Order, Production Plan and Subcontracting Order update respectively order item, work requirement, subassembly or supplied item, substituting Material Request Plan Item when the plan detail exists there.
-
-**Steps**
-
-1. Sum submitted entries across warehouses matching type, number and detail, default zero.
-2. Write specified field defaulting to `stock_reserved_qty` and honor modification flag default true.
-3. No Packed Item override appears here.
+- The voucher type has a mapped row table.
 
 **Edge cases**
 
-- No Packed Item override appears here.
+- For a Sales Order packed component the write targets a Sales Order Item name that does not exist, so nothing is stored.
+- Delivery updates from selling documents call it without changing the modification time.
 
 **Formula**
 
-Total equals reserved less delivered, transferred and consumed.
+sum(`reserved_qty` - `delivered_qty` - `transferred_qty` - `consumed_qty`)
 
-**Evidence** [stock_reservation_entry.py L587–623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L587-L623) `StockReservationEntry.update_reserved_qty_in_voucher`
+**Evidence** [stock_reservation_entry.py L587–623](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L587-L623) `StockReservationEntry.update_reserved_qty_in_voucher`; [selling_controller.py L1315–1319](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/selling_controller.py#L1315-L1319) `SellingController.update_stock_reservation_entries`
 
 **Tests cited** `TestStockReservationEntryValidation.test_delivery_reduces_the_order_row_reserved_qty`
 
@@ -3407,26 +3226,26 @@ Total equals reserved less delivered, transferred and consumed.
 
 <a id="e-stk-plan-237"></a>
 
-### E-STK-PLAN-237 · Originating pick aggregate
+### E-STK-PLAN-237 · Reserved quantity written to the pick list row
 
-`calculation` · trigger `called-by:StockReservationEntry.on_submit` · applies to Stock Reservation Entry · confidence high
+`state` · trigger `on_submit and on_cancel` · applies to Stock Reservation Entry · confidence high
 
-Only with complete Pick List origin sum submitted reservations by origin type, list and row. Persist gross total or zero on that Pick List Item in caller field defaulting to `stock_reserved_qty` with modification flag default true.
+Only for a reservation that originates from a Pick List and has both list number and row, the reserved quantities of all submitted reservations from that list row are summed and written (zero if none) to the Pick List Item, by default in `stock_reserved_qty`, changing its modification time by default.
 
 **Conditions**
 
-- Only with complete Pick List origin sum submitted reservations by origin type, list and row.
-- Persist gross total or zero on that Pick List Item in caller field defaulting to `stock_reserved_qty` with modification flag default true.
+- `from_voucher_type` is Pick List and `from_voucher_no` and `from_voucher_detail_no` are set.
 
 **Edge cases**
 
-- Only with complete Pick List origin sum submitted reservations by origin type, list and row.
+- Delivered quantity is not deducted here.
+- Edits after submission do not call it.
 
 **Formula**
 
-Total equals sum of `reserved_qty` without deducting deliveries.
+sum(`reserved_qty`)
 
-**Evidence** [stock_reservation_entry.py L625–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L625-L649) `StockReservationEntry.update_reserved_qty_in_pick_list`
+**Evidence** [stock_reservation_entry.py L625–649](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L625-L649) `StockReservationEntry.update_reserved_qty_in_pick_list`; [stock_reservation_entry.py L129–151](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L129-L151) `StockReservationEntry.on_submit`
 
 **Tests cited** `TestStockReservationEntry.test_stock_reservation_from_pick_list`, `TestStockReservationEntry.test_stock_reservation_from_pick_list_for_product_bundle`
 
@@ -3436,24 +3255,23 @@ Total equals sum of `reserved_qty` without deducting deliveries.
 
 ### E-STK-PLAN-238 · Bin reserved stock
 
-`state` · trigger `called-by:StockReservationEntry.on_submit` · applies to Stock Reservation Entry · confidence high
+`state` · trigger `on_submit, on_update_after_submit, on_cancel and later delivery or release updates` · applies to Stock Reservation Entry · confidence high
 
-Get or create item and warehouse Bin, reload through cache and persist numeric `reserved_stock` with timestamp update. Sum net stock of submitted matching entries with delivered below reserved. Group by item and warehouse and return first group or zero, even when helper called without warehouse filter.
+The Bin of the item and warehouse is fetched or created and its `reserved_stock` is set to the net quantity (reserved less delivered, transferred and consumed) of submitted reservations of that item and warehouse whose delivered quantity is below the reserved quantity, zero if none, updating its modification time.
 
 **Conditions**
 
-- Group by item and warehouse and return first group or zero, even when helper called without warehouse filter.
+- Runs after the voucher and status updates.
 
-**Steps**
+**Edge cases**
 
-1. Sum net stock of submitted matching entries with delivered below reserved.
-2. Group by item and warehouse and return first group or zero, even when helper called without warehouse filter.
+- The underlying query, if called without a warehouse, groups by warehouse and returns only the first group.
 
 **Formula**
 
-Net equals reserved less delivered, transferred and consumed.
+sum(`reserved_qty` - `delivered_qty` - `transferred_qty` - `consumed_qty`)
 
-**Evidence** [stock_reservation_entry.py L651–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L651-L656) `StockReservationEntry.update_reserved_stock_in_bin`; [bin.py L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L207-L216) `<module>`; [stock_reservation_entry.py L1008–1028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1008-L1028) `get_sre_reserved_qty_for_item_and_warehouse`
+**Evidence** [stock_reservation_entry.py L651–656](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L651-L656) `StockReservationEntry.update_reserved_stock_in_bin`; [bin.py L207–216](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/bin/bin.py#L207-L216) `Bin.update_reserved_stock`; [stock_reservation_entry.py L1008–1028](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L1008-L1028) `get_sre_reserved_qty_for_item_and_warehouse`
 
 **Tests cited** `TestStockReservationEntry.test_stock_reservation_against_sales_order`, `TestStockReservationEntryValidation.test_delivery_reduces_the_order_row_reserved_qty`
 
@@ -3461,23 +3279,16 @@ Net equals reserved less delivered, transferred and consumed.
 
 <a id="e-stk-plan-239"></a>
 
-### E-STK-PLAN-239 · Status precedence
+### E-STK-PLAN-239 · Status of a reservation
 
 `state` · trigger `called-by:StockReservationEntry.on_submit` · applies to Stock Reservation Entry · confidence high
 
-Persist explicit truthy override or derived state honoring modification flag. Cancelled wins then Draft for other nonsubmitted entries. For truthy transfer compare transfer plus consumption to reservation rounded separately at reserved precision, returning Partially Used below or Closed otherwise. Else unrounded delivery plus consumption reaching reserved means Delivered, nonzero rounded delivery means Partially Delivered and truthy consumption means Partially Used. Finally rounded reservation at least rounded voucher quantity means Reserved, else Partially Reserved.
+An explicit status passed to the update is stored as given; otherwise it is derived in this order. A cancelled record is Cancelled and any other unsubmitted one Draft. With a nonzero transferred quantity, transfer plus consumption below the reserved quantity (both rounded) is Partially Used, otherwise Closed. Else delivery plus consumption reaching the reserved quantity is Delivered, a delivery that is nonzero after rounding is Partially Delivered, and any consumption is Partially Used. Otherwise a rounded reserved quantity at least the rounded voucher quantity is Reserved, else Partially Reserved.
 
-**Conditions**
+**Edge cases**
 
-- Cancelled wins then Draft for other nonsubmitted entries.
-- For truthy transfer compare transfer plus consumption to reservation rounded separately at reserved precision, returning Partially Used below or Closed otherwise.
-
-**Steps**
-
-1. Cancelled wins then Draft for other nonsubmitted entries.
-2. For truthy transfer compare transfer plus consumption to reservation rounded separately at reserved precision, returning Partially Used below or Closed otherwise.
-3. Else unrounded delivery plus consumption reaching reserved means Delivered, nonzero rounded delivery means Partially Delivered and truthy consumption means Partially Used.
-4. Finally rounded reservation at least rounded voucher quantity means Reserved, else Partially Reserved.
+- Rounding uses the reserved quantity precision; the Delivered test compares unrounded figures.
+- The modification time is updated unless the caller says otherwise.
 
 **Evidence** [stock_reservation_entry.py L658–662](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L658-L662) `StockReservationEntry.update_status`; [stock_reservation_entry.py L2355–2359](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2355-L2359) `set_delivered_qty`; [stock_reservation_entry.py L2362–2383](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L2362-L2383) `get_status`
 
@@ -3487,24 +3298,27 @@ Persist explicit truthy override or derived state honoring modification flag. Ca
 
 <a id="e-stk-plan-240"></a>
 
-### E-STK-PLAN-240 · Edit protection
+### E-STK-PLAN-240 · Which submitted reservations may be edited
 
 `validation` · trigger `on_update_after_submit` · applies to Stock Reservation Entry · confidence high
 
-Check existing delivery status before source and usage. Positive combined delivery, consumption and transfer rounded at reserved precision protects child tracking selections even when other changes remain possible.
+An edit after submission is refused when the status is Partially Delivered or Delivered, or when the reservation originates from a Pick List. It is also refused when the sum of delivered, consumed and transferred quantity, rounded at the reserved quantity precision, is above zero and the tracking rows differ from the saved ones. Other edits pass this check.
 
 **Conditions**
 
-- Check existing delivery status before source and usage.
-- Positive combined delivery, consumption and transfer rounded at reserved precision protects child tracking selections even when other changes remain possible.
+- Checks are made in that order.
 
 **Refused when**
 
-- Partially Delivered or Delivered requires replacement.
-- Pick List origin requires replacement.
-- Changing tracking rows on used entries is disallowed.
+- A delivered or partly delivered reservation is refused: cancel it and create a new one.
+- A Pick List reservation is refused in the same way.
+- Changing serial or batch rows of a used reservation is refused.
 
-**Evidence** [stock_reservation_entry.py L664–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L664-L684) `StockReservationEntry.can_be_updated`
+**Edge cases**
+
+- Rows are compared field by field ignoring creation and modification stamps, and a change in their number counts as a difference.
+
+**Evidence** [stock_reservation_entry.py L664–684](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py#L664-L684) `StockReservationEntry.can_be_updated`; [document.py L1198–1225](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1198-L1225) `Document.is_child_table_same`
 
 **Tests cited** `TestStockReservationEntryValidation.test_used_entry_refuses_only_serial_and_batch_changes`
 

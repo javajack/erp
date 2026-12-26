@@ -7,7 +7,7 @@ pagefind: true
 ---
 
 
-Generated from the verification and audit files. Rules in total: **25,513**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
+Generated from the verification and audit files. Rules in total: **25,569**. First audit: **544 of 898** sampled rules fully faithful. Second audit, after corrections, on rules not sampled before: **21 of 60**.
 
 The audits sampled the first-pass rules. Packages marked **done** under line-by-line re-read were afterwards re-read in full against the code and revised, so their audit figures describe the rules before that revision; no audit has been run since. **single pass** means the rules were written once, chunk by chunk, with no separate re-read. **not planned** means first-pass rules with a refreshed chapter only.
 
@@ -34,7 +34,7 @@ The audits sampled the first-pass rules. Packages marked **done** under line-by-
 | [E-STK-ENTRY](/kb/inventory/e-stk-entry/) | Stock entry | 8379 | 456 | pass | done | not run | not run | not run |
 | [E-STK-RCPT-DLV](/kb/inventory/e-stk-rcpt-dlv/) | Purchase receipt, delivery note, landed cost, packing, shipping and quality inspection | 9010 | 1053 | pass | done | not run | not run | not run |
 | [E-STK-ITEM](/kb/inventory/e-stk-item/) | Items, item details lookup, prices, warehouses and stock settings | 8985 | 521 | pass | done | not run | not run | not run |
-| [E-STK-PLAN](/kb/inventory/e-stk-plan/) | Pick lists, reservation, reconciliation, material requests and putaway | 9423 | 421 | pass | in progress | not run | not run | not run |
+| [E-STK-PLAN](/kb/inventory/e-stk-plan/) | Pick lists, reservation, reconciliation, material requests and putaway | 9423 | 459 | pass | done | not run | not run | not run |
 | [E-STK-RPT-1](/kb/inventory/e-stk-rpt-1/) | Stock reports (part 1) | 6849 | 246 | pass | single pass | not run | not run | not run |
 | [E-STK-RPT-2](/kb/inventory/e-stk-rpt-2/) | Stock reports (part 2) | 7455 | 312 | pass | single pass | not run | not run | not run |
 | [E-STK-REST](/kb/inventory/e-stk-rest/) | Remaining stock documents, pages and helpers | 2266 | 154 | pass | single pass | not run | not run | not run |
@@ -51,14 +51,14 @@ The audits sampled the first-pass rules. Packages marked **done** under line-by-
 | [E-CRM](/kb/setup-crm/e-crm/) | CRM | 5744 | 441 | pass | single pass | not run | not run | not run |
 | [E-SUPPORT-ETC](/kb/setup-crm/e-support-etc/) | Support, maintenance, quality and telephony | 5545 | 365 | pass | single pass | not run | not run | not run |
 | [E-MISC](/kb/setup-crm/e-misc/) | Regional, utilities, integrations, portal and root modules | 10625 | 579 | pass | single pass | not run | not run | not run |
-| [H-LEAVE](/kb/hr/h-leave/) | Leave management and holidays | 5860 | 398 | pass | not yet | not run | not run | not run |
-| [H-ATTEND](/kb/hr/h-attend/) | Attendance, shifts, check-ins and overtime | 4584 | 347 | pass | not yet | not run | not run | not run |
-| [H-CLAIMS-LIFECYCLE](/kb/hr/h-claims-lifecycle/) | Expense claims, advances, full and final settlement and employee lifecycle | 5803 | 614 | pass | not yet | not run | not run | not run |
+| [H-LEAVE](/kb/hr/h-leave/) | Leave management and holidays | 5860 | 404 | pass | done | not run | not run | not run |
+| [H-ATTEND](/kb/hr/h-attend/) | Attendance, shifts, check-ins and overtime | 4584 | 359 | pass | done | not run | not run | not run |
+| [H-CLAIMS-LIFECYCLE](/kb/hr/h-claims-lifecycle/) | Expense claims, advances, full and final settlement and employee lifecycle | 5803 | 614 | pass | in progress | not run | not run | not run |
 | [H-HR-RPT](/kb/hr/h-hr-rpt/) | HR reports and pages | 5399 | 224 | pass | single pass | not run | not run | not run |
 | [H-RECRUIT-PERF](/kb/hr/h-recruit-perf/) | Recruitment, appraisal, training and remaining HR documents | 4243 | 461 | pass | single pass | not run | not run | not run |
 | [H-PAY-SLIP](/kb/payroll/h-pay-slip/) | Salary structures, components and salary slip calculation | 6041 | 381 | pass | done | 46 of 70 | 7 of 20 | 8 of 41 |
 | [H-PAY-RUN-TAX](/kb/payroll/h-pay-run-tax/) | Payroll runs, income tax, benefits, gratuity and payroll reports | 6068 | 619 | pass | done | 42 of 70 | not run | 25 of 74 (round 1) |
-| [H-REST](/kb/hr/h-rest/) | India payroll rules, APIs, setup and hooks | 3571 | 208 | pass | not yet | not run | not run | not run |
+| [H-REST](/kb/hr/h-rest/) | India payroll rules, APIs, setup and hooks | 3571 | 208 | pass | in progress | not run | not run | not run |
 | [I-TXN](/kb/india-gst/i-txn/) | GST on transactions: validation, tax determination, ineligible credit and overrides | 7102 | 331 | pass | done | 45 of 64 | not run | 14 of 82 (round 1) |
 | [I-EINV-EWB](/kb/india-gst/i-einv-ewb/) | E-invoice, e-way bill, GSTIN and PAN checks and the government API clients | 8112 | 479 | pass | done | 34 of 70 | not run | 23 of 95 (round 1) |
 | [I-GSTR1](/kb/india-gst/i-gstr1/) | GSTR-1: data, sections, books mapping, filing and logs | 8264 | 308 | pass | done | 39 of 64 | not run | 16 of 71 (round 1) |

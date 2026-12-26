@@ -56,9 +56,9 @@
  "E-STK-RCPT-DLV": "done",
  "E-STK-SERIAL": "done",
  "E-STK-ITEM": "done",
- "E-STK-PLAN": "in progress",
- "H-LEAVE": "not yet",
- "H-ATTEND": "not yet",
- "H-CLAIMS-LIFECYCLE": "not yet",
- "H-REST": "not yet"
+ "E-STK-PLAN": "done",
+ "H-LEAVE": "done",
+ "H-ATTEND": "done",
+ "H-CLAIMS-LIFECYCLE": "in progress",
+ "H-REST": "in progress"
 }

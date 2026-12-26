@@ -16,7 +16,7 @@ Part 1 of 3 for [Attendance, shifts, check-ins and overtime](/kb/hr/h-attend/). 
 
 `permission` · trigger `called-by:get_events` · applies to Employee, Shift Assignment · confidence high
 
-Roster queries inspect every employee filter key before fetching data. They accept only status, company, department, branch, designation and employee display name (`employee_name`).
+Roster queries inspect every employee filter key before fetching data. They accept only status, company, department, branch, designation and employee display name (`employee_name`). The holiday, leave and shift helpers repeat the same check on the filters they receive.
 
 **Conditions**
 
@@ -26,7 +26,7 @@ Roster queries inspect every employee filter key before fetching data. They acce
 
 - Any other key causes a permission error identifying the disallowed employee filter.
 
-**Evidence** [roster.py L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L28-L34) `_validate_employee_filters`; [roster.py L12–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L12-L19) `<module>`
+**Evidence** [roster.py L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L28-L34) `_validate_employee_filters`; [roster.py L12–19](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L12-L19) `<module>`; [roster.py L314–314](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L314-L314) `get_holidays`; [roster.py L335–335](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L335-L335) `get_leaves`; [roster.py L368–369](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L368-L369) `get_shifts`
 
 ---
 
@@ -96,6 +96,10 @@ The roster checks employee then shift filters under [H-ATTEND-001](/kb/rules/h-a
 2. It combines holiday, leave and shift lists in that order for each employee, preserving duplicates.
 3. Leave and shift rows lose the employee field because it becomes the grouping key.
 
+**Edge cases**
+
+- `get_events` performs no document permission check of its own; what a user sees is limited only by the permission handling inside the three underlying queries ([H-ATTEND-006](/kb/rules/h-attend-1/#h-attend-006) to [H-ATTEND-008](/kb/rules/h-attend-1/#h-attend-008)).
+
 **Evidence** [roster.py L68–84](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L68-L84) `get_events`; [roster.py L414–420](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L414-L420) `group_by_employee`
 
 ---
@@ -112,6 +116,10 @@ For each employee returned by the permission-aware list with validated filters, 
 
 - Employee filters pass [H-ATTEND-001](/kb/rules/h-attend-1/#h-attend-001).
 - The hook resolves a holiday list for the employee.
+
+**Edge cases**
+
+- One list, the one in effect at the month end, supplies the whole month: an assignment change during the month is not split here, unlike the attendance calendar in [H-ATTEND-031](/kb/rules/h-attend-1/#h-attend-031).
 
 **Porting notes**
 
@@ -133,6 +141,10 @@ The roster retrieves permission-visible submitted Approved leave beginning by mo
 **Conditions**
 
 - The application is submitted and approved, intersects the requested period and matches employee filters.
+
+**Edge cases**
+
+- The half-day flag and half-day date of a leave are not returned, so the roster receives a half-day leave like any other leave over its from and to dates.
 
 **Porting notes**
 
@@ -237,11 +249,11 @@ After roster insertion, generate shifts immediately and return the result if the
 
 <a id="h-attend-012"></a>
 
-### H-ATTEND-012 · Remove a schedule and its shifts
+### H-ATTEND-012 · Remove a schedule and its shifts, all or nothing
 
 `state` · trigger `api:hrms.api.roster.delete_shift_schedule_assignment` · applies to Shift Schedule Assignment, Shift Assignment · confidence high
 
-On POST, check delete access on the schedule assignment. Load every referencing shift assignment, require read access to its employee and check cancel permission for submitted shifts or delete permission otherwise. Cancel submitted rows before deleting each shift and finally delete the parent, bypassing further delete permission checks.
+On POST the roster checks delete permission on the schedule assignment, then loads every Shift Assignment that references it through `shift_schedule_assignment`, whether past or future. For each one it requires read permission on its employee, and cancel permission when the shift is submitted or delete permission otherwise. A submitted shift is cancelled through the ordinary cancel action, so a shift with matching check-ins or attendance refuses cancellation ([H-ATTEND-110](/kb/rules/h-attend-1/#h-attend-110) and [H-ATTEND-111](/kb/rules/h-attend-1/#h-attend-111)). A draft or cancelled shift is not cancelled. Each shift is then deleted and the schedule assignment is deleted last, both deletions ignoring further permission checks. The loop handles no error and commits nothing itself, so one refusal ends the whole call before the schedule assignment is deleted.
 
 **Conditions**
 
@@ -250,21 +262,25 @@ On POST, check delete access on the schedule assignment. Load every referencing 
 
 **Steps**
 
-1. On POST, check delete access on the schedule assignment.
-2. Load every referencing shift assignment, require read access to its employee and check cancel permission for submitted shifts or delete permission otherwise.
-3. Cancel submitted rows before deleting each shift and finally delete the parent, bypassing further delete permission checks.
+1. Check delete permission on the schedule assignment.
+2. Load every referencing shift assignment.
+3. For each shift check read permission on the employee and cancel or delete permission on the shift.
+4. Cancel the shift if it is submitted, then delete it.
+5. Delete the schedule assignment.
 
 **Refused when**
 
-- A denied parent delete prevents removal.
-- An unreadable employee stops removal.
-- A missing cancel or delete right blocks the corresponding shift operation.
+- Deletion is refused when the user lacks delete permission on the schedule assignment.
+- Deletion is refused when the user may not read the employee of a linked shift.
+- Deletion is refused when the user lacks cancel permission on a submitted linked shift or delete permission on an unsubmitted one.
+- The cancellation refusals of a linked shift (matching check-ins or attendance) stop the whole deletion.
 
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
+- Undoing the cancellations made before a refusal depends on the framework rolling back the request transaction; a re-implementation must run the whole removal in one transaction.
 
-**Evidence** [roster.py L143–157](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L143-L157) `delete_shift_schedule_assignment`
+**Evidence** [roster.py L143–157](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L143-L157) `delete_shift_schedule_assignment`; [shift_assignment.py L37–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L37-L40) `ShiftAssignment.on_cancel`
 
 ---
 
@@ -292,6 +308,10 @@ POST rejects identical assignment identifiers. Require source employee read and 
 - Equal identifiers are refused as a self swap.
 - Missing any required read, write or create permission blocks the swap.
 
+**Edge cases**
+
+- The code does not check that the target assignment `tgt_shift` belongs to the chosen target employee `tgt_employee`: permissions are checked on the employee of that assignment, and its company is used for the assignment created for `tgt_employee`.
+
 **Evidence** [roster.py L160–182](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L160-L182) `swap_shift`
 
 ---
@@ -302,7 +322,7 @@ POST rejects identical assignment identifiers. Require source employee read and 
 
 `state` · trigger `api:hrms.api.roster.swap_shift` · applies to Shift Assignment · confidence high
 
-After resolving the target and breaking any target assignment, record whether the swap is mutual. Break the source at its date. Insert the source type, status and location for the target employee and company on the target date alone. Only for a mutual exchange, insert the target attributes for the source employee and company on the source date alone.
+After resolving the target and breaking any target assignment, record whether the swap is mutual. Break the source at its date. Insert the source type, status and location for the target employee and company on the target date alone. Only for a mutual exchange, insert the target attributes for the source employee and company on the source date alone. Each of these insertions goes through `insert_shift`, so it can extend or join an adjacent matching assignment instead of creating a one-day record ([H-ATTEND-017](/kb/rules/h-attend-1/#h-attend-017) and [H-ATTEND-018](/kb/rules/h-attend-1/#h-attend-018)).
 
 **Conditions**
 
@@ -316,7 +336,11 @@ After resolving the target and breaking any target assignment, record whether th
 3. Insert the source type, status and location for the target employee and company on the target date alone.
 4. Only for a mutual exchange, insert the target attributes for the source employee and company on the source date alone.
 
-**Evidence** [roster.py L174–206](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L174-L206) `swap_shift`
+**Refused when**
+
+- The call is refused at the start when the source and target assignment identifiers are the same ([H-ATTEND-013](/kb/rules/h-attend-1/#h-attend-013)).
+
+**Evidence** [roster.py L174–206](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L174-L206) `swap_shift`; [roster.py L272–287](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L272-L287) `insert_shift`; [roster.py L164–165](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L164-L165) `swap_shift`
 
 ---
 
@@ -348,7 +372,7 @@ On POST or internal exchange, resolve a named assignment or use the supplied doc
 
 `state` · trigger `api:hrms.api.roster.break_shift` · applies to Shift Assignment · confidence high
 
-After validating the removal date, preserve employee, company, type, status, location and original end. If removing the start, cancel and delete the original. Otherwise save it ending the preceding day. Only if open or ending later, create a separate assignment from the following day through the original end using the preserved attributes.
+After validating the removal date, preserve employee, company, type, status, location and original end. If removing the start, cancel and delete the original. Otherwise save it ending the preceding day. Only if open or ending later, create a separate assignment from the following day through the original end using the preserved attributes. The later part is created and submitted with only employee, company, type, dates, status and location.
 
 **Conditions**
 
@@ -361,7 +385,17 @@ After validating the removal date, preserve employee, company, type, status, loc
 3. Otherwise save it ending the preceding day.
 4. Only if open or ending later, create a separate assignment from the following day through the original end using the preserved attributes.
 
-**Evidence** [roster.py L222–239](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L222-L239) `break_shift`
+**Refused when**
+
+- A day after a filled end date is refused as after the end date ([H-ATTEND-015](/kb/rules/h-attend-1/#h-attend-015)).
+- A day before the start date is refused as before the start date ([H-ATTEND-015](/kb/rules/h-attend-1/#h-attend-015)).
+
+**Edge cases**
+
+- The new later assignment does not receive the `shift_schedule_assignment` link of the original, and its `overtime_type` is not copied from the original; the field is instead filled from the shift type when empty.
+- Saving a shortened submitted assignment runs the after-submit date and overlap checks. Cancelling the original when its first day is removed runs the check-in and attendance guards of [H-ATTEND-110](/kb/rules/h-attend-1/#h-attend-110) and [H-ATTEND-111](/kb/rules/h-attend-1/#h-attend-111), and the cancel and delete calls apply the user's cancel and delete permissions although `break_shift` itself checked only write.
+
+**Evidence** [roster.py L222–239](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L222-L239) `break_shift`; [shift_assignment_tool.py L323–344](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment_tool/shift_assignment_tool.py#L323-L344) `create_shift_assignment`; [shift_assignment.py L32–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L32-L40) `ShiftAssignment.on_update_after_submit`; [shift_assignment.json L140–147](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.json#L140-L147) `<module>`; [roster.py L210–220](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L210-L220) `break_shift`
 
 ---
 
@@ -483,6 +517,10 @@ Read the employee joining date and compare calendar dates. Allow attendance on t
 
 - An earlier mark is refused with employee, attendance and joining dates.
 
+**Edge cases**
+
+- Neither this check nor the rest of the attendance validation compares the attendance date with the relieving date or with today.
+
 **Evidence** [attendance.py L61–71](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L61-L71) `Attendance.validate_attendance_date`
 
 ---
@@ -509,6 +547,10 @@ Lock other attendance rows for this employee and day with document status below 
 **Refused when**
 
 - A match raises `DuplicateAttendanceError` with employee, date and a link to the existing mark.
+
+**Edge cases**
+
+- A row whose other-half status is filled and whose `modify_half_day_status` is not 0, such as a leave half still waiting for punches, is not treated as a duplicate.
 
 **Porting notes**
 
@@ -580,11 +622,15 @@ Find every submitted Approved leave for this employee covering the attendance da
 2. For each match overwrite leave type and application, set Half Day when the leave half-day date equals the attendance date and On Leave otherwise, and notify the user of the employee's leave for that day.
 3. A separate half-day flag is fetched but does not gate the comparison.
 
+**Edge cases**
+
+- The override applies whatever status the caller supplied, including Present or Absent. This step does not set `half_day_status` or `modify_half_day_status` when a leave record exists.
+
 **Porting notes**
 
 - The last match wins without an explicit order.
 
-**Evidence** [attendance.py L160–196](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L160-L196) `Attendance.check_leave_record`
+**Evidence** [attendance.py L160–196](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L160-L196) `Attendance.check_leave_record`; [attendance.py L198–201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L198-L201) `Attendance.check_leave_record`
 
 **Tests cited** `TestEmployeeCheckin.test_modifying_half_attendance_created_from_leave`
 
@@ -646,6 +692,10 @@ On cancellation lock every Employee Checkin referring to the attendance. If any 
 2. If any exist, directly replace their attendance reference with an empty string and show links to all affected logs.
 3. Do nothing when none refer to it.
 
+**Edge cases**
+
+- Only the `attendance` link of the check-ins is written; their other fields stay as they were.
+
 **Evidence** [attendance.py L58–59](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L58-L59) `Attendance.on_cancel`; [attendance.py L222–247](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L222-L247) `Attendance.unlink_attendance_from_checkins`
 
 **Tests cited** `TestEmployeeCheckin.test_unlink_attendance_on_cancellation`
@@ -670,7 +720,7 @@ After an update or deletion, read the employee's cached user identifier. After c
 
 `report` · trigger `api:hrms.hr.doctype.attendance.attendance.get_events` · applies to Attendance · confidence high
 
-Look up an employee by session user and return an empty list if absent. Decode string filters as JSON, replace empty filters with a list and append an inclusive date constraint using the date portions of both endpoints. Request visible attendance identifiers, document type, day, employee name, status and document status, titling rows with employee name and status, then append holidays. The attendance query adds no employee or document status restriction of its own.
+Look up an employee by session user and return an empty list if absent. Decode string filters as JSON, replace empty filters with a list and append an inclusive date constraint using the date portions of both endpoints. Request visible attendance identifiers, document type, day, employee name, status and document status, titling rows with employee name and status, then append holidays. The attendance query adds no employee or document status restriction of its own. The browser calendar for Attendance calls this method to draw its events.
 
 **Conditions**
 
@@ -683,11 +733,15 @@ Look up an employee by session user and return an empty list if absent. Decode s
 3. Request visible attendance identifiers, document type, day, employee name, status and document status, titling rows with employee name and status, then append holidays.
 4. The attendance query adds no employee or document status restriction of its own.
 
+**Edge cases**
+
+- The attendance rows are limited only by the user's list permissions, so a user who can read several employees sees all their marks, while the holidays shown are those of the session user's own employee.
+
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [attendance.py L261–275](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L261-L275) `get_events`; [attendance.py L278–293](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L278-L293) `add_attendance`
+**Evidence** [attendance.py L261–275](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L261-L275) `get_events`; [attendance.py L278–293](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L278-L293) `add_attendance`; [attendance_calendar.js L29–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance_calendar.js#L29-L29) `<module>`
 
 **Tests cited** `TestAttendance.test_get_events_returns_attendance`
 
@@ -717,6 +771,10 @@ For the session employee, order submitted holiday assignments by recipient and s
 
 - If no period resolves, the default lookup asks for a holiday list assignment for the employee or company.
 
+**Edge cases**
+
+- The error for an unresolved holiday list is raised inside the calendar request, so in that case no attendance events are returned either.
+
 **Evidence** [attendance.py L296–310](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L296-L310) `add_holidays`; [utils.py L748–764](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L748-L764) `get_holidays_for_employee`; [holiday_list.py L60–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L60-L117) `get_holidays_in_ranges`; [holiday_list.py L120–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L120-L176) `get_holiday_list_ranges_for_employee`; [holiday_list.py L179–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L179-L234) `fill_uncovered_dates_with_assigned_holiday_list`; [holiday_list.py L237–257](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L237-L257) `get_holiday_list_assignments`; [holiday_list.py L309–394](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L309-L394) `build_effective_date_ranges_for_holiday_assignments`; [holiday_list.py L281–291](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L281-L291) `throw_no_holiday_list_assigned`
 
 **Tests cited** `TestAttendance.test_unmarked_days_excluding_holidays_across_two_holiday_list_assignments`
@@ -741,6 +799,10 @@ Set a savepoint, create an attendance document from employee, day and status, th
 2. Shift, leave type and other-half status default to null and late and early flags to false.
 3. On duplicate or overlapping attendance roll back to the savepoint and return no name.
 4. Other failures propagate.
+
+**Edge cases**
+
+- The attendance validation can still replace the requested status with On Leave or Half Day when an approved leave covers the day ([H-ATTEND-025](/kb/rules/h-attend-1/#h-attend-025)).
 
 **Evidence** [attendance.py L313–347](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L313-L347) `mark_attendance`
 
@@ -842,7 +904,17 @@ For more than 10 dates or the `test_bg_job` flag, enqueue batch marking with a 6
 - The payload passed [H-ATTEND-035](/kb/rules/h-attend-1/#h-attend-035).
 - The size or test flag selects asynchronous execution.
 
-**Evidence** [attendance.py L396–412](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L396-L412) `mark_bulk_attendance`
+**Refused when**
+
+- Before any marking, an `employee` value that is not a non-empty string is refused ([H-ATTEND-035](/kb/rules/h-attend-1/#h-attend-035)).
+- An `unmarked_days` value that is not a list is refused ([H-ATTEND-035](/kb/rules/h-attend-1/#h-attend-035)).
+- An empty date list is refused with a request to select a date ([H-ATTEND-035](/kb/rules/h-attend-1/#h-attend-035)).
+
+**Edge cases**
+
+- Inline processing swallows the error of each failed date, so the success alert appears even when some or all dates were not marked.
+
+**Evidence** [attendance.py L396–412](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L396-L412) `mark_bulk_attendance`; [attendance.py L386–395](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L386-L395) `mark_bulk_attendance`
 
 **Tests cited** `TestAttendance.test_bulk_attendance_marking_through_bg`
 
@@ -868,6 +940,10 @@ Process dates in input batches of 20 by default. For each date set a savepoint, 
 3. Set the other half Absent for Half Day and null otherwise.
 4. Catch every ordinary exception and continue.
 5. Outside tests roll back each failure to its savepoint and commit after each batch, omitting both transaction operations in tests.
+
+**Edge cases**
+
+- Failed dates are neither logged nor reported to the caller. The same per-batch commit also applies when the dates are processed inside the web request.
 
 **Evidence** [attendance.py L415–436](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L415-L436) `process_bulk_attendance_in_batches`
 
@@ -926,11 +1002,15 @@ Return null for a missing or unreadable employee or without general Shift Assign
 3. Select at most one submitted Active assignment starting by that date and ending on or after it or with unset end, latest start first.
 4. Return its type if a row exists. Otherwise return the employee default shift or null.
 
+**Edge cases**
+
+- The browser forms send an extra `consider_default_shift` argument, which this method does not accept; the default shift fallback always applies.
+
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [attendance.py L484–520](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L484-L520) `get_employee_shift`
+**Evidence** [attendance.py L484–520](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L484-L520) `get_employee_shift`; [attendance.js L47–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.js#L47-L52) `<module>`
 
 ---
 
@@ -1006,11 +1086,15 @@ Fetch all submitted assignments for the employee starting by the request end and
 3. Keep covering types that are Active or ended strictly before today, falling back to the employee default then an empty set.
 4. Separately allow explicit selection of the default and every type covering any retained day, including stopped assignments.
 
+**Refused when**
+
+- When `include_holidays` is off and no holiday list can be resolved for the employee or company on a requested date, the holiday check refuses with a request to assign a holiday list.
+
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [attendance_request.py L105–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L105-L149) `AttendanceRequest.get_shifts_by_date`
+**Evidence** [attendance_request.py L105–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L105-L149) `AttendanceRequest.get_shifts_by_date`; [employee.py L460–463](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L460-L463) `is_holiday`; [holiday_list.py L270–273](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L270-L273) `get_holiday_list_for_employee`; [holiday_list.py L281–291](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L281-L291) `throw_no_holiday_list_assigned`
 
 **Tests cited** `TestAttendanceRequest.test_expired_shift_assignment_is_auto_fetched`, `TestAttendanceRequest.test_open_ended_shift_assignment_is_auto_fetched`, `TestAttendanceRequest.test_default_shift_is_auto_fetched`, `TestAttendanceRequest.test_shift_change_within_request_period`
 
@@ -1072,6 +1156,10 @@ On loading a draft with a shift, recompute the allowed set. If that type has bec
 
 - Document status is 0 and a selected shift is outside the recomputed allowed set.
 
+**Edge cases**
+
+- Recomputing the allowed set runs the daily holiday check, so loading such a draft can fail when no holiday list resolves ([H-ATTEND-042](/kb/rules/h-attend-1/#h-attend-042)).
+
 **Evidence** [attendance_request.py L184–199](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L184-L199) `AttendanceRequest.onload`; [attendance_request.py L86–98](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L86-L98) `AttendanceRequest.get_unassigned_shift_message`
 
 ---
@@ -1091,6 +1179,10 @@ Set a temporary new-request name when unnamed. Find another request for the empl
 **Refused when**
 
 - Raise `OverlappingAttendanceRequestError` naming the employee and linking the conflicting request.
+
+**Edge cases**
+
+- When the request being validated has a shift, another request with a blank shift does not match the equality restriction and is not reported as overlapping.
 
 **Evidence** [attendance_request.py L151–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L151-L174) `AttendanceRequest.validate_request_overlap`; [attendance_request.py L176–182](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L176-L182) `AttendanceRequest.throw_overlap_error`
 
@@ -1133,7 +1225,7 @@ Fetch all submitted Approved leave applications covering the employee and date i
 
 `report` · trigger `called-by:AttendanceRequest.create_or_update_attendance, status_unchanged or get_attendance_warnings` · applies to Attendance Request · confidence high
 
-Look for at most one noncancelled attendance for the employee and day with no shift or, when the request specifies one, that same shift. Load the matching document or return null. There is no explicit priority between shifted and unshifted rows.
+Look for at most one noncancelled attendance, draft or submitted, for the employee and day with no shift or, when the request specifies one, that same shift. Load the matching document or return null. The query gives no ordering of its own, so the default list order of Attendance (`creation`, newest first) decides between several matches, with no preference for shifted or unshifted rows.
 
 **Conditions**
 
@@ -1143,7 +1235,7 @@ Look for at most one noncancelled attendance for the employee and day with no sh
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [attendance_request.py L332–349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L332-L349) `AttendanceRequest.get_attendance_doc`
+**Evidence** [attendance_request.py L332–349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L332-L349) `AttendanceRequest.get_attendance_doc`; [attendance.json L326–327](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.json#L326-L327) `<module>`
 
 **Tests cited** `TestAttendanceRequest.test_overwrite_attendance_without_shift`
 
@@ -1263,6 +1355,10 @@ Visit the inclusive range chronologically. Unless holidays are included, check t
 
 - A required holiday check without a resolvable list requests a holiday assignment.
 
+**Edge cases**
+
+- An error raised while inserting or submitting the mark for one date, for example an overlapping shift conflict, is not caught, so the whole request submission fails.
+
 **Evidence** [attendance_request.py L201–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L201-L202) `AttendanceRequest.on_submit`; [attendance_request.py L213–218](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L213-L218) `AttendanceRequest.create_attendance_records`; [attendance_request.py L284–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L284-L303) `AttendanceRequest.should_mark_attendance`; [employee.py L449–474](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L449-L474) `is_holiday`; [holiday_list.py L270–273](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L270-L273) `<module>`; [holiday_list.py L281–291](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L281-L291) `throw_no_holiday_list_assigned`
 
 **Tests cited** `TestAttendanceRequest.test_skip_attendance_on_holiday`, `TestAttendanceRequest.test_skip_attendance_on_leave`, `TestAttendanceRequest.test_include_holidays_check`
@@ -1287,6 +1383,10 @@ For a matching mark with a different status, directly set the new status and req
 2. Supply the request shift only when the mark lacks one.
 3. For a change to Half Day also write Absent for the other half, otherwise leave that field untouched.
 4. Add an informational comment describing the change and show the date and linked attendance with old and new status.
+
+**Edge cases**
+
+- A matching draft attendance is changed in the same way and stays a draft. The direct write runs no attendance validation and checks no write permission on the attendance.
 
 **Evidence** [attendance_request.py L220–251](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L220-L251) `AttendanceRequest.create_or_update_attendance`
 
@@ -1313,7 +1413,11 @@ If existing and requested status are both Half Day, the request is flagged half 
 3. Comment on the change and notify the user with date and record link.
 4. Other equal statuses cause no write.
 
-**Evidence** [attendance_request.py L224–229](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L224-L229) `AttendanceRequest.create_or_update_attendance`; [attendance_request.py L252–270](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L252-L270) `AttendanceRequest.create_or_update_attendance`
+**Edge cases**
+
+- `modify_half_day_status` is not changed by this update.
+
+**Evidence** [attendance_request.py L224–229](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L224-L229) `AttendanceRequest.create_or_update_attendance`; [attendance_request.py L252–270](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L252-L270) `AttendanceRequest.create_or_update_attendance`; [attendance.py L200–201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L200-L201) `Attendance.check_leave_record`
 
 **Tests cited** `TestAttendanceRequest.test_half_day_absent_half_to_present`, `TestAttendanceRequest.test_half_day_with_shift_auto_absent`
 
@@ -1337,6 +1441,10 @@ If an eligible day has no matching mark, create attendance with request employee
 2. Set the other half to Absent for Half Day and null otherwise.
 3. Insert bypassing permission checks and submit.
 
+**Edge cases**
+
+- The attendance validation can replace the computed status with On Leave or Half Day when an approved leave covers the day ([H-ATTEND-025](/kb/rules/h-attend-1/#h-attend-025)).
+
 **Evidence** [attendance_request.py L220–224](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L220-L224) `AttendanceRequest.create_or_update_attendance`; [attendance_request.py L271–282](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L271-L282) `AttendanceRequest.create_or_update_attendance`
 
 **Tests cited** `TestAttendanceRequest.test_on_duty_attendance_request`, `TestAttendanceRequest.test_work_from_home_attendance_request`, `TestAttendanceRequest.test_half_day_status_change`
@@ -1354,6 +1462,10 @@ Cancel every submitted attendance referencing this request and employee, includi
 **Conditions**
 
 - The request is cancelled and matching submitted records exist.
+
+**Edge cases**
+
+- Each cancellation is an ordinary document cancel without a permission bypass, so it also unlinks check-ins ([H-ATTEND-028](/kb/rules/h-attend-1/#h-attend-028)), and a failure on one record stops the cancellation of the request.
 
 **Porting notes**
 
@@ -1453,6 +1565,10 @@ On POST decode a textual employee list as JSON. For a nonempty list require Atte
 - Missing creation access blocks marking.
 - Employees outside visibility or supplied company scope block the batch.
 
+**Edge cases**
+
+- The loop that inserts and submits marks handles no errors, so an exception for one employee propagates to the caller instead of skipping that employee, unlike bulk marking from the list view.
+
 **Evidence** [employee_attendance_tool.py L179–218](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L179-L218) `mark_employee_attendance`
 
 **Tests cited** `TestEmployeeAttendanceTool.test_mark_employee_attendance`
@@ -1465,7 +1581,7 @@ On POST decode a textual employee list as JSON. For a nonempty list require Atte
 
 `permission` · trigger `api:hrms.hr.doctype.employee_attendance_tool.employee_attendance_tool.mark_employee_attendance` · applies to Employee Attendance Tool · confidence high
 
-Only with `mark_half_day` enabled, require general write permission, decode a textual half-day list and check employee access and optional company. List all visible submitted marks for those employees and day without a limit, regardless of shift, status or edit flag. Stop on an empty result. Check write permission on every reconstructed row using name, owner, document status and every link field subject to user permissions before writing anything in this phase.
+When `mark_half_day` is truthy, the attendance tool runs its other-half phase after the full-day marks of the same request. It requires general Attendance write permission, decodes a textual `half_day_employee_list` as JSON and validates employee access: every entry must be a non-empty string, every distinct employee must be visible to the caller in a permission-aware Employee list, and, when `company` is supplied, must belong to it; an empty list skips these checks. It then reads, through the permission-aware list and without a row limit, all submitted Attendance rows of those employees whose `attendance_date` equals the supplied date as given, whatever their status, shift or edit flag. An empty result ends the request silently; otherwise write permission is checked on every row, rebuilt from its `name`, `owner`, `docstatus` and every Attendance link field that is not flagged `ignore_user_permissions` (so a flagged link field such as `amended_from` is left out of the row that is checked), before any row of this phase is changed.
 
 **Conditions**
 
@@ -1474,21 +1590,28 @@ Only with `mark_half_day` enabled, require general write permission, decode a te
 
 **Steps**
 
-1. Only with `mark_half_day` enabled, require general write permission, decode a textual half-day list and check employee access and optional company.
-2. List all visible submitted marks for those employees and day without a limit, regardless of shift, status or edit flag.
-3. Stop on an empty result.
-4. Check write permission on every reconstructed row using name, owner, document status and every link field subject to user permissions before writing anything in this phase.
+1. Require Attendance write permission.
+2. Decode the half-day employee list and validate employee access and company.
+3. Read the submitted rows for those employees and the date.
+4. Stop if there are none.
+5. Check write permission on each row before the update.
 
 **Refused when**
 
-- A general or row-specific write denial stops editing.
-- Failed employee or company checks prevent the update.
+- A missing general write permission or a missing write permission on any one selected row stops the phase.
+- An entry that is not a non-empty string is refused.
+- An employee the caller cannot see is refused with a permission error naming the employees.
+- With a company supplied, an employee of another company is refused.
+
+**Edge cases**
+
+- The submitted-row query does not require the status to be Half Day, so any submitted mark of a listed employee on that date is selected.
 
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [employee_attendance_tool.py L219–243](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L219-L243) `mark_employee_attendance`; [employee_attendance_tool.py L171–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L171-L176) `get_permission_check_fields`
+**Evidence** [employee_attendance_tool.py L219–243](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L219-L243) `mark_employee_attendance`; [employee_attendance_tool.py L171–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L171-L176) `get_permission_check_fields`; [attendance.py L350–376](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L350-L376) `validate_employee_access`; [attendance.json L171–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.json#L171-L180) `<module>`
 
 **Tests cited** `TestEmployeeAttendanceTool.test_update_half_day_attendance`
 
@@ -1500,7 +1623,7 @@ Only with `mark_half_day` enabled, require general write permission, decode a te
 
 `state` · trigger `api:hrms.hr.doctype.employee_attendance_tool.employee_attendance_tool.mark_employee_attendance` · applies to Employee Attendance Tool, Attendance · confidence high
 
-Once [H-ATTEND-062](/kb/rules/h-attend-1/#h-attend-062) authorizes all eligible rows, directly update them together by name. Set the supplied other-half status and shift, write each supplied late or early flag or zero if falsy and clear `modify_half_day_status`. Leave main status unchanged.
+Once [H-ATTEND-062](/kb/rules/h-attend-1/#h-attend-062) has authorised the rows, one direct database update by name sets `half_day_status` to the supplied value and `shift` to the supplied value, sets `late_entry` and `early_exit` to the supplied value or 0 when falsy, and sets `modify_half_day_status` to 0 on all of them together. The main status, leave type and leave application are left unchanged. Because the update bypasses document saving, no Attendance validation or document event runs and the modification stamp is not touched.
 
 **Conditions**
 
@@ -1510,7 +1633,12 @@ Once [H-ATTEND-062](/kb/rules/h-attend-1/#h-attend-062) authorizes all eligible 
 
 - A row-specific permission refusal prevents the update.
 
-**Evidence** [employee_attendance_tool.py L226–249](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L226-L249) `mark_employee_attendance`
+**Edge cases**
+
+- An omitted `shift` or `half_day_status` (both default to none) overwrites the stored value with an empty value on every selected row.
+- The supplied `half_day_status` is not checked against its allowed values in this function.
+
+**Evidence** [employee_attendance_tool.py L226–249](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L226-L249) `mark_employee_attendance`; [employee_attendance_tool.py L179–192](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L179-L192) `mark_employee_attendance`
 
 **Tests cited** `TestEmployeeAttendanceTool.test_update_half_day_attendance`
 
@@ -1522,7 +1650,7 @@ Once [H-ATTEND-062](/kb/rules/h-attend-1/#h-attend-062) authorizes all eligible 
 
 `validation` · trigger `before_validate` · applies to Employee Checkin · confidence high
 
-Parse the check-in timestamp and discard fractional seconds before validation. Reject an Inactive employee, then check duplicates and linked time changes, resolve shift, set map data and finally enforce location constraints.
+Before validation the check-in `time` is parsed to a datetime (a missing value becomes the current server time) and its fraction of a second is removed. Validation then, in this order, refuses an employee whose status is Inactive, checks for a duplicate log ([H-ATTEND-065](/kb/rules/h-attend-1/#h-attend-065)), checks a change of time on a linked log ([H-ATTEND-066](/kb/rules/h-attend-1/#h-attend-066)), resolves the shift ([H-ATTEND-068](/kb/rules/h-attend-1/#h-attend-068) to [H-ATTEND-070](/kb/rules/h-attend-1/#h-attend-070)), sets the map geometry ([H-ATTEND-067](/kb/rules/h-attend-1/#h-attend-067)) and enforces the location rule ([H-ATTEND-071](/kb/rules/h-attend-1/#h-attend-071), [H-ATTEND-072](/kb/rules/h-attend-1/#h-attend-072)). Only the status Inactive is refused by this employee check.
 
 **Conditions**
 
@@ -1530,14 +1658,19 @@ Parse the check-in timestamp and discard fractional seconds before validation. R
 
 **Steps**
 
-1. Parse the check-in timestamp and discard fractional seconds before validation.
-2. Reject an Inactive employee, then check duplicates and linked time changes, resolve shift, set map data and finally enforce location constraints.
+1. Parse `time` and drop microseconds.
+2. Refuse an Inactive employee.
+3. Check duplicates, then time change, then shift, then map data, then location.
 
 **Refused when**
 
 - A supplied inactive employee is refused as ineligible for transactions.
 
-**Evidence** [employee_checkin.py L25–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L25-L26) `EmployeeCheckin.before_validate`; [employee_checkin.py L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L28-L34) `EmployeeCheckin.validate`; [utils.py L858–868](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L858-L868) `validate_active_employee`
+**Porting notes**
+
+- The truncation runs in `before_validate`, which the framework also runs on a save that sets `ignore_validate` ([H-ATTEND-335](/kb/rules/h-attend-3/#h-attend-335)); the other checks are then skipped.
+
+**Evidence** [employee_checkin.py L25–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L25-L26) `EmployeeCheckin.before_validate`; [employee_checkin.py L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L28-L34) `EmployeeCheckin.validate`; [utils.py L858–868](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L858-L868) `validate_active_employee`; [data.py L165–169](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L165-L169) `get_datetime`
 
 ---
 
@@ -1545,9 +1678,9 @@ Parse the check-in timestamp and discard fractional seconds before validation. R
 
 ### H-ATTEND-065 · Duplicate punch identity
 
-`validation` · trigger `validate` · applies to Employee Checkin · confidence high
+`validation` · trigger `validate` · applies to Employee Checkin · confidence medium
 
-Search for another check-in with the same employee, timestamp and log type, excluding this name. Different directions can coexist at the same instant.
+A check-in is refused when another Employee Checkin with a different name has the same `employee`, the same `time` (already cut to whole seconds) and the same `log_type`. An IN and an OUT punch at the same instant can therefore coexist. No other attribute, such as the device, the linked attendance or the skip flag, is compared.
 
 **Conditions**
 
@@ -1557,7 +1690,15 @@ Search for another check-in with the same employee, timestamp and log type, excl
 
 - A duplicate is refused with a link to the existing check-in.
 
-**Evidence** [employee_checkin.py L36–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L36-L50) `EmployeeCheckin.validate_duplicate_log`
+**Edge cases**
+
+- A punch whose `log_type` is null searches only for records whose `log_type` is null, because the query engine turns an equality with a missing value into an is-null test.
+
+**Open questions**
+
+- Whether a direction left blank is stored as null or as an empty string on the deployed database, which decides whether two blank punches from different entry paths match each other.
+
+**Evidence** [employee_checkin.py L36–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L36-L50) `EmployeeCheckin.validate_duplicate_log`; [query.py L767–784](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L767-L784) `<module>`
 
 ---
 
@@ -1567,7 +1708,7 @@ Search for another check-in with the same employee, timestamp and log type, excl
 
 `validation` · trigger `validate` · applies to Employee Checkin · confidence high
 
-When attendance is linked, compare time with the prior value. Without a link or change this restriction does nothing.
+A check-in that carries a linked `attendance` is refused when its `time` differs from the previously stored value. The comparison parses the current value to a datetime before comparing. A check-in without a linked attendance is not restricted.
 
 **Conditions**
 
@@ -1575,9 +1716,13 @@ When attendance is linked, compare time with the prior value. Without a link or 
 
 **Refused when**
 
-- A time change requires the user to cancel the linked attendance first.
+- A time change (or an insert with `attendance` set) is refused and the user is told to cancel the linked attendance first.
 
-**Evidence** [employee_checkin.py L52–59](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L52-L59) `EmployeeCheckin.validate_time_change`
+**Edge cases**
+
+- The change test reports a change when there is no previous version, so inserting a new check-in that already has `attendance` filled in is refused as well.
+
+**Evidence** [employee_checkin.py L52–59](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L52-L59) `EmployeeCheckin.validate_time_change`; [document.py L954–973](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L954-L973) `Document.has_value_changed`; [document.py L1765–1772](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1765-L1772) `Document.load_doc_before_save`
 
 **Tests cited** `TestEmployeeCheckin.test_validate_time_change`
 
@@ -1587,7 +1732,7 @@ When attendance is linked, compare time with the prior value. Without a link or 
 
 ### H-ATTEND-067 · Populate check-in map geometry
 
-`defaulting` · trigger `api:hrms.hr.doctype.employee_checkin.employee_checkin.EmployeeCheckin.set_geolocation` · applies to Employee Checkin · confidence high
+`defaulting` · trigger `validate; api:hrms.hr.doctype.employee_checkin.employee_checkin.EmployeeCheckin.set_geolocation (location button on the form, H-ATTEND-198)` · applies to Employee Checkin · confidence high
 
 If tracking and both coordinates are truthy, serialize a geographic feature collection containing one point with empty properties and longitude before latitude. Otherwise leave the geometry untouched, including when either coordinate is zero.
 
@@ -1599,7 +1744,7 @@ If tracking and both coordinates are truthy, serialize a geographic feature coll
 
 - HR Settings `allow_geolocation_tracking` defaults off and gates geometry creation.
 
-**Evidence** [employee_checkin.py L62–63](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L62-L63) `EmployeeCheckin.set_geolocation`; [utils.py L1034–1052](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1034-L1052) `set_geolocation_from_coordinates`; [hr_settings.json L295–300](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.json#L295-L300) `<module>`
+**Evidence** [employee_checkin.py L62–63](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L62-L63) `EmployeeCheckin.set_geolocation`; [utils.py L1034–1052](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1034-L1052) `set_geolocation_from_coordinates`; [hr_settings.json L295–300](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.json#L295-L300) `<module>`; [employee_checkin.py L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L28-L34) `EmployeeCheckin.validate`
 
 **Tests cited** `TestEmployeeCheckin.test_geolocation_tracking`
 
@@ -1627,9 +1772,9 @@ Resolve actual shift bounds at the employee's timestamp with default shifts enab
 
 ### H-ATTEND-069 · Require direction in strict mode
 
-`validation` · trigger `api:hrms.hr.doctype.employee_checkin.employee_checkin.EmployeeCheckin.fetch_shift` · applies to Employee Checkin · confidence high
+`validation` · trigger `validate; api:hrms.hr.doctype.employee_checkin.employee_checkin.EmployeeCheckin.fetch_shift; called-by:bulk_fetch_shift` · applies to Employee Checkin · confidence high
 
-When a shift resolves and uses explicit log directions, require a log type unless this punch skips automatic attendance. The check precedes the attendance link guard. See [H-ATTEND-330](/kb/rules/h-attend-3/#h-attend-330) for why the normal lookup never supplies this setting.
+After a shift resolves, the punch is to be refused when that shift type interprets punches strictly by log type, the check-in has no `log_type` and `skip_auto_attendance` is false. The test comes before the linked-attendance guard, so it would also apply to a linked log. With the shift lookup as written this refusal never fires, because the looked-up shift type does not carry the interpretation setting ([H-ATTEND-330](/kb/rules/h-attend-3/#h-attend-330)).
 
 **Conditions**
 
@@ -1643,7 +1788,11 @@ When a shift resolves and uses explicit log directions, require a log type unles
 
 - Reject the punch and identify the shift requiring direction.
 
-**Evidence** [employee_checkin.py L76–86](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L76-L86) `EmployeeCheckin.fetch_shift`
+**Porting notes**
+
+- A re-implementation has to decide whether to reproduce the observed behaviour (no refusal) or the evidently intended one.
+
+**Evidence** [employee_checkin.py L76–86](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L76-L86) `EmployeeCheckin.fetch_shift`; [employee_checkin.py L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L28-L34) `EmployeeCheckin.validate`
 
 ---
 
@@ -1653,13 +1802,13 @@ When a shift resolves and uses explicit log directions, require a log type unles
 
 `state` · trigger `api:hrms.hr.doctype.employee_checkin.employee_checkin.EmployeeCheckin.fetch_shift` · applies to Employee Checkin · confidence high
 
-For a resolved shift with no linked attendance, clear the off-shift indicator and copy shift name, buffered start and end, nominal start and end and the resolved overtime type or null. A linked log keeps its existing snapshot.
+When a shift resolves and the check-in has no linked `attendance`, set `offshift` to 0 and copy onto the check-in the shift type name (`shift`), the buffered start and end (`shift_actual_start`, `shift_actual_end`), the nominal start and end (`shift_start`, `shift_end`) and the resolved `overtime_type`, or null. A linked check-in keeps its existing values. For a shift found through a Shift Assignment the overtime type is the assignment's `overtime_type` (null when the assignment has none, even if the shift type has one); for the employee's default shift it is the shift type's `overtime_type`. The shift type's overtime permission is not consulted here.
 
 **Conditions**
 
 - A shift resolves, the direction check passes and attendance is unset.
 
-**Evidence** [employee_checkin.py L87–94](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L87-L94) `EmployeeCheckin.fetch_shift`
+**Evidence** [employee_checkin.py L87–94](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L87-L94) `EmployeeCheckin.fetch_shift`; [shift_assignment.py L283–291](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L283-L291) `get_valid_shifts_for_time`; [shift_assignment.py L629–641](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L629-L641) `get_shift_details`; [shift_assignment.py L456–459](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L456-L459) `get_employee_shift`
 
 **Tests cited** `TestEmployeeCheckin.test_fetch_shift_for_assignment_with_end_date`, `TestEmployeeCheckin.test_shift_start_and_end_timings`, `TestEmployeeCheckin.test_if_logs_are_marked_valid_again`
 
@@ -1694,6 +1843,11 @@ Skip location validation with tracking off. Otherwise reject only when both lati
 
 - When neither coordinate is truthy the user is asked for latitude and longitude.
 
+**Edge cases**
+
+- An off-shift punch has no `shift`, so the search on `shift_type` cannot match and no radius is enforced, although coordinates are still required while tracking is on.
+- A punch resolved to the default shift without a matching Shift Assignment is not restricted.
+
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
@@ -1710,7 +1864,7 @@ Skip location validation with tracking off. Otherwise reject only when both lati
 
 `calculation` · trigger `validate` · applies to Employee Checkin · confidence high
 
-Take the first matching location without explicit ordering. Skip a radius at or below zero. Convert both latitudes and the longitude difference to radians and compute spherical distance in meters without rounding. Equality with the radius is allowed.
+Among the matching assignments of [H-ATTEND-071](/kb/rules/h-attend-1/#h-attend-071) only the first is used, in the default list order of Shift Assignment, which is newest creation first. Its Shift Location supplies `checkin_radius`, latitude and longitude. A radius of 0 or less disables the check. Otherwise the great-circle distance in metres between the location and the punch is computed without rounding, and the punch is refused only when the distance is strictly greater than the radius.
 
 **Conditions**
 
@@ -1720,6 +1874,11 @@ Take the first matching location without explicit ordering. Skip a radius at or 
 
 - A greater distance raises `CheckinRadiusExceededError` giving the allowed meters.
 
+**Edge cases**
+
+- Other matching assignments with other locations are ignored, even if the punch is inside one of them.
+- Only one of latitude and longitude needs to be truthy to pass the presence test of [H-ATTEND-071](/kb/rules/h-attend-1/#h-attend-071); the distance formula then receives the other value as it is, with no default in this code.
+
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
@@ -1728,7 +1887,7 @@ Take the first matching location without explicit ordering. Skip a radius at or 
 
 For latitudes A and B and longitude difference D in radians, distance = 2 × 6371 × 1000 × asin(√((1 − cos(B − A) + cos(A) cos(B) (1 − cos(D))) / 2)). Radians = degrees × π / 180.
 
-**Evidence** [employee_checkin.py L116–130](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L116-L130) `EmployeeCheckin.validate_distance_from_shift_location`; [utils.py L1056–1063](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1056-L1063) `get_distance_between_coordinates`
+**Evidence** [employee_checkin.py L116–130](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L116-L130) `EmployeeCheckin.validate_distance_from_shift_location`; [utils.py L1056–1063](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1056-L1063) `get_distance_between_coordinates`; [shift_assignment.json L197–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.json#L197-L198) `<module>`
 
 **Tests cited** `TestEmployeeCheckin.test_geofencing`
 
@@ -1770,20 +1929,25 @@ POST requires a truthy employee lookup value and timestamp. Default to `attendan
 
 `state` · trigger `api:hrms.hr.doctype.employee_checkin.employee_checkin.add_log_based_on_employee_field` · applies to Employee Checkin · confidence high
 
-Use the matched employee identifier and display name, supplied timestamp, device, direction and coordinates. Convert the skip flag to integer, trying through a float on failure and defaulting to zero. Only a result of 1 sets the skip field to the string one. Insert and return the check-in.
+For the employee found by [H-ATTEND-073](/kb/rules/h-attend-1/#h-attend-073) a new Employee Checkin is built with the employee identifier and display name, the supplied timestamp, device identifier, log type, latitude and longitude. `skip_auto_attendance` is converted to an integer (through a float if needed, 0 on failure) and only a result of 1 sets the skip field. The document is then inserted through the normal insert path, so the caller's create permission is checked and all of [H-ATTEND-064](/kb/rules/h-attend-1/#h-attend-064) runs; the inserted check-in is returned. A caller without write access to the time field's permission level does not keep the supplied timestamp ([H-ATTEND-348](/kb/rules/h-attend-3/#h-attend-348)). The preceding employee lookup of [H-ATTEND-073](/kb/rules/h-attend-1/#h-attend-073) is a direct database read: it is not filtered by the caller's record permissions or by employee status, so a Left or Inactive employee is matched and only an Inactive one is then refused, by the check-in validation.
 
 **Conditions**
 
-- Device lookup under [H-ATTEND-073](/kb/rules/h-attend-1/#h-attend-073) succeeded.
+- The device lookup of [H-ATTEND-073](/kb/rules/h-attend-1/#h-attend-073) succeeded.
 
 **Steps**
 
-1. Use the matched employee identifier and display name, supplied timestamp, device, direction and coordinates.
-2. Convert the skip flag to integer, trying through a float on failure and defaulting to zero.
-3. Only a result of 1 sets the skip field to the string one.
-4. Insert and return the check-in.
+1. Fill the new check-in.
+2. Set the skip field only when the converted flag is 1.
+3. Insert and return it.
 
-**Evidence** [employee_checkin.py L180–192](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L180-L192) `add_log_based_on_employee_field`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`
+**Refused when**
+
+- A missing timestamp or lookup value is refused ([H-ATTEND-073](/kb/rules/h-attend-1/#h-attend-073)).
+- A lookup field outside the three allowed ones is refused ([H-ATTEND-073](/kb/rules/h-attend-1/#h-attend-073)).
+- A lookup value matching no employee is refused ([H-ATTEND-073](/kb/rules/h-attend-1/#h-attend-073)).
+
+**Evidence** [employee_checkin.py L180–192](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L180-L192) `add_log_based_on_employee_field`; [data.py L1166–1192](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1166-L1192) `cint`; [document.py L727–736](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L727-L736) `Document.insert`; [employee_checkin.py L156–178](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L156-L178) `add_log_based_on_employee_field`; [employee_checkin.py L29–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L29-L29) `EmployeeCheckin.validate`; [utils.py L862–862](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L862-L862) `validate_active_employee`
 
 **Tests cited** `TestEmployeeCheckin.test_add_log_based_on_employee_field`
 
@@ -1795,7 +1959,7 @@ Use the matched employee identifier and display name, supplied timestamp, device
 
 `state` · trigger `api:hrms.hr.doctype.employee_checkin.employee_checkin.bulk_fetch_shift` · applies to Employee Checkin · confidence high
 
-On POST decode a textual list as JSON. In sequence load each named check-in, run shift resolution and save with `ignore_validate` enabled. The server method does not independently exclude linked logs.
+The bulk refresh, offered as the Fetch Shifts action of the check-in list, takes a list of check-in names (a textual list is decoded as JSON). For each name in turn it loads the check-in, runs the shift resolution of [H-ATTEND-068](/kb/rules/h-attend-1/#h-attend-068) to [H-ATTEND-070](/kb/rules/h-attend-1/#h-attend-070), sets `ignore_validate` and saves. The save therefore skips the duplicate, employee-status, time-change, map and location checks, while the save's permission check and the timestamp truncation still apply. There is no per-record error handling, so one failure stops the whole request.
 
 **Conditions**
 
@@ -1807,7 +1971,11 @@ On POST decode a textual list as JSON. In sequence load each named check-in, run
 2. In sequence load each named check-in, run shift resolution and save with `ignore_validate` enabled.
 3. The server method does not independently exclude linked logs.
 
-**Evidence** [employee_checkin.py L196–203](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L196-L203) `bulk_fetch_shift`
+**Edge cases**
+
+- Linked check-ins are not filtered out: their shift snapshot is kept, but one that no longer falls in any shift still has `shift` cleared and `offshift` set to 1.
+
+**Evidence** [employee_checkin.py L196–203](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L196-L203) `bulk_fetch_shift`; [employee_checkin.py L67–94](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L67-L94) `EmployeeCheckin.fetch_shift`; [employee_checkin_list.js L8–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin_list.js#L8-L17) `<module>`
 
 **Tests cited** `TestEmployeeCheckin.test_bulk_fetch_shift`, `TestEmployeeCheckin.test_bulk_fetch_shift_if_shift_settings_change_for_the_same_shift`
 
@@ -1833,8 +2001,9 @@ Collect every supplied log name and take the employee from the first log. For Sk
 **Edge cases**
 
 - An empty group has no first employee and cannot be processed.
+- The only automatic caller derives the status from the hour thresholds as Absent, Half Day or Present, so it never passes Skip.
 
-**Evidence** [employee_checkin.py L206–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L206-L234) `mark_attendance_and_link_log`; [employee_checkin.py L465–471](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L465-L471) `skip_attendance_in_checkins`
+**Evidence** [employee_checkin.py L206–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L206-L234) `mark_attendance_and_link_log`; [employee_checkin.py L465–471](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L465-L471) `skip_attendance_in_checkins`; [shift_type.py L263–272](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L263-L272) `ShiftType.get_attendance`
 
 **Tests cited** `TestEmployeeCheckin.test_mark_attendance_and_link_log`
 
@@ -1846,7 +2015,7 @@ Collect every supplied log name and take the employee from the first log. For Sk
 
 `state` · trigger `called-by:ShiftType._process` · applies to Employee Checkin, Attendance · confidence high
 
-For an accepted non-skip status set a savepoint and create or update attendance with employee, day, status, hours, shift, late and early flags, in and out times and overtime type. For requested Absent add a comment attributing absence to the hours threshold. Directly set the attendance link for every group member and return the mark. A validation failure follows [H-ATTEND-078](/kb/rules/h-attend-1/#h-attend-078) and returns null.
+For an accepted status a database savepoint is set and attendance is created or completed ([H-ATTEND-079](/kb/rules/h-attend-1/#h-attend-079), [H-ATTEND-080](/kb/rules/h-attend-1/#h-attend-080)) with the employee of the first log, the date, status, working hours, shift, late and early flags, in and out times and overtime type. When the requested status is Absent, a comment saying the hours threshold was not met is added to that Attendance, including when an existing leave half day was completed. Every check-in of the group is then linked to the Attendance by a direct database update, which runs no check-in validation, and the Attendance is returned.
 
 **Conditions**
 
@@ -1854,10 +2023,10 @@ For an accepted non-skip status set a savepoint and create or update attendance 
 
 **Steps**
 
-1. For an accepted non-skip status set a savepoint and create or update attendance with employee, day, status, hours, shift, late and early flags, in and out times and overtime type.
-2. For requested Absent add a comment attributing absence to the hours threshold.
-3. Directly set the attendance link for every group member and return the mark.
-4. A validation failure follows [H-ATTEND-078](/kb/rules/h-attend-1/#h-attend-078) and returns null.
+1. Set the savepoint.
+2. Create or complete the attendance.
+3. For a requested Absent add the comment.
+4. Link all check-ins of the group and return the attendance.
 
 **Evidence** [employee_checkin.py L236–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L236-L262) `mark_attendance_and_link_log`; [employee_checkin.py L474–480](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L474-L480) `update_attendance_in_checkins`
 
@@ -1883,7 +2052,11 @@ On validation error roll back to the creation savepoint, clear messages and dire
 2. Insert a comment against each check-in bypassing permissions, explaining the skip with the error detail.
 3. Other exception types are not caught here.
 
-**Evidence** [employee_checkin.py L441–445](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L441-L445) `handle_attendance_exception`; [employee_checkin.py L448–462](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L448-L462) `add_comment_in_checkins`; [employee_checkin.py L465–471](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L465-L471) `skip_attendance_in_checkins`; [employee_checkin.py L260–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L260-L262) `mark_attendance_and_link_log`
+**Edge cases**
+
+- The flagged check-ins are excluded from later automatic runs, which only pick up logs with `skip_auto_attendance` equal to 0; they stay excluded until the flag is cleared by hand.
+
+**Evidence** [employee_checkin.py L441–445](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L441-L445) `handle_attendance_exception`; [employee_checkin.py L448–462](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L448-L462) `add_comment_in_checkins`; [employee_checkin.py L465–471](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L465-L471) `skip_attendance_in_checkins`; [employee_checkin.py L260–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L260-L262) `mark_attendance_and_link_log`; [shift_type.py L227–234](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L227-L234) `ShiftType.get_employee_checkins`
 
 **Tests cited** `TestShiftType.test_skip_auto_attendance_for_duplicate_record`, `TestShiftType.test_skip_auto_attendance_for_overlapping_shift`
 
@@ -1895,7 +2068,7 @@ On validation error roll back to the creation savepoint, clear messages and dire
 
 `state` · trigger `called-by:mark_attendance_and_link_log` · applies to Employee Checkin, Attendance · confidence high
 
-Find a Half Day attendance for employee and date with a leave type and `modify_half_day_status` equal to 1, without a shift or document-status test. Directly replace hours, shift, late and early flags and in and out times. Set the other half Absent only for requested Absent, otherwise Present. Disable further modification and reload the document, leaving overtime and main status alone.
+Before creating attendance, look for an Attendance of the employee on the date with status Half Day, a `leave_type` set and `modify_half_day_status` equal to 1. The search has no shift or document-status condition. If one is found, a direct database update writes `working_hours`, `shift`, `late_entry`, `early_exit`, `in_time` and `out_time` from the punches, sets `half_day_status` to Absent when the requested status is Absent and to Present otherwise (so a requested Half Day also gives Present), and sets `modify_half_day_status` to 0. The main status and overtime fields are not changed, no document validation runs, and the reloaded document is returned.
 
 **Conditions**
 
@@ -1907,6 +2080,11 @@ Find a Half Day attendance for employee and date with a leave type and `modify_h
 2. Directly replace hours, shift, late and early flags and in and out times.
 3. Set the other half Absent only for requested Absent, otherwise Present.
 4. Disable further modification and reload the document, leaving overtime and main status alone.
+
+**Edge cases**
+
+- A draft or cancelled leave half day that still has the edit flag also matches and is updated instead of a new attendance being created.
+- Missing values such as an absent out time overwrite what was stored.
 
 **Evidence** [employee_checkin.py L265–293](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L265-L293) `create_or_update_attendance`; [employee_checkin.py L355–370](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L355-L370) `get_existing_half_day_attendance`
 
@@ -1920,7 +2098,7 @@ Find a Half Day attendance for employee and date with a leave type and `modify_h
 
 `state` · trigger `called-by:mark_attendance_and_link_log` · applies to Employee Checkin, Attendance · confidence high
 
-Without an editable leave half, create attendance with employee, date, requested status, hours, shift, flags and punch endpoints. Only a Present result with an overtime type attempts [H-ATTEND-081](/kb/rules/h-attend-1/#h-attend-081). If that returns data, copy the type, standard hours and actual excess. Save and submit the mark even if overtime was omitted.
+Without a matching leave half day ([H-ATTEND-079](/kb/rules/h-attend-1/#h-attend-079)) a new Attendance is built with the employee, date, requested status, working hours, shift, late and early flags and in and out times. Only when an overtime type was passed and the status is Present is [H-ATTEND-081](/kb/rules/h-attend-1/#h-attend-081) asked for overtime; if it returns data, `overtime_type`, `standard_working_hours` and `actual_overtime_duration` are set. The record is then saved and submitted through the normal document path, whether or not overtime was set, so Attendance validations and the running user's permissions apply; a validation error is handled by [H-ATTEND-078](/kb/rules/h-attend-1/#h-attend-078).
 
 **Conditions**
 
@@ -1934,7 +2112,11 @@ Without an editable leave half, create attendance with employee, date, requested
 3. If that returns data, copy the type, standard hours and actual excess.
 4. Save and submit the mark even if overtime was omitted.
 
-**Evidence** [employee_checkin.py L294–325](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L294-L325) `create_or_update_attendance`
+**Porting notes**
+
+- Save and submit are two separate writes; the savepoint of [H-ATTEND-077](/kb/rules/h-attend-1/#h-attend-077) is what removes a saved draft when submission fails with a validation error.
+
+**Evidence** [employee_checkin.py L294–325](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L294-L325) `create_or_update_attendance`; [employee_checkin.py L236–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L236-L262) `mark_attendance_and_link_log`
 
 **Tests cited** `TestEmployeeCheckin.test_mark_attendance_and_link_log`, `TestShiftAssignment.test_auto_attendance_calculates_ot_for_default_shift`
 
@@ -1966,6 +2148,8 @@ Read the shift's overtime permission and nominal clock times. Return no data for
 **Edge cases**
 
 - Missing working hours have no fallback before comparison with the nominal duration.
+- Equal start and end clock times give standard hours of 0, so any positive working time counts entirely as overtime.
+- The shift's grace and buffer minutes play no part; only `start_time` and `end_time` are used.
 
 **Formula**
 
@@ -1988,6 +2172,11 @@ For chronological alternating logs always take the first time as entry. Report t
 **Conditions**
 
 - Alternating interpretation uses a nonempty chronological group.
+
+**Edge cases**
+
+- In alternating mode the recorded direction of each punch is ignored; only the order of the logs matters.
+- The function reads the first log without a guard, so it needs a non-empty group.
 
 **Formula**
 
@@ -2055,7 +2244,7 @@ Hours = sum of native nearest-even round(pair seconds / 3600, 2), starting from 
 
 ### H-ATTEND-085 · Validate the overtime period
 
-`validation` · trigger `validate` · applies to Overtime Slip · confidence high
+`validation` · trigger `validate` · applies to Overtime Slip · confidence medium
 
 Only if both endpoints are falsy derive payroll dates. Compare the endpoints directly, allowing equality. Check overlapping slips before checking detail dates and duration. A single missing endpoint does not trigger derivation.
 
@@ -2074,6 +2263,10 @@ Only if both endpoints are falsy derive payroll dates. Compare the endpoints dir
 
 - A start later than the end is refused as a reversed period.
 
+**Edge cases**
+
+- When exactly one of `start_date` and `end_date` is missing, no dates are derived and the comparison is attempted with a missing value, which fails with a type error before any friendly mandatory-field message.
+
 **Evidence** [overtime_slip.py L22–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L22-L30) `OvertimeSlip.validate`
 
 ---
@@ -2084,7 +2277,7 @@ Only if both endpoints are falsy derive payroll dates. Compare the endpoints dir
 
 `validation` · trigger `validate` · applies to Overtime Slip · confidence high
 
-Look up all other noncancelled slips for this employee starting by the proposed end and ending on or after its start. Even a shared endpoint or draft counts.
+On every validation of an Overtime Slip, search all other Overtime Slips of the same employee that are not cancelled, whose `end_date` is on or after the proposed `start_date` and whose `start_date` is on or before the proposed `end_date`. A shared boundary day counts as overlap and drafts count. If any exist the save is refused, linking the first one in the default list order (newest creation first) and quoting the proposed slip's own dates.
 
 **Conditions**
 
@@ -2098,7 +2291,7 @@ Look up all other noncancelled slips for this employee starting by the proposed 
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [overtime_slip.py L35–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L35-L51) `OvertimeSlip.validate_overlap`
+**Evidence** [overtime_slip.py L35–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L35-L51) `OvertimeSlip.validate_overlap`; [overtime_slip.json L218–220](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.json#L218-L220) `<module>`
 
 ---
 
@@ -2108,7 +2301,7 @@ Look up all other noncancelled slips for this employee starting by the proposed 
 
 `validation` · trigger `validate` · applies to Overtime Slip · confidence high
 
-Track each date as details are visited, before checking whether the row has a reference. Multiple shifts or types cannot justify repeating a date.
+Overtime Details rows are visited in order and each `date` is remembered; a date already seen refuses the whole slip. The test runs before the row's reference is looked at, so it applies to rows fetched from attendance and to manual rows alike, whatever their shift or overtime type.
 
 **Conditions**
 
@@ -2120,9 +2313,11 @@ Track each date as details are visited, before checking whether the row has a re
 
 **Edge cases**
 
-- This check does not require a detail date to fall inside the slip period.
+- The check does not require a detail date to fall inside the slip period.
+- Two attendance records of one employee on the same date (for example for different shifts) each produce a fetched row ([H-ATTEND-091](/kb/rules/h-attend-1/#h-attend-091)), so saving that fetched slip is refused.
+- Dates are compared as held on the rows, without parsing.
 
-**Evidence** [overtime_slip.py L53–63](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L53-L63) `OvertimeSlip.validate_overtime_date_and_duration`
+**Evidence** [overtime_slip.py L53–63](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L53-L63) `OvertimeSlip.validate_overtime_date_and_duration`; [overtime_slip.py L130–140](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L130-L140) `OvertimeSlip.create_overtime_details_row_for_attendance`
 
 ---
 
@@ -2146,6 +2341,10 @@ Skip the duration test for any populated reference. Otherwise cache the maximum 
 
 - The user is told the duration on that date exceeds the allowed maximum.
 
+**Edge cases**
+
+- Rows with a `reference_document` are never re-checked, so an edited duration on a row fetched from attendance can exceed the type maximum without refusal.
+
 **Evidence** [overtime_slip.py L61–76](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L61-L76) `OvertimeSlip.validate_overtime_date_and_duration`
 
 ---
@@ -2154,7 +2353,7 @@ Skip the duration test for any populated reference. Otherwise cache the maximum 
 
 ### H-ATTEND-089 · Derive payroll dates
 
-`defaulting` · trigger `api:hrms.hr.doctype.overtime_slip.overtime_slip.OvertimeSlip.get_frequency_and_dates` · applies to Overtime Slip · confidence high
+`defaulting` · trigger `validate (only when both dates are empty); api:hrms.hr.doctype.overtime_slip.overtime_slip.OvertimeSlip.get_frequency_and_dates (client, when employee or posting date changes, H-ATTEND-202)` · applies to Overtime Slip · confidence high
 
 Select the latest submitted salary structure assignment for the employee effective by posting date, limited to one, returning none for missing inputs. Use its payroll frequency and the employee company. Daily, Weekly and Fortnightly begin on posting date and end that day, 6 or 13 days later respectively. For Monthly, empty frequency or Bimonthly advance fiscal year start by the difference in month numbers modulo 12 and use that start through calendar month end. Bimonthly uses only the part through day 15 for postings up to that day, otherwise day 16 through month end. Write both dates.
 
@@ -2176,7 +2375,13 @@ Select the latest submitted salary structure assignment for the employee effecti
 - Missing assignment stops derivation with employee and the slip start field in the diagnostic.
 - A missing fiscal year start causes a fiscal year lookup failure.
 
-**Evidence** [overtime_slip.py L79–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L79-L95) `OvertimeSlip.get_frequency_and_dates`; [salary_structure_assignment.py L554–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L554-L571) `get_assigned_salary_structure`; [payroll_entry.py L1605–1634](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1605-L1634) `get_start_end_dates`; [payroll_entry.py L1662–1687](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1662-L1687) `get_month_details`
+**Edge cases**
+
+- A salary structure whose frequency is none of Monthly, Bimonthly, Weekly, Fortnightly, Daily or an empty string (for example null) leaves the end date undefined, so the call fails.
+- Month start is the fiscal year start shifted by whole months, so it keeps the fiscal year start's day of month.
+- The method only sets the two fields on the document in memory; it does not save.
+
+**Evidence** [overtime_slip.py L79–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L79-L95) `OvertimeSlip.get_frequency_and_dates`; [salary_structure_assignment.py L554–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L554-L571) `get_assigned_salary_structure`; [payroll_entry.py L1605–1634](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1605-L1634) `get_start_end_dates`; [payroll_entry.py L1662–1687](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_entry/payroll_entry.py#L1662-L1687) `get_month_details`; [overtime_slip.py L22–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L22-L24) `OvertimeSlip.validate`
 
 ---
 
@@ -2196,11 +2401,15 @@ Only when both endpoints exist, fetch all submitted Present attendance for the e
 
 - If the bounded query is empty, the user is told there is no qualifying attendance for the employee and period.
 
+**Edge cases**
+
+- No order is requested, so the rows come in the default Attendance list order, newest creation first, and the detail rows are appended in that order.
+
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [overtime_slip.py L142–168](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L142-L168) `OvertimeSlip.get_attendance_records`
+**Evidence** [overtime_slip.py L142–168](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L142-L168) `OvertimeSlip.get_attendance_records`; [attendance.json L326–327](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.json#L326-L327) `<module>`
 
 **Tests cited** `TestOvertimeSlip.test_overtime_calculation_and_additional_salary_creation`, `TestOvertimeSlip.test_overtime_calculation_for_fixed_hourly_rate`
 
@@ -2233,6 +2442,7 @@ Clear previous details when processing a nonempty source list. Cache each type's
 **Edge cases**
 
 - A null maximum has no explicit normalization before the numeric comparison.
+- Rebuilding replaces the whole detail table, so manually entered rows are lost whenever at least one attendance record is returned.
 
 **Formula**
 
@@ -2264,11 +2474,16 @@ On POST retrieve attendance under [H-ATTEND-090](/kb/rules/h-attend-1/#h-attend-
 3. With no rows leave the total unchanged.
 4. Save the slip in either case.
 
+**Edge cases**
+
+- The Overtime Details table is mandatory, so when no detail row exists after the fetch (all attendance records had zero duration and there were no earlier rows) the save is refused by the mandatory check.
+- `total_overtime_duration` is set only by this method; adding, editing or removing rows by hand and saving does not recompute it.
+
 **Formula**
 
 Total hours = sum of non-null detail hours from zero.
 
-**Evidence** [overtime_slip.py L98–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L98-L108) `OvertimeSlip.get_emp_and_overtime_details`
+**Evidence** [overtime_slip.py L98–108](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L98-L108) `OvertimeSlip.get_emp_and_overtime_details`; [overtime_slip.json L98–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.json#L98-L110) `<module>`
 
 **Tests cited** `TestOvertimeSlip.test_overtime_calculation_and_additional_salary_creation`, `TestOvertimeSlip.test_overtime_calculation_for_fixed_hourly_rate`
 
@@ -2322,6 +2537,10 @@ For a single name return the type's name, three multipliers, two applicability f
 **Porting notes**
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
+
+**Open questions**
+
+- No caller of this method was found in the application source; the payroll calculation uses the bulk loader of [H-ATTEND-093](/kb/rules/h-attend-1/#h-attend-093).
 
 **Evidence** [overtime_slip.py L362–388](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L362-L388) `OvertimeSlip.get_overtime_type_details`
 
@@ -2379,6 +2598,11 @@ On the first component-based calculation resolve the most recent submitted emplo
 **Refused when**
 
 - An employee read denial prevents salary slip generation.
+- When no submitted Salary Structure Assignment is effective on the slip start date, the lookup returns nothing and the salary slip cannot be generated, so overtime submission fails.
+
+**Edge cases**
+
+- The generated salary slip is never saved; it is kept on the Overtime Slip object only for the duration of the calculation.
 
 **Open questions**
 
@@ -2428,7 +2652,7 @@ Rate = eligible earnings / max(payment days, 1) / standard hours.
 
 `report` · trigger `called-by:OvertimeSlip.get_overtime_component_amounts` · applies to Overtime Slip · confidence high
 
-Resolve the employee's holiday ranges over the full slip under [H-ATTEND-031](/kb/rules/h-attend-1/#h-attend-031), including weekly days off. Index the returned holiday records by string form of date, replacing earlier entries on duplicate keys.
+Before pricing the rows, the employee's holidays from the slip `start_date` to `end_date` are resolved once: the period is split by the holiday list in effect on each date (the employee's holiday list assignments, with company assignments filling gaps, as in [H-ATTEND-031](/kb/rules/h-attend-1/#h-attend-031)), and all holidays of those lists in their own date ranges are returned, weekly days off included. They are keyed by the text form of the holiday date, a later entry replacing an earlier one for the same date. If no holiday list can be resolved at all, the calculation is refused.
 
 **Conditions**
 
@@ -2436,9 +2660,14 @@ Resolve the employee's holiday ranges over the full slip under [H-ATTEND-031](/k
 
 **Refused when**
 
-- Missing holiday assignment follows the required lookup in [H-ATTEND-031](/kb/rules/h-attend-1/#h-attend-031).
+- An employee for whom no holiday list range resolves raises the missing holiday list error, so the slip cannot be submitted.
 
-**Evidence** [overtime_slip.py L349–360](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L349-L360) `OvertimeSlip.get_holiday_map`; [holiday_list.py L39–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L39-L57) `get_holiday_dates_between_range`; [holiday_list.py L84–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L84-L115) `<module>`
+**Edge cases**
+
+- The call passes `select_weekly_offs`, which the helper does not use; weekly days off are included because skipping them is off by default.
+- The holiday's half-day marker is not read, so a half holiday is priced like a full one.
+
+**Evidence** [overtime_slip.py L349–360](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L349-L360) `OvertimeSlip.get_holiday_map`; [holiday_list.py L39–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L39-L57) `get_holiday_dates_between_range`; [holiday_list.py L84–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L84-L115) `<module>`; [holiday_list.py L131–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L131-L134) `get_holiday_list_ranges_for_employee`; [holiday_list.py L155–176](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L155-L176) `get_holiday_list_ranges_for_employees`; [holiday_list.py L84–99](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L84-L99) `get_holidays_in_ranges_map`
 
 **Tests cited** `TestOvertimeSlip.test_overtime_calculation_and_additional_salary_creation`
 
@@ -2538,11 +2767,17 @@ On submission, for each component total strictly above zero before rounding, sub
 
 - System Settings `currency_precision` is a choice of blank or 0 through 9. Blank falls back to 2. The string zero is truthy and requests whole units.
 
+**Edge cases**
+
+- The positive test is made on the unrounded total, so a tiny total can produce an Additional Salary whose rounded amount is 0.
+- Each Additional Salary is submitted with the submitting user's permissions; by the standard grants only System Manager, HR Manager and HR User can create and submit it, so another role that may submit the slip is stopped here.
+- The slip's link to a salary slip is not written by this step.
+
 **Formula**
 
 Amount = component total rounded to System Settings currency precision or 2 if falsy.
 
-**Evidence** [overtime_slip.py L32–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L32-L33) `OvertimeSlip.on_submit`; [overtime_slip.py L170–175](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L170-L175) `OvertimeSlip.process_overtime_slip`; [overtime_slip.py L177–192](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L177-L192) `OvertimeSlip.create_additional_salary`; [system_settings.json L217–223](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/system_settings/system_settings.json#L217-L223) `<module>`; [database.py L50–50](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L50-L50) `<module>`; [database.py L947–950](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L947-L950) `Database.get_single_value`; [data.py L1081–1091](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1081-L1091) `cast`
+**Evidence** [overtime_slip.py L32–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L32-L33) `OvertimeSlip.on_submit`; [overtime_slip.py L170–175](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L170-L175) `OvertimeSlip.process_overtime_slip`; [overtime_slip.py L177–192](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L177-L192) `OvertimeSlip.create_additional_salary`; [system_settings.json L217–223](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/system_settings/system_settings.json#L217-L223) `<module>`; [database.py L50–50](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L50-L50) `<module>`; [database.py L947–950](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/database.py#L947-L950) `Database.get_single_value`; [data.py L1081–1091](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L1081-L1091) `cast`; [additional_salary.json L214–251](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L214-L251) `<module>`
 
 **Tests cited** `TestOvertimeSlip.test_overtime_calculation_and_additional_salary_creation`, `TestOvertimeSlip.test_overtime_calculation_for_fixed_hourly_rate`, `TestOvertimeSlip.test_overtime_slip_creation_via_payroll_entry_mid_month_leaver`
 
@@ -2695,6 +2930,11 @@ Copy payroll arguments per employee. If a relieving date precedes the requested 
 4. Count successes and on each caught failure clear the last message, collect employee and error and log the traceback.
 5. Show any success count and failure list, write payroll status Failed if any errors or Draft otherwise and publish `completed_overtime_slip_creation` to the session user.
 
+**Edge cases**
+
+- If the relieving date is before the payroll start date, the clipped slip has its end before its start; the employee then fails and is listed among the errors.
+- A caught failure is not rolled back to a savepoint; processing continues with the next employee in the same transaction.
+
 **Porting notes**
 
 - Argument preparation is outside the per-employee exception handler.
@@ -2709,7 +2949,7 @@ Copy payroll arguments per employee. If a relieving date precedes the requested 
 
 ### H-ATTEND-107 · Submit employee overtime slips
 
-`state` · trigger `called-by:PayrollEntry.submit_overtime_slips` · applies to Overtime Slip, Payroll Entry · confidence high
+`state` · trigger `called-by:PayrollEntry.submit_overtime_slips` · applies to Overtime Slip, Payroll Entry · confidence medium
 
 For each supplied slip load it, set `submitted_via_payroll_entry` to 1 and submit. Count successes. On each exception clear the last message, record the slip and error and log the traceback before continuing. Show any success count and failure list, write the payroll status Failed for any error or Draft otherwise and publish `completed_overtime_slip_submission` to the session user.
 
@@ -2724,7 +2964,15 @@ For each supplied slip load it, set `submitted_via_payroll_entry` to 1 and submi
 3. On each exception clear the last message, record the slip and error and log the traceback before continuing.
 4. Show any success count and failure list, write the payroll status Failed for any error or Draft otherwise and publish `completed_overtime_slip_submission` to the session user.
 
-**Evidence** [overtime_slip.py L479–510](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L479-L510) `submit_overtime_slips_for_employees`
+**Porting notes**
+
+- There is no savepoint per slip. A failure raised during `on_submit` (for example on the second Additional Salary) happens after the slip's submitted state has been written, and because the exception is caught here the slip can remain submitted with only part of its pay records, while being reported as failed.
+
+**Open questions**
+
+- The partial-commit outcome follows from the control flow and was not executed.
+
+**Evidence** [overtime_slip.py L479–510](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L479-L510) `submit_overtime_slips_for_employees`; [document.py L1795–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1795-L1802) `Document.run_post_save_methods`; [overtime_slip.py L170–175](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L170-L175) `OvertimeSlip.process_overtime_slip`
 
 **Tests cited** `TestOvertimeSlip.test_overtime_slip_creation_via_payroll_entry`
 
@@ -2774,7 +3022,12 @@ During ordinary validation first reject an Inactive employee. Both ordinary vali
 - Ordinary validation refuses transactions for an inactive employee.
 - An end before the start is refused with the two date labels.
 
-**Evidence** [shift_assignment.py L26–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L26-L30) `ShiftAssignment.validate`; [shift_assignment.py L32–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L32-L35) `ShiftAssignment.on_update_after_submit`; [utils.py L858–868](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L858-L868) `validate_active_employee`; [document.py L2272–2297](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2297) `Document.validate_from_to_dates`
+**Edge cases**
+
+- After submission only `end_date` and `status` are editable among these fields; setting the status back to Active re-runs the overlap test.
+- Shortening `end_date` or making the assignment Inactive after submission is not checked against existing check-ins or attendance.
+
+**Evidence** [shift_assignment.py L26–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L26-L30) `ShiftAssignment.validate`; [shift_assignment.py L32–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L32-L35) `ShiftAssignment.on_update_after_submit`; [utils.py L858–868](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L858-L868) `validate_active_employee`; [document.py L2272–2297](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2297) `Document.validate_from_to_dates`; [shift_assignment.json L99–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.json#L99-L110) `<module>`
 
 ---
 
@@ -2784,7 +3037,7 @@ During ordinary validation first reject an Inactive employee. Both ordinary vali
 
 `state` · trigger `on_cancel` · applies to Shift Assignment · confidence medium
 
-Before cancelling, look up all check-ins matching employee and shift type with time between the assignment dates. No direct assignment link, skip flag or attendance link is required. Only a clear result permits the attendance check.
+Before a Shift Assignment is cancelled, search Employee Checkins of the same employee whose `shift` is the assignment's shift type and whose `time` lies between `start_date` and `end_date`. Any match blocks the cancellation; no direct link to the assignment, skip flag or attendance link is required. For an assignment without an `end_date` the range keeps a null upper bound, which in SQL matches no row, so this guard does not block open-ended assignments.
 
 **Conditions**
 
@@ -2800,9 +3053,9 @@ Before cancelling, look up all check-ins matching employee and shift type with t
 
 **Open questions**
 
-- How does the deployed query backend handle a null upper bound on an open assignment?
+- The effect of the null upper bound follows from the query construction and SQL comparison with null; it was not executed.
 
-**Evidence** [shift_assignment.py L37–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L37-L40) `ShiftAssignment.on_cancel`; [shift_assignment.py L42–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L42-L57) `ShiftAssignment.validate_employee_checkin`
+**Evidence** [shift_assignment.py L37–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L37-L40) `ShiftAssignment.on_cancel`; [shift_assignment.py L42–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L42-L57) `ShiftAssignment.validate_employee_checkin`; [operator_map.py L98–108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/operator_map.py#L98-L108) `func_between`; [query.py L708–710](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L708-L710) `<module>`
 
 ---
 
@@ -2810,9 +3063,9 @@ Before cancelling, look up all check-ins matching employee and shift type with t
 
 ### H-ATTEND-111 · Protect marked shifts and deactivate
 
-`state` · trigger `on_cancel` · applies to Shift Assignment · confidence high
+`state` · trigger `on_cancel` · applies to Shift Assignment · confidence medium
 
-After the check-in guard, query all attendance by employee, shift and day between assignment dates, without filtering document status. If none exist, directly set the assignment Inactive without changing its modification timestamp.
+After the check-in guard, search Attendance of the same employee and shift type with `attendance_date` between the assignment's `start_date` and `end_date`, with no document-status condition. Any match, including a draft or cancelled record, blocks the cancellation. If there is none, `status` is written as Inactive directly, without changing the modification stamp. For an assignment without an `end_date` the null upper bound makes the search match nothing, so existing attendance does not block it.
 
 **Conditions**
 
@@ -2827,7 +3080,11 @@ After the check-in guard, query all attendance by employee, shift and day betwee
 
 - Apply [H-ATTEND-334](/kb/rules/h-attend-3/#h-attend-334) to standard list calls. Raw query-builder selections have only the explicit constraints shown.
 
-**Evidence** [shift_assignment.py L37–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L37-L40) `ShiftAssignment.on_cancel`; [shift_assignment.py L59–74](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L59-L74) `ShiftAssignment.validate_attendance`
+**Open questions**
+
+- The effect of the null upper bound follows from the query construction and SQL comparison with null; it was not executed.
+
+**Evidence** [shift_assignment.py L37–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L37-L40) `ShiftAssignment.on_cancel`; [shift_assignment.py L59–74](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L59-L74) `ShiftAssignment.validate_attendance`; [operator_map.py L98–108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/operator_map.py#L98-L108) `func_between`; [query.py L708–710](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L708-L710) `<module>`
 
 **Tests cited** `TestShiftRequest.test_make_shift_request`
 

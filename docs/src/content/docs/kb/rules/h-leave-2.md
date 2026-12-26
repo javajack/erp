@@ -16,17 +16,11 @@ Part 2 of 4 for [Leave management and holidays](/kb/hr/h-leave/). Source: `frapp
 
 `automation` · trigger `on_update` · applies to Leave Application · confidence high
 
-Only when status changes to Approved or Rejected, resolve session user name and employee user from cache. Unless sender equals recipient, insert a linked PWA Notification ignoring permissions to the employee user naming the decision and actor.
+When the `status` of a Leave Application has changed in this save and is now Approved or Rejected, a PWA Notification is created for the employee user, stating that the application has that status and naming the session user who did it, unless that user is the employee. Submitting a draft that already had the same decision does not notify again, and cancellation does not use this notice.
 
 **Conditions**
 
-- Only when status changes to Approved or Rejected, resolve session user name and employee user from cache.
-- Unless sender equals recipient, insert a linked PWA Notification ignoring permissions to the employee user naming the decision and actor.
-
-**Steps**
-
-1. Only when status changes to Approved or Rejected, resolve session user name and employee user from cache.
-2. Unless sender equals recipient, insert a linked PWA Notification ignoring permissions to the employee user naming the decision and actor.
+- `status` changed and is Approved or Rejected.
 
 **Evidence** [leave_application.py L102–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L102-L104) `LeaveApplication.on_update`; [pwa_notifications.py L10–31](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/mixins/pwa_notifications.py#L10-L31) `PWANotificationsMixin.notify_approval_status`; [pwa_notifications.py L52–58](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/mixins/pwa_notifications.py#L52-L58) `<module>`; [pwa_notifications.py L69–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/mixins/pwa_notifications.py#L69-L73) `<module>`
 
@@ -38,25 +32,15 @@ Only when status changes to Approved or Rejected, resolve session user name and 
 
 `state` · trigger `on_submit` · applies to Leave Application · confidence high
 
-Reject Open or Cancelled status and require an approval or rejection decision. Then recheck future carry, process attendance, attempt employee notification if HR Settings `send_leave_notification` is enabled and request ledger creation.
-
-**Conditions**
-
-- Reject Open or Cancelled status and require an approval or rejection decision.
-- Then recheck future carry, process attendance, attempt employee notification if HR Settings `send_leave_notification` is enabled and request ledger creation.
-
-**Steps**
-
-1. Reject Open or Cancelled status and require an approval or rejection decision.
-2. Then recheck future carry, process attendance, attempt employee notification if HR Settings `send_leave_notification` is enabled and request ledger creation.
+Submission is refused when the status is Open or Cancelled; only Approved and Rejected applications can be submitted. Then, in order: the later carry-forward check is repeated ([H-LEAVE-094](/kb/rules/h-leave-1/#h-leave-094)), attendance is written ([H-LEAVE-130](/kb/rules/h-leave-2/#h-leave-130)), the employee is emailed if HR Settings `send_leave_notification` is enabled ([H-LEAVE-127](/kb/rules/h-leave-2/#h-leave-127)), the ledger rows are posted ([H-LEAVE-134](/kb/rules/h-leave-2/#h-leave-134)), and the backdated offset is applied ([H-LEAVE-123](/kb/rules/h-leave-2/#h-leave-123)).
 
 **Settings**
 
-- Then recheck future carry, process attendance, attempt employee notification if HR Settings `send_leave_notification` is enabled and request ledger creation.
+- HR Settings `send_leave_notification`.
 
 **Refused when**
 
-- Reject Open or Cancelled status and require an approval or rejection decision.
+- Status Open or Cancelled: submission refused.
 
 **Porting notes**
 
@@ -70,34 +54,25 @@ Reject Open or Cancelled status and require an approval or rejection decision. T
 
 <a id="h-leave-123"></a>
 
-### H-LEAVE-123 · Backdated offset
+### H-LEAVE-123 · Offset row for leave posted against a lapsed allocation
 
 `posting` · trigger `on_submit` · applies to Leave Application · confidence high
 
-After ordinary posting look up the first submitted allocation end covering `posting_date` or today inclusively for employee and type without explicit order. If absent return before reload. If end precedes today and Leave Type disallows carry, post positive `total_leave_days` on that end as noncarry without checking expiry existence or approval again. Reload whenever an allocation was found.
+After posting, submission finds a submitted allocation of the employee and leave type containing `posting_date` (today if empty), taking its `to_date`; with none, the handler ends. If that `to_date` is strictly before today and the Leave Type does not have `is_carry_forward`, it posts a non-carry ledger row of plus `total_leave_days` dated on that `to_date`, then reloads the document. When an allocation is found the document is reloaded in either case.
 
 **Conditions**
 
-- After ordinary posting look up the first submitted allocation end covering `posting_date` or today inclusively for employee and type without explicit order.
-- If absent return before reload.
-- If end precedes today and Leave Type disallows carry, post positive `total_leave_days` on that end as noncarry without checking expiry existence or approval again.
-
-**Steps**
-
-1. After ordinary posting look up the first submitted allocation end covering `posting_date` or today inclusively for employee and type without explicit order.
-2. If absent return before reload.
-3. If end precedes today and Leave Type disallows carry, post positive `total_leave_days` on that end as noncarry without checking expiry existence or approval again.
-4. Reload whenever an allocation was found.
+- An allocation covers the posting date.
+- For the offset row: its end is before today and the type is not carried forward.
 
 **Settings**
 
-- If end precedes today and Leave Type disallows carry, post positive `total_leave_days` on that end as noncarry without checking expiry existence or approval again.
+- Leave Type `is_carry_forward`: when set, no offset row.
 
 **Edge cases**
 
-- After ordinary posting look up the first submitted allocation end covering `posting_date` or today inclusively for employee and type without explicit order.
-- If absent return before reload.
-- If end precedes today and Leave Type disallows carry, post positive `total_leave_days` on that end as noncarry without checking expiry existence or approval again.
+- Neither the status nor the existence of an expiry row is checked, so submitting a Rejected application (which posts no usage row) still adds the positive row when the conditions hold.
+- The allocation is chosen by posting date, not by the leave dates.
 
 **Ledger effects**
 
@@ -105,7 +80,7 @@ After ordinary posting look up the first submitted allocation end covering `post
 |---|---|---|---|---|
 | leave | Employee entitlement consumed or expired | Employee entitlement granted or restored | Positive application days | Cancel the linked posting. |
 
-**Evidence** [leave_application.py L117–131](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L117-L131) `LeaveApplication.on_submit`; [leave_application.py L268–282](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L268-L282) `LeaveApplication.get_leave_allocation`
+**Evidence** [leave_application.py L117–131](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L117-L131) `LeaveApplication.on_submit`; [leave_application.py L268–282](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L268-L282) `LeaveApplication.get_leave_allocation`; [leave_application.py L763–765](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L763-L765) `LeaveApplication.create_leave_ledger_entry`
 
 **Tests cited** `TestLeaveApplication.test_backdated_application_after_expiry`
 
@@ -140,21 +115,21 @@ Before cancellation set status to Cancelled in memory. Discard writes Cancelled 
 
 `state` · trigger `on_cancel` · applies to Leave Application · confidence high
 
-Request ledger deletion, notify the employee only when HR Settings `send_leave_notification` is enabled, then cancel attendance and publish refreshes.
-
-**Conditions**
-
-- Request ledger deletion, notify the employee only when HR Settings `send_leave_notification` is enabled, then cancel attendance and publish refreshes.
+Cancelling a Leave Application (status having been set to Cancelled before) removes its ledger rows through the posting path of [H-LEAVE-134](/kb/rules/h-leave-2/#h-leave-134) in deletion mode, then emails the employee if HR Settings `send_leave_notification` is enabled, then cancels the attendance in its date range ([H-LEAVE-133](/kb/rules/h-leave-2/#h-leave-133)) and refreshes the mobile lists ([H-LEAVE-126](/kb/rules/h-leave-2/#h-leave-126)).
 
 **Settings**
 
-- Request ledger deletion, notify the employee only when HR Settings `send_leave_notification` is enabled, then cancel attendance and publish refreshes.
+- HR Settings `send_leave_notification`.
+
+**Edge cases**
+
+- Ledger deletion can also remove one unrelated expired ledger row of the employee and type ([H-LEAVE-046](/kb/rules/h-leave-1/#h-leave-046), [H-LEAVE-047](/kb/rules/h-leave-1/#h-leave-047)).
 
 **Porting notes**
 
 - Related rules are [H-LEAVE-134](/kb/rules/h-leave-2/#h-leave-134), [H-LEAVE-127](/kb/rules/h-leave-2/#h-leave-127), [H-LEAVE-133](/kb/rules/h-leave-2/#h-leave-133), [H-LEAVE-126](/kb/rules/h-leave-2/#h-leave-126).
 
-**Evidence** [leave_application.py L139–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L139-L146) `LeaveApplication.on_cancel`
+**Evidence** [leave_application.py L139–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L139-L146) `LeaveApplication.on_cancel`; [leave_ledger_entry.py L102–127](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.py#L102-L127) `get_previous_expiry_ledger_entry`
 
 **Tests cited** `TestLeaveApplication.test_creation_of_leave_ledger_entry_on_submit`
 
@@ -166,15 +141,7 @@ Request ledger deletion, notify the employee only when HR Settings `send_leave_n
 
 `automation` · trigger `on_update / on_cancel / after_delete` · applies to Leave Application · confidence high
 
-On update, cancellation and after deletion publish after-commit resource refresh events for `hrms:my_leaves` targeting the cached employee user or session fallback, then `hrms:team_leaves` targeting the session user.
-
-**Conditions**
-
-- On update, cancellation and after deletion publish after-commit resource refresh events for `hrms:my_leaves` targeting the cached employee user or session fallback, then `hrms:team_leaves` targeting the session user.
-
-**Edge cases**
-
-- On update, cancellation and after deletion publish after-commit resource refresh events for `hrms:my_leaves` targeting the cached employee user or session fallback, then `hrms:team_leaves` targeting the session user.
+After every save (including submission), cancellation and deletion of a Leave Application, two refresh events are published after the database commit: resource `hrms:my_leaves` to the user of the employee (the session user when the employee has none), and resource `hrms:team_leaves` to the session user only.
 
 **Evidence** [leave_application.py L151–154](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L151-L154) `LeaveApplication.publish_update`; [leave_application.py L148–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L148-L149) `LeaveApplication.after_delete`; [leave_application.py L102–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L102-L104) `LeaveApplication.on_update`; [leave_application.py L144–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L144-L146) `LeaveApplication.on_cancel`; [__init__.py L9–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/__init__.py#L9-L15) `refetch_resource`
 
@@ -265,26 +232,15 @@ On Open draft update with HR Settings `send_leave_notification` enabled and `lea
 
 Send only for truthy integer `follow_via_email`. For a single nonemployee recipient use User email or original contact, leaving lists and employee addresses unchanged. Resolve session user email and full name, send from that email with supplied subject and message, show recipient on success and silently swallow `OutgoingEmailError`.
 
-**Conditions**
-
-- Send only for truthy integer `follow_via_email`.
-- Resolve session user email and full name, send from that email with supplied subject and message, show recipient on success and silently swallow `OutgoingEmailError`.
-
-**Steps**
-
-1. Send only for truthy integer `follow_via_email`.
-2. For a single nonemployee recipient use User email or original contact, leaving lists and employee addresses unchanged.
-3. Resolve session user email and full name, send from that email with supplied subject and message, show recipient on success and silently swallow `OutgoingEmailError`.
-
 **Settings**
 
-- Delivery requires a truthy integer `follow_via_email` on the application.
+- Delivery requires `follow_via_email`, which is checked by default on the application.
 
 **Edge cases**
 
-- For a single nonemployee recipient use User email or original contact, leaving lists and employee addresses unchanged.
+- A recipient list or an employee notification is used as given; a single other recipient is replaced by the email of that User when it has one.
 
-**Evidence** [leave_application.py L739–761](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L739-L761) `LeaveApplication.notify`
+**Evidence** [leave_application.py L739–761](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L739-L761) `LeaveApplication.notify`; [leave_application.json L203–209](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L203-L209) `<module>`
 
 ---
 
@@ -294,23 +250,20 @@ Send only for truthy integer `follow_via_email`. For a single nonemployee recipi
 
 `state` · trigger `on_submit` · applies to Leave Application · confidence high
 
-Only for Approved status, collect employee holiday dates if Leave Type excludes holidays. For every date inclusively formatted as year-month-day look up a noncancelled attendance by employee and date. On excluded holidays, ignore permissions on any existing record, cancel it if submitted and force delete it, then skip creation. For all other dates create or update attendance.
+At submission, only for status Approved, the system processes every date from `from_date` to `to_date`. When the Leave Type does not have `include_holiday`, it first reads the employee holiday dates. On a holiday date, an existing non-cancelled Attendance of the employee is cancelled if submitted and force-deleted, permissions ignored, and nothing is created. On other dates attendance is updated ([H-LEAVE-131](/kb/rules/h-leave-2/#h-leave-131)) or created ([H-LEAVE-132](/kb/rules/h-leave-2/#h-leave-132)).
 
 **Conditions**
 
-- Only for Approved status, collect employee holiday dates if Leave Type excludes holidays.
-- On excluded holidays, ignore permissions on any existing record, cancel it if submitted and force delete it, then skip creation.
-
-**Steps**
-
-1. Only for Approved status, collect employee holiday dates if Leave Type excludes holidays.
-2. For every date inclusively formatted as year-month-day look up a noncancelled attendance by employee and date.
-3. On excluded holidays, ignore permissions on any existing record, cancel it if submitted and force delete it, then skip creation.
-4. For all other dates create or update attendance.
+- Status is Approved.
 
 **Settings**
 
-- Only for Approved status, collect employee holiday dates if Leave Type excludes holidays.
+- Leave Type `include_holiday`: when set, holidays are marked like other days.
+
+**Edge cases**
+
+- The holiday attendance is removed whatever its origin or status.
+- Looking up holidays refuses an employee with no holiday list ([H-LEAVE-241](/kb/rules/h-leave-3/#h-leave-241)).
 
 **Porting notes**
 
@@ -332,19 +285,13 @@ On an included day of an Approved application, for an existing attendance set Ha
 
 **Conditions**
 
-- The application is Approved and the date survives holiday exclusion.
-- A noncancelled attendance exists for this employee and date.
-
-**Steps**
-
-1. For an existing attendance set Half Day exactly when the populated half day date matches, otherwise On Leave.
-2. Directly store status, leave type and application link.
-3. Set `half_day_status` to Present for half days and null otherwise, and `modify_half_day_status` to one only when converting Absent to Half Day, zero otherwise.
+- Status is Approved and the date is not an excluded holiday.
+- A non-cancelled attendance exists for the employee and date.
 
 **Edge cases**
 
-- For an existing attendance set Half Day exactly when the populated half day date matches, otherwise On Leave.
-- Set `half_day_status` to Present for half days and null otherwise, and `modify_half_day_status` to one only when converting Absent to Half Day, zero otherwise.
+- The existing record keeps its document status; values are written directly, so attendance validations do not run.
+- A second half-day application on the same date overwrites the leave type and application link of the first.
 
 **Evidence** [leave_application.py L317–335](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L317-L335) `LeaveApplication.create_or_update_attendance`; [leave_application.py L284–315](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L284-L315) `LeaveApplication.update_attendance`
 
@@ -362,19 +309,12 @@ On an included day of an Approved application, if no attendance exists on an inc
 
 **Conditions**
 
-- The application is Approved and the date survives holiday exclusion.
-- No noncancelled attendance exists for this employee and date.
-
-**Steps**
-
-1. If no attendance exists on an included day, create it with employee, name, date, company, leave type and application.
-2. A matching populated half day date sets Half Day with Present remainder and modification flag one, otherwise use On Leave with null remainder and zero.
-3. Suppress validation, insert ignoring permissions and submit.
+- Status is Approved and the date is not an excluded holiday.
+- No non-cancelled attendance exists for the employee and date.
 
 **Edge cases**
 
-- If no attendance exists on an included day, create it with employee, name, date, company, leave type and application.
-- A matching populated half day date sets Half Day with Present remainder and modification flag one, otherwise use On Leave with null remainder and zero.
+- The attendance validations are skipped by a flag.
 
 **Evidence** [leave_application.py L317–320](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L317-L320) `LeaveApplication.create_or_update_attendance`; [leave_application.py L336–350](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L336-L350) `LeaveApplication.create_or_update_attendance`; [leave_application.py L284–315](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L284-L315) `LeaveApplication.update_attendance`
 
@@ -388,25 +328,19 @@ On an included day of an Approved application, if no attendance exists on an inc
 
 `state` · trigger `on_cancel` · applies to Leave Application · confidence high
 
-Only for cancelled application document status, directly set document status to cancelled on every employee attendance below cancelled status within both dates inclusive marked On Leave or Half Day. No application link or type match is required and prior statuses are not restored.
+On cancellation, when the application document status is cancelled, every Attendance of the employee dated within `from_date` to `to_date` with document status below 2 and status On Leave or Half Day is set directly to cancelled document status. The records need not be linked to this application or have its leave type, their status field is not changed and earlier values are not restored.
 
 **Conditions**
 
-- Only for cancelled application document status, directly set document status to cancelled on every employee attendance below cancelled status within both dates inclusive marked On Leave or Half Day.
-- No application link or type match is required and prior statuses are not restored.
-
-**Steps**
-
-1. Only for cancelled application document status, directly set document status to cancelled on every employee attendance below cancelled status within both dates inclusive marked On Leave or Half Day.
-2. No application link or type match is required and prior statuses are not restored.
+- Application document status is 2.
 
 **Edge cases**
 
-- No application link or type match is required and prior statuses are not restored.
+- Half Day attendance from other sources in the range is cancelled too.
 
 **Porting notes**
 
-- The cancellation query can change records associated with other applications. It does not run each attendance document’s cancellation lifecycle.
+- The attendance records are changed by direct writes, so their own cancellation logic does not run.
 
 **Evidence** [leave_application.py L352–366](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L352-L366) `LeaveApplication.cancel_attendance`
 
@@ -418,26 +352,11 @@ Only for cancelled application document status, directly set document status to 
 
 `posting` · trigger `on_submit / on_cancel` · applies to Leave Application · confidence high
 
-Skip submission postings unless Approved. For submission or cancellation, get carry expiry and unpaid flag. Prioritize a carry expiry split, otherwise split differing endpoint allocations when required. Otherwise use negative total days across the application with unpaid flag and employee holiday list at start via the last registered hook, defaulting to empty and requesting exceptions outside patches. Pass the submit choice through to creation or deletion.
-
-**Conditions**
-
-- Skip submission postings unless Approved.
-- Prioritize a carry expiry split, otherwise split differing endpoint allocations when required.
-- Otherwise use negative total days across the application with unpaid flag and employee holiday list at start via the last registered hook, defaulting to empty and requesting exceptions outside patches.
-
-**Steps**
-
-1. Skip submission postings unless Approved.
-2. For submission or cancellation, get carry expiry and unpaid flag.
-3. Prioritize a carry expiry split, otherwise split differing endpoint allocations when required.
-4. Otherwise use negative total days across the application with unpaid flag and employee holiday list at start via the last registered hook, defaulting to empty and requesting exceptions outside patches.
-5. Pass the submit choice through to creation or deletion.
+Submitting posts nothing unless the status is Approved; cancellation runs this path whatever the status. The carry-forward expiry between `from_date` and `to_date` ([H-LEAVE-138](/kb/rules/h-leave-2/#h-leave-138)) and the `is_lwp` flag are read. With an expiry, the application is split there ([H-LEAVE-137](/kb/rules/h-leave-2/#h-leave-137)); otherwise, if only one of the two dates has an allocation or the two allocation names differ ([H-LEAVE-092](/kb/rules/h-leave-1/#h-leave-092)), it is split across them ([H-LEAVE-135](/kb/rules/h-leave-2/#h-leave-135), [H-LEAVE-136](/kb/rules/h-leave-2/#h-leave-136)); otherwise one row of minus `total_leave_days` over the leave dates is created or, on cancellation, deleted. The row stores the employee holiday list as on `from_date`, or an empty text; a missing list raises an error except during a patch.
 
 **Edge cases**
 
-- Prioritize a carry expiry split, otherwise split differing endpoint allocations when required.
-- Otherwise use negative total days across the application with unpaid flag and employee holiday list at start via the last registered hook, defaulting to empty and requesting exceptions outside patches.
+- On cancellation the split paths recompute the segments from current holidays and settings, not from the rows that were posted ([H-LEAVE-402](/kb/rules/h-leave-4/#h-leave-402)).
 
 **Porting notes**
 
@@ -449,7 +368,7 @@ Skip submission postings unless Approved. For submission or cancellation, get ca
 |---|---|---|---|---|
 | leave | Employee entitlement consumed or expired | Employee entitlement granted or restored | Negative total days | Cancel the linked posting. |
 
-**Evidence** [leave_application.py L763–792](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L763-L792) `LeaveApplication.create_leave_ledger_entry`; [employee.py L427–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L427-L431) `get_holiday_list_for_employee`
+**Evidence** [leave_application.py L763–792](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L763-L792) `LeaveApplication.create_leave_ledger_entry`; [employee.py L427–431](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/setup/doctype/employee/employee.py#L427-L431) `get_holiday_list_for_employee`; [leave_application.py L794–804](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L794-L804) `LeaveApplication.is_separate_ledger_entry_required`
 
 **Tests cited** `TestLeaveApplication.test_creation_of_leave_ledger_entry_on_submit`
 
@@ -483,26 +402,12 @@ On submission requiring separate entries with both allocations present, refuse u
 
 `posting` · trigger `on_submit / on_cancel` · applies to Leave Application · confidence high
 
-When splitting at a grant boundary, end the first segment at the start-side allocation end or one day before the end-side allocation starts if the first allocation is missing. Begin the second next day. Recount each segment using original half day inputs. For each nonzero result in order, send negative days, segment dates, unpaid flag and calendar at segment start or empty to creation or deletion, suppressing missing calendar exceptions in patches.
-
-**Conditions**
-
-- The application is Approved for submission or the caller is cancelling.
-- There is no carry expiry split and the endpoint allocations require separate entries.
-- When splitting at a grant boundary, end the first segment at the start-side allocation end or one day before the end-side allocation starts if the first allocation is missing.
-- For each nonzero result in order, send negative days, segment dates, unpaid flag and calendar at segment start or empty to creation or deletion, suppressing missing calendar exceptions in patches.
-
-**Steps**
-
-1. When splitting at a grant boundary, end the first segment at the start-side allocation end or one day before the end-side allocation starts if the first allocation is missing.
-2. Begin the second next day.
-3. Recount each segment using original half day inputs.
-4. For each nonzero result in order, send negative days, segment dates, unpaid flag and calendar at segment start or empty to creation or deletion, suppressing missing calendar exceptions in patches.
+When the application is split across allocations, the first segment ends at the end of the allocation holding `from_date`, or, if there is none, the day before the allocation holding `to_date` starts; the second starts the next day. Each segment is recounted with [H-LEAVE-097](/kb/rules/h-leave-1/#h-leave-097) using the application `half_day` and `half_day_date`. Each segment with a non-zero count gets its own row (negated count, segment dates, `is_lwp`, holiday list as on the segment start), created or, on cancellation, passed to deletion.
 
 **Edge cases**
 
-- When splitting at a grant boundary, end the first segment at the start-side allocation end or one day before the end-side allocation starts if the first allocation is missing.
-- For each nonzero result in order, send negative days, segment dates, unpaid flag and calendar at segment start or empty to creation or deletion, suppressing missing calendar exceptions in patches.
+- A segment of exactly one day counts 0.5 whenever `half_day` is set, even if the half day date is in the other segment, so the rows can total less than `total_leave_days`.
+- A missing holiday list raises an error except during a patch.
 
 **Porting notes**
 
@@ -514,7 +419,7 @@ When splitting at a grant boundary, end the first segment at the start-side allo
 |---|---|---|---|---|
 | leave | Employee entitlement consumed or expired | Employee entitlement granted or restored | Negative chargeable days per segment | Cancel the linked posting. |
 
-**Evidence** [leave_application.py L824–878](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L824-L878) `LeaveApplication.create_separate_ledger_entries`; [leave_application.py L763–792](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L763-L792) `LeaveApplication.create_leave_ledger_entry`
+**Evidence** [leave_application.py L824–878](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L824-L878) `LeaveApplication.create_separate_ledger_entries`; [leave_application.py L763–792](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L763-L792) `LeaveApplication.create_leave_ledger_entry`; [leave_application.py L991–997](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L991-L997) `get_number_of_leave_days`
 
 **Tests cited** `TestLeaveApplication.test_separate_leave_ledger_entry_for_boundary_applications`
 
@@ -526,25 +431,11 @@ When splitting at a grant boundary, end the first segment at the start-side allo
 
 `posting` · trigger `on_submit / on_cancel` · applies to Leave Application · confidence high
 
-Recount start through expiry inclusive and, only if expiry differs from application end, next day through end, using original half day inputs. For each nonzero segment send negative days, dates, unpaid flag and calendar at segment start or empty to creation or deletion. Request calendar exceptions except in patches.
-
-**Conditions**
-
-- The application is Approved for submission or the caller is cancelling.
-- A carry expiry falls in the application interval.
-- Recount start through expiry inclusive and, only if expiry differs from application end, next day through end, using original half day inputs.
-- For each nonzero segment send negative days, dates, unpaid flag and calendar at segment start or empty to creation or deletion.
-- Request calendar exceptions except in patches.
-
-**Steps**
-
-1. Recount start through expiry inclusive and, only if expiry differs from application end, next day through end, using original half day inputs.
-2. For each nonzero segment send negative days, dates, unpaid flag and calendar at segment start or empty to creation or deletion.
-3. Request calendar exceptions except in patches.
+When a carry-forward expiry falls inside the leave dates, the application is counted from `from_date` to the expiry date and, only if the expiry differs from `to_date`, from the next day to `to_date`, each with [H-LEAVE-097](/kb/rules/h-leave-1/#h-leave-097) and the application half-day values. Each non-zero segment gets a row of the negated count with `is_lwp` and the holiday list as on the segment start, created or, on cancellation, passed to deletion. This path takes precedence over splitting by allocation.
 
 **Edge cases**
 
-- For each nonzero segment send negative days, dates, unpaid flag and calendar at segment start or empty to creation or deletion.
+- A one-day segment counts 0.5 whenever `half_day` is set, even if the half day date is in the other segment.
 
 **Porting notes**
 
@@ -556,7 +447,7 @@ Recount start through expiry inclusive and, only if expiry differs from applicat
 |---|---|---|---|---|
 | leave | Employee entitlement consumed or expired | Employee entitlement granted or restored | Negative segment days | Cancel the linked posting. |
 
-**Evidence** [leave_application.py L880–918](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L880-L918) `LeaveApplication.create_ledger_entry_for_intermediate_allocation_expiry`; [leave_application.py L763–792](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L763-L792) `LeaveApplication.create_leave_ledger_entry`
+**Evidence** [leave_application.py L880–918](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L880-L918) `LeaveApplication.create_ledger_entry_for_intermediate_allocation_expiry`; [leave_application.py L763–792](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L763-L792) `LeaveApplication.create_leave_ledger_entry`; [leave_application.py L772–773](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L772-L773) `LeaveApplication.create_leave_ledger_entry`; [leave_application.py L991–997](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L991-L997) `get_number_of_leave_days`
 
 **Tests cited** `TestLeaveApplication.test_ledger_entry_creation_on_intermediate_allocation_expiry`
 
@@ -568,21 +459,11 @@ Recount start through expiry inclusive and, only if expiry differs from applicat
 
 `integration` · trigger `called-by:create_leave_ledger_entry / get_leave_balance_on` · applies to Leave Application · confidence high
 
-Return one submitted carry allocation ledger end between supplied dates inclusive for the employee and type. Do not filter expiry status or specify ordering. Return empty string if absent.
-
-**Conditions**
-
-- Return empty string if absent.
-
-**Steps**
-
-1. Return one submitted carry allocation ledger end between supplied dates inclusive for the employee and type.
-2. Do not filter expiry status or specify ordering.
-3. Return empty string if absent.
+The expiry used for splitting and balances is the `to_date` of one submitted allocation ledger row with `is_carry_forward` 1 of the employee and leave type whose `to_date` lies between the two given dates inclusive (limit 1, unordered), or an empty value. Expired status is not filtered.
 
 **Edge cases**
 
-- Return empty string if absent.
+- When carried days have no early expiry the row ends on the allocation end, so an application reaching that date is also handled as split at expiry.
 
 **Evidence** [leave_application.py L954–973](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L954-L973) `get_allocation_expiry_for_cf_leaves`
 
@@ -596,21 +477,12 @@ Return one submitted carry allocation ledger end between supplied dates inclusiv
 
 `integration` · trigger `called-by:get_leave_details / get_leave_balance_on` · applies to Leave Application · confidence high
 
-Left join ledger transaction name independently to allocation and adjustment names. Include submitted nonexpired paid allocation or adjustment rows for the employee starting by the date, restricted to type if supplied. Noncarry rows must end on or after the date. For carry rows require ledger end inside either parent interval, either parent start by the date and either parent end on or after it. These three alternatives are independent.
+Balance figures are built from submitted, non-expired, paid (`is_lwp` 0) ledger rows of transaction type Leave Allocation or Leave Adjustment of the employee (one leave type if given) with `from_date` on or before the query date. A non-carry row must also end on or after that date. A carry row must have its `to_date` inside the dates of the joined allocation or adjustment, and the date must be on or after that parent start and on or before that parent end (each of these three tests may be met by either parent).
 
-**Conditions**
+**Edge cases**
 
-- Include submitted nonexpired paid allocation or adjustment rows for the employee starting by the date, restricted to type if supplied.
-- Noncarry rows must end on or after the date.
-- For carry rows require ledger end inside either parent interval, either parent start by the date and either parent end on or after it.
-
-**Steps**
-
-1. Left join ledger transaction name independently to allocation and adjustment names.
-2. Include submitted nonexpired paid allocation or adjustment rows for the employee starting by the date, restricted to type if supplied.
-3. Noncarry rows must end on or after the date.
-4. For carry rows require ledger end inside either parent interval, either parent start by the date and either parent end on or after it.
-5. These three alternatives are independent.
+- Carried rows that already expired before the query date still qualify; expiry is handled later ([H-LEAVE-147](/kb/rules/h-leave-2/#h-leave-147)).
+- Credits dated after the query date, such as later earned instalments, are not counted.
 
 **Evidence** [leave_application.py L1107–1166](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1107-L1166) `get_leave_allocation_records`
 
@@ -626,20 +498,10 @@ Left join ledger transaction name independently to allocation and adjustment nam
 
 Group qualifying rows by employee and type. For each type retain minimum start, maximum end, employee and type, sum carry days as unused and noncarry days as new, and add floating values for total. Return an empty mapping if none.
 
-**Conditions**
-
-- For each type retain minimum start, maximum end, employee and type, sum carry days as unused and noncarry days as new, and add floating values for total.
-- Return an empty mapping if none.
-
-**Steps**
-
-1. Group qualifying rows by employee and type.
-2. For each type retain minimum start, maximum end, employee and type, sum carry days as unused and noncarry days as new, and add floating values for total.
-3. Return an empty mapping if none.
-
 **Edge cases**
 
-- Return an empty mapping if none.
+- `total_leaves_allocated` here comes from ledger rows, so it includes adjustments, unlike the field of that name on the allocation document.
+- Returns an empty mapping when no row qualifies.
 
 **Formula**
 
@@ -655,32 +517,14 @@ Group qualifying rows by employee and type. For each type retain minimum start, 
 
 ### H-LEAVE-141 · Balance horizons
 
-`calculation` · trigger `api:hrms.hr.doctype.leave_application.leave_application.get_leave_balance_on` · applies to Leave Application · confidence high
+`calculation` · trigger `api:get_leave_balance_on; called-by:validate_balance_leaves / LeaveAdjustment.validate_leave_balance / get_leave_details / report Employee Leave Balance; client (leave form and mobile form)` · applies to Leave Application · confidence high
 
 Check leave access and default missing `to_date` to today. Fetch allocation by employee, date and type or use an empty record. End usage at allocation end only with a record and truthy integer `consider_all_leaves_in_the_allocation_period`, otherwise at query date. Look up carry expiry from allocation start through `to_date`, then signed usage and manual expiry from allocation start through the usage horizon. Compute remaining amounts and return both only for `for_consumption`, otherwise just `leave_balance`. An absent allocation still proceeds to the usage queries with missing allocation bounds.
 
-**Conditions**
-
-- Check leave access and default missing `to_date` to today.
-- End usage at allocation end only with a record and truthy integer `consider_all_leaves_in_the_allocation_period`, otherwise at query date.
-- Compute remaining amounts and return both only for `for_consumption`, otherwise just `leave_balance`.
-
-**Steps**
-
-1. Check leave access and default missing `to_date` to today.
-2. Fetch allocation by employee, date and type or use an empty record.
-3. End usage at allocation end only with a record and truthy integer `consider_all_leaves_in_the_allocation_period`, otherwise at query date.
-4. Look up carry expiry from allocation start through `to_date`, then signed usage and manual expiry from allocation start through the usage horizon.
-5. Compute remaining amounts and return both only for `for_consumption`, otherwise just `leave_balance`.
-6. An absent allocation still proceeds to the usage queries with missing allocation bounds.
-
 **Edge cases**
 
-- Check leave access and default missing `to_date` to today.
-- Fetch allocation by employee, date and type or use an empty record.
-- End usage at allocation end only with a record and truthy integer `consider_all_leaves_in_the_allocation_period`, otherwise at query date.
-- Compute remaining amounts and return both only for `for_consumption`, otherwise just `leave_balance`.
-- An absent allocation still proceeds to the usage queries with missing allocation bounds.
+- `to_date` only bounds the search for the carry expiry; usage is counted to the end date described above.
+- Without a qualifying allocation the queries run with an empty start date.
 
 **Porting notes**
 
@@ -736,21 +580,9 @@ manual expiry = first qualifying leaves or zero
 
 Retrieve submitted ledger rows for employee and type with negative days or expiry flag and either endpoint within the range or strict enclosure. Include dates, signed days, transaction identifiers, holiday list and carry and expiry flags. No explicit sort or limit applies.
 
-**Conditions**
-
-- Retrieve submitted ledger rows for employee and type with negative days or expiry flag and either endpoint within the range or strict enclosure.
-- No explicit sort or limit applies.
-
-**Steps**
-
-1. Retrieve submitted ledger rows for employee and type with negative days or expiry flag and either endpoint within the range or strict enclosure.
-2. Include dates, signed days, transaction identifiers, holiday list and carry and expiry flags.
-3. No explicit sort or limit applies.
-
 **Edge cases**
 
-- Retrieve submitted ledger rows for employee and type with negative days or expiry flag and either endpoint within the range or strict enclosure.
-- No explicit sort or limit applies.
+- Positive rows that are not expiry rows, including the offset row of [H-LEAVE-123](/kb/rules/h-leave-2/#h-leave-123) and positive adjustments, are never selected.
 
 **Evidence** [leave_application.py L1352–1380](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1352-L1380) `get_leave_entries`
 
@@ -762,22 +594,7 @@ Retrieve submitted ledger rows for employee and type with negative days or expir
 
 `calculation` · trigger `called-by:get_leave_balance_on / get_leave_details / get_new_and_cf_leaves_taken / expire_carried_forward_allocation / set_leave_balance` · applies to Leave Application · confidence high
 
-Start signed days at zero. For wholly contained rows including endpoints add stored encashments and applications. Include contained expired allocation amounts only when `skip_expired_leaves` is false, default true. Other transaction types contribute nothing.
-
-**Conditions**
-
-- Include contained expired allocation amounts only when `skip_expired_leaves` is false, default true.
-
-**Steps**
-
-1. Start signed days at zero.
-2. For wholly contained rows including endpoints add stored encashments and applications.
-3. Include contained expired allocation amounts only when `skip_expired_leaves` is false, default true.
-4. Other transaction types contribute nothing.
-
-**Edge cases**
-
-- Start signed days at zero.
+Usage is a signed sum starting at zero. A row wholly inside the queried range counts its stored `leaves` when it is a Leave Encashment or a Leave Application row; an expired Leave Allocation row counts only when `skip_expired_leaves` is false (default true). Partly overlapping applications are handled by [H-LEAVE-145](/kb/rules/h-leave-2/#h-leave-145); partly overlapping encashments and all adjustment rows contribute nothing.
 
 **Formula**
 
@@ -795,30 +612,18 @@ usage = stored contributions + partial application contributions
 
 `calculation` · trigger `called-by:get_leave_balance_on / get_leave_details / get_balance_details / get_new_and_cf_leaves_taken / expire_carried_forward_allocation / LeaveEncashment.set_leave_balance` · applies to Leave Application · confidence high
 
-For applications extending beyond either boundary clip to the intersection. If signed days have a fractional part, enable half day and retrieve the original half day date by transaction name, otherwise use no half day. Subtract recomputed chargeable days with the stored holiday list argument from the signed accumulator. The recount omits an application access reference and the list argument is unused by [H-LEAVE-097](/kb/rules/h-leave-1/#h-leave-097).
-
-**Conditions**
-
-- If signed days have a fractional part, enable half day and retrieve the original half day date by transaction name, otherwise use no half day.
-- Subtract recomputed chargeable days with the stored holiday list argument from the signed accumulator.
-
-**Steps**
-
-1. For applications extending beyond either boundary clip to the intersection.
-2. If signed days have a fractional part, enable half day and retrieve the original half day date by transaction name, otherwise use no half day.
-3. Subtract recomputed chargeable days with the stored holiday list argument from the signed accumulator.
-4. The recount omits an application access reference and the list argument is unused by [H-LEAVE-097](/kb/rules/h-leave-1/#h-leave-097).
+A Leave Application row that extends outside the queried range is clipped to the range and recounted with [H-LEAVE-097](/kb/rules/h-leave-1/#h-leave-097) instead of using its stored value: if the stored `leaves` has a fraction, half day is on with the `half_day_date` read from the application, otherwise off. The negated count is added to the usage. The recount uses current holidays, because the stored `holiday_list` passed along is ignored.
 
 **Edge cases**
 
-- If signed days have a fractional part, enable half day and retrieve the original half day date by transaction name, otherwise use no half day.
-- The recount omits an application access reference and the list argument is unused by [H-LEAVE-097](/kb/rules/h-leave-1/#h-leave-097).
+- No application name is passed, so the recount requires direct leave access to the employee ([H-LEAVE-115](/kb/rules/h-leave-1/#h-leave-115)).
+- A clipped range of one day with a fractional stored value counts 0.5 even if the half day lies outside the range.
 
 **Formula**
 
 contribution = −chargeable days on intersection
 
-**Evidence** [leave_application.py L1316–1349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1316-L1349) `get_leaves_for_period`
+**Evidence** [leave_application.py L1316–1349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1316-L1349) `get_leaves_for_period`; [leave_application.py L989–997](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L989-L997) `get_number_of_leave_days`
 
 **Tests cited** `TestLeaveApplication.test_leave_details_with_application_across_cf_expiry`, `TestLeaveApplication.test_leave_details_with_application_across_cf_expiry_2`
 
@@ -868,23 +673,10 @@ excess = max(absolute early usage − `unused_leaves`, zero)
 
 When carry expiry and unused days are both truthy, use split usage. After expiry set both carry components to zero. Otherwise add signed early usage to floating unused days and cap only positive consumable carry at inclusive days to expiry. Add each carry component separately to floating new days plus signed new usage and manual expiry.
 
-**Conditions**
-
-- When carry expiry and unused days are both truthy, use split usage.
-- After expiry set both carry components to zero.
-- Otherwise add signed early usage to floating unused days and cap only positive consumable carry at inclusive days to expiry.
-
-**Steps**
-
-1. When carry expiry and unused days are both truthy, use split usage.
-2. After expiry set both carry components to zero.
-3. Otherwise add signed early usage to floating unused days and cap only positive consumable carry at inclusive days to expiry.
-4. Add each carry component separately to floating new days plus signed new usage and manual expiry.
-
 **Edge cases**
 
-- After expiry set both carry components to zero.
-- Otherwise add signed early usage to floating unused days and cap only positive consumable carry at inclusive days to expiry.
+- In this branch usage is counted over the whole allocation period, so leave booked after the query date reduces the balance even when the caller asked only up to that date.
+- Expiry is strict: on the expiry date itself the carried days are still available.
 
 **Porting notes**
 
@@ -894,7 +686,7 @@ When carry expiry and unused days are both truthy, use split usage. After expiry
 
 display = new + new usage + carry + manual expiry. Preliminary consumption substitutes capped carry.
 
-**Evidence** [leave_application.py L1218–1240](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1218-L1240) `get_remaining_leaves`; [leave_application.py L1210–1216](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1210-L1216) `get_remaining_leaves._get_remaining_leaves`
+**Evidence** [leave_application.py L1218–1240](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1218-L1240) `get_remaining_leaves`; [leave_application.py L1210–1216](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1210-L1216) `get_remaining_leaves._get_remaining_leaves`; [leave_application.py L1272–1280](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1272-L1280) `get_new_and_cf_leaves_taken`
 
 **Tests cited** `TestLeaveApplication.test_leave_details_with_expired_cf_leaves`, `TestLeaveApplication.test_leave_details_with_application_across_cf_expiry`, `TestLeaveApplication.test_leave_details_with_application_across_cf_expiry_2`, `TestLeaveApplication.test_leave_details_with_application_after_cf_expiry`
 
@@ -910,24 +702,17 @@ Without both carry inputs use floating total plus signed usage and manual expiry
 
 **Conditions**
 
-- Without both carry inputs use floating total plus signed usage and manual expiry for both balances.
-
-**Steps**
-
-1. Without both carry inputs use floating total plus signed usage and manual expiry for both balances.
-2. In either branch cap positive preliminary consumption at inclusive days from query date to allocation end.
-3. Leave zero and negative values unchanged and return displayed and consumable balances separately.
+- The single-figure formula applies when there is no carry expiry or `unused_leaves` is zero or empty.
 
 **Edge cases**
 
-- Without both carry inputs use floating total plus signed usage and manual expiry for both balances.
-- Leave zero and negative values unchanged and return displayed and consumable balances separately.
+- Zero and negative balances are not capped.
 
 **Formula**
 
 consumption = min(positive preliminary balance, end − date + 1), otherwise preliminary balance
 
-**Evidence** [leave_application.py L1241–1248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1241-L1248) `get_remaining_leaves`; [leave_application.py L1210–1216](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1210-L1216) `get_remaining_leaves._get_remaining_leaves`
+**Evidence** [leave_application.py L1241–1248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1241-L1248) `get_remaining_leaves`; [leave_application.py L1210–1216](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1210-L1216) `get_remaining_leaves._get_remaining_leaves`; [leave_application.py L1218–1220](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1218-L1220) `get_remaining_leaves`
 
 **Tests cited** `TestLeaveApplication.test_leave_balance_near_allocaton_expiry`, `TestLeaveApplication.test_leave_balance_when_allocation_is_expired_manually`
 
@@ -1007,30 +792,18 @@ approved = contained totals + recomputed partial days
 
 ### H-LEAVE-151 · Balance breakdown
 
-`report` · trigger `api:hrms.hr.doctype.leave_application.leave_application.get_leave_details` · applies to Leave Application · confidence high
+`report` · trigger `api:get_leave_details; called-by:employee leave APIs, employee overview, salary slip (with for_salary_slip), Employee Leave Balance Summary report; client` · applies to Leave Application · confidence high
 
 After access checking get allocations on the requested date. For each type use allocation end and full-period balance unless `for_salary_slip` selects requested date and disables full-period usage. From allocation start to that endpoint negate signed usage for taken and compute pending separately. Subtract remaining and taken from allocated for expiry. Return total, positive expiry or zero, taken, pending and remaining rounded independently at integer System Settings `float_precision` or 2.
 
-**Conditions**
-
-- After access checking get allocations on the requested date.
-- For each type use allocation end and full-period balance unless `for_salary_slip` selects requested date and disables full-period usage.
-
-**Steps**
-
-1. After access checking get allocations on the requested date.
-2. For each type use allocation end and full-period balance unless `for_salary_slip` selects requested date and disables full-period usage.
-3. From allocation start to that endpoint negate signed usage for taken and compute pending separately.
-4. Subtract remaining and taken from allocated for expiry.
-5. Return total, positive expiry or zero, taken, pending and remaining rounded independently at integer System Settings `float_precision` or 2.
-
 **Settings**
 
-- Return total, positive expiry or zero, taken, pending and remaining rounded independently at integer System Settings `float_precision` or 2.
+- System Settings `float_precision` (default 2).
 
 **Edge cases**
 
-- Return total, positive expiry or zero, taken, pending and remaining rounded independently at integer System Settings `float_precision` or 2.
+- Allocated totals come from ledger rows ([H-LEAVE-140](/kb/rules/h-leave-2/#h-leave-140)). Pending days are not subtracted from the expired figure.
+- Each figure is rounded separately, so they may not add up exactly.
 
 **Porting notes**
 
@@ -1053,14 +826,6 @@ expired = max(total − remaining − taken, zero)
 `integration` · trigger `api:hrms.hr.doctype.leave_application.leave_application.get_leave_details` · applies to Leave Application · confidence high
 
 Return the per-type allocation mapping with the employee’s resolved approver and a permission-filtered list of unpaid Leave Type names.
-
-**Conditions**
-
-- Return the per-type allocation mapping with the employee’s resolved approver and a permission-filtered list of unpaid Leave Type names.
-
-**Settings**
-
-- Return the per-type allocation mapping with the employee’s resolved approver and a permission-filtered list of unpaid Leave Type names.
 
 **Evidence** [leave_application.py L1045–1052](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1045-L1052) `get_leave_details`
 
@@ -1252,20 +1017,16 @@ Use employee search and department approver query scoped to employee and documen
 
 `defaulting` · trigger `client` · applies to Leave Application · confidence high
 
-On employee, endpoint or posting change refresh the dashboard when employee exists. Request details synchronously at start or posting date with existing application name or null. Replace the custom dashboard and restrict type names to allocated keys plus unpaid names. Employee changes also fetch balance and approver, while type and posting changes fetch balance.
+For a draft Leave Application with an employee, the dashboard is rebuilt on refresh and when the employee, `from_date`, `to_date` or `posting_date` changes. It requests leave details synchronously for `from_date`, or `posting_date` when there is no start, passing the existing application name or null. The old custom section is replaced, and the `leave_type` choices are limited to the allocated types returned plus the leave-without-pay types (`lwps`). An employee change also refreshes the balance and the approver; a leave type or posting date change refreshes the balance.
 
 **Conditions**
 
-- On employee, endpoint or posting change refresh the dashboard when employee exists.
-- Request details synchronously at start or posting date with existing application name or null.
-- Employee changes also fetch balance and approver, while type and posting changes fetch balance.
+- `employee` is filled.
 
-**Steps**
+**Edge cases**
 
-1. On employee, endpoint or posting change refresh the dashboard when employee exists.
-2. Request details synchronously at start or posting date with existing application name or null.
-3. Replace the custom dashboard and restrict type names to allocated keys plus unpaid names.
-4. Employee changes also fetch balance and approver, while type and posting changes fetch balance.
+- The date change handlers rebuild the dashboard without checking the document status.
+- A leave type that is neither allocated nor in `lwps` cannot be picked from the list.
 
 **Evidence** [leave_application.js L49–90](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.js#L49-L90) `<module>`; [leave_application.js L128–142](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.js#L128-L142) `<module>`; [leave_application.js L157–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.js#L157-L169) `<module>`; [leave_application.js L298–301](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.js#L298-L301) `<module>`
 
@@ -1277,26 +1038,15 @@ On employee, endpoint or posting change refresh the dashboard when employee exis
 
 `defaulting` · trigger `client` · applies to Leave Application · confidence high
 
-With both dates and reversed order copy the changed date to the other endpoint and alert. Endpoint edits clear the half date and constrain its picker to populated bounds if half day, then recount. Switching half day on copies equal endpoints or resets the picker, switching off clears the date. Recount on flag or half date edit. Validation repeats equal-date fill or clears for numeric zero and toggles date requirement by integer flag.
+When `from_date` or `to_date` is changed so that the end is before the start, the browser copies the changed date to the other field and shows an alert. Each date change then clears `half_day_date`, limits its date picker to the range when `half_day` is ticked and both dates are filled, and recalculates the day count. Ticking `half_day` sets `half_day_date` to the date when both dates are equal and otherwise prepares the picker; unticking clears it; both recalculate, as does editing `half_day_date`. Before saving, an equal start and end with `half_day` copies the date into `half_day_date`, a `half_day` value of 0 clears it, and the field is made mandatory according to `half_day`.
 
 **Conditions**
 
-- With both dates and reversed order copy the changed date to the other endpoint and alert.
-- Endpoint edits clear the half date and constrain its picker to populated bounds if half day, then recount.
-- Switching half day on copies equal endpoints or resets the picker, switching off clears the date.
-- Recount on flag or half date edit.
-
-**Steps**
-
-1. With both dates and reversed order copy the changed date to the other endpoint and alert.
-2. Endpoint edits clear the half date and constrain its picker to populated bounds if half day, then recount.
-3. Switching half day on copies equal endpoints or resets the picker, switching off clears the date.
-4. Recount on flag or half date edit.
-5. Validation repeats equal-date fill or clears for numeric zero and toggles date requirement by integer flag.
+- The date swap applies only when both `from_date` and `to_date` are filled and the end is before the start.
 
 **Edge cases**
 
-- Validation repeats equal-date fill or clears for numeric zero and toggles date requirement by integer flag.
+- A date edit empties `half_day_date` even when both dates are equal and `half_day` stays ticked; the value is filled again only at validation.
 
 **Evidence** [leave_application.js L40–47](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.js#L40-L47) `<module>`; [leave_application.js L144–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.js#L144-L204) `<module>`
 
@@ -1530,12 +1280,11 @@ On submit refuse a truthy `leaves_allocated` as already granted. Otherwise read 
 
 `state` · trigger `on_submit` · applies to Leave Policy Assignment · confidence high
 
-Disable requested carry for an ineligible type and calculate initial days. Build a schedule only for earned types. When days equal zero for a nonearned type, insert a linked skip comment naming the type ignoring permissions and return null name and zero without creating an allocation.
+For one policy row the system first turns carry forward off when the assignment asks for it but the Leave Type disallows it, computes the initial days ([H-LEAVE-172](/kb/rules/h-leave-2/#h-leave-172)), and builds an earned leave schedule only for earned leave types. When the initial days equal zero and the type is not earned, it creates no allocation: it inserts a Comment on the assignment, ignoring permissions, saying the type was skipped, and returns no allocation name and zero days. Because compensatory types always start at zero, a compensatory type listed in a policy is skipped this way. An earned type with zero initial days still gets an allocation.
 
 **Conditions**
 
-- Build a schedule only for earned types.
-- When days equal zero for a nonearned type, insert a linked skip comment naming the type ignoring permissions and return null name and zero without creating an allocation.
+- Initial days equal zero and `is_earned_leave` is not set.
 
 **Steps**
 
@@ -1545,13 +1294,14 @@ Disable requested carry for an ineligible type and calculate initial days. Build
 
 **Edge cases**
 
-- When days equal zero for a nonearned type, insert a linked skip comment naming the type ignoring permissions and return null name and zero without creating an allocation.
+- Compensatory leave types in a policy never get an allocation from the assignment.
+- Zero days for an earned type do not skip the allocation.
 
 **Porting notes**
 
 - Related rules are [H-LEAVE-172](/kb/rules/h-leave-2/#h-leave-172), [H-LEAVE-178](/kb/rules/h-leave-2/#h-leave-178).
 
-**Evidence** [leave_policy_assignment.py L114–143](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L114-L143) `LeavePolicyAssignment.create_leave_allocation`
+**Evidence** [leave_policy_assignment.py L114–143](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L114-L143) `LeavePolicyAssignment.create_leave_allocation`; [leave_policy_assignment.py L167–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L167-L169) `LeavePolicyAssignment.get_new_leaves`
 
 **Tests cited** `TestLeavePolicyAssignment.test_skip_zero_allocation_leaves`, `TestLeaveAllocation.test_absence_of_earned_leave_schedule_for_non_earned_leave_types`
 
@@ -1563,7 +1313,7 @@ Disable requested carry for an ineligible type and calculate initial days. Build
 
 `state` · trigger `on_submit` · applies to Leave Policy Assignment · confidence high
 
-For a retained row create an employee and type allocation over effective dates with computed new days, assignment and policy links, carry flag and schedule. Set `leave_period` only for the literal basis Leave Policy, otherwise blank. Save ignoring permissions then submit and return name and initial days.
+For a retained policy row the system creates a Leave Allocation for the employee and leave type from `effective_from` to `effective_to` with the computed initial days, the carry forward choice, the links to the assignment and the policy and the earned leave schedule. `leave_period` is copied from the assignment only when `assignment_based_on` equals Leave Policy, otherwise it is left blank. The allocation is saved ignoring permissions and then submitted, and its name and the initial days are returned. Any refusal raised by the allocation's own checks aborts the assignment submission.
 
 **Conditions**
 
@@ -1578,13 +1328,17 @@ For a retained row create an employee and type allocation over effective dates w
 
 **Edge cases**
 
-- Set `leave_period` only for the literal basis Leave Policy, otherwise blank.
+- The selectable values of `assignment_based_on` are blank, Leave Period and Joining Date, so the Leave Policy comparison never matches and allocations created from an assignment carry no leave period, even for period based assignments.
 
 **Porting notes**
 
-- The basis comparison differs from the period selection value.
+- The basis comparison differs from every selectable value; decide deliberately whether to copy the leave period.
 
-**Evidence** [leave_policy_assignment.py L145–160](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L145-L160) `LeavePolicyAssignment.create_leave_allocation`
+**Open questions**
+
+- Whether the blank `leave_period` is intended cannot be established from the code.
+
+**Evidence** [leave_policy_assignment.py L145–160](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L145-L160) `LeavePolicyAssignment.create_leave_allocation`; [leave_policy_assignment.json L50–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.json#L50-L55) `<module>`
 
 **Tests cited** `TestLeavePolicyAssignment.test_grant_leaves`, `TestLeavePolicyAssignment.test_half_yearly_earned_leave_schedule_based_on_joining_date`
 
@@ -1917,7 +1671,12 @@ While expected date is at most effective end, append a regular instalment only a
 
 **Edge cases**
 
-- Otherwise advance the expected date by the step months and recompute its allocation day with original joining and anchor.
+- The lower bound test is inclusive. With allocation on the last day, when the assignment is granted exactly on a period's last day with nonzero initial days, the initial days already include that period ([H-LEAVE-176](/kb/rules/h-leave-2/#h-leave-176)) and the loop can also add an unallocated, unattempted row dated the same day, because that day is not before the lower bound and is not strictly before today.
+- Dates earlier than the lower bound are skipped entirely and produce no row.
+
+**Open questions**
+
+- Whether the scheduler then grants the same period a second time depends on the run order of the daily job and on the annual cap ([H-LEAVE-182](/kb/rules/h-leave-2/#h-leave-182)).
 
 **Evidence** [leave_policy_assignment.py L339–359](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L339-L359) `LeavePolicyAssignment.get_earned_leave_schedule`
 
@@ -1931,7 +1690,7 @@ While expected date is at most effective end, append a regular instalment only a
 
 `state` · trigger `on_submit` · applies to Leave Policy Assignment · confidence high
 
-If effective start precedes joining, overwrite the first schedule quantity with the prorated joining subperiod amount, even for an already allocated row. Then cap only for truthy annual entitlement and nonyearly frequency. Return the schedule.
+After the loop, if `effective_from` is earlier than the joining date, the system overwrites the number of days of the first schedule row with the prorated amount of the joining subperiod, whatever that row holds, including an already allocated opening row. It then caps the schedule ([H-LEAVE-182](/kb/rules/h-leave-2/#h-leave-182)) only when the annual allocation is nonzero and the frequency is not Yearly, and returns it.
 
 **Conditions**
 
@@ -1944,10 +1703,14 @@ If effective start precedes joining, overwrite the first schedule quantity with 
 2. Then cap only for truthy annual entitlement and nonyearly frequency.
 3. Return the schedule.
 
+**Edge cases**
+
+- When the opening row holds several elapsed periods, it is overwritten with a single prorated subperiod amount, so the schedule then shows fewer days than were actually granted and the cap counts the smaller figure.
+- When the schedule is empty there is no first row to overwrite, so the write fails and the assignment submission is aborted.
+
 **Porting notes**
 
-- An empty schedule has no first row for this write.
-- Related rules are [H-LEAVE-182](/kb/rules/h-leave-2/#h-leave-182).
+- Related rules are [H-LEAVE-179](/kb/rules/h-leave-2/#h-leave-179) and [H-LEAVE-182](/kb/rules/h-leave-2/#h-leave-182).
 
 **Evidence** [leave_policy_assignment.py L360–379](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L360-L379) `LeavePolicyAssignment.get_earned_leave_schedule`
 
@@ -2059,23 +1822,20 @@ On POST decode string employee lists and data as JSON. For each employee create 
 
 `defaulting` · trigger `client` · applies to Leave Policy Assignment · confidence high
 
-On load ignore ledger cascade cancellation and restrict policies to submitted and periods to active within company. On basis or populated period change load linked period dates for period basis or employee joining date plus twelve months for joining basis with employee, then refresh. Clearing basis blanks both dates. List bulk action opens Leave Control Panel.
+On a Leave Policy Assignment the browser offers only submitted leave policies and active leave periods of the form's company, and keeps Leave Ledger Entry out of cancel-all. Choosing `assignment_based_on`, or a non-empty `leave_period`, sets the effective dates: for Leave Period they are the period's `from_date` and `to_date`; for Joining Date with an employee they are the employee's `date_of_joining` and twelve months after it. Clearing the basis blanks both dates. The list view has a button that opens Leave Control Panel.
 
 **Conditions**
 
-- On load ignore ledger cascade cancellation and restrict policies to submitted and periods to active within company.
-- On basis or populated period change load linked period dates for period basis or employee joining date plus twelve months for joining basis with employee, then refresh.
+- The period dates need `leave_period`; the joining dates need `employee`.
 
-**Steps**
+**Edge cases**
 
-1. On load ignore ledger cascade cancellation and restrict policies to submitted and periods to active within company.
-2. On basis or populated period change load linked period dates for period basis or employee joining date plus twelve months for joining basis with employee, then refresh.
-3. Clearing basis blanks both dates.
-4. List bulk action opens Leave Control Panel.
+- Changing `employee` afterwards does not recalculate the dates.
+- No day is subtracted from the joining-date end, unlike the Leave Period end default.
 
 **Formula**
 
-joining end = joining date + 12 months
+Joining Date basis: effective_to = add_months(date_of_joining, 12)
 
 **Evidence** [leave_policy_assignment.js L1–72](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.js#L1-L72) `<module>`; [leave_policy_assignment_list.js L1–7](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment_list.js#L1-L7) `<module>`
 
@@ -2087,23 +1847,19 @@ joining end = joining date + 12 months
 
 `validation` · trigger `api:hrms.hr.doctype.leave_control_panel.leave_control_panel.LeaveControlPanel.allocate_leave` · applies to Leave Control Panel · confidence high
 
-For POST require `leave_period` for period dates, only `to_date` for joining dates or both endpoints otherwise. Additionally require `leave_policy` in policy mode or `leave_type` and `no_of_days` otherwise. Validate fields, dates and employees, then invoke policy assignment or direct grants accordingly.
+The bulk allocation method (POST) first requires `leave_period` for period-based dates, `to_date` for joining-date based, or `from_date` and `to_date` otherwise, plus `leave_policy` in policy mode or `leave_type` and `no_of_days` otherwise; the shared bulk check ([H-LEAVE-187](/kb/rules/h-leave-2/#h-leave-187)) refuses a missing one, a bad date order or an empty employee list. It then creates policy assignments ([H-LEAVE-190](/kb/rules/h-leave-2/#h-leave-190)) or direct allocations ([H-LEAVE-189](/kb/rules/h-leave-2/#h-leave-189)).
 
-**Conditions**
+**Refused when**
 
-- For POST require `leave_period` for period dates, only `to_date` for joining dates or both endpoints otherwise.
-- Additionally require `leave_policy` in policy mode or `leave_type` and `no_of_days` otherwise.
-
-**Edge cases**
-
-- For POST require `leave_period` for period dates, only `to_date` for joining dates or both endpoints otherwise.
-- Additionally require `leave_policy` in policy mode or `leave_type` and `no_of_days` otherwise.
+- A required panel field is empty, or zero for `no_of_days`: refused, naming the field.
+- No employee selected: refused.
+- From and to dates both filled and out of order: refused.
 
 **Porting notes**
 
 - Related rules are [H-LEAVE-187](/kb/rules/h-leave-2/#h-leave-187), [H-LEAVE-189](/kb/rules/h-leave-2/#h-leave-189), [H-LEAVE-190](/kb/rules/h-leave-2/#h-leave-190).
 
-**Evidence** [leave_control_panel.py L15–28](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L15-L28) `LeaveControlPanel.validate_fields`; [leave_control_panel.py L30–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L30-L35) `LeaveControlPanel.allocate_leave`
+**Evidence** [leave_control_panel.py L15–28](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L15-L28) `LeaveControlPanel.validate_fields`; [leave_control_panel.py L30–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L30-L35) `LeaveControlPanel.allocate_leave`; [utils.py L979–991](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L979-L991) `validate_bulk_tool_fields`
 
 **Tests cited** `TestLeaveControlPanel.test_allocation_based_on_leave_type`, `TestLeaveControlPanel.test_allocation_based_on_leave_policy_assignment`, `TestLeaveControlPanel.test_allocation_based_on_joining_date`
 
@@ -2113,7 +1869,7 @@ For POST require `leave_period` for period dates, only `to_date` for joining dat
 
 ### H-LEAVE-187 · Bulk prerequisites
 
-`validation` · trigger `called-by:validate_fields` · applies to Leave Control Panel · confidence high
+`validation` · trigger `called-by:LeaveControlPanel.validate_fields; called-by:ShiftAssignmentTool.bulk_assign; called-by:BulkSalaryStructureAssignment.bulk_assign_structure` · applies to Leave Control Panel, Shift Assignment Tool, Bulk Salary Structure Assignment · confidence high
 
 Reject the first falsy required field by label, including numeric zero. If both named dates are populated reject end before start, identifying both fields and child row where applicable. Finally reject an empty selection and request at least one employee.
 
@@ -2133,8 +1889,9 @@ Reject the first falsy required field by label, including numeric zero. If both 
 
 - Reject the first falsy required field by label, including numeric zero.
 - Finally reject an empty selection and request at least one employee.
+- The date order check runs only when the caller names date fields and both hold values; Bulk Salary Structure Assignment names none.
 
-**Evidence** [utils.py L979–991](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L979-L991) `validate_bulk_tool_fields`; [document.py L2272–2296](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2296) `<module>`
+**Evidence** [utils.py L979–991](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L979-L991) `validate_bulk_tool_fields`; [document.py L2272–2296](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2272-L2296) `<module>`; [leave_control_panel.py L28–28](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L28-L28) `LeaveControlPanel.validate_fields`; [shift_assignment_tool.py L193–193](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment_tool/shift_assignment_tool.py#L193-L193) `ShiftAssignmentTool.bulk_assign`; [bulk_salary_structure_assignment.py L67–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/bulk_salary_structure_assignment/bulk_salary_structure_assignment.py#L67-L67) `BulkSalaryStructureAssignment.bulk_assign_structure`
 
 ---
 
@@ -2329,21 +2086,16 @@ Return one active period name ordered by descending start date for the panel com
 
 `defaulting` · trigger `client` · applies to Leave Control Panel · confidence high
 
-Set employee filters and restrict policies to submitted and periods to active. When latest period lookup resolves, select period mode and that period, start today, clear end and type, set days zero, carry and policy mode on, retain preset policy or null and company. Refresh disables ordinary saving, retrieves employees, activates bulk action and subscribes to both completion events.
+When Leave Control Panel is set up, the browser limits the policy choices to submitted policies and the period choices to active ones, and builds the employee filter. When the latest leave period has been looked up, it sets `dates_based_on` to Leave Period, `from_date` to today, `to_date` to empty, that `leave_period`, `carry_forward` 1, `allocate_based_on_leave_policy` 1, an empty `leave_type`, `no_of_days` 0 and the preset `leave_policy` if there is one. Each refresh disables normal saving, reloads the employees, installs the allocate action and subscribes to the two bulk completion events.
 
 **Conditions**
 
-- When latest period lookup resolves, select period mode and that period, start today, clear end and type, set days zero, carry and policy mode on, retain preset policy or null and company.
-
-**Steps**
-
-1. Set employee filters and restrict policies to submitted and periods to active.
-2. When latest period lookup resolves, select period mode and that period, start today, clear end and type, set days zero, carry and policy mode on, retain preset policy or null and company.
-3. Refresh disables ordinary saving, retrieves employees, activates bulk action and subscribes to both completion events.
+- The preset values are applied when the latest leave period lookup returns.
 
 **Edge cases**
 
-- When latest period lookup resolves, select period mode and that period, start today, clear end and type, set days zero, carry and policy mode on, retain preset policy or null and company.
+- Because the basis is Leave Period, the date handler of [H-LEAVE-195](/kb/rules/h-leave-2/#h-leave-195) then replaces the dates with the period's bounds, or clears both when no period was found.
+- A policy preset by the caller is kept; the company is left as it was.
 
 **Evidence** [leave_control_panel.js L4–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.js#L4-L26) `<module>`; [leave_control_panel.js L116–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.js#L116-L134) `<module>`; [leave_control_panel.js L180–195](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.js#L180-L195) `<module>`
 
@@ -2382,31 +2134,28 @@ Refresh candidates on company, employment type, branch, department, designation,
 
 ### H-LEAVE-196 · Confirm bulk action
 
-`automation` · trigger `client` · applies to Leave Control Panel · confidence high
+`automation` · trigger `client` · applies to Leave Control Panel · confidence medium
 
-Collect employee identifiers at checked row indexes, run mandatory checks and request confirmation with count. On confirmation freeze during allocation. Skip refresh for a truthy failed result without success, otherwise refresh.
+The allocate action collects the employees of the ticked table rows, runs the browser prerequisites ([H-LEAVE-287](/kb/rules/h-leave-3/#h-leave-287)) and asks for confirmation with the number selected. On confirmation it calls `allocate_leave` with those employees while the screen is frozen. The response handler reads `r.message.failed` and `r.message.success` to decide whether to skip the form refresh. The server method passes on what the two creation functions return, and those only publish a completion event and return nothing, so there is no `message` to read.
 
 **Conditions**
 
-- Collect employee identifiers at checked row indexes, run mandatory checks and request confirmation with count.
-- On confirmation freeze during allocation.
-- Skip refresh for a truthy failed result without success, otherwise refresh.
-
-**Steps**
-
-1. Collect employee identifiers at checked row indexes, run mandatory checks and request confirmation with count.
-2. On confirmation freeze during allocation.
-3. Skip refresh for a truthy failed result without success, otherwise refresh.
+- The user confirms the dialogue.
 
 **Edge cases**
 
-- Skip refresh for a truthy failed result without success, otherwise refresh.
+- As written, reading a property of the missing `message` fails in the browser, so this handler does not perform the refresh; the form is refreshed by the completion event handler of [H-LEAVE-389](/kb/rules/h-leave-4/#h-leave-389) when `success` is present.
+- The server reports failures under `failure`, not under `failed`.
 
 **Porting notes**
 
 - The callback expects a result object but the batch handlers publish events without returning one.
 
-**Evidence** [leave_control_panel.js L197–233](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.js#L197-L233) `<module>`
+**Open questions**
+
+- The browser failure in the response handler is inferred from the code and was not observed by running it.
+
+**Evidence** [leave_control_panel.js L197–233](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.js#L197-L233) `<module>`; [leave_control_panel.py L30–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L30-L35) `LeaveControlPanel.allocate_leave`; [leave_control_panel.py L65–71](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L65-L71) `LeaveControlPanel.create_leave_allocations`; [leave_control_panel.py L106–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L106-L112) `LeaveControlPanel.create_leave_policy_assignments`
 
 ---
 
@@ -2414,16 +2163,13 @@ Collect employee identifiers at checked row indexes, run mandatory checks and re
 
 ### H-LEAVE-197 · Periodic earned amount
 
-`calculation` · trigger `api:hrms.hr.utils.get_monthly_earned_leave` · applies to Leave Allocation, Earned Leave Schedule · confidence high
+`calculation` · trigger `api:hrms.hr.utils.get_monthly_earned_leave; called-by:calculate_upcoming_earned_leave; called-by:get_earned_leave_schedule; called-by:calculate_leaves_for_passed_period; called-by:LeaveAllocation.get_monthly_earned_leave` · applies to Leave Allocation, Earned Leave Schedule · confidence high
 
 For falsy annual days return zero. Otherwise divide floating days by 1 yearly, 2 half-yearly, 4 quarterly or 12 monthly. With `pro_rated` true by default, derive current subperiod from `current_date` override or today only if both endpoints are missing. Apply earned joining proration with the chosen dates then increment rounding. Without proration still apply increment rounding. Supplying only one endpoint bypasses automatic interval selection. An unrecognized frequency with nonzero annual days fails the divisor lookup.
 
 **Conditions**
 
-- Otherwise divide floating days by 1 yearly, 2 half-yearly, 4 quarterly or 12 monthly.
-- With `pro_rated` true by default, derive current subperiod from `current_date` override or today only if both endpoints are missing.
-- Apply earned joining proration with the chosen dates then increment rounding.
-- Without proration still apply increment rounding.
+- The annual days value is truthy; otherwise zero is returned.
 
 **Steps**
 
@@ -2436,11 +2182,10 @@ For falsy annual days return zero. Otherwise divide floating days by 1 yearly, 2
 
 **Edge cases**
 
-- For falsy annual days return zero.
-- Otherwise divide floating days by 1 yearly, 2 half-yearly, 4 quarterly or 12 monthly.
-- With `pro_rated` true by default, derive current subperiod from `current_date` override or today only if both endpoints are missing.
-- Without proration still apply increment rounding.
-- Supplying only one endpoint bypasses automatic interval selection. An unrecognized frequency with nonzero annual days fails the divisor lookup.
+- Zero or missing annual days return zero with no proration or rounding.
+- The automatically derived interval passes no effective start, so half years are calendar semesters.
+- The method is externally callable and performs no permission check of its own.
+- Supplying only one of the two interval dates bypasses the automatic derivation.
 
 **Porting notes**
 
@@ -2492,21 +2237,15 @@ days = round(`earned_leaves` × factor) / factor
 
 `calculation` · trigger `called-by:get_monthly_earned_leave / get_earned_leave_schedule / calculate_leaves_for_passed_period` · applies to Leave Allocation, Earned Leave Schedule · confidence high
 
-Return first and last date of the containing month, quarter or year for those frequencies. Half-Yearly with effective start uses anchored periods, otherwise use year start through year end shifted back six months for months through June and year start plus six months through year end otherwise. Unknown frequency returns null.
+For a date and a frequency the system returns the first and last day of the containing calendar month, quarter or year for Monthly, Quarterly and Yearly. For Half-Yearly with an effective start it returns the half year counted from that start ([H-LEAVE-200](/kb/rules/h-leave-2/#h-leave-200)). For Half-Yearly without one it returns the calendar semester: for months up to June, from the start of the year to six months before its end; for later months, from six months after the start of the year to its end. An unknown frequency returns nothing.
 
 **Conditions**
 
-- Half-Yearly with effective start uses anchored periods, otherwise use year start through year end shifted back six months for months through June and year start plus six months through year end otherwise.
-
-**Steps**
-
-1. Return first and last date of the containing month, quarter or year for those frequencies.
-2. Half-Yearly with effective start uses anchored periods, otherwise use year start through year end shifted back six months for months through June and year start plus six months through year end otherwise.
-3. Unknown frequency returns null.
+- The anchored form applies only when the frequency is Half-Yearly and an effective start is supplied.
 
 **Edge cases**
 
-- Half-Yearly with effective start uses anchored periods, otherwise use year start through year end shifted back six months for months through June and year start plus six months through year end otherwise.
+- The fallback for half years is the calendar semester.
 
 **Formula**
 
@@ -2643,10 +2382,11 @@ For each eligible grant use `current_date` override or today. With schedule rows
 
 **Edge cases**
 
-- With schedule rows fetch one unattempted row for parent and that exact date, defaulting to absent date and quantity.
-- Otherwise fetch joining date, calculate expected day without effective anchor and calculate the prorated instalment using policy annual days, frequency and rounding.
-- Skip missing dates or any unequal to today without catch-up.
-- The unscheduled path reads annual entitlement again during calculation. The scheduled path has no separate allocation flag filter.
+- A day that the job did not run on is never caught up.
+- With an earned leave schedule, only a row with `attempted` 0 is picked, so a second run on the same day credits nothing.
+- Without a schedule nothing records that today's credit was made, so a second run on the same day would credit it again, limited only by the annual and type ceilings.
+- When a schedule exists but has no unattempted row dated today, the allocation is skipped.
+- The unscheduled half yearly path uses calendar semesters, not semesters counted from the allocation start.
 
 **Porting notes**
 
@@ -2678,12 +2418,18 @@ Only for a matching date attempt the earned update. Catch exceptions from that u
 3. After all loops send one email if any failed.
 4. Earlier selection errors lie outside the handler.
 
+**Edge cases**
+
+- An error for one allocation does not stop the others.
+- No savepoint or rollback is used: a failure after the total was already increased (for example while posting the ledger row) leaves that write in place while the schedule row is marked failed, so a later retry could add the days again.
+
 **Porting notes**
 
 - No explicit per-allocation savepoint surrounds these writes.
 - Related rules are [H-LEAVE-205](/kb/rules/h-leave-2/#h-leave-205), [H-LEAVE-206](/kb/rules/h-leave-2/#h-leave-206), [H-LEAVE-207](/kb/rules/h-leave-2/#h-leave-207), [H-LEAVE-208](/kb/rules/h-leave-2/#h-leave-208), [H-LEAVE-209](/kb/rules/h-leave-2/#h-leave-209), [H-LEAVE-210](/kb/rules/h-leave-2/#h-leave-210).
+- A re-implementation should make the total, the ledger row and the schedule update atomic per allocation.
 
-**Evidence** [utils.py L407–417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L407-L417) `allocate_earned_leaves`; [hooks.py L279–282](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L279-L282) `<module>`
+**Evidence** [utils.py L407–417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L407-L417) `allocate_earned_leaves`; [hooks.py L279–282](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L279-L282) `<module>`; [utils.py L471–477](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L471-L477) `update_previous_leave_allocation`
 
 **Tests cited** `TestLeaveAllocation.test_error_logging_failed_allocations`, `TestLeaveAllocation.test_send_email_for_failed_allocations`
 
@@ -2710,7 +2456,9 @@ Reload the grant and round annual entitlement at total field precision. Only for
 
 **Edge cases**
 
-- Only for positive nonyearly credits, subtract existing noncarry ledger count from rounded annual quantity, floor at zero and limit the credit to this remainder.
+- The existing count is the sum of submitted, noncarried Leave Allocation ledger rows of this allocation for its employee, company and leave type, so a noncarried expiry row lowers it.
+- When the policy has no row for the leave type the annual figure rounds to zero and a nonyearly positive credit is cut to zero.
+- Yearly frequency and nonpositive credits bypass this cap.
 
 **Porting notes**
 
@@ -2720,7 +2468,7 @@ Reload the grant and round annual entitlement at total field precision. Only for
 
 allowed = min(request, max(rounded annual − existing count, 0))
 
-**Evidence** [utils.py L447–456](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L447-L456) `update_previous_leave_allocation`; [leave_allocation.py L435–456](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L435-L456) `LeaveAllocation.retry_failed_allocations`; [utils.py L407–417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L407-L417) `allocate_earned_leaves`
+**Evidence** [utils.py L447–456](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L447-L456) `update_previous_leave_allocation`; [leave_allocation.py L435–456](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L435-L456) `LeaveAllocation.retry_failed_allocations`; [utils.py L407–417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L407-L417) `allocate_earned_leaves`; [leave_allocation.py L120–135](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L120-L135) `LeaveAllocation.get_existing_leave_count`
 
 **Tests cited** `TestLeaveAllocation.test_overallocation_when_annual_allocation_is_not_divisible`, `TestLeaveAllocation.test_overallocation_without_earned_leave_schedule`, `TestLeaveAllocation.test_existing_schedule_completes_without_quota_failure`, `TestLeaveAllocation.test_legacy_allocation_without_schedule_completes_without_quota_failure`, `TestLeaveAllocation.test_retry_failed_allocation_credits_remaining_annual_quota`
 
@@ -2764,7 +2512,7 @@ room = `max_leaves_allowed` − `total_leaves_allocated`
 
 ### H-LEAVE-207 · Incremental posting
 
-`posting` · trigger `called-by:allocate_earned_leaves / LeaveAllocation.retry_failed_allocations` · applies to Leave Allocation, Earned Leave Schedule · confidence high
+`posting` · trigger `called-by:allocate_earned_leaves; called-by:LeaveAllocation.retry_failed_allocations; the shared posting helper is also called-by:LeaveAllocation.allocate_leaves_manually and CompensatoryLeaveRequest on_submit and on_cancel` · applies to Leave Allocation, Earned Leave Schedule · confidence high
 
 Only for nonzero earned days increase stored total without modifying timestamp and post that increment. The shared additional posting routine sets in-memory new days to the signed increment, start to its effective date and unused to zero, then posts noncarry days through the original end. It does not itself persist those temporary fields.
 
@@ -2790,7 +2538,7 @@ Only for nonzero earned days increase stored total without modifying timestamp a
 |---|---|---|---|---|
 | leave | Employee entitlement consumed or expired | Employee entitlement granted or restored | Signed increment days | Removal follows the allocation transaction. |
 
-**Evidence** [utils.py L471–477](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L471-L477) `update_previous_leave_allocation`; [utils.py L634–639](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L634-L639) `create_additional_leave_ledger_entry`; [leave_allocation.py L321–327](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L321-L327) `LeaveAllocation.create_leave_ledger_entry`; [leave_allocation.py L435–456](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L435-L456) `LeaveAllocation.retry_failed_allocations`; [utils.py L407–417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L407-L417) `allocate_earned_leaves`
+**Evidence** [utils.py L471–477](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L471-L477) `update_previous_leave_allocation`; [utils.py L634–639](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L634-L639) `create_additional_leave_ledger_entry`; [leave_allocation.py L321–327](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L321-L327) `LeaveAllocation.create_leave_ledger_entry`; [leave_allocation.py L435–456](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L435-L456) `LeaveAllocation.retry_failed_allocations`; [utils.py L407–417](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L407-L417) `allocate_earned_leaves`; [leave_allocation.py L361–364](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L361-L364) `LeaveAllocation.allocate_leaves_manually`; [compensatory_leave_request.py L90–90](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L90-L90) `CompensatoryLeaveRequest.on_submit`; [compensatory_leave_request.py L122–124](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L122-L124) `CompensatoryLeaveRequest.on_cancel`
 
 **Tests cited** `TestLeaveAllocation.test_earned_leave_allocation`, `TestLeaveAllocation.test_retry_failed_allocation_credits_remaining_annual_quota`, `TestLeaveAllocation.test_allocate_leaves_manually`
 
@@ -2844,9 +2592,11 @@ Log the exception for Leave Allocation. For all rows of that allocation on parse
 
 **Edge cases**
 
-- Leave other flags unchanged.
+- Other schedule flags, including `is_allocated`, are left unchanged.
+- An allocation without a schedule row for the date records nothing on the allocation; only the error log and the failure email show it.
+- A row marked attempted is not picked again by the scheduled job.
 
-**Evidence** [utils.py L495–505](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L495-L505) `log_allocation_error`
+**Evidence** [utils.py L495–505](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L495-L505) `log_allocation_error`; [utils.py L421–425](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L421-L425) `get_upcoming_earned_leave_from_schedule`; [utils.py L485–488](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L485-L488) `update_previous_leave_allocation`
 
 **Tests cited** `TestLeaveAllocation.test_error_logging_failed_allocations`
 
@@ -2903,6 +2653,11 @@ Only with HR Settings `auto_leave_encashment` enabled, default off, collect all 
 
 - Only with HR Settings `auto_leave_encashment` enabled, default off, collect all Leave Type names permitting encashment.
 
+**Edge cases**
+
+- Only allocations that ended exactly yesterday are selected, so a day on which the job does not run is never caught up.
+- No document status filter is applied, so draft and cancelled allocations ending yesterday are passed on as well.
+
 **Porting notes**
 
 - Related rules are [H-LEAVE-212](/kb/rules/h-leave-2/#h-leave-212).
@@ -2915,9 +2670,9 @@ Only with HR Settings `auto_leave_encashment` enabled, default off, collect all 
 
 ### H-LEAVE-212 · Expiry drafts
 
-`state` · trigger `called-by:generate_leave_encashment` · applies to Leave Encashment · confidence high
+`state` · trigger `called-by:generate_leave_encashment` · applies to Leave Encashment · confidence medium
 
-For each supplied allocation skip missing employee or end and cases without a submitted employee salary assignment starting by allocation end, latest start first limited to one. Otherwise insert an encashment draft ignoring permissions with period, employee, type and end as encashment date. Do not submit.
+For each allocation handed over, the system looks up the employee's salary structure as of the allocation end (the latest submitted Salary Structure Assignment starting on or before it). Without a match, including when the employee or end date is missing, the allocation is skipped. Otherwise it inserts a Leave Encashment, ignoring permissions, with the allocation's leave period, employee, leave type and its end date as `encashment_date`, and leaves it as a draft. The insert runs the encashment's own validation, and there is no per-allocation error handling.
 
 **Conditions**
 
@@ -2926,16 +2681,20 @@ For each supplied allocation skip missing employee or end and cases without a su
 
 **Steps**
 
-1. For each supplied allocation skip missing employee or end and cases without a submitted employee salary assignment starting by allocation end, latest start first limited to one.
-2. Otherwise insert an encashment draft ignoring permissions with period, employee, type and end as encashment date.
-3. Do not submit.
+1. Find the salary structure; skip when none.
+2. Insert the draft.
 
 **Edge cases**
 
-- For each supplied allocation skip missing employee or end and cases without a submitted employee salary assignment starting by allocation end, latest start first limited to one.
-- Otherwise insert an encashment draft ignoring permissions with period, employee, type and end as encashment date.
+- A failure while inserting one encashment (for example a validation refusal) stops the remaining allocations of the run.
+- `leave_period` is a required field of Leave Encashment, while allocations created from a policy assignment are left without one ([H-LEAVE-171](/kb/rules/h-leave-2/#h-leave-171)); for such an allocation the insert would be expected to fail the required field check.
 
-**Evidence** [leave_encashment.py L338–352](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L338-L352) `create_leave_encashment`; [salary_structure_assignment.py L554–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L554-L571) `get_assigned_salary_structure`
+**Open questions**
+
+- The draft is built without `currency`, a required field; whether the framework fills it from defaults depends on site settings.
+- The effect of a blank leave period on the automatic job is inferred from the field definition and was not observed in a test.
+
+**Evidence** [leave_encashment.py L338–352](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L338-L352) `create_leave_encashment`; [salary_structure_assignment.py L554–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L554-L571) `get_assigned_salary_structure`; [leave_encashment.json L45–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L45-L51) `<module>`; [leave_policy_assignment.py L152–152](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_policy_assignment/leave_policy_assignment.py#L152-L152) `LeavePolicyAssignment.create_leave_allocation`; [leave_encashment.json L142–149](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L142-L149) `<module>`
 
 ---
 
@@ -2945,32 +2704,17 @@ For each supplied allocation skip missing employee or end and cases without a su
 
 `defaulting` · trigger `validate` · applies to Leave Encashment · confidence high
 
-Fill name, check activity and default missing `encashment_date` to today. Calculate leave details and set status. Unless `pay_via_payment_entry` is enabled, resolve the salary structure again.
-
-**Conditions**
-
-- Fill name, check activity and default missing `encashment_date` to today.
-- Unless `pay_via_payment_entry` is enabled, resolve the salary structure again.
-
-**Steps**
-
-1. Fill name, check activity and default missing `encashment_date` to today.
-2. Calculate leave details and set status.
-3. Unless `pay_via_payment_entry` is enabled, resolve the salary structure again.
+Validation of a Leave Encashment fills a missing employee name, refuses an inactive employee, defaults an empty `encashment_date` to today, computes balance, days and amount ([H-LEAVE-214](/kb/rules/h-leave-2/#h-leave-214)) and sets the status ([H-LEAVE-226](/kb/rules/h-leave-2/#h-leave-226)). Then, only when `pay_via_payment_entry` is off, it resolves the salary structure again. The amount step itself already needs a salary structure, so one is required in both payment modes.
 
 **Settings**
 
-- Unless `pay_via_payment_entry` is enabled, resolve the salary structure again.
-
-**Edge cases**
-
-- Fill name, check activity and default missing `encashment_date` to today.
+- `pay_via_payment_entry` only skips the second structure lookup.
 
 **Porting notes**
 
 - Related rules are [H-LEAVE-254](/kb/rules/h-leave-3/#h-leave-254), [H-LEAVE-275](/kb/rules/h-leave-3/#h-leave-275), [H-LEAVE-214](/kb/rules/h-leave-2/#h-leave-214), [H-LEAVE-226](/kb/rules/h-leave-2/#h-leave-226), [H-LEAVE-215](/kb/rules/h-leave-2/#h-leave-215).
 
-**Evidence** [leave_encashment.py L22–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L22-L30) `LeaveEncashment.validate`
+**Evidence** [leave_encashment.py L22–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L22-L30) `LeaveEncashment.validate`; [leave_encashment.py L180–182](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L180-L182) `LeaveEncashment.set_encashment_amount`
 
 ---
 
@@ -2978,7 +2722,7 @@ Fill name, check activity and default missing `encashment_date` to today. Calcul
 
 ### H-LEAVE-214 · Encashment preview
 
-`integration` · trigger `api:hrms.hr.doctype.leave_encashment.leave_encashment.LeaveEncashment.get_leave_details_for_encashment` · applies to Leave Encashment · confidence high
+`integration` · trigger `api:get_leave_details_for_encashment (client form); called-by:validate` · applies to Leave Encashment · confidence high
 
 Populate balance and allocation first, then actual encashable days, chosen days and finally the amount on the calling document.
 
@@ -2990,7 +2734,7 @@ Populate balance and allocation first, then actual encashable days, chosen days 
 
 - Related rules are [H-LEAVE-216](/kb/rules/h-leave-2/#h-leave-216), [H-LEAVE-217](/kb/rules/h-leave-2/#h-leave-217), [H-LEAVE-218](/kb/rules/h-leave-2/#h-leave-218), [H-LEAVE-219](/kb/rules/h-leave-2/#h-leave-219), [H-LEAVE-220](/kb/rules/h-leave-2/#h-leave-220).
 
-**Evidence** [leave_encashment.py L79–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L79-L83) `LeaveEncashment.get_leave_details_for_encashment`
+**Evidence** [leave_encashment.py L79–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L79-L83) `LeaveEncashment.get_leave_details_for_encashment`; [leave_encashment.js L105–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L105-L115) `<module>`
 
 **Tests cited** `TestLeaveEncashment.test_leave_balance_value_and_amount`
 
@@ -3002,13 +2746,7 @@ Populate balance and allocation first, then actual encashable days, chosen days 
 
 `validation` · trigger `called-by:set_encashment_amount / validate` · applies to Leave Encashment · confidence high
 
-When amount calculation lacks a cached structure attribute, look up the latest submitted employee salary assignment starting by encashment date, descending by start with limit one. Missing employee or date yields no result. Reject if unresolved, identifying employee and date. A cached attribute bypasses the amount routine’s lookup even if empty.
-
-**Conditions**
-
-- When amount calculation lacks a cached structure attribute, look up the latest submitted employee salary assignment starting by encashment date, descending by start with limit one.
-- Missing employee or date yields no result.
-- Reject if unresolved, identifying employee and date.
+The salary structure is the one of the latest submitted Salary Structure Assignment of the employee with `from_date` on or before the encashment date; an empty employee or date gives none. When none is found the encashment is refused. The amount step looks it up only if not already cached on the document; validation looks it up again when `pay_via_payment_entry` is off.
 
 **Refused when**
 
@@ -3016,10 +2754,9 @@ When amount calculation lacks a cached structure attribute, look up the latest s
 
 **Edge cases**
 
-- Missing employee or date yields no result.
-- A cached attribute bypasses the amount routine’s lookup even if empty.
+- The amount step requires a structure even for payment through a payment entry.
 
-**Evidence** [leave_encashment.py L32–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L32-L39) `LeaveEncashment.set_salary_structure`; [salary_structure_assignment.py L554–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L554-L571) `get_assigned_salary_structure`; [leave_encashment.py L180–182](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L180-L182) `LeaveEncashment.set_encashment_amount`
+**Evidence** [leave_encashment.py L32–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L32-L39) `LeaveEncashment.set_salary_structure`; [salary_structure_assignment.py L554–571](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L554-L571) `get_assigned_salary_structure`; [leave_encashment.py L180–182](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L180-L182) `LeaveEncashment.set_encashment_amount`; [leave_encashment.py L29–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L29-L30) `LeaveEncashment.validate`
 
 **Tests cited** `TestLeaveEncashment.test_leave_encashment_based_on_salary_structure_assignment`
 
@@ -3031,19 +2768,7 @@ When amount calculation lacks a cached structure attribute, look up the latest s
 
 `calculation` · trigger `called-by:get_leave_details_for_encashment` · applies to Leave Encashment · confidence high
 
-Find the first submitted employee and type grant covering `encashment_date` or today inclusively without explicit order. If missing, refuse for absent allocation naming employee and type. Otherwise link it and subtract transferred-out days from total then add signed usage from grant start through encashment date.
-
-**Conditions**
-
-- Find the first submitted employee and type grant covering `encashment_date` or today inclusively without explicit order.
-- If missing, refuse for absent allocation naming employee and type.
-- Otherwise link it and subtract transferred-out days from total then add signed usage from grant start through encashment date.
-
-**Steps**
-
-1. Find the first submitted employee and type grant covering `encashment_date` or today inclusively without explicit order.
-2. If missing, refuse for absent allocation naming employee and type.
-3. Otherwise link it and subtract transferred-out days from total then add signed usage from grant start through encashment date.
+The encashment balance uses the first submitted allocation of the employee and leave type containing `encashment_date` (today if empty), in no explicit order. It is `total_leaves_allocated` minus `carry_forwarded_leaves_count` plus the signed usage ([H-LEAVE-144](/kb/rules/h-leave-2/#h-leave-144)) from the allocation start to the encashment date; that allocation is stored in `leave_allocation`.
 
 **Refused when**
 
@@ -3051,9 +2776,9 @@ Find the first submitted employee and type grant covering `encashment_date` or t
 
 **Edge cases**
 
-- Find the first submitted employee and type grant covering `encashment_date` or today inclusively without explicit order.
-- If missing, refuse for absent allocation naming employee and type.
-- Otherwise link it and subtract transferred-out days from total then add signed usage from grant start through encashment date.
+- Ledger adjustments are not included: the allocation field does not contain them and the usage sum ignores them.
+- Pending (unsubmitted) applications and earlier encashments not yet submitted are not deducted.
+- The result can be negative.
 
 **Porting notes**
 
@@ -3063,7 +2788,7 @@ Find the first submitted employee and type grant covering `encashment_date` or t
 
 `leave_balance` = `total_leaves_allocated` − `carry_forwarded_leaves_count` + signed usage
 
-**Evidence** [leave_encashment.py L136–153](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L136-L153) `LeaveEncashment.set_leave_balance`; [leave_encashment.py L227–248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L227-L248) `LeaveEncashment.get_leave_allocation`
+**Evidence** [leave_encashment.py L136–153](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L136-L153) `LeaveEncashment.set_leave_balance`; [leave_encashment.py L227–248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L227-L248) `LeaveEncashment.get_leave_allocation`; [leave_application.py L1305–1320](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1305-L1320) `get_leaves_for_period`
 
 **Tests cited** `TestLeaveEncashment.test_leave_balance_value_and_amount`, `TestLeaveEncashment.test_unused_leaves_after_leave_encashment_for_carry_forwarding_leave_type`
 
@@ -3107,29 +2832,14 @@ Read cached Leave Type permission, protected quantity and maximum. Reject a type
 
 Start with the balance. For truthy `non_encashable_leaves` subtract them with a floor of zero and display the exclusion. Then if `max_encashable_leaves` is truthy take the smaller of this ceiling and the current quantity and announce the limit even if unchanged. Both notices link the type.
 
-**Conditions**
-
-- Start with the balance.
-- For truthy `non_encashable_leaves` subtract them with a floor of zero and display the exclusion.
-- Then if `max_encashable_leaves` is truthy take the smaller of this ceiling and the current quantity and announce the limit even if unchanged.
-
-**Steps**
-
-1. Start with the balance.
-2. For truthy `non_encashable_leaves` subtract them with a floor of zero and display the exclusion.
-3. Then if `max_encashable_leaves` is truthy take the smaller of this ceiling and the current quantity and announce the limit even if unchanged.
-4. Both notices link the type.
-
 **Settings**
 
-- For truthy `non_encashable_leaves` subtract them with a floor of zero and display the exclusion.
-- Then if `max_encashable_leaves` is truthy take the smaller of this ceiling and the current quantity and announce the limit even if unchanged.
-- Both notices link the type.
+- Leave Type `non_encashable_leaves`: days held back.
+- Leave Type `max_encashable_leaves`: ceiling per encashment.
 
 **Edge cases**
 
-- For truthy `non_encashable_leaves` subtract them with a floor of zero and display the exclusion.
-- Then if `max_encashable_leaves` is truthy take the smaller of this ceiling and the current quantity and announce the limit even if unchanged.
+- Without a `non_encashable_leaves` value a negative balance stays negative; only the deduction step floors at zero.
 
 **Formula**
 
@@ -3147,12 +2857,7 @@ available = balance subject first to protected days and then to ceiling
 
 `validation` · trigger `called-by:get_leave_details_for_encashment` · applies to Leave Encashment · confidence high
 
-Default a falsy request including zero to all actual encashable days. Reject a greater request and report the available limit. There is no lower bound here.
-
-**Conditions**
-
-- Reject a greater request and report the available limit.
-- There is no lower bound here.
+When `encashment_days` is empty or zero it is set to `actual_encashable_days`; a value above `actual_encashable_days` is refused. There is no lower bound here. A previously filled value is kept on later validations even if the available days rise, and causes refusal if they fall below it.
 
 **Refused when**
 
@@ -3160,8 +2865,7 @@ Default a falsy request including zero to all actual encashable days. Reject a g
 
 **Edge cases**
 
-- Default a falsy request including zero to all actual encashable days.
-- There is no lower bound here.
+- A negative available figure is copied into the days and passes this test; the amount then fails the positive check at submission ([H-LEAVE-221](/kb/rules/h-leave-2/#h-leave-221)) when the rate is positive.
 
 **Porting notes**
 
@@ -3280,35 +2984,35 @@ On submit fill a missing grant link from the covering allocation. If `pay_via_pa
 
 `state` · trigger `on_submit` · applies to Leave Encashment · confidence high
 
-When payment entry mode is off, prepare Additional Salary with employee, employee company and encashment currency. Reject a missing `earning_component` and request configuration on Leave Type. Submit with that component, encashment date as payroll date, encashment amount, overwrite disabled and source document type and name. This routine does not assign a backlink.
+On submission of an encashment that is not paid by payment entry, the system creates an Additional Salary for the employee with the employee's company and the encashment currency. It reads `earning_component` from the Leave Type and refuses the submission when it is missing. It submits the Additional Salary with that salary component, the encashment date as payroll date, the encashment amount, overwriting of the salary structure amount switched off, and the encashment as reference document. This routine does not write the new name into the encashment's `additional_salary` field.
 
 **Conditions**
 
-- When payment entry mode is off, prepare Additional Salary with employee, employee company and encashment currency.
-- Reject a missing `earning_component` and request configuration on Leave Type.
-- Submit with that component, encashment date as payroll date, encashment amount, overwrite disabled and source document type and name.
+- `pay_via_payment_entry` is not set.
 
 **Steps**
 
-1. When payment entry mode is off, prepare Additional Salary with employee, employee company and encashment currency.
-2. Reject a missing `earning_component` and request configuration on Leave Type.
-3. Submit with that component, encashment date as payroll date, encashment amount, overwrite disabled and source document type and name.
-4. This routine does not assign a backlink.
+1. Build the Additional Salary.
+2. Refuse if the Leave Type has no earning component.
+3. Submit it, which applies the Additional Salary's own validations and the user's submit permission.
 
 **Settings**
 
-- Reject a missing `earning_component` and request configuration on Leave Type.
-- Submit with that component, encashment date as payroll date, encashment amount, overwrite disabled and source document type and name.
+- Leave Type `earning_component` supplies the salary component.
 
 **Refused when**
 
-- Reject a missing `earning_component` and request configuration on Leave Type.
+- The Leave Type has no earning component: the user is told to set it for that leave type.
 
 **Edge cases**
 
-- Reject a missing `earning_component` and request configuration on Leave Type.
+- Because no code path sets `additional_salary` on the encashment, the cancel step that relies on it ([H-LEAVE-225](/kb/rules/h-leave-2/#h-leave-225)) does nothing for such records; the submitted Additional Salary still refers to the encashment, so the framework's back link check is expected to refuse cancelling the encashment until the Additional Salary is cancelled.
 
-**Evidence** [leave_encashment.py L155–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L155-L169) `LeaveEncashment.create_additional_salary`; [leave_encashment.py L49–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L49-L52) `LeaveEncashment.on_submit`
+**Open questions**
+
+- A customisation could fill `additional_salary`; no code in the application does.
+
+**Evidence** [leave_encashment.py L155–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L155-L169) `LeaveEncashment.create_additional_salary`; [leave_encashment.py L49–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L49-L52) `LeaveEncashment.on_submit`; [document.py L1924–1930](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1924-L1930) `Document.check_no_back_links_exist`; [leave_encashment.py L58–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L58-L60) `LeaveEncashment.on_cancel`; [additional_salary.json L164–168](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L164-L168) `<module>`
 
 **Tests cited** `TestLeaveEncashment.test_leave_balance_value_and_amount`, `TestLeaveEncashment.test_status_of_leave_encashment_after_payment_via_salary_slip`
 
@@ -3320,18 +3024,17 @@ When payment entry mode is off, prepare Additional Salary with employee, employe
 
 `posting` · trigger `on_submit / on_cancel` · applies to Leave Encashment · confidence high
 
-Post negative `encashment_days` on `encashment_date` as noncarry. If a covering allocation exists ending before today and Leave Type disallows carry, also post positive chosen days at that end without testing for an expiry row. In cancellation mode route both calls to deletion.
+An encashment writes a leave ledger row of minus `encashment_days`, from and to `encashment_date`, not carried forward. It then looks up the allocation covering `encashment_date` again. If one exists, its end date is strictly before today and the Leave Type does not have `is_carry_forward`, it also writes a row of plus `encashment_days` dated on the allocation end, to offset days that expiry would otherwise remove a second time. On cancellation the same two steps request deletion by transaction name instead ([H-LEAVE-047](/kb/rules/h-leave-1/#h-leave-047)).
 
 **Conditions**
 
-- Post negative `encashment_days` on `encashment_date` as noncarry.
-- If a covering allocation exists ending before today and Leave Type disallows carry, also post positive chosen days at that end without testing for an expiry row.
+- The offsetting row needs a submitted allocation covering the encashment date, an allocation end before today and a Leave Type without carry forward.
 
 **Steps**
 
-1. Post negative `encashment_days` on `encashment_date` as noncarry.
-2. If a covering allocation exists ending before today and Leave Type disallows carry, also post positive chosen days at that end without testing for an expiry row.
-3. In cancellation mode route both calls to deletion.
+1. Write or delete the consumption row.
+2. Find the covering allocation; stop when none.
+3. When the allocation has ended and the type is not carried forward, write or delete the offsetting row.
 
 **Settings**
 
@@ -3339,8 +3042,13 @@ Post negative `encashment_days` on `encashment_date` as noncarry. If a covering 
 
 **Edge cases**
 
-- Post negative `encashment_days` on `encashment_date` as noncarry.
-- If a covering allocation exists ending before today and Leave Type disallows carry, also post positive chosen days at that end without testing for an expiry row.
+- The offset is written without checking that an expiry row actually exists.
+- For carry forward leave types no offset is written.
+- The conditions are evaluated again at cancellation time.
+
+**Formula**
+
+consumption = -encashment_days; offset = +encashment_days
 
 **Ledger effects**
 
@@ -3348,7 +3056,7 @@ Post negative `encashment_days` on `encashment_date` as noncarry. If a covering 
 |---|---|---|---|---|
 | leave | Employee entitlement consumed or expired | Employee entitlement granted or restored | Negative sold days and conditional positive offset | Cancel the linked posting. |
 
-**Evidence** [leave_encashment.py L250–271](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L250-L271) `LeaveEncashment.create_leave_ledger_entry`
+**Evidence** [leave_encashment.py L250–271](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L250-L271) `LeaveEncashment.create_leave_ledger_entry`; [leave_encashment.py L227–248](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L227-L248) `LeaveEncashment.get_leave_allocation`
 
 **Tests cited** `TestLeaveEncashment.test_creation_of_leave_ledger_entry_on_submit`, `TestLeaveEncashment.test_unused_leaves_after_leave_encashment_for_carry_forwarding_leave_type`, `TestLeaveEncashment.test_leave_expiry_after_leave_encashment_for_non_carry_forwarding_leave_type`
 
@@ -3391,7 +3099,7 @@ Cancel linked Additional Salary if present and blank its link. For a linked gran
 
 ### H-LEAVE-226 · Encashment payment state
 
-`state` · trigger `validate / on_cancel / on_discard` · applies to Leave Encashment · confidence high
+`state` · trigger `validate / on_cancel / on_discard / called-by:set_total_advance_paid` · applies to Leave Encashment · confidence high
 
 Document status zero maps to Draft, two to Cancelled. For submitted records use Unpaid if floating amount exceeds `paid_amount` rounded at its field precision, otherwise Paid. Other states yield null. With update true persist and notify, otherwise set in memory. Discard directly writes Cancelled.
 
@@ -3418,7 +3126,7 @@ Document status zero maps to Draft, two to Cancelled. For submitted records use 
 
 - Related rules are [H-LEAVE-383](/kb/rules/h-leave-4/#h-leave-383).
 
-**Evidence** [leave_encashment.py L207–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L207-L225) `LeaveEncashment.set_status`; [leave_encashment.py L334–335](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L334-L335) `LeaveEncashment.on_discard`
+**Evidence** [leave_encashment.py L207–225](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L207-L225) `LeaveEncashment.set_status`; [leave_encashment.py L334–335](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L334-L335) `LeaveEncashment.on_discard`; [leave_encashment.py L290–291](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L290-L291) `LeaveEncashment.set_total_advance_paid`
 
 **Tests cited** `TestLeaveEncashment.test_status_of_leave_encashment_after_payment_via_salary_slip`, `TestLeaveEncashment.test_status_of_leave_encashment_after_payment_via_payment_entry_and_fnf`, `TestLeaveEncashment.test_status_on_discard`
 
@@ -3555,12 +3263,17 @@ Build both rows with company, posting date, fiscal year, voucher type and name, 
 
 - Reject foreign account currency without a conversion rate even with supplied account amounts.
 - Only missing account-side amounts on nonzero base values would be copied for domestic or divided by rate and rounded to two places for foreign accounts.
+- Leave Encashment passes no exchange rate of its own and takes `conversion_rate` from the document, which has no such field, so a payable or expense account in a currency other than the company currency is refused.
 
 **Porting notes**
 
 - The supplied amounts are already present on both sides of each currency mapping. Applying the fallback conversion again would change the posting.
 
-**Evidence** [leave_encashment.py L297–332](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L297-L332) `LeaveEncashment.get_gl_entries`; [accounts_controller.py L1688–1766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1688-L1766) `AccountsController.get_gl_dict`; [accounts_controller.py L1862–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1862-L1872) `AccountsController.validate_account_currency`; [accounts_controller.py L4096–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4096-L4117) `set_balance_in_account_currency`
+**Open questions**
+
+- The absence of a `conversion_rate` field was established from the standard Leave Encashment definition; custom fields could change it.
+
+**Evidence** [leave_encashment.py L297–332](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L297-L332) `LeaveEncashment.get_gl_entries`; [accounts_controller.py L1688–1766](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1688-L1766) `AccountsController.get_gl_dict`; [accounts_controller.py L1862–1872](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L1862-L1872) `AccountsController.validate_account_currency`; [accounts_controller.py L4096–4117](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/controllers/accounts_controller.py#L4096-L4117) `set_balance_in_account_currency`; [leave_encashment.json L1–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L1-L60) `<module>`
 
 ---
 
@@ -3591,6 +3304,7 @@ Set transaction currency to document currency or company currency and exchange r
 - Set transaction currency to document currency or company currency and exchange rate to supplied transaction rate or `conversion_rate` with missing default one.
 - Otherwise divide each base side by document `conversion_rate` with missing default one and float conversion without precision.
 - Fill absent against voucher references from the document if present.
+- The encashment amount is used unchanged as the company currency debit and credit even when the document currency differs; with no document rate the transaction side of a company currency account is the same figure.
 
 **Formula**
 
@@ -3700,25 +3414,16 @@ On payment-mode cancellation use supplied entries, reverse payment ledger with o
 
 `defaulting` · trigger `client` · applies to Leave Encashment · confidence high
 
-Ignore ledger cascade cancellation and initialize dimension filters. Limit types to encashable and periods to active. Warn without employee but still filter Payable accounts by company and company or populated document currency. Company changes update dimensions and, only with company and missing period, fill one active company period containing encashment date or today if found. Button visibility and destination filters follow [H-LEAVE-390](/kb/rules/h-leave-4/#h-leave-390).
+On Leave Encashment the browser keeps Leave Ledger Entry out of cancel-all, sets up accounting dimension filters, offers only leave types with `allow_encashment` and only active leave periods, and limits `payable_account` to Payable accounts of the company in the company currency or the document `currency`. Opening that picker without an employee shows a warning but still applies the filter. A company change updates the dimensions and, when `leave_period` is empty, fills the active period of the company that contains `encashment_date`, or today.
 
 **Conditions**
 
-- Warn without employee but still filter Payable accounts by company and company or populated document currency.
-- Company changes update dimensions and, only with company and missing period, fill one active company period containing encashment date or today if found.
-
-**Steps**
-
-1. Ignore ledger cascade cancellation and initialize dimension filters.
-2. Limit types to encashable and periods to active.
-3. Warn without employee but still filter Payable accounts by company and company or populated document currency.
-4. Company changes update dimensions and, only with company and missing period, fill one active company period containing encashment date or today if found.
-5. Button visibility and destination filters follow [H-LEAVE-390](/kb/rules/h-leave-4/#h-leave-390).
+- The period default needs `company` and an empty `leave_period`.
 
 **Edge cases**
 
-- Warn without employee but still filter Payable accounts by company and company or populated document currency.
-- Company changes update dimensions and, only with company and missing period, fill one active company period containing encashment date or today if found.
+- The `leave_period` picker itself is not limited to the company.
+- When no period contains the date, nothing is filled.
 
 **Evidence** [leave_encashment.js L6–46](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L6-L46) `<module>`; [leave_encashment.js L77–98](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L77-L98) `<module>`
 
@@ -3769,37 +3474,23 @@ For a nonempty employee selection request currency then details. Refuse currency
 
 `integration` · trigger `client` · applies to Leave Encashment · confidence high
 
-Refresh offers ledger navigation and a save prompt for local nonemployees. Offer payment only when submitted in payment entry mode and status differs from Paid. Request an employee payment by document type and name and open the first synchronized result. Refuse without document read permission. If no bank or cash account is resolved and a payment mode field exists, request a mode or company default. If no account and no mode field exists require a company default.
+The Leave Encashment form asks a new local document's non-Employee user to fill and save it. It offers payment creation only for a submitted encashment with `pay_via_payment_entry` 1 and `status` other than Paid, and opens the draft returned by `get_payment_entry_for_employee`. The server requires read permission on the document and a bank or cash account. Leave Encashment has no `mode_of_payment` field, so when no account is found the user is told to set a default bank or cash account on the Company.
 
 **Conditions**
 
-- Offer payment only when submitted in payment entry mode and status differs from Paid.
-- Refuse without document read permission.
-- If no bank or cash account is resolved and a payment mode field exists, request a mode or company default.
-- If no account and no mode field exists require a company default.
-
-**Steps**
-
-1. Refresh offers ledger navigation and a save prompt for local nonemployees.
-2. Offer payment only when submitted in payment entry mode and status differs from Paid.
-3. Request an employee payment by document type and name and open the first synchronized result.
-4. Refuse without document read permission.
-5. If no bank or cash account is resolved and a payment mode field exists, request a mode or company default.
-6. If no account and no mode field exists require a company default.
+- Payment button: `docstatus` 1, `pay_via_payment_entry` 1 and `status` not Paid.
 
 **Refused when**
 
-- Refuse without document read permission.
-- If no bank or cash account is resolved and a payment mode field exists, request a mode or company default.
-- If no account and no mode field exists require a company default.
+- The user lacks read permission on the document: the request is refused.
+- No bank or cash account is found and the document type has a `mode_of_payment` field: the user is asked to set a payment mode or a company default.
+- No bank or cash account is found otherwise: the user is asked to set the company default.
 
 **Edge cases**
 
-- Refuse without document read permission.
-- If no bank or cash account is resolved and a payment mode field exists, request a mode or company default.
-- If no account and no mode field exists require a company default.
+- Ledger navigation is added by the same refresh ([H-LEAVE-390](/kb/rules/h-leave-4/#h-leave-390)).
 
-**Evidence** [leave_encashment.js L47–68](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L47-L68) `<module>`; [leave_encashment.js L134–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L134-L146) `<module>`; [employee_payment_entry.py L77–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L77-L112) `get_payment_entry_for_employee`
+**Evidence** [leave_encashment.js L47–68](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L47-L68) `<module>`; [leave_encashment.js L134–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L134-L146) `<module>`; [employee_payment_entry.py L77–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L77-L112) `get_payment_entry_for_employee`; [leave_encashment.json L9–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L9-L43) `<module>`
 
 **Tests cited** `TestLeaveEncashment.test_status_of_leave_encashment_after_payment_via_payment_entry_and_fnf`
 
@@ -3811,27 +3502,16 @@ Refresh offers ledger navigation and a save prompt for local nonemployees. Offer
 
 `calculation` · trigger `client` · applies to Leave Encashment · confidence medium
 
-Build a Pay entry dated today from bank to payable with account currencies, company, cost center, payment mode, Employee party, contacts and letterhead. Reference the encashment for its total and allocate the full signed outstanding after subtracting paid amount as floats. Fill party and reference details and fetch current exchange rate. Initially receive absolute outstanding and pay the same for matching currencies or multiply by document `conversion_rate` default one otherwise. With both accounts run Payment Entry rate and amount setters before returning without submission.
+The payment draft is a Payment Entry of type Pay dated today, from the bank or cash account to the `payable_account`, with the company, `cost_center`, party type Employee, the employee and one reference to the encashment. The reference total is `encashment_amount` and both outstanding and allocated are `encashment_amount` less `paid_amount`. When the account currencies match, paid and received amounts are the absolute outstanding. Otherwise the received amount is the absolute outstanding and the paid amount is that times the document's `conversion_rate`, defaulting to 1, unless a bank amount was passed. Missing values and exchange rates are then filled in, and the draft is returned without being saved or submitted.
 
 **Conditions**
 
-- Build a Pay entry dated today from bank to payable with account currencies, company, cost center, payment mode, Employee party, contacts and letterhead.
-- Reference the encashment for its total and allocate the full signed outstanding after subtracting paid amount as floats.
-- Initially receive absolute outstanding and pay the same for matching currencies or multiply by document `conversion_rate` default one otherwise.
-- With both accounts run Payment Entry rate and amount setters before returning without submission.
-
-**Steps**
-
-1. Build a Pay entry dated today from bank to payable with account currencies, company, cost center, payment mode, Employee party, contacts and letterhead.
-2. Reference the encashment for its total and allocate the full signed outstanding after subtracting paid amount as floats.
-3. Fill party and reference details and fetch current exchange rate.
-4. Initially receive absolute outstanding and pay the same for matching currencies or multiply by document `conversion_rate` default one otherwise.
-5. With both accounts run Payment Entry rate and amount setters before returning without submission.
+- A bank or cash account was found ([H-LEAVE-236](/kb/rules/h-leave-2/#h-leave-236)).
 
 **Edge cases**
 
-- Initially receive absolute outstanding and pay the same for matching currencies or multiply by document `conversion_rate` default one otherwise.
-- With both accounts run Payment Entry rate and amount setters before returning without submission.
+- A truthy `party_amount` passed by an API caller replaces both the total and the outstanding amount.
+- Leave Encashment has no `conversion_rate` field, so the default 1 applies when currencies differ and no bank amount is given.
 
 **Open questions**
 
@@ -3839,9 +3519,9 @@ Build a Pay entry dated today from bank to payable with account currencies, comp
 
 **Formula**
 
-outstanding = `encashment_amount` − `paid_amount`
+outstanding = flt(encashment_amount) - flt(paid_amount)
 
-**Evidence** [leave_encashment.js L134–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L134-L146) `<module>`; [employee_payment_entry.py L114–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L114-L169) `get_payment_entry_for_employee`; [employee_payment_entry.py L172–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L172-L180) `get_party_account`; [employee_payment_entry.py L204–206](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L204-L206) `get_grand_total_and_outstanding_amount`; [employee_payment_entry.py L218–245](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L218-L245) `get_paid_amount_and_received_amount`
+**Evidence** [leave_encashment.js L134–146](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.js#L134-L146) `<module>`; [employee_payment_entry.py L114–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L114-L169) `get_payment_entry_for_employee`; [employee_payment_entry.py L172–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L172-L180) `get_party_account`; [employee_payment_entry.py L204–206](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L204-L206) `get_grand_total_and_outstanding_amount`; [employee_payment_entry.py L218–245](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L218-L245) `get_paid_amount_and_received_amount`; [leave_encashment.json L9–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L9-L43) `<module>`; [employee_payment_entry.py L183–187](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/overrides/employee_payment_entry.py#L183-L187) `get_grand_total_and_outstanding_amount`
 
 **Tests cited** `TestLeaveEncashment.test_status_of_leave_encashment_after_payment_via_payment_entry_and_fnf`
 
@@ -3914,7 +3594,7 @@ Take the last assignment starting by the requested date for employee, then for c
 
 ### H-LEAVE-240 · Employee calendar hook
 
-`integration` · trigger `called-by:employee_holiday_list` · applies to Holiday List Assignment, Holiday List · confidence high
+`integration` · trigger `called-by:employee_holiday_list; called-by: HRMS modules that call get_holiday_list_for_employee directly (for example LeaveApplication ledger creation, ShiftType, employee boarding)` · applies to Holiday List Assignment, Holiday List · confidence high
 
 For `employee_holiday_list` parse `as_on` defaulting to today, read employee company and resolve their combined assignments. Return list name or, with `as_dict`, list and assignment start. Missing assignment invokes the missing-calendar error by default, or returns null when `raise_exception` is false.
 
@@ -3937,7 +3617,7 @@ For `employee_holiday_list` parse `as_on` defaulting to today, read employee com
 
 - Related rules are [H-LEAVE-238](/kb/rules/h-leave-2/#h-leave-238), [H-LEAVE-239](/kb/rules/h-leave-2/#h-leave-239), [H-LEAVE-241](/kb/rules/h-leave-3/#h-leave-241).
 
-**Evidence** [holiday_list.py L260–278](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L260-L278) `get_holiday_list_for_employee`; [hooks.py L416–416](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L416-L416) `<module>`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `getdate`
+**Evidence** [holiday_list.py L260–278](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L260-L278) `get_holiday_list_for_employee`; [hooks.py L416–416](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L416-L416) `<module>`; [data.py L119–132](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L119-L132) `getdate`; [shift_type.py L403–403](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L403-L403) `ShiftType.get_holiday_list`
 
 **Tests cited** `IntegrationTestHolidayListAssignment.test_fetch_correct_holiday_list_assignment`, `IntegrationTestHolidayListAssignment.test_default_to_company_holiday_list_assignment`, `IntegrationTestHolidayListAssignment.test_dates_before_first_assignment_fall_back_to_earliest_assignment`
 

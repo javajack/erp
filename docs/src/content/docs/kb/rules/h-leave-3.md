@@ -317,7 +317,7 @@ For each key walk its ranges sorted by start and retain holidays of each corresp
 
 ### H-LEAVE-251 · Holiday dates across assignments
 
-`integration` · trigger `called-by:get_holidays` · applies to Holiday List Assignment, Holiday List · confidence high
+`integration` · trigger `called-by:get_holidays; called-by:get_unmarked_days; called-by:ShiftType; called-by:OvertimeSlip; api (hrms.api holiday calendar)` · applies to Holiday List Assignment, Holiday List · confidence high
 
 Resolve employee intervals with missing-list exceptions enabled by default. Pass `skip_weekly_offs` to the holiday lookup. Return rows with `as_dict` or dates otherwise. The `select_weekly_offs` argument does not alter the query.
 
@@ -343,7 +343,7 @@ Resolve employee intervals with missing-list exceptions enabled by default. Pass
 
 - Related rules are [H-LEAVE-246](/kb/rules/h-leave-3/#h-leave-246), [H-LEAVE-249](/kb/rules/h-leave-3/#h-leave-249), [H-LEAVE-250](/kb/rules/h-leave-3/#h-leave-250).
 
-**Evidence** [holiday_list.py L39–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L39-L57) `get_holiday_dates_between_range`
+**Evidence** [holiday_list.py L39–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/utils/holiday_list.py#L39-L57) `get_holiday_dates_between_range`; [attendance.py L466–468](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L466-L468) `get_unmarked_days`; [shift_type.py L314–316](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L314-L316) `ShiftType.get_dates_for_attendance`; [overtime_slip.py L352–354](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L352-L354) `OvertimeSlip.get_holiday_map`; [__init__.py L177–179](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/__init__.py#L177-L179) `get_holidays_for_calendar`
 
 **Tests cited** `TestLeaveApplication.test_leave_days_across_two_holiday_lists`
 
@@ -353,7 +353,7 @@ Resolve employee intervals with missing-list exceptions enabled by default. Pass
 
 ### H-LEAVE-252 · HR holiday rows and strings
 
-`integration` · trigger `called-by:validate_holidays / update_attendance / add_holidays` · applies to Holiday List Assignment, Holiday List · confidence high
+`integration` · trigger `called-by:CompensatoryLeaveRequest.validate_holidays; called-by:LeaveApplication attendance update; called-by:add_holidays; called-by:get_payroll_period_days; called-by:attendance calendar; called-by:employee holiday reminders` · applies to Holiday List Assignment, Holiday List · confidence high
 
 Resolve employee ranges with `raise_exception` default true and skip weekly days only for `only_non_weekly`, default false. Return holiday rows. The date-only wrapper uses those defaults and converts each date to a string.
 
@@ -368,11 +368,15 @@ Resolve employee ranges with `raise_exception` default true and skip weekly days
 2. Return holiday rows.
 3. The date-only wrapper uses those defaults and converts each date to a string.
 
+**Edge cases**
+
+- The calendar caller and the reminder caller may override the default refusal for a missing list; the date-only wrapper always keeps it and includes weekly offs.
+
 **Porting notes**
 
 - Related rules are [H-LEAVE-246](/kb/rules/h-leave-3/#h-leave-246), [H-LEAVE-250](/kb/rules/h-leave-3/#h-leave-250).
 
-**Evidence** [utils.py L740–745](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L740-L745) `get_holiday_dates_for_employee`; [utils.py L748–764](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L748-L764) `get_holidays_for_employee`
+**Evidence** [utils.py L740–745](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L740-L745) `get_holiday_dates_for_employee`; [utils.py L748–764](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L748-L764) `get_holidays_for_employee`; [payroll_period.py L74–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/payroll_period/payroll_period.py#L74-L77) `get_payroll_period_days`; [leave_application.py L1498–1498](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L1498-L1498) `add_holidays`; [compensatory_leave_request.py L61–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L61-L62) `CompensatoryLeaveRequest.validate_holidays`; [attendance.py L296–297](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L296-L297) `add_holidays`; [employee_reminders.py L52–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/controllers/employee_reminders.py#L52-L54) `send_advance_holiday_reminders`
 
 **Tests cited** `TestLeaveApplication.test_attendance_update_for_exclude_holidays`, `TestLeaveApplication.test_leave_days_across_two_holiday_lists`
 
@@ -394,7 +398,7 @@ Updating or trashing a Holiday List deletes the salary slip `HOLIDAYS_BETWEEN_DA
 
 ### H-LEAVE-254 · Employee display fallback
 
-`defaulting` · trigger `called-by:validate` · applies to Employee · confidence high
+`defaulting` · trigger `validate` · applies to Leave Encashment, Leave Allocation, Leave Application, Expense Claim · confidence high
 
 Fetch `employee_name` from Employee only when an employee is set and the existing name is missing. Otherwise preserve the given name.
 
@@ -413,7 +417,7 @@ Fetch `employee_name` from Employee only when an employee is set and the existin
 - Fetch `employee_name` from Employee only when an employee is set and the existing name is missing.
 - Otherwise preserve the given name.
 
-**Evidence** [utils.py L55–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L55-L57) `set_employee_name`
+**Evidence** [utils.py L55–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L55-L57) `set_employee_name`; [leave_encashment.py L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L23-L23) `LeaveEncashment.validate`; [leave_allocation.py L45–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L45-L45) `LeaveAllocation.validate`; [leave_application.py L79–79](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L79-L79) `LeaveApplication.validate`; [expense_claim.py L58–58](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/expense_claim/expense_claim.py#L58-L58) `ExpenseClaim.validate`
 
 ---
 
@@ -421,16 +425,13 @@ Fetch `employee_name` from Employee only when an employee is set and the existin
 
 ### H-LEAVE-255 · Apply work history changes
 
-`state` · trigger `called-by:EmployeeTransfer.on_submit / EmployeeTransfer.on_cancel / EmployeePromotion.on_submit / EmployeePromotion.on_cancel` · applies to Employee · confidence high
+`state` · trigger `called-by:EmployeeTransfer.on_submit / EmployeeTransfer.on_cancel / EmployeePromotion.on_submit / EmployeePromotion.on_cancel` · applies to Employee, Employee Transfer, Employee Promotion · confidence high
 
-Return the employee unchanged for empty details. On ordinary changes with empty history seed branch, designation and department from joining. For each detail with known Employee field metadata assign its formatted new value or current value on cancellation. Append a dated row of raw changed department, designation and branch values only when any exist and not cancelling. On cancellation run history deletion instead. Recompute ends then return the employee.
+Given a list of property changes, the system updates an Employee record in memory. With no changes it returns the record untouched. When not cancelling and the employee has no internal work history, it first appends a row holding the current branch, designation and department, starting at the joining date. For each change whose field exists on Employee it sets the field to the formatted new value, or to the formatted old (`current`) value when cancelling. When not cancelling and a department, designation or branch change is present, it appends a history row dated with the supplied date holding the raw new values. When cancelling it removes history rows instead ([H-LEAVE-257](/kb/rules/h-leave-3/#h-leave-257)). It finally recomputes row end dates ([H-LEAVE-258](/kb/rules/h-leave-3/#h-leave-258)) and returns the record; the caller saves it.
 
 **Conditions**
 
-- On ordinary changes with empty history seed branch, designation and department from joining.
-- For each detail with known Employee field metadata assign its formatted new value or current value on cancellation.
-- Append a dated row of raw changed department, designation and branch values only when any exist and not cancelling.
-- On cancellation run history deletion instead.
+- The list of changes is not empty.
 
 **Steps**
 
@@ -443,15 +444,15 @@ Return the employee unchanged for empty details. On ordinary changes with empty 
 
 **Edge cases**
 
-- Return the employee unchanged for empty details.
-- On ordinary changes with empty history seed branch, designation and department from joining.
-- On cancellation run history deletion instead.
+- The new history row holds only the properties that changed; unchanged department, designation or branch are left blank on it.
+- Changes naming a field that does not exist on Employee are ignored.
+- Promotion cancellation passes no date.
 
 **Porting notes**
 
 - Related rules are [H-LEAVE-256](/kb/rules/h-leave-3/#h-leave-256), [H-LEAVE-257](/kb/rules/h-leave-3/#h-leave-257), [H-LEAVE-258](/kb/rules/h-leave-3/#h-leave-258).
 
-**Evidence** [utils.py L60–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L60-L97) `update_employee_work_history`
+**Evidence** [utils.py L60–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L60-L97) `update_employee_work_history`; [employee_promotion.py L180–185](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_promotion/employee_promotion.py#L180-L185) `EmployeePromotion.on_cancel`; [employee_transfer.py L44–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_transfer/employee_transfer.py#L44-L48) `EmployeeTransfer.on_submit`
 
 ---
 
@@ -459,7 +460,7 @@ Return the employee unchanged for empty details. On ordinary changes with empty 
 
 ### H-LEAVE-256 · Work history coercion
 
-`defaulting` · trigger `called-by:update_employee_work_history` · applies to Employee · confidence high
+`defaulting` · trigger `called-by:update_employee_work_history; called-by:EmployeePromotion (employee preview)` · applies to Employee · confidence high
 
 Falsy values become null. Parse Date and Datetime accordingly. For Currency or Float read default `number_format` or comma grouping with decimal point. If grouping is point and decimal is comma swap them before floating conversion, otherwise convert directly. Preserve other values.
 
@@ -478,7 +479,8 @@ Falsy values become null. Parse Date and Datetime accordingly. For Currency or F
 
 **Edge cases**
 
-- If grouping is point and decimal is comma swap them before floating conversion, otherwise convert directly.
+- A value of zero is falsy and also becomes null.
+- Only the format with point grouping and comma decimals is converted; a comma decimal format with another grouping character is passed to the float conversion, which removes commas and can misread the value.
 
 **Evidence** [utils.py L100–125](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L100-L125) `get_formatted_value`
 
@@ -490,7 +492,7 @@ Falsy values become null. Parse Date and Datetime accordingly. For Currency or F
 
 `state` · trigger `called-by:update_employee_work_history` · applies to Employee · confidence high
 
-For each detail and existing history row accumulate filters where Department, Designation or Branch equals that detail’s new value and independently include date if supplied and matching any start. If any filters exist delete Employee Internal Work History matching their conjunction then save employee. No parent constraint is added.
+On cancellation the system builds one set of delete filters from the changes and the employee's history rows. For each change whose `property` is Department, Designation or Branch, if any history row has that column equal to the change's new value, the value is added as a filter. If a date was supplied and some history row starts on it, `from_date` is added too. When at least one filter exists, all Employee Internal Work History rows matching every filter are deleted directly from the database and the employee is saved.
 
 **Conditions**
 
@@ -506,13 +508,20 @@ For each detail and existing history row accumulate filters where Department, De
 
 **Edge cases**
 
-- No parent constraint is added.
+- No parent filter is applied, so matching rows of other employees are deleted as well.
+- If only the date matches (a transfer that changes none of the three properties), every history row of any employee starting on that date is deleted.
+- With no date (promotion cancellation) the start date is not restricted.
+- The deleted rows stay in the in-memory employee record; the later end date step ([H-LEAVE-258](/kb/rules/h-leave-3/#h-leave-258)) works on that list and clears the end of its last row, which may be a deleted one, leaving the surviving previous row still ended.
 
 **Porting notes**
 
-- Different rows can supply different filters and the deletion may affect other employees.
+- Different changes and rows can each add filters that are combined with AND. The statement about the stale in-memory list relies on the framework updating, not re-inserting, rows that already have names.
 
-**Evidence** [utils.py L128–145](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L128-L145) `delete_employee_work_history`
+**Open questions**
+
+- The effect of the stale in-memory rows was derived from framework code and not observed in a test.
+
+**Evidence** [utils.py L128–145](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L128-L145) `delete_employee_work_history`; [document.py L2958–2963](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L2958-L2963) `Document.db_update`; [utils.py L92–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L92-L95) `update_employee_work_history`
 
 ---
 
@@ -581,7 +590,7 @@ Return nothing without both employee and field or if metadata is missing. Deny u
 
 ### H-LEAVE-260 · Work date order
 
-`validation` · trigger `validate` · applies to Compensatory Leave Request · confidence high
+`validation` · trigger `validate` · applies to Compensatory Leave Request, Attendance Request · confidence high
 
 Fetch joining and relieving dates. Reject a parsed start after the end and request ordered dates.
 
@@ -593,7 +602,7 @@ Fetch joining and relieving dates. Reject a parsed start after the end and reque
 
 - Reject a parsed start after the end and request ordered dates.
 
-**Evidence** [utils.py L191–196](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L191-L196) `validate_dates`
+**Evidence** [utils.py L191–196](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L191-L196) `validate_dates`; [attendance_request.py L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L23-L23) `AttendanceRequest.validate`
 
 ---
 
@@ -603,17 +612,22 @@ Fetch joining and relieving dates. Reject a parsed start after the end and reque
 
 `validation` · trigger `validate` · applies to Compensatory Leave Request · confidence high
 
-Reject a start later than today when `restrict_future_dates` is enabled by default. This guard does not compare the end.
+The shared work date check refuses a start date later than today when `restrict_future_dates` is true, which is its default. Compensatory Leave Request uses the default. Attendance Request passes false and so accepts a future start. The end date is not compared with today.
 
 **Conditions**
 
-- Reject a start later than today when `restrict_future_dates` is enabled by default.
+- The start is not after the end.
+- `restrict_future_dates` is true.
 
 **Refused when**
 
 - When `restrict_future_dates` is enabled, refuse a future start and explain that the work cannot start after today.
 
-**Evidence** [utils.py L197–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L197-L198) `validate_dates`; [utils.py L191–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L191-L191) `validate_dates`
+**Edge cases**
+
+- Attendance Request switches this guard off.
+
+**Evidence** [utils.py L197–198](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L197-L198) `validate_dates`; [utils.py L191–191](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L191-L191) `validate_dates`; [attendance_request.py L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L23-L23) `AttendanceRequest.validate`; [compensatory_leave_request.py L24–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L24-L24) `CompensatoryLeaveRequest.validate`
 
 ---
 
@@ -621,25 +635,24 @@ Reject a start later than today when `restrict_future_dates` is enabled by defau
 
 ### H-LEAVE-262 · Employment bounds
 
-`validation` · trigger `validate` · applies to Compensatory Leave Request · confidence high
+`validation` · trigger `validate` · applies to Compensatory Leave Request, Attendance Request · confidence high
 
-With joining date reject a start before joining and identify the lower bound. Otherwise with relieving date reject an end after relief and identify the upper bound. Equal endpoints pass.
+After the order and future date checks pass, the system refuses a start before the employee's joining date (`date_of_joining`) when one is recorded. It then refuses an end after the relieving date (`relieving_date`) when one is recorded. Both checks apply independently, and dates equal to either bound are accepted.
 
 **Conditions**
 
-- With joining date reject a start before joining and identify the lower bound.
-- Otherwise with relieving date reject an end after relief and identify the upper bound.
+- The earlier order and future date checks did not refuse.
 
 **Refused when**
 
-- With joining date reject a start before joining and identify the lower bound.
-- Otherwise with relieving date reject an end after relief and identify the upper bound.
+- The start is before the joining date.
+- The end is after the relieving date.
 
 **Edge cases**
 
-- Otherwise with relieving date reject an end after relief and identify the upper bound.
+- A missing joining or relieving date skips the corresponding check.
 
-**Evidence** [utils.py L199–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L199-L202) `validate_dates`
+**Evidence** [utils.py L199–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L199-L202) `validate_dates`; [attendance_request.py L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L23-L23) `AttendanceRequest.validate`
 
 ---
 
@@ -647,7 +660,7 @@ With joining date reject a start before joining and identify the lower bound. Ot
 
 ### H-LEAVE-263 · Date range maximum
 
-`validation` · trigger `validate` · applies to HR transactions · confidence high
+`validation` · trigger `validate (Attendance Request); called-by:AttendanceRequest.get_attendance_warnings; called-by:get_unmarked_days; api:hrms.api.get_attendance_calendar_events` · applies to Attendance Request, Attendance · confidence high
 
 Reject inclusive day count above `max_days`, default 366, reporting both dates and limit. Equal length is allowed.
 
@@ -659,11 +672,15 @@ Reject inclusive day count above `max_days`, default 366, reporting both dates a
 
 - Reject inclusive day count above `max_days`, default 366, reporting both dates and limit.
 
+**Edge cases**
+
+- In the unmarked days lookup the range is first clipped to the joining and relieving dates.
+
 **Formula**
 
 duration = `to_date` − `from_date` + 1
 
-**Evidence** [utils.py L205–212](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L205-L212) `validate_date_range_length`
+**Evidence** [utils.py L205–212](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L205-L212) `validate_date_range_length`; [attendance_request.py L24–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L24-L24) `AttendanceRequest.validate`; [attendance_request.py L381–381](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L381-L381) `AttendanceRequest.get_attendance_warnings`; [attendance.py L448–450](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L448-L450) `get_unmarked_days`; [__init__.py L145–147](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/__init__.py#L145-L147) `get_attendance_calendar_events`
 
 ---
 
@@ -700,7 +717,7 @@ For unnamed records prefix the type with New and a space. Search other names of 
 
 ### H-LEAVE-265 · Duplicate exemption document
 
-`validation` · trigger `validate` · applies to Employee Tax Exemption Declaration · confidence high
+`validation` · trigger `validate` · applies to Employee Tax Exemption Declaration, Employee Tax Exemption Proof Submission · confidence high
 
 Reject another document of the supplied type for the same employee and payroll period with status below cancelled, reporting the duplicate type and period.
 
@@ -712,7 +729,7 @@ Reject another document of the supplied type for the same employee and payroll p
 
 - Reject another document of the supplied type for the same employee and payroll period with status below cancelled, reporting the duplicate type and period.
 
-**Evidence** [utils.py L267–281](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L267-L281) `validate_duplicate_exemption_for_payroll_period`
+**Evidence** [utils.py L267–281](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L267-L281) `validate_duplicate_exemption_for_payroll_period`; [employee_tax_exemption_declaration.py L23–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.py#L23-L25) `EmployeeTaxExemptionDeclaration.validate`; [employee_tax_exemption_proof_submission.py L24–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py#L24-L26) `EmployeeTaxExemptionProofSubmission.validate`
 
 ---
 
@@ -720,7 +737,7 @@ Reject another document of the supplied type for the same employee and payroll p
 
 ### H-LEAVE-266 · Exemption subcategory uniqueness
 
-`validation` · trigger `validate` · applies to Employee Tax Exemption Declaration · confidence high
+`validation` · trigger `validate` · applies to Employee Tax Exemption Declaration, Employee Tax Exemption Proof Submission · confidence high
 
 Walk declarations in order and reject the first repeated `exemption_sub_category` identifying the duplicate selection.
 
@@ -732,7 +749,7 @@ Walk declarations in order and reject the first repeated `exemption_sub_category
 
 - Walk declarations in order and reject the first repeated `exemption_sub_category` identifying the duplicate selection.
 
-**Evidence** [utils.py L284–289](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L284-L289) `validate_tax_declaration`
+**Evidence** [utils.py L284–289](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L284-L289) `validate_tax_declaration`; [employee_tax_exemption_declaration.py L22–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.py#L22-L22) `EmployeeTaxExemptionDeclaration.validate`; [employee_tax_exemption_proof_submission.py L20–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py#L20-L20) `EmployeeTaxExemptionProofSubmission.validate`
 
 ---
 
@@ -740,7 +757,7 @@ Walk declarations in order and reject the first repeated `exemption_sub_category
 
 ### H-LEAVE-267 · Tax exemption aggregation
 
-`calculation` · trigger `called-by:set_total_exemption_amount` · applies to Employee Tax Exemption Declaration · confidence high
+`calculation` · trigger `called-by:set_total_exemption_amount (validate of both documents)` · applies to Employee Tax Exemption Declaration, Employee Tax Exemption Proof Submission · confidence high
 
 For each declaration overwrite category and maximum from the linked subcategory if found. Group by resulting category, fetching the category maximum when not already truthy. Limit each amount to a truthy subcategory maximum when exceeded as floats. Add the floating result to the running category total, clipping after each addition to a truthy category maximum. Sum floating category totals without explicit precision.
 
@@ -762,13 +779,14 @@ For each declaration overwrite category and maximum from the linked subcategory 
 
 **Edge cases**
 
-- Sum floating category totals without explicit precision.
+- The aggregation itself rounds nothing. The declaration rounds the result to the precision of `total_exemption_amount`; the proof submission rounds it to the precision of `exemption_amount`.
+- The category and maximum written onto each declaration row persist with the document.
 
 **Formula**
 
 total = sum of category totals capped after each capped contribution
 
-**Evidence** [utils.py L292–325](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L292-L325) `get_total_exemption_amount`
+**Evidence** [utils.py L292–325](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L292-L325) `get_total_exemption_amount`; [employee_tax_exemption_declaration.py L36–38](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.py#L36-L38) `EmployeeTaxExemptionDeclaration.set_total_exemption_amount`; [employee_tax_exemption_proof_submission.py L34–36](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py#L34-L36) `EmployeeTaxExemptionProofSubmission.set_total_exemption_amount`
 
 ---
 
@@ -776,7 +794,7 @@ total = sum of category totals capped after each capped contribution
 
 ### H-LEAVE-268 · Leave period query access
 
-`permission` · trigger `api:hrms.hr.utils.get_leave_period` · applies to Leave Period · confidence high
+`permission` · trigger `api:hrms.hr.utils.get_leave_period; client (leave balance and leave ledger report filters); called-by:CompensatoryLeaveRequest.on_submit; called-by:LeaveAllocation validation; called-by:LeaveApplication` · applies to Leave Period · confidence high
 
 Refuse if neither Leave Period nor Leave Application read permission exists. Then refuse without select permission on the specified Company.
 
@@ -797,9 +815,9 @@ Refuse if neither Leave Period nor Leave Application read permission exists. The
 
 **Edge cases**
 
-- Then refuse without select permission on the specified Company.
+- The same permission checks run when server code calls the lookup, so the session user of a submit or validation needs these permissions.
 
-**Evidence** [utils.py L329–334](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L329-L334) `get_leave_period`
+**Evidence** [utils.py L329–334](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L329-L334) `get_leave_period`; [compensatory_leave_request.py L80–80](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L80-L80) `CompensatoryLeaveRequest.on_submit`; [leave_allocation.py L62–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L62-L62) `LeaveAllocation.validate_leave_allocation_days`; [leave_application.py L659–659](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L659-L659) `LeaveApplication.validate_optional_leave`
 
 ---
 
@@ -866,7 +884,7 @@ Read payroll period bounds and list all submitted employee assignments starting 
 
 ### H-LEAVE-271 · Flexible benefits paid
 
-`calculation` · trigger `called-by:get_sal_slip_total_benefit_given` · applies to Salary Slip · confidence high
+`calculation` · trigger `no caller in the scanned applications (library helper get_sal_slip_total_benefit_given)` · applies to Salary Slip · confidence high
 
 Sum amounts of flexible benefit Salary Detail earnings belonging to submitted employee Salary Slips overlapping the payroll period inclusively including enclosing slips. Restrict to salary component if supplied. Return raw sum only if positive as float, otherwise zero.
 
@@ -885,6 +903,10 @@ Sum amounts of flexible benefit Salary Detail earnings belonging to submitted em
 
 - Return raw sum only if positive as float, otherwise zero.
 
+**Open questions**
+
+- No caller was found in hrms, erpnext or lending; whether anything outside calls it cannot be established.
+
 **Formula**
 
 given = positive aggregate or zero
@@ -897,7 +919,7 @@ given = positive aggregate or zero
 
 ### H-LEAVE-272 · Benefits claimed
 
-`calculation` · trigger `called-by:get_previous_claimed_amount` · applies to Employee Benefit Claim · confidence high
+`calculation` · trigger `no caller in the scanned applications (library helper get_previous_claimed_amount)` · applies to Employee Benefit Claim · confidence high
 
 Sum submitted employee claimed amounts dated within payroll period inclusively. If `non_pro_rata` require `pay_against_benefit_claim` enabled. If component supplied match earning component. Return raw sum only when floating value is positive, otherwise zero.
 
@@ -921,6 +943,10 @@ Sum submitted employee claimed amounts dated within payroll period inclusively. 
 **Edge cases**
 
 - Return raw sum only when floating value is positive, otherwise zero.
+
+**Open questions**
+
+- No caller was found in hrms, erpnext or lending; whether anything outside calls it cannot be established.
 
 **Formula**
 
@@ -995,7 +1021,7 @@ Allow acting for others if a session role has base-level write in document metad
 
 ### H-LEAVE-275 · Inactive employee
 
-`validation` · trigger `validate` · applies to Timesheet, Leave Application, Leave Encashment, Compensatory Leave Request · confidence high
+`validation` · trigger `validate` · applies to Timesheet, Leave Application, Leave Encashment, Compensatory Leave Request, Attendance, Attendance Request, Shift Assignment, Shift Request, Employee Checkin, Expense Claim, Employee Advance, Travel Request, Additional Salary, Salary Slip, Employee Tax Exemption Declaration, Employee Tax Exemption Proof Submission, other HR and payroll documents that call this check · confidence high
 
 Accept an employee identifier or take employee from a mapping or document, including Timesheet validation. For a populated identifier reject exactly Inactive status with an employee link. Missing identifiers and other statuses pass.
 
@@ -1072,6 +1098,7 @@ Only for Employee applicants requesting salary repayment, compare latest submitt
 
 - Refuse without Employee read access.
 - When salary currency is absent require a salary assignment.
+- The currency lookup has no date condition, so a submitted assignment starting in the future decides the salary currency.
 
 **Evidence** [utils.py L883–890](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L883-L890) `validate_loan_repay_from_salary`; [salary_structure_assignment.py L591–605](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_structure_assignment/salary_structure_assignment.py#L591-L605) `get_employee_currency`; [__init__.py L48–56](https://github.com/frappe/erpnext/blob/3eb2a9435466b6b12667f37d0ef8318ba4f0ca35/erpnext/__init__.py#L48-L56) `get_company_currency`; [utils.py L871–875](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L871-L875) `validate_loan_repay_from_salary`
 
@@ -1168,7 +1195,7 @@ Collect payment mode parents with bank account as default. Require submitted pai
 
 ### H-LEAVE-281 · Bulk status feedback
 
-`automation` · trigger `called-by:notify_bulk_action_status` · applies to HR transactions · confidence high
+`automation` · trigger `no server caller in the scanned applications (helper notify_bulk_action_status); the browser has its own function of the same name` · applies to HR transactions · confidence high
 
 Clear messages. Include failures with filtered log link and successes when present in a minimizable message. Use orange partial success for both, red failure for only failures, otherwise green success even for empty lists.
 
@@ -1187,6 +1214,10 @@ Clear messages. Include failures with filtered log link and successes when prese
 
 - Use orange partial success for both, red failure for only failures, otherwise green success even for empty lists.
 
+**Open questions**
+
+- No Python caller was found in hrms, erpnext or lending.
+
 **Evidence** [utils.py L994–1030](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L994-L1030) `notify_bulk_action_status`
 
 ---
@@ -1195,7 +1226,7 @@ Clear messages. Include failures with filtered log link and successes when prese
 
 ### H-LEAVE-282 · Geolocation field
 
-`state` · trigger `api:hrms.hr.utils.set_geolocation_from_coordinates` · applies to HR transactions · confidence high
+`state` · trigger `validate (Employee Checkin, Shift Location); api:hrms.hr.utils.set_geolocation_from_coordinates; api (document method set_geolocation)` · applies to Employee Checkin, Shift Location · confidence high
 
 Only when HR Settings `allow_geolocation_tracking` is enabled, default off, and latitude and longitude are both truthy, assign serialized GeoJSON FeatureCollection with one Point, empty properties and longitude before latitude. Zero coordinates leave the field unchanged.
 
@@ -1214,10 +1245,11 @@ Only when HR Settings `allow_geolocation_tracking` is enabled, default off, and 
 
 **Edge cases**
 
-- Only when HR Settings `allow_geolocation_tracking` is enabled, default off, and latitude and longitude are both truthy, assign serialized GeoJSON FeatureCollection with one Point, empty properties and longitude before latitude.
-- Zero coordinates leave the field unchanged.
+- A latitude or longitude of zero is treated as missing, and the existing value of the field is left as it is.
+- When tracking is off the field is not cleared.
+- The routine itself checks no permission and only changes the object in memory.
 
-**Evidence** [utils.py L1034–1053](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1034-L1053) `set_geolocation_from_coordinates`; [hr_settings.json L295–299](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.json#L295-L299) `<module>`
+**Evidence** [utils.py L1034–1053](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L1034-L1053) `set_geolocation_from_coordinates`; [hr_settings.json L295–299](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/hr_settings/hr_settings.json#L295-L299) `<module>`; [employee_checkin.py L61–63](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L61-L63) `EmployeeCheckin.set_geolocation`; [shift_location.py L11–16](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_location/shift_location.py#L11-L16) `ShiftLocation`
 
 ---
 
@@ -1340,21 +1372,20 @@ Union distinct enabled HR User and HR Manager users excluding Administrator, ret
 
 `validation` · trigger `client` · applies to Leave Control Panel · confidence high
 
-Before confirmation refuse any falsy required form fields except `__newname` and list their labels. Then reject an empty selection and request at least one employee.
+Before asking for confirmation of a bulk action, the browser collects the labels of form fields that are flagged mandatory and have a falsy value, ignoring `__newname`, and refuses the action if there are any. It then refuses an empty employee selection.
 
 **Conditions**
 
-- Before confirmation refuse any falsy required form fields except `__newname` and list their labels.
-- Then reject an empty selection and request at least one employee.
+- The check runs before the confirmation of a bulk action.
 
 **Refused when**
 
-- Before confirmation refuse any falsy required form fields except `__newname` and list their labels.
-- Then reject an empty selection and request at least one employee.
+- A mandatory form field has a falsy value: the action is stopped and the missing field labels are listed.
+- No row is selected: the user is asked to select at least one row.
 
 **Edge cases**
 
-- Then reject an empty selection and request at least one employee.
+- A numeric zero in a mandatory field counts as missing.
 
 **Evidence** [leave_control_panel.js L203–216](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.js#L203-L216) `<module>`; [index.js L29–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/index.js#L29-L50) `<module>`
 
@@ -1532,12 +1563,14 @@ With nonzero housing amount and monthly rent compute the minimum of housing pay,
 
 - With nonzero housing amount and monthly rent compute the minimum of housing pay, floating annual rent less floating tenth of basic pay and half basic in metro cities or four tenths elsewhere.
 - Return housing pay with positive annual relief and its twelfth monthly, otherwise both relief amounts zero.
+- The relief itself is not rounded. On a declaration, which calls it only when `monthly_house_rent` is filled, the annual relief is added to `total_exemption_amount` and the total and the three housing figures are each rounded to their field precision; the three figures are reset to zero first.
+- Outside the India regional override the base routine returns an empty mapping and the declaration adds nothing ([H-LEAVE-290](/kb/rules/h-leave-3/#h-leave-290)).
 
 **Formula**
 
 annual = max(0, min(housing, rent × 12 − basic × 0.1, basic × metro factor))
 
-**Evidence** [utils.py L768–771](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L768-L771) `calculate_annual_eligible_hra_exemption`; [utils.py L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L23-L23) `<module>`; [utils.py L56–76](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L56-L76) `<module>`; [utils.py L126–142](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L126-L142) `calculate_hra_exemption`
+**Evidence** [utils.py L768–771](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L768-L771) `calculate_annual_eligible_hra_exemption`; [utils.py L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L23-L23) `<module>`; [utils.py L56–76](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L56-L76) `<module>`; [utils.py L126–142](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L126-L142) `calculate_hra_exemption`; [employee_tax_exemption_declaration.py L40–57](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_declaration/employee_tax_exemption_declaration.py#L40-L57) `EmployeeTaxExemptionDeclaration.calculate_hra_exemption`
 
 ---
 
@@ -1596,6 +1629,7 @@ Without payment return nothing. After date checks divide inclusive days by 30 an
 
 - Without payment return nothing.
 - Compute annual relief and augment its result with monthly rent and monthly relief times factor, zero if monthly relief is falsy.
+- The proof submission calls this only when `house_rent_payment_amount` is filled. It first resets its three housing fields to zero, then adds the period relief to `exemption_amount` and rounds that total and the monthly and period figures to their field precision.
 
 **Porting notes**
 
@@ -1605,7 +1639,7 @@ Without payment return nothing. After date checks divide inclusive days by 30 an
 
 factor = round(2 × inclusive days / 30) / 2
 
-**Evidence** [utils.py L775–778](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L775-L778) `calculate_hra_exemption_for_period`; [utils.py L186–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L186-L204) `calculate_hra_exemption_for_period`
+**Evidence** [utils.py L775–778](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/utils.py#L775-L778) `calculate_hra_exemption_for_period`; [utils.py L186–204](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/regional/india/utils.py#L186-L204) `calculate_hra_exemption_for_period`; [employee_tax_exemption_proof_submission.py L38–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/employee_tax_exemption_proof_submission/employee_tax_exemption_proof_submission.py#L38-L54) `EmployeeTaxExemptionProofSubmission.calculate_hra_exemption`
 
 ---
 
@@ -1648,9 +1682,9 @@ adjusted tax = min(tax, earnings − threshold) within the open interval
 
 `naming` · trigger `document metadata` · applies to Compensatory Leave Request · confidence high
 
-Compensatory Leave Request supports submission and cancellation. Generate names from pattern `HR-CMP-.YY.-.MM.-.#####`. The definition enables import. Track changes to the document. Default sorting uses creation time descending.
+Compensatory Leave Request can be submitted and cancelled. Its name is generated from the pattern `HR-CMP-.YY.-.MM.-.#####`. The record title is taken from `employee_name`. It allows data import. Changes to it are version tracked. Lists are sorted by creation time, newest first.
 
-**Evidence** [compensatory_leave_request.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L21-L21) `<module>`; [compensatory_leave_request.json L122–182](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L122-L182) `<module>`; [compensatory_leave_request.json L117–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L117-L117) `<module>`; [compensatory_leave_request.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L3-L3) `<module>`; [compensatory_leave_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L4-L4) `<module>`
+**Evidence** [compensatory_leave_request.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L21-L21) `<module>`; [compensatory_leave_request.json L117–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L117-L117) `<module>`; [compensatory_leave_request.json L122–122](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L122-L122) `<module>`; [compensatory_leave_request.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L4-L4) `<module>`; [compensatory_leave_request.json L180–180](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L180-L180) `<module>`; [compensatory_leave_request.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L3-L3) `<module>`; [compensatory_leave_request.json L181–181](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L181-L181) `<module>`; [compensatory_leave_request.json L177–177](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L177-L177) `<module>`; [compensatory_leave_request.json L178–178](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L178-L178) `<module>`
 
 ---
 
@@ -1676,7 +1710,7 @@ The Compensatory Leave Request permission table lists System Manager and Employe
 
 `data-model` · trigger `document metadata` · applies to Compensatory Leave Request · confidence high
 
-The Compensatory Leave Request field `employee` uses Link and is required and linked to Employee. The Compensatory Leave Request field `employee_name` uses Data and is read-only and fetched from `employee.employee_name`. The Compensatory Leave Request field `department` uses Link and is read-only, fetched from `employee.department` and linked to Department. The Compensatory Leave Request field `leave_type` uses Link and is linked to Leave Type.
+The field `employee` of Compensatory Leave Request is a Link field pointing to Employee. It is mandatory. The field `employee_name` of Compensatory Leave Request is a Data field. It is read-only and is filled from `employee.employee_name` of the linked record. The field `department` of Compensatory Leave Request is a Link field pointing to Department. It is read-only and is filled from `employee.department` of the linked record. The field `leave_type` of Compensatory Leave Request is a Link field pointing to Leave Type.
 
 **Evidence** [compensatory_leave_request.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L21-L21) `<module>`; [compensatory_leave_request.json L27–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L27-L34) `<module>`; [compensatory_leave_request.json L35–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L35-L41) `<module>`; [compensatory_leave_request.json L42–49](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L42-L49) `<module>`; [compensatory_leave_request.json L54–59](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L54-L59) `<module>`
 
@@ -1688,7 +1722,7 @@ The Compensatory Leave Request field `employee` uses Link and is required and li
 
 `data-model` · trigger `document metadata` · applies to Compensatory Leave Request · confidence high
 
-The Compensatory Leave Request field `leave_allocation` uses Link and is read-only and linked to Leave Allocation. The Compensatory Leave Request field `work_from_date` uses Date and is required. The Compensatory Leave Request field `work_end_date` uses Date and is required. The Compensatory Leave Request field `half_day` uses Check and is defaulted to `0`.
+The field `leave_allocation` of Compensatory Leave Request is a Link field pointing to Leave Allocation. It is read-only. The field `work_from_date` of Compensatory Leave Request is a Date field. It is mandatory. The field `work_end_date` of Compensatory Leave Request is a Date field. It is mandatory. The field `half_day` of Compensatory Leave Request is a Check field. It defaults to `0`.
 
 **Settings**
 
@@ -1704,11 +1738,7 @@ The Compensatory Leave Request field `leave_allocation` uses Link and is read-on
 
 `data-model` · trigger `document metadata` · applies to Compensatory Leave Request · confidence high
 
-The Compensatory Leave Request field `half_day_date` uses Date. Display `half_day_date` when `half_day`. The Compensatory Leave Request field `reason` uses Small Text and is required. The Compensatory Leave Request field `amended_from` uses Link and is read-only, excluded from copies and linked to Compensatory Leave Request.
-
-**Conditions**
-
-- Display `half_day_date` when `half_day`.
+The field `half_day_date` of Compensatory Leave Request is a Date field. It is shown only when `half_day` is ticked. The field `reason` of Compensatory Leave Request is a Small Text field. It is mandatory. The field `amended_from` of Compensatory Leave Request is a Link field pointing to Compensatory Leave Request. It is read-only, is not carried into a duplicated record and is left out of printed output.
 
 **Evidence** [compensatory_leave_request.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.py#L21-L21) `<module>`; [compensatory_leave_request.json L90–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L90-L95) `<module>`; [compensatory_leave_request.json L100–105](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L100-L105) `<module>`; [compensatory_leave_request.json L106–114](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/compensatory_leave_request/compensatory_leave_request.json#L106-L114) `<module>`
 
@@ -1720,9 +1750,9 @@ The Compensatory Leave Request field `half_day_date` uses Date. Display `half_da
 
 `data-model` · trigger `document metadata` · applies to Earned Leave Schedule · confidence high
 
-The framework treats Earned Leave Schedule as a child table without independent submission. The definition specifies no explicit naming pattern. The definition permits renaming. Default sorting uses creation time descending.
+Earned Leave Schedule is a child table whose rows live inside a parent document and are not submitted on their own. It allows renaming. Lists are sorted by creation time, newest first.
 
-**Evidence** [earned_leave_schedule.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.py#L8-L8) `<module>`; [earned_leave_schedule.json L97–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L97-L104) `<module>`; [earned_leave_schedule.json L92–92](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L92-L92) `<module>`; [earned_leave_schedule.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L3-L3) `<module>`
+**Evidence** [earned_leave_schedule.py L8–8](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.py#L8-L8) `<module>`; [earned_leave_schedule.json L92–92](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L92-L92) `<module>`; [earned_leave_schedule.json L97–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L97-L97) `<module>`; [earned_leave_schedule.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L3-L3) `<module>`; [earned_leave_schedule.json L101–101](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L101-L101) `<module>`; [earned_leave_schedule.json L102–102](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/earned_leave_schedule/earned_leave_schedule.json#L102-L102) `<module>`
 
 ---
 
@@ -1732,7 +1762,7 @@ The framework treats Earned Leave Schedule as a child table without independent 
 
 `data-model` · trigger `document metadata` · applies to Earned Leave Schedule · confidence high
 
-The Earned Leave Schedule field `allocation_date` uses Date and is read-only. The Earned Leave Schedule field `number_of_leaves` uses Float and is read-only. The Earned Leave Schedule field `is_allocated` uses Check and is read-only and defaulted to `0`. The Earned Leave Schedule field `failure_reason` uses Small Text and is read-only.
+The field `allocation_date` of Earned Leave Schedule is a Date field. It is read-only. The field `number_of_leaves` of Earned Leave Schedule is a Float field. It is read-only. The field `is_allocated` of Earned Leave Schedule is a Check field. It is read-only and defaults to `0`. The field `failure_reason` of Earned Leave Schedule is a Small Text field. It is read-only.
 
 **Settings**
 
@@ -1748,7 +1778,7 @@ The Earned Leave Schedule field `allocation_date` uses Date and is read-only. Th
 
 `data-model` · trigger `document metadata` · applies to Earned Leave Schedule · confidence high
 
-The Earned Leave Schedule field `allocated_via` uses Select and is read-only and limited to blank, `Scheduler`, `Leave Policy Assignment` and `Manually`. The Earned Leave Schedule field `attempted` uses Check and is read-only, initially hidden and defaulted to `0`. The Earned Leave Schedule field `failed` uses Check and is read-only, initially hidden and defaulted to `0`.
+The field `allocated_via` of Earned Leave Schedule is a Select field with the choices `Scheduler`, `Leave Policy Assignment` and `Manually` or blank. It is read-only. The field `attempted` of Earned Leave Schedule is a Check field. It is read-only, is hidden and defaults to `0`. The field `failed` of Earned Leave Schedule is a Check field. It is read-only, is hidden and defaults to `0`.
 
 **Settings**
 
@@ -1765,9 +1795,9 @@ The Earned Leave Schedule field `allocated_via` uses Select and is read-only and
 
 `naming` · trigger `document metadata` · applies to Holiday List Assignment · confidence high
 
-Holiday List Assignment supports submission and cancellation. Name each record by `naming_series` with pattern `HR-HLA-.YYYY.-`. The definition enables import. Default sorting uses creation time descending.
+Holiday List Assignment can be submitted and cancelled. Its name comes from the series chosen in `naming_series`. The record title is taken from `assigned_to`. It allows data import. Lists are sorted by creation time, newest first.
 
-**Evidence** [holiday_list_assignment.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.py#L12-L12) `<module>`; [holiday_list_assignment.json L116–156](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L116-L156) `<module>`; [holiday_list_assignment.json L111–111](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L111-L111) `<module>`; [holiday_list_assignment.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L3-L3) `<module>`; [holiday_list_assignment.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L4-L4) `<module>`; [holiday_list_assignment.json L46–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L46-L53) `<module>`
+**Evidence** [holiday_list_assignment.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.py#L12-L12) `<module>`; [holiday_list_assignment.json L111–111](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L111-L111) `<module>`; [holiday_list_assignment.json L116–116](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L116-L116) `<module>`; [holiday_list_assignment.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L4-L4) `<module>`; [holiday_list_assignment.json L117–117](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L117-L117) `<module>`; [holiday_list_assignment.json L155–155](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L155-L155) `<module>`; [holiday_list_assignment.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L3-L3) `<module>`; [holiday_list_assignment.json L152–152](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L152-L152) `<module>`; [holiday_list_assignment.json L153–153](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L153-L153) `<module>`
 
 ---
 
@@ -1793,7 +1823,7 @@ The Holiday List Assignment permission table lists System Manager and HR Manager
 
 `data-model` · trigger `document metadata` · applies to Holiday List Assignment · confidence high
 
-The Holiday List Assignment field `amended_from` uses Link and is read-only, excluded from copies and linked to Holiday List Assignment. The Holiday List Assignment field `holiday_list` uses Link and is required and linked to Holiday List. The Holiday List Assignment field `naming_series` uses Select and is required and limited to `HR-HLA-.YYYY.-`. The Holiday List Assignment field `employee_name` uses Data and is read-only, initially hidden and fetched from `employee.employee_name`.
+The field `amended_from` of Holiday List Assignment is a Link field pointing to Holiday List Assignment. It is read-only, is not carried into a duplicated record, is left out of printed output and is indexed in the database. The field `holiday_list` of Holiday List Assignment is a Link field pointing to Holiday List. It is mandatory. The field `naming_series` of Holiday List Assignment is a Select field with the choices `HR-HLA-.YYYY.-`. It is mandatory. The field `employee_name` of Holiday List Assignment is a Data field. It is read-only, is hidden and is filled from `employee.employee_name` of the linked record.
 
 **Evidence** [holiday_list_assignment.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.py#L12-L12) `<module>`; [holiday_list_assignment.json L28–37](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L28-L37) `<module>`; [holiday_list_assignment.json L38–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L38-L45) `<module>`; [holiday_list_assignment.json L46–53](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L46-L53) `<module>`; [holiday_list_assignment.json L54–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L54-L61) `<module>`
 
@@ -1805,7 +1835,7 @@ The Holiday List Assignment field `amended_from` uses Link and is read-only, exc
 
 `data-model` · trigger `document metadata` · applies to Holiday List Assignment · confidence high
 
-The Holiday List Assignment field `assigned_to` uses Dynamic Link and is required and targeted by `applicable_for`. The Holiday List Assignment field `employee_company` uses Link and is read-only, initially hidden and linked to Company. The Holiday List Assignment field `applicable_for` uses Select and is required and limited to `Employee` and `Company`. The Holiday List Assignment field `holiday_list_start` uses Date and is virtual.
+The field `assigned_to` of Holiday List Assignment is a Dynamic Link field whose target document type is taken from `applicable_for`. It is mandatory. The field `employee_company` of Holiday List Assignment is a Link field pointing to Company. It is read-only and is hidden. The field `applicable_for` of Holiday List Assignment is a Select field with the choices `Employee` and `Company`. It is mandatory. The field `holiday_list_start` of Holiday List Assignment is a Date field. It is virtual, so it is not stored.
 
 **Evidence** [holiday_list_assignment.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.py#L12-L12) `<module>`; [holiday_list_assignment.json L66–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L66-L73) `<module>`; [holiday_list_assignment.json L74–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L74-L81) `<module>`; [holiday_list_assignment.json L82–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L82-L88) `<module>`; [holiday_list_assignment.json L89–94](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L89-L94) `<module>`
 
@@ -1817,7 +1847,7 @@ The Holiday List Assignment field `assigned_to` uses Dynamic Link and is require
 
 `data-model` · trigger `document metadata` · applies to Holiday List Assignment · confidence high
 
-The Holiday List Assignment field `holiday_list_end` uses Date and is virtual. The Holiday List Assignment field `from_date` uses Date and is required.
+The field `holiday_list_end` of Holiday List Assignment is a Date field. It is virtual, so it is not stored. The field `from_date` of Holiday List Assignment is a Date field. It is mandatory.
 
 **Evidence** [holiday_list_assignment.py L12–12](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.py#L12-L12) `<module>`; [holiday_list_assignment.json L95–100](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L95-L100) `<module>`; [holiday_list_assignment.json L101–106](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/holiday_list_assignment/holiday_list_assignment.json#L101-L106) `<module>`
 
@@ -1829,9 +1859,9 @@ The Holiday List Assignment field `holiday_list_end` uses Date and is virtual. T
 
 `naming` · trigger `document metadata` · applies to Leave Adjustment · confidence high
 
-Leave Adjustment supports submission and cancellation. Name each record by `naming_series` with pattern `HR-LAD-.YYYY.-`. The definition permits renaming. Default sorting uses creation time descending.
+Leave Adjustment can be submitted and cancelled. Its name comes from the series chosen in `naming_series`. It allows renaming. Lists are sorted by creation time, newest first.
 
-**Evidence** [leave_adjustment.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.py#L14-L14) `<module>`; [leave_adjustment.json L171–208](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L171-L208) `<module>`; [leave_adjustment.json L166–166](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L166-L166) `<module>`; [leave_adjustment.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L3-L3) `<module>`; [leave_adjustment.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L4-L4) `<module>`; [leave_adjustment.json L86–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L86-L93) `<module>`
+**Evidence** [leave_adjustment.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.py#L14-L14) `<module>`; [leave_adjustment.json L166–166](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L166-L166) `<module>`; [leave_adjustment.json L171–171](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L171-L171) `<module>`; [leave_adjustment.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L4-L4) `<module>`; [leave_adjustment.json L172–172](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L172-L172) `<module>`; [leave_adjustment.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L3-L3) `<module>`; [leave_adjustment.json L205–205](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L205-L205) `<module>`; [leave_adjustment.json L206–206](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L206-L206) `<module>`
 
 ---
 
@@ -1857,7 +1887,7 @@ The Leave Adjustment permission table lists HR User and HR Manager at base level
 
 `data-model` · trigger `document metadata` · applies to Leave Adjustment · confidence high
 
-The Leave Adjustment field `amended_from` uses Link and is read-only, excluded from copies and linked to Leave Adjustment. The Leave Adjustment field `employee` uses Link and is required and linked to Employee. The Leave Adjustment field `employee_name` uses Data and is read-only and fetched from `employee.employee_name`. The Leave Adjustment field `leave_type` uses Link and is required and linked to Leave Type.
+The field `amended_from` of Leave Adjustment is a Link field pointing to Leave Adjustment. It is read-only, is not carried into a duplicated record, is left out of printed output and is indexed in the database. The field `employee` of Leave Adjustment is a Link field pointing to Employee. It is mandatory. The field `employee_name` of Leave Adjustment is a Data field. It is read-only and is filled from `employee.employee_name` of the linked record. The field `leave_type` of Leave Adjustment is a Link field pointing to Leave Type. It is mandatory.
 
 **Evidence** [leave_adjustment.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.py#L14-L14) `<module>`; [leave_adjustment.json L36–45](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L36-L45) `<module>`; [leave_adjustment.json L46–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L46-L52) `<module>`; [leave_adjustment.json L57–63](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L57-L63) `<module>`; [leave_adjustment.json L64–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L64-L70) `<module>`
 
@@ -1869,7 +1899,7 @@ The Leave Adjustment field `amended_from` uses Link and is read-only, excluded f
 
 `data-model` · trigger `document metadata` · applies to Leave Adjustment · confidence high
 
-The Leave Adjustment field `leave_allocation` uses Link and is required, read-only and linked to Leave Allocation. The Leave Adjustment field `from_date` uses Date and is read-only and fetched from `leave_allocation.from_date`. The Leave Adjustment field `naming_series` uses Select and is required and limited to `HR-LAD-.YYYY.-`. The Leave Adjustment field `to_date` uses Date and is read-only and fetched from `leave_allocation.to_date`.
+The field `leave_allocation` of Leave Adjustment is a Link field pointing to Leave Allocation. It is mandatory and is read-only. The field `from_date` of Leave Adjustment is a Date field. It is read-only and is filled from `leave_allocation.from_date` of the linked record. The field `naming_series` of Leave Adjustment is a Select field with the choices `HR-LAD-.YYYY.-`. It is mandatory. The field `to_date` of Leave Adjustment is a Date field. It is read-only and is filled from `leave_allocation.to_date` of the linked record.
 
 **Evidence** [leave_adjustment.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.py#L14-L14) `<module>`; [leave_adjustment.json L71–78](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L71-L78) `<module>`; [leave_adjustment.json L79–85](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L79-L85) `<module>`; [leave_adjustment.json L86–93](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L86-L93) `<module>`; [leave_adjustment.json L94–100](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L94-L100) `<module>`
 
@@ -1881,7 +1911,7 @@ The Leave Adjustment field `leave_allocation` uses Link and is required, read-on
 
 `data-model` · trigger `document metadata` · applies to Leave Adjustment · confidence high
 
-The Leave Adjustment field `allocated_leaves` uses Float and is read-only and fetched from `leave_allocation.total_leaves_allocated`. The Leave Adjustment field `posting_date` uses Date and is required and defaulted to `Today`. The Leave Adjustment field `leaves_to_adjust` uses Float and is required and nonnegative. The Leave Adjustment field `adjustment_type` uses Select and is required and limited to blank, `Allocate` and `Reduce`.
+The field `allocated_leaves` of Leave Adjustment is a Float field. It is read-only and is filled from `leave_allocation.total_leaves_allocated` of the linked record. The field `posting_date` of Leave Adjustment is a Date field. It is mandatory and defaults to `Today`. The field `leaves_to_adjust` of Leave Adjustment is a Float field. It is mandatory and may not be negative. The field `adjustment_type` of Leave Adjustment is a Select field with the choices `Allocate` and `Reduce` or blank. It is mandatory.
 
 **Settings**
 
@@ -1889,7 +1919,7 @@ The Leave Adjustment field `allocated_leaves` uses Float and is read-only and fe
 
 **Refused when**
 
-- The nonnegative field constraint disallows a negative value for `leaves_to_adjust`.
+- A negative `leaves_to_adjust` is rejected by the field's non-negative constraint.
 
 **Evidence** [leave_adjustment.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.py#L14-L14) `<module>`; [leave_adjustment.json L101–107](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L101-L107) `<module>`; [leave_adjustment.json L108–114](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L108-L114) `<module>`; [leave_adjustment.json L120–126](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L120-L126) `<module>`; [leave_adjustment.json L127–133](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L127-L133) `<module>`
 
@@ -1901,11 +1931,7 @@ The Leave Adjustment field `allocated_leaves` uses Float and is read-only and fe
 
 `data-model` · trigger `document metadata` · applies to Leave Adjustment · confidence high
 
-The Leave Adjustment field `leaves_after_adjustment` uses Float and is read-only. The Leave Adjustment field `reason_for_adjustment` uses Small Text. Display `reason_for_adjustment` when `leave_allocation`. The Leave Adjustment field `company` uses Link and is read-only, fetched from `employee.company` and linked to Company.
-
-**Conditions**
-
-- Display `reason_for_adjustment` when `leave_allocation`.
+The field `leaves_after_adjustment` of Leave Adjustment is a Float field. It is read-only. The field `reason_for_adjustment` of Leave Adjustment is a Small Text field. It is shown only when `leave_allocation` has a value. The field `company` of Leave Adjustment is a Link field pointing to Company. It is read-only and is filled from `employee.company` of the linked record.
 
 **Evidence** [leave_adjustment.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.py#L14-L14) `<module>`; [leave_adjustment.json L134–139](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L134-L139) `<module>`; [leave_adjustment.json L148–153](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L148-L153) `<module>`; [leave_adjustment.json L154–161](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_adjustment/leave_adjustment.json#L154-L161) `<module>`
 
@@ -1917,9 +1943,9 @@ The Leave Adjustment field `leaves_after_adjustment` uses Float and is read-only
 
 `naming` · trigger `document metadata` · applies to Leave Allocation · confidence high
 
-Leave Allocation supports submission and cancellation. Name each record by `naming_series` with pattern `HR-LAL-.YYYY.-`. The definition enables import. Track changes to the document. Default sorting uses creation time descending.
+Leave Allocation can be submitted and cancelled. Its name comes from the series chosen in `naming_series`. The record title is taken from `employee_name`. Link search also looks at and shows `employee`, `employee_name`, `leave_type` and `total_leaves_allocated`. Its activity is also shown on the timeline of the record in `employee`. Its name is shown in global search. It allows data import. Changes to it are version tracked. Lists are sorted by creation time, newest first. The form section `notes` can be collapsed.
 
-**Evidence** [leave_allocation.py L40–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L40-L40) `<module>`; [leave_allocation.json L266–310](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L266-L310) `<module>`; [leave_allocation.json L261–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L261-L261) `<module>`; [leave_allocation.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L3-L3) `<module>`; [leave_allocation.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L4-L4) `<module>`; [leave_allocation.json L41–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L41-L50) `<module>`
+**Evidence** [leave_allocation.py L40–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L40-L40) `<module>`; [leave_allocation.json L261–261](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L261-L261) `<module>`; [leave_allocation.json L266–266](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L266-L266) `<module>`; [leave_allocation.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L4-L4) `<module>`; [leave_allocation.json L267–267](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L267-L267) `<module>`; [leave_allocation.json L308–308](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L308-L308) `<module>`; [leave_allocation.json L302–302](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L302-L302) `<module>`; [leave_allocation.json L307–307](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L307-L307) `<module>`; [leave_allocation.json L303–303](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L303-L303) `<module>`; [leave_allocation.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L3-L3) `<module>`; [leave_allocation.json L309–309](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L309-L309) `<module>`; [leave_allocation.json L304–304](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L304-L304) `<module>`; [leave_allocation.json L305–305](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L305-L305) `<module>`; [leave_allocation.json L202–207](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L202-L207) `<module>`
 
 ---
 
@@ -1945,7 +1971,7 @@ The Leave Allocation permission table lists HR User at base level with amend, ca
 
 `data-model` · trigger `document metadata` · applies to Leave Allocation · confidence high
 
-The Leave Allocation field `naming_series` uses Select and is required, excluded from copies, set only once and limited to `HR-LAL-.YYYY.-`. The Leave Allocation field `employee` uses Link and is required and linked to Employee. The Leave Allocation field `employee_name` uses Data and is read-only and fetched from `employee.employee_name`. The Leave Allocation field `department` uses Link and is read-only, fetched from `employee.department` and linked to Department.
+The field `naming_series` of Leave Allocation is a Select field with the choices `HR-LAL-.YYYY.-`. It is mandatory, cannot be changed once first saved, is not carried into a duplicated record and is left out of printed output. The field `employee` of Leave Allocation is a Link field pointing to Employee. It is mandatory, is indexed in the database and is included in global search. The field `employee_name` of Leave Allocation is a Data field. It is read-only, is filled from `employee.employee_name` of the linked record, is indexed in the database and is included in global search. The field `department` of Leave Allocation is a Link field pointing to Department. It is read-only and is filled from `employee.department` of the linked record.
 
 **Evidence** [leave_allocation.py L40–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L40-L40) `<module>`; [leave_allocation.json L41–50](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L41-L50) `<module>`; [leave_allocation.json L51–63](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L51-L63) `<module>`; [leave_allocation.json L64–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L64-L73) `<module>`; [leave_allocation.json L74–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L74-L81) `<module>`
 
@@ -1957,11 +1983,11 @@ The Leave Allocation field `naming_series` uses Select and is required, excluded
 
 `data-model` · trigger `document metadata` · applies to Leave Allocation · confidence high
 
-The Leave Allocation field `leave_type` uses Link and is required and linked to Leave Type. The Leave Allocation field `from_date` uses Date and is required. The Leave Allocation field `to_date` uses Date and is required. The Leave Allocation field `new_leaves_allocated` uses Float and is nonnegative and updatable after submission.
+The field `leave_type` of Leave Allocation is a Link field pointing to Leave Type. It is mandatory and is indexed in the database. The field `from_date` of Leave Allocation is a Date field. It is mandatory. The field `to_date` of Leave Allocation is a Date field. It is mandatory. The field `new_leaves_allocated` of Leave Allocation is a Float field. It may not be negative and can still be changed after submission.
 
 **Refused when**
 
-- The nonnegative field constraint disallows a negative value for `new_leaves_allocated`.
+- A negative `new_leaves_allocated` is rejected by the field's non-negative constraint.
 
 **Evidence** [leave_allocation.py L40–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L40-L40) `<module>`; [leave_allocation.json L87–98](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L87-L98) `<module>`; [leave_allocation.json L99–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L99-L104) `<module>`; [leave_allocation.json L105–110](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L105-L110) `<module>`; [leave_allocation.json L116–123](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L116-L123) `<module>`
 
@@ -1973,12 +1999,7 @@ The Leave Allocation field `leave_type` uses Link and is required and linked to 
 
 `data-model` · trigger `document metadata` · applies to Leave Allocation · confidence high
 
-The Leave Allocation field `carry_forward` uses Check and is defaulted to `0`. The Leave Allocation field `unused_leaves` uses Float and is read-only. Display `unused_leaves` when `carry_forward`. The Leave Allocation field `total_leaves_allocated` uses Float and is required, read-only and updatable after submission. The Leave Allocation field `total_leaves_encashed` uses Float and is read-only. Display `total_leaves_encashed` when `total_leaves_encashed` exceeds 0.
-
-**Conditions**
-
-- Display `unused_leaves` when `carry_forward`.
-- Display `total_leaves_encashed` when `total_leaves_encashed` exceeds 0.
+The field `carry_forward` of Leave Allocation is a Check field. It defaults to `0`. The field `unused_leaves` of Leave Allocation is a Float field. It is read-only. It is shown only when `carry_forward` is ticked. The field `total_leaves_allocated` of Leave Allocation is a Float field. It is mandatory, is read-only and can still be changed after submission. The field `total_leaves_encashed` of Leave Allocation is a Float field. It is read-only. It is shown only when `total_leaves_encashed` is above 0.
 
 **Settings**
 
@@ -1994,7 +2015,7 @@ The Leave Allocation field `carry_forward` uses Check and is defaulted to `0`. T
 
 `data-model` · trigger `document metadata` · applies to Leave Allocation · confidence high
 
-The Leave Allocation field `compensatory_request` uses Link and is read-only and linked to Compensatory Leave Request. The Leave Allocation field `leave_period` uses Link and is read-only and linked to Leave Period. The Leave Allocation field `leave_policy` uses Link and is read-only, initially hidden, fetched from `leave_policy_assignment.leave_policy` and linked to Leave Policy. The Leave Allocation field `expired` uses Check and is read-only, initially hidden and defaulted to `0`.
+The field `compensatory_request` of Leave Allocation is a Link field pointing to Compensatory Leave Request. It is read-only. The field `leave_period` of Leave Allocation is a Link field pointing to Leave Period. It is read-only. The field `leave_policy` of Leave Allocation is a Link field pointing to Leave Policy. It is read-only, is hidden and is filled from `leave_policy_assignment.leave_policy` of the linked record. The field `expired` of Leave Allocation is a Check field. It is read-only, is hidden and defaults to `0`.
 
 **Settings**
 
@@ -2010,11 +2031,7 @@ The Leave Allocation field `compensatory_request` uses Link and is read-only and
 
 `data-model` · trigger `document metadata` · applies to Leave Allocation · confidence high
 
-The Leave Allocation field `amended_from` uses Link and is read-only, excluded from copies, exempt from user permission filtering and linked to Leave Allocation. The Leave Allocation field `description` uses Small Text. The Leave Allocation field `carry_forwarded_leaves_count` uses Float and is read-only. Display `carry_forwarded_leaves_count` when `carry_forwarded_leaves_count`. The Leave Allocation field `leave_policy_assignment` uses Link and is read-only and linked to Leave Policy Assignment.
-
-**Conditions**
-
-- Display `carry_forwarded_leaves_count` when `carry_forwarded_leaves_count`.
+The field `amended_from` of Leave Allocation is a Link field pointing to Leave Allocation. It is read-only, is not carried into a duplicated record, is left out of printed output and is not restricted by user permissions. The field `description` of Leave Allocation is a Small Text field. The field `carry_forwarded_leaves_count` of Leave Allocation is a Float field. It is read-only. It is shown only when `carry_forwarded_leaves_count` is non-zero. The field `leave_policy_assignment` of Leave Allocation is a Link field pointing to Leave Policy Assignment. It is read-only.
 
 **Evidence** [leave_allocation.py L40–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L40-L40) `<module>`; [leave_allocation.json L190–201](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L190-L201) `<module>`; [leave_allocation.json L208–215](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L208-L215) `<module>`; [leave_allocation.json L216–222](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L216-L222) `<module>`; [leave_allocation.json L223–229](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L223-L229) `<module>`
 
@@ -2026,11 +2043,7 @@ The Leave Allocation field `amended_from` uses Link and is read-only, excluded f
 
 `data-model` · trigger `document metadata` · applies to Leave Allocation · confidence high
 
-The Leave Allocation field `company` uses Link and is required, read-only, fetched from `employee.company` and linked to Company. The Leave Allocation field `earned_leave_schedule_section` uses Section Break. Display `earned_leave_schedule_section` when the schedule (`earned_leave_schedule`) exists and has rows. The Leave Allocation field `earned_leave_schedule` uses Table and is read-only and linked to Earned Leave Schedule. The Leave Allocation field `retry_failed_allocations` uses Button and is initially hidden.
-
-**Conditions**
-
-- Display `earned_leave_schedule_section` when the schedule (`earned_leave_schedule`) exists and has rows.
+The field `company` of Leave Allocation is a Link field pointing to Company. It is mandatory, is read-only and is filled from `employee.company` of the linked record. The field `earned_leave_schedule_section` of Leave Allocation is a Section Break field. It is shown only when the `earned_leave_schedule` table has at least one row. The field `earned_leave_schedule` of Leave Allocation is a Table field holding Earned Leave Schedule rows. It is read-only. The field `retry_failed_allocations` of Leave Allocation is a Button field. It is hidden.
 
 **Evidence** [leave_allocation.py L40–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.py#L40-L40) `<module>`; [leave_allocation.json L230–238](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L230-L238) `<module>`; [leave_allocation.json L239–244](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L239-L244) `<module>`; [leave_allocation.json L245–250](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L245-L250) `<module>`; [leave_allocation.json L251–256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_allocation/leave_allocation.json#L251-L256) `<module>`
 
@@ -2042,9 +2055,9 @@ The Leave Allocation field `company` uses Link and is required, read-only, fetch
 
 `naming` · trigger `document metadata` · applies to Leave Application · confidence high
 
-Leave Application supports submission and cancellation. Name each record by `naming_series` with pattern `HR-LAP-.YYYY.-`. The definition enables import. Limit attachments to 3. Default sorting uses creation time descending.
+Leave Application can be submitted and cancelled. Its name comes from the series chosen in `naming_series`. The record title is taken from `employee_name`. Link search also looks at and shows `employee`, `employee_name`, `leave_type`, `from_date`, `to_date` and `total_leave_days`. Its activity is also shown on the timeline of the record in `employee`. It allows data import. At most 3 files can be attached. Lists are sorted by creation time, newest first. The form section `sb_other_details` can be collapsed.
 
-**Evidence** [leave_application.py L70–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L70-L70) `<module>`; [leave_application.json L262–355](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L262-L355) `<module>`; [leave_application.json L256–256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L256-L256) `<module>`; [leave_application.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L3-L3) `<module>`; [leave_application.json L258–258](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L258-L258) `<module>`; [leave_application.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L4-L4) `<module>`; [leave_application.json L43–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L43-L52) `<module>`
+**Evidence** [leave_application.py L70–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L70-L70) `<module>`; [leave_application.json L256–256](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L256-L256) `<module>`; [leave_application.json L262–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L262-L262) `<module>`; [leave_application.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L4-L4) `<module>`; [leave_application.json L263–263](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L263-L263) `<module>`; [leave_application.json L354–354](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L354-L354) `<module>`; [leave_application.json L349–349](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L349-L349) `<module>`; [leave_application.json L353–353](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L353-L353) `<module>`; [leave_application.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L3-L3) `<module>`; [leave_application.json L258–258](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L258-L258) `<module>`; [leave_application.json L350–350](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L350-L350) `<module>`; [leave_application.json L351–351](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L351-L351) `<module>`; [leave_application.json L247–252](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L247-L252) `<module>`
 
 ---
 
@@ -2070,7 +2083,7 @@ The Leave Application permission table lists Employee at base level with create,
 
 `data-model` · trigger `document metadata` · applies to Leave Application · confidence high
 
-The Leave Application field `naming_series` uses Select and is required, excluded from copies, set only once and limited to `HR-LAP-.YYYY.-`. The Leave Application field `employee` uses Link and is required and linked to Employee. The Leave Application field `employee_name` uses Data and is read-only and fetched from `employee.employee_name`. The Leave Application field `leave_type` uses Link and is required, exempt from user permission filtering and linked to Leave Type.
+The field `naming_series` of Leave Application is a Select field with the choices `HR-LAP-.YYYY.-`. It is mandatory, cannot be changed once first saved, is not carried into a duplicated record and is left out of printed output. The field `employee` of Leave Application is a Link field pointing to Employee. It is mandatory, is indexed in the database and is included in global search. The field `employee_name` of Leave Application is a Data field. It is read-only, is filled from `employee.employee_name` of the linked record and is included in global search. The field `leave_type` of Leave Application is a Link field pointing to Leave Type. It is mandatory, is not restricted by user permissions and is indexed in the database.
 
 **Evidence** [leave_application.py L70–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L70-L70) `<module>`; [leave_application.json L43–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L43-L52) `<module>`; [leave_application.json L53–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L53-L62) `<module>`; [leave_application.json L63–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L63-L70) `<module>`; [leave_application.json L75–84](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L75-L84) `<module>`
 
@@ -2082,7 +2095,7 @@ The Leave Application field `naming_series` uses Select and is required, exclude
 
 `data-model` · trigger `document metadata` · applies to Leave Application · confidence high
 
-The Leave Application field `department` uses Link and is read-only, fetched from `employee.department` and linked to Department. The Leave Application field `leave_balance` uses Float and is read-only and excluded from copies. The Leave Application field `from_date` uses Date and is required. The Leave Application field `to_date` uses Date and is required.
+The field `department` of Leave Application is a Link field pointing to Department. It is read-only and is filled from `employee.department` of the linked record. The field `leave_balance` of Leave Application is a Float field. It is read-only and is not carried into a duplicated record. The field `from_date` of Leave Application is a Date field. It is mandatory and is indexed in the database. The field `to_date` of Leave Application is a Date field. It is mandatory and is indexed in the database.
 
 **Evidence** [leave_application.py L70–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L70-L70) `<module>`; [leave_application.json L85–92](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L85-L92) `<module>`; [leave_application.json L93–99](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L93-L99) `<module>`; [leave_application.json L105–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L105-L112) `<module>`; [leave_application.json L113–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L113-L119) `<module>`
 
@@ -2094,11 +2107,7 @@ The Leave Application field `department` uses Link and is read-only, fetched fro
 
 `data-model` · trigger `document metadata` · applies to Leave Application · confidence high
 
-The Leave Application field `half_day` uses Check and is defaulted to `0`. The Leave Application field `half_day_date` uses Date. Display `half_day_date` when `half_day` is selected, both dates are present and `from_date` differs from `to_date`. The Leave Application field `total_leave_days` uses Float and is read-only, excluded from copies and at precision 1. The Leave Application field `description` uses Small Text.
-
-**Conditions**
-
-- Display `half_day_date` when `half_day` is selected, both dates are present and `from_date` differs from `to_date`.
+The field `half_day` of Leave Application is a Check field. It defaults to `0`. The field `half_day_date` of Leave Application is a Date field. It is shown only when `half_day` is ticked, `from_date` and `to_date` are both filled and they differ. The field `total_leave_days` of Leave Application is a Float field. It is read-only, has precision 1 and is not carried into a duplicated record. The field `description` of Leave Application is a Small Text field.
 
 **Settings**
 
@@ -2114,7 +2123,7 @@ The Leave Application field `half_day` uses Check and is defaulted to `0`. The L
 
 `data-model` · trigger `document metadata` · applies to Leave Application · confidence high
 
-The Leave Application field `leave_approver` uses Link and is linked to User. The Leave Application field `leave_approver_name` uses Data and is read-only. The Leave Application field `status` uses Select and is required, excluded from copies, at permission level 1, defaulted to `Open` and limited to `Open`, `Approved`, `Rejected` and `Cancelled`. The Leave Application field `posting_date` uses Date and is required, excluded from copies and defaulted to `Today`.
+The field `leave_approver` of Leave Application is a Link field pointing to User. The field `leave_approver_name` of Leave Application is a Data field. It is read-only. The field `status` of Leave Application is a Select field with the choices `Open`, `Approved`, `Rejected` and `Cancelled`. It is mandatory, defaults to `Open`, sits at permission level 1 and is not carried into a duplicated record. The field `posting_date` of Leave Application is a Date field. It is mandatory, defaults to `Today` and is not carried into a duplicated record.
 
 **Settings**
 
@@ -2131,7 +2140,7 @@ The Leave Application field `leave_approver` uses Link and is linked to User. Th
 
 `data-model` · trigger `document metadata` · applies to Leave Application · confidence high
 
-The Leave Application field `company` uses Link and is required, read-only, configured to remember the last selection, fetched from `employee.company` and linked to Company. The Leave Application field `follow_via_email` uses Check and is updatable after submission and defaulted to `1`. The Leave Application field `salary_slip` uses Link and is linked to Salary Slip. The Leave Application field `letter_head` uses Link and is updatable after submission, exempt from user permission filtering and linked to Letter Head.
+The field `company` of Leave Application is a Link field pointing to Company. It is mandatory, is read-only, is filled from `employee.company` of the linked record and pre-fills the value the user chose last. The field `follow_via_email` of Leave Application is a Check field. It defaults to `1`, can still be changed after submission and is left out of printed output. The field `salary_slip` of Leave Application is a Link field pointing to Salary Slip. It is left out of printed output. The field `letter_head` of Leave Application is a Link field pointing to Letter Head. It can still be changed after submission, is left out of printed output and is not restricted by user permissions.
 
 **Settings**
 
@@ -2147,7 +2156,7 @@ The Leave Application field `company` uses Link and is required, read-only, conf
 
 `data-model` · trigger `document metadata` · applies to Leave Application · confidence high
 
-The Leave Application field `color` uses Color and is updatable after submission. The Leave Application field `amended_from` uses Link and is read-only, excluded from copies, exempt from user permission filtering and linked to Leave Application.
+The field `color` of Leave Application is a Color field. It can still be changed after submission and is left out of printed output. The field `amended_from` of Leave Application is a Link field pointing to Leave Application. It is read-only, is not carried into a duplicated record, is left out of printed output and is not restricted by user permissions.
 
 **Evidence** [leave_application.py L70–70](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.py#L70-L70) `<module>`; [leave_application.json L230–236](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L230-L236) `<module>`; [leave_application.json L237–246](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_application/leave_application.json#L237-L246) `<module>`
 
@@ -2159,9 +2168,9 @@ The Leave Application field `color` uses Color and is updatable after submission
 
 `naming` · trigger `document metadata` · applies to Leave Block List · confidence high
 
-Leave Block List has no separate submission state. Use the value of `leave_block_list_name` as the record name. The definition enables import. Default sorting uses creation time ascending.
+Leave Block List has no submit or cancel step. Its name is the value of `leave_block_list_name`. It allows data import. Lists are sorted by creation time, oldest first. Section help text says that the listed days block Leave Applications and that the listed users may approve applications for blocked days.
 
-**Evidence** [leave_block_list.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.py#L13-L13) `<module>`; [leave_block_list.json L96–124](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L96-L124) `<module>`; [leave_block_list.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L3-L3) `<module>`; [leave_block_list.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L4-L4) `<module>`
+**Evidence** [leave_block_list.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.py#L13-L13) `<module>`; [leave_block_list.json L96–96](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L96-L96) `<module>`; [leave_block_list.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L4-L4) `<module>`; [leave_block_list.json L97–97](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L97-L97) `<module>`; [leave_block_list.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L3-L3) `<module>`; [leave_block_list.json L121–121](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L121-L121) `<module>`; [leave_block_list.json L122–122](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L122-L122) `<module>`; [leave_block_list.json L49–54](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L49-L54) `<module>`; [leave_block_list.json L62–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L62-L67) `<module>`
 
 ---
 
@@ -2187,7 +2196,7 @@ The Leave Block List permission table lists HR User at base level with create, e
 
 `data-model` · trigger `document metadata` · applies to Leave Block List · confidence high
 
-The Leave Block List field `leave_block_list_name` uses Data and is required and unique. The Leave Block List field `company` uses Link and is required, configured to remember the last selection and linked to Company. The Leave Block List field `applies_to_all_departments` uses Check and is defaulted to `0`. The Leave Block List field `leave_block_list_dates` uses Table and is required and linked to Leave Block List Date.
+The field `leave_block_list_name` of Leave Block List is a Data field. It is mandatory and must be unique. The field `company` of Leave Block List is a Link field pointing to Company. It is mandatory and pre-fills the value the user chose last. The field `applies_to_all_departments` of Leave Block List is a Check field. It defaults to `0`. Its help text says that an unticked list has to be attached to each Department where it should apply. The field `leave_block_list_dates` of Leave Block List is a Table field holding Leave Block List Date rows. It is mandatory.
 
 **Settings**
 
@@ -2195,7 +2204,7 @@ The Leave Block List field `leave_block_list_name` uses Data and is required and
 
 **Refused when**
 
-- The uniqueness constraint disallows another record with the same `leave_block_list_name`.
+- A second record with the same `leave_block_list_name` is rejected as a duplicate.
 
 **Evidence** [leave_block_list.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.py#L13-L13) `<module>`; [leave_block_list.json L24–31](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L24-L31) `<module>`; [leave_block_list.json L32–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L32-L40) `<module>`; [leave_block_list.json L41–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L41-L48) `<module>`; [leave_block_list.json L55–61](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L55-L61) `<module>`
 
@@ -2207,7 +2216,7 @@ The Leave Block List field `leave_block_list_name` uses Data and is required and
 
 `data-model` · trigger `document metadata` · applies to Leave Block List · confidence high
 
-The Leave Block List field `leave_block_list_allowed` uses Table and is linked to Leave Block List Allow. The Leave Block List field `leave_type` uses Link and is linked to Leave Type. The Leave Block List field `add_day_wise_dates` uses Button.
+The field `leave_block_list_allowed` of Leave Block List is a Table field holding Leave Block List Allow rows. The field `leave_type` of Leave Block List is a Link field pointing to Leave Type. The field `add_day_wise_dates` of Leave Block List is a Button field.
 
 **Evidence** [leave_block_list.py L13–13](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.py#L13-L13) `<module>`; [leave_block_list.json L68–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L68-L73) `<module>`; [leave_block_list.json L78–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L78-L83) `<module>`; [leave_block_list.json L84–88](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list/leave_block_list.json#L84-L88) `<module>`
 
@@ -2219,9 +2228,9 @@ The Leave Block List field `leave_block_list_allowed` uses Table and is linked t
 
 `data-model` · trigger `document metadata` · applies to Leave Block List Allow · confidence high
 
-The framework treats Leave Block List Allow as a child table without independent submission. The definition specifies no explicit naming pattern. Default sorting uses creation time descending.
+Leave Block List Allow is a child table whose rows live inside a parent document and are not submitted on their own. Lists are sorted by creation time, newest first.
 
-**Evidence** [leave_block_list_allow.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.py#L10-L10) `<module>`; [leave_block_list_allow.json L28–34](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.json#L28-L34) `<module>`; [leave_block_list_allow.json L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.json#L23-L23) `<module>`
+**Evidence** [leave_block_list_allow.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.py#L10-L10) `<module>`; [leave_block_list_allow.json L23–23](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.json#L23-L23) `<module>`; [leave_block_list_allow.json L28–28](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.json#L28-L28) `<module>`; [leave_block_list_allow.json L31–31](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.json#L31-L31) `<module>`; [leave_block_list_allow.json L32–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.json#L32-L32) `<module>`
 
 ---
 
@@ -2231,7 +2240,7 @@ The framework treats Leave Block List Allow as a child table without independent
 
 `data-model` · trigger `document metadata` · applies to Leave Block List Allow · confidence high
 
-The Leave Block List Allow field `allow_user` uses Link and is required and linked to User.
+The field `allow_user` of Leave Block List Allow is a Link field pointing to User. It is mandatory.
 
 **Evidence** [leave_block_list_allow.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.py#L10-L10) `<module>`; [leave_block_list_allow.json L11–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_allow/leave_block_list_allow.json#L11-L20) `<module>`
 
@@ -2243,9 +2252,9 @@ The Leave Block List Allow field `allow_user` uses Link and is required and link
 
 `data-model` · trigger `document metadata` · applies to Leave Block List Date · confidence high
 
-The framework treats Leave Block List Date as a child table without independent submission. The definition specifies no explicit naming pattern. Default sorting uses creation time descending.
+Leave Block List Date is a child table whose rows live inside a parent document and are not submitted on their own. Lists are sorted by creation time, newest first.
 
-**Evidence** [leave_block_list_date.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.py#L10-L10) `<module>`; [leave_block_list_date.json L37–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L37-L43) `<module>`; [leave_block_list_date.json L32–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L32-L32) `<module>`
+**Evidence** [leave_block_list_date.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.py#L10-L10) `<module>`; [leave_block_list_date.json L32–32](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L32-L32) `<module>`; [leave_block_list_date.json L37–37](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L37-L37) `<module>`; [leave_block_list_date.json L40–40](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L40-L40) `<module>`; [leave_block_list_date.json L41–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L41-L41) `<module>`
 
 ---
 
@@ -2255,7 +2264,7 @@ The framework treats Leave Block List Date as a child table without independent 
 
 `data-model` · trigger `document metadata` · applies to Leave Block List Date · confidence high
 
-The Leave Block List Date field `block_date` uses Date and is required. The Leave Block List Date field `reason` uses Text and is required.
+The field `block_date` of Leave Block List Date is a Date field. It is mandatory. The field `reason` of Leave Block List Date is a Text field. It is mandatory.
 
 **Evidence** [leave_block_list_date.py L10–10](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.py#L10-L10) `<module>`; [leave_block_list_date.json L12–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L12-L20) `<module>`; [leave_block_list_date.json L21–29](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_block_list_date/leave_block_list_date.json#L21-L29) `<module>`
 
@@ -2267,9 +2276,9 @@ The Leave Block List Date field `block_date` uses Date and is required. The Leav
 
 `data-model` · trigger `document metadata` · applies to Leave Control Panel · confidence high
 
-The framework stores Leave Control Panel as a singleton without a submission cycle. The definition specifies no explicit naming pattern. Default sorting uses creation time descending.
+Leave Control Panel is a single settings-style record without a submission cycle. It allows copying. The form toolbar is hidden. Lists are sorted by creation time, newest first. The form sections `advanced_filters_section` and `quick_filters_section` can be collapsed.
 
-**Evidence** [leave_control_panel.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L14-L14) `<module>`; [leave_control_panel.json L195–215](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L195-L215) `<module>`; [leave_control_panel.json L190–190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L190-L190) `<module>`
+**Evidence** [leave_control_panel.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L14-L14) `<module>`; [leave_control_panel.json L190–190](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L190-L190) `<module>`; [leave_control_panel.json L195–195](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L195-L195) `<module>`; [leave_control_panel.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L3-L3) `<module>`; [leave_control_panel.json L187–187](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L187-L187) `<module>`; [leave_control_panel.json L212–212](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L212-L212) `<module>`; [leave_control_panel.json L213–213](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L213-L213) `<module>`; [leave_control_panel.json L169–174](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L169-L174) `<module>`; [leave_control_panel.json L180–185](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L180-L185) `<module>`
 
 ---
 
@@ -2295,7 +2304,7 @@ The Leave Control Panel permission table lists HR Manager and HR User at base le
 
 `data-model` · trigger `document metadata` · applies to Leave Control Panel · confidence high
 
-The Leave Control Panel field `company` uses Link and is configured to remember the last selection and linked to Company. The Leave Control Panel field `employment_type` uses Link and is linked to Employment Type. The Leave Control Panel field `branch` uses Link and is linked to Branch. The Leave Control Panel field `department` uses Link and is linked to Department.
+The field `company` of Leave Control Panel is a Link field pointing to Company. It pre-fills the value the user chose last. The field `employment_type` of Leave Control Panel is a Link field pointing to Employment Type. The field `branch` of Leave Control Panel is a Link field pointing to Branch. The field `department` of Leave Control Panel is a Link field pointing to Department.
 
 **Evidence** [leave_control_panel.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L14-L14) `<module>`; [leave_control_panel.json L35–41](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L35-L41) `<module>`; [leave_control_panel.json L42–48](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L42-L48) `<module>`; [leave_control_panel.json L49–55](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L49-L55) `<module>`; [leave_control_panel.json L56–62](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L56-L62) `<module>`
 
@@ -2307,15 +2316,7 @@ The Leave Control Panel field `company` uses Link and is configured to remember 
 
 `data-model` · trigger `document metadata` · applies to Leave Control Panel · confidence high
 
-The Leave Control Panel field `designation` uses Link and is linked to Designation. The Leave Control Panel field `employee_grade` uses Link and is linked to Employee Grade. The Leave Control Panel field `from_date` uses Date and is defaulted to `Today`. Display `from_date` when `dates_based_on` differs from 'Joining Date'. Require `from_date` when `dates_based_on` equals 'Custom Range'. Lock `from_date` when `dates_based_on` equals 'Leave Period'. The Leave Control Panel field `to_date` uses Date. Require `to_date` when `dates_based_on` differs from 'Leave Period'. Lock `to_date` when `dates_based_on` equals 'Leave Period'.
-
-**Conditions**
-
-- Display `from_date` when `dates_based_on` differs from 'Joining Date'.
-- Require `from_date` when `dates_based_on` equals 'Custom Range'.
-- Lock `from_date` when `dates_based_on` equals 'Leave Period'.
-- Require `to_date` when `dates_based_on` differs from 'Leave Period'.
-- Lock `to_date` when `dates_based_on` equals 'Leave Period'.
+The field `designation` of Leave Control Panel is a Link field pointing to Designation. The field `employee_grade` of Leave Control Panel is a Link field pointing to Employee Grade. The field `from_date` of Leave Control Panel is a Date field. It defaults to `Today`. It is shown only when `dates_based_on` is not Joining Date. It becomes mandatory when `dates_based_on` is Custom Range. It becomes read-only when `dates_based_on` is Leave Period. The field `to_date` of Leave Control Panel is a Date field. It becomes mandatory when `dates_based_on` is not Leave Period. It becomes read-only when `dates_based_on` is Leave Period.
 
 **Settings**
 
@@ -2331,16 +2332,7 @@ The Leave Control Panel field `designation` uses Link and is linked to Designati
 
 `data-model` · trigger `document metadata` · applies to Leave Control Panel · confidence high
 
-The Leave Control Panel field `leave_policy` uses Link and is linked to Leave Policy. Display `leave_policy` when `allocate_based_on_leave_policy`. Require `leave_policy` when `allocate_based_on_leave_policy`. The Leave Control Panel field `leave_type` uses Link and is linked to Leave Type. Display `leave_type` when not `allocate_based_on_leave_policy`. Require `leave_type` when not `allocate_based_on_leave_policy`. The Leave Control Panel field `carry_forward` uses Check and is defaulted to `1`. The Leave Control Panel field `no_of_days` uses Float and is nonnegative. Display `no_of_days` when not `allocate_based_on_leave_policy`. Require `no_of_days` when not `allocate_based_on_leave_policy`.
-
-**Conditions**
-
-- Display `leave_policy` when `allocate_based_on_leave_policy`.
-- Require `leave_policy` when `allocate_based_on_leave_policy`.
-- Display `leave_type` when not `allocate_based_on_leave_policy`.
-- Require `leave_type` when not `allocate_based_on_leave_policy`.
-- Display `no_of_days` when not `allocate_based_on_leave_policy`.
-- Require `no_of_days` when not `allocate_based_on_leave_policy`.
+The field `leave_policy` of Leave Control Panel is a Link field pointing to Leave Policy. It is shown only when `allocate_based_on_leave_policy` is ticked. It becomes mandatory when `allocate_based_on_leave_policy` is ticked. The field `leave_type` of Leave Control Panel is a Link field pointing to Leave Type. It is shown only when `allocate_based_on_leave_policy` is not ticked. It becomes mandatory when `allocate_based_on_leave_policy` is not ticked. The field `carry_forward` of Leave Control Panel is a Check field. It defaults to `1`. Its help text says it adds the unused leave of the previous leave period to the new allocation. The field `no_of_days` of Leave Control Panel is a Float field. It may not be negative. It is shown only when `allocate_based_on_leave_policy` is not ticked. It becomes mandatory when `allocate_based_on_leave_policy` is not ticked.
 
 **Settings**
 
@@ -2348,7 +2340,7 @@ The Leave Control Panel field `leave_policy` uses Link and is linked to Leave Po
 
 **Refused when**
 
-- The nonnegative field constraint disallows a negative value for `no_of_days`.
+- A negative `no_of_days` is rejected by the field's non-negative constraint.
 
 **Evidence** [leave_control_panel.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L14-L14) `<module>`; [leave_control_panel.json L97–104](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L97-L104) `<module>`; [leave_control_panel.json L105–112](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L105-L112) `<module>`; [leave_control_panel.json L113–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L113-L119) `<module>`; [leave_control_panel.json L120–127](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L120-L127) `<module>`
 
@@ -2360,12 +2352,7 @@ The Leave Control Panel field `leave_policy` uses Link and is linked to Leave Po
 
 `data-model` · trigger `document metadata` · applies to Leave Control Panel · confidence high
 
-The Leave Control Panel field `employees_html` uses HTML and is read-only. The Leave Control Panel field `dates_based_on` uses Select and is defaulted to `Leave Period` and limited to `Leave Period`, `Joining Date` and `Custom Range`. The Leave Control Panel field `leave_period` uses Link and is linked to Leave Period. Display `leave_period` when `dates_based_on` equals 'Leave Period'. Require `leave_period` when `dates_based_on` equals 'Leave Period'. The Leave Control Panel field `allocate_based_on_leave_policy` uses Check and is defaulted to `1`.
-
-**Conditions**
-
-- Display `leave_period` when `dates_based_on` equals 'Leave Period'.
-- Require `leave_period` when `dates_based_on` equals 'Leave Period'.
+The field `employees_html` of Leave Control Panel is a HTML field. It is read-only. The field `dates_based_on` of Leave Control Panel is a Select field with the choices `Leave Period`, `Joining Date` and `Custom Range`. It defaults to `Leave Period`. The field `leave_period` of Leave Control Panel is a Link field pointing to Leave Period. It is shown only when `dates_based_on` is Leave Period. It becomes mandatory when `dates_based_on` is Leave Period. The field `allocate_based_on_leave_policy` of Leave Control Panel is a Check field. It defaults to `1`.
 
 **Settings**
 
@@ -2382,9 +2369,9 @@ The Leave Control Panel field `employees_html` uses HTML and is read-only. The L
 
 `data-model` · trigger `document metadata` · applies to Leave Control Panel · confidence high
 
-The Leave Control Panel defines `filter_list` as an HTML field for the advanced filter controls.
+The field `filter_list` of Leave Control Panel is a HTML field.
 
-**Evidence** [leave_control_panel.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L14-L14) `<module>`; [leave_control_panel.json L175–179](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L175-L179) `<module>`; [leave_control_panel.js L5–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.js#L5-L9) `<module>`; [index.js L52–74](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/public/js/utils/index.js#L52-L74) `<module>`
+**Evidence** [leave_control_panel.py L14–14](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.py#L14-L14) `<module>`; [leave_control_panel.json L175–179](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_control_panel/leave_control_panel.json#L175-L179) `<module>`
 
 ---
 
@@ -2394,9 +2381,9 @@ The Leave Control Panel defines `filter_list` as an HTML field for the advanced 
 
 `naming` · trigger `document metadata` · applies to Leave Encashment · confidence high
 
-Leave Encashment supports submission and cancellation. Generate names from pattern `HR-ENC-.YYYY.-.#####`. The definition permits renaming. The definition enables import. Track changes to the document. Default sorting uses creation time descending.
+Leave Encashment can be submitted and cancelled. Its name is generated from the pattern `HR-ENC-.YYYY.-.#####`. The record title is taken from `employee_name`. Link search also looks at and shows `employee` and `employee_name`. It allows renaming and data import. Changes to it are version tracked. Its dashboard lists Payment Entry records that reference it through `reference_name` in Payment Entry Reference rows. Status indicator colours are Red for Draft, Green for Paid, Orange for Unpaid and Red for Cancelled. Lists are sorted by creation time, newest first.
 
-**Evidence** [leave_encashment.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L21-L21) `<module>`; [leave_encashment.json L276–362](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L276-L362) `<module>`; [leave_encashment.json L262–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L262-L262) `<module>`; [leave_encashment.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L4-L4) `<module>`; [leave_encashment.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L3-L3) `<module>`; [leave_encashment.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L5-L5) `<module>`; [leave_encashment.json L1–42](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L1-L42) `<module>`
+**Evidence** [leave_encashment.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L21-L21) `<module>`; [leave_encashment.json L262–262](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L262-L262) `<module>`; [leave_encashment.json L276–276](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L276-L276) `<module>`; [leave_encashment.json L5–5](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L5-L5) `<module>`; [leave_encashment.json L277–277](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L277-L277) `<module>`; [leave_encashment.json L360–360](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L360-L360) `<module>`; [leave_encashment.json L339–339](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L339-L339) `<module>`; [leave_encashment.json L4–4](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L4-L4) `<module>`; [leave_encashment.json L3–3](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L3-L3) `<module>`; [leave_encashment.json L361–361](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L361-L361) `<module>`; [leave_encashment.json L263–272](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L263-L272) `<module>`; [leave_encashment.json L342–359](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L342-L359) `<module>`; [leave_encashment.json L340–340](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L340-L340) `<module>`; [leave_encashment.json L341–341](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L341-L341) `<module>`
 
 ---
 
@@ -2422,7 +2409,7 @@ The Leave Encashment permission table lists System Manager, HR Manager and HR Us
 
 `data-model` · trigger `document metadata` · applies to Leave Encashment · confidence high
 
-The Leave Encashment field `leave_period` uses Link and is required and linked to Leave Period. The Leave Encashment field `employee` uses Link and is required and linked to Employee. The Leave Encashment field `employee_name` uses Data and is read-only and fetched from `employee.employee_name`. The Leave Encashment field `department` uses Link and is read-only, fetched from `employee.department` and linked to Department.
+The field `leave_period` of Leave Encashment is a Link field pointing to Leave Period. It is mandatory. The field `employee` of Leave Encashment is a Link field pointing to Employee. It is mandatory. The field `employee_name` of Leave Encashment is a Data field. It is read-only and is filled from `employee.employee_name` of the linked record. The field `department` of Leave Encashment is a Link field pointing to Department. It is read-only and is filled from `employee.department` of the linked record.
 
 **Evidence** [leave_encashment.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L21-L21) `<module>`; [leave_encashment.json L45–52](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L45-L52) `<module>`; [leave_encashment.json L53–60](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L53-L60) `<module>`; [leave_encashment.json L61–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L61-L67) `<module>`; [leave_encashment.json L68–75](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L68-L75) `<module>`
 
@@ -2434,7 +2421,7 @@ The Leave Encashment field `leave_period` uses Link and is required and linked t
 
 `data-model` · trigger `document metadata` · applies to Leave Encashment · confidence high
 
-The Leave Encashment field `leave_type` uses Link and is required and linked to Leave Type. The Leave Encashment field `leave_allocation` uses Link and is read-only, excluded from copies and linked to Leave Allocation. The Leave Encashment field `leave_balance` uses Float and is read-only and excluded from copies. The Leave Encashment field `amended_from` uses Link and is read-only, excluded from copies and linked to Leave Encashment.
+The field `leave_type` of Leave Encashment is a Link field pointing to Leave Type. It is mandatory. The field `leave_allocation` of Leave Encashment is a Link field pointing to Leave Allocation. It is read-only and is not carried into a duplicated record. The field `leave_balance` of Leave Encashment is a Float field. It is read-only and is not carried into a duplicated record. The field `amended_from` of Leave Encashment is a Link field pointing to Leave Encashment. It is read-only, is not carried into a duplicated record and is left out of printed output.
 
 **Evidence** [leave_encashment.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L21-L21) `<module>`; [leave_encashment.json L76–83](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L76-L83) `<module>`; [leave_encashment.json L88–95](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L88-L95) `<module>`; [leave_encashment.json L96–102](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L96-L102) `<module>`; [leave_encashment.json L103–111](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L103-L111) `<module>`
 
@@ -2446,11 +2433,7 @@ The Leave Encashment field `leave_type` uses Link and is required and linked to 
 
 `data-model` · trigger `document metadata` · applies to Leave Encashment · confidence high
 
-The Leave Encashment field `payroll` uses Section Break. Display `payroll` when `pay_via_payment_entry` equals 0. The Leave Encashment field `encashment_amount` uses Currency and is read-only, excluded from copies and denominated by `currency`. The Leave Encashment field `encashment_date` uses Date and is defaulted to `Today`. The Leave Encashment field `additional_salary` uses Link and is read-only, excluded from copies and linked to Additional Salary.
-
-**Conditions**
-
-- Display `payroll` when `pay_via_payment_entry` equals 0.
+The field `payroll` of Leave Encashment is a Section Break field. It is shown only when `pay_via_payment_entry` is 0. The field `encashment_amount` of Leave Encashment is a Currency field in the currency held in `currency`. It is read-only and is not carried into a duplicated record. The field `encashment_date` of Leave Encashment is a Date field. It defaults to `Today`. The field `additional_salary` of Leave Encashment is a Link field pointing to Additional Salary. It is read-only and is not carried into a duplicated record.
 
 **Settings**
 
@@ -2466,15 +2449,11 @@ The Leave Encashment field `payroll` uses Section Break. Display `payroll` when 
 
 `data-model` · trigger `document metadata` · applies to Leave Encashment · confidence high
 
-The Leave Encashment field `currency` uses Link and is required, read-only and linked to Currency. Display `currency` when `docstatus` equals 1 or an employee is selected. The Leave Encashment field `company` uses Link and is required, fetched from `employee.company` and linked to Company. The Leave Encashment field `encashment_days` uses Float and is nonnegative and excluded from copies. The Leave Encashment field `actual_encashable_days` uses Float and is read-only and excluded from copies.
-
-**Conditions**
-
-- Display `currency` when `docstatus` equals 1 or an employee is selected.
+The field `currency` of Leave Encashment is a Link field pointing to Currency. It is mandatory, is read-only and is left out of printed output. It is shown only when the record is submitted (`docstatus` 1) or `employee` is filled. The field `company` of Leave Encashment is a Link field pointing to Company. It is mandatory and is filled from `employee.company` of the linked record. The field `encashment_days` of Leave Encashment is a Float field. It may not be negative and is not carried into a duplicated record. The field `actual_encashable_days` of Leave Encashment is a Float field. It is read-only and is not carried into a duplicated record. Its help text says it is the number of days eligible for encashment under the leave type settings.
 
 **Refused when**
 
-- The nonnegative field constraint disallows a negative value for `encashment_days`.
+- A negative `encashment_days` is rejected by the field's non-negative constraint.
 
 **Evidence** [leave_encashment.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.py#L21-L21) `<module>`; [leave_encashment.json L141–150](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L141-L150) `<module>`; [leave_encashment.json L155–162](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L155-L162) `<module>`; [leave_encashment.json L163–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L163-L169) `<module>`; [leave_encashment.json L170–177](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_encashment/leave_encashment.json#L170-L177) `<module>`
 
@@ -2486,13 +2465,7 @@ The Leave Encashment field `currency` uses Link and is required, read-only and l
 
 `data-model` · trigger `document metadata` · applies to Leave Encashment · confidence high
 
-The Leave Encashment field `payable_account` uses Link and is linked to Account. Display `payable_account` when `pay_via_payment_entry`. Require `payable_account` when `pay_via_payment_entry`. The Leave Encashment field `pay_via_payment_entry` uses Check and is defaulted to `0`. The Leave Encashment field `paid_amount` uses Currency and is read-only, excluded from copies and defaulted to `0.0`. Display `paid_amount` when `pay_via_payment_entry`. The Leave Encashment field `status` uses Select and is read-only and limited to `Draft`, `Unpaid`, `Paid`, `Submitted` and `Cancelled`.
-
-**Conditions**
-
-- Display `payable_account` when `pay_via_payment_entry`.
-- Require `payable_account` when `pay_via_payment_entry`.
-- Display `paid_amount` when `pay_via_payment_entry`.
+The field `payable_account` of Leave Encashment is a Link field pointing to Account. It is shown only when `pay_via_payment_entry` is ticked. It becomes mandatory when `pay_via_payment_entry` is ticked. The field `pay_via_payment_entry` of Leave Encashment is a Check field. It defaults to `0`. Its help text says it settles the encashment through a separate Payment Entry instead of a Salary Slip. The field `paid_amount` of Leave Encashment is a Currency field. It is read-only, defaults to `0.0` and is not carried into a duplicated record. It is shown only when `pay_via_payment_entry` is ticked. It records the amount paid against the encashment. The field `status` of Leave Encashment is a Select field with the choices `Draft`, `Unpaid`, `Paid`, `Submitted` and `Cancelled`. It is read-only.
 
 **Settings**
 
@@ -2509,15 +2482,7 @@ The Leave Encashment field `payable_account` uses Link and is linked to Account.
 
 `data-model` · trigger `document metadata` · applies to Leave Encashment · confidence high
 
-The Leave Encashment field `posting_date` uses Date and is defaulted to `Today`. Display `posting_date` when `pay_via_payment_entry`. The Leave Encashment field `expense_account` uses Link and is linked to Account. Display `expense_account` when `pay_via_payment_entry`. Require `expense_account` when `pay_via_payment_entry`. The Leave Encashment field `accounting_dimensions_section` uses Section Break. Display `accounting_dimensions_section` when `pay_via_payment_entry`. The Leave Encashment field `cost_center` uses Link and is linked to Cost Center. Require `cost_center` when `pay_via_payment_entry`.
-
-**Conditions**
-
-- Display `posting_date` when `pay_via_payment_entry`.
-- Display `expense_account` when `pay_via_payment_entry`.
-- Require `expense_account` when `pay_via_payment_entry`.
-- Display `accounting_dimensions_section` when `pay_via_payment_entry`.
-- Require `cost_center` when `pay_via_payment_entry`.
+The field `posting_date` of Leave Encashment is a Date field. It defaults to `Today`. It is shown only when `pay_via_payment_entry` is ticked. The field `expense_account` of Leave Encashment is a Link field pointing to Account. It is shown only when `pay_via_payment_entry` is ticked. It becomes mandatory when `pay_via_payment_entry` is ticked. The field `accounting_dimensions_section` of Leave Encashment is a Section Break field. It is shown only when `pay_via_payment_entry` is ticked. The field `cost_center` of Leave Encashment is a Link field pointing to Cost Center. It becomes mandatory when `pay_via_payment_entry` is ticked.
 
 **Settings**
 
@@ -2533,9 +2498,9 @@ The Leave Encashment field `posting_date` uses Date and is defaulted to `Today`.
 
 `data-model` · trigger `document metadata` · applies to Leave Ledger Entry · confidence high
 
-Leave Ledger Entry supports submission and cancellation. The definition specifies no explicit naming pattern. Default sorting uses creation time ascending.
+Leave Ledger Entry can be submitted and cancelled. The definition sets no naming pattern. The record title is taken from `employee`. Users cannot create it from the standard interface (`in_create`). Lists are sorted by creation time, oldest first.
 
-**Evidence** [leave_ledger_entry.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.py#L17-L17) `<module>`; [leave_ledger_entry.json L134–189](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L134-L189) `<module>`; [leave_ledger_entry.json L129–129](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L129-L129) `<module>`
+**Evidence** [leave_ledger_entry.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.py#L17-L17) `<module>`; [leave_ledger_entry.json L129–129](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L129-L129) `<module>`; [leave_ledger_entry.json L134–134](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L134-L134) `<module>`; [leave_ledger_entry.json L188–188](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L188-L188) `<module>`; [leave_ledger_entry.json L127–127](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L127-L127) `<module>`; [leave_ledger_entry.json L185–185](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L185-L185) `<module>`; [leave_ledger_entry.json L186–186](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L186-L186) `<module>`
 
 ---
 
@@ -2563,7 +2528,7 @@ The Leave Ledger Entry permission table lists System Manager and HR User at base
 
 `data-model` · trigger `document metadata` · applies to Leave Ledger Entry · confidence high
 
-The Leave Ledger Entry field `employee` uses Link and is linked to Employee. The Leave Ledger Entry field `employee_name` uses Data and is fetched from `employee.employee_name`. The Leave Ledger Entry field `leave_type` uses Link and is linked to Leave Type. The Leave Ledger Entry field `amended_from` uses Link and is read-only, excluded from copies and linked to Leave Ledger Entry.
+The field `employee` of Leave Ledger Entry is a Link field pointing to Employee. It is indexed in the database. The field `employee_name` of Leave Ledger Entry is a Data field. It is filled from `employee.employee_name` of the linked record. The field `leave_type` of Leave Ledger Entry is a Link field pointing to Leave Type. The field `amended_from` of Leave Ledger Entry is a Link field pointing to Leave Ledger Entry. It is read-only, is not carried into a duplicated record and is left out of printed output.
 
 **Evidence** [leave_ledger_entry.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.py#L17-L17) `<module>`; [leave_ledger_entry.json L25–33](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L25-L33) `<module>`; [leave_ledger_entry.json L34–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L34-L39) `<module>`; [leave_ledger_entry.json L40–47](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L40-L47) `<module>`; [leave_ledger_entry.json L48–56](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L48-L56) `<module>`
 
@@ -2575,7 +2540,7 @@ The Leave Ledger Entry field `employee` uses Link and is linked to Employee. The
 
 `data-model` · trigger `document metadata` · applies to Leave Ledger Entry · confidence high
 
-The Leave Ledger Entry field `transaction_type` uses Link and is linked to DocType. The Leave Ledger Entry field `transaction_name` uses Dynamic Link and is targeted by `transaction_type`. The Leave Ledger Entry field `leaves` uses Float. The Leave Ledger Entry field `from_date` uses Date.
+The field `transaction_type` of Leave Ledger Entry is a Link field pointing to DocType. It is indexed in the database. The field `transaction_name` of Leave Ledger Entry is a Dynamic Link field whose target document type is taken from `transaction_type`. It is indexed in the database. The field `leaves` of Leave Ledger Entry is a Float field. The field `from_date` of Leave Ledger Entry is a Date field.
 
 **Evidence** [leave_ledger_entry.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.py#L17-L17) `<module>`; [leave_ledger_entry.json L57–64](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L57-L64) `<module>`; [leave_ledger_entry.json L65–71](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L65-L71) `<module>`; [leave_ledger_entry.json L72–77](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L72-L77) `<module>`; [leave_ledger_entry.json L78–82](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L78-L82) `<module>`
 
@@ -2587,7 +2552,7 @@ The Leave Ledger Entry field `transaction_type` uses Link and is linked to DocTy
 
 `data-model` · trigger `document metadata` · applies to Leave Ledger Entry · confidence high
 
-The Leave Ledger Entry field `to_date` uses Date. The Leave Ledger Entry field `is_carry_forward` uses Check and is defaulted to `0`. The Leave Ledger Entry field `is_expired` uses Check and is defaulted to `0`. The Leave Ledger Entry field `is_lwp` uses Check and is defaulted to `0`.
+The field `to_date` of Leave Ledger Entry is a Date field. The field `is_carry_forward` of Leave Ledger Entry is a Check field. It defaults to `0`. The field `is_expired` of Leave Ledger Entry is a Check field. It defaults to `0`. The field `is_lwp` of Leave Ledger Entry is a Check field. It defaults to `0`.
 
 **Settings**
 
@@ -2605,7 +2570,7 @@ The Leave Ledger Entry field `to_date` uses Date. The Leave Ledger Entry field `
 
 `data-model` · trigger `document metadata` · applies to Leave Ledger Entry · confidence high
 
-The Leave Ledger Entry field `holiday_list` uses Link and is linked to Holiday List. The Leave Ledger Entry field `company` uses Link and is required, read-only, fetched from `employee.company` and linked to Company.
+The field `holiday_list` of Leave Ledger Entry is a Link field pointing to Holiday List. The field `company` of Leave Ledger Entry is a Link field pointing to Company. It is mandatory, is read-only and is filled from `employee.company` of the linked record.
 
 **Evidence** [leave_ledger_entry.py L17–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.py#L17-L17) `<module>`; [leave_ledger_entry.json L110–115](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L110-L115) `<module>`; [leave_ledger_entry.json L116–124](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/leave_ledger_entry/leave_ledger_entry.json#L116-L124) `<module>`
 

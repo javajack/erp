@@ -1,5 +1,5 @@
 ---
-title: "H-ATTEND: rules 241 to 347"
+title: "H-ATTEND: rules 241 to 362"
 description: "Rule catalogue for Attendance, shifts, check-ins and overtime, part 3 of 3."
 sidebar:
   hidden: true
@@ -68,7 +68,7 @@ On Employee Attendance Tool, Marked Attendance HTML (`marked_attendance_html`) i
 
 `permission` · trigger `permission check` · applies to Employee Attendance Tool · confidence high
 
-At permission level 0, Employee Attendance Tool grants create, read, write rights to HR Manager.
+At permission level 0, Employee Attendance Tool grants create, read, write rights to HR Manager. No other role is listed, so HR User and System Manager get no access from this definition.
 
 **Evidence** [employee_attendance_tool.py L15–15](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.py#L15-L15) `EmployeeAttendanceTool`; [employee_attendance_tool.json L197–209](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.json#L197-L209) `<module>`; [employee_attendance_tool.json L194–197](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_attendance_tool/employee_attendance_tool.json#L194-L197) `<module>`; [docperm.json L64–73](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docperm/docperm.json#L64-L73) `<module>`
 
@@ -340,7 +340,7 @@ On Overtime Slip, Submitted via Payroll Entry (`submitted_via_payroll_entry`) is
 
 `permission` · trigger `permission check` · applies to Overtime Slip · confidence high
 
-At permission level 0, Overtime Slip grants create, delete, email, export, print, read, report, share, submit, write rights to System Manager. At permission level 0, Overtime Slip grants create, email, export, print, read, report, share, write rights to Employee. At permission level 0, Overtime Slip grants cancel, create, delete, email, export, print, read, report, share, submit, write rights to HR User and Leave Approver.
+At permission level 0, Overtime Slip grants create, delete, email, export, print, read, report, share, submit, write rights to System Manager. At permission level 0, Overtime Slip grants create, email, export, print, read, report, share, write rights to Employee. At permission level 0, Overtime Slip grants cancel, create, delete, email, export, print, read, report, share, submit, write rights to HR User and Leave Approver. No role row grants amend, and the System Manager row grants submit but not cancel.
 
 **Evidence** [overtime_slip.py L21–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L21-L21) `OvertimeSlip`; [overtime_slip.json L163–222](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.json#L163-L222) `<module>`; [overtime_slip.json L159–163](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.json#L159-L163) `<module>`; [docperm.json L64–73](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docperm/docperm.json#L64-L73) `<module>`
 
@@ -536,7 +536,7 @@ On Shift Assignment, Amended From (`amended_from`) is a link to Shift Assignment
 
 `permission` · trigger `permission check` · applies to Shift Assignment · confidence high
 
-At permission level 0, Shift Assignment grants email, export, print, read, report, share rights to Employee. At permission level 0, Shift Assignment grants amend, cancel, create, delete, email, export, print, read, report, share, submit, write rights to HR Manager. At permission level 0, Shift Assignment grants create, email, export, print, read, report, share, submit, write rights to HR User.
+At permission level 0, Shift Assignment grants email, export, print, read, report, share rights to Employee. At permission level 0, Shift Assignment grants amend, cancel, create, delete, email, export, print, read, report, share, submit, write rights to HR Manager. At permission level 0, Shift Assignment grants create, email, export, print, read, report, share, submit, write rights to HR User. There is no System Manager row, and the HR User row has no cancel, amend or delete right.
 
 **Evidence** [shift_assignment.py L25–25](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L25-L25) `ShiftAssignment`; [shift_assignment.json L158–202](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.json#L158-L202) `<module>`; [shift_assignment.json L154–158](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.json#L154-L158) `<module>`; [docperm.json L64–73](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docperm/docperm.json#L64-L73) `<module>`
 
@@ -712,7 +712,7 @@ On Shift Assignment Tool, Employment Type (`employment_type`) is a link to Emplo
 
 `permission` · trigger `permission check` · applies to Shift Assignment Tool · confidence high
 
-At permission level 0, Shift Assignment Tool grants create, email, print, read, share, write rights to HR User.
+At permission level 0, Shift Assignment Tool grants create, email, print, read, share, write rights to HR User. No other role is listed, so HR Manager and System Manager get no access from this definition.
 
 **Evidence** [shift_assignment_tool.py L18–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment_tool/shift_assignment_tool.py#L18-L18) `ShiftAssignmentTool`; [shift_assignment_tool.json L219–233](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment_tool/shift_assignment_tool.json#L219-L233) `<module>`; [shift_assignment_tool.json L216–219](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment_tool/shift_assignment_tool.json#L216-L219) `<module>`; [docperm.json L64–73](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/core/doctype/docperm/docperm.json#L64-L73) `<module>`
 
@@ -984,7 +984,7 @@ On Shift Type, Auto Attendance Settings (`auto_attendance_settings_section`) is 
 
 `data-model` · trigger `document metadata` · applies to Shift Type · confidence high
 
-On Shift Type, Determine Check-in and Check-out (`determine_check_in_and_check_out`) is a selection from alternating punches and explicit directions. Working Hours Calculation Based On (`working_hours_calculation_based_on`) is a selection from outer-span and valid-pair calculations. Begin check-in before shift start time (in minutes) (`begin_check_in_before_shift_start_time`) is an Int field (nonnegative, default `60`). Allow check-out after shift end time (in minutes) (`allow_check_out_after_shift_end_time`) is an Int field (nonnegative, default `60`).
+On Shift Type, `determine_check_in_and_check_out` is a selection with the values `Alternating entries as IN and OUT during the same shift` and `Strictly based on Log Type in Employee Checkin`. `working_hours_calculation_based_on` is a selection with the values `First Check-in and Last Check-out` and `Every Valid Check-in and Check-out`. Neither lists a blank option or a default, so new records take the first value ([H-ATTEND-349](/kb/rules/h-attend-3/#h-attend-349)). `begin_check_in_before_shift_start_time` is a non-negative Int in minutes with default `60`, and `allow_check_out_after_shift_end_time` is a non-negative Int in minutes with default `60`.
 
 **Evidence** [shift_type.py L43–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L43-L43) `ShiftType`; [shift_type.json L68–73](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.json#L68-L73) `<module>`; [shift_type.json L74–79](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.json#L74-L79) `<module>`; [shift_type.json L96–103](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.json#L96-L103) `<module>`; [shift_type.json L124–131](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.json#L124-L131) `<module>`
 
@@ -1216,15 +1216,15 @@ In the assignment location search the query engine reduces a datetime comparison
 
 ### H-ATTEND-333 · Expand check-in cancellation dates
 
-`validation` · trigger `on_cancel` · applies to Shift Assignment · confidence high
+`validation` · trigger `on_cancel` · applies to Shift Assignment · confidence medium
 
-For a datetime field with two supplied date bounds the query engine expands the lower date to midnight and the upper through the last microsecond of the day. Existing datetimes are unchanged. A null bound passes through conversion unchanged, so no unbounded comparison is introduced by this conversion.
+For the Datetime field `time`, the query engine expands a date lower bound of a between filter to midnight and a date upper bound to the last microsecond of that day; datetime values are unchanged. A null bound is passed through unchanged and ends up inside the SQL between test, where a comparison with null matches nothing. The assignment cancellation guard of [H-ATTEND-110](/kb/rules/h-attend-1/#h-attend-110) therefore finds no check-in when `end_date` is empty.
 
 **Conditions**
 
 - Assignment cancellation checks check-in time with a pair of bounds.
 
-**Evidence** [shift_assignment.py L42–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L42-L51) `ShiftAssignment.validate_employee_checkin`; [query.py L707–710](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L707-L710) `Engine._build_criterion_for_simple_filter`; [query.py L131–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L131-L166) `_apply_datetime_field_filter_conversion`; [data.py L2264–2277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2264-L2277) `convert_type_for_between_filters`
+**Evidence** [shift_assignment.py L42–51](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L42-L51) `ShiftAssignment.validate_employee_checkin`; [query.py L707–710](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L707-L710) `Engine._build_criterion_for_simple_filter`; [query.py L131–166](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/query.py#L131-L166) `_apply_datetime_field_filter_conversion`; [data.py L2264–2277](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/utils/data.py#L2264-L2277) `convert_type_for_between_filters`; [operator_map.py L98–108](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/database/operator_map.py#L98-L108) `func_between`
 
 ---
 
@@ -1445,7 +1445,11 @@ The generated salary slip derives missing period dates from frequency and start 
 3. Payroll applies each component amount's own field precision with the float rounding in [H-ATTEND-102](/kb/rules/h-attend-1/#h-attend-102) before the overtime rate consumes the returned earnings.
 4. Overtime uses those earnings without an extra company-currency translation.
 
-**Evidence** [overtime_slip.py L294–312](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L294-L312) `OvertimeSlip._calculate_component_based_hourly_rate`; [overtime_slip.py L314–321](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L314-L321) `OvertimeSlip._make_salary_slip`; [salary_slip.py L2370–2385](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2370-L2385) `SalarySlip.process_salary_structure`; [salary_slip.py L351–355](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L351-L355) `SalarySlip.get_date_details`; [salary_slip.py L939–945](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L939-L945) `<module>`; [salary_slip.py L960–961](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L960-L961) `<module>`; [salary_slip.py L1925–1928](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1925-L1928) `SalarySlip.set_precision_for_component_amounts`
+**Edge cases**
+
+- The salary period comes from the structure's payroll frequency around the slip start date, so the payment days and earnings used for the hourly rate can belong to a period that differs from the overtime slip's own dates.
+
+**Evidence** [overtime_slip.py L294–312](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L294-L312) `OvertimeSlip._calculate_component_based_hourly_rate`; [overtime_slip.py L314–321](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L314-L321) `OvertimeSlip._make_salary_slip`; [salary_slip.py L2370–2385](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2370-L2385) `SalarySlip.process_salary_structure`; [salary_slip.py L351–355](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L351-L355) `SalarySlip.get_date_details`; [salary_slip.py L939–945](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L939-L945) `<module>`; [salary_slip.py L960–961](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L960-L961) `<module>`; [salary_slip.py L1925–1928](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L1925-L1928) `SalarySlip.set_precision_for_component_amounts`; [salary_slip.py L2372–2376](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/salary_slip/salary_slip.py#L2372-L2376) `SalarySlip.process_salary_structure`
 
 **Tests cited** `TestOvertimeSlip.test_overtime_calculation_and_additional_salary_creation`
 
@@ -1612,5 +1616,252 @@ Additional Salary dynamically references the overtime slip. After the cancellati
 - The dynamic checks are in `get_dynamic_linked_docs`, `check_if_doc_is_dynamically_linked` and `raise_link_exists_exception`. The local verifier cannot parse the syntax of this external module, so the references identify the module and the exact ranges.
 
 **Evidence** [overtime_slip.py L177–192](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.py#L177-L192) `OvertimeSlip.create_additional_salary`; [additional_salary.json L157–169](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/payroll/doctype/additional_salary/additional_salary.json#L157-L169) `<module>`; [document.py L1800–1802](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1800-L1802) `Document.run_post_save_methods`; [document.py L1924–1930](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1924-L1930) `Document.check_no_back_links_exist`; [delete_doc.py L429–439](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L429-L439) `<module>`; [delete_doc.py L463–480](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L463-L480) `<module>`; [delete_doc.py L487–523](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L487-L523) `<module>`; [delete_doc.py L526–539](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/delete_doc.py#L526-L539) `<module>`; [hooks.py L360–360](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hooks.py#L360-L360) `<module>`
+
+---
+
+<a id="h-attend-348"></a>
+
+### H-ATTEND-348 · Check-in time is protected by permission level
+
+`permission` · trigger `insert and save of Employee Checkin (framework permission-level step before validation)` · applies to Employee Checkin · confidence high
+
+The field `time` on Employee Checkin sits at permission level 1, where System Manager, HR Manager and HR User may write and the Employee role may only read. On insert and on save, the framework takes the permission levels the user may write and resets every higher-level field outside them. For a new check-in by such a user the submitted time is replaced by the default of a fresh document, which is the current server date and time (`Now`). For an existing check-in the stored time is restored. Nothing is refused and no message is shown.
+
+**Conditions**
+
+- The user has no role with write access at permission level 1.
+- Permission checks are not being ignored (`ignore_permissions`), the site is not being installed and the user is not Administrator.
+
+**Edge cases**
+
+- A self-service punch or an API call made by a user with only the Employee role records the server time of the insert, not the time the client sent.
+- An integration that back-dates punches must run as a user that may write permission level 1.
+- The same reset applies to the device integration method of [H-ATTEND-074](/kb/rules/h-attend-1/#h-attend-074) when the calling account lacks the level 1 write grant.
+
+**Porting notes**
+
+- This is framework behaviour that applies before the controller validation runs; a re-implementation must enforce it on the server.
+- The order matters: the value is reset first and then truncated to whole seconds by [H-ATTEND-064](/kb/rules/h-attend-1/#h-attend-064).
+
+**Open questions**
+
+- Sites can change role grants; the statement about roles reflects the shipped document definition. No test demonstrating the reset was found or looked for.
+
+**Evidence** [employee_checkin.py L24–24](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L24-L24) `EmployeeCheckin`; [employee_checkin.json L72–81](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.json#L72-L81) `<module>`; [employee_checkin.json L236–283](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.json#L236-L283) `<module>`; [document.py L1315–1327](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1315-L1327) `Document.validate_higher_perm_levels`; [document.py L3655–3697](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L3655-L3697) `Document.reset_values_if_no_permlevel_access`; [document.py L735–736](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L735-L736) `Document.insert`; [create_new.py L146–147](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L146-L147) `set_dynamic_default_values`; [employee_checkin.py L25–26](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L25-L26) `EmployeeCheckin.before_validate`
+
+---
+
+<a id="h-attend-349"></a>
+
+### H-ATTEND-349 · Selections without a default start on their first option
+
+`defaulting` · trigger `before_insert` · applies to Shift Type, Shift Schedule, Attendance Request · confidence high
+
+When a new record is built and no user default applies, a Select field that declares no default is filled with the first line of its option list. So a new Shift Type starts with `determine_check_in_and_check_out` set to `Alternating entries as IN and OUT during the same shift` and `working_hours_calculation_based_on` set to `First Check-in and Last Check-out`. A new Shift Schedule starts with `frequency` `Every Week`, and a new Attendance Request starts with `reason` `Work From Home`.
+
+**Conditions**
+
+- The field has no declared default and no user default value is found for it.
+
+**Edge cases**
+
+- A field whose option list begins with a blank line starts blank.
+
+**Porting notes**
+
+- The general default rules are in [H-ATTEND-341](/kb/rules/h-attend-3/#h-attend-341); a re-implementation that leaves these fields empty changes how check-ins are paired and hours are counted.
+
+**Evidence** [attendance_request.py L20–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L20-L20) `AttendanceRequest`; [shift_schedule.py L9–9](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_schedule/shift_schedule.py#L9-L9) `ShiftSchedule`; [shift_type.py L43–43](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L43-L43) `ShiftType`; [create_new.py L117–118](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/create_new.py#L117-L118) `get_static_default_value`; [shift_type.json L68–79](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.json#L68-L79) `<module>`; [shift_schedule.json L23–30](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_schedule/shift_schedule.json#L23-L30) `<module>`; [attendance_request.json L98–105](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.json#L98-L105) `<module>`
+
+---
+
+<a id="h-attend-350"></a>
+
+### H-ATTEND-350 · Display title and search fields
+
+`data-model` · trigger `document metadata` · applies to Attendance, Attendance Request, Employee Checkin, Overtime Slip, Shift Assignment, Shift Request, Shift Schedule Assignment · confidence high
+
+Attendance, Attendance Request, Employee Checkin, Overtime Slip, Shift Assignment, Shift Request and Shift Schedule Assignment use `employee_name` as their display title (`title_field`). Attendance is additionally searched by `employee`, `employee_name`, `attendance_date` and `status`.
+
+**Evidence** [shift_request.py L20–20](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_request/shift_request.py#L20-L20) `ShiftRequest`; [attendance.py L42–42](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L42-L42) `Attendance`; [attendance.json L329–329](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.json#L329-L329) `<module>`; [attendance_request.json L211–211](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.json#L211-L211) `<module>`; [employee_checkin.json L289–289](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.json#L289-L289) `<module>`; [overtime_slip.json L221–221](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/overtime_slip/overtime_slip.json#L221-L221) `<module>`; [shift_assignment.json L200–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.json#L200-L200) `<module>`; [shift_request.json L156–156](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_request/shift_request.json#L156-L156) `<module>`; [shift_schedule_assignment.json L157–157](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_schedule_assignment/shift_schedule_assignment.json#L157-L157) `<module>`; [attendance.json L325–325](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.json#L325-L325) `<module>`
+
+---
+
+<a id="h-attend-351"></a>
+
+### H-ATTEND-351 · Named refusal categories
+
+`validation` · trigger `validate` · applies to Attendance, Attendance Request, Employee Checkin, Shift Assignment, Shift Request · confidence high
+
+The package declares its own error types so that callers can tell refusals apart: `DuplicateAttendanceError`, `OverlappingShiftAttendanceError`, `OverlappingAttendanceRequestError`, `CheckinRadiusExceededError`, `OverlappingShiftError`, `MultipleShiftError` and `OverlappingShiftRequestError`. Each is a subtype of the framework `ValidationError` and adds no behaviour of its own.
+
+**Porting notes**
+
+- The rules that raise each category describe when it fires.
+
+**Evidence** [attendance.py L34–35](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L34-L35) `<module>`; [attendance.py L38–39](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance.py#L38-L39) `<module>`; [attendance_request.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request.py#L16-L17) `<module>`; [employee_checkin.py L20–21](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/employee_checkin/employee_checkin.py#L20-L21) `<module>`; [shift_assignment.py L17–18](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L17-L18) `<module>`; [shift_assignment.py L21–22](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L21-L22) `<module>`; [shift_request.py L16–17](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_request/shift_request.py#L16-L17) `<module>`
+
+---
+
+<a id="h-attend-352"></a>
+
+### H-ATTEND-352 · Roster page filters sent to the event query
+
+`report` · trigger `client` · applies to Shift Assignment, Employee · confidence high
+
+The roster month view loads its table only after a company has been chosen. It always starts with the employee filter `status` equal to Active, adds company, department, branch and designation only when they have a value, and removes a filter when its value is cleared. Shift type and shift location are kept apart as assignment filters, also only when they have a value. The view offers no control for the assignment status, so both Active and Inactive assignments are requested.
+
+**Evidence** [roster.py L68–75](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L68-L75) `get_events`; [MonthView.vue L81–84](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/views/MonthView.vue#L81-L84) `<module>`; [MonthView.vue L101–119](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/views/MonthView.vue#L101-L119) `<module>`
+
+---
+
+<a id="h-attend-353"></a>
+
+### H-ATTEND-353 · Roster drag and drop restrictions before a swap
+
+`validation` · trigger `client` · applies to Shift Assignment · confidence high
+
+On the roster a user moves or exchanges a shift by dropping it on a day cell, which calls `swap_shift` with the dragged assignment, its date, the target employee and date and, if dropped onto a shift, that assignment. The browser sends nothing when the target cell shows a holiday or a leave, or when the cell already holds a shift with the same shift type, location and status as the one under the drag. These two restrictions exist only in the browser; `swap_shift` itself checks neither.
+
+**Evidence** [roster.py L174–195](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L174-L195) `swap_shift`; [MonthViewTable.vue L96–107](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/components/MonthViewTable.vue#L96-L107) `<module>`; [MonthViewTable.vue L378–388](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/components/MonthViewTable.vue#L378-L388) `<module>`; [MonthViewTable.vue L420–430](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/components/MonthViewTable.vue#L420-L430) `<module>`
+
+---
+
+<a id="h-attend-354"></a>
+
+### H-ATTEND-354 · Roster choice between a plain assignment and a recurrence
+
+`automation` · trigger `client` · applies to Shift Assignment, Shift Schedule Assignment · confidence medium
+
+When creating from the roster dialog, the recurrence settings are hidden, and the frequency reset to Every Week, if the start date is empty or the end date is fewer than 7 days after the start date. When the settings are shown and either a weekday is not selected or the frequency is not Every Week, the dialog calls `create_shift_schedule_assignment`. In every other case it calls `insert_shift`, which creates or extends an ordinary assignment. An empty end date does not satisfy the fewer-than-7-days test, so open-ended entries show the settings.
+
+**Open questions**
+
+- The empty end date case relies on how the date library compares an invalid date; this was read from the code, not executed.
+
+**Evidence** [roster.py L99–109](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L99-L109) `create_shift_schedule_assignment`; [ShiftAssignmentDialog.vue L290–296](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/components/ShiftAssignmentDialog.vue#L290-L296) `<module>`; [ShiftAssignmentDialog.vue L351–358](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/components/ShiftAssignmentDialog.vue#L351-L358) `<module>`; [ShiftAssignmentDialog.vue L191–200](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/roster/src/components/ShiftAssignmentDialog.vue#L191-L200) `<module>`; [roster.py L243–251](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/api/roster.py#L243-L251) `insert_shift`
+
+---
+
+<a id="h-attend-355"></a>
+
+### H-ATTEND-355 · Linked records shown on attendance and request forms
+
+`data-model` · trigger `document metadata` · applies to Attendance, Attendance Request · confidence high
+
+The connections panel of an Attendance lists the Employee Checkin records whose `attendance` field points to it. The connections panel of an Attendance Request lists the Attendance records whose `attendance_request` field points to it.
+
+**Evidence** [attendance_dashboard.py L1–2](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance/attendance_dashboard.py#L1-L2) `get_data`; [attendance_request_dashboard.py L1–2](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/attendance_request/attendance_request_dashboard.py#L1-L2) `get_data`
+
+---
+
+<a id="h-attend-359"></a>
+
+### H-ATTEND-359 · A failed batch approval can leave the request decided
+
+`state` · trigger `called-by:bulk_process_shift_requests` · applies to Shift Request, Shift Assignment Tool · confidence medium
+
+A batch decision saves each request with the new status and then submits it, trapping any exception without a rollback. Whatever was already written stays when the transaction commits. If submission fails after the request row was written, for example because creating the shift assignment is refused for a clash, the request can remain submitted and Approved with no assignment, while the batch reports it as a failure.
+
+**Conditions**
+
+- The batch processes a request and saving or submitting it raises an exception.
+
+**Steps**
+
+1. Save the request with the chosen status.
+2. Submit it, which writes document status 1 before the submit hook creates the assignment.
+3. On an exception log it and continue to the next request without undoing anything.
+
+**Edge cases**
+
+- If submission fails before the row is written, the earlier save still stands. The request then has the decision status, is still a draft and no longer appears among the draft-status requests the tool lists.
+- This follows from the code and the framework save order and was not executed.
+
+**Porting notes**
+
+- Process each request in its own transaction or savepoint so that a failed approval leaves the request unchanged.
+
+**Open questions**
+
+- Does any deployment hook or database setting roll back the request despite the trapped exception?
+
+**Evidence** [shift_assignment_tool.py L280–292](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment_tool/shift_assignment_tool.py#L280-L292) `ShiftAssignmentTool._bulk_process_shift_requests`; [document.py L858–866](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L858-L866) `Document._save`; [document.py L1797–1799](https://github.com/frappe/frappe/blob/1e59ebb8121933131de8bea83d58e8e6c80ac43b/frappe/model/document.py#L1797-L1799) `Document.run_post_save_methods`; [shift_request.py L47–58](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_request/shift_request.py#L47-L58) `ShiftRequest.on_submit`; [shift_assignment_tool.py L92–92](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment_tool/shift_assignment_tool.py#L92-L92) `ShiftAssignmentTool.get_shift_requests`
+
+---
+
+<a id="h-attend-360"></a>
+
+### H-ATTEND-360 · Link assignments on the shift request dashboard
+
+`integration` · trigger `dashboard:Shift Request` · applies to Shift Request, Shift Assignment · confidence high
+
+The Shift Request dashboard lists the Shift Assignment records that point to the request through their `shift_request` field.
+
+**Conditions**
+
+- A Shift Request form dashboard is shown.
+
+**Evidence** [shift_request_dashboard.py L1–7](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_request/shift_request_dashboard.py#L1-L7) `get_data`
+
+---
+
+<a id="h-attend-361"></a>
+
+### H-ATTEND-361 · Buffered shift end used to advance the sync time
+
+`calculation` · trigger `called-by:update_last_sync_of_checkin` · applies to Shift Type · confidence high
+
+For the automatic sync job, `get_actual_shift_end` first combines the date of the current time with the shift's `start_time` and asks for the buffered shift details at that moment ([H-ATTEND-120](/kb/rules/h-attend-1/#h-attend-120) to [H-ATTEND-122](/kb/rules/h-attend-2/#h-attend-122)). The candidate is the shift end plus `allow_check_out_after_shift_end_time` minutes. If the current time is strictly before the candidate, exactly one day is subtracted from it; otherwise, including equality, it is kept. The result is not checked again, so it can still lie in the future, and the caller then writes nothing.
+
+**Conditions**
+
+- Called once for each shift type selected by [H-ATTEND-182](/kb/rules/h-attend-2/#h-attend-182).
+
+**Steps**
+
+1. Build today's date with the nominal start time.
+2. Resolve the shift instance for that moment and add the check-out allowance to its end.
+3. Subtract one day if the current time is earlier than that value.
+
+**Settings**
+
+- Shift Type `allow_check_out_after_shift_end_time` (minutes, default 60) extends the end; `begin_check_in_before_shift_start_time` (minutes, default 60) can change which day an overnight instance is dated.
+
+**Edge cases**
+
+- For a shift that starts and ends on the same day, a valid configuration (start-to-end duration plus both allowances below 1440 minutes) always resolves to today's instance; a check-out allowance running past midnight puts the candidate on tomorrow, and subtracting a day gives the end of yesterday's instance.
+- For an overnight shift whose buffered start stays on the start day, the candidate is tomorrow's end and becomes today's end. Between midnight and that end nothing is written, because the function does not step back a second day to the previous instance.
+- For an overnight shift whose check-in allowance reaches back before midnight of the start day, the instance resolved is the one that began yesterday, so the candidate is today's end.
+- Holidays, assignments and roster changes play no part; only the shift type's own times and allowances are used.
+- The `end_time` value read by the caller is not used here; times and allowances come from the cached shift type.
+
+**Porting notes**
+
+- Calculation is on naive local date and time values; no daylight saving adjustment is applied.
+
+**Formula**
+
+end = resolved shift end + allow_check_out_after_shift_end_time minutes; if current time &lt; end then end = end - 1 day
+
+**Evidence** [shift_type.py L479–486](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L479-L486) `get_actual_shift_end`; [shift_assignment.py L624–642](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L624-L642) `get_shift_details`; [shift_assignment.py L645–659](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L645-L659) `get_shift_type`; [shift_assignment.py L662–717](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_assignment/shift_assignment.py#L662-L717) `get_shift_timings`; [shift_type.py L459–476](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L459-L476) `update_last_sync_of_checkin`; [shift_type.py L58–67](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L58-L67) `ShiftType.validate_circular_shift`; [shift_type.py L82–86](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.py#L82-L86) `ShiftType.get_total_shift_duration_in_minutes`; [shift_type.json L96–103](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.json#L96-L103) `<module>`; [shift_type.json L124–131](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type.json#L124-L131) `<module>`
+
+**Tests cited** `TestShiftType.test_auto_update_last_sync_of_checkin_for_single_day_shift`, `TestShiftType.test_auto_update_last_sync_of_checkin_for_shifts_spanning_two_days_due_to_buffer`, `TestShiftType.test_auto_update_last_sync_of_checkin_for_two_day_shift`, `TestShiftType.test_auto_update_last_sync_of_checkin_when_when_job_runs_on_the_next_day`, `TestShiftType.test_auto_update_last_sync_of_checkin_for_shift_ending_at_midnight`, `TestShiftType.test_auto_update_last_sync_of_checkin_for_shift_with_check_in_before_midnight`
+
+---
+
+<a id="h-attend-362"></a>
+
+### H-ATTEND-362 · Records connected to a shift type
+
+`data-model` · trigger `client` · applies to Shift Type, Attendance, Employee Checkin, Shift Request, Shift Assignment · confidence high
+
+The connections panel of a Shift Type lists the related Attendance, Employee Checkin, Shift Request and Shift Assignment records. Attendance and Employee Checkin are linked to the shift type through their `shift` field. Shift Request and Shift Assignment are linked through their `shift_type` field instead.
+
+**Porting notes**
+
+- The panel is declared as data; the framework renders it and counts the records.
+
+**Evidence** [shift_type_dashboard.py L1–6](https://github.com/frappe/hrms/blob/e1cfb4c16c6370ef857a32c7898effe4c5387c2d/hrms/hr/doctype/shift_type/shift_type_dashboard.py#L1-L6) `get_data`
 
 ---
