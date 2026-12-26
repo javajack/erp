@@ -2,7 +2,7 @@
 title: "Stock documents (part 4)"
 description: "Worked calculations, settings, architecture notes, India, research, open items and traceability."
 sidebar:
-  order: 7
+  order: 33
 ---
 
 ## 5. Calculations in full

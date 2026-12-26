@@ -1,0 +1,164 @@
+{"rule":"E-STK-ITEM-010","action":"specified","requirement":"INV-R-801"}
+{"rule":"E-STK-ITEM-011","action":"specified","requirement":"INV-R-802"}
+{"rule":"E-STK-ITEM-013","action":"specified","requirement":"INV-R-804"}
+{"rule":"E-STK-ITEM-015","action":"specified","requirement":"INV-R-803"}
+{"rule":"E-STK-ITEM-018","action":"specified","requirement":"INV-R-803"}
+{"rule":"E-STK-ITEM-020","action":"specified","requirement":"INV-R-806"}
+{"rule":"E-STK-ITEM-021","action":"out-of-scope","reason":"dimension pickers, form controls and client read helper only"}
+{"rule":"E-STK-ITEM-024","action":"specified","requirement":"INV-R-805"}
+{"rule":"E-STK-ITEM-025","action":"specified","requirement":"INV-R-805"}
+{"rule":"E-STK-ITEM-028","action":"out-of-scope","reason":"dimension pickers, form controls and client read helper only"}
+{"rule":"E-STK-ITEM-029","action":"out-of-scope","reason":"dimension pickers, form controls and client read helper only"}
+{"rule":"E-STK-ITEM-030","action":"out-of-scope","reason":"dimension pickers, form controls and client read helper only"}
+{"rule":"E-STK-ITEM-034","action":"specified","requirement":"INV-R-807"}
+{"rule":"E-STK-ITEM-036","action":"specified","requirement":"INV-R-811"}
+{"rule":"E-STK-ITEM-037","action":"specified","requirement":"INV-R-811"}
+{"rule":"E-STK-ITEM-044","action":"specified","requirement":"INV-R-808"}
+{"rule":"E-STK-ITEM-047","action":"specified","requirement":"INV-R-809"}
+{"rule":"E-STK-ITEM-053","action":"specified","requirement":"INV-R-810"}
+{"rule":"E-STK-ITEM-059","action":"specified","requirement":"INV-R-810"}
+{"rule":"E-STK-ITEM-069","action":"specified","requirement":"INV-R-810"}
+{"rule":"E-STK-ITEM-098","action":"specified","requirement":"INV-R-840"}
+{"rule":"E-STK-ITEM-100","action":"specified","requirement":"INV-R-835"}
+{"rule":"E-STK-ITEM-101","action":"specified","requirement":"INV-R-812"}
+{"rule":"E-STK-ITEM-111","action":"out-of-scope","reason":"form data loading, choice lists or cache clearing only"}
+{"rule":"E-STK-ITEM-118","action":"specified","requirement":"INV-R-827"}
+{"rule":"E-STK-ITEM-124","action":"specified","requirement":"INV-R-875"}
+{"rule":"E-STK-ITEM-125","action":"out-of-scope","reason":"item search index internals; no effect on stored item data or refusals"}
+{"rule":"E-STK-ITEM-127","action":"out-of-scope","reason":"item search index internals; no effect on stored item data or refusals"}
+{"rule":"E-STK-ITEM-128","action":"out-of-scope","reason":"item search index internals; no effect on stored item data or refusals"}
+{"rule":"E-STK-ITEM-129","action":"out-of-scope","reason":"item search index internals; no effect on stored item data or refusals"}
+{"rule":"E-STK-ITEM-130","action":"out-of-scope","reason":"item search index internals; no effect on stored item data or refusals"}
+{"rule":"E-STK-ITEM-131","action":"out-of-scope","reason":"item search index internals; no effect on stored item data or refusals"}
+{"rule":"E-STK-ITEM-140","action":"specified","requirement":"INV-R-819"}
+{"rule":"E-STK-ITEM-141","action":"specified","requirement":"INV-R-817"}
+{"rule":"E-STK-ITEM-142","action":"specified","requirement":"INV-R-817"}
+{"rule":"E-STK-ITEM-148","action":"specified","requirement":"INV-R-832"}
+{"rule":"E-STK-ITEM-160","action":"specified","requirement":"INV-R-866"}
+{"rule":"E-STK-ITEM-161","action":"specified","requirement":"INV-R-820"}
+{"rule":"E-STK-ITEM-162","action":"specified","requirement":"INV-R-820"}
+{"rule":"E-STK-ITEM-164","action":"specified","requirement":"INV-R-821"}
+{"rule":"E-STK-ITEM-165","action":"specified","requirement":"INV-R-821"}
+{"rule":"E-STK-ITEM-168","action":"specified","requirement":"INV-R-831"}
+{"rule":"E-STK-ITEM-170","action":"specified","requirement":"INV-R-831"}
+{"rule":"E-STK-ITEM-175","action":"out-of-scope","reason":"form data loading, choice lists or cache clearing only"}
+{"rule":"E-STK-ITEM-180","action":"specified","requirement":"INV-R-807"}
+{"rule":"E-STK-ITEM-183","action":"out-of-scope","reason":"non-blocking warning only"}
+{"rule":"E-STK-ITEM-185","action":"out-of-scope","reason":"form data loading, choice lists or cache clearing only"}
+{"rule":"E-STK-ITEM-187","action":"out-of-scope","reason":"form data loading, choice lists or cache clearing only"}
+{"rule":"E-STK-ITEM-199","action":"out-of-scope","reason":"tree, list, navigation and form buttons only"}
+{"rule":"E-STK-ITEM-200","action":"specified","requirement":"INV-R-829"}
+{"rule":"E-STK-ITEM-202","action":"specified","requirement":"INV-R-830"}
+{"rule":"E-STK-ITEM-206","action":"specified","requirement":"INV-R-833"}
+{"rule":"E-STK-ITEM-208","action":"specified","requirement":"INV-R-834"}
+{"rule":"E-STK-ITEM-209","action":"specified","requirement":"INV-R-849"}
+{"rule":"E-STK-ITEM-210","action":"specified","requirement":"INV-R-850"}
+{"rule":"E-STK-ITEM-211","action":"specified","requirement":"INV-R-834"}
+{"rule":"E-STK-ITEM-215","action":"specified","requirement":"INV-R-846"}
+{"rule":"E-STK-ITEM-216","action":"specified","requirement":"INV-R-858"}
+{"rule":"E-STK-ITEM-217","action":"specified","requirement":"INV-R-859"}
+{"rule":"E-STK-ITEM-218","action":"specified","requirement":"INV-R-860"}
+{"rule":"E-STK-ITEM-219","action":"specified","requirement":"INV-R-859"}
+{"rule":"E-STK-ITEM-220","action":"specified","requirement":"INV-R-859"}
+{"rule":"E-STK-ITEM-221","action":"specified","requirement":"INV-R-848"}
+{"rule":"E-STK-ITEM-222","action":"specified","requirement":"INV-R-848"}
+{"rule":"E-STK-ITEM-223","action":"specified","requirement":"INV-R-860"}
+{"rule":"E-STK-ITEM-224","action":"specified","requirement":"INV-R-847"}
+{"rule":"E-STK-ITEM-225","action":"specified","requirement":"INV-R-809"}
+{"rule":"E-STK-ITEM-226","action":"specified","requirement":"INV-R-837"}
+{"rule":"E-STK-ITEM-228","action":"specified","requirement":"INV-R-836"}
+{"rule":"E-STK-ITEM-229","action":"specified","requirement":"INV-R-838"}
+{"rule":"E-STK-ITEM-231","action":"specified","requirement":"INV-R-840"}
+{"rule":"E-STK-ITEM-233","action":"specified","requirement":"INV-R-841"}
+{"rule":"E-STK-ITEM-234","action":"specified","requirement":"INV-R-841"}
+{"rule":"E-STK-ITEM-241","action":"specified","requirement":"INV-R-857"}
+{"rule":"E-STK-ITEM-242","action":"specified","requirement":"INV-R-839"}
+{"rule":"E-STK-ITEM-244","action":"specified","requirement":"INV-R-838"}
+{"rule":"E-STK-ITEM-253","action":"specified","requirement":"INV-R-851"}
+{"rule":"E-STK-ITEM-254","action":"specified","requirement":"INV-R-851"}
+{"rule":"E-STK-ITEM-256","action":"specified","requirement":"INV-R-848"}
+{"rule":"E-STK-ITEM-258","action":"out-of-scope","reason":"no caller found; raises nothing and stores nothing"}
+{"rule":"E-STK-ITEM-259","action":"specified","requirement":"INV-R-853"}
+{"rule":"E-STK-ITEM-261","action":"specified","requirement":"INV-R-842"}
+{"rule":"E-STK-ITEM-262","action":"specified","requirement":"INV-R-842"}
+{"rule":"E-STK-ITEM-263","action":"specified","requirement":"INV-R-843"}
+{"rule":"E-STK-ITEM-267","action":"specified","requirement":"INV-R-847"}
+{"rule":"E-STK-ITEM-268","action":"specified","requirement":"INV-R-847"}
+{"rule":"E-STK-ITEM-269","action":"specified","requirement":"INV-R-852"}
+{"rule":"E-STK-ITEM-270","action":"specified","requirement":"INV-R-852"}
+{"rule":"E-STK-ITEM-272","action":"specified","requirement":"INV-R-844"}
+{"rule":"E-STK-ITEM-274","action":"specified","requirement":"INV-R-846"}
+{"rule":"E-STK-ITEM-275","action":"out-of-scope","reason":"no caller found; raises nothing and stores nothing"}
+{"rule":"E-STK-ITEM-276","action":"specified","requirement":"INV-R-845"}
+{"rule":"E-STK-ITEM-277","action":"out-of-scope","reason":"contact and address panel loading only"}
+{"rule":"E-STK-ITEM-287","action":"specified","requirement":"INV-R-814"}
+{"rule":"E-STK-ITEM-288","action":"specified","requirement":"INV-R-814"}
+{"rule":"E-STK-ITEM-289","action":"out-of-scope","reason":"navigation shortcuts and dialogs; creation is covered by server requirements"}
+{"rule":"E-STK-ITEM-291","action":"out-of-scope","reason":"navigation shortcuts and dialogs; creation is covered by server requirements"}
+{"rule":"E-STK-ITEM-292","action":"out-of-scope","reason":"navigation shortcuts and dialogs; creation is covered by server requirements"}
+{"rule":"E-STK-ITEM-293","action":"specified","requirement":"INV-R-814"}
+{"rule":"E-STK-ITEM-294","action":"specified","requirement":"INV-R-815"}
+{"rule":"E-STK-ITEM-295","action":"specified","requirement":"INV-R-816"}
+{"rule":"E-STK-ITEM-296","action":"out-of-scope","reason":"picker filters and field locks; server refusals are specified elsewhere"}
+{"rule":"E-STK-ITEM-297","action":"out-of-scope","reason":"navigation shortcuts and dialogs; creation is covered by server requirements"}
+{"rule":"E-STK-ITEM-298","action":"specified","requirement":"INV-R-828"}
+{"rule":"E-STK-ITEM-299","action":"out-of-scope","reason":"navigation shortcuts and dialogs; creation is covered by server requirements"}
+{"rule":"E-STK-ITEM-300","action":"out-of-scope","reason":"value suggestions in a dialog only"}
+{"rule":"E-STK-ITEM-301","action":"specified","requirement":"INV-R-825"}
+{"rule":"E-STK-ITEM-302","action":"specified","requirement":"INV-R-825"}
+{"rule":"E-STK-ITEM-303","action":"specified","requirement":"INV-R-824"}
+{"rule":"E-STK-ITEM-304","action":"out-of-scope","reason":"tree, list, navigation and form buttons only"}
+{"rule":"E-STK-ITEM-305","action":"out-of-scope","reason":"picker filters and field locks; server refusals are specified elsewhere"}
+{"rule":"E-STK-ITEM-306","action":"specified","requirement":"INV-R-826"}
+{"rule":"E-STK-ITEM-307","action":"specified","requirement":"INV-R-819"}
+{"rule":"E-STK-ITEM-308","action":"specified","requirement":"INV-R-832"}
+{"rule":"E-STK-ITEM-309","action":"out-of-scope","reason":"non-blocking warning only"}
+{"rule":"E-STK-ITEM-310","action":"out-of-scope","reason":"picker filters and field locks; server refusals are specified elsewhere"}
+{"rule":"E-STK-ITEM-311","action":"out-of-scope","reason":"contact and address panel loading only"}
+{"rule":"E-STK-ITEM-312","action":"out-of-scope","reason":"tree, list, navigation and form buttons only"}
+{"rule":"E-STK-ITEM-314","action":"specified","requirement":"INV-R-874"}
+{"rule":"E-STK-ITEM-315","action":"specified","requirement":"INV-R-874"}
+{"rule":"E-STK-ITEM-316","action":"out-of-scope","reason":"picker filters and field locks; server refusals are specified elsewhere"}
+{"rule":"E-STK-ITEM-317","action":"out-of-scope","reason":"tree, list, navigation and form buttons only"}
+{"rule":"E-STK-ITEM-446","action":"specified","requirement":"INV-R-865"}
+{"rule":"E-STK-ITEM-451","action":"specified","requirement":"INV-R-833"}
+{"rule":"E-STK-ITEM-452","action":"specified","requirement":"INV-R-835"}
+{"rule":"E-STK-ITEM-453","action":"specified","requirement":"INV-R-861"}
+{"rule":"E-STK-ITEM-454","action":"specified","requirement":"INV-R-861"}
+{"rule":"E-STK-ITEM-455","action":"specified","requirement":"INV-R-859"}
+{"rule":"E-STK-ITEM-458","action":"specified","requirement":"INV-R-822"}
+{"rule":"E-STK-ITEM-464","action":"specified","requirement":"INV-R-823"}
+{"rule":"E-STK-ITEM-466","action":"specified","requirement":"INV-R-824"}
+{"rule":"E-STK-ITEM-468","action":"specified","requirement":"INV-R-829"}
+{"rule":"E-STK-ITEM-473","action":"specified","requirement":"INV-R-862"}
+{"rule":"E-STK-ITEM-474","action":"specified","requirement":"INV-R-863"}
+{"rule":"E-STK-ITEM-475","action":"specified","requirement":"INV-R-864"}
+{"rule":"E-STK-ITEM-476","action":"specified","requirement":"INV-R-865"}
+{"rule":"E-STK-ITEM-477","action":"specified","requirement":"INV-R-867"}
+{"rule":"E-STK-ITEM-478","action":"specified","requirement":"INV-R-868"}
+{"rule":"E-STK-ITEM-483","action":"specified","requirement":"INV-R-869"}
+{"rule":"E-STK-ITEM-484","action":"specified","requirement":"INV-R-870"}
+{"rule":"E-STK-ITEM-486","action":"specified","requirement":"INV-R-871"}
+{"rule":"E-STK-ITEM-490","action":"specified","requirement":"INV-R-873"}
+{"rule":"E-STK-ITEM-491","action":"already-stated","requirement":"INV-R-435"}
+{"rule":"E-STK-ITEM-492","action":"already-stated","requirement":"INV-R-437"}
+{"rule":"E-STK-ITEM-493","action":"specified","requirement":"INV-R-873"}
+{"rule":"E-STK-ITEM-494","action":"specified","requirement":"INV-R-872"}
+{"rule":"E-STK-ITEM-495","action":"already-stated","requirement":"INV-R-206"}
+{"rule":"E-STK-ITEM-496","action":"already-stated","requirement":"INV-R-207"}
+{"rule":"E-STK-ITEM-497","action":"already-stated","requirement":"INV-R-333"}
+{"rule":"E-STK-ITEM-498","action":"already-stated","requirement":"INV-R-334"}
+{"rule":"E-STK-ITEM-500","action":"specified","requirement":"INV-R-854"}
+{"rule":"E-STK-ITEM-501","action":"specified","requirement":"INV-R-855"}
+{"rule":"E-STK-ITEM-502","action":"specified","requirement":"INV-R-855"}
+{"rule":"E-STK-ITEM-503","action":"specified","requirement":"INV-R-856"}
+{"rule":"E-STK-ITEM-504","action":"specified","requirement":"INV-R-856"}
+{"rule":"E-STK-ITEM-505","action":"specified","requirement":"INV-R-856"}
+{"rule":"E-STK-ITEM-506","action":"out-of-scope","reason":"tree, list, navigation and form buttons only"}
+{"rule":"E-STK-ITEM-507","action":"specified","requirement":"INV-R-813"}
+{"rule":"E-STK-ITEM-509","action":"specified","requirement":"INV-R-818"}
+{"rule":"E-STK-ITEM-516","action":"specified","requirement":"INV-R-844"}
+{"rule":"E-STK-ITEM-517","action":"specified","requirement":"INV-R-844"}
+{"rule":"E-STK-ITEM-518","action":"specified","requirement":"INV-R-857"}
+{"rule":"E-STK-ITEM-519","action":"specified","requirement":"INV-R-857"}
+{"rule":"E-STK-ITEM-520","action":"specified","requirement":"INV-R-844"}

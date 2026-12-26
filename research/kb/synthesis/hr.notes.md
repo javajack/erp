@@ -39,3 +39,11 @@ No other disagreement between a rule and its chapter was noticed; this was not c
 ## Checks
 
 check_synthesis.py was run on all four parts and printed OK. Eleven requirements from all four parts (HR-R-011, 024, 037, 052, 105, 121, 135, 211, 244, 311, 333) were compared again with their rule records. HR-R-311 cites the server rule that checks neither acceptance nor bonus eligibility; the form-only gate was missing and is now HR-R-345.
+
+## 2026-12-26: hr-5.md (H-CLAIMS-LIFECYCLE uncited rules)
+
+- Read README-synthesis.md and the earlier page files of this family (traceability tables not read).
+- Rule records: the 113 listed H-CLAIMS-LIFECYCLE records (all fields except tests), plus the statements of a few neighbouring records for context (071, 073, 075, 076, 085, 087, 253, 283 and others).
+- Onboarding checklist rules are specified but marked not active (H-CLAIMS-LIFECYCLE-071).
+- Front matter order 6 follows the task and equals that of hr.md.
+- hr.md to hr-3.md still say the specification has four or fewer parts and list some of these areas as not covered; they were not edited.

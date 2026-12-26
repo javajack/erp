@@ -2,8 +2,21 @@
 title: "Payroll"
 description: "Salary structures, pay slips, pay runs, income tax, benefits, gratuity, arrears and payroll accounting."
 sidebar:
-  order: 8
+  order: 70
 ---
+
+<!-- parts:start -->
+:::note[This specification has 6 parts]
+1. [Payroll](/domain-specs/payroll/): 20 requirements, PAY-R-001 to PAY-R-032
+2. [Payroll (part 2): salary slip calculation](/domain-specs/payroll-2/): 42 requirements, PAY-R-101 to PAY-R-163
+3. [Payroll (part 3): pay runs, accounting, payment, overtime and corrections](/domain-specs/payroll-3/): 32 requirements, PAY-R-201 to PAY-R-252
+4. [Payroll (part 4): income tax, benefits, gratuity and reports](/domain-specs/payroll-4/): 33 requirements, PAY-R-301 to PAY-R-364
+5. [Payroll (part 5): settings, India, defects, open questions and traceability](/domain-specs/payroll-5/)
+6. [Payroll (part 6: further requirements for payroll runs, income tax, benefits, gratuity and reports)](/domain-specs/payroll-6/): 47 requirements, PAY-R-401 to PAY-R-447
+
+Later parts were written after this page. Where this page says a topic is not specified, check the later parts first.
+:::
+<!-- parts:end -->
 
 This is part 1 of 5 of the payroll specification. It defines the records and terms, their lifecycles, and the requirements for components, structures, assignments and additional pay.
 

@@ -2,7 +2,7 @@
 title: "GST returns (part 4): inward statements and imports"
 description: "The supplier-statement record, GSTR-2A, 2B and IMS downloads and uploads, and how rows are identified, replaced, amended and removed."
 sidebar:
-  order: 15
+  order: 98
 ---
 
 Everything on this part is [India]. An **inward record** is one document a supplier or the portal reports to the buyer. A **book** is a purchase invoice, bill of entry or ISD recipient invoice. **IMS** is the portal's Invoice Management System.

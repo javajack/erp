@@ -1,0 +1,104 @@
+{"rule":"I-EINV-EWB-019","action":"out-of-scope","reason":"transport plumbing: temporary route substitution on a client object"}
+{"rule":"I-EINV-EWB-044","action":"specified","requirement":"GST-R-401"}
+{"rule":"I-EINV-EWB-046","action":"specified","requirement":"GST-R-402"}
+{"rule":"I-EINV-EWB-047","action":"specified","requirement":"GST-R-406"}
+{"rule":"I-EINV-EWB-048","action":"specified","requirement":"GST-R-405"}
+{"rule":"I-EINV-EWB-058","action":"specified","requirement":"GST-R-404"}
+{"rule":"I-EINV-EWB-065","action":"specified","requirement":"GST-R-409"}
+{"rule":"I-EINV-EWB-066","action":"specified","requirement":"GST-R-409"}
+{"rule":"I-EINV-EWB-067","action":"specified","requirement":"GST-R-410"}
+{"rule":"I-EINV-EWB-068","action":"specified","requirement":"GST-R-411"}
+{"rule":"I-EINV-EWB-069","action":"specified","requirement":"GST-R-412"}
+{"rule":"I-EINV-EWB-071","action":"specified","requirement":"GST-R-412"}
+{"rule":"I-EINV-EWB-072","action":"specified","requirement":"GST-R-412"}
+{"rule":"I-EINV-EWB-073","action":"specified","requirement":"GST-R-412"}
+{"rule":"I-EINV-EWB-074","action":"specified","requirement":"GST-R-412"}
+{"rule":"I-EINV-EWB-075","action":"specified","requirement":"GST-R-413"}
+{"rule":"I-EINV-EWB-076","action":"specified","requirement":"GST-R-413"}
+{"rule":"I-EINV-EWB-077","action":"specified","requirement":"GST-R-403"}
+{"rule":"I-EINV-EWB-078","action":"specified","requirement":"GST-R-403"}
+{"rule":"I-EINV-EWB-082","action":"specified","requirement":"GST-R-422"}
+{"rule":"I-EINV-EWB-084","action":"specified","requirement":"GST-R-429"}
+{"rule":"I-EINV-EWB-085","action":"specified","requirement":"GST-R-429"}
+{"rule":"I-EINV-EWB-086","action":"specified","requirement":"GST-R-429"}
+{"rule":"I-EINV-EWB-087","action":"out-of-scope","reason":"settings screen prompts only"}
+{"rule":"I-EINV-EWB-097","action":"specified","requirement":"GST-R-407"}
+{"rule":"I-EINV-EWB-098","action":"specified","requirement":"GST-R-420"}
+{"rule":"I-EINV-EWB-099","action":"specified","requirement":"GST-R-420"}
+{"rule":"I-EINV-EWB-100","action":"specified","requirement":"GST-R-420"}
+{"rule":"I-EINV-EWB-107","action":"specified","requirement":"GST-R-407"}
+{"rule":"I-EINV-EWB-108","action":"specified","requirement":"GST-R-407"}
+{"rule":"I-EINV-EWB-109","action":"specified","requirement":"GST-R-407"}
+{"rule":"I-EINV-EWB-119","action":"specified","requirement":"GST-R-424"}
+{"rule":"I-EINV-EWB-121","action":"specified","requirement":"GST-R-425"}
+{"rule":"I-EINV-EWB-122","action":"specified","requirement":"GST-R-426"}
+{"rule":"I-EINV-EWB-124","action":"specified","requirement":"GST-R-427"}
+{"rule":"I-EINV-EWB-125","action":"specified","requirement":"GST-R-427"}
+{"rule":"I-EINV-EWB-129","action":"specified","requirement":"GST-R-423"}
+{"rule":"I-EINV-EWB-130","action":"specified","requirement":"GST-R-414"}
+{"rule":"I-EINV-EWB-131","action":"specified","requirement":"GST-R-428"}
+{"rule":"I-EINV-EWB-134","action":"out-of-scope","reason":"inactive code path that yields no data and writes nothing"}
+{"rule":"I-EINV-EWB-136","action":"out-of-scope","reason":"unused helper"}
+{"rule":"I-EINV-EWB-137","action":"specified","requirement":"GST-R-430"}
+{"rule":"I-EINV-EWB-138","action":"specified","requirement":"GST-R-430"}
+{"rule":"I-EINV-EWB-139","action":"specified","requirement":"GST-R-430"}
+{"rule":"I-EINV-EWB-140","action":"specified","requirement":"GST-R-431"}
+{"rule":"I-EINV-EWB-141","action":"specified","requirement":"GST-R-431"}
+{"rule":"I-EINV-EWB-142","action":"specified","requirement":"GST-R-432"}
+{"rule":"I-EINV-EWB-143","action":"out-of-scope","reason":"list navigation to the referenced form"}
+{"rule":"I-EINV-EWB-144","action":"out-of-scope","reason":"form button that calls the server refresh covered by GST-R-088"}
+{"rule":"I-EINV-EWB-145","action":"specified","requirement":"GST-R-429"}
+{"rule":"I-EINV-EWB-146","action":"specified","requirement":"GST-R-421"}
+{"rule":"I-EINV-EWB-147","action":"out-of-scope","reason":"settings form explanations; the forced switch dependencies are in GST-R-100"}
+{"rule":"I-EINV-EWB-148","action":"out-of-scope","reason":"account sign-up link on the settings form"}
+{"rule":"I-EINV-EWB-149","action":"out-of-scope","reason":"visibility of a repair button; the repair itself is in GST-R-063"}
+{"rule":"I-EINV-EWB-153","action":"specified","requirement":"GST-R-430"}
+{"rule":"I-EINV-EWB-154","action":"specified","requirement":"GST-R-430"}
+{"rule":"I-EINV-EWB-163","action":"specified","requirement":"GST-R-424"}
+{"rule":"I-EINV-EWB-164","action":"specified","requirement":"GST-R-424"}
+{"rule":"I-EINV-EWB-166","action":"specified","requirement":"GST-R-417"}
+{"rule":"I-EINV-EWB-167","action":"specified","requirement":"GST-R-415"}
+{"rule":"I-EINV-EWB-168","action":"specified","requirement":"GST-R-417"}
+{"rule":"I-EINV-EWB-170","action":"specified","requirement":"GST-R-416"}
+{"rule":"I-EINV-EWB-171","action":"specified","requirement":"GST-R-416"}
+{"rule":"I-EINV-EWB-172","action":"specified","requirement":"GST-R-416"}
+{"rule":"I-EINV-EWB-212","action":"already-stated","requirement":"GST-R-253"}
+{"rule":"I-EINV-EWB-215","action":"already-stated","requirement":"GST-R-246"}
+{"rule":"I-EINV-EWB-284","action":"specified","requirement":"GST-R-441"}
+{"rule":"I-EINV-EWB-291","action":"out-of-scope","reason":"live screen update after a print file change"}
+{"rule":"I-EINV-EWB-295","action":"specified","requirement":"GST-R-440"}
+{"rule":"I-EINV-EWB-297","action":"specified","requirement":"GST-R-438"}
+{"rule":"I-EINV-EWB-298","action":"already-stated","requirement":"GST-R-253"}
+{"rule":"I-EINV-EWB-315","action":"specified","requirement":"GST-R-439"}
+{"rule":"I-EINV-EWB-317","action":"specified","requirement":"GST-R-439"}
+{"rule":"I-EINV-EWB-401","action":"out-of-scope","reason":"delivery of messages and refreshed forms to the user"}
+{"rule":"I-EINV-EWB-402","action":"specified","requirement":"GST-R-436"}
+{"rule":"I-EINV-EWB-407","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-409","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-410","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-411","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-412","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-413","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-414","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-415","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-416","action":"specified","requirement":"GST-R-442"}
+{"rule":"I-EINV-EWB-419","action":"specified","requirement":"GST-R-424"}
+{"rule":"I-EINV-EWB-421","action":"specified","requirement":"GST-R-418"}
+{"rule":"I-EINV-EWB-424","action":"out-of-scope","reason":"suggestion list for choosing a classification code"}
+{"rule":"I-EINV-EWB-425","action":"already-stated","requirement":"GST-R-052"}
+{"rule":"I-EINV-EWB-428","action":"specified","requirement":"GST-R-435"}
+{"rule":"I-EINV-EWB-431","action":"specified","requirement":"GST-R-431"}
+{"rule":"I-EINV-EWB-432","action":"specified","requirement":"GST-R-415"}
+{"rule":"I-EINV-EWB-433","action":"specified","requirement":"GST-R-415"}
+{"rule":"I-EINV-EWB-439","action":"specified","requirement":"GST-R-433"}
+{"rule":"I-EINV-EWB-441","action":"already-stated","requirement":"GST-R-003"}
+{"rule":"I-EINV-EWB-442","action":"specified","requirement":"GST-R-434"}
+{"rule":"I-EINV-EWB-443","action":"specified","requirement":"GST-R-434"}
+{"rule":"I-EINV-EWB-456","action":"specified","requirement":"GST-R-439"}
+{"rule":"I-EINV-EWB-458","action":"specified","requirement":"GST-R-439"}
+{"rule":"I-EINV-EWB-465","action":"specified","requirement":"GST-R-411"}
+{"rule":"I-EINV-EWB-467","action":"specified","requirement":"GST-R-419"}
+{"rule":"I-EINV-EWB-470","action":"specified","requirement":"GST-R-408"}
+{"rule":"I-EINV-EWB-475","action":"specified","requirement":"GST-R-426"}
+{"rule":"I-EINV-EWB-483","action":"specified","requirement":"GST-R-436"}
+{"rule":"I-EINV-EWB-487","action":"specified","requirement":"GST-R-437"}

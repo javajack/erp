@@ -2,8 +2,19 @@
 title: "Stock documents"
 description: "Behaviour of stock entries, receipts, deliveries, counts, reservations and subcontracting documents."
 sidebar:
-  order: 4
+  order: 30
 ---
+
+&lt;!-- parts:start -->
+:::note[This specification has 4 parts]
+1. [Stock documents](/domain-specs/inventory-documents/): 75 requirements, STK-R-001 to STK-R-075
+2. [Stock documents (part 2)](/domain-specs/inventory-documents-2/): 60 requirements, STK-R-100 to STK-R-174
+3. [Stock documents (part 3)](/domain-specs/inventory-documents-3/): 65 requirements, STK-R-200 to STK-R-432
+4. [Stock documents (part 4)](/domain-specs/inventory-documents-4/)
+
+Later parts were written after this page. Where this page says a topic is not specified, check the later parts first.
+:::
+&lt;!-- parts:end -->
 
 This page specifies the documents that move, count, reserve and value stock. It is written for someone building a new system, so it states behaviour, not code. Requirements cite rule ids from the knowledge base. Statements from market research cite claim ids.
 
@@ -239,7 +250,7 @@ The system must let users name types that preset a purpose. ([E-STK-ENTRY-270](/
 - Setting: the type's "add to transit" preset.
 
 #### STK-R-006 Cross-document integrity
-Before anything else at validation the system must refuse: a referenced work order, job card, pick list, order, outgoing entry, source entry or material request of another company ([E-STK-ENTRY-016](/kb/rules/e-stk-entry-1/#e-stk-entry-016)); a referenced pick list line or job card line whose parent is not the header's pick list or job card ([E-STK-ENTRY-017](/kb/rules/e-stk-entry-1/#e-stk-entry-017)); a posting-time instant earlier than the outgoing entry's when one is linked (equal is allowed) ([E-STK-ENTRY-075](/kb/rules/e-stk-entry-1/#e-stk-entry-075)).
+At validation the system must refuse: a referenced work order, job card, pick list, order, outgoing entry, source entry or material request of another company ([E-STK-ENTRY-016](/kb/rules/e-stk-entry-1/#e-stk-entry-016)); a referenced pick list line or job card line whose parent is not the header's pick list or job card ([E-STK-ENTRY-017](/kb/rules/e-stk-entry-1/#e-stk-entry-017)); a posting-time instant earlier than the outgoing entry's when one is linked (equal is allowed) ([E-STK-ENTRY-075](/kb/rules/e-stk-entry-1/#e-stk-entry-075)).
 - The validation order is: reference company and parentage, load the work order context, warehouse company, duplicate bundle and posting time, then purpose and item checks; disassembly also checks source chronology. ([E-STK-ENTRY-014](/kb/rules/e-stk-entry-1/#e-stk-entry-014)) Customer supplies, stock quantities, bundle warehouses, consumption enablement and order, transfer ceilings, returns, job card requirements, substitutions, source, bill, loss, purchase order and dimension company follow. ([E-STK-ENTRY-014](/kb/rules/e-stk-entry-1/#e-stk-entry-014)) Then: output classification and finished goods (production), warehouse, company and request checks, disassembly quantities, batches, picks, inspection, completion, whole units, output limits, difference account, card data, repack, bundle building, pricing, capacity, components, finished tracking, mandatory dimensions, warehouses, subcontract closure and subcontract checks. ([E-STK-ENTRY-015](/kb/rules/e-stk-entry-1/#e-stk-entry-015))
 - Dimensions: a project, cost center or other accounting dimension that has an owning company must match the voucher company, on header and lines. ([E-STK-ENTRY-352](/kb/rules/e-stk-entry-3/#e-stk-entry-352)) A mandatory (or conditionally mandatory) inventory dimension must be filled on the source side of a line with a source and on the destination side of a line with a target. ([E-STK-ENTRY-343](/kb/rules/e-stk-entry-3/#e-stk-entry-343))
 - Warehouse changes: outside Manufacture, when the header default warehouse changes on a saved entry it is copied to lines only if no matching line changed that warehouse in the same edit, and the header default is cleared when lines hold more than one distinct value. The update is refused if the result fails write permission. ([E-STK-ENTRY-344](/kb/rules/e-stk-entry-3/#e-stk-entry-344))

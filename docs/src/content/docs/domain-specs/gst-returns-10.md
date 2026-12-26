@@ -2,7 +2,7 @@
 title: "GST returns (part 10): traceability"
 description: "Each requirement with the business rules it cites and a test hint taken from the tests the rules record."
 sidebar:
-  order: 21
+  order: 104
 ---
 
 ## 12. Traceability

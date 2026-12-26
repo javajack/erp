@@ -1,0 +1,174 @@
+{"rule":"E-STK-SERIAL-008","action":"out-of-scope","reason":"database indexing only"}
+{"rule":"E-STK-SERIAL-009","action":"out-of-scope","reason":"child-table persistence mechanics; no change to stored values or refusals"}
+{"rule":"E-STK-SERIAL-010","action":"out-of-scope","reason":"child-table persistence mechanics; no change to stored values or refusals"}
+{"rule":"E-STK-SERIAL-016","action":"specified","requirement":"INV-R-663"}
+{"rule":"E-STK-SERIAL-022","action":"specified","requirement":"INV-R-636"}
+{"rule":"E-STK-SERIAL-026","action":"specified","requirement":"INV-R-615"}
+{"rule":"E-STK-SERIAL-028","action":"out-of-scope","reason":"no caller found; no effect on stored data"}
+{"rule":"E-STK-SERIAL-029","action":"specified","requirement":"INV-R-644"}
+{"rule":"E-STK-SERIAL-030","action":"specified","requirement":"INV-R-649"}
+{"rule":"E-STK-SERIAL-037","action":"already-stated","requirement":"INV-R-117"}
+{"rule":"E-STK-SERIAL-038","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-039","action":"specified","requirement":"INV-R-635"}
+{"rule":"E-STK-SERIAL-040","action":"specified","requirement":"INV-R-639"}
+{"rule":"E-STK-SERIAL-041","action":"specified","requirement":"INV-R-635"}
+{"rule":"E-STK-SERIAL-042","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-046","action":"specified","requirement":"INV-R-690"}
+{"rule":"E-STK-SERIAL-047","action":"specified","requirement":"INV-R-650"}
+{"rule":"E-STK-SERIAL-048","action":"specified","requirement":"INV-R-650"}
+{"rule":"E-STK-SERIAL-050","action":"specified","requirement":"INV-R-651"}
+{"rule":"E-STK-SERIAL-052","action":"specified","requirement":"INV-R-652"}
+{"rule":"E-STK-SERIAL-057","action":"specified","requirement":"INV-R-656"}
+{"rule":"E-STK-SERIAL-060","action":"specified","requirement":"INV-R-607"}
+{"rule":"E-STK-SERIAL-062","action":"specified","requirement":"INV-R-608"}
+{"rule":"E-STK-SERIAL-063","action":"specified","requirement":"INV-R-609"}
+{"rule":"E-STK-SERIAL-065","action":"specified","requirement":"INV-R-614"}
+{"rule":"E-STK-SERIAL-066","action":"specified","requirement":"INV-R-613"}
+{"rule":"E-STK-SERIAL-069","action":"specified","requirement":"INV-R-611"}
+{"rule":"E-STK-SERIAL-070","action":"specified","requirement":"INV-R-610"}
+{"rule":"E-STK-SERIAL-072","action":"specified","requirement":"INV-R-611"}
+{"rule":"E-STK-SERIAL-076","action":"specified","requirement":"INV-R-612"}
+{"rule":"E-STK-SERIAL-081","action":"already-stated","requirement":"INV-R-313"}
+{"rule":"E-STK-SERIAL-082","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-083","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-084","action":"out-of-scope","reason":"printing, template download or list indicator"}
+{"rule":"E-STK-SERIAL-087","action":"specified","requirement":"INV-R-652"}
+{"rule":"E-STK-SERIAL-088","action":"out-of-scope","reason":"warehouse-state step that no caller reaches"}
+{"rule":"E-STK-SERIAL-089","action":"specified","requirement":"INV-R-648"}
+{"rule":"E-STK-SERIAL-090","action":"specified","requirement":"INV-R-649"}
+{"rule":"E-STK-SERIAL-091","action":"specified","requirement":"INV-R-649"}
+{"rule":"E-STK-SERIAL-098","action":"out-of-scope","reason":"warehouse-state step that no caller reaches"}
+{"rule":"E-STK-SERIAL-099","action":"specified","requirement":"INV-R-655"}
+{"rule":"E-STK-SERIAL-101","action":"specified","requirement":"INV-R-621"}
+{"rule":"E-STK-SERIAL-102","action":"specified","requirement":"INV-R-621"}
+{"rule":"E-STK-SERIAL-103","action":"specified","requirement":"INV-R-630"}
+{"rule":"E-STK-SERIAL-106","action":"specified","requirement":"INV-R-629"}
+{"rule":"E-STK-SERIAL-107","action":"specified","requirement":"INV-R-624"}
+{"rule":"E-STK-SERIAL-108","action":"specified","requirement":"INV-R-616"}
+{"rule":"E-STK-SERIAL-109","action":"specified","requirement":"INV-R-622"}
+{"rule":"E-STK-SERIAL-110","action":"specified","requirement":"INV-R-623"}
+{"rule":"E-STK-SERIAL-111","action":"specified","requirement":"INV-R-625"}
+{"rule":"E-STK-SERIAL-112","action":"specified","requirement":"INV-R-626"}
+{"rule":"E-STK-SERIAL-114","action":"specified","requirement":"INV-R-627"}
+{"rule":"E-STK-SERIAL-115","action":"specified","requirement":"INV-R-628"}
+{"rule":"E-STK-SERIAL-119","action":"out-of-scope","reason":"early-exit lookup of tracked items"}
+{"rule":"E-STK-SERIAL-120","action":"specified","requirement":"INV-R-689"}
+{"rule":"E-STK-SERIAL-122","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-126","action":"specified","requirement":"INV-R-617"}
+{"rule":"E-STK-SERIAL-127","action":"specified","requirement":"INV-R-618"}
+{"rule":"E-STK-SERIAL-129","action":"specified","requirement":"INV-R-604"}
+{"rule":"E-STK-SERIAL-130","action":"specified","requirement":"INV-R-620"}
+{"rule":"E-STK-SERIAL-135","action":"out-of-scope","reason":"common error-raising plumbing; each refusal is specified with its check"}
+{"rule":"E-STK-SERIAL-136","action":"specified","requirement":"INV-R-645"}
+{"rule":"E-STK-SERIAL-140","action":"specified","requirement":"INV-R-654"}
+{"rule":"E-STK-SERIAL-143","action":"specified","requirement":"INV-R-666"}
+{"rule":"E-STK-SERIAL-144","action":"specified","requirement":"INV-R-667"}
+{"rule":"E-STK-SERIAL-145","action":"specified","requirement":"INV-R-670"}
+{"rule":"E-STK-SERIAL-146","action":"specified","requirement":"INV-R-668"}
+{"rule":"E-STK-SERIAL-147","action":"specified","requirement":"INV-R-667"}
+{"rule":"E-STK-SERIAL-148","action":"specified","requirement":"INV-R-669"}
+{"rule":"E-STK-SERIAL-150","action":"out-of-scope","reason":"no caller found; no effect on stored data"}
+{"rule":"E-STK-SERIAL-151","action":"specified","requirement":"INV-R-646"}
+{"rule":"E-STK-SERIAL-152","action":"specified","requirement":"INV-R-647"}
+{"rule":"E-STK-SERIAL-153","action":"specified","requirement":"INV-R-654"}
+{"rule":"E-STK-SERIAL-155","action":"specified","requirement":"INV-R-659"}
+{"rule":"E-STK-SERIAL-159","action":"specified","requirement":"INV-R-657"}
+{"rule":"E-STK-SERIAL-160","action":"specified","requirement":"INV-R-605"}
+{"rule":"E-STK-SERIAL-161","action":"specified","requirement":"INV-R-605"}
+{"rule":"E-STK-SERIAL-167","action":"specified","requirement":"INV-R-673"}
+{"rule":"E-STK-SERIAL-168","action":"specified","requirement":"INV-R-673"}
+{"rule":"E-STK-SERIAL-176","action":"specified","requirement":"INV-R-602"}
+{"rule":"E-STK-SERIAL-177","action":"specified","requirement":"INV-R-601"}
+{"rule":"E-STK-SERIAL-178","action":"specified","requirement":"INV-R-603"}
+{"rule":"E-STK-SERIAL-179","action":"out-of-scope","reason":"no caller found; no effect on stored data"}
+{"rule":"E-STK-SERIAL-190","action":"out-of-scope","reason":"child-table persistence mechanics; no change to stored values or refusals"}
+{"rule":"E-STK-SERIAL-192","action":"out-of-scope","reason":"internal mapping of voucher type to line table"}
+{"rule":"E-STK-SERIAL-198","action":"specified","requirement":"INV-R-601"}
+{"rule":"E-STK-SERIAL-205","action":"specified","requirement":"INV-R-653"}
+{"rule":"E-STK-SERIAL-206","action":"specified","requirement":"INV-R-653"}
+{"rule":"E-STK-SERIAL-207","action":"specified","requirement":"INV-R-653"}
+{"rule":"E-STK-SERIAL-208","action":"specified","requirement":"INV-R-653"}
+{"rule":"E-STK-SERIAL-210","action":"specified","requirement":"INV-R-678"}
+{"rule":"E-STK-SERIAL-211","action":"out-of-scope","reason":"no caller found; no effect on stored data"}
+{"rule":"E-STK-SERIAL-212","action":"out-of-scope","reason":"printing, template download or list indicator"}
+{"rule":"E-STK-SERIAL-214","action":"specified","requirement":"INV-R-677"}
+{"rule":"E-STK-SERIAL-215","action":"specified","requirement":"INV-R-677"}
+{"rule":"E-STK-SERIAL-216","action":"specified","requirement":"INV-R-678"}
+{"rule":"E-STK-SERIAL-218","action":"specified","requirement":"INV-R-675"}
+{"rule":"E-STK-SERIAL-219","action":"specified","requirement":"INV-R-676"}
+{"rule":"E-STK-SERIAL-220","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-222","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-223","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-224","action":"specified","requirement":"INV-R-671"}
+{"rule":"E-STK-SERIAL-227","action":"specified","requirement":"INV-R-682"}
+{"rule":"E-STK-SERIAL-228","action":"specified","requirement":"INV-R-683"}
+{"rule":"E-STK-SERIAL-229","action":"specified","requirement":"INV-R-682"}
+{"rule":"E-STK-SERIAL-230","action":"specified","requirement":"INV-R-683"}
+{"rule":"E-STK-SERIAL-231","action":"out-of-scope","reason":"no caller found; no effect on stored data"}
+{"rule":"E-STK-SERIAL-233","action":"specified","requirement":"INV-R-643"}
+{"rule":"E-STK-SERIAL-234","action":"specified","requirement":"INV-R-643"}
+{"rule":"E-STK-SERIAL-235","action":"specified","requirement":"INV-R-643"}
+{"rule":"E-STK-SERIAL-238","action":"specified","requirement":"INV-R-632"}
+{"rule":"E-STK-SERIAL-239","action":"specified","requirement":"INV-R-633"}
+{"rule":"E-STK-SERIAL-240","action":"specified","requirement":"INV-R-634"}
+{"rule":"E-STK-SERIAL-243","action":"specified","requirement":"INV-R-631"}
+{"rule":"E-STK-SERIAL-244","action":"specified","requirement":"INV-R-631"}
+{"rule":"E-STK-SERIAL-245","action":"specified","requirement":"INV-R-637"}
+{"rule":"E-STK-SERIAL-246","action":"specified","requirement":"INV-R-639"}
+{"rule":"E-STK-SERIAL-247","action":"specified","requirement":"INV-R-639"}
+{"rule":"E-STK-SERIAL-249","action":"specified","requirement":"INV-R-638"}
+{"rule":"E-STK-SERIAL-250","action":"specified","requirement":"INV-R-638"}
+{"rule":"E-STK-SERIAL-253","action":"specified","requirement":"INV-R-641"}
+{"rule":"E-STK-SERIAL-254","action":"specified","requirement":"INV-R-642"}
+{"rule":"E-STK-SERIAL-262","action":"specified","requirement":"INV-R-640"}
+{"rule":"E-STK-SERIAL-263","action":"out-of-scope","reason":"no caller found; no effect on stored data"}
+{"rule":"E-STK-SERIAL-264","action":"specified","requirement":"INV-R-672"}
+{"rule":"E-STK-SERIAL-265","action":"specified","requirement":"INV-R-672"}
+{"rule":"E-STK-SERIAL-266","action":"specified","requirement":"INV-R-631"}
+{"rule":"E-STK-SERIAL-267","action":"specified","requirement":"INV-R-631"}
+{"rule":"E-STK-SERIAL-268","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-270","action":"out-of-scope","reason":"internal read helper with no effect on stored data or refusals"}
+{"rule":"E-STK-SERIAL-271","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-272","action":"specified","requirement":"INV-R-679"}
+{"rule":"E-STK-SERIAL-274","action":"specified","requirement":"INV-R-680"}
+{"rule":"E-STK-SERIAL-275","action":"specified","requirement":"INV-R-680"}
+{"rule":"E-STK-SERIAL-276","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-277","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-278","action":"specified","requirement":"INV-R-681"}
+{"rule":"E-STK-SERIAL-279","action":"specified","requirement":"INV-R-681"}
+{"rule":"E-STK-SERIAL-280","action":"specified","requirement":"INV-R-681"}
+{"rule":"E-STK-SERIAL-281","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-282","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-283","action":"out-of-scope","reason":"printing, template download or list indicator"}
+{"rule":"E-STK-SERIAL-284","action":"specified","requirement":"INV-R-684"}
+{"rule":"E-STK-SERIAL-285","action":"specified","requirement":"INV-R-684"}
+{"rule":"E-STK-SERIAL-286","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-287","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-288","action":"specified","requirement":"INV-R-685"}
+{"rule":"E-STK-SERIAL-289","action":"specified","requirement":"INV-R-685"}
+{"rule":"E-STK-SERIAL-290","action":"specified","requirement":"INV-R-687"}
+{"rule":"E-STK-SERIAL-291","action":"specified","requirement":"INV-R-684"}
+{"rule":"E-STK-SERIAL-292","action":"specified","requirement":"INV-R-684"}
+{"rule":"E-STK-SERIAL-294","action":"specified","requirement":"INV-R-686"}
+{"rule":"E-STK-SERIAL-295","action":"specified","requirement":"INV-R-686"}
+{"rule":"E-STK-SERIAL-296","action":"specified","requirement":"INV-R-687"}
+{"rule":"E-STK-SERIAL-297","action":"specified","requirement":"INV-R-687"}
+{"rule":"E-STK-SERIAL-298","action":"out-of-scope","reason":"screen filters, buttons, list classification or navigation only"}
+{"rule":"E-STK-SERIAL-299","action":"specified","requirement":"INV-R-684"}
+{"rule":"E-STK-SERIAL-301","action":"specified","requirement":"INV-R-662"}
+{"rule":"E-STK-SERIAL-302","action":"specified","requirement":"INV-R-662"}
+{"rule":"E-STK-SERIAL-303","action":"specified","requirement":"INV-R-664"}
+{"rule":"E-STK-SERIAL-305","action":"specified","requirement":"INV-R-658"}
+{"rule":"E-STK-SERIAL-306","action":"specified","requirement":"INV-R-660"}
+{"rule":"E-STK-SERIAL-308","action":"specified","requirement":"INV-R-661"}
+{"rule":"E-STK-SERIAL-309","action":"specified","requirement":"INV-R-688"}
+{"rule":"E-STK-SERIAL-310","action":"already-stated","requirement":"INV-R-464"}
+{"rule":"E-STK-SERIAL-311","action":"already-stated","requirement":"INV-R-464"}
+{"rule":"E-STK-SERIAL-315","action":"specified","requirement":"INV-R-619"}
+{"rule":"E-STK-SERIAL-318","action":"specified","requirement":"INV-R-606"}
+{"rule":"E-STK-SERIAL-325","action":"specified","requirement":"INV-R-674"}
+{"rule":"E-STK-SERIAL-328","action":"specified","requirement":"INV-R-665"}
+{"rule":"E-STK-SERIAL-336","action":"specified","requirement":"INV-R-673"}
+{"rule":"E-STK-SERIAL-337","action":"specified","requirement":"INV-R-668"}
+{"rule":"E-STK-SERIAL-339","action":"specified","requirement":"INV-R-649"}
+{"rule":"E-STK-SERIAL-340","action":"specified","requirement":"INV-R-655"}

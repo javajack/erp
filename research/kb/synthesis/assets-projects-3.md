@@ -1,0 +1,223 @@
+---
+title: "Fixed assets and projects (part 3)"
+description: "Disposal, splitting, capitalisation, repair, movement, maintenance, revaluation and the asset register."
+sidebar:
+  order: 112
+---
+
+Part 3 covers everything that happens to an asset after it is in use, and the asset register report.
+
+## Requirements: scrap, sale and restore
+
+### AST-R-058 Scrap [single pass]
+Scrapping needs asset write and journal submit. The disposal date (input or today) is recorded, state is checked (asset submitted; not Cancelled, Sold, Scrapped or Capitalized) and the date, depreciation is booked up to it, and a disposal journal is made. (E-ASSETS-092) The date must be between purchase date and today inclusive; with calculated depreciation it must not be earlier than the latest booked depreciation date of any book (the purchase day is exempt). (E-ASSETS-093) The latest booked date is the newest row date with a journal on submitted schedules of the asset, optionally for one book. (E-ASSETS-094) 
+
+Design decision: the whole action must be atomic, because a disposal date without a journal would leave the asset half disposed.
+
+### AST-R-059 Disposal journal [single pass]
+Create a journal of type Asset Disposal dated on the scrap date with the company depreciation series and an asset remark, every line referencing the asset; submit unless a workflow applies; on its processing store posting date and journal link and recompute status once per asset. (E-ASSETS-095) Sale proceeds for a scrap are zero (the source gets this by accident, see part 5). (E-ASSETS-103, E-ASSETS-095)
+
+### AST-R-060 Disposal lines [single pass]
+Gross = round(net + additional cost + cumulative value adjustment) and accumulated = round(gross − carrying value), at net precision; the adjustment comes from the header without calculation, else from the requested or first book (0 if missing). Accounts come from the category, the disposal account and depreciation cost center from the company, with the asset cost center preferred. (E-ASSETS-104) Lines: (E-ASSETS-103)
+
+| Line | Debit | Credit |
+|---|---|---|
+| Fixed asset account | | gross |
+| Accumulated depreciation | accumulated, only if non-zero | |
+| Disposal account, difference = proceeds − carrying value | if negative (loss) | if positive (gain) |
+
+Zero difference gives no line. Amounts are the same in account and company currency. A capitalisation or sale may supply its own voucher identity (both type and number). The company disposal account and depreciation cost center are both mandatory. (E-ASSETS-106) Public lookup of them needs company read. (E-ASSETS-106)
+
+### AST-R-061 Reversing a sale (return or cancellation) [single pass]
+Post the mirror lines: debit fixed asset gross, credit accumulated depreciation (even when zero), difference = |carrying| − |proceeds|, debit the disposal account when negative, credit it when positive. (E-ASSETS-102)
+
+### AST-R-062 Disposal preview [single pass]
+The preview needs asset read. A composite component returns its header carrying value after checking the date is not before purchase. Others refuse a date before availability, return net − opening depreciation on the availability date itself, and the header value later when not calculating. (E-ASSETS-107) When calculating, build a temporary schedule to the date for the chosen (or first) book and return round(net − last accumulated amount). (E-ASSETS-108)
+
+### AST-R-063 Depreciating up to disposal and resetting [single pass]
+On disposal a calculating asset is rescheduled to the disposal date and booked through it for every active book, then the regional hook runs (nothing by default). A reset reschedules without a disposal date and updates booked counts. (E-ASSETS-097)
+
+### AST-R-064 Restore a scrapped asset [single pass]
+Needs asset write and an existing scrap journal. Reverse the disposal depreciation, reset schedules with a note, clear disposal date and journal link, then cancel the journal, refresh status and log. (E-ASSETS-096) For each active schedule, a booked row dated exactly on the disposal date is reversed only when the date is in the future or off cycle (cycle date = start + index × frequency months, month end kept). (E-ASSETS-099) The reversal journal copies the original with debit and credit swapped (both currencies), same series, currency and rate, linked, dated today, referencing the asset; refused for a journal that is itself a reversal, when a submitted reversal exists, or while a workflow is active. (E-ASSETS-100) The row's journal link is cleared and the book value is increased by the reversal line's debit (else credit), rounded. (E-ASSETS-101)
+
+~~~mermaid
+sequenceDiagram
+  participant U as User
+  participant S as System
+  U->>S: restore
+  S->>S: reverse disposal depreciation
+  S->>S: rebuild schedules
+  S->>S: clear disposal date, cancel disposal journal
+~~~
+
+### AST-R-065 Restore cancels tax-book depreciation of the disposal year [India] [single pass]
+On restore, under the India override, for each other active schedule of a tax-flagged book, cancel every linked journal dated on or after the start of the disposal fiscal year (no upper bound). The region is that of the flagged company country, else system country. (E-ASSETS-098)
+
+## Requirements: splitting an asset
+
+### AST-R-066 Split gate [single pass]
+The quantity to split is read as an integer. The asset must be submitted and not Sold, Scrapped or Capitalized, and 0 < split quantity < asset quantity. (E-ASSETS-073)
+
+### AST-R-067 Split order and scaling [single pass]
+Atomically: compute the remainder, process the new asset (requested units) then the original: set the split flag, scale values, save (new one inserted, submitted, statused; original saved bypassing post-submit checks), log, update books. Returns the new asset. (E-ASSETS-074) Factor = allocated quantity / original quantity. Scale net, additional cost, opening depreciation, carrying value, value adjustment, and per book carrying value, residual and adjustment; purchase amount mirrors net; total = net + additional; only the new asset links its source. (E-ASSETS-075)
+
+### AST-R-068 Split schedules and journals [single pass]
+For every book with an active schedule copy it for each side, scale the terms, mark as rescheduled; cancel the old schedule of the original keeping journals. (E-ASSETS-076) Each row: term = round(old term × factor) at row precision; accumulated = round(previous + term), starting from the copied opening. (E-ASSETS-077) For booked rows, each original journal line naming the asset is reduced by the split term on its credit (else debit) side and a copy naming the new asset is appended for the split amount (account currency by exchange rate × term); the journal is then saved and its ledger reposted. (E-ASSETS-078)
+
+Design decision: rewriting a posted journal conflicts with an immutable ledger; the new system should post a transfer journal between the two assets instead, keeping the same balances per asset. (E-ASSETS-078)
+
+## Requirements: capitalisation into a composite asset
+
+### AST-R-069 Capitalisation target [single pass]
+The target must be named, be a composite, match the item and company, be a draft and not Scrapped, Sold or Capitalized. (E-ASSETS-119) The target item must be a fixed-asset item; an item whose end of life is today or earlier or that is disabled is refused (blank or zero end date ignored). (E-ASSETS-118)
+
+### AST-R-070 Consumption rows [single pass]
+At least one of stock, asset or service rows is required. (E-ASSETS-113)
+
+| Row | Checks | Rules |
+|---|---|---|
+| Stock | stock item; quantity positive; item lifetime | (E-ASSETS-120) |
+| Asset | not the target; not Draft, Scrapped, Sold or Capitalized; submitted; same company | (E-ASSETS-121) |
+| Asset | no asset repeated (blank identifiers too); posting not earlier than its latest booked depreciation | (E-ASSETS-122) |
+| Service | non-stock, non-fixed item; quantity and rate positive; item lifetime; blank cost center takes the company's | (E-ASSETS-123) |
+
+Overall order: posting time and defaults, then target, stock, asset, duplicate, disposal and service checks, refresh, totals, title. Serial and batch bundles are requested when stock is updated. The source's inventory dimension check skips the stock rows. (E-ASSETS-112)
+
+### AST-R-071 Defaults and source values [single pass]
+Missing fields are filled from the target item and asset, stock rows (then grouped valuation), asset rows and service rows; only blank fields are written except names, stock unit, fixed account and valuation rate, which are always replaced. (E-ASSETS-115) Defaults per row type: target name and cost center (project first, then item, group, brand selling or buying default, then context, rejecting another company's, then company) (E-ASSETS-139); target code, name and fixed account (E-ASSETS-140); stock rows take quantity 1 when blank, warehouse from set warehouse, item, group, brand, context then company default, and rate and balance at posting time (E-ASSETS-142); asset rows take current value and value at the posting date (E-ASSETS-144); service rows take quantity 1, purchase or stock unit and an expense account from item, group, brand, context (E-ASSETS-145). Warehouse stock and rate are refreshed on request with write permission (E-ASSETS-124), and consumed asset values likewise (E-ASSETS-125). Stock balance is the previous stock ledger balance and incoming rate (missing-rate errors suppressed), with item, warehouse, ledger and company restrictions enforced (E-ASSETS-143). Lookups need the permissions of the data they disclose (E-ASSETS-138, E-ASSETS-141).
+
+### AST-R-072 Shared stock valuation across rows [single pass]
+Rows without serial, batch or bundle take part, and serialised rows only when the item has neither batch tracking nor serial-specific valuation. (E-ASSETS-117) Rows with the same item and warehouse (groups of two or more) are priced cumulatively in row order: rate = (cumulative quantity × rate for that cumulative quantity − value already assigned) / row quantity (0 for zero quantity), amount rounded at row precision. (E-ASSETS-116)
+
+### AST-R-073 Totals [single pass]
+Round stock quantity × rate and service quantity × rate to their amount precision and consumed asset value to its precision; sum each category and round; total = round(stock + asset + service); the target's incoming rate is the total. (E-ASSETS-126)
+
+### AST-R-074 Submit a capitalisation [single pass]
+Atomically and in this order: bundles, stock ledger, consumed asset disposal, general ledger, queued stock and accounting repost, target update. (E-ASSETS-113)
+
+- Stock ledger: one outgoing movement per stock row (negative quantity); cancellation reverses in reverse order. (E-ASSETS-127)
+- Consumed assets (not composite components) are depreciated to the posting date; every consumed asset (components too) gets the disposal date, status Capitalized and an activity record. (E-ASSETS-136)
+- Target: net purchase, purchase amount and total cost each increase by the total; the user is reminded to set depreciation and submit. (E-ASSETS-134)
+
+### AST-R-075 Capitalisation postings [single pass]
+Target account = category work-in-progress account for the company when work in progress is enabled and set, else the fixed asset account. (E-ASSETS-129) Lines are built stock, asset, service, then target, posted unmerged; cancellation reverses the voucher. (E-ASSETS-128)
+
+| Source | Credit | Amount | Rules |
+|---|---|---|---|
+| Stock | inventory account (perpetual) or company default expense | −stock value difference of the ledger rows, rounded at debit precision; rows without ledger detail skipped | (E-ASSETS-130) |
+| Consumed asset (not component) | disposal lines of part 3 with the row value as proceeds | gross, accumulated, difference | (E-ASSETS-131) |
+| Service | the row's expense account | row amount | (E-ASSETS-132) |
+| Balance | debit the target account | round(credits − debits), only if non-zero | (E-ASSETS-133) |
+
+### AST-R-076 Cancel a capitalisation [single pass]
+First cancel the target if it is submitted; then reverse stock, reverse the ledger, queue reposts, restore consumed assets and reduce the target cost. (E-ASSETS-114, E-ASSETS-134) Restore: recompute status, log, reverse disposal depreciation and reset schedules, clear the disposal date last. (E-ASSETS-137)
+
+### AST-R-077 Backdated revaluation of consumed stock [single pass]
+A repost that changes a stock row's rate replaces the rate, recomputes totals and, when the total difference (rounded) is non-zero, updates the draft target by the difference; a submitted target is refused: cancel target and capitalisation first. (E-ASSETS-135)
+
+### AST-R-078 Receipt rows tagged to a composite [single pass]
+Items on submitted receipts tagged to the target can be imported as stock rows and asset rows; the user needs target select and access to every receipt. (E-ASSETS-146) A non-stock-fixed row already used in a submitted capitalisation is excluded; fixed rows are matched to one asset by item and receipt that is not Draft, Scrapped, Sold or Capitalized. (E-ASSETS-147)
+
+## Requirements: repair
+
+### AST-R-079 Repair eligibility and completion [single pass]
+The asset must be submitted and not Sold, Scrapped or Capitalized. For a fully depreciated asset, capitalisation and life increase are cleared. (E-ASSETS-217) Status Completed needs a completion date not earlier than the failure date (calendar dates); only Completed can be submitted. (E-ASSETS-218) Downtime = hours from failure to completion rounded to 2 decimals (ties to even), stored only when Completed with both timestamps; same-day negative values are not clamped. (E-ASSETS-219, E-ASSETS-218)
+
+### AST-R-080 Invoice allocations [single pass]
+Invoice and expense account pairs must be unique; invoices must be submitted. (E-ASSETS-220) The account must be one of the invoice's non-stock expense accounts, and the amount must not exceed what is available (equal passes; no positive check); it is stored rounded. (E-ASSETS-221) Available = round(net expense on that invoice and account in the ledger (debits − credits, not cancelled) − amounts allocated by other submitted repairs), not clamped. (E-ASSETS-236, E-ASSETS-237) Pickers offer submitted invoices of the company with non-fixed, non-stock expense rows (E-ASSETS-234) and their eligible expense accounts (E-ASSETS-235), subject to repair permission and company restriction (E-ASSETS-233).
+
+Architecture-neutral requirement: two repairs must not allocate the same expense (the source takes no lock). (E-ASSETS-237)
+
+### AST-R-081 Repair cost [single pass]
+Estimate: parts value = rate × consumed quantity per row (not rounded), total = parts + invoice allocations. (E-ASSETS-223) After the stock issue, each part row takes the issue's valuation rate and amount (rows paired in order; unequal lengths fail); total = invoice cost + consumed value. (E-ASSETS-228)
+
+### AST-R-082 Parts issue [single pass]
+On submit, if parts are used, issue them by a material issue stock entry dated at completion, with warehouse, quantity, valuation rate, serial or batch bundle, cost center, project and dimensions. (E-ASSETS-227) A serialised part needs a bundle; bundles are marked outward. (E-ASSETS-229)
+
+### AST-R-083 Submit a repair [single pass]
+Atomically: issue stock, refresh actual cost, and only when capitalising: raise value, extend life, reschedule and post ledger entries. Log and refresh status. (E-ASSETS-224)
+
+- Value: add the total to the asset's total cost and additional cost; add to every book's carrying value, or to the header when not calculating. (E-ASSETS-226)
+- Life: a positive increase (in months) is added to every book of a calculating asset. (E-ASSETS-232)
+
+| Posting (only when capitalising and total > 0) | Debit | Credit | Rules |
+|---|---|---|---|
+| Service cost (when positive) | asset fixed account, aggregate | each allocated expense account | (E-ASSETS-230) |
+| Parts (each positive issue amount) | asset fixed account | the issue line's expense account, else company default expense (required without perpetual inventory) | (E-ASSETS-231) |
+
+Entries are dated at completion with the repair's company and cost center. (E-ASSETS-230, E-ASSETS-231)
+
+### AST-R-084 Cancel a repair [single pass]
+Cancel the linked stock entry, reverse value, ledger and life, reschedule, log, then unlink and cancel bundles. (E-ASSETS-225) The value reversal subtracts the total; the header carrying value is reduced only if this repair had updated it. (E-ASSETS-226)
+
+### AST-R-085 Repair status on the asset [single pass]
+Saving a repair logs status changes (Pending, Completed, Cancelled) and queues an asset status recomputation after commit, which locks the asset; deleting or discarding a Pending repair logs closure and queues the same. (E-ASSETS-222)
+
+## Requirements: movement and location
+
+### AST-R-086 Movement validation [single pass]
+Assets may appear once; each must be submitted, not Scrapped, Sold or Capitalized, and of the movement's company; then location and employee checks by purpose; then time. (E-ASSETS-211)
+
+| Purpose | Requirements | Rules |
+|---|---|---|
+| Receipt | destination location; employee optional; may equal current location | (E-ASSETS-213) |
+| Transfer, Transfer and Issue | source defaults to current location and must match it; destination required and different | (E-ASSETS-213) |
+| Issue | recipient required | (E-ASSETS-214) |
+| Transfer and Issue | sender and recipient required; a supplied sender must be the stored custodian | (E-ASSETS-214) |
+
+Recipients must belong to the company. (E-ASSETS-213, E-ASSETS-214) The timestamp must not precede the asset's latest submitted movement (ties and first movements pass; no company filter). (E-ASSETS-212)
+
+### AST-R-087 Location and custodian are derived [single pass]
+After submit and cancel alike, location and custodian must be recomputed per asset from the latest submitted movement (timestamp then identifier): location from Receipt, Transfer or combined; custodian from Issue, Receipt, combined or any movement with a recipient; empty when none. (E-ASSETS-215) Changes are written and logged (combined, location only, new custodian, or return); no change, no log. (E-ASSETS-216)
+
+### AST-R-088 Locations [single pass]
+Latitude must be within ±90 and longitude ±180. Area is recomputed from map features. (E-ASSETS-257) After insert, move, rename or delete, each ancestor's map and area must be updated from descendants: each node owns its own features; ancestors replace features attributed to subtree nodes. (E-ASSETS-258, E-ASSETS-259) Area (square metres) sums polygons (outer ring minus holes, absolute values, result may be negative) and circles (pi × radius squared). (E-ASSETS-260) A ring of fewer than 3 points is 0; else sum over cyclic triples of (third longitude − first, radians) × sin(middle latitude), × 6378137² / 2. (E-ASSETS-261) Children listing and node creation need location permission. (E-ASSETS-262, E-ASSETS-263) A tree index supports these queries. (E-ASSETS-264)
+
+## Requirements: maintenance
+
+### AST-R-089 Plan and task dates [single pass]
+The asset must be submitted. A periodic task's next due date is recalculated when missing, or unchanged while start, frequency, end or last completion changed. Start must be before end and due not before start. (E-ASSETS-195) A past due date sets Overdue, a non-past Overdue returns to Planned; an active task needs an assignee who is a team member. Cancelled tasks are left alone. (E-ASSETS-196)
+
+### AST-R-090 Next due date [single pass]
+Base = the later of start and last completion, else now. Add 1 day, 7 days, 1, 3 or 6 months, or 1, 2 or 3 years according to periodicity; unknown periodicity keeps the given date. With an end date, return empty if base or completion reaches it or the result exceeds it. (E-ASSETS-200)
+
+### AST-R-091 Assignments and logs [single pass]
+Each non-cancelled task gives its assignee a to-do (once) and open to-dos of removed users are closed. (E-ASSETS-197) One open (Planned or Overdue) log is kept per plan and task, created only with a next date and updated otherwise. (E-ASSETS-201) Drafts of removed or cancelled tasks are set Cancelled; submitted history stays. (E-ASSETS-199) Deleting a plan deletes its draft logs and recomputes an In Maintenance asset. (E-ASSETS-198)
+
+### AST-R-092 Completing a log [single pass]
+The task must belong to the plan; Planned or Overdue is reclassified by due date (before today = Overdue); Completed needs a completion date not in the future, and no other status may have one. (E-ASSETS-204) Only Completed or Cancelled can be submitted. Completed moves the task's last completion and computes the next date, back to Planned; Cancelled cancels the task; the plan is saved and an In Maintenance asset with no due logs is recomputed. (E-ASSETS-205) Cancelling a completed log reverts only if it is still the task's latest completion: last date becomes the latest other completion, and next due date its original due date. (E-ASSETS-206)
+
+### AST-R-093 Overdue sweep and teams [single pass]
+Daily, Planned logs and tasks with a due date before today become Overdue. (E-ASSETS-207) A team cannot list a user twice; a newly chosen or removed manager must be a member (old outsiders pass). (E-ASSETS-209) A member assigned to a non-cancelled task of any plan of the team cannot be removed. (E-ASSETS-210) Member search (E-ASSETS-202), task search (E-ASSETS-208) and log counts by status (E-ASSETS-203) are permission filtered. (E-ASSETS-202, E-ASSETS-208, E-ASSETS-203)
+
+## Requirements: value adjustment
+
+### AST-R-094 Adjustment checks [single pass]
+The asset must be submitted and not disposed (no disposal date; not Sold, Scrapped or Capitalized); the date not before purchase or the latest booked depreciation (of the chosen book); equality passes. (E-ASSETS-246) New value may be zero, not negative. A calculating asset needs the book selected when it has named books, and a selected book must belong to it. (E-ASSETS-249) When automatic booking is off, all rows due through the date must already be booked; on submission due rows are booked and then checked again in every case. (E-ASSETS-248)
+
+### AST-R-095 Current value and difference [single pass]
+Current value = round(book carrying value − unbooked rows due through the adjustment date). (E-ASSETS-250) Difference = new − current; zero is refused. (E-ASSETS-251)
+
+### AST-R-096 Revaluation journal [single pass]
+Posted on the adjustment date with the company depreciation series, book, asset reference and adjustment or company cost center, credit line first, submitted as an ordinary journal. (E-ASSETS-253)
+
+| Direction | Debit | Credit |
+|---|---|---|
+| Increase | fixed asset | difference account |
+| Decrease | difference account | fixed asset |
+
+Dimensions: an explicit value goes on both lines, else company defaults where mandatory. (E-ASSETS-254) A form may copy the asset's dimensions and cost center. (E-ASSETS-256)
+
+### AST-R-097 Balances and schedules [single pass]
+Atomically: book due depreciation, post the journal, then for every matching book add the difference to carrying value and cumulative adjustment, and difference × salvage percentage / 100 to the residual; without calculation adjust the header only; reschedule, set status, log. (E-ASSETS-252, E-ASSETS-255) Cancel applies the negated difference and cancels the journal if submitted. (E-ASSETS-252) Cancel is refused when the asset is disposed or was split after the adjustment was last changed. (E-ASSETS-247)
+
+## Reports: fixed asset register
+
+### AST-R-098 Filters and population [single pass]
+Submitted assets filtered by company, category, cost center, existing only, status (In Location excludes Sold, Scrapped, Capitalized; Disposed shows only those). (E-ASSETS-267) Dates: none, date range (default last 12 months) or fiscal years (default current), on purchase (default) or availability date, inclusive; start after end and missing or inverted years are refused. (E-ASSETS-266) Controls default to In Location, default book inclusion on. (E-ASSETS-276)
+
+### AST-R-099 Books in the report [single pass]
+Include assets with the requested book, a blank book, or optionally the company default; an explicit book different from the default is refused when including defaults. (E-ASSETS-268) Without an effective book, amounts use each asset's first book. (E-ASSETS-269)
+
+### AST-R-100 Figures and layout [single pass]
+Period depreciation = non-opening, non-cancelled ledger debit − credit on the depreciation expense account per asset. (E-ASSETS-270) Revaluation = debit − credit on the fixed asset account rows of journals against the asset (no journal type filter). (E-ASSETS-271) Value = net purchase − opening depreciation − period depreciation + period revaluation; disposed assets show 0 unless disposed after the period end. (E-ASSETS-272) Detail columns, vendor from the purchase documents, and company currency. (E-ASSETS-265, E-ASSETS-274) Grouping by category or location sums net, opening, depreciation and value only, without chart. (E-ASSETS-273) The chart shows monthly stacked value and depreciation, rounded to 2. (E-ASSETS-275)

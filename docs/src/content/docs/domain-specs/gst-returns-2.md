@@ -2,7 +2,7 @@
 title: "GST returns (part 2): GSTR-1 books"
 description: "How the outward return GSTR-1 is derived from the books: selection, rounding, sections, HSN, advances, document series and the summary."
 sidebar:
-  order: 13
+  order: 96
 ---
 
 This part covers how GSTR-1 is computed from the books. Part 3 covers the portal format, comparison, filing and exports. Everything on this part is [India].

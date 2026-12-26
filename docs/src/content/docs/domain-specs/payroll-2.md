@@ -2,7 +2,7 @@
 title: "Payroll (part 2): salary slip calculation"
 description: "How one employee's pay slip is built: dates, payable days, component evaluation, proration, extra pay, benefits, loans, totals and lifecycle effects."
 sidebar:
-  order: 9
+  order: 71
 ---
 
 This is part 2 of 5 of the payroll specification. Part 1 (payroll.md) lists the parts and defines the records and terms used here.
@@ -290,7 +290,7 @@ With the lending module installed, the system must deduct repayments of the empl
 
 ### PAY-R-146 Loan repayment posting
 
-On submission, each row with a non-zero total payment must create a submitted normal repayment with principal, interest and total, no currency conversion, posting date and value date = slip end, debited to the run's payroll payable account (the company default only when the slip has no run). The repayment is linked on the row and cancelled with the slip ([H-PAY-SLIP-271](/kb/rules/h-pay-slip-3/#h-pay-slip-271), [H-PAY-SLIP-270](/kb/rules/h-pay-slip-3/#h-pay-slip-270)).
+On submission, each row with a non-zero total payment must create a submitted normal repayment with principal, interest and total, no currency conversion, the slip posting date as posting date and the slip end as value date (today when the end date is missing), debited to the run's payroll payable account (the company default only when the slip has no run). The repayment is linked on the row and cancelled with the slip ([H-PAY-SLIP-271](/kb/rules/h-pay-slip-3/#h-pay-slip-271), [H-PAY-SLIP-270](/kb/rules/h-pay-slip-3/#h-pay-slip-270)).
 
 - The lending module replaces the posting date with the current time and allocates at the value date ([H-PAY-SLIP-271](/kb/rules/h-pay-slip-3/#h-pay-slip-271)).
 - Ledger effect: debit payroll payable; credit the loan account for principal and interest receivable for interest ([H-PAY-SLIP-366](/kb/rules/h-pay-slip-3/#h-pay-slip-366)). A salary repayment without a payroll payable account is refused ([H-PAY-SLIP-365](/kb/rules/h-pay-slip-3/#h-pay-slip-365), [H-PAY-SLIP-371](/kb/rules/h-pay-slip-3/#h-pay-slip-371)).

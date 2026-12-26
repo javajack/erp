@@ -2,8 +2,18 @@
 title: "Trade cycles: order documents, fulfilment, billing status and returns"
 description: "Quotations, sales and purchase orders, supplier sourcing, fulfilment and billing progress, limits, returns, drop shipment, holds and credit checks."
 sidebar:
-  order: 16
+  order: 40
 ---
+
+&lt;!-- parts:start -->
+:::note[This specification has 3 parts]
+1. [Trade cycles: order documents, fulfilment, billing status and returns](/domain-specs/trade-cycles/): 100 requirements, TRD-R-001 to TRD-R-100
+2. [Trade cycles: order documents, fulfilment, billing status and returns (part 2)](/domain-specs/trade-cycles-2/): 51 requirements, TRD-R-101 to TRD-R-151
+3. [Trade cycles (part 3: further requirements for buying, selling, returns and status tracking controllers)](/domain-specs/trade-cycles-3/): 136 requirements, TRD-R-201 to TRD-R-336
+
+Later parts were written after this page. Where this page says a topic is not specified, check the later parts first.
+:::
+&lt;!-- parts:end -->
 
 ## 1. Scope
 
@@ -459,6 +469,8 @@ A supplier portal user may create an invoice from the order. A supplier that rep
 
 ### TRD-R-085 Subcontracting hand-off
 A purchase order for services may be turned into a subcontracting order for finished goods, only for quantities not yet subcontracted, with goods = available service quantity / (service per finished unit). [single pass] ([E-BUY-022](/kb/rules/e-buy-1/#e-buy-022), [E-BUY-023](/kb/rules/e-buy-1/#e-buy-023), [E-BUY-087](/kb/rules/e-buy-1/#e-buy-087), [E-BUY-088](/kb/rules/e-buy-1/#e-buy-088), [E-BUY-089](/kb/rules/e-buy-1/#e-buy-089), [E-BUY-090](/kb/rules/e-buy-1/#e-buy-090), [E-BUY-091](/kb/rules/e-buy-1/#e-buy-091))
+
+- Mapping fails unless the purchase order is submitted; a service line without a finished item is refused. ([E-BUY-089](/kb/rules/e-buy-1/#e-buy-089), [E-BUY-090](/kb/rules/e-buy-1/#e-buy-090))
 
 ### 4.13 Drop shipment
 

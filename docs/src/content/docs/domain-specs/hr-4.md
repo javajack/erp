@@ -2,7 +2,7 @@
 title: "HR: recruitment, performance, training and HR records (part 4)"
 description: "Staffing plans, job openings, applicants, interviews, offers, appointment letters, appraisal, goals, training, grievances and referrals."
 sidebar:
-  order: 9
+  order: 63
 ---
 
 ## Scope

@@ -2,7 +2,7 @@
 title: "HR: shifts, attendance and overtime (part 2)"
 description: "Shift definitions and rosters, employee punches, attendance marking and correction, and overtime pay inputs."
 sidebar:
-  order: 7
+  order: 61
 ---
 
 ## Scope

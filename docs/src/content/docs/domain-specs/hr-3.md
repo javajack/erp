@@ -2,7 +2,7 @@
 title: "HR: expense claims, advances, lifecycle and settlement (part 3)"
 description: "Employee advances, expense claims, onboarding to separation, employee changes and full and final settlement."
 sidebar:
-  order: 8
+  order: 62
 ---
 
 ## Scope

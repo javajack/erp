@@ -2,8 +2,24 @@
 title: "Inventory core"
 description: "Items, units, warehouses, stock ledger, valuation, serial numbers and batches: scope, records and lifecycles."
 sidebar:
-  order: 2
+  order: 10
 ---
+
+<!-- parts:start -->
+:::note[This specification has 9 parts]
+1. [Inventory core](/domain-specs/inventory-core/)
+2. [Inventory core (part 2)](/domain-specs/inventory-core-2/): 46 requirements, INV-R-001 to INV-R-046
+3. [Inventory core (part 3)](/domain-specs/inventory-core-3/): 39 requirements, INV-R-047 to INV-R-085
+4. [Inventory core (part 4)](/domain-specs/inventory-core-4/): 35 requirements, INV-R-086 to INV-R-120
+5. [Inventory core (part 5)](/domain-specs/inventory-core-5/)
+6. [Inventory core (part 6: further requirements for stock ledger, valuation, reposting and closing)](/domain-specs/inventory-core-6/): 135 requirements, INV-R-201 to INV-R-335
+7. [Inventory core (part 8: further requirements for stock and subcontracting controllers)](/domain-specs/inventory-core-8/): 131 requirements, INV-R-401 to INV-R-531
+8. [Inventory core (part 11: further requirements for serial numbers, batches and serial-batch bundles)](/domain-specs/inventory-core-11/): 90 requirements, INV-R-601 to INV-R-690
+9. [Inventory core (part 14: further requirements for items, item details lookup, prices, warehouses and stock settings)](/domain-specs/inventory-core-14/): 75 requirements, INV-R-801 to INV-R-875
+
+Later parts were written after this page. Where this page says a topic is not specified, check the later parts first.
+:::
+<!-- parts:end -->
 
 ## 1. Scope
 

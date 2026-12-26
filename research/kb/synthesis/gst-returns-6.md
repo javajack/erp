@@ -2,7 +2,7 @@
 title: "GST returns (part 6): GSTR-3B"
 description: "How the monthly or quarterly summary return is derived from the books, stored, regenerated and exported."
 sidebar:
-  order: 17
+  order: 100
 ---
 
 Everything on this part is [India]. GSTR-3B is the summary return: outward liability, input tax credit (ITC) and inward exempt supplies.
@@ -78,7 +78,7 @@ For purchases: nil, exempt or composition first; then non-GST; then the place-of
 
 ### GSTR-R-414 Location split, units, grouping
 
-Exempt and non-GST purchases split: SEZ is interstate; else missing place is local; else compare the first two characters with 96 for overseas or the supplier (else company) GSTIN prefix (I-GSTR3B-ISD-233). Units: HSN starting 99 gives OTH; else configured unit map, standard code, description, OTH (I-GSTR3B-ISD-234). Invoice grouping keys voucher type, number, category and sub-category, summing amounts and location amounts (I-GSTR3B-ISD-235).
+Composition, exempt, nil-rated and non-GST purchases split: SEZ is interstate; else missing place is local; else compare the first two characters with 96 for overseas or the supplier (else company) GSTIN prefix (I-GSTR3B-ISD-233). Units: HSN starting 99 gives OTH; else configured unit map, standard code, description, OTH (I-GSTR3B-ISD-234). Invoice grouping keys voucher type, number, category and sub-category, summing amounts and location amounts (I-GSTR3B-ISD-235).
 
 ### GSTR-R-415 Credit and inward rows
 

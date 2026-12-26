@@ -2,7 +2,7 @@
 title: "Inventory core (part 2)"
 description: "Requirements for items, units, variants, warehouses, prices and replenishment."
 sidebar:
-  order: 3
+  order: 11
 ---
 
 ## 4. Requirements

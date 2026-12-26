@@ -1,0 +1,113 @@
+{"rule":"H-CLAIMS-LIFECYCLE-030","action":"specified","requirement":"HR-R-401"}
+{"rule":"H-CLAIMS-LIFECYCLE-031","action":"specified","requirement":"HR-R-402"}
+{"rule":"H-CLAIMS-LIFECYCLE-038","action":"specified","requirement":"HR-R-403"}
+{"rule":"H-CLAIMS-LIFECYCLE-039","action":"out-of-scope","reason":"realtime refresh of a balance view"}
+{"rule":"H-CLAIMS-LIFECYCLE-055","action":"out-of-scope","reason":"dashboard of related record links"}
+{"rule":"H-CLAIMS-LIFECYCLE-056","action":"specified","requirement":"HR-R-404"}
+{"rule":"H-CLAIMS-LIFECYCLE-059","action":"out-of-scope","reason":"form headline display of pending deductions"}
+{"rule":"H-CLAIMS-LIFECYCLE-065","action":"specified","requirement":"HR-R-429"}
+{"rule":"H-CLAIMS-LIFECYCLE-066","action":"specified","requirement":"HR-R-430"}
+{"rule":"H-CLAIMS-LIFECYCLE-067","action":"out-of-scope","reason":"list view default filter and columns"}
+{"rule":"H-CLAIMS-LIFECYCLE-068","action":"specified","requirement":"HR-R-429"}
+{"rule":"H-CLAIMS-LIFECYCLE-069","action":"out-of-scope","reason":"dashboard of related record links"}
+{"rule":"H-CLAIMS-LIFECYCLE-074","action":"specified","requirement":"HR-R-431"}
+{"rule":"H-CLAIMS-LIFECYCLE-078","action":"specified","requirement":"HR-R-435"}
+{"rule":"H-CLAIMS-LIFECYCLE-079","action":"specified","requirement":"HR-R-435"}
+{"rule":"H-CLAIMS-LIFECYCLE-080","action":"specified","requirement":"HR-R-432"}
+{"rule":"H-CLAIMS-LIFECYCLE-081","action":"specified","requirement":"HR-R-431"}
+{"rule":"H-CLAIMS-LIFECYCLE-082","action":"specified","requirement":"HR-R-432"}
+{"rule":"H-CLAIMS-LIFECYCLE-083","action":"specified","requirement":"HR-R-432"}
+{"rule":"H-CLAIMS-LIFECYCLE-084","action":"specified","requirement":"HR-R-432"}
+{"rule":"H-CLAIMS-LIFECYCLE-086","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-088","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-089","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-090","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-091","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-092","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-093","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-094","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-095","action":"specified","requirement":"HR-R-434"}
+{"rule":"H-CLAIMS-LIFECYCLE-096","action":"specified","requirement":"HR-R-434"}
+{"rule":"H-CLAIMS-LIFECYCLE-097","action":"specified","requirement":"HR-R-434"}
+{"rule":"H-CLAIMS-LIFECYCLE-098","action":"specified","requirement":"HR-R-434"}
+{"rule":"H-CLAIMS-LIFECYCLE-099","action":"specified","requirement":"HR-R-434"}
+{"rule":"H-CLAIMS-LIFECYCLE-100","action":"specified","requirement":"HR-R-436"}
+{"rule":"H-CLAIMS-LIFECYCLE-101","action":"specified","requirement":"HR-R-436"}
+{"rule":"H-CLAIMS-LIFECYCLE-102","action":"specified","requirement":"HR-R-431"}
+{"rule":"H-CLAIMS-LIFECYCLE-127","action":"specified","requirement":"HR-R-437"}
+{"rule":"H-CLAIMS-LIFECYCLE-128","action":"specified","requirement":"HR-R-438"}
+{"rule":"H-CLAIMS-LIFECYCLE-129","action":"specified","requirement":"HR-R-438"}
+{"rule":"H-CLAIMS-LIFECYCLE-130","action":"specified","requirement":"HR-R-439"}
+{"rule":"H-CLAIMS-LIFECYCLE-131","action":"specified","requirement":"HR-R-440"}
+{"rule":"H-CLAIMS-LIFECYCLE-132","action":"out-of-scope","reason":"letter preview and email composer on screen"}
+{"rule":"H-CLAIMS-LIFECYCLE-144","action":"out-of-scope","reason":"button visibility and form prompt; relieving date requirement is in HR-R-243"}
+{"rule":"H-CLAIMS-LIFECYCLE-154","action":"specified","requirement":"HR-R-412"}
+{"rule":"H-CLAIMS-LIFECYCLE-168","action":"specified","requirement":"HR-R-408"}
+{"rule":"H-CLAIMS-LIFECYCLE-174","action":"specified","requirement":"HR-R-414"}
+{"rule":"H-CLAIMS-LIFECYCLE-200","action":"out-of-scope","reason":"dashboard of related record links"}
+{"rule":"H-CLAIMS-LIFECYCLE-206","action":"specified","requirement":"HR-R-405"}
+{"rule":"H-CLAIMS-LIFECYCLE-207","action":"specified","requirement":"HR-R-413"}
+{"rule":"H-CLAIMS-LIFECYCLE-208","action":"specified","requirement":"HR-R-406"}
+{"rule":"H-CLAIMS-LIFECYCLE-209","action":"specified","requirement":"HR-R-406"}
+{"rule":"H-CLAIMS-LIFECYCLE-210","action":"specified","requirement":"HR-R-407"}
+{"rule":"H-CLAIMS-LIFECYCLE-211","action":"specified","requirement":"HR-R-411"}
+{"rule":"H-CLAIMS-LIFECYCLE-212","action":"specified","requirement":"HR-R-411"}
+{"rule":"H-CLAIMS-LIFECYCLE-214","action":"specified","requirement":"HR-R-408"}
+{"rule":"H-CLAIMS-LIFECYCLE-215","action":"specified","requirement":"HR-R-409"}
+{"rule":"H-CLAIMS-LIFECYCLE-216","action":"specified","requirement":"HR-R-408"}
+{"rule":"H-CLAIMS-LIFECYCLE-218","action":"specified","requirement":"HR-R-409"}
+{"rule":"H-CLAIMS-LIFECYCLE-219","action":"specified","requirement":"HR-R-410"}
+{"rule":"H-CLAIMS-LIFECYCLE-246","action":"specified","requirement":"HR-R-450"}
+{"rule":"H-CLAIMS-LIFECYCLE-252","action":"specified","requirement":"HR-R-428"}
+{"rule":"H-CLAIMS-LIFECYCLE-254","action":"specified","requirement":"HR-R-428"}
+{"rule":"H-CLAIMS-LIFECYCLE-256","action":"out-of-scope","reason":"uninstall plumbing"}
+{"rule":"H-CLAIMS-LIFECYCLE-257","action":"out-of-scope","reason":"error message extraction"}
+{"rule":"H-CLAIMS-LIFECYCLE-258","action":"specified","requirement":"HR-R-441"}
+{"rule":"H-CLAIMS-LIFECYCLE-261","action":"specified","requirement":"HR-R-441"}
+{"rule":"H-CLAIMS-LIFECYCLE-262","action":"specified","requirement":"HR-R-441"}
+{"rule":"H-CLAIMS-LIFECYCLE-263","action":"specified","requirement":"HR-R-442"}
+{"rule":"H-CLAIMS-LIFECYCLE-264","action":"specified","requirement":"HR-R-442"}
+{"rule":"H-CLAIMS-LIFECYCLE-265","action":"specified","requirement":"HR-R-442"}
+{"rule":"H-CLAIMS-LIFECYCLE-266","action":"specified","requirement":"HR-R-442"}
+{"rule":"H-CLAIMS-LIFECYCLE-267","action":"specified","requirement":"HR-R-443"}
+{"rule":"H-CLAIMS-LIFECYCLE-268","action":"specified","requirement":"HR-R-443"}
+{"rule":"H-CLAIMS-LIFECYCLE-269","action":"out-of-scope","reason":"employee dashboard link groups"}
+{"rule":"H-CLAIMS-LIFECYCLE-274","action":"out-of-scope","reason":"realtime refresh of the employee resource"}
+{"rule":"H-CLAIMS-LIFECYCLE-284","action":"specified","requirement":"HR-R-445"}
+{"rule":"H-CLAIMS-LIFECYCLE-285","action":"out-of-scope","reason":"error isolation of the overview request"}
+{"rule":"H-CLAIMS-LIFECYCLE-286","action":"specified","requirement":"HR-R-446"}
+{"rule":"H-CLAIMS-LIFECYCLE-287","action":"specified","requirement":"HR-R-446"}
+{"rule":"H-CLAIMS-LIFECYCLE-288","action":"specified","requirement":"HR-R-447"}
+{"rule":"H-CLAIMS-LIFECYCLE-289","action":"specified","requirement":"HR-R-447"}
+{"rule":"H-CLAIMS-LIFECYCLE-291","action":"specified","requirement":"HR-R-447"}
+{"rule":"H-CLAIMS-LIFECYCLE-292","action":"specified","requirement":"HR-R-448"}
+{"rule":"H-CLAIMS-LIFECYCLE-293","action":"specified","requirement":"HR-R-448"}
+{"rule":"H-CLAIMS-LIFECYCLE-294","action":"specified","requirement":"HR-R-448"}
+{"rule":"H-CLAIMS-LIFECYCLE-295","action":"out-of-scope","reason":"transaction list limit and merge for a screen listing"}
+{"rule":"H-CLAIMS-LIFECYCLE-296","action":"out-of-scope","reason":"transaction list selection for a screen listing"}
+{"rule":"H-CLAIMS-LIFECYCLE-297","action":"specified","requirement":"HR-R-449"}
+{"rule":"H-CLAIMS-LIFECYCLE-308","action":"specified","requirement":"HR-R-422"}
+{"rule":"H-CLAIMS-LIFECYCLE-309","action":"specified","requirement":"HR-R-423"}
+{"rule":"H-CLAIMS-LIFECYCLE-310","action":"specified","requirement":"HR-R-418"}
+{"rule":"H-CLAIMS-LIFECYCLE-311","action":"specified","requirement":"HR-R-419"}
+{"rule":"H-CLAIMS-LIFECYCLE-312","action":"specified","requirement":"HR-R-420"}
+{"rule":"H-CLAIMS-LIFECYCLE-313","action":"specified","requirement":"HR-R-425"}
+{"rule":"H-CLAIMS-LIFECYCLE-316","action":"specified","requirement":"HR-R-427"}
+{"rule":"H-CLAIMS-LIFECYCLE-317","action":"specified","requirement":"HR-R-427"}
+{"rule":"H-CLAIMS-LIFECYCLE-320","action":"specified","requirement":"HR-R-424"}
+{"rule":"H-CLAIMS-LIFECYCLE-577","action":"specified","requirement":"HR-R-426"}
+{"rule":"H-CLAIMS-LIFECYCLE-578","action":"specified","requirement":"HR-R-426"}
+{"rule":"H-CLAIMS-LIFECYCLE-586","action":"specified","requirement":"HR-R-416"}
+{"rule":"H-CLAIMS-LIFECYCLE-589","action":"specified","requirement":"HR-R-417"}
+{"rule":"H-CLAIMS-LIFECYCLE-595","action":"specified","requirement":"HR-R-415"}
+{"rule":"H-CLAIMS-LIFECYCLE-615","action":"out-of-scope","reason":"list view column loading"}
+{"rule":"H-CLAIMS-LIFECYCLE-620","action":"specified","requirement":"HR-R-433"}
+{"rule":"H-CLAIMS-LIFECYCLE-633","action":"specified","requirement":"HR-R-436"}
+{"rule":"H-CLAIMS-LIFECYCLE-637","action":"specified","requirement":"HR-R-408"}
+{"rule":"H-CLAIMS-LIFECYCLE-638","action":"out-of-scope","reason":"telemetry"}
+{"rule":"H-CLAIMS-LIFECYCLE-639","action":"out-of-scope","reason":"push message delivery plumbing; notices are in HR-R-220"}
+{"rule":"H-CLAIMS-LIFECYCLE-646","action":"out-of-scope","reason":"overview tab empty state"}
+{"rule":"H-CLAIMS-LIFECYCLE-649","action":"specified","requirement":"HR-R-444"}
+{"rule":"H-CLAIMS-LIFECYCLE-650","action":"specified","requirement":"HR-R-421"}
+{"rule":"H-CLAIMS-LIFECYCLE-652","action":"specified","requirement":"HR-R-425"}
+{"rule":"H-CLAIMS-LIFECYCLE-653","action":"specified","requirement":"HR-R-418"}

@@ -2,7 +2,7 @@
 title: "Payroll (part 4): income tax, benefits, gratuity and reports"
 description: "Tax slabs, exemption declarations and proofs, housing relief, withholding tax on the slip, flexible benefits, incentives, gratuity and payroll reports."
 sidebar:
-  order: 11
+  order: 73
 ---
 
 This is part 4 of 5 of the payroll specification. Part 1 (payroll.md) lists the parts and defines the records and terms used here.

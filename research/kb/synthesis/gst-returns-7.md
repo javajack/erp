@@ -2,7 +2,7 @@
 title: "GST returns (part 7): bill of entry and input service distribution"
 description: "Customs bill of entry with its posting and pending quantities, and ISD distribution and recipient invoices with apportionment and posting."
 sidebar:
-  order: 18
+  order: 101
 ---
 
 Everything on this part is [India]. A **bill of entry** records customs duty and import IGST on goods. **ISD** (input service distributor) passes credit on common services from one registration to branch registrations with the same PAN.
@@ -34,6 +34,8 @@ Item treatment: out of scope when flagged; without GST types keep Exempted or No
 ### GSTR-R-505 Item tax allocation and check
 
 Accumulate unrounded tax by component in item order; each item gets the rounded cumulative increment (item precision, else float precision, else 3); any residual goes to the last item with a non-zero increment (I-GSTR3B-ISD-349). Then recompute each ordinary GST amount from the stored rate; a difference above 1 (exactly 1 passes) blocks and lists all rows (I-GSTR3B-ISD-350).
+
+- No allocation (item tax amounts and rates stay zeroed) for an opening bill, or for a bill without a company GSTIN of an unregistered or non-Indian company. (I-GSTR3B-ISD-349)
 
 ### GSTR-R-506 Validation refusals
 

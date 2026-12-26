@@ -2,7 +2,7 @@
 title: "Stock documents (part 2)"
 description: "Inspection, dispatch, landed cost, delivery notes and purchase receipts."
 sidebar:
-  order: 5
+  order: 31
 ---
 
 ## 4. Requirements (continued): receipts, deliveries, landed cost, inspection and dispatch
@@ -100,7 +100,7 @@ Claimable invoices: submitted, same company, with a non-stock item, not subcontr
 
 #### STK-R-133 Effect of submit and cancel
 Both must, in order: (submit only, check allocation) recompute landed cost on every source, refresh invoice claims, refresh project costs. (E-STK-RCPT-DLV-124)
-- For each source: check assets (except on cancel): each fixed asset line needs enough non-cancelled assets and none submitted (E-STK-RCPT-DLV-130); recompute line landed amounts and valuation rates from all submitted vouchers and write lines; overwrite serial purchase rates of non-asset lines (not for stock entries or subcontracting receipts). (E-STK-RCPT-DLV-128, E-STK-RCPT-DLV-131)
+- For each source: check assets (except on cancel): each fixed asset line needs enough non-cancelled assets and none submitted (E-STK-RCPT-DLV-130); recompute line landed amounts and valuation rates from all submitted vouchers (E-STK-RCPT-DLV-420) and write lines; overwrite serial purchase rates of non-asset lines (not for stock entries or subcontracting receipts). (E-STK-RCPT-DLV-128, E-STK-RCPT-DLV-131)
 - Then reload each source and replay it: reverse stock and general ledger, restore, repost both, allowing negative stock, and queue revaluation. (E-STK-RCPT-DLV-129) Architecture-neutral requirement: revaluation must replace the receipt's movements atomically and be repeatable.
 - Project purchase cost is refreshed under a lock when the project update setting is "each transaction". (E-STK-RCPT-DLV-125)
 
@@ -227,7 +227,7 @@ Two methods, chosen by the landed-cost-from-invoice setting. (E-STK-RCPT-DLV-336
 - The percentage is always written; status is recalculated only when timestamps are updated. (E-STK-RCPT-DLV-335)
 
 #### STK-R-172 Delivery billing percentage
-Reference = sum of amounts; subtract returned quantity / factor x rate per line only when the rounded-quantity version of that total is below the amount total. A linked return requests its own settlement percentage. (E-STK-RCPT-DLV-399) Generic percentage = sum of each billed amount capped at its own reference / sum of absolute references x 100, rounded to 6; at least 99.999999 becomes 100; zero reference gives 0; status is derived from the new values. (E-STK-RCPT-DLV-400)
+Reference = sum of amounts; subtract returned quantity / factor x rate per line only when the rounded-quantity version of that total is below the amount total. A linked return requests its own settlement percentage. (E-STK-RCPT-DLV-399) Generic percentage = sum of each absolute billed amount capped at its own absolute reference / sum of absolute references x 100, rounded half-even to 6; at least 99.999999 becomes 100; zero reference gives 0; status is derived from the new values. (E-STK-RCPT-DLV-400)
 
 ### 4.27 Purchase receipts and returns: stock movements
 
@@ -299,6 +299,8 @@ Referenced header and line fields must be equal (empty source values ignored; re
 #### STK-R-191 Over-delivery and sign checks
 After progress is written: returns must not have positive quantity and others must not have negative quantity; negative rates are refused unless allowed. Against invoice lines any excess above 0.01 is refused; otherwise excess % = (accumulated - reference) / reference x 100 may not exceed the item's allowance (else the global one) by more than 0.01 points unless the override role is held (then a warning). (E-STK-RCPT-DLV-1034)
 
+- The excess test covers only stock items and active product bundle parents and skips rows with a zero reference quantity; the override role does not apply to pick list or return progress. (E-STK-RCPT-DLV-1034)
+
 #### STK-R-192 Reserved, picked and serial checks on delivery
 - A line's warehouse must be one with open reservations for its order line; an empty one is filled from the oldest reservation. (E-STK-RCPT-DLV-1035)
 - Line item must equal the pick line's item. (E-STK-RCPT-DLV-1038)
@@ -335,7 +337,7 @@ With putaway on (not on returns), lines are split across rules by priority then 
 ### 4.30 Side effects of purchase receipts
 
 #### STK-R-185 Reservations from a receipt
-With reservation and automatic reservation on (non-return), order-linked lines reserve for their sales orders, skipping future-dated receipts with a warning. (E-STK-RCPT-DLV-319) Production plan demand is reserved after that: required BOM quantity - already reserved, shared across lines, then transferred on to work orders. (E-STK-RCPT-DLV-320, E-STK-RCPT-DLV-321, E-STK-RCPT-DLV-322)
+With reservation and automatic reservation on (non-return), order-linked lines reserve for their sales orders, skipping future-dated receipts with a warning. (E-STK-RCPT-DLV-319) Production plan demand is reserved after that (outside returns, with reservation enabled, only for plans that opted in): required BOM quantity - already reserved, shared across lines, then transferred on to work orders. (E-STK-RCPT-DLV-289, E-STK-RCPT-DLV-320, E-STK-RCPT-DLV-321, E-STK-RCPT-DLV-322)
 
 #### STK-R-186 Assets and prices
 On submission of an ordinary receipt, automatic-asset items create draft assets (one grouped or one per whole unit), requiring a naming series and line location; purchase value = valuation rate x factor x quantity. (E-STK-RCPT-DLV-961, E-STK-RCPT-DLV-962) Cancellation deletes automatic assets and movements; a submitted manual asset blocks. (E-STK-RCPT-DLV-963) The last purchase rate comes from the latest submitted external order, receipt or invoice line (ties favour order, then receipt). (E-STK-RCPT-DLV-965)

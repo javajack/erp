@@ -2,7 +2,7 @@
 title: "Inventory core (part 5)"
 description: "Calculations, settings, architecture properties, India, competitors, open questions and traceability."
 sidebar:
-  order: 6
+  order: 14
 ---
 
 ## 5. Calculations in full

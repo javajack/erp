@@ -2,7 +2,7 @@
 title: "Payroll (part 5): settings, India, defects, open questions and traceability"
 description: "Settings, ordering and concurrency requirements, India statutory gaps, competing products, behaviour not to copy without a decision, open questions and test hints."
 sidebar:
-  order: 12
+  order: 74
 ---
 
 This is part 5 of 5 of the payroll specification. Part 1 (payroll.md) lists the parts and defines the records and terms used here.

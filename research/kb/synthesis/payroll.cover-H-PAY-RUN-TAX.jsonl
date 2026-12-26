@@ -1,0 +1,85 @@
+{"rule":"H-PAY-RUN-TAX-016","action":"specified","requirement":"PAY-R-401"}
+{"rule":"H-PAY-RUN-TAX-026","action":"specified","requirement":"PAY-R-402"}
+{"rule":"H-PAY-RUN-TAX-037","action":"specified","requirement":"PAY-R-403"}
+{"rule":"H-PAY-RUN-TAX-043","action":"specified","requirement":"PAY-R-403"}
+{"rule":"H-PAY-RUN-TAX-050","action":"specified","requirement":"PAY-R-421"}
+{"rule":"H-PAY-RUN-TAX-051","action":"specified","requirement":"PAY-R-421"}
+{"rule":"H-PAY-RUN-TAX-052","action":"already-stated","requirement":"PAY-R-330"}
+{"rule":"H-PAY-RUN-TAX-054","action":"specified","requirement":"PAY-R-422"}
+{"rule":"H-PAY-RUN-TAX-056","action":"already-stated","requirement":"PAY-R-331"}
+{"rule":"H-PAY-RUN-TAX-057","action":"specified","requirement":"PAY-R-423"}
+{"rule":"H-PAY-RUN-TAX-058","action":"already-stated","requirement":"PAY-R-331"}
+{"rule":"H-PAY-RUN-TAX-060","action":"specified","requirement":"PAY-R-404"}
+{"rule":"H-PAY-RUN-TAX-074","action":"specified","requirement":"PAY-R-413"}
+{"rule":"H-PAY-RUN-TAX-080","action":"specified","requirement":"PAY-R-405"}
+{"rule":"H-PAY-RUN-TAX-084","action":"specified","requirement":"PAY-R-406"}
+{"rule":"H-PAY-RUN-TAX-100","action":"specified","requirement":"PAY-R-407"}
+{"rule":"H-PAY-RUN-TAX-177","action":"out-of-scope","reason":"report filter choices only"}
+{"rule":"H-PAY-RUN-TAX-181","action":"out-of-scope","reason":"report filter defaults only"}
+{"rule":"H-PAY-RUN-TAX-182","action":"out-of-scope","reason":"report filter defaults and row colouring only"}
+{"rule":"H-PAY-RUN-TAX-194","action":"out-of-scope","reason":"report filter choices only"}
+{"rule":"H-PAY-RUN-TAX-203","action":"specified","requirement":"PAY-R-444"}
+{"rule":"H-PAY-RUN-TAX-207","action":"specified","requirement":"PAY-R-445"}
+{"rule":"H-PAY-RUN-TAX-210","action":"specified","requirement":"PAY-R-446"}
+{"rule":"H-PAY-RUN-TAX-228","action":"specified","requirement":"PAY-R-410"}
+{"rule":"H-PAY-RUN-TAX-230","action":"specified","requirement":"PAY-R-408"}
+{"rule":"H-PAY-RUN-TAX-231","action":"already-stated","requirement":"PAY-R-151"}
+{"rule":"H-PAY-RUN-TAX-232","action":"specified","requirement":"PAY-R-409"}
+{"rule":"H-PAY-RUN-TAX-233","action":"specified","requirement":"PAY-R-409"}
+{"rule":"H-PAY-RUN-TAX-516","action":"specified","requirement":"PAY-R-411"}
+{"rule":"H-PAY-RUN-TAX-518","action":"specified","requirement":"PAY-R-442"}
+{"rule":"H-PAY-RUN-TAX-519","action":"specified","requirement":"PAY-R-442"}
+{"rule":"H-PAY-RUN-TAX-520","action":"specified","requirement":"PAY-R-443"}
+{"rule":"H-PAY-RUN-TAX-521","action":"already-stated","requirement":"PAY-R-108"}
+{"rule":"H-PAY-RUN-TAX-522","action":"specified","requirement":"PAY-R-417"}
+{"rule":"H-PAY-RUN-TAX-523","action":"specified","requirement":"PAY-R-411"}
+{"rule":"H-PAY-RUN-TAX-524","action":"specified","requirement":"PAY-R-412"}
+{"rule":"H-PAY-RUN-TAX-525","action":"already-stated","requirement":"PAY-R-117"}
+{"rule":"H-PAY-RUN-TAX-526","action":"already-stated","requirement":"PAY-R-307"}
+{"rule":"H-PAY-RUN-TAX-527","action":"specified","requirement":"PAY-R-424"}
+{"rule":"H-PAY-RUN-TAX-528","action":"specified","requirement":"PAY-R-425"}
+{"rule":"H-PAY-RUN-TAX-529","action":"specified","requirement":"PAY-R-428"}
+{"rule":"H-PAY-RUN-TAX-530","action":"specified","requirement":"PAY-R-429"}
+{"rule":"H-PAY-RUN-TAX-532","action":"specified","requirement":"PAY-R-436"}
+{"rule":"H-PAY-RUN-TAX-533","action":"already-stated","requirement":"PAY-R-144"}
+{"rule":"H-PAY-RUN-TAX-534","action":"already-stated","requirement":"PAY-R-144"}
+{"rule":"H-PAY-RUN-TAX-537","action":"out-of-scope","reason":"dashboard of related record links only"}
+{"rule":"H-PAY-RUN-TAX-544","action":"specified","requirement":"PAY-R-439"}
+{"rule":"H-PAY-RUN-TAX-545","action":"specified","requirement":"PAY-R-440"}
+{"rule":"H-PAY-RUN-TAX-546","action":"specified","requirement":"PAY-R-441"}
+{"rule":"H-PAY-RUN-TAX-547","action":"specified","requirement":"PAY-R-441"}
+{"rule":"H-PAY-RUN-TAX-549","action":"already-stated","requirement":"PAY-R-103"}
+{"rule":"H-PAY-RUN-TAX-550","action":"already-stated","requirement":"PAY-R-104"}
+{"rule":"H-PAY-RUN-TAX-551","action":"already-stated","requirement":"PAY-R-114"}
+{"rule":"H-PAY-RUN-TAX-552","action":"already-stated","requirement":"PAY-R-150"}
+{"rule":"H-PAY-RUN-TAX-554","action":"specified","requirement":"PAY-R-437"}
+{"rule":"H-PAY-RUN-TAX-555","action":"specified","requirement":"PAY-R-437"}
+{"rule":"H-PAY-RUN-TAX-556","action":"specified","requirement":"PAY-R-437"}
+{"rule":"H-PAY-RUN-TAX-558","action":"specified","requirement":"PAY-R-438"}
+{"rule":"H-PAY-RUN-TAX-564","action":"specified","requirement":"PAY-R-447"}
+{"rule":"H-PAY-RUN-TAX-578","action":"specified","requirement":"PAY-R-418"}
+{"rule":"H-PAY-RUN-TAX-579","action":"specified","requirement":"PAY-R-419"}
+{"rule":"H-PAY-RUN-TAX-580","action":"specified","requirement":"PAY-R-420"}
+{"rule":"H-PAY-RUN-TAX-581","action":"already-stated","requirement":"PAY-R-115"}
+{"rule":"H-PAY-RUN-TAX-582","action":"already-stated","requirement":"PAY-R-116"}
+{"rule":"H-PAY-RUN-TAX-583","action":"specified","requirement":"PAY-R-426"}
+{"rule":"H-PAY-RUN-TAX-584","action":"specified","requirement":"PAY-R-427"}
+{"rule":"H-PAY-RUN-TAX-585","action":"specified","requirement":"PAY-R-415"}
+{"rule":"H-PAY-RUN-TAX-586","action":"already-stated","requirement":"PAY-R-303"}
+{"rule":"H-PAY-RUN-TAX-587","action":"already-stated","requirement":"PAY-R-309"}
+{"rule":"H-PAY-RUN-TAX-588","action":"specified","requirement":"PAY-R-430"}
+{"rule":"H-PAY-RUN-TAX-590","action":"already-stated","requirement":"PAY-R-135"}
+{"rule":"H-PAY-RUN-TAX-591","action":"specified","requirement":"PAY-R-416"}
+{"rule":"H-PAY-RUN-TAX-592","action":"already-stated","requirement":"PAY-R-150"}
+{"rule":"H-PAY-RUN-TAX-602","action":"already-stated","requirement":"PAY-R-134"}
+{"rule":"H-PAY-RUN-TAX-603","action":"already-stated","requirement":"PAY-R-140"}
+{"rule":"H-PAY-RUN-TAX-604","action":"already-stated","requirement":"PAY-R-140"}
+{"rule":"H-PAY-RUN-TAX-606","action":"specified","requirement":"PAY-R-414"}
+{"rule":"H-PAY-RUN-TAX-607","action":"specified","requirement":"PAY-R-431"}
+{"rule":"H-PAY-RUN-TAX-608","action":"specified","requirement":"PAY-R-432"}
+{"rule":"H-PAY-RUN-TAX-609","action":"specified","requirement":"PAY-R-433"}
+{"rule":"H-PAY-RUN-TAX-610","action":"specified","requirement":"PAY-R-434"}
+{"rule":"H-PAY-RUN-TAX-611","action":"specified","requirement":"PAY-R-435"}
+{"rule":"H-PAY-RUN-TAX-612","action":"already-stated","requirement":"PAY-R-152"}
+{"rule":"H-PAY-RUN-TAX-613","action":"out-of-scope","reason":"screen notification after bulk assignment"}
+{"rule":"H-PAY-RUN-TAX-638","action":"out-of-scope","reason":"report filter controls only"}

@@ -2,7 +2,7 @@
 title: "GST returns (part 5): purchase reconciliation, credit month and IMS"
 description: "Matching inward records to books, classifying differences, deciding actions, the input credit claim month and Invoice Management System decisions."
 sidebar:
-  order: 16
+  order: 99
 ---
 
 Everything on this part is [India]. Records and imports are in part 4.

@@ -2,7 +2,7 @@
 title: "Inventory core (part 3)"
 description: "Requirements for the stock ledger, balances, valuation, reposting, closing and stock accounting."
 sidebar:
-  order: 4
+  order: 12
 ---
 
 ## 4. Requirements (continued): stock ledger, balances and valuation

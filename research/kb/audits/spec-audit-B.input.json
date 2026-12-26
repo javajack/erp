@@ -1,0 +1,302 @@
+[
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-11.md",
+  "id": "INV-R-666"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-11.md",
+  "id": "INV-R-670"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-14.md",
+  "id": "INV-R-826"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-11.md",
+  "id": "INV-R-623"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-6.md",
+  "id": "INV-R-303"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-11.md",
+  "id": "INV-R-626"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-11.md",
+  "id": "INV-R-688"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-14.md",
+  "id": "INV-R-806"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-3.md",
+  "id": "INV-R-057"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-11.md",
+  "id": "INV-R-657"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-6.md",
+  "id": "INV-R-292"
+ },
+ {
+  "family": "inventory-core",
+  "file": "inventory-core-8.md",
+  "id": "INV-R-464"
+ },
+ {
+  "family": "hr",
+  "file": "hr.md",
+  "id": "HR-R-030"
+ },
+ {
+  "family": "hr",
+  "file": "hr-3.md",
+  "id": "HR-R-201"
+ },
+ {
+  "family": "hr",
+  "file": "hr.md",
+  "id": "HR-R-016"
+ },
+ {
+  "family": "hr",
+  "file": "hr.md",
+  "id": "HR-R-012"
+ },
+ {
+  "family": "hr",
+  "file": "hr-5.md",
+  "id": "HR-R-450"
+ },
+ {
+  "family": "hr",
+  "file": "hr-5.md",
+  "id": "HR-R-402"
+ },
+ {
+  "family": "hr",
+  "file": "hr-4.md",
+  "id": "HR-R-320"
+ },
+ {
+  "family": "hr",
+  "file": "hr-5.md",
+  "id": "HR-R-423"
+ },
+ {
+  "family": "hr",
+  "file": "hr.md",
+  "id": "HR-R-014"
+ },
+ {
+  "family": "hr",
+  "file": "hr-4.md",
+  "id": "HR-R-302"
+ },
+ {
+  "family": "hr",
+  "file": "hr.md",
+  "id": "HR-R-021"
+ },
+ {
+  "family": "hr",
+  "file": "hr-4.md",
+  "id": "HR-R-313"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-117"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-142"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-146"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-3.md",
+  "id": "PAY-R-241"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-106"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-131"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-3.md",
+  "id": "PAY-R-218"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-107"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll.md",
+  "id": "PAY-R-016"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-132"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-4.md",
+  "id": "PAY-R-330"
+ },
+ {
+  "family": "payroll",
+  "file": "payroll-2.md",
+  "id": "PAY-R-153"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-C-040"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-A-003"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-B-004"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-C-028"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-B-012"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-C-011"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-A-082"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-C-053"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-C-019"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-A-099"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-C-015"
+ },
+ {
+  "family": "finance-gap-ledger",
+  "file": "finance-gap-ledger.md",
+  "id": "GL-A-058"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-C-023"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-C-032"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-A-057"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-A-048"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-C-010"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-A-052"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-A-030"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-A-020"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-C-029"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-A-013"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-A-059"
+ },
+ {
+  "family": "finance-gap-documents",
+  "file": "finance-gap-documents.md",
+  "id": "GD-C-007"
+ }
+]

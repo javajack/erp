@@ -2,7 +2,7 @@
 title: "Payroll (part 3): pay runs, accounting, payment, overtime and corrections"
 description: "Bulk assignment, pay runs, salary journals, bank payment, overtime pay, salary withholding, arrears and unpaid-leave reversals."
 sidebar:
-  order: 10
+  order: 72
 ---
 
 This is part 3 of 5 of the payroll specification. Part 1 (payroll.md) lists the parts and defines the records and terms used here.

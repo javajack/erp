@@ -2,7 +2,7 @@
 title: "GST returns (part 8): ITC-04, statement exports and GST reports"
 description: "The job-work statement, the GSTR-2A and 2B workbook export, purchase, sales, HSN, ISD and balance reports, and supporting return behaviour."
 sidebar:
-  order: 19
+  order: 102
 ---
 
 Everything on this part is [India]. Requirements resting only on the reporting and remaining packages carry [single pass].

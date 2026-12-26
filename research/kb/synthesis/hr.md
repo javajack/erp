@@ -2,8 +2,20 @@
 title: "HR: leave and holidays"
 description: "Holiday calendars, leave types, entitlement, the leave ledger, applications, balances, expiry and encashment."
 sidebar:
-  order: 6
+  order: 60
 ---
+
+<!-- parts:start -->
+:::note[This specification has 5 parts]
+1. [HR: leave and holidays](/domain-specs/hr/): 53 requirements, HR-R-001 to HR-R-065
+2. [HR: shifts, attendance and overtime (part 2)](/domain-specs/hr-2/): 33 requirements, HR-R-101 to HR-R-144
+3. [HR: expense claims, advances, lifecycle and settlement (part 3)](/domain-specs/hr-3/): 40 requirements, HR-R-201 to HR-R-265
+4. [HR: recruitment, performance, training and HR records (part 4)](/domain-specs/hr-4/): 25 requirements, HR-R-301 to HR-R-353
+5. [HR: expense claims, advances, lifecycle and settlement (part 5: further requirements for entry, payments, onboarding and the employee overview)](/domain-specs/hr-5/): 50 requirements, HR-R-401 to HR-R-449
+
+Later parts were written after this page. Where this page says a topic is not specified, check the later parts first.
+:::
+<!-- parts:end -->
 
 The HR specification has four parts. Requirement ids are unique across them.
 

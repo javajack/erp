@@ -2,7 +2,7 @@
 title: "GST returns (part 9): settings, India, decisions and open questions"
 description: "Settings, architecture-neutral requirements, Indian practice and gaps, user pain points, behaviour not to copy and open questions."
 sidebar:
-  order: 20
+  order: 103
 ---
 
 ## 6. Settings

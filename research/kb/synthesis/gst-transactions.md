@@ -2,8 +2,20 @@
 title: "GST on transactions"
 description: "Party and GSTIN checks, place of supply, tax determination, reverse charge, ineligible credit and posted-document rules."
 sidebar:
-  order: 10
+  order: 80
 ---
+
+<!-- parts:start -->
+:::note[This specification has 5 parts]
+1. [GST on transactions](/domain-specs/gst-transactions/): 54 requirements, GST-R-001 to GST-R-054
+2. [GST on transactions (part 2)](/domain-specs/gst-transactions-2/): 46 requirements, GST-R-055 to GST-R-100
+3. [GST on transactions (part 3)](/domain-specs/gst-transactions-3/)
+4. [GST on transactions (part 4: further requirements for setup, movements, payments and portal hand-off)](/domain-specs/gst-transactions-4/): 54 requirements, GST-R-201 to GST-R-254
+5. [GST on transactions (part 6: further requirements for the government API clients, registration checks, turnover records and e-way bill upkeep)](/domain-specs/gst-transactions-6/): 42 requirements, GST-R-401 to GST-R-442
+
+Later parts were written after this page. Where this page says a topic is not specified, check the later parts first.
+:::
+<!-- parts:end -->
 
 ## 1. Scope
 
@@ -65,8 +77,8 @@ Relations. A company has many registrations (GSTINs); each address may carry one
 
 ~~~mermaid
 flowchart LR
-  P[Party and address<br/>GSTIN, category, state] --> T[Transaction<br/>place of supply, components]
-  C[Company registration<br/>and GST accounts] --> T
+  P[Party and address: GSTIN, category, state] --> T[Transaction: place of supply, components]
+  C[Company registration and GST accounts] --> T
   I[Item code and template] --> T
   T --> EI[e-Invoice log]
   T --> EW[e-Way Bill log]
@@ -380,7 +392,7 @@ For rows with a GST component and a non-zero amount: (I-TXN-068, I-TXN-069, I-TX
 #### GST-R-027 Taxable value of each line [India]
 Start from the line net amount. If there are charges before tax, spread them over the lines and put the whole remainder on the last line. (I-TXN-096, I-TXN-097)
 
-- Charges are: the base total of the row referenced by the first GST row that is based on a previous row total, minus the net total, minus withholding; with no GST rows, take the last tax row and remove signed withholding. (I-TXN-096)
+- Charges are: the base total of the row referenced by the first GST row that is based on a previous row total (only GST rows with a nonzero amount count, unless all are zero; if none qualifies, charges are zero), minus the net total, minus withholding; with no GST rows, take the last tax row and remove signed withholding. (I-TXN-096)
 - Weight: line net amount over net total; if net total is zero, quantity over total quantity; else equal. Round each share to the taxable value precision; add the leftover to the last line. (I-TXN-097)
 - Refusal: a fixed-amount (Actual) GST row whose line has an amount and no rate. (I-TXN-098)
 - Stock and subcontracting lines: quantity times rate rounded to the line precision, plus for stock entries the separately rounded additional value. (I-CONST-SETUP-490)

@@ -2,7 +2,7 @@
 title: "Stock documents (part 3)"
 description: "Putaway, material requests, pick lists, reconciliation, reservation, stock views and subcontracting."
 sidebar:
-  order: 6
+  order: 32
 ---
 
 ## 4. Requirements (continued): putaway, material requests and pick lists
@@ -217,7 +217,7 @@ After submit, replay batch history around each current package instant; any roun
 - A ledger entry without id refreshes reconciliation figures before rating. (E-STK-PLAN-408) Repost request granularity follows the item-based setting. (E-STK-PLAN-217)
 
 #### STK-R-248 Adjustment entries (from valuation comparison)
-- Require a comparison origin and expense account; compare the expected plan (sorted batches, serials, quantity to 6 places, rates at first row precision), regenerate on difference. (E-STK-PLAN-154)
+- Require a comparison origin and expense account; compare the expected plan (sorted batches, serials, quantity to 6 places, rates at first row precision), regenerate on difference; reservations are checked only on submit. (E-STK-PLAN-154)
 - Plan: replay ledger per item and warehouse; correct already when both quantity and value gaps are within tolerance (10^-precision) (E-STK-PLAN-397); layers from standard rate, queue or pool rate; identified serials and batches listed; negative layers or issue-before-receipt invalidate. (E-STK-PLAN-398, E-STK-PLAN-399)
 - Consume lots into rows per layer. (E-STK-PLAN-400)
 - Display: previous quantity, amount and rate on the first row of each group only; differences rounded. (E-STK-PLAN-155)
@@ -261,9 +261,9 @@ Explicit status kept; Cancelled; Draft; with transfer: Partially Used or Closed;
 1. A group header warehouse on submission creates nothing; else refuse when disabled or not a sales order. (E-STK-PLAN-279)
 2. Explicit selections copy the line with warehouse and requested quantity (converted unless from pick list or receipt); foreign lines refuse. (E-STK-PLAN-280)
 3. Skip rows without the reserve flag; refuse if picked and undelivered quantity exists (unless from the pick list); non-stock items are unflagged. (E-STK-PLAN-281, E-STK-PLAN-253, E-STK-PLAN-252)
-4. Unreserved = stock quantity - delivered x factor - reserved (components scaled); skip group warehouses and non-positive values; cap by free stock and request; cut to whole sales units (receipts may round up within limits); partial only when enabled. (E-STK-PLAN-282, E-STK-PLAN-283, E-STK-PLAN-265, E-STK-PLAN-460)
+4. Unreserved = stock quantity - delivered x factor - reserved (components scaled); skip group warehouses and non-positive values; cap by free stock and request; cut to whole sales units (receipts may round up within limits); partial only when enabled. Repeated order rows in one request do not see each other's entries; an excess is refused at submission. (E-STK-PLAN-282, E-STK-PLAN-283, E-STK-PLAN-265, E-STK-PLAN-460)
 5. One entry per row, saved and submitted; any refusal aborts the call. (E-STK-PLAN-284)
-6. Supplied packages fill tracking rows in order, topping up with available serials or batches (creation order). (E-STK-PLAN-285, E-STK-PLAN-287)
+6. Supplied packages fill tracking rows in order, topping up with available serials (no guaranteed order) or batches (batch creation order). (E-STK-PLAN-285, E-STK-PLAN-286, E-STK-PLAN-250, E-STK-PLAN-287)
 
 #### STK-R-265 Creating reservations from other documents
 - Rows from the document or selection; skip rows without quantity or free stock; reserve min(requirement, free) if partial allowed, else skip; a work order row needs a warehouse unless material comes from work in progress. (E-STK-PLAN-269)
@@ -461,8 +461,8 @@ The sales order must not be Closed or On Hold; each finished good needs a custom
 - Offered actions depend on percentages. (E-SUBCON-095, E-SUBCON-096, E-SUBCON-097)
 
 #### STK-R-432 Work orders and material movements [single pass]
-- Work orders: skip fully produced lines; producible = minimum over materials of (received - returned - in work orders) x line qty / required, rounded (floored for whole units), capped at qty - produced - pending; draft, over production skipped. (E-SUBCON-135, E-SUBCON-136, E-SUBCON-137, E-SUBCON-134)
+- Work orders: skip fully produced lines; producible = minimum over customer provided materials with a required quantity of (received - returned - in work orders) x line qty / required, rounded (floored for whole units), capped at qty - produced - pending; draft, over production skipped. (E-SUBCON-135, E-SUBCON-136, E-SUBCON-137, E-SUBCON-134)
 - Receive from customer: max(required - received + returned + required x loss / (qty x factor), 0), rows with no required quantity or not customer provided skipped. (E-SUBCON-140, E-SUBCON-141)
-- Return raw material: received - work order - returned (positive). (E-SUBCON-143)
+- Return raw material: customer provided rows only, received - work order - returned (positive). (E-SUBCON-143)
 - Deliver: (produced, or min(ordered, produced) unless overproduction allowed) - delivered, negatives excluded; secondary items when enabled. (E-SUBCON-145, E-SUBCON-146)
 - Finished goods return: delivered - returned. (E-SUBCON-148)

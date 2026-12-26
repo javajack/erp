@@ -1,0 +1,40 @@
+{"id":"GST-R-062","file":"gst-transactions-2.md","action":"added-omitted","note":"bullet: classified, unraised OTP errors still set the authenticated marker"}
+{"id":"GST-R-027","file":"gst-transactions.md","action":"added-omitted","note":"only nonzero GST rows chosen as previous-row basis; none qualifies gives zero charges"}
+{"id":"GST-R-250","file":"gst-transactions-4.md","action":"added-omitted","note":"e-way bill cancellation must precede IRN cancellation"}
+{"id":"GST-R-084","file":"gst-transactions-2.md","action":"corrected","note":"sandbox turns the distinct ship-to GSTIN rule on at once (table row and bullet)"}
+{"id":"GST-R-086","file":"gst-transactions-2.md","action":"added-omitted","note":"short or long vehicle/receipt/name handling; definition of incomplete mode details"}
+{"id":"GST-R-066","file":"gst-transactions-2.md","action":"both","note":"sandbox purchase date rule; cited I-EINV-EWB-369 for the default; rewrote garbled self-invoice note; added type refusal"}
+{"id":"GST-R-404","file":"gst-transactions-6.md","action":"corrected","note":"removed unsupported claim about the source; design decision kept"}
+{"id":"GSTR-R-414","file":"gst-returns-6.md","action":"corrected","note":"split applies to composition, exempt, nil-rated and non-GST"}
+{"id":"GSTR-R-138","file":"gst-returns-3.md","action":"both","note":"tab hiding and unfiltered events corrected; no primary action for Filed or API disabled"}
+{"id":"GSTR-R-505","file":"gst-returns-7.md","action":"added-omitted","note":"allocation bypass cases"}
+{"id":"GSTR-R-541","file":"gst-returns-7.md","action":"no-change","note":"omissions are browser link queries (screen behaviour only)"}
+{"id":"GSTR-R-135","file":"gst-returns-3.md","action":"added-omitted","note":"download refusals"}
+{"id":"MFG-R-114","file":"manufacturing.md","action":"added-omitted","note":"From-after-To refusal and forecast read permission; each cited rule checked"}
+{"id":"MFG-R-078","file":"manufacturing.md","action":"both","note":"consumption basis condition and cap; submitted-card refusal"}
+{"id":"MFG-R-025","file":"manufacturing.md","action":"both","note":"part-tree vs operation-plan duplicate tests; BOMs-exist refusal"}
+{"id":"MFG-R-092","file":"manufacturing.md","action":"added-omitted","note":"negative free stock is not allotted"}
+{"id":"MFG-R-022","file":"manufacturing.md","action":"corrected","note":"claims true per E-MFG-BOM-PLAN-032/034: citations added (also traceability row)"}
+{"id":"MFG-R-072","file":"manufacturing.md","action":"both","note":"End Time condition; skipped sum check; unchanged card quantity cases"}
+{"id":"MFG-R-051","file":"manufacturing.md","action":"both","note":"default on is true per E-MFG-WO-002 (cited); added inward-order warehouse override"}
+{"id":"MFG-R-027","file":"manufacturing.md","action":"both","note":"operation plan cost replacement; unmapped rows and price list refusal"}
+{"id":"MFG-R-096","file":"manufacturing.md","action":"added-omitted","note":"finished good not disabled and has default BOM"}
+{"id":"MFG-R-067","file":"manufacturing.md","action":"added-omitted","note":"batch-size job card operations keep time; Completed-order offer is screen only, not added"}
+{"id":"MFG-R-017","file":"manufacturing.md","action":"corrected","note":"formula is true per E-MFG-BOM-PLAN-095: citation added (also traceability row)"}
+{"id":"TRD-R-085","file":"trade-cycles.md","action":"added-omitted","note":"submitted order and finished item refusals"}
+{"id":"TRD-R-134","file":"trade-cycles-2.md","action":"both","note":"cost centre only where given; previous-row-total inclusive requirement"}
+{"id":"TRD-R-215","file":"trade-cycles-3.md","action":"added-omitted","note":"uncoded and zero-quantity rows"}
+{"id":"TRD-R-234","file":"trade-cycles-3.md","action":"corrected","note":"POS invoices only as standalone returns"}
+{"id":"TRD-R-291","file":"trade-cycles-3.md","action":"both","note":"missing standard cost goes to fallback; no-method company case"}
+{"id":"TRD-R-133","file":"trade-cycles-2.md","action":"both","note":"POS exemption only in totals pass; wrong-table refusal"}
+{"id":"TRD-R-250","file":"trade-cycles-3.md","action":"added-omitted","note":"percentage handler exception"}
+{"id":"TRD-R-108","file":"trade-cycles-2.md","action":"added-omitted","note":"unreadable source does not lock"}
+{"id":"STK-R-264","file":"inventory-documents-3.md","action":"both","note":"serial order not guaranteed; repeated order rows"}
+{"id":"STK-R-432","file":"inventory-documents-3.md","action":"both","note":"minimum over customer provided rows; return covers those rows only"}
+{"id":"STK-R-006","file":"inventory-documents.md","action":"corrected","note":"dropped \"Before anything else\""}
+{"id":"STK-R-185","file":"inventory-documents-2.md","action":"both","note":"ordering true per E-STK-RCPT-DLV-289 (cited); opted-in plans and reservation enabled"}
+{"id":"STK-R-133","file":"inventory-documents-2.md","action":"corrected","note":"claim true per E-STK-RCPT-DLV-420: citation added"}
+{"id":"STK-R-248","file":"inventory-documents-3.md","action":"added-omitted","note":"reservations checked only on submit"}
+{"id":"STK-R-172","file":"inventory-documents-2.md","action":"corrected","note":"absolute amounts, half-even rounding"}
+{"id":"STK-R-191","file":"inventory-documents-2.md","action":"added-omitted","note":"excess test scope and override limits"}
+{"id":"GST-R-072","file":"gst-transactions-2.md","action":"neighbour-corrected","note":"ship-to GSTIN omission also applies in sandbox (same pattern as GST-R-084)"}

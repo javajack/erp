@@ -2,7 +2,7 @@
 title: "Trade cycles: order documents, fulfilment, billing status and returns (part 2)"
 description: "Item prices, pricing rules, promotions, coupons, loyalty points, shipping charges, tax templates and tax rules, and tax withholding on vouchers."
 sidebar:
-  order: 17
+  order: 41
 ---
 
 ## 1. Scope
@@ -90,7 +90,7 @@ The rate must be built as: base = a non-zero blanket agreement rate x factor (qu
 For an internal customer or supplier with the valuation-price setting on, the row rate is the incoming cost x conversion factor. A transfer delivery or receipt takes the source cost or delivered rate and zeroes margin and discounts, unless arms-length pricing is allowed; pricing rules are switched off for transfers. (E-CTL-TRADE-448, E-CTL-TRADE-049, E-CTL-TRADE-050, E-CTL-TRADE-051, E-CTL-TRADE-198, E-ACC-PRICE-TAX-510)
 
 ### TRD-R-108 Returns and rule-free documents
-A mapped return, a document marked to ignore pricing rules and a row locked to its source rate must not have pricing rules applied. A locked row copies the rate, list rate, discounts and margin of its first linked source. (E-ACC-PRICE-TAX-511, E-ACC-PRICE-TAX-276, E-ACC-PRICE-TAX-277, E-CTL-TRADE-479)
+A mapped return, a document marked to ignore pricing rules and a row locked to its source rate must not have pricing rules applied. A locked row copies the rate, list rate, discounts and margin of its first linked source; if that source is absent or unreadable, the row is not locked. (E-ACC-PRICE-TAX-511, E-ACC-PRICE-TAX-276, E-ACC-PRICE-TAX-277, E-CTL-TRADE-479)
 
 ### 4.2 Pricing rules: definition
 
@@ -183,12 +183,12 @@ Architecture-neutral requirement: balance check and lot consumption must be seri
 Non-fixed rules need bands with non-negative bounds, lower below upper for closed bands, at most one open band, and no overlap (shared endpoints pass); the account must belong to the company; a fixed rule drops its bands. (E-ACC-PRICE-TAX-191, E-ACC-PRICE-TAX-192, E-ACC-PRICE-TAX-193, E-ACC-PRICE-TAX-194, E-ACC-PRICE-TAX-195, E-ACC-PRICE-TAX-196, E-ACC-PRICE-TAX-197)
 
 ### TRD-R-133 Applying a shipping rule
-The destination country must be allowed. The charge is the fixed amount or the first band in table order whose range contains the net total or net weight (inclusive; an open band matches any value), else zero; for another currency divide by the conversion rate and round to 2 places. It becomes an Actual charge row (purchase side: Valuation and Total when stock or assets exist, else Total), replacing the matching last row or appended. It runs after discounted totals, not on point-of-sale documents. (E-ACC-PRICE-TAX-198, E-ACC-PRICE-TAX-199, E-ACC-PRICE-TAX-200, E-ACC-PRICE-TAX-201, E-ACC-PRICE-TAX-202, E-ACC-PRICE-TAX-462, E-ACC-PRICE-TAX-521, E-CTL-TRADE-449)
+The destination country must be allowed. The charge is the fixed amount or the first band in table order whose range contains the net total or net weight (inclusive; an open band matches any value), else zero; for another currency divide by the conversion rate and round to 2 places. It becomes an Actual charge row (purchase side: Valuation and Total when stock or assets exist, else Total), replacing the matching last row or appended. The totals pass applies it after discounted totals, not on point-of-sale documents; applying the chosen rule directly on a document has no point-of-sale exemption. A selling rule on a purchase tax table, or the reverse, is refused. (E-ACC-PRICE-TAX-198, E-ACC-PRICE-TAX-199, E-ACC-PRICE-TAX-200, E-ACC-PRICE-TAX-201, E-ACC-PRICE-TAX-202, E-ACC-PRICE-TAX-462, E-ACC-PRICE-TAX-521, E-CTL-TRADE-449)
 
 ### 4.8 Tax templates and selection
 
 ### TRD-R-134 Template validation
-Each charge row must use a non-group account of the template company that is not receivable or payable, a cost centre of the company, and valid references: a previous-row charge needs an earlier row; standalone types take no reference; inclusive charges cannot be Actual or pure valuation and their referenced rows must be inclusive. A deduction with pure valuation is refused. (E-ACC-PRICE-TAX-184, E-ACC-PRICE-TAX-185, E-ACC-PRICE-TAX-186, E-ACC-PRICE-TAX-187, E-ACC-PRICE-TAX-188, E-ACC-PRICE-TAX-189, E-ACC-PRICE-TAX-190)
+Each charge row must use a non-group account of the template company that is not receivable or payable, a cost centre, where given, of the company, and valid references: a previous-row charge needs an earlier row; standalone types take no reference; inclusive charges cannot be Actual or pure valuation and their referenced rows must be inclusive (for a previous-row-total charge, every row through the referenced one). A deduction with pure valuation is refused. (E-ACC-PRICE-TAX-184, E-ACC-PRICE-TAX-185, E-ACC-PRICE-TAX-186, E-ACC-PRICE-TAX-187, E-ACC-PRICE-TAX-188, E-ACC-PRICE-TAX-189, E-ACC-PRICE-TAX-190)
 
 ### TRD-R-135 Default and uniqueness
 Setting a template default clears other defaults of the type and company; a default must be enabled; only one enabled template per company and tax category per type. Names get the company abbreviation. (E-ACC-PRICE-TAX-138, E-ACC-PRICE-TAX-179, E-ACC-PRICE-TAX-181, E-ACC-PRICE-TAX-182, E-ACC-PRICE-TAX-183)

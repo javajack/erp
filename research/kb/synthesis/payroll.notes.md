@@ -28,3 +28,12 @@ Output: payroll.md, payroll-2.md to payroll-5.md (orders 8 to 12; the next page 
 - H-PAY-SLIP-255, 096, 107 against H-PAY-RUN-TAX-283: no role can create benefit ledger rows.
 - H-PAY-RUN-TAX-500 to 504 and several H-PAY-SLIP and H-PAY-RUN-TAX rules state the same facts twice; no conflict seen.
 - Claim 03-033 (part year strictly over six months) differs from the ties-to-even rounding in H-PAY-RUN-TAX-087.
+
+## 2026-12-26: payroll-6.md (H-PAY-RUN-TAX uncited rules)
+
+- Read README-synthesis.md and the earlier page files of this family (traceability tables not read).
+- Rule records: the 85 listed H-PAY-RUN-TAX records (all fields except tests in full; tests sampled) and H-PAY-SLIP-271.
+- Ids start at PAY-R-401: the task asked for PAY-R-201, which part 3 already uses.
+- PAY-R-146 (part 2) gives the repayment posting date as the slip end; H-PAY-RUN-TAX-546 and H-PAY-SLIP-271 say the slip posting date is passed and the slip end is the value date.
+- H-PAY-RUN-TAX-516 and H-PAY-RUN-TAX-523 differ on whether a missing holiday calendar is refused when holidays are included.
+- Front matter order 8 follows the task and equals that of payroll.md.

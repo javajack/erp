@@ -34,3 +34,10 @@ Ten requirements re-read against their records: TRD-R-034, 038, 043, 071, 087, 0
 - E-CTL-TRADE-478 asks for an exact batch while E-CTL-TRADE-481 and E-ACC-PRICE-TAX-463 allow a blank batch (different lookups, easy to confuse).
 - The withholding compliance page has rules (higher rate without tax identity) that the pricing and tax records do not contain.
 - E-BUY chapter itself notes overlapping rule pairs written in separate passes.
+
+## 2026-12-26: part 3 (E-CTL-TRADE uncited rules)
+- trade-cycles-3.md: TRD-R-201 to TRD-R-336. Coverage of the 319 listed rules is in trade-cycles.cover-E-CTL-TRADE.jsonl (288 specified, 0 already stated, 31 out of scope).
+- Records of all 319 listed rules were read on statement, conditions, steps, formula, settings, errors, ledger effects, edge cases, porting notes and open questions.
+- Ten requirement areas were re-read against their records (E-CTL-TRADE-062, 065, 229, 270, 315, 424, 431, 457, 463, 499); wording for 062 and 065 was corrected.
+- Test hints are written from rule behaviour, not from the rules' tests fields.
+- Sidebar order 16 follows the task file; part 2 uses 17, so the order of parts in the sidebar should be checked. Part 1 does not yet list part 3.

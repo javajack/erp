@@ -2,7 +2,7 @@
 title: "GST on transactions (part 3)"
 description: "Worked calculations, settings, India notes, defects not to copy, open questions and traceability for GST transactions."
 sidebar:
-  order: 12
+  order: 82
 ---
 
 ## Scope of this part

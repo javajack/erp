@@ -2,7 +2,7 @@
 title: "GST on transactions (part 2)"
 description: "Government API clients, e-invoicing, e-way bills and failure handling."
 sidebar:
-  order: 11
+  order: 81
 ---
 
 ## Scope of this part
@@ -113,6 +113,7 @@ The taxpayer service (returns data and taxpayer e-invoice downloads) must be ref
 | Authorization failure | Discard the token only if it is still the same token, then start a new OTP login; the data call is not repeated automatically. ([I-EINV-EWB-055](/kb/rules/i-einv-ewb-1/#i-einv-ewb-055), [I-EINV-EWB-057](/kb/rules/i-einv-ewb-1/#i-einv-ewb-057)) |
 | Probe | Before interactive work, when not marked authenticated, read the preferences to prove the session works. ([I-EINV-EWB-063](/kb/rules/i-einv-ewb-1/#i-einv-ewb-063)) |
 
+- Errors that are classified but not raised (such as an expired or wrong OTP, RET13506) still set the 15-minute authenticated marker. ([I-EINV-EWB-051](/kb/rules/i-einv-ewb-1/#i-einv-ewb-051))
 - The application key is sent encrypted with the portal certificate (RSA), or with the session key on renewal. A missing or expired certificate is downloaded again; a download equal to the stored one is refused. ([I-EINV-EWB-054](/kb/rules/i-einv-ewb-1/#i-einv-ewb-054), [I-EINV-EWB-462](/kb/rules/i-einv-ewb-4/#i-einv-ewb-462))
 - Request data is Base64 encoded, encrypted with the session key and accompanied by an HMAC SHA-256 (a signature keyed by the filing reference for EVC filing). ([I-EINV-EWB-059](/kb/rules/i-einv-ewb-1/#i-einv-ewb-059))
 - Outcomes: AUTH4033 invalid OTP; RETOTPREQUEST, EVCREQUEST OTP required; AUTH158, AUTH4038, OTP0011, RT-R1R3BAV-1007 authorization failed; TEC4002 invalid public key (authorization failed during renewal). Unknown codes are refusals. ([I-EINV-EWB-060](/kb/rules/i-einv-ewb-1/#i-einv-ewb-060), [I-EINV-EWB-061](/kb/rules/i-einv-ewb-1/#i-einv-ewb-061), [I-EINV-EWB-463](/kb/rules/i-einv-ewb-4/#i-einv-ewb-463))
@@ -163,12 +164,13 @@ The system must test a sales or purchase invoice in this order and stop at the f
 2. The transaction is within GST scope.
 3. Purchase invoice: reverse charge and no supplier GSTIN (a self-invoice). Sales invoice: place of supply 96-Other Countries or a billing GSTIN (consumer invoices are excluded).
 4. E-invoicing is enabled.
-5. If the treatment of nil and exempt value is "Do Not Generate" (default), at least one line is taxable or zero rated.
-6. The posting date is on or after the start date. In selected-company mode the company needs a row; a purchase invoice uses the later of that date and the purchase start date.
+5. If the treatment of nil and exempt value is "Do Not Generate" (default), at least one line is taxable or zero rated. ([I-EINV-EWB-369](/kb/rules/i-einv-ewb-3/#i-einv-ewb-369))
+6. The posting date is on or after the start date. In selected-company mode the company needs a row; a purchase invoice uses the later of that date and the purchase start date. In sandbox mode a purchase invoice still needs a start date that resolves, but then any posting date passes.
 
 - Refusals in strict mode: already registered (names the document); out of scope; ineligible purchase; consumer invoice; feature off; all items non-taxable; company not applicable; dated before the start date. ([I-EINV-EWB-197](/kb/rules/i-einv-ewb-2/#i-einv-ewb-197), [I-EINV-EWB-198](/kb/rules/i-einv-ewb-2/#i-einv-ewb-198), [I-EINV-EWB-199](/kb/rules/i-einv-ewb-2/#i-einv-ewb-199), [I-EINV-EWB-200](/kb/rules/i-einv-ewb-2/#i-einv-ewb-200))
 - Start date default for purchases when e-invoicing is on and the date is blank: the later of 2026-12-15 and the sales start date. ([I-EINV-EWB-094](/kb/rules/i-einv-ewb-1/#i-einv-ewb-094), [I-EINV-EWB-114](/kb/rules/i-einv-ewb-1/#i-einv-ewb-114))
-- Note: the self-invoice path is applied to any posting date that passes the start dates. ([I-EINV-EWB-196](/kb/rules/i-einv-ewb-2/#i-einv-ewb-196))
+- Note: the server's self-invoice test has no start date condition of its own; the start dates are tested in step 6. ([I-EINV-EWB-196](/kb/rules/i-einv-ewb-2/#i-einv-ewb-196))
+- The e-invoice actions accept only Sales Invoice and Purchase Invoice; other types are refused. ([I-EINV-EWB-176](/kb/rules/i-einv-ewb-2/#i-einv-ewb-176))
 
 #### GST-R-067 E-invoice status and reassessment [India]
 The system must set the status during invoice validation and recompute it when the inputs change. ([I-EINV-EWB-201](/kb/rules/i-einv-ewb-2/#i-einv-ewb-201), [I-EINV-EWB-202](/kb/rules/i-einv-ewb-2/#i-einv-ewb-202))
@@ -247,7 +249,7 @@ The system must send schema version 1.1 with the blocks below; empty blocks are 
 | Transaction | Supply type and reverse-charge flag (table below) ([I-EINV-EWB-238](/kb/rules/i-einv-ewb-2/#i-einv-ewb-238), [I-EINV-EWB-242](/kb/rules/i-einv-ewb-2/#i-einv-ewb-242)) |
 | Document | INV; DBN for a debit note; CRN for a return, with original number and date when linked ([I-EINV-EWB-238](/kb/rules/i-einv-ewb-2/#i-einv-ewb-238)) |
 | Seller, buyer | Company sells and party buys; on a self-invoice the party sells and the company buys. Returns are not swapped. The party needs no registration on a self-invoice or overseas invoice. ([I-EINV-EWB-244](/kb/rules/i-einv-ewb-2/#i-einv-ewb-244)) |
-| Dispatch, ship-to | Not on self-invoices. Ship-to is the port for supplies to other countries, else the shipping address, only when it differs from the customer address. From the rollout date, omitted when its GSTIN equals the buyer's, unless URP. Dispatch when it differs from the company address. ([I-EINV-EWB-245](/kb/rules/i-einv-ewb-2/#i-einv-ewb-245), [I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040)) |
+| Dispatch, ship-to | Not on self-invoices. Ship-to is the port for supplies to other countries, else the shipping address, only when it differs from the customer address. In sandbox mode or from the rollout date, omitted when its GSTIN equals the buyer's, unless URP. Dispatch when it differs from the company address. ([I-EINV-EWB-245](/kb/rules/i-einv-ewb-2/#i-einv-ewb-245), [I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040)) |
 | Values | Totals of GST-R-071; cess values added ([I-EINV-EWB-247](/kb/rules/i-einv-ewb-2/#i-einv-ewb-247)) |
 | Lines | Row number, description, service flag for codes starting 99, code, barcode (3 to 30 characters), unit, quantity, unit price (taxable / quantity, 3 decimals), rates, amounts, non-taxable value as other charges, batch (3 to 20 characters) and expiry ([I-EINV-EWB-236](/kb/rules/i-einv-ewb-2/#i-einv-ewb-236), [I-EINV-EWB-237](/kb/rules/i-einv-ewb-2/#i-einv-ewb-237), [I-EINV-EWB-251](/kb/rules/i-einv-ewb-3/#i-einv-ewb-251)) |
 | Payment | Credit days, payee, modes (18 characters), terms, paid and due amounts ([I-EINV-EWB-240](/kb/rules/i-einv-ewb-2/#i-einv-ewb-240), [I-EINV-EWB-241](/kb/rules/i-einv-ewb-2/#i-einv-ewb-241)) |
@@ -393,12 +395,12 @@ The system must send names and registrations from the billing addresses and phys
 | Transaction type ([I-EINV-EWB-325](/kb/rules/i-einv-ewb-3/#i-einv-ewb-325)) | When |
 |---|---|
 | 1 | Ship-to and dispatch-from equal the billing addresses |
-| 2 | A distinct ship-to only (from the rollout date: with a different GSTIN or URP) |
+| 2 | A distinct ship-to only (in sandbox mode or from the rollout date: with a different GSTIN or URP) |
 | 3 | A distinct dispatch-from only |
 | 4 | Both |
 
 - Destination state is the place of supply, or the billing destination state for returns and SEZ recipients; SEZ billing states are sent as 96. ([I-EINV-EWB-324](/kb/rules/i-einv-ewb-3/#i-einv-ewb-324), [I-EINV-EWB-330](/kb/rules/i-einv-ewb-3/#i-einv-ewb-330))
-- Ship-to GSTIN and trade name are added only from the rollout date for types 2 and 4. ([I-EINV-EWB-330](/kb/rules/i-einv-ewb-3/#i-einv-ewb-330), [I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040))
+- Ship-to GSTIN and trade name are added only for types 2 and 4, in sandbox mode or from the rollout date. ([I-EINV-EWB-330](/kb/rules/i-einv-ewb-3/#i-einv-ewb-330), [I-CONST-SETUP-040](/kb/rules/i-const-setup-1/#i-const-setup-040))
 - When dispatch and delivery postal codes are equal, a distance of 0 becomes 1 km and more than 100 km is refused; exactly 100 is allowed. ([I-EINV-EWB-327](/kb/rules/i-einv-ewb-3/#i-einv-ewb-327))
 
 #### GST-R-085 Lines, totals and size limit [India]
@@ -416,6 +418,8 @@ Lines follow GST-R-071, then: ([I-EINV-EWB-319](/kb/rules/i-einv-ewb-3/#i-einv-e
 - Receipt date is sent only with a receipt number. ([I-TXN-243](/kb/rules/i-txn-3/#i-txn-243))
 - When the mode details are incomplete but a transporter GSTIN exists, send the transporter ID and name with vehicle and receipt blank (mode 1 and type R in the download file, blank online). This produces a Part A only bill. ([I-TXN-244](/kb/rules/i-txn-3/#i-txn-244), [I-EINV-EWB-234](/kb/rules/i-einv-ewb-2/#i-einv-ewb-234), [I-EINV-EWB-269](/kb/rules/i-einv-ewb-3/#i-einv-ewb-269))
 - Design decision: refuse a negative distance; the source passes it through. ([I-EINV-EWB-234](/kb/rules/i-einv-ewb-2/#i-einv-ewb-234), [I-EINV-EWB-327](/kb/rules/i-einv-ewb-3/#i-einv-ewb-327))
+- A vehicle number, receipt number or transporter name shorter than 3 characters (before or after filtering) becomes empty without an error; receipt number is capped at 15 characters and name at 100. ([I-TXN-243](/kb/rules/i-txn-3/#i-txn-243))
+- Mode details are incomplete when the mode is missing, Road has no vehicle, Rail or Air has no receipt number, or Ship lacks either; then with no transporter GSTIN only the distance is sent. ([I-EINV-EWB-234](/kb/rules/i-einv-ewb-2/#i-einv-ewb-234))
 
 #### GST-R-087 Generation channel and dispatch [India]
 The system must generate through the e-invoice service (from the IRN) only for a sales invoice with an IRN, with only taxable or zero-rated lines, that is not a return, debit note or supply to other countries. All other cases send a direct e-way bill. ([I-EINV-EWB-261](/kb/rules/i-einv-ewb-3/#i-einv-ewb-261))

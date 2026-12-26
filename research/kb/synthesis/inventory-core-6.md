@@ -2,7 +2,7 @@
 title: "Inventory core (part 6: further requirements for stock ledger, valuation, reposting and closing)"
 description: "Further requirements for the stock ledger, valuation, balances, reposting, comparison adjustments and stock closing."
 sidebar:
-  order: 3
+  order: 15
 ---
 
 This part completes the earlier parts for stock ledger, valuation, bins, reposting and stock closing. Requirement ids continue from INV-R-201. Terms and records are those of part 1; section numbers 4.24 onward continue part 4, and sections 10 and 11 add to part 5.

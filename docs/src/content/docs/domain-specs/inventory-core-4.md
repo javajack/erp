@@ -2,7 +2,7 @@
 title: "Inventory core (part 4)"
 description: "Requirements for serial numbers, batches, bundles and transaction stock controls."
 sidebar:
-  order: 5
+  order: 13
 ---
 
 ## 4. Requirements (continued): serial numbers, batches and transaction controls
